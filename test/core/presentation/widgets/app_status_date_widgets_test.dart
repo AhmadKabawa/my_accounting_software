@@ -52,41 +52,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('StatusFilterDropdown selects a state without nullable clearing', (
-    tester,
-  ) async {
-    var selected = StatusFilterValue.all;
-    await tester.pumpWidget(
-      buildTestApp(
-        home: StatefulBuilder(
-          builder: (context, setState) => Scaffold(
-            body: StatusFilterDropdown(
-              value: selected,
-              onChanged: (value) => setState(() => selected = value),
-              labelKey: _statusLabel,
-              allStatusesKey: _allStatuses,
-              activeKey: _active,
-              inactiveKey: _inactive,
+  testWidgets(
+    'StatusFilterDropdown selects a state without nullable clearing',
+    (tester) async {
+      var selected = StatusFilterValue.all;
+      await tester.pumpWidget(
+        buildTestApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: StatusFilterDropdown(
+                value: selected,
+                onChanged: (value) => setState(() => selected = value),
+                labelKey: _statusLabel,
+                allStatusesKey: _allStatuses,
+                activeKey: _active,
+                inactiveKey: _inactive,
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    final dropdown = tester.widget<SearchableDropdown<StatusFilterValue>>(
-      find.byType(SearchableDropdown<StatusFilterValue>),
-    );
-    expect(dropdown.clearable, isFalse);
-    expect(dropdown.mode, SearchableDropdownMode.panel);
+      final dropdown = tester.widget<SearchableDropdown<StatusFilterValue>>(
+        find.byType(SearchableDropdown<StatusFilterValue>),
+      );
+      expect(dropdown.clearable, isFalse);
+      expect(dropdown.mode, SearchableDropdownMode.panel);
 
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Active'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Active'));
+      await tester.pumpAndSettle();
 
-    expect(selected, StatusFilterValue.active);
-    expect(tester.takeException(), isNull);
-  });
+      expect(selected, StatusFilterValue.active);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('AppDateText renders Syria UTC+3 date and time', (tester) async {
     final value = DateTime.utc(2026, 1, 1, 0, 30);
