@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/crud_empty_state.dart';
@@ -104,9 +105,15 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       emptyState: CrudEmptyState(
         icon: icon,
         emptyTitleKey: emptyTitleKey,
-        emptyDescriptionKey: emptyDescriptionKey,
+        emptyDescriptionKey:
+            emptyDescriptionKey.key == emptyTitleKey.key
+                ? CatalogUiKeys.emptyDescription
+                : emptyDescriptionKey,
         noResultsTitleKey: noResultsTitleKey,
-        noResultsDescriptionKey: noResultsDescriptionKey,
+        noResultsDescriptionKey:
+            noResultsDescriptionKey.key == noResultsTitleKey.key
+                ? CatalogUiKeys.emptyDescription
+                : noResultsDescriptionKey,
         hasActiveFilters: data.query.hasActiveFilters,
         addAction: data.addAction,
       ),
