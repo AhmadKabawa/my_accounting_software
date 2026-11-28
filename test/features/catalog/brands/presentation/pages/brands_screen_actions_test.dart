@@ -158,10 +158,14 @@ void main() {
     await tester.tap(find.text(CommonKeys.confirm.en));
     await tester.pumpAndSettle();
     expect(repository.statusUpdates, contains((1, false)));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
 
     await tester.tap(find.byType(Switch).at(1));
     await tester.pumpAndSettle();
     expect(repository.statusUpdates, contains((2, true)));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
   });
 
   testWidgets('in-use delete failure remains visible in ConfirmDialog', (

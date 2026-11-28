@@ -115,7 +115,7 @@ void main() {
       await tester.tap(find.byType(PopupMenuButton<ScopeOption>));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.byIcon(Icons.check_outlined), findsOneWidget);
       expect(find.text(ScopeKeys.viewOnly.ar), findsOneWidget);
     });
 

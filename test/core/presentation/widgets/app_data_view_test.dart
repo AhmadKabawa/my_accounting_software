@@ -213,13 +213,23 @@ void main() {
   });
 
   group('view modes', () {
-    testWidgets('an explicit mode wins over the device default', (
+    testWidgets('mobile falls back from table to cards but keeps grid', (
       tester,
     ) async {
       await pump(tester, mode: AppViewMode.cards);
       expect(find.byType(AppCard), findsNWidgets(2));
+
       await pump(tester, size: const Size(360, 800), mode: AppViewMode.table);
-      expect(find.byType(AppCard), findsNothing);
+      expect(find.byType(AppCard), findsNWidgets(2));
+      expect(find.text('Status: Alpha'), findsNothing);
+
+      await pump(
+        tester,
+        size: const Size(360, 800),
+        mode: AppViewMode.grid,
+        withGrid: true,
+      );
+      expect(find.text('Tile Alpha'), findsOneWidget);
     });
 
     testWidgets('grid renders only when a gridItemBuilder is given', (

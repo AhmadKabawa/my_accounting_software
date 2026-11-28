@@ -44,6 +44,10 @@ class ViewModeCubit extends Cubit<AppViewMode?> {
   Future<void> select(AppViewMode mode) async {
     if (mode == state) return;
     emit(mode);
-    await _settings.setViewMode(screenId, mode.name, deviceClass: deviceClass);
+    await _settings.setViewMode(
+      screenId,
+      mode.name,
+      deviceClass: deviceClass,
+    );
   }
 }

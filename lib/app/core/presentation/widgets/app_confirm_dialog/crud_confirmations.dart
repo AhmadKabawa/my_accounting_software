@@ -30,6 +30,7 @@ abstract final class CrudConfirmations {
   static void _showStatusUndo(
     BuildContext context, {
     required String targetName,
+    Object? dedupeKey,
     required Future<Either<Failure, Unit>> Function() undo,
   }) {
     MessageViewWidgets.showMessage(
@@ -38,7 +39,7 @@ abstract final class CrudConfirmations {
       messageArgs: {'name': targetName},
       type: MessageType.success,
       actionKey: CommonKeys.undo,
-      dedupeKey: 'status:$targetName',
+      dedupeKey: dedupeKey ?? 'status:$targetName',
       onAction: () async {
         final result = await undo();
         if (!context.mounted) return;
@@ -83,6 +84,7 @@ abstract final class CrudConfirmations {
         (_) => _showStatusUndo(
           context,
           targetName: targetName,
+          dedupeKey: dedupeKey,
           undo: onDeactivate,
         ),
       );
@@ -97,10 +99,18 @@ abstract final class CrudConfirmations {
       severity: ConfirmDialogSeverity.warning,
       onConfirm: () async {
         final result = await onDeactivate();
-        return result.fold((failure) => failure.messageKey, (_) {
-          _showStatusUndo(context, targetName: targetName, undo: onActivate);
-          return null;
-        });
+        return result.fold(
+          (failure) => failure.messageKey,
+          (_) {
+            _showStatusUndo(
+              context,
+              targetName: targetName,
+              dedupeKey: dedupeKey,
+              undo: onActivate,
+            );
+            return null;
+          },
+        );
       },
     );
   }

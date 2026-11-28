@@ -427,12 +427,7 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pump();
 
-    await tester.ensureVisible(find.text(TemplateKeys.reset.en).first);
-    await tester.tap(find.text(TemplateKeys.reset.en).first);
-    await tester.pumpAndSettle();
-    expect(find.text(TemplateKeys.resetFormConfirmation.en), findsOneWidget);
-
-    await tester.tap(find.text(TemplateKeys.reset.en).last);
+    await tester.tap(find.byTooltip(TemplateKeys.restoreOriginalValues.en));
     await tester.pumpAndSettle();
 
     expect(
@@ -443,6 +438,8 @@ void main() {
       'Original',
     );
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
     await tester.tap(find.text(BrandsKeys.cancel.en));
     await tester.pumpAndSettle();
     expect(find.text(TemplateKeys.unsavedChanges.en), findsNothing);

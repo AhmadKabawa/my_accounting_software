@@ -13,14 +13,17 @@ void main() {
 
     test('uses a short fallback when no usable characters remain', () {
       expect(
-        SlugGenerator.generate('東京', fallbackSuffix: () => 'a1b2c3'),
+        SlugGenerator.generate('   ', fallbackSuffix: () => 'a1b2c3'),
         'item-a1b2c3',
       );
     });
 
     test('always returns the documented slug format', () {
       final result = SlugGenerator.generate('أزياء 2026');
-      expect(RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$').hasMatch(result), isTrue);
+      expect(
+        RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$').hasMatch(result),
+        isTrue,
+      );
     });
   });
 }

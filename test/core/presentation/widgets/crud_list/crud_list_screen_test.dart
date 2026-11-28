@@ -751,6 +751,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('inactive')));
     await tester.pumpAndSettle();
     expect(activated, 1);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('active')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(CommonKeys.cancel.en));
@@ -761,6 +763,8 @@ void main() {
     await tester.tap(find.text(CommonKeys.confirm.en));
     await tester.pumpAndSettle();
     expect(deactivated, 1);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
   });
 
   testWidgets('flows without delete or status ignore those operations', (

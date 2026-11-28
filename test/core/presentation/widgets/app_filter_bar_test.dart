@@ -276,12 +276,12 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byIcon(Icons.close_outlined), findsNothing);
     await tester.enterText(find.byType(TextField), 'abc');
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.byIcon(Icons.close_outlined), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(Icons.close_outlined));
     await tester.pump();
 
     expect(query, '');
@@ -289,7 +289,7 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       '',
     );
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byIcon(Icons.close_outlined), findsNothing);
   });
 
   testWidgets('removing the search chip or clearing all empties the field', (

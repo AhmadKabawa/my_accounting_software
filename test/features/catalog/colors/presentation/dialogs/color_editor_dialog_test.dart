@@ -270,12 +270,7 @@ void main() {
     await tester.tap(preset);
     await tester.pump();
 
-    await tester.ensureVisible(find.text(TemplateKeys.clearContent.en).first);
-    await tester.tap(find.text(TemplateKeys.clearContent.en).first);
-    await tester.pumpAndSettle();
-    expect(find.text(TemplateKeys.clearFormConfirmation.en), findsOneWidget);
-
-    await tester.tap(find.text(TemplateKeys.clearContent.en).last);
+    await tester.tap(find.byTooltip(TemplateKeys.clearAllFields.en));
     await tester.pumpAndSettle();
 
     expect(_controller(tester, 0).text, isEmpty);
@@ -283,6 +278,8 @@ void main() {
     expect(_controller(tester, 2).text, '0');
     expect(_controller(tester, 3).text, isEmpty);
     expect(find.text(ColorsKeys.suggestedName.en), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
   });
 
   testWidgets('edit reset restores original values after HEX changes', (
@@ -295,18 +292,15 @@ void main() {
     await tester.pump();
     expect(_controller(tester, 0).text, 'White');
 
-    await tester.ensureVisible(find.text(TemplateKeys.reset.en).first);
-    await tester.tap(find.text(TemplateKeys.reset.en).first);
-    await tester.pumpAndSettle();
-    expect(find.text(TemplateKeys.resetFormConfirmation.en), findsOneWidget);
-
-    await tester.tap(find.text(TemplateKeys.reset.en).last);
+    await tester.tap(find.byTooltip(TemplateKeys.restoreOriginalValues.en));
     await tester.pumpAndSettle();
 
     expect(_controller(tester, 0).text, 'Navy');
     expect(_controller(tester, 1).text, 'NAVY');
     expect(_controller(tester, 2).text, '2');
     expect(_controller(tester, 3).text, '#1E3A8A');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
     await tester.tap(find.text(ColorsKeys.cancel.en));
     await tester.pumpAndSettle();
     expect(find.text(TemplateKeys.unsavedChanges.en), findsNothing);

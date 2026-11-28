@@ -176,7 +176,7 @@ void main() {
 
     final allOption = find.text('All options');
     expect(allOption, findsOneWidget);
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.byIcon(Icons.check_outlined), findsOneWidget);
     await tester.tap(allOption);
     await tester.pumpAndSettle();
     expect(changes, [null]);
@@ -263,7 +263,7 @@ void main() {
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
       expect(find.text('All options'), findsOneWidget);
-      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.byIcon(Icons.check_outlined), findsOneWidget);
       await tester.tap(find.text('Beta').last);
       await tester.pumpAndSettle();
       expect(
@@ -413,7 +413,7 @@ void main() {
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
       expect(find.text('All options'), findsOneWidget);
-      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.byIcon(Icons.check_outlined), findsOneWidget);
       await tester.tap(find.text('All options'));
       await tester.pumpAndSettle();
       expect(selected, isNull);
