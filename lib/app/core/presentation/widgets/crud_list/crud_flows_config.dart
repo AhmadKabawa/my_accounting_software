@@ -90,9 +90,8 @@ class CrudFlowsConfig<T, C> {
 
   Future<void> deleteItem(BuildContext context, T item) {
     final remove = delete;
-    final title = labels.deleteConfirmationTitle;
     final message = labels.deleteConfirmationMessage;
-    if (remove == null || title == null || message == null) {
+    if (remove == null || labels.deleteConfirmationTitle == null || message == null) {
       return Future<void>.value();
     }
     final cubit = context.read<C>();

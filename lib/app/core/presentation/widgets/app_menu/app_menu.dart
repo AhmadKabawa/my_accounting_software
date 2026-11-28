@@ -10,6 +10,7 @@ class AppMenuEntry {
     required this.onSelected,
     this.icon,
     this.enabled = true,
+    this.description,
     this.requiresUnsavedChangesCheck = false,
     this.onSelectedAsync,
     this.onSelectedGuardedAsync,
