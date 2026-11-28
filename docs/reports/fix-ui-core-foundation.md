@@ -58,8 +58,12 @@
 - SlugGenerator: عربي، إنجليزي، fallback، وصحة النمط.
 - Toast: تكرار النص لسجلين مختلفين، تنفيذ undo، استمرار الخطأ، انتهاء النجاح بعد 3 ثوانٍ، وموضع RTL.
 - AppFormDialog: X، تعطيل حفظ التعديل غير المتغير، مسح/استرجاع فوري مع undo، وتحديث اختبارات تأكيد المغادرة.
-- AppDateFormatter: اختبار UTC+3 الثابت.
-- CrudCard: اختبار العناصر الأساسية.
+- AppDateFormatter: اختبار UTC+3 الثابت، مع اختبارات AppDateText للتاريخ والوقت والتاريخ فقط والقيم الفارغة.
+- CrudCard: اختبار العناصر الأساسية؛ AppStatusBadge: التمييز بين نغمتي النشط والموقوف.
+- StatusFilterDropdown: اختيار الحالة والتحقق من منع المسح nullable؛ ValueOrDash: تقليم النصوص الفارغة.
+- ViewModeCubit: استعادة تفضيل الشاشة، الفصل حسب الجهاز، وتحويل الجدول إلى بطاقات على الهاتف.
+- Color editor: اختبار regression لمسح HEX وتحديث واجهة AppColorPicker.
+- Route guards: مقارنة جرد المسارات المسجلة شاملاً مسارات التفاصيل الديناميكية.
 
 ## 2. ما لم يُنفّذ + السبب
 
@@ -170,4 +174,3 @@ CrudFlowsConfig(
 ## 6. الفحوصات
 - **لم يُشغَّل محلياً:** `dart format`، `flutter analyze`، `flutter test`، تشغيل التطبيق، أو اختبارات Supabase؛ لا تتوفر بيئة Flutter/Supabase في هذه المهمة.
 - **CI على نسخة الإصلاح:** تشغيل GitHub Actions رقم `3068` على `merge/ui-core-foundation-mobile-mode` نجح في `dart format` و`flutter analyze` وجميع الاختبارات (**1698 اختباراً ناجحاً**). لا يعني ذلك تشغيل الاختبارات محلياً؛ التحقق النهائي للفرع المسلّم يتم أيضاً عبر PR checks بعد تحديث `fix/ui-core-foundation`.
-- **لم يُشغَّل محلياً:** `dart format` و`flutter analyze` و`flutter test`؛ لا تتوفر بيئة Flutter محلية في هذه المهمة.
