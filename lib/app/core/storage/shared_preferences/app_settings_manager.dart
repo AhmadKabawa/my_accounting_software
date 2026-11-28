@@ -69,7 +69,7 @@ class AppSettingsManager {
     );
     // Preserve a previous screen-wide preference until the user chooses
     // independently for this device class.
-    return value ?? storage.read<String>(StorageKeys.viewMode(screenId));
+    return value ?? await storage.read<String>(StorageKeys.viewMode(screenId));
   }
 
   // ─── Sidebar sections ──────────────────────────────────────────────────────

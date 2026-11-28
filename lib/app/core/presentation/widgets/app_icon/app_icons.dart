@@ -28,7 +28,7 @@ abstract final class AppIcons {
   static const ageGroups = AppIconData.material(Icons.child_care_outlined);
   static const sports = AppIconData.material(Icons.sports_soccer_outlined);
   static const tags = AppIconData.material(Icons.label_outline);
-  static const sizeSystems = AppIconData.material(Icons.straighten_outlined);
+  static const sizeSystems = AppIconData.material(Icons.format_size);
   static const careInstructions = AppIconData.material(Icons.local_laundry_service_outlined);
   static const seasons = AppIconData.material(Icons.wb_sunny_outlined);
   static const collections = AppIconData.material(Icons.collections_bookmark_outlined);
