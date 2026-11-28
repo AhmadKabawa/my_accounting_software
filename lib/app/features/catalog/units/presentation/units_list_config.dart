@@ -5,9 +5,8 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -121,6 +120,7 @@ get unitsListConfig => CrudListConfig(
     labels: _labels,
     isActive: (unit) => unit.isActive,
     canDelete: (unit) => unit.usageCount == 0,
+    deleteDisabledReasonKey: UnitsKeys.unknownUsage,
   ),
   dataSection: (data) =>
       CrudDataSection<CatalogUnit, UnitListQuery, UnitsListCubit>(
@@ -165,8 +165,24 @@ get unitsListConfig => CrudListConfig(
           badgeBuilder: (context, unit) =>
               AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
         ),
-        cardBuilder: (context, unit) => _UnitCard(unit: unit),
-        gridBuilder: (context, unit) => _UnitCard(unit: unit),
+        cardBuilder: (context, unit) => CrudCard(
+          title: unit.name,
+          subtitle: unit.symbol,
+          info: [
+            CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
+            CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
+          ],
+          status: AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
+        ),
+        gridBuilder: (context, unit) => CrudCard(
+          title: unit.name,
+          subtitle: unit.symbol,
+          info: [
+            CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
+            CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
+          ],
+          status: AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
+        ),
         icon: AppIcons.catalog,
         emptyTitleKey: UnitsKeys.empty,
         emptyDescriptionKey: UnitsKeys.emptyDescription,
@@ -175,23 +191,3 @@ get unitsListConfig => CrudListConfig(
       ),
 );
 
-class _UnitCard extends StatelessWidget {
-  const _UnitCard({required this.unit});
-  final CatalogUnit unit;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppText.raw(unit.name, type: AppTextType.titleMedium),
-        context.ui.spacing.gap(AppSpacing.xs),
-        AppText.raw(unit.symbol),
-        context.ui.spacing.gap(AppSpacing.xs),
-        AppText.raw(_unitTypeLabel(context, unit.type)),
-        context.ui.spacing.gap(AppSpacing.xs),
-        AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
-      ],
-    ),
-  );
-}
