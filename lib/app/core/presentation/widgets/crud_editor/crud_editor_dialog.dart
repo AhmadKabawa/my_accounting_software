@@ -201,9 +201,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
           saveLabelKey: widget.labels.save,
           cancelLabelKey: widget.labels.cancel,
           isEditing: widget.mode == CrudEditorMode.edit,
-          onClearAll: widget.mode == CrudEditorMode.add
-              ? _clearFields
-              : null,
+          onClearAll: widget.mode == CrudEditorMode.add ? _clearFields : null,
           onRestoreOriginal: widget.mode == CrudEditorMode.edit
               ? _restoreFields
               : null,
