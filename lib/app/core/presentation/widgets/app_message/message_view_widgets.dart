@@ -425,7 +425,7 @@ class _ToastCard extends StatelessWidget {
                   variant: AppButtonVariant.text,
                   size: AppButtonSize.small,
                   onPressed: () {
-                    onClose();
+                    if (message.type != MessageType.error) onClose();
                     message.onAction!();
                   },
                 ),
