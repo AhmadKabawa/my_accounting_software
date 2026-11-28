@@ -35,7 +35,6 @@ class AppMenu extends StatelessWidget {
     this.icon,
     this.labelKey,
     this.enabled = true,
-    this.description,
   });
 
   final List<AppMenuEntry> entries;
