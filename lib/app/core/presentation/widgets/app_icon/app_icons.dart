@@ -22,17 +22,17 @@ abstract final class AppIcons {
   static const units = AppIconData.material(Icons.straighten_outlined);
   static const optionSets = AppIconData.material(Icons.list_alt_outlined);
   static const attributes = AppIconData.material(Icons.tune_outlined);
-  static const materials = AppIconData.material(Icons.layers_outlined);
-  static const fabricTypes = AppIconData.material(Icons.texture_outlined);
+  static const materials = AppIconData.material(Icons.layers);
+  static const fabricTypes = AppIconData.material(Icons.texture);
   static const genders = AppIconData.material(Icons.wc);
   static const ageGroups = AppIconData.material(Icons.child_care);
   static const sports = AppIconData.material(Icons.sports_soccer_outlined);
   static const tags = AppIconData.material(Icons.label_outline);
   static const sizeSystems = AppIconData.material(Icons.format_size);
-  static const careInstructions = AppIconData.material(Icons.local_laundry_service_outlined);
+  static const careInstructions = AppIconData.material(Icons.local_laundry_service);
   static const seasons = AppIconData.material(Icons.wb_sunny_outlined);
-  static const collections = AppIconData.material(Icons.collections_bookmark_outlined);
-  static const countries = AppIconData.material(Icons.public_outlined);
+  static const collections = AppIconData.material(Icons.collections_bookmark);
+  static const countries = AppIconData.material(Icons.public);
   static const add = AppIconData.material(Icons.add_outlined);
 
   static const sale = AppIconData.material(Icons.receipt_long_outlined);
