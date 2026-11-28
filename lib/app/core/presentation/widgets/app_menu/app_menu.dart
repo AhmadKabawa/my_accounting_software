@@ -87,7 +87,7 @@ class AppMenu extends StatelessWidget {
                         AppText(
                           entries[i].description!,
                           type: AppTextType.bodySmall,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          color: context.ui.theme.colors.onSurfaceVariant,
                         ),
                     ],
                   ),
