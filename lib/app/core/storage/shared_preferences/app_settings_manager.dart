@@ -46,12 +46,31 @@ class AppSettingsManager {
       await storage.read<bool>(StorageKeys.sidebarCollapsed) ?? false;
 
   // ─── List view mode (per screen) ────────────────────────────────────────────
-  Future<void> setViewMode(String screenId, String mode) async {
-    await storage.write<String>(StorageKeys.viewMode(screenId), mode);
+  Future<void> setViewMode(
+    String screenId,
+    String mode, {
+    String? deviceClass,
+  }) async {
+    await storage.write<String>(
+      StorageKeys.viewMode(screenId, deviceClass),
+      mode,
+    );
   }
 
-  Future<String?> getViewMode(String screenId) =>
-      storage.read<String>(StorageKeys.viewMode(screenId));
+  Future<String?> getViewMode(
+    String screenId, {
+    String? deviceClass,
+  }) async {
+    if (deviceClass == null) {
+      return storage.read<String>(StorageKeys.viewMode(screenId));
+    }
+    final value = await storage.read<String>(
+      StorageKeys.viewMode(screenId, deviceClass),
+    );
+    // Preserve a previous screen-wide preference until the user chooses
+    // independently for this device class.
+    return value ?? storage.read<String>(StorageKeys.viewMode(screenId));
+  }
 
   // ─── Sidebar sections ──────────────────────────────────────────────────────
   Future<void> setSidebarOpenSections(Set<String> ids) async {

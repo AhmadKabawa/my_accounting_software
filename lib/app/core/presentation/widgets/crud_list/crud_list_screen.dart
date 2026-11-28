@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_bulk_actio
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/crud_bulk_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/list_add_action.dart';
@@ -39,6 +40,7 @@ class CrudListScreen<
           create: (_) => ViewModeCubit(
             settings: sl<AppSettingsManager>(),
             screenId: config.screenId,
+            deviceClass: ScreenEngine.screenType(context).name,
           )..restore(),
         ),
       ],

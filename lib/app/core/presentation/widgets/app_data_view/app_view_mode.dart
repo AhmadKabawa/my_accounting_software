@@ -19,23 +19,35 @@ enum AppViewMode {
 /// [AppSettingsManager]. `null` means "no choice yet": the data view then picks
 /// the default for the device. Presentation preference only; no business rule.
 class ViewModeCubit extends Cubit<AppViewMode?> {
-  ViewModeCubit({required AppSettingsManager settings, required this.screenId})
-    : _settings = settings,
-      super(null);
+  ViewModeCubit({
+    required AppSettingsManager settings,
+    required this.screenId,
+    this.deviceClass = 'desktop',
+  }) : _settings = settings,
+       super(null);
 
   final AppSettingsManager _settings;
 
   /// Stable id of the screen, e.g. `catalog.brands`.
   final String screenId;
 
+  /// Stable responsive class name: mobile, tablet, or desktop.
+  final String deviceClass;
+
   Future<void> restore() async {
-    final stored = AppViewMode.tryParse(await _settings.getViewMode(screenId));
+    final stored = AppViewMode.tryParse(
+      await _settings.getViewMode(screenId, deviceClass: deviceClass),
+    );
     if (!isClosed && stored != null) emit(stored);
   }
 
   Future<void> select(AppViewMode mode) async {
     if (mode == state) return;
     emit(mode);
-    await _settings.setViewMode(screenId, mode.name);
+    await _settings.setViewMode(
+      screenId,
+      mode.name,
+      deviceClass: deviceClass,
+    );
   }
 }

@@ -11,9 +11,14 @@ class StorageKeys {
   static const StorageKey onboardingKey = StorageKey('onboarding_completed');
   static const StorageKey sidebarCollapsed = StorageKey('sidebar_collapsed');
 
-  /// Per-screen view mode (table/cards/grid): `view_mode.<screenId>`.
-  static StorageKey viewMode(String screenId) =>
-      StorageKey('view_mode.$screenId');
+  /// Per-screen and per-device view mode (table/cards/grid).
+  /// Omitting [deviceClass] keeps access to the legacy screen-only key.
+  static StorageKey viewMode(String screenId, [String? deviceClass]) =>
+      StorageKey(
+        deviceClass == null
+            ? 'view_mode.$screenId'
+            : 'view_mode.$screenId.$deviceClass',
+      );
 
   /// Open sidebar sections (comma-separated ids).
   static const StorageKey sidebarOpenSections = StorageKey(
