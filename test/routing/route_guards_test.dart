@@ -351,11 +351,11 @@ void main() {
     });
 
     test('dynamic catalog routes are part of the protected registry', () {
-      expect(ProductTypesRoutes.productTypeDetailsName, 'catalog.productTypeDetails');
       expect(
-        protectedRoutes,
-        contains(ProductTypesRoutes.detailsPath),
+        ProductTypesRoutes.productTypeDetailsName,
+        'catalog.productTypeDetails',
       );
+      expect(protectedRoutes, contains(ProductTypesRoutes.detailsPath));
       expect(protectedRoutes, contains(SizeSystemsRoutes.groupsPath));
       expect(protectedRoutes, contains(SizeSystemsRoutes.sizesPath));
       expect(protectedRoutes, contains(AccessRoutes.denied.path));
