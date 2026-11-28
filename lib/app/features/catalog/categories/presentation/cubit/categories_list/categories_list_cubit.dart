@@ -94,7 +94,9 @@ class CategoriesListCubit
     CategoryTree tree,
     CategoryListQuery query,
   ) {
-    if (!query.hasActiveFilters) {
+    if (!query.hasActiveFilters &&
+        query.sortField == CategorySortField.sortOrder &&
+        query.sortAscending) {
       final rows = tree.visible(expandedIds: query.expandedIds);
       return PagedResult(
         items: rows,
@@ -218,7 +220,6 @@ class CategoriesListCubit
   }
 
   void setSort(CategorySortField field, bool ascending) {
-    if (!state.query.hasActiveFilters) return;
     _reproject(state.query.withSort(field: field, ascending: ascending));
   }
 
