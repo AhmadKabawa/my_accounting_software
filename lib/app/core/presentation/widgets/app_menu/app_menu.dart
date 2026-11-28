@@ -19,6 +19,7 @@ class AppMenuEntry {
   final AppIconData? icon;
   final VoidCallback onSelected;
   final bool enabled;
+  final AppKey? description;
   final bool requiresUnsavedChangesCheck;
   final Future<void> Function()? onSelectedAsync;
   final Future<bool> Function()? onSelectedGuardedAsync;
@@ -33,6 +34,7 @@ class AppMenu extends StatelessWidget {
     this.icon,
     this.labelKey,
     this.enabled = true,
+    this.description,
   });
 
   final List<AppMenuEntry> entries;
@@ -71,11 +73,23 @@ class AppMenu extends StatelessWidget {
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
                 ],
                 Flexible(
-                  child: AppText(
-                    entries[i].label,
-                    type: AppTextType.bodyMedium,
-                    maxLines: 1,
-                    useEllipsis: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppText(
+                        entries[i].label,
+                        type: AppTextType.bodyMedium,
+                        maxLines: 1,
+                        useEllipsis: true,
+                      ),
+                      if (entries[i].description != null)
+                        AppText(
+                          entries[i].description!,
+                          type: AppTextType.bodySmall,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                    ],
                   ),
                 ),
               ],

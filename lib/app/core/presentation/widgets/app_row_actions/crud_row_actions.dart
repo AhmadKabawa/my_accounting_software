@@ -24,6 +24,7 @@ class CrudRowActions extends StatelessWidget {
     this.deactivateLabelKey,
     this.extraOverflow = const [],
     this.statusBusy = false,
+    this.deleteDisabledReasonKey,
   });
 
   final Permission permission;
@@ -48,6 +49,7 @@ class CrudRowActions extends StatelessWidget {
 
   /// A status change for this row is running: its menu action is disabled.
   final bool statusBusy;
+  final AppKey? deleteDisabledReasonKey;
 
   @override
   Widget build(BuildContext context) => PermissionGate(
@@ -83,6 +85,7 @@ class CrudRowActions extends StatelessWidget {
             labelKey: deleteKey,
             destructive: true,
             onPressed: onDelete,
+            disabledReasonKey: deleteDisabledReasonKey,
           ),
       ],
     ),

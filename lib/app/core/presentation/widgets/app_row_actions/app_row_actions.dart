@@ -13,6 +13,7 @@ class AppRowAction {
     required this.onPressed,
     this.destructive = false,
     this.iconColor,
+    this.disabledReasonKey,
   });
 
   final AppIconData icon;
@@ -24,6 +25,9 @@ class AppRowAction {
 
   /// Optional tint for the icon only; leaves the button surface unchanged.
   final Color? iconColor;
+
+  /// Optional localized explanation shown below a disabled menu action.
+  final AppKey? disabledReasonKey;
 }
 
 /// Row/card actions as icon buttons (never text buttons).
@@ -75,6 +79,9 @@ class AppRowActions extends StatelessWidget {
                 label: action.labelKey,
                 icon: action.icon,
                 enabled: action.onPressed != null,
+                description: action.onPressed == null
+                    ? action.disabledReasonKey
+                    : null,
                 onSelected: action.onPressed ?? () {},
               ),
           ],

@@ -146,6 +146,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       onDelete: flows != null && flows.hasDelete && canDelete
           ? () => flows.deleteItem(context, row)
           : null,
+      deleteDisabledReasonKey: flows?.deleteDisabledReasonKey,
       duplicateLabelKey: flows == null ? null : duplicateKey,
       onDuplicate: flows != null && duplicateKey != null
           ? () => flows.edit(context, item: row, duplicate: true)
