@@ -221,7 +221,8 @@ void main() {
 
       await pump(tester, size: const Size(360, 800), mode: AppViewMode.table);
       expect(find.byType(AppCard), findsNWidgets(2));
-      expect(find.text('Status: Alpha'), findsNothing);
+      expect(find.byType(AppCard), findsNWidgets(2));
+      expect(find.byType(AppDataTable<String>), findsNothing);
 
       await pump(
         tester,
