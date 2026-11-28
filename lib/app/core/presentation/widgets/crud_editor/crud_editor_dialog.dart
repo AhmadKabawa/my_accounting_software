@@ -137,6 +137,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
   VoidCallback? _clearFields() {
     final snapshot = widget.fields.snapshot();
     widget.fields.clearAll();
+    widget.onReset?.call();
     if (!mounted) return null;
     setState(() => _failure = null);
     return () => widget.fields.restoreSnapshot(snapshot);

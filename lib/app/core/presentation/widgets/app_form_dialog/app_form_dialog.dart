@@ -155,73 +155,117 @@ class _AppFormDialogState extends State<AppFormDialog> {
       ],
       FocusScope(key: _formFocusScopeKey, child: widget.child),
     ];
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppText(
+          widget.titleKey,
+          type: AppTextType.titleLarge,
+          maxLines: 2,
+          useEllipsis: true,
+        ),
+        if (widget.subtitleKey != null) ...[
+          ui.spacing.gap(AppSpacing.xs),
+          AppText(
+            widget.subtitleKey!,
+            type: AppTextType.bodySmall,
+            maxLines: 2,
+            useEllipsis: true,
+          ),
+        ],
+      ],
+    );
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppIconButton(
+          AppIcons.deleteSweep,
+          tooltipKey: TemplateKeys.clearAllFields,
+          color: ui.theme.colors.error,
+          onPressed: !widget.busy &&
+                  widget.dirty &&
+                  widget.onClearAll != null
+              ? _clearAll
+              : null,
+        ),
+        ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+        AppIconButton(
+          AppIcons.restartAlt,
+          tooltipKey: TemplateKeys.restoreOriginalValues,
+          onPressed: !widget.busy &&
+                  widget.dirty &&
+                  (widget.onRestoreOriginal != null || widget.onReset != null)
+              ? _restoreOriginal
+              : null,
+        ),
+        ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+        AppIconButton(
+          AppIcons.close,
+          tooltipKey: TemplateKeys.closeForm,
+          onPressed: widget.busy ? null : _requestClose,
+        ),
+      ],
+    );
     final header = Padding(
-      padding: ui.padding.all(AppSpacing.lg),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
+      padding: ui.padding.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: ScreenEngine.isMobile(context)
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppText(widget.titleKey, type: AppTextType.titleLarge),
-                if (widget.subtitleKey != null) ...[
-                  ui.spacing.gap(AppSpacing.xs),
-                  AppText(widget.subtitleKey!, type: AppTextType.bodySmall),
-                ],
+                title,
+                ui.spacing.gap(AppSpacing.sm),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: actions,
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: title),
+                actions,
               ],
             ),
-          ),
-          AppIconButton(
-            AppIcons.deleteSweep,
-            tooltipKey: TemplateKeys.clearAllFields,
-            color: ui.theme.colors.error,
-            onPressed: !widget.busy &&
-                    widget.dirty &&
-                    widget.onClearAll != null
-                ? _clearAll
-                : null,
-          ),
-          AppIconButton(
-            AppIcons.restartAlt,
-            tooltipKey: TemplateKeys.restoreOriginalValues,
-            onPressed: !widget.busy &&
-                    widget.dirty &&
-                    (widget.onRestoreOriginal != null || widget.onReset != null)
-                ? _restoreOriginal
-                : null,
-          ),
-          AppIconButton(
-            AppIcons.close,
-            tooltipKey: TemplateKeys.closeForm,
-            onPressed: widget.busy ? null : _requestClose,
-          ),
-        ],
-      ),
+    );
+    final cancelButton = AppButton(
+      widget.cancelLabelKey ?? CommonKeys.cancel,
+      variant: AppButtonVariant.outlined,
+      onPressed: widget.busy ? null : _requestClose,
+    );
+    final saveButton = AppButton(
+      widget.saveLabelKey ?? CommonKeys.save,
+      isLoading: widget.busy,
+      onPressed: widget.busy ||
+              !widget.saveEnabled ||
+              (widget.isEditing && !widget.dirty)
+          ? null
+          : _save,
     );
     final footer = Padding(
-      padding: ui.padding.all(AppSpacing.lg),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          AppButton(
-            widget.cancelLabelKey ?? CommonKeys.cancel,
-            variant: AppButtonVariant.outlined,
-            onPressed: widget.busy ? null : _requestClose,
-          ),
-          ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-          AppButton(
-            widget.saveLabelKey ?? CommonKeys.save,
-            isLoading: widget.busy,
-            onPressed: widget.busy ||
-                    !widget.saveEnabled ||
-                    (widget.isEditing && !widget.dirty)
-                ? null
-                : _save,
-          ),
-        ],
+      padding: ui.padding.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
+      child: ScreenEngine.isMobile(context)
+          ? Row(
+              children: [
+                Expanded(child: cancelButton),
+                ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+                Expanded(child: saveButton),
+              ],
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                cancelButton,
+                ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
+                saveButton,
+              ],
+            ),
     );
-
     if (isDialog) {
       return Column(
         mainAxisSize: MainAxisSize.min,

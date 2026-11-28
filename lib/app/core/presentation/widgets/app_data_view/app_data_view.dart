@@ -194,6 +194,7 @@ class AppDataView<T> extends StatelessWidget {
     // A phone must never inherit a wide table preference from another
     // device class; cards are the safe, readable mobile representation.
     if (ScreenEngine.isMobile(context) &&
+        mode == AppViewMode.table &&
         supportedModes.contains(AppViewMode.cards)) {
       return AppViewMode.cards;
     }
