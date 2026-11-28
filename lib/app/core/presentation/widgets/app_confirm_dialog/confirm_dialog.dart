@@ -46,6 +46,7 @@ Future<bool> showConfirmDialog(
   required AppKey titleKey,
   required AppKey messageKey,
   Map<String, String>? messageArgs,
+  Map<String, String>? titleArgs,
   ConfirmDialogSeverity severity = ConfirmDialogSeverity.normal,
   List<AppKey> impactKeys = const [],
   String? targetName,
