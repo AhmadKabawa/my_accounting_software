@@ -225,7 +225,7 @@ void main() {
       expect(names.toSet().length, names.length, reason: 'duplicate name');
     });
 
-    test('allRoutes lists every route declared in the features', () {
+    test('registeredRoutes lists every route declared in the features', () {
       final files = _featureRouteFiles().toList();
       expect(files, isNotEmpty, reason: 'no *_routes.dart file was found');
 
@@ -238,7 +238,7 @@ void main() {
           .fold<int>(0, (sum, n) => sum + n);
 
       expect(
-        buildRouteRegistry(
+        buildRegisteredRouteRegistry(
           signupEnabled: true,
           forgotPasswordEnabled: true,
           onboardingEnabled: true,
