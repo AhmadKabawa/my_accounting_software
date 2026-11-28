@@ -66,6 +66,7 @@ abstract final class CrudConfirmations {
     BuildContext context, {
     required bool isActive,
     required String targetName,
+    Object? dedupeKey,
     required AppKey titleKey,
     required AppKey messageKey,
     Map<String, String>? messageArgs,
