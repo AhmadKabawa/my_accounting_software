@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -47,7 +48,7 @@ CrudListConfig<
 >
 sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
     CrudListConfig(
-      screenId: 'catalog.sizeGroupSizes',
+      screenId: 'catalog.size_group_sizes',
       titleKey: SizeSystemsKeys.sizesTitle,
       manageAccess: Permissions.masterData.manage,
       searchHintKey: SizeSystemsKeys.searchHint,
@@ -179,13 +180,14 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
             gridBuilder: _card,
             icon: AppIcons.catalog,
             emptyTitleKey: SizeSystemsKeys.emptySizes,
-            emptyDescriptionKey: SizeSystemsKeys.addSize,
+            emptyDescriptionKey: SizeSystemsKeys.emptySizesDescription,
             noResultsTitleKey: SizeSystemsKeys.noResults,
-            noResultsDescriptionKey: SizeSystemsKeys.noResults,
+            noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
           ),
     );
 
-Widget _card(BuildContext context, CatalogSize size) => Column(
+Widget _card(BuildContext context, CatalogSize size) => AppCard(
+  child: Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     AppText.raw(size.name, type: AppTextType.titleMedium),
@@ -196,4 +198,5 @@ Widget _card(BuildContext context, CatalogSize size) => Column(
     SizeCountText(size.productCount),
     SizeStatusBadge(isActive: size.isActive),
   ],
+  ),
 );
