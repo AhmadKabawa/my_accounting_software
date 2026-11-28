@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_view/
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -88,7 +89,7 @@ get attributesListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
-  capabilities: const CrudCapabilities(duplicate: true, bulkSelection: false),
+  capabilities: const CrudCapabilities(duplicate: true, bulkSelection: true),
   providersWrapper: (child) => BlocProvider<AttributeStatsCubit>(
     create: (_) => sl<AttributeStatsCubit>()..load(),
     child: child,
@@ -119,6 +120,18 @@ get attributesListConfig => CrudListConfig(
     canDelete: (item) => item.canDelete,
     hideDeleteWhenCannotDelete: false,
     labels: _labels,
+  ),
+  bulk: CrudBulkConfig<CatalogAttribute, AttributesListCubit>(
+    activateLabelKey: AttributesKeys.bulkActivate,
+    deactivateLabelKey: AttributesKeys.bulkDeactivate,
+    deleteLabelKey: AttributesKeys.bulkDelete,
+    deactivateTitleKey: AttributesKeys.bulkDeactivateTitle,
+    deactivateMessageKey: AttributesKeys.bulkDeactivateMessage,
+    deleteTitleKey: AttributesKeys.bulkDeleteTitle,
+    deleteMessageKey: AttributesKeys.bulkDeleteMessage,
+    activate: (cubit, items) => cubit.bulkActivate(items),
+    deactivate: (cubit, items) => cubit.bulkDeactivate(items),
+    delete: (cubit, items) => cubit.bulkDelete(items),
   ),
   dataSection: (data) =>
       CrudDataSection<
