@@ -67,7 +67,7 @@ CrudListConfig<
 >
 sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
     CrudListConfig(
-      screenId: 'catalog.sizeSystemGroups',
+      screenId: 'catalog.size_groups',
       titleKey: SizeSystemsKeys.groupsTitle,
       manageAccess: Permissions.masterData.manage,
       searchHintKey: SizeSystemsKeys.searchHint,
