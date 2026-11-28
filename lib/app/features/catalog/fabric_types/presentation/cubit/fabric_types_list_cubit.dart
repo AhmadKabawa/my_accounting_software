@@ -13,102 +13,53 @@ import 'package:accounting_software/app/features/catalog/fabric_types/domain/use
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/localization/fabric_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/cubit/fabric_types_list_effect.dart';
 
-class FabricTypesListCubit
-    extends
-        PagedListCubit<
-          CatalogFabricType,
-          FabricTypeListQuery,
-          FabricTypesListEffect
-        > {
+class FabricTypesListCubit extends PagedListCubit<CatalogFabricType, FabricTypeListQuery, FabricTypesListEffect> {
   FabricTypesListCubit({
-    required GetFabricTypesUseCase getItems,
-    required SetFabricTypeActiveUseCase setActive,
-    required DeleteFabricTypeUseCase deleteItem,
-    required super.flashMessages,
-  }) : _get = getItems,
-       _set = setActive,
-       _delete = deleteItem,
-       super(
-         initialQuery: const FabricTypeListQuery(
-           page: AppConfig.defaultPage,
-           pageSize: AppConfig.defaultPageSize,
-         ),
-       );
+    required GetFabricTypesUseCase getItems, required SetFabricTypeActiveUseCase setActive,
+    required DeleteFabricTypeUseCase deleteItem, required super.flashMessages,
+  }) : _get = getItems, _set = setActive, _delete = deleteItem,
+       super(initialQuery: const FabricTypeListQuery(page: AppConfig.defaultPage, pageSize: AppConfig.defaultPageSize));
   final GetFabricTypesUseCase _get;
   final SetFabricTypeActiveUseCase _set;
   final DeleteFabricTypeUseCase _delete;
   @override
-  Future<Either<Failure, PagedResult<CatalogFabricType>>> fetch(
-    FabricTypeListQuery query,
-  ) => _get(query);
+  Future<Either<Failure, PagedResult<CatalogFabricType>>> fetch(FabricTypeListQuery query) => _get(query);
   @override
-  Future<Either<Failure, Unit>> deleteItem(CatalogFabricType item) =>
-      _delete(DeleteFabricTypeParams(item.id));
+  Future<Either<Failure, Unit>> deleteItem(CatalogFabricType item) => _delete(DeleteFabricTypeParams(item.id));
   @override
   AppKey get deletedMessageKey => FabricTypesKeys.deleted;
   @override
-  FabricTypesListEffect buildMutationEffect(PagedMutationKind kind) =>
-      FabricTypesMutatedEffect(switch (kind) {
-        PagedMutationKind.created => FabricTypesMutationKind.created,
-        PagedMutationKind.updated => FabricTypesMutationKind.updated,
-        PagedMutationKind.statusChanged =>
-          FabricTypesMutationKind.statusChanged,
-        PagedMutationKind.deleted => FabricTypesMutationKind.deleted,
-      });
-  Future<void> setStatus(FabricTypeStatusFilter value) =>
-      applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
-  Future<void> setSort(FabricTypeSortField field, bool ascending) =>
-      setSorts([FabricTypeSort(field, ascending)]);
-  Future<void> setSorts(List<FabricTypeSort> sorts) =>
-      applyQueryAndLoad(state.query.withSorts(sorts));
+  FabricTypesListEffect buildMutationEffect(PagedMutationKind kind) => FabricTypesMutatedEffect(switch (kind) {
+    PagedMutationKind.created => FabricTypesMutationKind.created,
+    PagedMutationKind.updated => FabricTypesMutationKind.updated,
+    PagedMutationKind.statusChanged => FabricTypesMutationKind.statusChanged,
+    PagedMutationKind.deleted => FabricTypesMutationKind.deleted,
+  });
+  Future<void> setStatus(FabricTypeStatusFilter value) => applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
+  Future<void> setSort(FabricTypeSortField field, bool ascending) => setSorts([FabricTypeSort(field, ascending)]);
+  Future<void> setSorts(List<FabricTypeSort> sorts) => applyQueryAndLoad(state.query.withSorts(sorts));
+  Future<void> setCategory(FabricCategory? value) => applyQueryAndLoad(state.query.copyWith(category: value, clearCategory: value == null, page: 1));
   Future<Either<Failure, Unit>> activate(int id) => runMutation(
     () => _set(SetFabricTypeActiveParams(id: id, isActive: true)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: FabricTypesKeys.statusUpdated,
-    flashFailure: true,
-    rowId: id,
+    kind: PagedMutationKind.statusChanged, successMessage: FabricTypesKeys.statusUpdated,
+    flashFailure: true, rowId: id,
   );
   Future<Either<Failure, Unit>> deactivate(int id) => runMutation(
     () => _set(SetFabricTypeActiveParams(id: id, isActive: false)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: FabricTypesKeys.statusUpdated,
-    flashFailure: true,
-    rowId: id,
+    kind: PagedMutationKind.statusChanged, successMessage: FabricTypesKeys.statusUpdated,
+    flashFailure: true, rowId: id,
   );
-  Future<BulkResult<CatalogFabricType>> bulkActivate(
-    Iterable<CatalogFabricType> items,
-  ) => runBulk(
-    items: items,
-    action: (item) =>
-        _set(SetFabricTypeActiveParams(id: item.id, isActive: true)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: FabricTypesKeys.statusUpdated,
+  Future<BulkResult<CatalogFabricType>> bulkActivate(Iterable<CatalogFabricType> items) => runBulk(
+    items: items, action: (item) => _set(SetFabricTypeActiveParams(id: item.id, isActive: true)),
+    kind: PagedMutationKind.statusChanged, successMessage: FabricTypesKeys.statusUpdated,
   );
-  Future<BulkResult<CatalogFabricType>> bulkDeactivate(
-    Iterable<CatalogFabricType> items,
-  ) => runBulk(
-    items: items,
-    action: (item) =>
-        _set(SetFabricTypeActiveParams(id: item.id, isActive: false)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: FabricTypesKeys.statusUpdated,
+  Future<BulkResult<CatalogFabricType>> bulkDeactivate(Iterable<CatalogFabricType> items) => runBulk(
+    items: items, action: (item) => _set(SetFabricTypeActiveParams(id: item.id, isActive: false)),
+    kind: PagedMutationKind.statusChanged, successMessage: FabricTypesKeys.statusUpdated,
   );
-  Future<BulkResult<CatalogFabricType>> bulkDelete(
-    Iterable<CatalogFabricType> items,
-  ) => runBulk(
-    items: items,
-    action: (item) => _delete(DeleteFabricTypeParams(item.id)),
-    kind: PagedMutationKind.deleted,
-    successMessage: FabricTypesKeys.deleted,
+  Future<BulkResult<CatalogFabricType>> bulkDelete(Iterable<CatalogFabricType> items) => runBulk(
+    items: items, action: (item) => _delete(DeleteFabricTypeParams(item.id)),
+    kind: PagedMutationKind.deleted, successMessage: FabricTypesKeys.deleted,
   );
-  Future<void> onSaved({required bool isNew}) => reloadAfterMutation(
-    isNew ? PagedMutationKind.created : PagedMutationKind.updated,
-  );
-  Future<void> setCategory(String? value) => applyQueryAndLoad(
-    state.query.copyWith(
-      category: value,
-      clearCategory: value == null,
-      page: 1,
-    ),
-  );
+  Future<void> onSaved({required bool isNew}) => reloadAfterMutation(isNew ? PagedMutationKind.created : PagedMutationKind.updated);
 }
