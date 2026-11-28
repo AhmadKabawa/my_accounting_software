@@ -105,15 +105,14 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       emptyState: CrudEmptyState(
         icon: icon,
         emptyTitleKey: emptyTitleKey,
-        emptyDescriptionKey:
-            emptyDescriptionKey.key == emptyTitleKey.key
-                ? CatalogUiKeys.emptyDescription
-                : emptyDescriptionKey,
+        emptyDescriptionKey: emptyDescriptionKey.key == emptyTitleKey.key
+            ? CatalogUiKeys.emptyDescription
+            : emptyDescriptionKey,
         noResultsTitleKey: noResultsTitleKey,
         noResultsDescriptionKey:
             noResultsDescriptionKey.key == noResultsTitleKey.key
-                ? CatalogUiKeys.emptyDescription
-                : noResultsDescriptionKey,
+            ? CatalogUiKeys.emptyDescription
+            : noResultsDescriptionKey,
         hasActiveFilters: data.query.hasActiveFilters,
         addAction: data.addAction,
       ),
