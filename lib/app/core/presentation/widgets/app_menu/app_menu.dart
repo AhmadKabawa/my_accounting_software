@@ -10,6 +10,7 @@ class AppMenuEntry {
     required this.onSelected,
     this.icon,
     this.enabled = true,
+    this.description,
     this.requiresUnsavedChangesCheck = false,
     this.onSelectedAsync,
     this.onSelectedGuardedAsync,
@@ -34,7 +35,6 @@ class AppMenu extends StatelessWidget {
     this.icon,
     this.labelKey,
     this.enabled = true,
-    this.description,
   });
 
   final List<AppMenuEntry> entries;

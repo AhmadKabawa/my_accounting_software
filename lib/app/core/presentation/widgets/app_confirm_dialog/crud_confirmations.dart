@@ -97,10 +97,17 @@ abstract final class CrudConfirmations {
       severity: ConfirmDialogSeverity.warning,
       onConfirm: () async {
         final result = await onDeactivate();
-        return result.fold((failure) => failure.messageKey, (_) {
-          _showStatusUndo(context, targetName: targetName, undo: onActivate);
-          return null;
-        });
+        return result.fold(
+          (failure) => failure.messageKey,
+          (_) {
+            _showStatusUndo(
+              context,
+              targetName: targetName,
+              undo: onActivate,
+            );
+            return null;
+          },
+        );
       },
     );
   }
