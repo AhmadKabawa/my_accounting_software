@@ -7,10 +7,11 @@ import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
@@ -23,7 +24,6 @@ import 'package:accounting_software/app/features/catalog/attributes/presentation
 import 'package:accounting_software/app/features/catalog/attributes/presentation/cubit/attribute_stats/attribute_stats_cubit.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/cubit/attribute_stats/attribute_stats_state.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/dialogs/attribute_editor_launcher.dart';
-import 'package:accounting_software/app/features/catalog/attributes/presentation/widgets/attribute_delete_action.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/widgets/attributes_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/sections/attribute_stats_section.dart';
@@ -115,6 +115,9 @@ get attributesListConfig => CrudListConfig(
     activate: (cubit, item) => cubit.activate(item.id),
     deactivate: (cubit, item) => cubit.deactivate(item.id),
     isActive: (item) => item.isActive,
+    delete: (cubit, item) => cubit.delete(item),
+    canDelete: (item) => item.canDelete,
+    hideDeleteWhenCannotDelete: false,
     labels: _labels,
   ),
   dataSection: (data) =>
@@ -132,7 +135,28 @@ get attributesListConfig => CrudListConfig(
             flex: 3,
             cellBuilder: (_, item) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [AppText.raw(item.name), AppText.raw(item.code)],
+              children: [
+              AppText.raw(item.name),
+              AppText.raw(item.code),
+              Wrap(
+                spacing: context.ui.spacing.xs,
+                runSpacing: context.ui.spacing.xs,
+                children: [
+                  if (item.isRequired)
+                    const AppBadge(
+                      label: AttributesKeys.requiredBadge,
+                      tone: AppBadgeTone.warning,
+                      size: AppBadgeSize.small,
+                    ),
+                  if (item.isVariantOption)
+                    const AppBadge(
+                      label: AttributesKeys.variantOptionBadge,
+                      tone: AppBadgeTone.info,
+                      size: AppBadgeSize.small,
+                    ),
+                ],
+              ),
+            ],
             ),
           ),
           DataTableColumn(
@@ -142,7 +166,7 @@ get attributesListConfig => CrudListConfig(
                 AppText(_typeLabel(context, item.dataType)),
           ),
           DataTableColumn(
-            labelKey: AttributesKeys.unit,
+            labelKey: AttributesKeys.unitOrOptionSet,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (context, item) => AppText.raw(
               item.dataType == AttributeDataType.option
@@ -151,6 +175,28 @@ get attributesListConfig => CrudListConfig(
                   : item.unitName ??
                         AttributesKeys.unknown.tr(context: context),
             ),
+          ),
+          DataTableColumn(
+            labelKey: AttributesKeys.requiredBadge,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (_, item) => item.isRequired
+                ? const AppBadge(
+                    label: AttributesKeys.requiredBadge,
+                    tone: AppBadgeTone.warning,
+                    size: AppBadgeSize.small,
+                  )
+                : const SizedBox.shrink(),
+          ),
+          DataTableColumn(
+            labelKey: AttributesKeys.variantOptionBadge,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (_, item) => item.isVariantOption
+                ? const AppBadge(
+                    label: AttributesKeys.variantOptionBadge,
+                    tone: AppBadgeTone.info,
+                    size: AppBadgeSize.small,
+                  )
+                : const SizedBox.shrink(),
           ),
           DataTableColumn(
             labelKey: AttributesKeys.filterable,
@@ -175,20 +221,12 @@ get attributesListConfig => CrudListConfig(
         statusColumn: CrudStatusColumnConfig<CatalogAttribute>(
           labelKey: AttributesKeys.status,
           isActive: (item) => item.isActive,
-          badgeBuilder: (_, item) => AppText(
-            item.isActive ? AttributesKeys.active : AttributesKeys.inactive,
+          badgeBuilder: (_, item) => AppStatusBadge(
+            isActive: item.isActive,
+            activeLabel: AttributesKeys.active,
+            inactiveLabel: AttributesKeys.inactive,
           ),
         ),
-        extraRowActions: (context, item) => item.canDelete
-            ? [
-                AppRowAction(
-                  icon: AppIcons.delete,
-                  labelKey: AttributesKeys.delete,
-                  destructive: true,
-                  onPressed: () => confirmDeleteAttribute(context, item),
-                ),
-              ]
-            : const [],
         cardBuilder: (context, item) => AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,8 +234,28 @@ get attributesListConfig => CrudListConfig(
               AppText.raw(item.name),
               AppText.raw(item.code),
               AppText(_typeLabel(context, item.dataType)),
-              AppText(
-                item.isActive ? AttributesKeys.active : AttributesKeys.inactive,
+              Wrap(
+                spacing: context.ui.spacing.xs,
+                runSpacing: context.ui.spacing.xs,
+                children: [
+                  if (item.isRequired)
+                    const AppBadge(
+                      label: AttributesKeys.requiredBadge,
+                      tone: AppBadgeTone.warning,
+                      size: AppBadgeSize.small,
+                    ),
+                  if (item.isVariantOption)
+                    const AppBadge(
+                      label: AttributesKeys.variantOptionBadge,
+                      tone: AppBadgeTone.info,
+                      size: AppBadgeSize.small,
+                    ),
+                ],
+              ),
+              AppStatusBadge(
+                isActive: item.isActive,
+                activeLabel: AttributesKeys.active,
+                inactiveLabel: AttributesKeys.inactive,
               ),
             ],
           ),
