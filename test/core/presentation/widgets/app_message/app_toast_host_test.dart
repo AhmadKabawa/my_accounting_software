@@ -129,4 +129,37 @@ void main() {
 
     expect(find.text('Saved'), findsNothing);
   });
+  testWidgets('desktop toast aligns to the directional end in RTL', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.rtl,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => MessageViewWidgets.showMessage(
+                context,
+                message: 'RTL toast',
+                type: MessageType.success,
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+
+    final position = tester.getTopLeft(find.text('RTL toast'));
+    expect(position.dx, lessThan(640));
+    expect(position.dy, greaterThan(0));
+  });
+
 }
