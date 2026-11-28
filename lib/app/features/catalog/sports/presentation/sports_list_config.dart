@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
@@ -169,11 +170,7 @@ get sportsListConfig => CrudListConfig(
             labelKey: SportsKeys.description,
             priority: DataTableColumnPriority.secondary,
             flex: 3,
-            cellBuilder: (_, sport) => AppText.raw(
-              sport.description ?? '',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+            cellBuilder: (_, sport) => ValueOrDash(value: sport.description, maxLines: 2),
           ),
         ],
         labels: _crudLabels,
