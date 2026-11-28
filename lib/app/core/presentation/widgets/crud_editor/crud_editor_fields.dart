@@ -40,6 +40,35 @@ class CrudEditorFields extends ChangeNotifier {
     return false;
   }
 
+  /// Captures the current values so a destructive form action can be undone.
+  Map<String, String> snapshot() => {
+    for (final entry in _controllers.entries)
+      entry.key: entry.value.text,
+  };
+
+  /// Clears all managed text fields.
+  void clearAll() => restoreSnapshot({
+    for (final name in _controllers.keys) name: '',
+  });
+
+  /// Restores a previously captured editor snapshot.
+  void restoreSnapshot(Map<String, String> values) {
+    _resetting = true;
+    try {
+      for (final entry in _controllers.entries) {
+        final value = values[entry.key] ?? '';
+        if (entry.value.text == value) continue;
+        entry.value.value = TextEditingValue(
+          text: value,
+          selection: TextSelection.collapsed(offset: value.length),
+        );
+      }
+    } finally {
+      _resetting = false;
+    }
+    notifyListeners();
+  }
+
   /// Restores every field to the values captured when this editor opened.
   ///
   /// Create forms return to their initial defaults; edit forms return to the

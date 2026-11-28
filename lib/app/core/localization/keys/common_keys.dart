@@ -19,7 +19,8 @@ enum CommonKeys implements AppKey {
   pageNotFound(ar: 'الصفحة غير موجودة', en: 'Page not found'),
   goHome(ar: 'العودة للرئيسية', en: 'Go home'),
   updatedAt(ar: 'آخر تحديث', en: 'Updated at'),
-  noValue(ar: '—', en: '—');
+  noValue(ar: '—', en: '—'),
+  undo(ar: 'تراجع', en: 'Undo');
 
   const CommonKeys({required this.ar, required this.en});
 

@@ -135,6 +135,26 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     await widget.onSave();
   }
 
+  VoidCallback? _clearFields() {
+    final snapshot = widget.fields.snapshot();
+    widget.fields.clearAll();
+    if (!mounted) return null;
+    setState(() => _failure = null);
+    return () => widget.fields.restoreSnapshot(snapshot);
+  }
+
+  VoidCallback? _restoreFields() {
+    final snapshot = widget.fields.snapshot();
+    widget.fields.reset();
+    widget.onReset?.call();
+    if (!mounted) return null;
+    setState(() {
+      _failure = null;
+      _formKey = GlobalKey<FormState>();
+    });
+    return () => widget.fields.restoreSnapshot(snapshot);
+  }
+
   void _reset() {
     widget.fields.reset();
     widget.onReset?.call();
@@ -180,12 +200,13 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
           subtitleKey: widget.labels.subtitle,
           saveLabelKey: widget.labels.save,
           cancelLabelKey: widget.labels.cancel,
-          resetLabelKey: widget.mode == CrudEditorMode.add
-              ? TemplateKeys.clearContent
-              : TemplateKeys.reset,
-          resetMessageKey: widget.mode == CrudEditorMode.add
-              ? TemplateKeys.clearFormConfirmation
-              : TemplateKeys.resetFormConfirmation,
+          isEditing: widget.mode == CrudEditorMode.edit,
+          onClearAll: widget.mode == CrudEditorMode.add
+              ? _clearFields
+              : null,
+          onRestoreOriginal: widget.mode == CrudEditorMode.edit
+              ? _restoreFields
+              : null,
           onReset: _reset,
           busy: busy,
           saveEnabled: !busy,

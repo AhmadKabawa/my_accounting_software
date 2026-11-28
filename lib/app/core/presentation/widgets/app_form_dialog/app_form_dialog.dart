@@ -5,6 +5,9 @@ import 'package:accounting_software/app/core/localization/keys/template_keys.dar
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -29,6 +32,9 @@ class AppFormDialog extends StatefulWidget {
     this.resetLabelKey,
     this.resetMessageKey,
     this.onReset,
+    this.onClearAll,
+    this.onRestoreOriginal,
+    this.isEditing = false,
     this.saveEnabled = true,
     this.busy = false,
     this.dirty = false,
@@ -42,7 +48,11 @@ class AppFormDialog extends StatefulWidget {
   final AppKey? cancelLabelKey;
   final AppKey? resetLabelKey;
   final AppKey? resetMessageKey;
+  @Deprecated('Use onRestoreOriginal; reset is now an immediate header action.')
   final VoidCallback? onReset;
+  final VoidCallback? Function()? onClearAll;
+  final VoidCallback? Function()? onRestoreOriginal;
+  final bool isEditing;
   final Future<void> Function() onSave;
   final bool saveEnabled;
   final bool busy;
@@ -63,40 +73,41 @@ class _AppFormDialogState extends State<AppFormDialog> {
 
     final confirmed = await showConfirmDialog(
       context,
-      titleKey: widget.titleKey,
+      titleKey: TemplateKeys.ignoreChangesQuestion,
       messageKey: TemplateKeys.unsavedChanges,
-      severity: ConfirmDialogSeverity.warning,
-      confirmLabelKey: TemplateKeys.leaveWithoutSaving,
-      cancelLabelKey: CommonKeys.cancel,
+      severity: ConfirmDialogSeverity.critical,
+      confirmLabelKey: TemplateKeys.discardChanges,
+      cancelLabelKey: TemplateKeys.continueEditing,
     );
     if (confirmed && mounted && !widget.busy) {
       Navigator.of(context).pop(false);
     }
   }
 
-  Future<void> _requestReset() async {
-    final reset = widget.onReset;
-    final message = widget.resetMessageKey;
-    final label = widget.resetLabelKey;
-    if (widget.busy ||
-        !widget.dirty ||
-        reset == null ||
-        message == null ||
-        label == null) {
-      return;
-    }
-
-    final confirmed = await showConfirmDialog(
+  void _showUndoMessage(AppKey messageKey, VoidCallback? undo) {
+    if (!mounted) return;
+    MessageViewWidgets.showMessage(
       context,
-      titleKey: widget.titleKey,
-      messageKey: message,
-      severity: ConfirmDialogSeverity.warning,
-      confirmLabelKey: label,
-      cancelLabelKey: CommonKeys.cancel,
+      messageKey: messageKey,
+      type: MessageType.success,
+      actionKey: undo == null ? null : CommonKeys.undo,
+      onAction: undo,
     );
-    if (confirmed && mounted && !widget.busy && widget.dirty) {
-      reset();
+  }
+
+  void _clearAll() {
+    if (widget.busy || !widget.dirty) return;
+    final undo = widget.onClearAll?.call();
+    _showUndoMessage(TemplateKeys.fieldsCleared, undo);
+  }
+
+  void _restoreOriginal() {
+    if (widget.busy || !widget.dirty) return;
+    final undo = widget.onRestoreOriginal?.call();
+    if (undo == null && widget.onReset != null) {
+      widget.onReset!();
     }
+    _showUndoMessage(TemplateKeys.valuesRestored, undo);
   }
 
   Future<void> _save() async {
@@ -134,43 +145,66 @@ class _AppFormDialogState extends State<AppFormDialog> {
     ];
     final header = Padding(
       padding: ui.padding.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          AppText(widget.titleKey, type: AppTextType.titleLarge),
-          if (widget.subtitleKey != null) ...[
-            ui.spacing.gap(AppSpacing.xs),
-            AppText(widget.subtitleKey!, type: AppTextType.bodySmall),
-          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppText(widget.titleKey, type: AppTextType.titleLarge),
+                if (widget.subtitleKey != null) ...[
+                  ui.spacing.gap(AppSpacing.xs),
+                  AppText(widget.subtitleKey!, type: AppTextType.bodySmall),
+                ],
+              ],
+            ),
+          ),
+          AppIconButton(
+            AppIcons.deleteSweep,
+            tooltipKey: TemplateKeys.clearAllFields,
+            color: ui.theme.colors.error,
+            onPressed: !widget.busy &&
+                    widget.dirty &&
+                    widget.onClearAll != null
+                ? _clearAll
+                : null,
+          ),
+          AppIconButton(
+            AppIcons.restartAlt,
+            tooltipKey: TemplateKeys.restoreOriginalValues,
+            onPressed: !widget.busy &&
+                    widget.dirty &&
+                    (widget.onRestoreOriginal != null || widget.onReset != null)
+                ? _restoreOriginal
+                : null,
+          ),
+          AppIconButton(
+            AppIcons.close,
+            tooltipKey: TemplateKeys.closeForm,
+            onPressed: widget.busy ? null : _requestClose,
+          ),
         ],
       ),
     );
     final footer = Padding(
       padding: ui.padding.all(AppSpacing.lg),
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: ui.spacing.sm,
-        runSpacing: ui.spacing.sm,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           AppButton(
             widget.cancelLabelKey ?? CommonKeys.cancel,
-            variant: AppButtonVariant.text,
+            variant: AppButtonVariant.outlined,
             onPressed: widget.busy ? null : _requestClose,
           ),
-          if (widget.dirty &&
-              !widget.busy &&
-              widget.onReset != null &&
-              widget.resetLabelKey != null &&
-              widget.resetMessageKey != null)
-            AppButton(
-              widget.resetLabelKey!,
-              variant: AppButtonVariant.outlined,
-              onPressed: _requestReset,
-            ),
+          ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
           AppButton(
             widget.saveLabelKey ?? CommonKeys.save,
             isLoading: widget.busy,
-            onPressed: widget.busy || !widget.saveEnabled ? null : _save,
+            onPressed: widget.busy ||
+                    !widget.saveEnabled ||
+                    (widget.isEditing && !widget.dirty)
+                ? null
+                : _save,
           ),
         ],
       ),
@@ -182,14 +216,27 @@ class _AppFormDialogState extends State<AppFormDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
+          Divider(
+            height: AppBorderWidth.thin.of(context),
+            thickness: AppBorderWidth.thin.of(context),
+            color: ui.theme.colors.outlineVariant,
+          ),
           Flexible(
             child: SingleChildScrollView(
-              padding: ui.padding.symmetric(horizontal: AppSpacing.lg),
+              padding: ui.padding.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: content,
               ),
             ),
+          ),
+          Divider(
+            height: AppBorderWidth.thin.of(context),
+            thickness: AppBorderWidth.thin.of(context),
+            color: ui.theme.colors.outlineVariant,
           ),
           footer,
         ],
@@ -201,14 +248,27 @@ class _AppFormDialogState extends State<AppFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
+        Divider(
+          height: AppBorderWidth.thin.of(context),
+          thickness: AppBorderWidth.thin.of(context),
+          color: ui.theme.colors.outlineVariant,
+        ),
         Expanded(
           child: SingleChildScrollView(
-            padding: ui.padding.symmetric(horizontal: AppSpacing.lg),
+            padding: ui.padding.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.sm,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: content,
             ),
           ),
+        ),
+        Divider(
+          height: AppBorderWidth.thin.of(context),
+          thickness: AppBorderWidth.thin.of(context),
+          color: ui.theme.colors.outlineVariant,
         ),
         footer,
       ],
