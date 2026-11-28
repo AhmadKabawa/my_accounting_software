@@ -149,27 +149,27 @@ get attributesListConfig => CrudListConfig(
             cellBuilder: (context, item) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              AppText.raw(item.name),
-              AppText.raw(item.code),
-              Wrap(
-                spacing: context.ui.spacing.xs,
-                runSpacing: context.ui.spacing.xs,
-                children: [
-                  if (item.isRequired)
-                    const AppBadge(
-                      label: AttributesKeys.requiredBadge,
-                      tone: AppBadgeTone.warning,
-                      size: AppBadgeSize.small,
-                    ),
-                  if (item.isVariantOption)
-                    const AppBadge(
-                      label: AttributesKeys.variantOptionBadge,
-                      tone: AppBadgeTone.info,
-                      size: AppBadgeSize.small,
-                    ),
-                ],
-              ),
-            ],
+                AppText.raw(item.name),
+                AppText.raw(item.code),
+                Wrap(
+                  spacing: context.ui.spacing.xs,
+                  runSpacing: context.ui.spacing.xs,
+                  children: [
+                    if (item.isRequired)
+                      const AppBadge(
+                        label: AttributesKeys.requiredBadge,
+                        tone: AppBadgeTone.warning,
+                        size: AppBadgeSize.small,
+                      ),
+                    if (item.isVariantOption)
+                      const AppBadge(
+                        label: AttributesKeys.variantOptionBadge,
+                        tone: AppBadgeTone.info,
+                        size: AppBadgeSize.small,
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
           DataTableColumn(

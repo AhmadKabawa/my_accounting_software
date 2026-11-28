@@ -188,15 +188,16 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
 
 Widget _card(BuildContext context, CatalogSize size) => AppCard(
   child: Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    AppText.raw(size.name, type: AppTextType.titleMedium),
-    SizeCodeText(size.code),
-    AppText.raw(
-      size.numericValue?.toString() ?? CommonKeys.noValue.tr(context: context),
-    ),
-    SizeCountText(size.productCount),
-    SizeStatusBadge(isActive: size.isActive),
-  ],
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppText.raw(size.name, type: AppTextType.titleMedium),
+      SizeCodeText(size.code),
+      AppText.raw(
+        size.numericValue?.toString() ??
+            CommonKeys.noValue.tr(context: context),
+      ),
+      SizeCountText(size.productCount),
+      SizeStatusBadge(isActive: size.isActive),
+    ],
   ),
 );
