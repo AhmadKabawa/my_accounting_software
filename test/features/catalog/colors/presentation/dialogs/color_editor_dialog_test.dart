@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_color_picker/app_color_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
@@ -277,6 +278,7 @@ void main() {
     expect(_controller(tester, 1).text, isEmpty);
     expect(_controller(tester, 2).text, isEmpty);
     expect(_controller(tester, 3).text, isEmpty);
+    expect(find.text(AppColorPickerKeys.noColor.en), findsOneWidget);
     expect(find.text(ColorsKeys.suggestedName.en), findsNothing);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
