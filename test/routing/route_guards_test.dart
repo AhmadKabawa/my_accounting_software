@@ -351,6 +351,7 @@ void main() {
     });
 
     test('dynamic catalog routes are part of the protected registry', () {
+      expect(ProductTypesRoutes.productTypeDetailsName, 'catalog.productTypeDetails');
       expect(
         protectedRoutes,
         contains(ProductTypesRoutes.detailsPath),
