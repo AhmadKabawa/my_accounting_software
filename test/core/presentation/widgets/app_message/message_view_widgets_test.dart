@@ -10,10 +10,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/me
 
 import '../../../../helpers/localized_app.dart';
 
-Finder _toastMaterial(String text) => find.ancestor(
-  of: find.text(text),
-  matching: find.byType(Material),
-).first;
+Finder _toastMaterial(String text) =>
+    find.ancestor(of: find.text(text), matching: find.byType(Material)).first;
 
 Future<Material> showToast(
   WidgetTester tester,
@@ -86,11 +84,7 @@ void main() {
         MessageType.info: light.pillInfo.container,
       };
       for (final entry in expected.entries) {
-        final toast = await showToast(
-          tester,
-          entry.key,
-          text: entry.key.name,
-        );
+        final toast = await showToast(tester, entry.key, text: entry.key.name);
         expect(toast.color, entry.value, reason: entry.key.name);
         await _closeToast(tester);
       }
@@ -132,11 +126,7 @@ void main() {
       expect(wide, inInclusiveRange(360, 420));
       await _closeToast(tester);
 
-      await showToast(
-        tester,
-        MessageType.info,
-        size: const Size(360, 800),
-      );
+      await showToast(tester, MessageType.info, size: const Size(360, 800));
       final phone = tester.getSize(_toastMaterial('msg')).width;
       expect(phone, lessThan(360));
       expect(phone, greaterThan(300));
