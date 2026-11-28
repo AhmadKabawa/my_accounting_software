@@ -10,6 +10,6 @@ void main() {
     expect(value.day, 1);
     expect(value.hour, 3);
     expect(value.minute, 30);
-    expect(value.isUtc, isFalse);
+    expect(value.isUtc, isTrue);
   });
 }
