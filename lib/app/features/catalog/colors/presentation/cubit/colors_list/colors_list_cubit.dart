@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/entity/catalog_color.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/entity/color_list_query.dart';
+import 'package:accounting_software/app/features/catalog/colors/domain/failures/color_failures.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/usecase/get_colors_use_case.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/usecase/delete_color_use_case.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/usecase/set_color_active_use_case.dart';
@@ -41,7 +42,7 @@ class ColorsListCubit
 
   @override
   Future<Either<Failure, Unit>> deleteItem(CatalogColor item) =>
-      _deleteColor(DeleteColorParams(item.id));
+      _deleteIfUnused(item);
 
   @override
   AppKey get deletedMessageKey => ColorsKeys.deleted;
@@ -105,10 +106,15 @@ class ColorsListCubit
   Future<BulkResult<CatalogColor>> bulkDelete(Iterable<CatalogColor> colors) =>
       runBulk(
         items: colors,
-        action: (color) => _deleteColor(DeleteColorParams(color.id)),
+        action: _deleteIfUnused,
         kind: PagedMutationKind.deleted,
         successMessage: ColorsKeys.deleted,
       );
+
+    Future<Either<Failure, Unit>> _deleteIfUnused(CatalogColor color) {
+    if (!color.canDelete) return const Left(ColorInUseFailure());
+    return _deleteColor(DeleteColorParams(color.id));
+  }
 
   Future<void> onColorSaved({required bool isNew}) => reloadAfterMutation(
     isNew ? PagedMutationKind.created : PagedMutationKind.updated,
