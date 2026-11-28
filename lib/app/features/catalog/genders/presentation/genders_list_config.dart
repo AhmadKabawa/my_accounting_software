@@ -155,7 +155,7 @@ get gendersListConfig => CrudListConfig(
           ),
           DataTableColumn(
             labelKey: GendersKeys.sortOrder,
-            sortKey: 'order',
+            sortKey: 'sort_order',
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (_, gender) =>
@@ -186,7 +186,7 @@ get gendersListConfig => CrudListConfig(
             GenderStatusBadge(gender),
           ],
         ),
-        icon: AppIcons.catalog,
+        icon: AppIcons.genders,
         emptyTitleKey: GendersKeys.empty,
         emptyDescriptionKey: GendersKeys.noResults,
         noResultsTitleKey: GendersKeys.noResults,
