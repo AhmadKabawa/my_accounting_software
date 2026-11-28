@@ -34,16 +34,26 @@ class ViewModeCubit extends Cubit<AppViewMode?> {
   /// Stable responsive class name: mobile, tablet, or desktop.
   final String deviceClass;
 
+  AppViewMode _forDevice(AppViewMode mode) =>
+      deviceClass == 'mobile' && mode == AppViewMode.table
+      ? AppViewMode.cards
+      : mode;
+
   Future<void> restore() async {
     final stored = AppViewMode.tryParse(
       await _settings.getViewMode(screenId, deviceClass: deviceClass),
     );
-    if (!isClosed && stored != null) emit(stored);
+    if (!isClosed && stored != null) emit(_forDevice(stored));
   }
 
   Future<void> select(AppViewMode mode) async {
-    if (mode == state) return;
-    emit(mode);
-    await _settings.setViewMode(screenId, mode.name, deviceClass: deviceClass);
+    final selected = _forDevice(mode);
+    if (selected == state) return;
+    emit(selected);
+    await _settings.setViewMode(
+      screenId,
+      selected.name,
+      deviceClass: deviceClass,
+    );
   }
 }
