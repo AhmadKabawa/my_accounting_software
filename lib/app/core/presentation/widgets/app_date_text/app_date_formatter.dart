@@ -1,8 +1,10 @@
-import 'package:intl/intl.dart';
+import 'package:flutter/material.dart';
 
 /// Date formatting helpers for the application's fixed Syria time zone.
 ///
 /// Syria is represented as UTC+03:00 without daylight-saving transitions.
+/// The returned DateTime carries Syria wall-clock fields in a UTC container,
+/// so formatting is independent of the device's local time zone.
 abstract final class AppDateFormatter {
   static const Duration syriaOffset = Duration(hours: 3);
 
@@ -11,17 +13,15 @@ abstract final class AppDateFormatter {
 
   static String format(
     DateTime value, {
-    required String locale,
-    String? pattern,
+    required MaterialLocalizations localizations,
   }) {
     final date = toSyria(value);
-    return pattern == null
-        ? DateFormat.yMMMd(locale).add_jm().format(date)
-        : DateFormat(pattern, locale).format(date);
+    return '${localizations.formatMediumDate(date)} '
+        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
   }
 
   static String formatDate(
     DateTime value, {
-    required String locale,
-  }) => DateFormat.yMMMd(locale).format(toSyria(value));
+    required MaterialLocalizations localizations,
+  }) => localizations.formatMediumDate(toSyria(value));
 }
