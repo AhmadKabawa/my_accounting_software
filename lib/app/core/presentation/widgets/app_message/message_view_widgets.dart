@@ -175,10 +175,9 @@ class MessageViewWidgets {
         : (message ?? '');
     final argsIdentity = messageArgs == null
         ? ''
-        : (messageArgs.entries.toList()
-              ..sort((a, b) => a.key.compareTo(b.key)))
-            .map((entry) => '${entry.key}=${entry.value}')
-            .join('&');
+        : (messageArgs.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
+              .map((entry) => '${entry.key}=${entry.value}')
+              .join('&');
     final identity = '${type.name}|$text|$argsIdentity|${dedupeKey ?? ''}';
     final overlay = Overlay.of(context, rootOverlay: true);
     final host = _toastHosts[overlay] ??= AppToastHost._(overlay);
@@ -294,9 +293,7 @@ class AppToastHost extends ChangeNotifier {
         () => remove(message.identity),
       );
     }
-    _entry ??= OverlayEntry(
-      builder: (_) => _ToastOverlay(controller: this),
-    );
+    _entry ??= OverlayEntry(builder: (_) => _ToastOverlay(controller: this));
     if (!_inserted) {
       overlay.insert(_entry!);
       _inserted = true;
