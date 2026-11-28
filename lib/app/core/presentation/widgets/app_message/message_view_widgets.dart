@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -55,6 +57,8 @@ class MessageViewWidgets {
     bool isDialog = false,
     AppKey? actionKey,
     VoidCallback? onAction,
+    Map<String, String>? messageArgs,
+    Object? dedupeKey,
   }) {
     assert(
       messageKey != null || message != null,
@@ -146,13 +150,14 @@ class MessageViewWidgets {
       message: message,
       actionKey: actionKey,
       onAction: onAction,
+      messageArgs: messageArgs,
+      dedupeKey: dedupeKey,
     );
   }
 
-  /// SnackBars currently queued or visible per messenger, by "type|text": a
-  /// message already on screen is not queued again. Keyed by the messenger so
-  /// state never leaks between apps or tests.
-  static final Expando<Set<String>> _visibleSnacks = Expando('snacks');
+  /// One overlay host per root Overlay. Duplicate identity includes the
+  /// translated message, its arguments and an optional record-specific key.
+  static final Expando<_ToastController> _toastHosts = Expando('toastHosts');
 
   static void _showSnackBar(
     BuildContext context, {
@@ -162,84 +167,32 @@ class MessageViewWidgets {
     required String? message,
     required AppKey? actionKey,
     required VoidCallback? onAction,
+    required Map<String, String>? messageArgs,
+    required Object? dedupeKey,
   }) {
     final text = messageKey != null
-        ? messageKey.tr(context: context)
+        ? messageKey.tr(context: context, namedArgs: messageArgs)
         : (message ?? '');
-    final id = '${type.name}|$text';
-    final messenger = ScaffoldMessenger.of(context);
-    final visible = _visibleSnacks[messenger] ??= <String>{};
-    if (!visible.add(id)) return;
-    final mobile = ScreenEngine.isMobile(context);
-    final shape = RoundedRectangleBorder(
-      borderRadius: AppSurfaceShape.tableBand.circular(context),
-      side: BorderSide(
-        color: style.foreground,
-        width: AppBorderWidth.thin.of(context),
+    final argsIdentity = messageArgs == null
+        ? ''
+        : (messageArgs.entries.toList()
+              ..sort((a, b) => a.key.compareTo(b.key)))
+            .map((entry) => '${entry.key}=${entry.value}')
+            .join('&');
+    final identity = '${type.name}|$text|$argsIdentity|${dedupeKey ?? ''}';
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final host = _toastHosts[overlay] ??= _ToastController(overlay);
+    host.show(
+      _ToastMessage(
+        identity: identity,
+        text: text,
+        type: type,
+        style: style,
+        actionKey: actionKey,
+        onAction: onAction,
       ),
     );
-    final hasAction = actionKey != null && onAction != null;
-
-    final controller = messenger.showSnackBar(
-      SnackBar(
-        // The whole bar is one live region: announced when it appears.
-        content: Semantics(
-          liveRegion: true,
-          container: true,
-          child: Row(
-            children: [
-              ExcludeSemantics(
-                child: AppIcon(
-                  style.icon,
-                  size: AppIconSize.md,
-                  color: style.foreground,
-                ),
-              ),
-              context.ui.spacing.gap(AppSpacing.sm),
-              Expanded(
-                child: AppText.raw(
-                  text,
-                  type: AppTextType.bodyMedium,
-                  color: style.foreground,
-                  maxLines: _snackMaxLines,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (hasAction)
-                AppButton(
-                  actionKey,
-                  variant: AppButtonVariant.text,
-                  size: AppButtonSize.small,
-                  onPressed: () {
-                    messenger.hideCurrentSnackBar();
-                    onAction();
-                  },
-                ),
-              AppIconButton(
-                AppIcons.close,
-                tooltipKey: MessageKeys.close,
-                size: AppButtonSize.small,
-                color: style.foreground,
-                onPressed: messenger.hideCurrentSnackBar,
-              ),
-            ],
-          ),
-        ),
-        backgroundColor: style.background,
-        behavior: SnackBarBehavior.floating,
-        // A phone: screen width minus margins. Larger: a limited width.
-        margin: mobile ? context.ui.padding.all(AppSpacing.md) : null,
-        width: mobile
-            ? null
-            : context.ui.size.width(AppComponentSize.snackBarWidth),
-        shape: shape,
-        elevation: 0,
-      ),
-    );
-    controller.closed.whenComplete(() => visible.remove(id));
   }
-
-  static const _snackMaxLines = 3;
 
   /// يُخفي أعلى رسالة Dialog/Loading مفتوحة فقط.
   ///
@@ -303,6 +256,190 @@ class MessageViewWidgets {
   }) => key != null
       ? AppText(key, type: type, color: color)
       : AppText.raw(raw ?? '', type: type, color: color);
+}
+
+class _ToastMessage {
+  _ToastMessage({
+    required this.identity,
+    required this.text,
+    required this.type,
+    required this.style,
+    required this.actionKey,
+    required this.onAction,
+  });
+
+  final String identity;
+  final String text;
+  final MessageType type;
+  final _MessageStyle style;
+  final AppKey? actionKey;
+  final VoidCallback? onAction;
+  Timer? timer;
+}
+
+class _ToastController extends ChangeNotifier {
+  _ToastController(this.overlay);
+
+  final OverlayState overlay;
+  final List<_ToastMessage> messages = [];
+  OverlayEntry? _entry;
+
+  void show(_ToastMessage message) {
+    if (messages.any((item) => item.identity == message.identity)) return;
+    messages.add(message);
+    if (message.type != MessageType.error) {
+      message.timer = Timer(
+        const Duration(seconds: 3),
+        () => remove(message.identity),
+      );
+    }
+    _entry ??= OverlayEntry(
+      builder: (_) => _ToastOverlay(controller: this),
+    );
+    if (!_entry!.mounted) overlay.insert(_entry!);
+    notifyListeners();
+  }
+
+  void remove(String identity) {
+    final index = messages.indexWhere((item) => item.identity == identity);
+    if (index < 0) return;
+    messages[index].timer?.cancel();
+    messages.removeAt(index);
+    if (messages.isEmpty) {
+      _entry?.remove();
+      _entry = null;
+    } else {
+      notifyListeners();
+    }
+  }
+
+  void clear() {
+    for (final message in messages) {
+      message.timer?.cancel();
+    }
+    messages.clear();
+    _entry?.remove();
+    _entry = null;
+  }
+}
+
+class _ToastOverlay extends StatelessWidget {
+  const _ToastOverlay({required this.controller});
+
+  final _ToastController controller;
+
+  @override
+  Widget build(BuildContext context) => Positioned.fill(
+    child: SafeArea(
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          if (controller.messages.isEmpty) return const SizedBox.shrink();
+          final mobile = ScreenEngine.isMobile(context);
+          final stack = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final message in controller.messages)
+                Padding(
+                  padding: context.ui.padding.only(bottom: AppSpacing.sm),
+                  child: _ToastCard(
+                    message: message,
+                    onClose: () => controller.remove(message.identity),
+                  ),
+                ),
+            ],
+          );
+          return Align(
+            alignment: mobile
+                ? Alignment.topCenter
+                : AlignmentDirectional.topEnd,
+            child: Padding(
+              padding: context.ui.padding.all(AppSpacing.md),
+              child: mobile
+                  ? SizedBox(width: double.infinity, child: stack)
+                  : ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: context.ui.size.width(
+                          AppComponentSize.snackBarWidth,
+                        ),
+                      ),
+                      child: stack,
+                    ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class _ToastCard extends StatelessWidget {
+  const _ToastCard({required this.message, required this.onClose});
+
+  final _ToastMessage message;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = message.style;
+    final hasAction = message.actionKey != null && message.onAction != null;
+    return Material(
+      color: style.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppSurfaceShape.tableBand.circular(context),
+        side: BorderSide(
+          color: style.foreground,
+          width: AppBorderWidth.thin.of(context),
+        ),
+      ),
+      child: Padding(
+        padding: context.ui.padding.all(AppSpacing.md),
+        child: Semantics(
+          liveRegion: true,
+          container: true,
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: AppIcon(
+                  style.icon,
+                  size: AppIconSize.md,
+                  color: style.foreground,
+                ),
+              ),
+              context.ui.spacing.gap(AppSpacing.sm),
+              Expanded(
+                child: AppText.raw(
+                  message.text,
+                  type: AppTextType.bodyMedium,
+                  color: style.foreground,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (hasAction)
+                AppButton(
+                  message.actionKey!,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  onPressed: () {
+                    onClose();
+                    message.onAction!();
+                  },
+                ),
+              AppIconButton(
+                AppIcons.close,
+                tooltipKey: MessageKeys.close,
+                size: AppButtonSize.small,
+                color: style.foreground,
+                onPressed: onClose,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// ألوان وأيقونة كل نوع رسالة (غير loading). [background] هادئة و[foreground]
