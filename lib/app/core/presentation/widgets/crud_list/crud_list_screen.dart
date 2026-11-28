@@ -123,7 +123,11 @@ class _CrudListBody<
             sortAscending: config.sort.tableAscending(state.query),
             onSort: (key, ascending) =>
                 config.sort.applyTable(cubit, DataTableSort(key, ascending)),
-            viewModes: config.viewModes,
+            viewModes: ScreenEngine.isMobile(context)
+                ? config.viewModes
+                      .where((mode) => mode != AppViewMode.table)
+                      .toList()
+                : config.viewModes,
             viewMode: mode,
             onViewModeChanged: (next) {
               cubit.selection.clear();
