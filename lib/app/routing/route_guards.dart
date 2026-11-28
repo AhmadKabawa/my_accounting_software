@@ -26,8 +26,8 @@ Set<String> buildPublicRoutes({
 
 final Set<String> publicRoutes = buildPublicRoutes();
 
-/// Session-protected paths are derived from the feature route registry.
-/// Adding a route to a feature's all list automatically classifies it here.
+/// Session-protected paths are derived from the complete route registry.
+/// Feature routes and dynamic GoRouter destinations are classified together.
 final Set<String> protectedRoutes = registeredRoutes
     .map((route) => route.path)
     .where((path) => !publicRoutes.contains(path))
