@@ -11,6 +11,51 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/me
 
 import '../../../../helpers/localized_app.dart';
 
+Finder _toastMaterial(String text) => find.ancestor(
+  of: find.text(text),
+  matching: find.byType(Material),
+).first;
+
+Future<Material> showToast(
+  WidgetTester tester,
+  MessageType type, {
+  String text = 'msg',
+  AppKey? actionKey,
+  VoidCallback? onAction,
+  ThemeData? theme,
+  Size size = const Size(1200, 800),
+}) async {
+  setScreenSize(tester, size);
+  await tester.pumpWidget(
+    buildTestApp(
+      theme: theme ?? AppTheme.light(),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => MessageViewWidgets.showMessage(
+              context,
+              message: text,
+              type: type,
+              actionKey: actionKey,
+              onAction: onAction,
+            ),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('go'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  return tester.widget<Material>(_toastMaterial(text));
+}
+
+Future<void> _closeToast(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('إغلاق').last);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _pump(
   WidgetTester tester,
   void Function(BuildContext context) onTap,
@@ -30,42 +75,7 @@ Future<void> _pump(
 void main() {
   setUp(() => useTranslations(const Locale('ar')));
 
-  Future<SnackBar> showSnack(
-    WidgetTester tester,
-    MessageType type, {
-    String text = 'msg',
-    AppKey? actionKey,
-    VoidCallback? onAction,
-    ThemeData? theme,
-    Size size = const Size(1200, 800),
-  }) async {
-    setScreenSize(tester, size);
-    await tester.pumpWidget(
-      buildTestApp(
-        theme: theme ?? AppTheme.light(),
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => MessageViewWidgets.showMessage(
-                context,
-                message: text,
-                type: type,
-                actionKey: actionKey,
-                onAction: onAction,
-              ),
-              child: const Text('go'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('go'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    return tester.widget<SnackBar>(find.byType(SnackBar));
-  }
-
-  group('SnackBar', () {
+  group('Toast', () {
     testWidgets('quiet pill background per type, never another type\'s', (
       tester,
     ) async {
@@ -77,38 +87,39 @@ void main() {
         MessageType.info: light.pillInfo.container,
       };
       for (final entry in expected.entries) {
-        final bar = await showSnack(tester, entry.key, text: entry.key.name);
-        expect(bar.backgroundColor, entry.value, reason: entry.key.name);
-        tester
-            .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-            .clearSnackBars();
-        await tester.pumpAndSettle();
+        final toast = await showToast(
+          tester,
+          entry.key,
+          text: entry.key.name,
+        );
+        expect(toast.color, entry.value, reason: entry.key.name);
+        await _closeToast(tester);
       }
       expect(expected[MessageType.error], isNot(expected[MessageType.success]));
     });
 
     testWidgets('the semantic icon is actually drawn', (tester) async {
-      await showSnack(tester, MessageType.error);
+      await showToast(tester, MessageType.error);
       expect(
         find.descendant(
-          of: find.byType(SnackBar),
+          of: _toastMaterial('msg'),
           matching: find.byType(AppIcon),
         ),
-        findsWidgets,
+        findsOneWidget,
       );
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
     });
 
     testWidgets('has a close button that dismisses it', (tester) async {
-      await showSnack(tester, MessageType.info);
+      await showToast(tester, MessageType.info);
       await tester.tap(find.byTooltip('إغلاق'));
       await tester.pumpAndSettle();
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('msg'), findsNothing);
     });
 
     testWidgets('optional action fires and closes', (tester) async {
       var undone = 0;
-      await showSnack(
+      await showToast(
         tester,
         MessageType.success,
         actionKey: CommonKeys.retry,
@@ -117,26 +128,25 @@ void main() {
       await tester.tap(find.text('إعادة المحاولة'));
       await tester.pumpAndSettle();
       expect(undone, 1);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('msg'), findsNothing);
     });
 
-    testWidgets('limited width on desktop, full width on a phone', (
+    testWidgets('limited width on desktop and full available width on phone', (
       tester,
     ) async {
-      final wide = await showSnack(tester, MessageType.info);
-      expect(wide.width, isNotNull);
-      expect(wide.margin, isNull);
-      tester
-          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-          .clearSnackBars();
-      await tester.pumpAndSettle();
-      final phone = await showSnack(
+      await showToast(tester, MessageType.info);
+      final wide = tester.getSize(_toastMaterial('msg')).width;
+      expect(wide, inInclusiveRange(360, 420));
+      await _closeToast(tester);
+
+      await showToast(
         tester,
         MessageType.info,
         size: const Size(360, 800),
       );
-      expect(phone.width, isNull);
-      expect(phone.margin, isNotNull);
+      final phone = tester.getSize(_toastMaterial('msg')).width;
+      expect(phone, lessThan(360));
+      expect(phone, greaterThan(300));
     });
 
     testWidgets('the same message is not shown twice while visible', (
@@ -166,10 +176,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('same'), findsOneWidget);
-      tester
-          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-          .clearSnackBars();
-      await tester.pumpAndSettle();
+      await _closeToast(tester);
       expect(find.text('same'), findsNothing);
     });
 
@@ -180,17 +187,14 @@ void main() {
         MessageType.warning,
         MessageType.info,
       ]) {
-        await showSnack(tester, type, theme: AppTheme.dark(), text: type.name);
+        await showToast(tester, type, theme: AppTheme.dark(), text: type.name);
         expect(tester.takeException(), isNull);
-        tester
-            .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-            .clearSnackBars();
-        await tester.pumpAndSettle();
+        await _closeToast(tester);
       }
     });
 
     testWidgets('long text is capped, not stretched', (tester) async {
-      await showSnack(tester, MessageType.warning, text: 'long ' * 200);
+      await showToast(tester, MessageType.warning, text: 'long ' * 200);
       expect(tester.takeException(), isNull);
     });
   });
@@ -241,7 +245,6 @@ void main() {
   });
 
   group('hideMessage never closes a page', () {
-    // Page A opens page B; B's context is captured for direct calls.
     late BuildContext pageB;
 
     Future<void> openPageB(WidgetTester tester) async {
@@ -373,7 +376,7 @@ void main() {
       expect(find.text('foreign'), findsOneWidget);
     });
 
-    testWidgets('leaves a SnackBar alone', (tester) async {
+    testWidgets('leaves a toast alone', (tester) async {
       await openPageB(tester);
       MessageViewWidgets.showMessage(pageB, message: 'saved');
       await tester.pump();

@@ -9,9 +9,7 @@ abstract final class AppIcons {
   static const email = AppIconData.material(Icons.mail_outline);
   static const lock = AppIconData.material(Icons.lock_outline);
   static const visibility = AppIconData.material(Icons.visibility_outlined);
-  static const visibilityOff = AppIconData.material(
-    Icons.visibility_off_outlined,
-  );
+  static const visibilityOff = AppIconData.material(Icons.visibility_off_outlined);
   static const person = AppIconData.material(Icons.person_outline);
   static const phone = AppIconData.material(Icons.phone_outlined);
   static const pin = AppIconData.material(Icons.pin_outlined);
@@ -31,13 +29,9 @@ abstract final class AppIcons {
   static const sports = AppIconData.material(Icons.sports_soccer_outlined);
   static const tags = AppIconData.material(Icons.label_outline);
   static const sizeSystems = AppIconData.material(Icons.format_size);
-  static const careInstructions = AppIconData.material(
-    Icons.local_laundry_service_outlined,
-  );
+  static const careInstructions = AppIconData.material(Icons.local_laundry_service_outlined);
   static const seasons = AppIconData.material(Icons.wb_sunny_outlined);
-  static const collections = AppIconData.material(
-    Icons.collections_bookmark_outlined,
-  );
+  static const collections = AppIconData.material(Icons.collections_bookmark_outlined);
   static const countries = AppIconData.material(Icons.public_outlined);
   static const add = AppIconData.material(Icons.add_outlined);
 
@@ -46,9 +40,7 @@ abstract final class AppIcons {
   static const payment = AppIconData.material(Icons.payments_outlined);
   static const customers = AppIconData.material(Icons.groups_outlined);
   static const reports = AppIconData.material(Icons.bar_chart_outlined);
-  static const cash = AppIconData.material(
-    Icons.account_balance_wallet_outlined,
-  );
+  static const cash = AppIconData.material(Icons.account_balance_wallet_outlined);
   static const receivable = AppIconData.material(Icons.south_west);
   static const payable = AppIconData.material(Icons.north_east);
   static const trendUp = AppIconData.material(Icons.trending_up);
@@ -69,9 +61,7 @@ abstract final class AppIcons {
   static const warning = AppIconData.material(Icons.warning_amber_outlined);
   static const close = AppIconData.material(Icons.close_outlined);
   static const copy = AppIconData.material(Icons.content_copy_outlined);
-  static const notifications = AppIconData.material(
-    Icons.notifications_outlined,
-  );
+  static const notifications = AppIconData.material(Icons.notifications_outlined);
   static const more = AppIconData.material(Icons.more_vert);
   static const back = AppIconData.material(Icons.arrow_back);
   static const sidebarCollapse = AppIconData.material(Icons.menu_open);
