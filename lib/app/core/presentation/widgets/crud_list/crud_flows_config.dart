@@ -59,9 +59,7 @@ class CrudFlowsConfig<T, C> {
 
   Map<String, String> _messageArgsFor(T item) {
     final args = messageArgs?.call(item);
-    return args == null || args.isEmpty
-        ? {'name': itemLabel(item)}
-        : args;
+    return args == null || args.isEmpty ? {'name': itemLabel(item)} : args;
   }
 
   /// Rows can be deleted: the callback and the label group are both present.

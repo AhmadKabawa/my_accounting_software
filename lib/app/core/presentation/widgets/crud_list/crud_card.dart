@@ -59,10 +59,7 @@ class CrudCard extends StatelessWidget {
                     child: image,
                   ),
                 ),
-                context.ui.spacing.gap(
-                  AppSpacing.md,
-                  axis: Axis.horizontal,
-                ),
+                context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
               ],
               Expanded(
                 child: Column(
@@ -85,8 +82,7 @@ class CrudCard extends StatelessWidget {
                 ),
               ),
               if (status != null) status!,
-              if (actions.isNotEmpty)
-                AppRowActions(overflow: actions),
+              if (actions.isNotEmpty) AppRowActions(overflow: actions),
             ],
           ),
           if (info.isNotEmpty) ...[
