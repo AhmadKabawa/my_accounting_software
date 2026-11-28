@@ -364,12 +364,8 @@ class _ToastOverlay extends StatelessWidget {
               padding: context.ui.padding.all(AppSpacing.md),
               child: mobile
                   ? SizedBox(width: double.infinity, child: stack)
-                  : ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: context.ui.size.width(
-                          AppComponentSize.snackBarWidth,
-                        ),
-                      ),
+                  : SizedBox(
+                      width: context.ui.size.width(AppComponentSize.toastWidth),
                       child: stack,
                     ),
             ),
