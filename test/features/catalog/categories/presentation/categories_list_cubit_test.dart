@@ -65,6 +65,27 @@ void main() {
     },
   );
 
+  test('flat sorting works without filters and clear resets it', () async {
+    final repository = FakeCategoriesRepository(
+      categories: [
+        _category(1),
+        _category(2),
+        _category(3),
+      ],
+    );
+    final cubit = _cubit(repository);
+    await cubit.load();
+
+    cubit.setSort(CategorySortField.name, false);
+
+    expect(cubit.state.query.hasActiveFilters, isFalse);
+    expect(cubit.state.result!.items.map((row) => row.id), [3, 2, 1]);
+    await cubit.clearFilters();
+    expect(cubit.state.query.sortField, CategorySortField.sortOrder);
+    expect(cubit.state.query.sortAscending, isTrue);
+    await cubit.close();
+  });
+
   test('status filtering and page changes are local and flat', () async {
     final repository = FakeCategoriesRepository(
       categories: List.generate(30, (index) => _category(index + 1)),
