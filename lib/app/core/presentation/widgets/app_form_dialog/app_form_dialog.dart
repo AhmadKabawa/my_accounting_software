@@ -64,6 +64,9 @@ class AppFormDialog extends StatefulWidget {
 }
 
 class _AppFormDialogState extends State<AppFormDialog> {
+  final _formFocusScopeKey = GlobalKey<FocusScopeState>();
+  bool _autofocusRequested = false;
+
   Future<void> _requestClose() async {
     if (widget.busy) return;
     if (!widget.dirty) {
@@ -116,7 +119,16 @@ class _AppFormDialogState extends State<AppFormDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
+  Widget build(BuildContext context) {
+    if (!widget.isEditing && !_autofocusRequested) {
+      _autofocusRequested = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final focusContext = _formFocusScopeKey.currentContext;
+        if (focusContext != null) FocusScope.of(focusContext).nextFocus();
+      });
+    }
+    return CallbackShortcuts(
     bindings: {const SingleActivator(LogicalKeyboardKey.escape): _requestClose},
     child: Focus(
       autofocus: true,
@@ -129,6 +141,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
       ),
     ),
   );
+  }
 
   Widget _buildSurface(BuildContext context) {
     final ui = context.ui;
@@ -141,7 +154,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
         ),
         ui.spacing.gap(AppSpacing.md),
       ],
-      widget.child,
+      FocusScope(key: _formFocusScopeKey, child: widget.child),
     ];
     final header = Padding(
       padding: ui.padding.all(AppSpacing.lg),
