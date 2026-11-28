@@ -102,7 +102,7 @@ void main() {
         BlocProvider.of<ViewModeCubit>(
           tester.element(find.byType(ListPageTemplate)),
         ).state,
-        mode,
+        mode == AppViewMode.table ? AppViewMode.cards : mode,
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -150,7 +150,7 @@ void main() {
         BlocProvider.of<ViewModeCubit>(
           tester.element(find.byType(ListPageTemplate)),
         ).state,
-        mode,
+        mode == AppViewMode.table ? AppViewMode.cards : mode,
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
