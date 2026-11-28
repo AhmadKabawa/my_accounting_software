@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/failures/validation_failure.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -9,7 +8,6 @@ import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/entity/catalog_color.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/entity/color_list_query.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/usecase/get_colors_use_case.dart';
-import 'package:accounting_software/app/features/catalog/colors/domain/failures/color_failures.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/usecase/delete_color_use_case.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/usecase/set_color_active_use_case.dart';
 import 'package:accounting_software/app/features/catalog/colors/presentation/cubit/colors_list/colors_list_effect.dart';
@@ -44,17 +42,6 @@ class ColorsListCubit
   @override
   Future<Either<Failure, Unit>> deleteItem(CatalogColor item) =>
       _deleteColor(DeleteColorParams(item.id));
-
-  @override
-  Failure? beforeDelete(CatalogColor item) {
-    if (item.productCount == null || item.componentCount == null) {
-      return const ValidationFailure(messageKey: ColorsKeys.usageUnknown);
-    }
-    if (!item.canDelete) {
-      return const ColorInUseFailure();
-    }
-    return null;
-  }
 
   @override
   AppKey get deletedMessageKey => ColorsKeys.deleted;
@@ -118,12 +105,7 @@ class ColorsListCubit
   Future<BulkResult<CatalogColor>> bulkDelete(Iterable<CatalogColor> colors) =>
       runBulk(
         items: colors,
-        action: (color) {
-          final failure = beforeDelete(color);
-          return failure == null
-              ? _deleteColor(DeleteColorParams(color.id))
-              : Future.value(Left<Failure, Unit>(failure));
-        },
+        action: (color) => _deleteColor(DeleteColorParams(color.id)),
         kind: PagedMutationKind.deleted,
         successMessage: ColorsKeys.deleted,
       );
