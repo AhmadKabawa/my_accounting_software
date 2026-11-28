@@ -6,7 +6,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -64,7 +63,7 @@ class AppFormDialog extends StatefulWidget {
 }
 
 class _AppFormDialogState extends State<AppFormDialog> {
-  final _formFocusScopeKey = GlobalKey<FocusScopeState>();
+  final _formFocusScopeKey = GlobalKey();
   bool _autofocusRequested = false;
 
   Future<void> _requestClose() async {
@@ -129,20 +128,18 @@ class _AppFormDialogState extends State<AppFormDialog> {
       });
     }
     return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): _requestClose,
-      },
-      child: Focus(
-        autofocus: true,
-        child: PopScope(
-          canPop: !widget.busy && !widget.dirty,
-          onPopInvokedWithResult: (didPop, result) {
-            if (!didPop) _requestClose();
-          },
-          child: _buildSurface(context),
-        ),
+    bindings: {const SingleActivator(LogicalKeyboardKey.escape): _requestClose},
+    child: Focus(
+      autofocus: true,
+      child: PopScope(
+        canPop: !widget.busy && !widget.dirty,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop) _requestClose();
+        },
+        child: _buildSurface(context),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildSurface(BuildContext context) {
@@ -178,15 +175,16 @@ class _AppFormDialogState extends State<AppFormDialog> {
             AppIcons.deleteSweep,
             tooltipKey: TemplateKeys.clearAllFields,
             color: ui.theme.colors.error,
-            onPressed: !widget.busy && widget.dirty && widget.onClearAll != null
+            onPressed: !widget.busy &&
+                    widget.dirty &&
+                    widget.onClearAll != null
                 ? _clearAll
                 : null,
           ),
           AppIconButton(
             AppIcons.restartAlt,
             tooltipKey: TemplateKeys.restoreOriginalValues,
-            onPressed:
-                !widget.busy &&
+            onPressed: !widget.busy &&
                     widget.dirty &&
                     (widget.onRestoreOriginal != null || widget.onReset != null)
                 ? _restoreOriginal
@@ -214,8 +212,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
           AppButton(
             widget.saveLabelKey ?? CommonKeys.save,
             isLoading: widget.busy,
-            onPressed:
-                widget.busy ||
+            onPressed: widget.busy ||
                     !widget.saveEnabled ||
                     (widget.isEditing && !widget.dirty)
                 ? null

@@ -42,12 +42,14 @@ class CrudEditorFields extends ChangeNotifier {
 
   /// Captures the current values so a destructive form action can be undone.
   Map<String, String> snapshot() => {
-    for (final entry in _controllers.entries) entry.key: entry.value.text,
+    for (final entry in _controllers.entries)
+      entry.key: entry.value.text,
   };
 
   /// Clears all managed text fields.
-  void clearAll() =>
-      restoreSnapshot({for (final name in _controllers.keys) name: ''});
+  void clearAll() => restoreSnapshot({
+    for (final name in _controllers.keys) name: '',
+  });
 
   /// Restores a previously captured editor snapshot.
   void restoreSnapshot(Map<String, String> values) {

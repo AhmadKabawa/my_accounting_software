@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/bloc_effect_listener.dart';
@@ -201,7 +200,9 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
           saveLabelKey: widget.labels.save,
           cancelLabelKey: widget.labels.cancel,
           isEditing: widget.mode == CrudEditorMode.edit,
-          onClearAll: widget.mode == CrudEditorMode.add ? _clearFields : null,
+          onClearAll: widget.mode == CrudEditorMode.add
+              ? _clearFields
+              : null,
           onRestoreOriginal: widget.mode == CrudEditorMode.edit
               ? _restoreFields
               : null,

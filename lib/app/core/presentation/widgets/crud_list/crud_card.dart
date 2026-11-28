@@ -3,7 +3,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
@@ -59,7 +58,10 @@ class CrudCard extends StatelessWidget {
                     child: image,
                   ),
                 ),
-                context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
+                context.ui.spacing.gap(
+                  AppSpacing.md,
+                  axis: Axis.horizontal,
+                ),
               ],
               Expanded(
                 child: Column(
@@ -82,7 +84,8 @@ class CrudCard extends StatelessWidget {
                 ),
               ),
               if (status != null) status!,
-              if (actions.isNotEmpty) AppRowActions(overflow: actions),
+              if (actions.isNotEmpty)
+                AppRowActions(overflow: actions),
             ],
           ),
           if (info.isNotEmpty) ...[

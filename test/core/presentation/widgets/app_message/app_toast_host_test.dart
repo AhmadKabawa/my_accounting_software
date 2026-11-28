@@ -68,11 +68,9 @@ void main() {
 
     await tester.tap(find.text('show'));
     await tester.pump();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) => widget is AppButton && widget.labelKey == CommonKeys.undo,
-      ),
-    );
+    await tester.tap(find.byWidgetPredicate(
+      (widget) => widget is AppButton && widget.labelKey == CommonKeys.undo,
+    ));
     await tester.pump();
 
     expect(undone, isTrue);
@@ -163,4 +161,5 @@ void main() {
     expect(position.dx, lessThan(640));
     expect(position.dy, greaterThan(0));
   });
+
 }

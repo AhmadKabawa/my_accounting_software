@@ -9,23 +9,21 @@ class AppDateText extends StatelessWidget {
     super.key,
     required this.value,
     this.dateOnly = false,
-    this.pattern,
     this.type = AppTextType.bodyMedium,
   });
 
   final DateTime? value;
   final bool dateOnly;
-  final String? pattern;
   final AppTextType type;
 
   @override
   Widget build(BuildContext context) {
     final date = value;
     if (date == null) return AppText(CommonKeys.noValue, type: type);
-    final locale = Localizations.localeOf(context).languageCode;
+    final localizations = MaterialLocalizations.of(context);
     final formatted = dateOnly
-        ? AppDateFormatter.formatDate(date, locale: locale)
-        : AppDateFormatter.format(date, locale: locale, pattern: pattern);
+        ? AppDateFormatter.formatDate(date, localizations: localizations)
+        : AppDateFormatter.format(date, localizations: localizations);
     return AppText.raw(formatted, type: type);
   }
 }
