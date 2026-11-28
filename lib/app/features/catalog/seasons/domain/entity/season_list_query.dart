@@ -1,9 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'season.dart';
 
 enum SeasonStatusFilter { all, active, inactive }
 
 enum SeasonSortField {
+  name('name'),
   startDate('start_date');
 
   const SeasonSortField(this.column);
@@ -40,7 +42,7 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
   @override
   final String search;
   final SeasonStatusFilter status;
-  final String? type;
+  final SeasonType? type;
   final SeasonSortField sortField;
   final bool sortAscending;
   final List<SeasonSort> thenSorts;
@@ -49,21 +51,14 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
   @override
   final int pageSize;
 
-  List<SeasonSort> get sorts => [
-    SeasonSort(sortField, sortAscending),
-    ...thenSorts,
-  ];
+  List<SeasonSort> get sorts => [SeasonSort(sortField, sortAscending), ...thenSorts];
 
   @override
-  bool get hasActiveFilters =>
-      search.isNotEmpty || status != SeasonStatusFilter.all || type != null;
-
+  bool get hasActiveFilters => search.isNotEmpty || status != SeasonStatusFilter.all || type != null;
   @override
   SeasonListQuery withSearch(String value) => copyWith(search: value, page: 1);
-
   @override
   SeasonListQuery withPage(int value) => copyWith(page: value);
-
   @override
   SeasonListQuery cleared() => copyWith(
     search: '',
@@ -84,17 +79,14 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
     );
   }
 
-  bool hasSameSorts(List<SeasonSort> values) {
-    if (values.isEmpty || values.length != sorts.length) return false;
-    return values.asMap().entries.every(
-      (entry) => entry.value == sorts[entry.key],
-    );
-  }
+  bool hasSameSorts(List<SeasonSort> values) =>
+      values.length == sorts.length &&
+      values.asMap().entries.every((entry) => entry.value == sorts[entry.key]);
 
   SeasonListQuery copyWith({
     String? search,
     SeasonStatusFilter? status,
-    String? type,
+    SeasonType? type,
     bool clearType = false,
     SeasonSortField? sortField,
     bool? sortAscending,
@@ -113,14 +105,5 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
   );
 
   @override
-  List<Object?> get props => [
-    search,
-    status,
-    type,
-    sortField,
-    sortAscending,
-    thenSorts,
-    page,
-    pageSize,
-  ];
+  List<Object?> get props => [search, status, type, sortField, sortAscending, thenSorts, page, pageSize];
 }
