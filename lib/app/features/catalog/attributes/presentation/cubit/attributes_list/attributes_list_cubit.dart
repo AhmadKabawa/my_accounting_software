@@ -118,14 +118,21 @@ class AttributesListCubit
     items: items,
     kind: PagedMutationKind.deleted,
     successMessage: AttributesKeys.deleted,
-    action: (item) => item.canDelete
-        ? _deleteAttribute(item.id)
-        : Future.value(
-            const Left(
-              ValidationFailure(messageKey: AttributesKeys.deleteBlocked),
-            ),
-          ),
+    action: _deleteIfAllowed,
   );
+
+  Future<Either<Failure, Unit>> _deleteIfAllowed(
+    CatalogAttribute item,
+  ) {
+    if (!item.canDelete) {
+      return Future.value(
+        const Left(
+          ValidationFailure(messageKey: AttributesKeys.deleteBlocked),
+        ),
+      );
+    }
+    return _deleteAttribute(item.id);
+  }
 
   Future<void> onSaved({required bool isNew}) => reloadAfterMutation(
     isNew ? PagedMutationKind.created : PagedMutationKind.updated,
