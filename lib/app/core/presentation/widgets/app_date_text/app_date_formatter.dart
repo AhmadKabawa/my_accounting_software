@@ -6,8 +6,7 @@ import 'package:intl/intl.dart';
 abstract final class AppDateFormatter {
   static const Duration syriaOffset = Duration(hours: 3);
 
-  static DateTime toSyria(DateTime value) =>
-      value.toUtc().add(syriaOffset);
+  static DateTime toSyria(DateTime value) => value.toUtc().add(syriaOffset);
 
   static String format(
     DateTime value, {
@@ -20,8 +19,6 @@ abstract final class AppDateFormatter {
         : DateFormat(pattern, locale).format(date);
   }
 
-  static String formatDate(
-    DateTime value, {
-    required String locale,
-  }) => DateFormat.yMMMd(locale).format(toSyria(value));
+  static String formatDate(DateTime value, {required String locale}) =>
+      DateFormat.yMMMd(locale).format(toSyria(value));
 }
