@@ -260,9 +260,9 @@ class _AppFormDialogState extends State<AppFormDialog> {
           : Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                cancelButton,
+                Flexible(child: cancelButton),
                 ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-                saveButton,
+                Flexible(child: saveButton),
               ],
             ),
     );
