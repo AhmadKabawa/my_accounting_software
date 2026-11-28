@@ -275,7 +275,7 @@ void main() {
 
     expect(_controller(tester, 0).text, isEmpty);
     expect(_controller(tester, 1).text, isEmpty);
-    expect(_controller(tester, 2).text, '0');
+    expect(_controller(tester, 2).text, isEmpty);
     expect(_controller(tester, 3).text, isEmpty);
     expect(find.text(ColorsKeys.suggestedName.en), findsNothing);
     await tester.pump(const Duration(seconds: 3));
