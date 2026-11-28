@@ -128,8 +128,8 @@ StatusFilterDropdown(
   inactiveKey: FeatureKeys.inactive,
 );
 
-AppDateFormatter.format(date, locale: 'ar');
-AppDateFormatter.formatDate(date, locale: 'en');
+AppDateFormatter.format(date, localizations: MaterialLocalizations.of(context));
+AppDateFormatter.formatDate(date, localizations: MaterialLocalizations.of(context));
 AppDateText(value: date, dateOnly: true);
 ValueOrDash(value: nullableValue);
 
@@ -169,5 +169,5 @@ CrudFlowsConfig(
 
 ## 6. الفحوصات
 - **لم يُشغَّل محلياً:** `dart format`، `flutter analyze`، `flutter test`، تشغيل التطبيق، أو اختبارات Supabase؛ لا تتوفر بيئة Flutter/Supabase في هذه المهمة.
-- **CI:** لم يُتحقق بعد من نتيجة CI عند إنشاء هذا التقرير. سيُذكر اسم الـ workflow والنتيجة في تحديث التقرير بعد تشغيل PR checks.
+- **CI المرحلي:** في تشغيل GitHub Actions رقم \`3042\` نجح تنسيق Dart و\`flutter analyze\`؛ كان \`flutter test\` الكامل قيد التشغيل عند آخر تحديث. هذا التشغيل كان على نسخة سابقة قليلاً من آخر commit، لذلك لا يُعد نتيجة نهائية للفرع الحالي. ستُحدّث النتيجة بعد تشغيل PR checks على آخر commit.
 - **مهم:** الاختبارات المذكورة أعلاه أُضيفت إلى المستودع، ولا تعني أنها نجحت قبل تشغيل CI.
