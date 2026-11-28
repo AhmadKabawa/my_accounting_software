@@ -59,7 +59,9 @@ class CrudFlowsConfig<T, C> {
 
   Map<String, String> _messageArgsFor(T item) {
     final args = messageArgs?.call(item);
-    return args == null || args.isEmpty ? {'name': itemLabel(item)} : args;
+    return args == null || args.isEmpty
+        ? {'name': itemLabel(item)}
+        : args;
   }
 
   /// Rows can be deleted: the callback and the label group are both present.
@@ -89,9 +91,7 @@ class CrudFlowsConfig<T, C> {
   Future<void> deleteItem(BuildContext context, T item) {
     final remove = delete;
     final message = labels.deleteConfirmationMessage;
-    if (remove == null ||
-        labels.deleteConfirmationTitle == null ||
-        message == null) {
+    if (remove == null || labels.deleteConfirmationTitle == null || message == null) {
       return Future<void>.value();
     }
     final cubit = context.read<C>();
