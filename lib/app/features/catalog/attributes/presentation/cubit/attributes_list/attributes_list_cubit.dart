@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -89,6 +90,41 @@ class AttributesListCubit
     successMessage: AttributesKeys.statusUpdated,
     flashFailure: true,
     rowId: id,
+  );
+
+  Future<BulkResult<CatalogAttribute>> bulkActivate(
+    Iterable<CatalogAttribute> items,
+  ) => _bulkSetActive(items, true);
+
+  Future<BulkResult<CatalogAttribute>> bulkDeactivate(
+    Iterable<CatalogAttribute> items,
+  ) => _bulkSetActive(items, false);
+
+  Future<BulkResult<CatalogAttribute>> _bulkSetActive(
+    Iterable<CatalogAttribute> items,
+    bool isActive,
+  ) => runBulk(
+    items: items,
+    kind: PagedMutationKind.statusChanged,
+    successMessage: AttributesKeys.statusUpdated,
+    action: (item) => _setActive(
+      SetAttributeActiveParams(id: item.id, isActive: isActive),
+    ),
+  );
+
+  Future<BulkResult<CatalogAttribute>> bulkDelete(
+    Iterable<CatalogAttribute> items,
+  ) => runBulk(
+    items: items,
+    kind: PagedMutationKind.deleted,
+    successMessage: AttributesKeys.deleted,
+    action: (item) => item.canDelete
+        ? _deleteAttribute(item.id)
+        : Future.value(
+            const Left(
+              ValidationFailure(messageKey: AttributesKeys.deleteBlocked),
+            ),
+          ),
   );
 
   Future<void> onSaved({required bool isNew}) => reloadAfterMutation(
