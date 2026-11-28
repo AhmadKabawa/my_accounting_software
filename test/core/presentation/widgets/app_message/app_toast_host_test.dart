@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/message_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import '../../../../helpers/localized_app.dart';
+
+Future<void> _closeToast(WidgetTester tester) async {
+  await tester.tap(find.byTooltip(MessageKeys.close.en).last);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   setUp(() => useTranslations(const Locale('en')));
@@ -42,6 +48,8 @@ void main() {
 
     expect(find.text('Saved'), findsNWidgets(2));
     expect(find.byType(SnackBar), findsNothing);
+    await _closeToast(tester);
+    await _closeToast(tester);
   });
 
   testWidgets('toast action invokes undo callback', (tester) async {
@@ -100,6 +108,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
 
     expect(find.text('Cannot save'), findsOneWidget);
+    await _closeToast(tester);
   });
 
   testWidgets('success toast expires after three seconds', (tester) async {
@@ -160,6 +169,7 @@ void main() {
     final position = tester.getTopLeft(find.text('RTL toast'));
     expect(position.dx, lessThan(640));
     expect(position.dy, greaterThan(0));
+    await _closeToast(tester);
   });
 
 }
