@@ -39,7 +39,7 @@ CrudListConfig<
   ProductTypesListEffect
 >
 get productTypesListConfig => CrudListConfig(
-  screenId: 'catalog.productTypes',
+  screenId: 'catalog.product_types',
   titleKey: ProductTypesKeys.title,
   manageAccess: Permissions.masterData.manage,
   searchHintKey: ProductTypesKeys.searchHint,
