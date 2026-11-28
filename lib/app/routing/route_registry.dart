@@ -77,12 +77,9 @@ List<RouteItem> buildRegisteredRouteRegistry({
     forgotPasswordEnabled: forgotPasswordEnabled,
     onboardingEnabled: onboardingEnabled,
   ),
-  RouteItem(
-    ProductTypesRoutes.detailsPath,
-    ProductTypesRoutes.productTypeDetailsName,
-  ),
-  RouteItem(SizeSystemsRoutes.groupsPath, SizeSystemsRoutes.groupsName),
-  RouteItem(SizeSystemsRoutes.sizesPath, SizeSystemsRoutes.sizesName),
+  ProductTypesRoutes.productTypeDetails,
+  SizeSystemsRoutes.groupsRoute,
+  SizeSystemsRoutes.sizesRoute,
 ];
 
 /// Stable destinations offered by the home dashboard (dynamic detail routes
