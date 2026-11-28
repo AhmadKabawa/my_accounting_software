@@ -16,7 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 
 enum MessageType { error, success, warning, info, loading }
 
-/// نظام الرسائل الموحد (SnackBar / Dialog / Loading، وبانر داخل الشاشة).
+/// نظام الرسائل الموحد (Toast / Dialog / Loading، وبانر داخل الشاشة).
 ///
 /// - النص: مفتاح ترجمة `messageKey` (المفضل) أو `message` نص جاهز للتوافق.
 ///   الترجمة تتم وقت العرض فتحترم اللغة الحالية.
@@ -26,14 +26,14 @@ enum MessageType { error, success, warning, info, loading }
 ///   في `ExceptionMapper` عبر `Logger`، ولا تُعرض.
 /// - الألوان: خلفية هادئة ونص ملوّن من توكنات الحبات (`AppSaasColors`)، نفس
 ///   مصدر `AppBadge`. الخطأ لا يأخذ لون النجاح أبداً، والأيقونة تُعرض فعلاً.
-/// - SnackBar: نص مختصر (3 أسطر)، أيقونة دلالية، زر إغلاق، وإجراء اختياري
+/// - Toast: نص مختصر (3 أسطر)، أيقونة دلالية، زر إغلاق، وإجراء اختياري
 ///   ([showMessage] `actionKey` + `onAction`)، بعرض محدود على التابلت والديسكتوب.
 ///   الرسالة المكررة (نفس النص والنوع وهي ظاهرة) لا تُعرض مرتين.
 /// - loading: Dialog حاجب مخصص للعمليات التي لا يصح معها التفاعل. حيث يمكن
 ///   مؤشر مضمّن (زر `isLoading`، `refreshing` في القوائم، هياكل Skeleton) يُفضَّل
 ///   ولا يُستعمل هذا الحاجب (قرار UI-04 في docs/design/UI_DECISIONS_LOG.md).
 /// - الأخطاء التي على المستخدم قراءتها كاملة (رفض قاعدة، تحقق) تُعرض داخل
-///   النموذج بـ [failureBanner] لا بـ SnackBar زائل.
+///   النموذج بـ [failureBanner] لا بـ Toast زائل.
 class MessageViewWidgets {
   MessageViewWidgets._();
 
@@ -46,7 +46,7 @@ class MessageViewWidgets {
   ///
   /// مرّر [messageKey] أو [message] (أحدهما على الأقل؛ يُفضَّل المفتاح).
   /// [title] / [titleKey] للعنوان في الـ Dialog فقط.
-  /// [isDialog] لإظهار Dialog بدل SnackBar (لا ينطبق على loading).
+  /// [isDialog] لإظهار Dialog بدل Toast (لا ينطبق على loading).
   static void showMessage(
     BuildContext context, {
     AppKey? messageKey,
@@ -142,7 +142,7 @@ class MessageViewWidgets {
       return;
     }
 
-    _showSnackBar(
+    _showToast(
       context,
       style: style,
       type: type,
@@ -157,9 +157,9 @@ class MessageViewWidgets {
 
   /// One overlay host per root Overlay. Duplicate identity includes the
   /// translated message, its arguments and an optional record-specific key.
-  static final Expando<_ToastController> _toastHosts = Expando('toastHosts');
+  static final Expando<AppToastHost> _toastHosts = Expando('toastHosts');
 
-  static void _showSnackBar(
+  static void _showToast(
     BuildContext context, {
     required _MessageStyle style,
     required MessageType type,
@@ -181,7 +181,7 @@ class MessageViewWidgets {
             .join('&');
     final identity = '${type.name}|$text|$argsIdentity|${dedupeKey ?? ''}';
     final overlay = Overlay.of(context, rootOverlay: true);
-    final host = _toastHosts[overlay] ??= _ToastController(overlay);
+    final host = _toastHosts[overlay] ??= AppToastHost._(overlay);
     host.show(
       _ToastMessage(
         identity: identity,
@@ -200,7 +200,7 @@ class MessageViewWidgets {
   ///   أن يُغلقه، فلا أثر له إن لم توجد رسالة (استدعاء مزدوج آمن).
   /// - يعمل على الـ root navigator كما يفعل `showDialog`، فيصل إلى النافذة
   ///   حتى من سياق داخل ShellRoute (navigator متداخل).
-  /// - لا يمسّ SnackBar: تُخفيها مهلتها أو `ScaffoldMessenger`.
+  /// - لا يمسّ Toast: يُغلق بزر الإغلاق أو بمهلته.
   static void hideMessage(BuildContext context) {
     final navigator = Navigator.maybeOf(context, rootNavigator: true);
     if (navigator == null) return;
@@ -277,12 +277,13 @@ class _ToastMessage {
   Timer? timer;
 }
 
-class _ToastController extends ChangeNotifier {
-  _ToastController(this.overlay);
+class AppToastHost extends ChangeNotifier {
+  AppToastHost._(this.overlay);
 
   final OverlayState overlay;
   final List<_ToastMessage> messages = [];
   OverlayEntry? _entry;
+  bool _inserted = false;
 
   void show(_ToastMessage message) {
     if (messages.any((item) => item.identity == message.identity)) return;
@@ -296,7 +297,10 @@ class _ToastController extends ChangeNotifier {
     _entry ??= OverlayEntry(
       builder: (_) => _ToastOverlay(controller: this),
     );
-    if (!_entry!.mounted) overlay.insert(_entry!);
+    if (!_inserted) {
+      overlay.insert(_entry!);
+      _inserted = true;
+    }
     notifyListeners();
   }
 
@@ -308,6 +312,7 @@ class _ToastController extends ChangeNotifier {
     if (messages.isEmpty) {
       _entry?.remove();
       _entry = null;
+      _inserted = false;
     } else {
       notifyListeners();
     }
@@ -320,13 +325,14 @@ class _ToastController extends ChangeNotifier {
     messages.clear();
     _entry?.remove();
     _entry = null;
+    _inserted = false;
   }
 }
 
 class _ToastOverlay extends StatelessWidget {
   const _ToastOverlay({required this.controller});
 
-  final _ToastController controller;
+  final AppToastHost controller;
 
   @override
   Widget build(BuildContext context) => Positioned.fill(
@@ -342,7 +348,7 @@ class _ToastOverlay extends StatelessWidget {
             children: [
               for (final message in controller.messages)
                 Padding(
-                  padding: context.ui.padding.only(bottom: AppSpacing.sm),
+                  padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
                   child: _ToastCard(
                     message: message,
                     onClose: () => controller.remove(message.identity),

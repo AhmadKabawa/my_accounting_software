@@ -51,6 +51,13 @@ class CrudFlowsConfig<T, C> {
   /// Defaults to the legacy disabled-item behavior for existing screens.
   final bool hideDeleteWhenCannotDelete;
 
+  Map<String, String> _messageArgsFor(T item) {
+    final args = messageArgs?.call(item);
+    return args == null || args.isEmpty
+        ? {'name': itemLabel(item)}
+        : args;
+  }
+
   /// Rows can be deleted: the callback and the label group are both present.
   bool get hasDelete => delete != null && labels.supportsDelete;
 
@@ -87,7 +94,7 @@ class CrudFlowsConfig<T, C> {
       context,
       titleKey: title,
       messageKey: message,
-      messageArgs: messageArgs?.call(item),
+      messageArgs: _messageArgsFor(item),
       targetName: itemLabel(item),
       onDelete: () => remove(cubit, item),
     );
@@ -114,7 +121,9 @@ class CrudFlowsConfig<T, C> {
       targetName: itemLabel(item),
       titleKey: title,
       messageKey: specific?.key ?? message,
-      messageArgs: specific?.args,
+      messageArgs: specific == null || specific.args.isEmpty
+          ? _messageArgsFor(item)
+          : specific.args,
       onActivate: () => enable(cubit, item),
       onDeactivate: () => disable(cubit, item),
     );
