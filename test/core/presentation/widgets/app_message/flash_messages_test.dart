@@ -41,6 +41,8 @@ void main() {
 
     expect(find.text(ErrorKeys.unexpected.ar), findsOneWidget);
     expect(flash.pendingCount, 0);
+    await tester.tap(find.byTooltip('إغلاق'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('with no listener the message waits', (tester) async {

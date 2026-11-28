@@ -108,6 +108,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      await _closeToast(tester);
     });
 
     testWidgets('has a close button that dismisses it', (tester) async {
@@ -147,6 +148,7 @@ void main() {
       final phone = tester.getSize(_toastMaterial('msg')).width;
       expect(phone, lessThan(360));
       expect(phone, greaterThan(300));
+      await _closeToast(tester);
     });
 
     testWidgets('the same message is not shown twice while visible', (
@@ -196,6 +198,7 @@ void main() {
     testWidgets('long text is capped, not stretched', (tester) async {
       await showToast(tester, MessageType.warning, text: 'long ' * 200);
       expect(tester.takeException(), isNull);
+      await _closeToast(tester);
     });
   });
 
@@ -387,6 +390,8 @@ void main() {
 
       expect(find.text('page B'), findsOneWidget);
       expect(find.text('saved'), findsOneWidget);
+      await tester.tap(find.byTooltip('إغلاق'));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('works from inside a ShellRoute (nested navigator)', (
