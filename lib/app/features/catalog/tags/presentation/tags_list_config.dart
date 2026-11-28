@@ -98,7 +98,7 @@ get tagsListConfig => CrudListConfig(
   viewModes: const [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
   capabilities: const CrudCapabilities(
     showCount: true,
-    duplicate: true,
+    duplicate: false,
     bulkSelection: true,
   ),
   providersWrapper: (child) => BlocProvider<TagStatsCubit>(
