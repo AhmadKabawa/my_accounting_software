@@ -21,7 +21,15 @@ enum CommonKeys implements AppKey {
   updatedAt(ar: 'آخر تحديث', en: 'Updated at'),
   noValue(ar: '—', en: '—'),
   undo(ar: 'تراجع', en: 'Undo'),
-  deleteItemQuestion(ar: 'حذف {name}؟', en: 'Delete {name}?');
+  deleteItemQuestion(ar: 'حذف {name}؟', en: 'Delete {name}?'),
+  statusUpdated(
+    ar: 'تم تحديث حالة {name}',
+    en: 'Updated the status of {name}',
+  ),
+  statusUndo(
+    ar: 'تم التراجع عن تغيير حالة {name}',
+    en: 'Undid the status change for {name}',
+  );
 
   const CommonKeys({required this.ar, required this.en});
 
