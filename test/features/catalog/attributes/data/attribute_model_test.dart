@@ -19,6 +19,8 @@ void main() {
     'unit_id': 2,
     'option_set_id': null,
     'is_filterable': true,
+    'is_required': true,
+    'is_variant_option': false,
     'is_active': true,
     'units': const [
       {'id': 2, 'name': 'Kilogram', 'symbol': 'kg'},
@@ -36,6 +38,8 @@ void main() {
     expect(attribute.linkedProductTypesCount, 2);
     expect(attribute.valueCount, 3);
     expect(attribute.isInUse, isTrue);
+    expect(attribute.isRequired, isTrue);
+    expect(attribute.isVariantOption, isFalse);
   });
 
   test('unknown or malformed usage remains unsafe', () {
