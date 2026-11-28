@@ -124,6 +124,7 @@ class CrudFlowsConfig<T, C> {
       context,
       isActive: active(item),
       targetName: itemLabel(item),
+      dedupeKey: identityHashCode(item),
       titleKey: title,
       messageKey: specific?.key ?? message,
       messageArgs: specific == null || specific.args.isEmpty
