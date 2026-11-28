@@ -20,7 +20,8 @@ enum CommonKeys implements AppKey {
   goHome(ar: 'العودة للرئيسية', en: 'Go home'),
   updatedAt(ar: 'آخر تحديث', en: 'Updated at'),
   noValue(ar: '—', en: '—'),
-  undo(ar: 'تراجع', en: 'Undo');
+  undo(ar: 'تراجع', en: 'Undo'),
+  deleteItemQuestion(ar: 'حذف {name}؟', en: 'Delete {name}?');
 
   const CommonKeys({required this.ar, required this.en});
 

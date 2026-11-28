@@ -59,6 +59,7 @@ Future<bool> showConfirmDialog(
 
   Widget content({required bool stacked}) => ConfirmDialogContent(
     titleKey: titleKey,
+    titleArgs: titleArgs,
     messageKey: messageKey,
     messageArgs: messageArgs,
     severity: severity,
@@ -117,6 +118,7 @@ class ConfirmDialogContent extends StatefulWidget {
     required this.titleKey,
     required this.messageKey,
     this.messageArgs,
+    this.titleArgs,
     this.severity = ConfirmDialogSeverity.normal,
     this.impactKeys = const [],
     this.targetName,
@@ -136,6 +138,7 @@ class ConfirmDialogContent extends StatefulWidget {
   final AppKey titleKey;
   final AppKey messageKey;
   final Map<String, String>? messageArgs;
+  final Map<String, String>? titleArgs;
   final ConfirmDialogSeverity severity;
 
   /// What will change, one line each (warning and critical).

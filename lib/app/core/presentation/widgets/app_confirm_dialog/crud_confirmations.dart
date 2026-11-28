@@ -16,6 +16,7 @@ abstract final class CrudConfirmations {
   }) => showConfirmDialog(
     context,
     titleKey: titleKey,
+    titleArgs: {'name': targetName},
     messageKey: messageKey,
     messageArgs: messageArgs,
     targetName: targetName,

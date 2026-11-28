@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/crud_confirmations.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 
@@ -24,6 +25,7 @@ class CrudFlowsConfig<T, C> {
     this.canDelete,
     this.messageArgs,
     this.deactivateMessage,
+    this.deleteDisabledReasonKey,
     this.hideDeleteWhenCannotDelete = false,
   });
 
@@ -47,8 +49,12 @@ class CrudFlowsConfig<T, C> {
   final ({AppKey key, Map<String, String> args})? Function(T item)?
   deactivateMessage;
 
-  /// When true, a row that fails [canDelete] has no Delete menu item.
-  /// Defaults to the legacy disabled-item behavior for existing screens.
+  /// Optional localized explanation for a disabled delete action.
+  final AppKey? deleteDisabledReasonKey;
+
+  /// @deprecated Keep delete visible and disabled instead of hiding it.
+  /// This flag remains only for source compatibility; its default is false.
+  @Deprecated('Keep the delete action visible and disabled.')
   final bool hideDeleteWhenCannotDelete;
 
   Map<String, String> _messageArgsFor(T item) {
@@ -92,7 +98,7 @@ class CrudFlowsConfig<T, C> {
     final cubit = context.read<C>();
     return CrudConfirmations.delete(
       context,
-      titleKey: title,
+      titleKey: CommonKeys.deleteItemQuestion,
       messageKey: message,
       messageArgs: _messageArgsFor(item),
       targetName: itemLabel(item),
