@@ -54,7 +54,7 @@ CrudListConfig<
   SizeSystemsListEffect
 >
 get sizeSystemsListConfig => CrudListConfig(
-  screenId: 'catalog.sizeSystems',
+  screenId: 'catalog.size_systems',
   titleKey: SizeSystemsKeys.systemsTitle,
   manageAccess: Permissions.masterData.manage,
   searchHintKey: SizeSystemsKeys.searchHint,
