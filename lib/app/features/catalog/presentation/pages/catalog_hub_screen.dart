@@ -81,7 +81,7 @@ class CatalogHubScreen extends StatelessWidget {
           () => context.go(AttributesRoutes.attributes.path),
         ),
         _CatalogArea(
-          AppIcons.catalog,
+          AppIcons.sizeSystems,
           SizeSystemsKeys.systemsTitle,
           SizeSystemsKeys.hubDescription,
           () => context.go(SizeSystemsRoutes.sizeSystems.path),
@@ -119,19 +119,19 @@ class CatalogHubScreen extends StatelessWidget {
           () => context.go(TagsRoutes.tags.path),
         ),
         _CatalogArea(
-          AppIcons.catalog,
+          AppIcons.careInstructions,
           CareInstructionsKeys.title,
           CatalogHubKeys.careInstructionsDescription,
           () => context.go(CareInstructionsRoutes.careInstructions.path),
         ),
         _CatalogArea(
-          AppIcons.catalog,
+          AppIcons.seasons,
           SeasonsKeys.title,
           CatalogHubKeys.seasonsDescription,
           () => context.go(SeasonsRoutes.seasons.path),
         ),
         _CatalogArea(
-          AppIcons.catalog,
+          AppIcons.collections,
           CollectionsKeys.title,
           CatalogHubKeys.collectionsDescription,
           () => context.go(CollectionsRoutes.collections.path),
