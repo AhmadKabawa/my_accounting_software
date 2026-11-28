@@ -18,6 +18,8 @@ enum GendersKeys implements AppKey {
   inactiveTotal(ar: 'الأجناس الموقوفة', en: 'Inactive genders'),
   empty(ar: 'لا توجد أجناس', en: 'No genders yet'),
   noResults(ar: 'لا توجد نتائج مطابقة', en: 'No matching results'),
+  emptyDescription(ar: 'أضف الجنس لاستخدامه ضمن بيانات المقاسات.', en: 'Add a gender for use in sizing data.'),
+  noResultsDescription(ar: 'جرّب تعديل البحث أو الفلاتر.', en: 'Try changing the search or filters.'),
   loadError(ar: 'تعذر تحميل الأجناس', en: 'Could not load genders'),
   saveError(ar: 'تعذر حفظ الجنس', en: 'Could not save gender'),
   duplicateError(
