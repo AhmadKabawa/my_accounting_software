@@ -128,20 +128,18 @@ class _AppFormDialogState extends State<AppFormDialog> {
       });
     }
     return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): _requestClose,
-      },
-      child: Focus(
-        autofocus: true,
-        child: PopScope(
-          canPop: !widget.busy && !widget.dirty,
-          onPopInvokedWithResult: (didPop, result) {
-            if (!didPop) _requestClose();
-          },
-          child: _buildSurface(context),
-        ),
+    bindings: {const SingleActivator(LogicalKeyboardKey.escape): _requestClose},
+    child: Focus(
+      autofocus: true,
+      child: PopScope(
+        canPop: !widget.busy && !widget.dirty,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop) _requestClose();
+        },
+        child: _buildSurface(context),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildSurface(BuildContext context) {
@@ -177,15 +175,16 @@ class _AppFormDialogState extends State<AppFormDialog> {
             AppIcons.deleteSweep,
             tooltipKey: TemplateKeys.clearAllFields,
             color: ui.theme.colors.error,
-            onPressed: !widget.busy && widget.dirty && widget.onClearAll != null
+            onPressed: !widget.busy &&
+                    widget.dirty &&
+                    widget.onClearAll != null
                 ? _clearAll
                 : null,
           ),
           AppIconButton(
             AppIcons.restartAlt,
             tooltipKey: TemplateKeys.restoreOriginalValues,
-            onPressed:
-                !widget.busy &&
+            onPressed: !widget.busy &&
                     widget.dirty &&
                     (widget.onRestoreOriginal != null || widget.onReset != null)
                 ? _restoreOriginal
@@ -213,8 +212,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
           AppButton(
             widget.saveLabelKey ?? CommonKeys.save,
             isLoading: widget.busy,
-            onPressed:
-                widget.busy ||
+            onPressed: widget.busy ||
                     !widget.saveEnabled ||
                     (widget.isEditing && !widget.dirty)
                 ? null

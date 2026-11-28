@@ -17,7 +17,10 @@ enum TemplateKeys implements AppKey {
     en: 'Restore all fields to the original values from when this form was opened?',
   ),
   save(ar: 'حفظ', en: 'Save'),
-  ignoreChangesQuestion(ar: 'تجاهل التغييرات؟', en: 'Discard changes?'),
+  ignoreChangesQuestion(
+    ar: 'تجاهل التغييرات؟',
+    en: 'Discard changes?',
+  ),
   continueEditing(ar: 'متابعة التعديل', en: 'Continue editing'),
   discardChanges(ar: 'تجاهل التغييرات', en: 'Discard changes'),
   clearAllFields(ar: 'مسح كل الحقول', en: 'Clear all fields'),
@@ -27,10 +30,7 @@ enum TemplateKeys implements AppKey {
   ),
   closeForm(ar: 'إغلاق النموذج', en: 'Close form'),
   fieldsCleared(ar: 'تم مسح الحقول', en: 'Fields cleared'),
-  valuesRestored(
-    ar: 'تم استرجاع القيم الأصلية',
-    en: 'Original values restored',
-  ),
+  valuesRestored(ar: 'تم استرجاع القيم الأصلية', en: 'Original values restored'),
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   defaultError(
     ar: 'حدث خطأ أثناء تحميل المحتوى',
