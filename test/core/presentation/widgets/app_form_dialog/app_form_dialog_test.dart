@@ -91,7 +91,7 @@ void main() {
       find.byWidgetPredicate(
         (widget) =>
             widget is AppButton &&
-            widget.labelKey == TemplateKeys.leaveWithoutSaving,
+            widget.labelKey == TemplateKeys.discardChanges,
       ),
     );
     await tester.pumpAndSettle();
@@ -127,7 +127,7 @@ void main() {
 
     expect(find.byType(Dialog), findsNWidgets(2));
     expect(find.text(TemplateKeys.unsavedChanges.en), findsOneWidget);
-    await tester.tap(_button(CommonKeys.cancel).last);
+    await tester.tap(_button(TemplateKeys.continueEditing));
     await tester.pumpAndSettle();
 
     expect(find.byType(Dialog), findsOneWidget);

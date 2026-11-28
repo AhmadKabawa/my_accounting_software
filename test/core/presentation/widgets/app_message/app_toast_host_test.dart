@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import '../../../../helpers/localized_app.dart';
+
+void main() {
+  setUp(() => useTranslations(const Locale('en')));
+
+  testWidgets('same text for different record identities is shown twice', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () {
+                MessageViewWidgets.showMessage(
+                  context,
+                  message: 'Saved',
+                  type: MessageType.success,
+                  dedupeKey: 'record-1',
+                );
+                MessageViewWidgets.showMessage(
+                  context,
+                  message: 'Saved',
+                  type: MessageType.success,
+                  dedupeKey: 'record-2',
+                );
+              },
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+
+    expect(find.text('Saved'), findsNWidgets(2));
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('toast action invokes undo callback', (tester) async {
+    var undone = false;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => MessageViewWidgets.showMessage(
+                context,
+                message: 'Status changed',
+                type: MessageType.success,
+                actionKey: CommonKeys.undo,
+                onAction: () => undone = true,
+                dedupeKey: 'status-1',
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+    await tester.tap(find.byWidgetPredicate(
+      (widget) => widget is AppButton && widget.labelKey == CommonKeys.undo,
+    ));
+    await tester.pump();
+
+    expect(undone, isTrue);
+    expect(find.text('Status changed'), findsNothing);
+  });
+
+  testWidgets('error toast remains until the user closes it', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => MessageViewWidgets.showMessage(
+                context,
+                message: 'Cannot save',
+                type: MessageType.error,
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(find.text('Cannot save'), findsOneWidget);
+  });
+
+  testWidgets('success toast expires after three seconds', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => MessageViewWidgets.showMessage(
+                context,
+                message: 'Saved',
+                type: MessageType.success,
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+    expect(find.text('Saved'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+
+    expect(find.text('Saved'), findsNothing);
+  });
+}

@@ -15,7 +15,7 @@ Widget _app(FlashMessages flash) => buildTestApp(
 void main() {
   setUp(() => useTranslations(const Locale('ar')));
 
-  testWidgets('a message posted while mounted shows as a SnackBar', (
+  testWidgets('a message posted while mounted shows as an overlay toast', (
     tester,
   ) async {
     final flash = FlashMessages();
@@ -25,7 +25,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     expect(find.text(ErrorKeys.unexpected.ar), findsOneWidget);
   });
 
