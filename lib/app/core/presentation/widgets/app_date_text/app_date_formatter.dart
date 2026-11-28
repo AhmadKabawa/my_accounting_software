@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 abstract final class AppDateFormatter {
   static const Duration syriaOffset = Duration(hours: 3);
 
-  static DateTime toSyria(DateTime value) => value.toUtc().add(syriaOffset);
+  static DateTime toSyria(DateTime value) =>
+      value.toUtc().add(syriaOffset);
 
   static String format(
     DateTime value, {

@@ -20,7 +20,10 @@ void main() {
 
     test('always returns the documented slug format', () {
       final result = SlugGenerator.generate('أزياء 2026');
-      expect(RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$').hasMatch(result), isTrue);
+      expect(
+        RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$').hasMatch(result),
+        isTrue,
+      );
     });
   });
 }
