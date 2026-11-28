@@ -115,7 +115,14 @@ enum AttributesKeys implements AppKey {
   ),
   activate(ar: 'تفعيل', en: 'Activate'),
   deactivate(ar: 'إيقاف', en: 'Deactivate'),
-  confirmDelete(ar: 'هل تريد حذف هذه الخاصية؟', en: 'Delete this attribute?');
+  confirmDelete(ar: 'هل تريد حذف هذه الخاصية؟', en: 'Delete this attribute?'),
+  bulkActivate(ar: 'تفعيل المحدد', en: 'Activate selected'),
+  bulkDeactivate(ar: 'إيقاف المحدد', en: 'Deactivate selected'),
+  bulkDelete(ar: 'حذف المحدد', en: 'Delete selected'),
+  bulkDeactivateTitle(ar: 'إيقاف الخصائص المحددة', en: 'Deactivate selected attributes'),
+  bulkDeactivateMessage(ar: 'سيتم إيقاف الخصائص المحددة ومنع إسناد قيم جديدة لها.', en: 'Selected attributes will be deactivated and cannot receive new values.'),
+  bulkDeleteTitle(ar: 'حذف الخصائص المحددة', en: 'Delete selected attributes'),
+  bulkDeleteMessage(ar: 'سيتم حذف الخصائص المحددة غير المستخدمة فقط.', en: 'Only selected attributes that are not in use can be deleted.');
 
   const AttributesKeys({required this.ar, required this.en});
   @override
