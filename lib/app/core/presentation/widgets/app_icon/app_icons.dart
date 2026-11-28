@@ -25,7 +25,7 @@ abstract final class AppIcons {
   static const materials = AppIconData.material(Icons.layers_outlined);
   static const fabricTypes = AppIconData.material(Icons.texture_outlined);
   static const genders = AppIconData.material(Icons.wc);
-  static const ageGroups = AppIconData.material(Icons.child_care_outlined);
+  static const ageGroups = AppIconData.material(Icons.child_care);
   static const sports = AppIconData.material(Icons.sports_soccer_outlined);
   static const tags = AppIconData.material(Icons.label_outline);
   static const sizeSystems = AppIconData.material(Icons.format_size);
