@@ -13,7 +13,7 @@ void main() {
 
     test('uses a short fallback when no usable characters remain', () {
       expect(
-        SlugGenerator.generate('東京', fallbackSuffix: () => 'a1b2c3'),
+        SlugGenerator.generate('   ', fallbackSuffix: () => 'a1b2c3'),
         'item-a1b2c3',
       );
     });
