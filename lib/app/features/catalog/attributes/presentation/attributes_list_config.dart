@@ -146,7 +146,7 @@ get attributesListConfig => CrudListConfig(
             sortKey: 'name',
             priority: DataTableColumnPriority.primary,
             flex: 3,
-            cellBuilder: (_, item) => Column(
+            cellBuilder: (context, item) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
               AppText.raw(item.name),
@@ -188,28 +188,6 @@ get attributesListConfig => CrudListConfig(
                   : item.unitName ??
                         AttributesKeys.unknown.tr(context: context),
             ),
-          ),
-          DataTableColumn(
-            labelKey: AttributesKeys.requiredBadge,
-            priority: DataTableColumnPriority.secondary,
-            cellBuilder: (_, item) => item.isRequired
-                ? const AppBadge(
-                    label: AttributesKeys.requiredBadge,
-                    tone: AppBadgeTone.warning,
-                    size: AppBadgeSize.small,
-                  )
-                : const SizedBox.shrink(),
-          ),
-          DataTableColumn(
-            labelKey: AttributesKeys.variantOptionBadge,
-            priority: DataTableColumnPriority.secondary,
-            cellBuilder: (_, item) => item.isVariantOption
-                ? const AppBadge(
-                    label: AttributesKeys.variantOptionBadge,
-                    tone: AppBadgeTone.info,
-                    size: AppBadgeSize.small,
-                  )
-                : const SizedBox.shrink(),
           ),
           DataTableColumn(
             labelKey: AttributesKeys.filterable,
