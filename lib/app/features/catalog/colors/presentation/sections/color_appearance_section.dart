@@ -29,14 +29,29 @@ class _ColorAppearanceSectionState extends State<ColorAppearanceSection> {
   void initState() {
     super.initState();
     _pickerValue = _validHex(widget.hex.text);
+    widget.hex.addListener(_syncPickerValue);
   }
 
   @override
   void didUpdateWidget(covariant ColorAppearanceSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.hex != widget.hex) {
+      oldWidget.hex.removeListener(_syncPickerValue);
+      widget.hex.addListener(_syncPickerValue);
       _pickerValue = _validHex(widget.hex.text);
     }
+  }
+
+  void _syncPickerValue() {
+    final next = _validHex(widget.hex.text);
+    if (!mounted || _pickerValue == next) return;
+    setState(() => _pickerValue = next);
+  }
+
+  @override
+  void dispose() {
+    widget.hex.removeListener(_syncPickerValue);
+    super.dispose();
   }
 
   String? _validHex(String? value) {
@@ -79,7 +94,6 @@ class _ColorAppearanceSectionState extends State<ColorAppearanceSection> {
                     : HexColor.normalize(value) ?? value;
                 _setText(normalized);
                 field.didChange(normalized);
-                setState(() => _pickerValue = _validHex(normalized));
                 widget.onChanged();
               },
             ),
