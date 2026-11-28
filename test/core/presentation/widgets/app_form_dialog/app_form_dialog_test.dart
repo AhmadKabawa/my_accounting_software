@@ -5,6 +5,8 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../../helpers/test_key.dart';
@@ -30,6 +32,9 @@ Future<void> _open(
   bool busy = false,
   bool dirty = false,
   AppKey? errorKey,
+  bool isEditing = false,
+  VoidCallback? Function()? onClearAll,
+  VoidCallback? Function()? onRestoreOriginal,
 }) async {
   _result = null;
   setScreenSize(tester, size);
@@ -47,6 +52,9 @@ Future<void> _open(
                   errorKey: errorKey,
                   dirty: dirty,
                   busy: busy,
+                  isEditing: isEditing,
+                  onClearAll: onClearAll,
+                  onRestoreOriginal: onRestoreOriginal,
                   onSave: () async {},
                   child: const SizedBox(height: 160),
                 ),
@@ -132,6 +140,71 @@ void main() {
 
     expect(find.byType(Dialog), findsOneWidget);
     expect(_result, isNull);
+  });
+
+  testWidgets('header close button is always available on desktop', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    expect(find.byTooltip(TemplateKeys.closeForm.en), findsOneWidget);
+    await tester.tap(find.byTooltip(TemplateKeys.closeForm.en));
+    await tester.pumpAndSettle();
+
+    expect(_result, isFalse);
+  });
+
+  testWidgets('save is disabled for an unchanged edit form', (tester) async {
+    await _open(tester, isEditing: true, dirty: false);
+
+    expect(_appButton(tester, CommonKeys.save).onPressed, isNull);
+  });
+
+  testWidgets('clear-all runs immediately and exposes undo', (tester) async {
+    var value = 'entered value';
+    await _open(
+      tester,
+      dirty: true,
+      onClearAll: () {
+        final previous = value;
+        value = '';
+        return () => value = previous;
+      },
+    );
+
+    await tester.tap(find.byTooltip(TemplateKeys.clearAllFields.en));
+    await tester.pump();
+
+    expect(value, isEmpty);
+    await tester.tap(find.text(CommonKeys.undo.en));
+    await tester.pump();
+
+    expect(value, 'entered value');
+  });
+
+  testWidgets('restore-original runs immediately and exposes undo', (
+    tester,
+  ) async {
+    var value = 'changed value';
+    await _open(
+      tester,
+      dirty: true,
+      isEditing: true,
+      onRestoreOriginal: () {
+        final previous = value;
+        value = 'original value';
+        return () => value = previous;
+      },
+    );
+
+    await tester.tap(find.byTooltip(TemplateKeys.restoreOriginalValues.en));
+    await tester.pump();
+
+    expect(value, 'original value');
+    await tester.tap(find.text(CommonKeys.undo.en));
+    await tester.pump();
+
+    expect(value, 'changed value');
   });
 
   testWidgets('mobile uses a full-height sheet without overflow', (
