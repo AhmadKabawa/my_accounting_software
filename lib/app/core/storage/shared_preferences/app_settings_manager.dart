@@ -57,10 +57,7 @@ class AppSettingsManager {
     );
   }
 
-  Future<String?> getViewMode(
-    String screenId, {
-    String? deviceClass,
-  }) async {
+  Future<String?> getViewMode(String screenId, {String? deviceClass}) async {
     if (deviceClass == null) {
       return storage.read<String>(StorageKeys.viewMode(screenId));
     }
