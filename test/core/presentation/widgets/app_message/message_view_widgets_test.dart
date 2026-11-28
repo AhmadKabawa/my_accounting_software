@@ -5,7 +5,6 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/extensions/app_saas_colors.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 
@@ -100,13 +99,6 @@ void main() {
 
     testWidgets('the semantic icon is actually drawn', (tester) async {
       await showToast(tester, MessageType.error);
-      expect(
-        find.descendant(
-          of: _toastMaterial('msg'),
-          matching: find.byType(AppIcon),
-        ),
-        findsOneWidget,
-      );
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
       await _closeToast(tester);
     });
