@@ -194,8 +194,13 @@ class CategoriesListCubit
 
   @override
   Future<void> clearFilters() async {
-    if (!state.query.hasActiveFilters) return;
-    _reproject(state.query.cleared());
+    final query = state.query;
+    if (!query.hasActiveFilters &&
+        query.sortField == CategorySortField.sortOrder &&
+        query.sortAscending) {
+      return;
+    }
+    _reproject(query.cleared());
   }
 
   Future<void> setStatus(CategoryStatusFilter status) async {
