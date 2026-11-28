@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -121,7 +121,6 @@ get unitsListConfig => CrudListConfig(
     labels: _labels,
     isActive: (unit) => unit.isActive,
     canDelete: (unit) => unit.usageCount == 0,
-    hideDeleteWhenCannotDelete: true,
   ),
   dataSection: (data) =>
       CrudDataSection<CatalogUnit, UnitListQuery, UnitsListCubit>(
@@ -148,13 +147,7 @@ get unitsListConfig => CrudListConfig(
           DataTableColumn(
             labelKey: CommonKeys.updatedAt,
             priority: DataTableColumnPriority.secondary,
-            cellBuilder: (context, unit) => AppText.raw(
-              unit.updatedAt == null
-                  ? CommonKeys.noValue.tr(context: context)
-                  : MaterialLocalizations.of(
-                      context,
-                    ).formatShortDate(unit.updatedAt!.toLocal()),
-            ),
+            cellBuilder: (_, unit) => AppDateText(value: unit.updatedAt, dateOnly: true),
           ),
           DataTableColumn(
             labelKey: UnitsKeys.usage,
