@@ -22,7 +22,7 @@ class AppDateText extends StatelessWidget {
   Widget build(BuildContext context) {
     final date = value;
     if (date == null) return AppText(CommonKeys.noValue, type: type);
-    final locale = Localizations.localeOf(context).toLanguageTag();
+    final locale = Localizations.localeOf(context).languageCode;
     final formatted = dateOnly
         ? AppDateFormatter.formatDate(date, locale: locale)
         : AppDateFormatter.format(date, locale: locale, pattern: pattern);
