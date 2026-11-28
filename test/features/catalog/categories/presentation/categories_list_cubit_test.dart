@@ -67,11 +67,7 @@ void main() {
 
   test('flat sorting works without filters and clear resets it', () async {
     final repository = FakeCategoriesRepository(
-      categories: [
-        _category(1),
-        _category(2),
-        _category(3),
-      ],
+      categories: [_category(1), _category(2), _category(3)],
     );
     final cubit = _cubit(repository);
     await cubit.load();

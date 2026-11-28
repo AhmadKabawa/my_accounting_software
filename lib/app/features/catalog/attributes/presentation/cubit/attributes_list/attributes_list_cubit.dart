@@ -107,9 +107,8 @@ class AttributesListCubit
     items: items,
     kind: PagedMutationKind.statusChanged,
     successMessage: AttributesKeys.statusUpdated,
-    action: (item) => _setActive(
-      SetAttributeActiveParams(id: item.id, isActive: isActive),
-    ),
+    action: (item) =>
+        _setActive(SetAttributeActiveParams(id: item.id, isActive: isActive)),
   );
 
   Future<BulkResult<CatalogAttribute>> bulkDelete(
@@ -121,14 +120,10 @@ class AttributesListCubit
     action: _deleteIfAllowed,
   );
 
-  Future<Either<Failure, Unit>> _deleteIfAllowed(
-    CatalogAttribute item,
-  ) {
+  Future<Either<Failure, Unit>> _deleteIfAllowed(CatalogAttribute item) {
     if (!item.canDelete) {
       return Future.value(
-        const Left(
-          ValidationFailure(messageKey: AttributesKeys.deleteBlocked),
-        ),
+        const Left(ValidationFailure(messageKey: AttributesKeys.deleteBlocked)),
       );
     }
     return _deleteAttribute(item.id);
