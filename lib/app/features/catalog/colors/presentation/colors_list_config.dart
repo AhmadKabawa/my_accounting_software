@@ -99,7 +99,7 @@ get colorsListConfig => CrudListConfig(
   viewModes: const [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
   capabilities: const CrudCapabilities(
     showCount: true,
-    duplicate: true,
+    duplicate: false,
     bulkSelection: true,
   ),
   providersWrapper: (child) => BlocProvider<ColorStatsCubit>(
@@ -132,6 +132,8 @@ get colorsListConfig => CrudListConfig(
     messageArgs: (color) => {'name': color.name},
 
     isActive: (color) => color.isActive,
+    canDelete: (color) => color.canDelete,
+    deleteDisabledReasonKey: ColorsKeys.usageUnknown,
   ),
   bulk: CrudBulkConfig<CatalogColor, ColorsListCubit>(
     activateLabelKey: ColorsKeys.bulkActivate,
