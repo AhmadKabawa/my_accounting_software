@@ -328,6 +328,44 @@ void main() {
       await other.close();
       await different.close();
     });
+
+    test('mobile never restores or persists the unsupported table mode', () async {
+      final storage = MemoryStorage();
+      final settings = AppSettingsManager(storage: storage);
+      await settings.setViewMode('catalog.brands', AppViewMode.table.name);
+
+      final mobile = ViewModeCubit(
+        settings: settings,
+        screenId: 'catalog.brands',
+        deviceClass: 'mobile',
+      );
+      await mobile.restore();
+      expect(mobile.state, AppViewMode.cards);
+
+      final desktop = ViewModeCubit(
+        settings: settings,
+        screenId: 'catalog.brands',
+        deviceClass: 'desktop',
+      );
+      await desktop.restore();
+      expect(desktop.state, AppViewMode.table);
+
+      final freshMobile = ViewModeCubit(
+        settings: settings,
+        screenId: 'catalog.colors',
+        deviceClass: 'mobile',
+      );
+      await freshMobile.select(AppViewMode.table);
+      expect(freshMobile.state, AppViewMode.cards);
+      expect(
+        await settings.getViewMode('catalog.colors', deviceClass: 'mobile'),
+        AppViewMode.cards.name,
+      );
+
+      await mobile.close();
+      await desktop.close();
+      await freshMobile.close();
+    });
   });
 
   group('states and callbacks', () {
