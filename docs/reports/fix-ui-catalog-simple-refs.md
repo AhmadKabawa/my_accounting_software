@@ -13,10 +13,10 @@
 ## ما نفّذ جزئياً
 - B1: استبدال عرض الوصف بـ ValueOrDash والتاريخ بـ AppDateText، تعطيل duplicate، وتمرير delete-disabled reason. يلزم استكمال بحث slug والوصف، وفلتر استخدام العلامات، رابط المنتجات، إخفاء slug في advanced، وتوثيق TODO للمراجع الخلفية.
 - B2: إضافة canDelete من عدادات المنتجات والمكونات، وتطبيق حارس حذف في Cubit (يشمل العملية الجماعية). لم يكتمل عرض الفلتر أو فرز sort_order/usage أو العمود المنسق أو UI المعطّل مع السبب.
-- B3: لم يُنفذ.
+- B3: أزيل الاعتماد على خيار إخفاء الحذف deprecated، واستُخدم AppDateText لعرض تاريخ التحديث. لم يُستكمل sort متعدد الحقول أو بطاقة CRUD الموحدة أو سياسة delete disabled reason.
 - B4: duplicate معطل في config. الاستخدام وحارس الحذف والبطاقة الموحدة لم تكتمل.
 - B5: duplicate معطل في config. وصف ValueOrDash والحذف وCrudCard لم تكتمل.
-- B6: لم يُنفذ؛ محاولة إنشاء tree منفصلة لم تُدفع.
+- B6: تصحيح sortKey إلى `sort_order` واستخدام `AppIcons.genders` بدل أيقونة catalog العامة. لم تُوحد البطاقة ولم تُراجع مفاتيح empty/noResults.
 - B7: لم تُضف اختبارات جديدة.
 
 ## القرارات الافتراضية/المتطلبات المتبقية
@@ -25,7 +25,7 @@
 ## طلبات Core
 لم تُنفذ تغييرات Core. لم يثبت بعد أن كل APIs المطلوبة (CrudCard, AppStatusBadge, StatusFilterDropdown, AppDateText, ValueOrDash وAppIcons) مناسبة مباشرة لكل شاشة؛ يجب فحص التواقيع والمستخدمين قبل تعديل الميزات. أي نقص سيُسجل كطلب Core منفصل دون تجاوز نطاق هذا الفرع.
 
-## التحقق
+## إضافات الجولة الأخيرة\n- B3 Units: توحيد عرض تاريخ التحديث عبر `AppDateText` وحذف استخدام `hideDeleteWhenCannotDelete` deprecated.\n- B6 Genders: تحديث sort key إلى `sort_order` وأيقونة الجنس إلى `AppIcons.genders`.\n\n## التحقق
 - لم يُشغّل dart format.
 - لم يُشغّل flutter analyze.
 - لم يُشغّل flutter test.
