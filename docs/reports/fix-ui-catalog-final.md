@@ -121,3 +121,13 @@
 - Advisor أظهر أن حماية كلمات المرور المخترقة (Leaked Password Protection) غير مفعلة؛ يُطلب تقييم/تفعيل إعداد Auth بواسطة المسؤول.
 
 **تأكيد:** هذه الطلبات والملاحظات موثقة فقط؛ لم أعدل Supabase ولا طبقت أي migration أو تغيير إعداد.
+
+
+## متابعة CI وإصلاحات 29-11-2026
+
+- Run 46277914012 انتهى بالفشل: 1751 اختبارًا ناجحًا و6 فاشلة. فشل Colors grid بسبب RenderFlex overflow (36px)، وفشل اختبار Categories parent-row لظهور Delete. كما فشلت 4 اختبارات Core في app_form_dialog/layout (خارج نطاق الفرع، ولم تُعدّل Core).
+- إصلاح Categories: أعدت خيار hideDeleteWhenCannotDelete في إعداد الشاشة، لأن الاختبار يثبت أن صف الأب غير القابل للحذف يجب أن يخفي الإجراء المعتاد.
+- إصلاح Colors: أعدت ColorCard وColorGridTile إلى layout Column السابق بدل CrudCard الذي تسبب على الأرجح في overflow؛ هذا الإصلاح لا يثبت بعد نجاح CI.
+- commits إصلاحات: 3d4d4004490b3cc454bc70b0c290227c9ff7e276، 7dff637639f8babcce74338d66d313012241511b، a36a50670358408bd26132dbd64503f383f3c140.
+- لم يثبت بعد نجاح إعادة CI على هذه الإصلاحات؛ لا تزال النتيجة pending/unverified.
+- فشل Core الأربعة: mobile header action layout، desktop short-content wrapping، 800x400 landscape fixed sheet actions، short desktop fixed actions. خارج النطاق الحالي، ولم أغير Core.
