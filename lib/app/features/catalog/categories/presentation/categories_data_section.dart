@@ -221,7 +221,7 @@ Widget buildCategoriesDataSection(
               openMobileDetails(node);
             }
           },
-          icon: AppIcons.catalog,
+          icon: AppIcons.checklist,
           emptyTitleKey: CategoriesKeys.empty,
           emptyDescriptionKey: CategoriesKeys.emptyDescription,
           noResultsTitleKey: CategoriesKeys.noResults,
