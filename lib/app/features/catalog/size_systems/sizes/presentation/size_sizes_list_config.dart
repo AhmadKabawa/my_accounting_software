@@ -96,7 +96,6 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
       ),
       breadcrumb: (context) =>
           sizesBreadcrumb(context, systemId: systemId, labels: labels),
-      headerExtras: (slot) => parentHeader(labels),
       extraToolbarActions: (slot) => [
         if (slot.canManage)
           AppButton(
