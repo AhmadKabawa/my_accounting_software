@@ -131,7 +131,8 @@ class _ProductTypeDetailsBody extends StatelessWidget {
                 ),
               ProductTypeBasicsSection(
                 productType: state.productType,
-                onEdit: () async {
+                onEdit: canManage
+                    ? () async {
                   final saved = await showProductTypeEditor(
                     context,
                     productType: state.productType,
@@ -141,7 +142,8 @@ class _ProductTypeDetailsBody extends StatelessWidget {
                       productTypeId,
                     );
                   }
-                },
+                }
+                    : null,
               ),
               context.ui.spacing.gap(AppSpacing.md),
               ProductTypeSizeGroupsSection(state: state, canManage: canManage),
