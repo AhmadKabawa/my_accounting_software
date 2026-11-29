@@ -17,6 +17,7 @@ List<AppRowAction> buildCategoryExtraRowActions({
   required CategoryTree? tree,
   required VoidCallback onSaved,
   required VoidCallback onToggleStatus,
+  required VoidCallback onReorder,
 }) => [
   AppRowAction(
     icon: node.category.isActive ? AppIcons.block : AppIcons.restore,
@@ -25,6 +26,12 @@ List<AppRowAction> buildCategoryExtraRowActions({
         : CategoriesKeys.activate,
     onPressed: onToggleStatus,
   ),
+  if (tree != null && tree.childrenOf(node.category.parentId).length > 1)
+    AppRowAction(
+      icon: AppIcons.sort,
+      labelKey: CategoriesKeys.reorderSiblings,
+      onPressed: onReorder,
+    ),
   AppRowAction(
     icon: AppIcons.add,
     labelKey: CategoriesKeys.addChild,
@@ -89,6 +96,73 @@ Future<void> confirmCategoryDeactivation({
   final result = await cubit.deactivateWithChildren(
     node,
     includeChildren: includeChildren,
+  );
+  if (context.mounted) {
+    await BulkResultDialog.show(
+      context,
+      result,
+      itemLabel: (item) => item.category.name,
+    );
+  }
+}
+
+
+Future<void> showCategorySiblingReorderDialog({
+  required BuildContext context,
+  required CategoryNode node,
+  required CategoryTree tree,
+  required CategoriesListCubit cubit,
+}) async {
+  final original = tree.childrenOf(node.category.parentId).toList();
+  if (original.length < 2) return;
+  final ordered = await showDialog<List<int>>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setDialogState) => AlertDialog(
+        title: const AppText(
+          CategoriesKeys.reorderTitle,
+          type: AppTextType.titleMedium,
+        ),
+        content: ReorderableListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: original.length,
+          onReorder: (oldIndex, newIndex) {
+            setDialogState(() {
+              if (newIndex > oldIndex) newIndex--;
+              final item = original.removeAt(oldIndex);
+              original.insert(newIndex, item);
+            });
+          },
+          itemBuilder: (context, index) {
+            final category = original[index];
+            return ListTile(
+              key: ValueKey(category.id),
+              leading: AppText.raw((index + 1).toString()),
+              title: AppText.raw(category.name),
+            );
+          },
+        ),
+        actions: [
+          AppButton(
+            CategoriesKeys.cancel,
+            variant: AppButtonVariant.text,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+          AppButton(
+            CategoriesKeys.saveOrder,
+            onPressed: () => Navigator.of(dialogContext).pop(
+              original.map((category) => category.id).toList(),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ordered == null || !context.mounted) return;
+  final result = await cubit.reorderSiblings(
+    parentId: node.category.parentId,
+    orderedIds: ordered,
   );
   if (context.mounted) {
     await BulkResultDialog.show(
