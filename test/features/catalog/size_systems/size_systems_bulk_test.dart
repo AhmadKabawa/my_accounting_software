@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/failures/size_system_failure_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
@@ -148,7 +149,7 @@ void main() {
         expect(result.failures.map((failure) => failure.item.id), [2, 3]);
         expect(result.failures.map((failure) => failure.reason.messageKey), [
           CommonKeys.deleteBlockedUsageUnknown,
-          CommonKeys.deleteBlockedInUse,
+          SizeSystemFailureKeys.systemInUse,
         ]);
         await cubit.close();
       },
@@ -203,7 +204,7 @@ void main() {
         expect(result.failures.map((failure) => failure.item.id), [2, 3]);
         expect(result.failures.map((failure) => failure.reason.messageKey), [
           CommonKeys.deleteBlockedUsageUnknown,
-          CommonKeys.deleteBlockedInUse,
+          SizeSystemFailureKeys.groupInUse,
         ]);
         await cubit.close();
       },
@@ -256,7 +257,7 @@ void main() {
         expect(result.failures.map((failure) => failure.item.id), [2, 3]);
         expect(result.failures.map((failure) => failure.reason.messageKey), [
           CommonKeys.deleteBlockedUsageUnknown,
-          CommonKeys.deleteBlockedInUse,
+          SizeSystemFailureKeys.sizeInUse,
         ]);
         await cubit.close();
       },

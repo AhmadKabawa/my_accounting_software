@@ -116,7 +116,7 @@ enum SizeSystemsKeys implements AppKey {
     en: 'Deactivate size group {name}?',
   ),
   groupDeactivateMessage(
-    ar: 'ستُوقف المجموعة {name}. ستبقى مقاساتها ({count}) كما هي ولن تُوقف تلقائياً.',
+    ar: 'ستُوقف المجموعة {name}. ستبقى المقاسات التابعة لها ({count}) كما هي ولن تُوقف تلقائياً.',
     en: 'Group {name} will be deactivated. Its {count} sizes will remain unchanged and will not be deactivated automatically.',
   ),
   sizeDeactivateTitle(

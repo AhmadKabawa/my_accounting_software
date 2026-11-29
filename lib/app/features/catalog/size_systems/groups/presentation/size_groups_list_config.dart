@@ -206,11 +206,12 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
         isActive: (group) => group.isActive,
         canDelete: (group) => group.canDelete,
         deleteDisabledReason: sizeGroupDeleteDisabledReason,
-        deactivateMessage: (group) => (
+        deactivateMessage: (context, group) => (
           key: SizeSystemsKeys.groupDeactivateMessage,
           args: {
             'name': group.name,
-            'count': group.sizeCount?.toString() ?? '—',
+            'count': group.sizeCount?.toString() ??
+                CommonKeys.noValue.tr(context: context),
           },
         ),
       ),
