@@ -7,3 +7,5 @@
 - `flutter analyze`, `dart format`, `flutter test`: not run from this remote workflow; must be confirmed by CI.
 - Helper: غير مُتحقَّق بالتشغيل (source reviewed only). Country insertion: مُتحقَّق بقراءة الكود. CI: غير مُتحقَّق.
 - Remaining: independent phone subgroup folding/state and reduce motion, Light Sidebar token update + WCAG/goldens, route parity guard, backend-supported hue filtering/sorting and P1 multi-sort integration. Not claimed completed.
+
+- Follow-up: moved Countries from Product definition to Descriptive classification in Catalog Hub to match sidebar grouping (following Age Groups). Updated sidebar style expectations to the implemented color-scheme tokens; CI still pending.

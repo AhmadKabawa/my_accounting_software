@@ -90,12 +90,6 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
           (stats) => stats.inactive,
         ),
       ),
-      CatalogHubArea(
-        AppIcons.countries,
-        CountriesKeys.title,
-        CatalogHubKeys.countriesDescription,
-        () => context.go(CountriesRoutes.countries.path),
-      ),
     ]),
     CatalogHubGroup(CatalogHubKeys.groupProperties, [
       CatalogHubArea(
@@ -212,6 +206,12 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         AgeGroupsKeys.title,
         CatalogHubKeys.ageGroupsDescription,
         () => context.go(AgeGroupsRoutes.ageGroups.path),
+      ),
+      CatalogHubArea(
+        AppIcons.countries,
+        CountriesKeys.title,
+        CatalogHubKeys.countriesDescription,
+        () => context.go(CountriesRoutes.countries.path),
       ),
     ]),
   ];
