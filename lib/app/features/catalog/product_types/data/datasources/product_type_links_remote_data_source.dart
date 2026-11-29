@@ -28,6 +28,8 @@ abstract interface class ProductTypeLinksRemoteDataSource {
     int productTypeId,
     int attributeId,
   );
+  Future<ApiResult<Unit>> createCareInstructionLink(Map<String, dynamic> body);
+  Future<ApiResult<Unit>> deleteAllProductTypeLinks(int productTypeId);
   Future<ApiResult<Unit>> createOptionSetLink(Map<String, dynamic> body);
   Future<ApiResult<Unit>> patchOptionSetLink(
     int productTypeId,
