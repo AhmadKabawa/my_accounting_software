@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/features/catalog/genders/domain/entity/gender.dart';
 import 'package:accounting_software/app/features/catalog/genders/domain/entity/gender_list_query.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/cubit/gender_stats/gender_stats_cubit.dart';
@@ -40,6 +41,18 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: GendersKeys.deactivateMessage,
 );
 
+Widget _genderCard(Gender gender) => CrudCard(
+  title: gender.name,
+  subtitle: gender.code,
+  info: [
+    CrudCardInfo(
+      label: GendersKeys.sortOrder,
+      value: gender.sortOrder.toString(),
+    ),
+  ],
+  status: GenderStatusBadge(gender),
+);
+
 CrudListConfig<Gender, GenderListQuery, GendersListCubit, GendersListEffect>
 get gendersListConfig => CrudListConfig(
   screenId: 'catalog.genders',
@@ -56,7 +69,7 @@ get gendersListConfig => CrudListConfig(
       for (final sort in query.sorts)
         FilterBarSort(sort.field.name, sort.ascending),
     ],
-    tableKey: (query) => query.sortField.name,
+    tableKey: (query) => query.sortField.column,
     tableAscending: (query) => query.sortAscending,
     apply: (cubit, sorts) => cubit.setSorts(
       mapFilterBarSorts<GenderSortField, GenderSort>(
@@ -91,7 +104,11 @@ get gendersListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
-  capabilities: const CrudCapabilities(showCount: true, bulkSelection: true),
+  capabilities: const CrudCapabilities(
+    showCount: true,
+    duplicate: false,
+    bulkSelection: true,
+  ),
   providersWrapper: (child) => BlocProvider<GenderStatsCubit>(
     create: (_) => sl<GenderStatsCubit>()..load(),
     child: child,
@@ -119,6 +136,7 @@ get gendersListConfig => CrudListConfig(
     labels: _labels,
     isActive: (gender) => gender.isActive,
     canDelete: (gender) => gender.canDelete,
+    deleteDisabledReasonKey: GendersKeys.inUse,
   ),
   bulk: CrudBulkConfig<Gender, GendersListCubit>(
     activateLabelKey: GendersKeys.bulkActivate,
@@ -155,7 +173,7 @@ get gendersListConfig => CrudListConfig(
           ),
           DataTableColumn(
             labelKey: GendersKeys.sortOrder,
-            sortKey: 'order',
+            sortKey: 'sort_order',
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (_, gender) =>
@@ -168,28 +186,12 @@ get gendersListConfig => CrudListConfig(
           isActive: (gender) => gender.isActive,
           badgeBuilder: (_, gender) => GenderStatusBadge(gender),
         ),
-        cardBuilder: (_, gender) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppText.raw(gender.name, type: AppTextType.titleMedium),
-            AppText.raw(gender.code),
-            AppText.raw(gender.sortOrder.toString()),
-            GenderStatusBadge(gender),
-          ],
-        ),
-        gridBuilder: (_, gender) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppText.raw(gender.name, type: AppTextType.titleMedium),
-            AppText.raw(gender.code),
-            AppText.raw(gender.sortOrder.toString()),
-            GenderStatusBadge(gender),
-          ],
-        ),
-        icon: AppIcons.catalog,
+        cardBuilder: (_, gender) => _genderCard(gender),
+        gridBuilder: (_, gender) => _genderCard(gender),
+        icon: AppIcons.genders,
         emptyTitleKey: GendersKeys.empty,
-        emptyDescriptionKey: GendersKeys.noResults,
+        emptyDescriptionKey: GendersKeys.emptyDescription,
         noResultsTitleKey: GendersKeys.noResults,
-        noResultsDescriptionKey: GendersKeys.noResults,
+        noResultsDescriptionKey: GendersKeys.noResultsDescription,
       ),
 );

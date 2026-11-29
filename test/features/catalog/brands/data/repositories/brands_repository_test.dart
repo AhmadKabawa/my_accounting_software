@@ -51,6 +51,7 @@ void main() {
       expect(api.lastQueryParameters['order'], 'name.desc,id.asc');
       expect(api.lastQueryParameters['is_active'], 'eq.true');
       expect(api.lastQueryParameters['or'], contains(r'North \"Wind\"'));
+      expect(api.lastQueryParameters['or'], contains('description.ilike'));
       expect(api.lastPage, 2);
       expect(api.lastLimit, 50);
       expect(result.isRight(), isTrue);

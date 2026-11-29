@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -91,7 +92,7 @@ get unitsListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
-  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   providersWrapper: (child) => BlocProvider<UnitStatsCubit>(
     create: (_) => sl<UnitStatsCubit>()..load(),
     child: child,
@@ -121,7 +122,19 @@ get unitsListConfig => CrudListConfig(
     labels: _labels,
     isActive: (unit) => unit.isActive,
     canDelete: (unit) => unit.usageCount == 0,
-    hideDeleteWhenCannotDelete: true,
+    deleteDisabledReasonKey: UnitsKeys.deleteBlocked,
+  ),
+  bulk: CrudBulkConfig<CatalogUnit, UnitsListCubit>(
+    activateLabelKey: UnitsKeys.bulkActivate,
+    deactivateLabelKey: UnitsKeys.bulkDeactivate,
+    deleteLabelKey: UnitsKeys.bulkDelete,
+    deactivateTitleKey: UnitsKeys.bulkDeactivateTitle,
+    deactivateMessageKey: UnitsKeys.bulkDeactivateMessage,
+    deleteTitleKey: UnitsKeys.bulkDeleteTitle,
+    deleteMessageKey: UnitsKeys.bulkDeleteMessage,
+    activate: (cubit, items) => cubit.bulkActivate(items),
+    deactivate: (cubit, items) => cubit.bulkDeactivate(items),
+    delete: (cubit, items) => cubit.bulkDelete(items),
   ),
   dataSection: (data) =>
       CrudDataSection<CatalogUnit, UnitListQuery, UnitsListCubit>(
@@ -148,13 +161,7 @@ get unitsListConfig => CrudListConfig(
           DataTableColumn(
             labelKey: CommonKeys.updatedAt,
             priority: DataTableColumnPriority.secondary,
-            cellBuilder: (context, unit) => AppText.raw(
-              unit.updatedAt == null
-                  ? CommonKeys.noValue.tr(context: context)
-                  : MaterialLocalizations.of(
-                      context,
-                    ).formatShortDate(unit.updatedAt!.toLocal()),
-            ),
+            cellBuilder: (_, unit) => AppDateText(value: unit.updatedAt, dateOnly: true),
           ),
           DataTableColumn(
             labelKey: UnitsKeys.usage,
@@ -169,11 +176,38 @@ get unitsListConfig => CrudListConfig(
         statusColumn: CrudStatusColumnConfig<CatalogUnit>(
           labelKey: UnitsKeys.status,
           isActive: (unit) => unit.isActive,
-          badgeBuilder: (context, unit) =>
-              AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
+          badgeBuilder: (_, unit) => AppStatusBadge(
+            isActive: unit.isActive,
+            activeLabel: UnitsKeys.active,
+            inactiveLabel: UnitsKeys.inactive,
+          ),
         ),
-        cardBuilder: (context, unit) => _UnitCard(unit: unit),
-        gridBuilder: (context, unit) => _UnitCard(unit: unit),
+        cardBuilder: (context, unit) => CrudCard(
+          title: unit.name,
+          subtitle: unit.symbol,
+          info: [
+            CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
+            CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
+          ],
+          status: AppStatusBadge(
+            isActive: unit.isActive,
+            activeLabel: UnitsKeys.active,
+            inactiveLabel: UnitsKeys.inactive,
+          ),
+        ),
+        gridBuilder: (context, unit) => CrudCard(
+          title: unit.name,
+          subtitle: unit.symbol,
+          info: [
+            CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
+            CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
+          ],
+          status: AppStatusBadge(
+            isActive: unit.isActive,
+            activeLabel: UnitsKeys.active,
+            inactiveLabel: UnitsKeys.inactive,
+          ),
+        ),
         icon: AppIcons.catalog,
         emptyTitleKey: UnitsKeys.empty,
         emptyDescriptionKey: UnitsKeys.emptyDescription,
@@ -182,23 +216,3 @@ get unitsListConfig => CrudListConfig(
       ),
 );
 
-class _UnitCard extends StatelessWidget {
-  const _UnitCard({required this.unit});
-  final CatalogUnit unit;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppText.raw(unit.name, type: AppTextType.titleMedium),
-        context.ui.spacing.gap(AppSpacing.xs),
-        AppText.raw(unit.symbol),
-        context.ui.spacing.gap(AppSpacing.xs),
-        AppText.raw(_unitTypeLabel(context, unit.type)),
-        context.ui.spacing.gap(AppSpacing.xs),
-        AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
-      ],
-    ),
-  );
-}

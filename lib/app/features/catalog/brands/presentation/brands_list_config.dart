@@ -5,6 +5,8 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -96,7 +98,7 @@ get brandsListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
-  capabilities: const CrudCapabilities(duplicate: true, bulkSelection: true),
+  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   providersWrapper: (child) => BlocProvider<BrandStatsCubit>(
     create: (_) => sl<BrandStatsCubit>()..load(),
     child: child,
@@ -123,6 +125,7 @@ get brandsListConfig => CrudListConfig(
 
     isActive: (brand) => brand.isActive,
     canDelete: (brand) => brand.canDelete,
+    deleteDisabledReasonKey: BrandsKeys.deleteDisabledReason,
   ),
   bulk: CrudBulkConfig<Brand, BrandsListCubit>(
     activateLabelKey: BrandsKeys.bulkActivate,
@@ -151,11 +154,7 @@ get brandsListConfig => CrudListConfig(
             labelKey: BrandsKeys.description,
             priority: DataTableColumnPriority.secondary,
             flex: 2,
-            cellBuilder: (context, brand) => AppText.raw(
-              brand.description?.trim() ?? '',
-              color: context.ui.theme.colors.onSurfaceVariant,
-              maxLines: 2,
-            ),
+            cellBuilder: (_, brand) => ValueOrDash(value: brand.description, maxLines: 2),
           ),
           DataTableColumn(
             labelKey: BrandsKeys.productCount,
@@ -172,14 +171,7 @@ get brandsListConfig => CrudListConfig(
             labelKey: BrandsKeys.updatedAt,
             sortKey: 'updated',
             priority: DataTableColumnPriority.secondary,
-            cellBuilder: (context, brand) => brand.updatedAt == null
-                ? const AppText(CommonKeys.noValue)
-                : AppText.raw(
-                    MaterialLocalizations.of(
-                      context,
-                    ).formatShortDate(brand.updatedAt!),
-                    color: context.ui.theme.colors.onSurfaceVariant,
-                  ),
+            cellBuilder: (_, brand) => AppDateText(value: brand.updatedAt, dateOnly: true),
           ),
         ],
         labels: _crudLabels,
