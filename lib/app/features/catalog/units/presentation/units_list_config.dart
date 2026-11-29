@@ -202,7 +202,11 @@ get unitsListConfig => CrudListConfig(
             CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
             CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
           ],
-          status: AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
+          status: AppStatusBadge(
+            isActive: unit.isActive,
+            activeLabel: UnitsKeys.active,
+            inactiveLabel: UnitsKeys.inactive,
+          ),
         ),
         icon: AppIcons.catalog,
         emptyTitleKey: UnitsKeys.empty,
