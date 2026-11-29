@@ -75,7 +75,7 @@ class CategoryEditorFields extends StatelessWidget {
           type: AppTextType.bodySmall,
           color: context.ui.theme.colors.onSurfaceVariant,
         ),
-
+        context.ui.spacing.gap(AppSpacing.lg),
         AppText(CategoriesKeys.identitySection, type: AppTextType.titleSmall),
         context.ui.spacing.gap(AppSpacing.sm),
         AppTextField(
