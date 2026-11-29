@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/data
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/data/repositories/sizes_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_draft.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_stats.dart';
 
 class _FakeSizesRemote implements SizesRemoteDataSource {
   List<CatalogSizeDraft>? lastBatch;
@@ -56,6 +57,10 @@ class _FakeSizesRemote implements SizesRemoteDataSource {
       isFromCache: false,
     ),
   );
+
+  @override
+  Future<ApiResult<SizeSystemStats>> getStatsForGroup(int groupId) async =>
+      ApiSuccess(SizeSystemStats(total: 0, active: 0, inactive: 0));
 
   @override
   Future<ApiResult<CatalogSizeModel>> createSize(
