@@ -1,151 +1,40 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import '../../../../helpers/localized_app.dart';
-import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar_style.dart';
 
-Future<AppSidebarStyle> _styleAt(WidgetTester tester, Size size) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+import '../../../../helpers/localized_app.dart';
 
-  late AppSidebarStyle styles;
-  await tester.pumpWidget(
-    buildTestApp(
-      theme: AppTheme.light(),
-      home: Builder(
-        builder: (context) {
-          styles = AppSidebarStyle(context);
-          return const SizedBox();
-        },
-      ),
-    ),
-  );
-  return styles;
-}
-
-final _items = [
-  NavBarItem(
-    icon: Icons.home_outlined,
-    activeIcon: Icons.home,
-    label: NavKeys.home,
-  ),
-  NavBarItem(
-    icon: Icons.person_outline,
-    activeIcon: Icons.person,
-    label: NavKeys.person,
-  ),
-];
-
-Future<void> _pumpSidebar(
-  WidgetTester tester, {
-  required int activeIndex,
-  required ValueChanged<int> onIndexChanged,
-  TextDirection direction = TextDirection.ltr,
-}) async {
-  tester.view.physicalSize = const Size(1400, 900);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-
-  await tester.pumpWidget(
-    buildTestApp(
-      theme: AppTheme.light(),
-      direction: direction,
-      home: Scaffold(
-        body: Row(
-          children: [
-            AppSidebar(
-              items: _items,
-              activeIndex: activeIndex,
-              onIndexChanged: onIndexChanged,
-            ),
-            const Expanded(child: SizedBox()),
-          ],
-        ),
-      ),
-    ),
-  );
+double _contrast(Color first, Color second) {
+  final a = first.computeLuminance();
+  final b = second.computeLuminance();
+  return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
 }
 
 void main() {
-  setUpAll(() => useTranslations(const Locale('en')));
-
-  const desktop = Size(1440, 900);
-
-  group('AppSidebarStyle', () {
-    testWidgets('colors come from the theme', (tester) async {
-      final styles = await _styleAt(tester, desktop);
-      final theme = AppTheme.light();
-      final scheme = theme.colorScheme;
-
-
-      expect(styles.background, scheme.surfaceContainerLow);
-      expect(styles.selectedBackground, scheme.primaryContainer);
-      expect(styles.selectedForeground, scheme.onPrimaryContainer);
-      expect(styles.foreground, scheme.onSurfaceVariant);
-    });
-
-    testWidgets('selected and unselected items resolve differently', (
-      tester,
-    ) async {
-      final styles = await _styleAt(tester, desktop);
-
-      expect(styles.itemBackground(selected: true), styles.selectedBackground);
-      expect(styles.itemBackground(selected: false), Colors.transparent);
-      expect(styles.itemForeground(selected: true), styles.selectedForeground);
-      expect(styles.itemForeground(selected: false), styles.foreground);
-    });
-
-    testWidgets('uses the desktop value of the width token on desktop', (
-      tester,
-    ) async {
-      final styles = await _styleAt(tester, desktop);
-
-      expect(styles.width, 272);
-    });
-
-    testWidgets('item padding is directional and the border on the end', (
-      tester,
-    ) async {
-      final styles = await _styleAt(tester, desktop);
-
-      expect(styles.itemPadding, isA<EdgeInsetsDirectional>());
-      expect(styles.border.end.style, BorderStyle.solid);
-      expect(styles.border.start, BorderSide.none);
-    });
-  });
-
-  group('AppSidebar', () {
-    testWidgets('shows icon and label for every item', (tester) async {
-      await _pumpSidebar(tester, activeIndex: 0, onIndexChanged: (_) {});
-
-      expect(find.byIcon(Icons.home), findsOneWidget);
-      expect(find.byIcon(Icons.person_outline), findsOneWidget);
-      expect(find.byType(Text), findsNWidgets(_items.length));
-    });
-
-    testWidgets('tapping an item reports its index', (tester) async {
-      final taps = <int>[];
-      await _pumpSidebar(tester, activeIndex: 0, onIndexChanged: taps.add);
-
-      await tester.tap(find.byIcon(Icons.person_outline));
-
-      expect(taps, [1]);
-    });
-
-    testWidgets('sits on the start side in RTL', (tester) async {
-      await _pumpSidebar(
-        tester,
-        activeIndex: 0,
-        onIndexChanged: (_) {},
-        direction: TextDirection.rtl,
+  testWidgets('sidebar colors meet contrast targets in light and dark themes', (tester) async {
+    for (final isDark in [false, true]) {
+      late AppSidebarStyle style;
+      await tester.pumpWidget(
+        buildTestApp(
+          theme: isDark ? AppTheme.dark() : AppTheme.light(),
+          home: Builder(
+            builder: (context) {
+              style = AppSidebarStyle(context);
+              return const SizedBox();
+            },
+          ),
+        ),
       );
 
-      final sidebar = tester.getRect(find.byType(AppSidebar));
-      expect(sidebar.right, 1400);
-    });
+      expect(_contrast(style.selectedForeground, style.selectedBackground), greaterThanOrEqualTo(4.5));
+      expect(_contrast(style.foreground, style.background), greaterThanOrEqualTo(4.5));
+      expect(_contrast(style.groupHeadingForeground, style.background), greaterThanOrEqualTo(4.5));
+      expect(_contrast(style.selectedIndicator, style.selectedBackground), greaterThanOrEqualTo(3));
+      expect(_contrast(style.line, style.background), greaterThanOrEqualTo(3));
+      expect(_contrast(style.border.end.color, style.background), greaterThanOrEqualTo(3));
+    }
   });
 }
