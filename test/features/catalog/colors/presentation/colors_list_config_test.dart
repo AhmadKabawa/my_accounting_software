@@ -19,15 +19,29 @@ void main() {
 
     final canDelete = config.flows!.canDelete!;
     const unknown = CatalogColor(
-      id: 1, name: 'Black', code: 'BLACK', isActive: true, sortOrder: 1,
+      id: 1,
+      name: 'Black',
+      code: 'BLACK',
+      isActive: true,
+      sortOrder: 1,
     );
     const used = CatalogColor(
-      id: 2, name: 'White', code: 'WHITE', isActive: true, sortOrder: 2,
-      productCount: 1, componentCount: 0,
+      id: 2,
+      name: 'White',
+      code: 'WHITE',
+      isActive: true,
+      sortOrder: 2,
+      productCount: 1,
+      componentCount: 0,
     );
     const unused = CatalogColor(
-      id: 3, name: 'Blue', code: 'BLUE', isActive: true, sortOrder: 3,
-      productCount: 0, componentCount: 0,
+      id: 3,
+      name: 'Blue',
+      code: 'BLUE',
+      isActive: true,
+      sortOrder: 3,
+      productCount: 0,
+      componentCount: 0,
     );
     expect(canDelete(unknown), isFalse);
     expect(canDelete(used), isFalse);

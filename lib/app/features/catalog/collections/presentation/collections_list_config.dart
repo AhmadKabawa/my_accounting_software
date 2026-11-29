@@ -19,23 +19,39 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/catalog/collections/presentation/collection_schedule_presentation.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
-CrudListConfig<CatalogCollection, CollectionListQuery, CollectionsListCubit, CollectionsListEffect>
+CrudListConfig<
+  CatalogCollection,
+  CollectionListQuery,
+  CollectionsListCubit,
+  CollectionsListEffect
+>
 get collectionsListConfig => CrudListConfig(
-  screenId: 'catalog.collections', titleKey: CollectionsKeys.title,
-  manageAccess: Permissions.masterData.manage, searchHintKey: CollectionsKeys.searchHint,
-  addLabelKey: CollectionsKeys.add, createCubit: () => sl<CollectionsListCubit>(),
-  rowId: (e) => e.id, itemLabel: (e) => e.name,
+  screenId: 'catalog.collections',
+  titleKey: CollectionsKeys.title,
+  manageAccess: Permissions.masterData.manage,
+  searchHintKey: CollectionsKeys.searchHint,
+  addLabelKey: CollectionsKeys.add,
+  createCubit: () => sl<CollectionsListCubit>(),
+  rowId: (e) => e.id,
+  itemLabel: (e) => e.name,
   sort: CrudSortConfig<CollectionListQuery, CollectionsListCubit>(
     options: [
       FilterBarSortOption(key: 'name', label: CollectionsKeys.sortByName),
-      FilterBarSortOption(key: 'startDate', label: CollectionsKeys.sortByStartDate),
+      FilterBarSortOption(
+        key: 'startDate',
+        label: CollectionsKeys.sortByStartDate,
+      ),
       FilterBarSortOption(key: 'endDate', label: CollectionsKeys.sortByEndDate),
     ],
-    current: (q) => [for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending)],
-    tableKey: (q) => q.sortField.name, tableAscending: (q) => q.sortAscending,
+    current: (q) => [
+      for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending),
+    ],
+    tableKey: (q) => q.sortField.name,
+    tableAscending: (q) => q.sortAscending,
     apply: (c, s) => c.setSorts([
       for (final item in s)
-        if (CollectionSortField.tryParse(item.key) case final field?) CollectionSort(field, item.ascending),
+        if (CollectionSortField.tryParse(item.key) case final field?)
+          CollectionSort(field, item.ascending),
     ]),
     applyTable: (c, s) {
       final field = CollectionSortField.tryParse(s.key);
@@ -44,34 +60,67 @@ get collectionsListConfig => CrudListConfig(
   ),
   filterControls: (slot) => [
     SearchableDropdown<CollectionScheduleFilter>(
-      options: const [CollectionScheduleFilter.upcoming, CollectionScheduleFilter.ongoing, CollectionScheduleFilter.ended],
-      labelKey: CollectionsKeys.status, allOptionLabel: CollectionsKeys.allStatuses,
+      options: const [
+        CollectionScheduleFilter.upcoming,
+        CollectionScheduleFilter.ongoing,
+        CollectionScheduleFilter.ended,
+      ],
+      labelKey: CollectionsKeys.status,
+      allOptionLabel: CollectionsKeys.allStatuses,
       optionLabel: (v) => v.labelKey.tr(context: slot.context),
-      value: slot.state.query.schedule == CollectionScheduleFilter.all ? null : slot.state.query.schedule,
-      clearable: false, mode: SearchableDropdownMode.panel,
-      onChanged: (v) => slot.cubit.setSchedule(v ?? CollectionScheduleFilter.all),
+      value: slot.state.query.schedule == CollectionScheduleFilter.all
+          ? null
+          : slot.state.query.schedule,
+      clearable: false,
+      mode: SearchableDropdownMode.panel,
+      onChanged: (v) =>
+          slot.cubit.setSchedule(v ?? CollectionScheduleFilter.all),
     ),
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.isNotEmpty)
-      FilterBarFilter(id: FilterBar.searchFilterId, label: CollectionsKeys.searchHint, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
+      FilterBarFilter(
+        id: FilterBar.searchFilterId,
+        label: CollectionsKeys.searchHint,
+        value: slot.state.query.search,
+        onRemove: () => slot.cubit.searchChanged(''),
+      ),
     if (slot.state.query.schedule != CollectionScheduleFilter.all)
-      FilterBarFilter(id: 'schedule', label: CollectionsKeys.status, value: slot.state.query.schedule.labelKey.tr(context: slot.context), onRemove: () => slot.cubit.setSchedule(CollectionScheduleFilter.all)),
+      FilterBarFilter(
+        id: 'schedule',
+        label: CollectionsKeys.status,
+        value: slot.state.query.schedule.labelKey.tr(context: slot.context),
+        onRemove: () => slot.cubit.setSchedule(CollectionScheduleFilter.all),
+      ),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.catalog, onTap: () => context.go(CatalogRoutes.hub.path)),
-    const AppBreadcrumbItem(label: CollectionsKeys.title),
-  ]),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.catalog,
+        onTap: () => context.go(CatalogRoutes.hub.path),
+      ),
+      const AppBreadcrumbItem(label: CollectionsKeys.title),
+    ],
+  ),
   viewModes: const [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
-  capabilities: const CrudCapabilities(showCount: true, duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(
+    showCount: true,
+    duplicate: false,
+    bulkSelection: false,
+  ),
   isMutationEffect: (e) => e is CollectionsMutatedEffect,
   flows: CrudFlowsConfig<CatalogCollection, CollectionsListCubit>(
-    showEditor: (context, {item, duplicate = false}) => showCollectionEditor(context, item: item, duplicate: duplicate),
+    showEditor: (context, {item, duplicate = false}) =>
+        showCollectionEditor(context, item: item, duplicate: duplicate),
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
-    itemLabel: (e) => e.name, delete: (c, e) => c.delete(e),
-    activate: (c, e) => c.activate(e.id), deactivate: (c, e) => c.deactivate(e.id),
-    labels: collectionsCrudLabels, messageArgs: (e) => {'name': e.name},
-    isActive: (e) => e.isActive, canDelete: (e) => e.canDelete,
+    itemLabel: (e) => e.name,
+    delete: (c, e) => c.delete(e),
+    activate: (c, e) => c.activate(e.id),
+    deactivate: (c, e) => c.deactivate(e.id),
+    labels: collectionsCrudLabels,
+    messageArgs: (e) => {'name': e.name},
+    isActive: (e) => e.isActive,
+    canDelete: (e) => e.canDelete,
     deleteDisabledReasonKey: CollectionsKeys.inUse,
   ),
   dataSection: buildCollectionsDataSection,

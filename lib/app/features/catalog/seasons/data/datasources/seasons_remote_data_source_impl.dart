@@ -17,7 +17,9 @@ class SeasonsRemoteDataSourceImpl implements SeasonsRemoteDataSource {
   final IApiClient _api;
 
   @override
-  Future<ApiResult<PaginatedResult<SeasonModel>>> getSeasons(SeasonListQuery query) {
+  Future<ApiResult<PaginatedResult<SeasonModel>>> getSeasons(
+    SeasonListQuery query,
+  ) {
     final term = PostgrestValue.escapeFilter(query.search.trim());
     return _api.getPaginated<SeasonModel>(
       SeasonsEndpoint.collection,
@@ -28,24 +30,30 @@ class SeasonsRemoteDataSourceImpl implements SeasonsRemoteDataSource {
       queryParameters: {
         'select': SeasonsEndpoint.select,
         'order': _order(query),
-        if (term.isNotEmpty) 'or': '(name.ilike."*$term*",code.ilike."*$term*")',
+        if (term.isNotEmpty)
+          'or': '(name.ilike."*$term*",code.ilike."*$term*")',
         if (query.status == SeasonStatusFilter.active) 'is_active': 'eq.true',
-        if (query.status == SeasonStatusFilter.inactive) 'is_active': 'eq.false',
+        if (query.status == SeasonStatusFilter.inactive)
+          'is_active': 'eq.false',
         if (query.type != null) 'season_type': 'eq.${query.type!.name}',
       },
     );
   }
 
   @override
-  Future<ApiResult<SeasonModel>> createSeason(SeasonDraft draft) => _api.post<SeasonModel>(
-    SeasonsEndpoint.collection,
-    data: _json(draft),
-    options: Options(headers: {'Prefer': 'return=representation'}),
-    fromJsonList: _single,
-  );
+  Future<ApiResult<SeasonModel>> createSeason(SeasonDraft draft) =>
+      _api.post<SeasonModel>(
+        SeasonsEndpoint.collection,
+        data: _json(draft),
+        options: Options(headers: {'Prefer': 'return=representation'}),
+        fromJsonList: _single,
+      );
 
   @override
-  Future<ApiResult<SeasonModel>> updateSeason({required int id, required SeasonDraft draft}) => _api.patch<SeasonModel>(
+  Future<ApiResult<SeasonModel>> updateSeason({
+    required int id,
+    required SeasonDraft draft,
+  }) => _api.patch<SeasonModel>(
     SeasonsEndpoint.collection,
     queryParameters: {'id': 'eq.$id'},
     data: _updateJson(draft),
@@ -60,7 +68,10 @@ class SeasonsRemoteDataSourceImpl implements SeasonsRemoteDataSource {
   );
 
   @override
-  Future<ApiResult<Unit>> setSeasonActive({required int id, required bool isActive}) => _api.patch<Unit>(
+  Future<ApiResult<Unit>> setSeasonActive({
+    required int id,
+    required bool isActive,
+  }) => _api.patch<Unit>(
     SeasonsEndpoint.collection,
     queryParameters: {'id': 'eq.$id'},
     data: {'is_active': isActive},
@@ -70,24 +81,33 @@ class SeasonsRemoteDataSourceImpl implements SeasonsRemoteDataSource {
 
   String _order(SeasonListQuery query) {
     final terms = [
-      for (final sort in query.sorts) '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
+      for (final sort in query.sorts)
+        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
     ];
-    final hasName = query.sorts.any((sort) => sort.field == SeasonSortField.name);
+    final hasName = query.sorts.any(
+      (sort) => sort.field == SeasonSortField.name,
+    );
     return [...terms, if (!hasName) 'name.asc', 'id.asc'].join(',');
   }
 
-  SeasonModel _single(List<dynamic> rows) => PostgrestValue.single(rows, SeasonModel.fromJson, what: 'season');
+  SeasonModel _single(List<dynamic> rows) =>
+      PostgrestValue.single(rows, SeasonModel.fromJson, what: 'season');
   Map<String, dynamic> _updateJson(SeasonDraft draft) {
     final json = _json(draft);
     if (draft.isActive == null) json.remove('is_active');
     return json;
   }
+
   Map<String, dynamic> _json(SeasonDraft draft) => {
     'name': draft.name.trim(),
     'code': draft.code.trim(),
     'season_type': draft.seasonType?.name,
-    'start_date': draft.startDate == null ? null : DateOnly.toApiString(draft.startDate!),
-    'end_date': draft.endDate == null ? null : DateOnly.toApiString(draft.endDate!),
+    'start_date': draft.startDate == null
+        ? null
+        : DateOnly.toApiString(draft.startDate!),
+    'end_date': draft.endDate == null
+        ? null
+        : DateOnly.toApiString(draft.endDate!),
     'is_active': draft.isActive ?? true,
   };
 }

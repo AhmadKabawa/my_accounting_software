@@ -20,23 +20,36 @@ import 'package:accounting_software/app/features/catalog/fabric_types/presentati
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/fabric_category_labels.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
-CrudListConfig<CatalogFabricType, FabricTypeListQuery, FabricTypesListCubit, FabricTypesListEffect>
+CrudListConfig<
+  CatalogFabricType,
+  FabricTypeListQuery,
+  FabricTypesListCubit,
+  FabricTypesListEffect
+>
 get fabricTypesListConfig => CrudListConfig(
-  screenId: 'catalog.fabric_types', titleKey: FabricTypesKeys.title,
-  manageAccess: Permissions.masterData.manage, searchHintKey: FabricTypesKeys.searchHint,
-  addLabelKey: FabricTypesKeys.add, createCubit: () => sl<FabricTypesListCubit>(),
-  rowId: (e) => e.id, itemLabel: (e) => e.name,
+  screenId: 'catalog.fabric_types',
+  titleKey: FabricTypesKeys.title,
+  manageAccess: Permissions.masterData.manage,
+  searchHintKey: FabricTypesKeys.searchHint,
+  addLabelKey: FabricTypesKeys.add,
+  createCubit: () => sl<FabricTypesListCubit>(),
+  rowId: (e) => e.id,
+  itemLabel: (e) => e.name,
   sort: CrudSortConfig<FabricTypeListQuery, FabricTypesListCubit>(
     options: [
       FilterBarSortOption(key: 'name', label: FabricTypesKeys.sortByName),
       FilterBarSortOption(key: 'code', label: FabricTypesKeys.sortByCode),
       FilterBarSortOption(key: 'status', label: FabricTypesKeys.sortByStatus),
     ],
-    current: (q) => [for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending)],
-    tableKey: (q) => q.sortField.name, tableAscending: (q) => q.sortAscending,
+    current: (q) => [
+      for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending),
+    ],
+    tableKey: (q) => q.sortField.name,
+    tableAscending: (q) => q.sortAscending,
     apply: (c, s) => c.setSorts([
       for (final item in s)
-        if (FabricTypeSortField.tryParse(item.key) case final field?) FabricTypeSort(field, item.ascending),
+        if (FabricTypeSortField.tryParse(item.key) case final field?)
+          FabricTypeSort(field, item.ascending),
     ]),
     applyTable: (c, s) {
       final field = FabricTypeSortField.tryParse(s.key);
@@ -50,8 +63,10 @@ get fabricTypesListConfig => CrudListConfig(
         FabricTypeStatusFilter.active => StatusFilterValue.active,
         FabricTypeStatusFilter.inactive => StatusFilterValue.inactive,
       },
-      labelKey: FabricTypesKeys.status, allStatusesKey: FabricTypesKeys.allStatuses,
-      activeKey: FabricTypesKeys.active, inactiveKey: FabricTypesKeys.inactive,
+      labelKey: FabricTypesKeys.status,
+      allStatusesKey: FabricTypesKeys.allStatuses,
+      activeKey: FabricTypesKeys.active,
+      inactiveKey: FabricTypesKeys.inactive,
       onChanged: (v) => slot.cubit.setStatus(switch (v) {
         StatusFilterValue.all => FabricTypeStatusFilter.all,
         StatusFilterValue.active => FabricTypeStatusFilter.active,
@@ -59,41 +74,80 @@ get fabricTypesListConfig => CrudListConfig(
       }),
     ),
     SearchableDropdown<FabricCategory>(
-      options: FabricCategory.values, labelKey: FabricTypesKeys.category,
+      options: FabricCategory.values,
+      labelKey: FabricTypesKeys.category,
       optionLabel: (v) => fabricCategoryLabel(v).tr(context: slot.context),
-      value: slot.state.query.category, clearable: true,
-      mode: SearchableDropdownMode.panel, onChanged: slot.cubit.setCategory,
+      value: slot.state.query.category,
+      clearable: true,
+      mode: SearchableDropdownMode.panel,
+      onChanged: slot.cubit.setCategory,
     ),
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.isNotEmpty)
-      FilterBarFilter(id: FilterBar.searchFilterId, label: FabricTypesKeys.searchHint, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
+      FilterBarFilter(
+        id: FilterBar.searchFilterId,
+        label: FabricTypesKeys.searchHint,
+        value: slot.state.query.search,
+        onRemove: () => slot.cubit.searchChanged(''),
+      ),
     if (slot.state.query.category != null)
-      FilterBarFilter(id: 'category', label: FabricTypesKeys.category, value: fabricCategoryLabel(slot.state.query.category).tr(context: slot.context), onRemove: () => slot.cubit.setCategory(null)),
+      FilterBarFilter(
+        id: 'category',
+        label: FabricTypesKeys.category,
+        value: fabricCategoryLabel(
+          slot.state.query.category,
+        ).tr(context: slot.context),
+        onRemove: () => slot.cubit.setCategory(null),
+      ),
     if (slot.state.query.status != FabricTypeStatusFilter.all)
-      FilterBarFilter(id: 'status', label: FabricTypesKeys.status, value: (slot.state.query.status == FabricTypeStatusFilter.active ? FabricTypesKeys.active : FabricTypesKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(FabricTypeStatusFilter.all)),
+      FilterBarFilter(
+        id: 'status',
+        label: FabricTypesKeys.status,
+        value:
+            (slot.state.query.status == FabricTypeStatusFilter.active
+                    ? FabricTypesKeys.active
+                    : FabricTypesKeys.inactive)
+                .tr(context: slot.context),
+        onRemove: () => slot.cubit.setStatus(FabricTypeStatusFilter.all),
+      ),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.catalog, onTap: () => context.go(CatalogRoutes.hub.path)),
-    const AppBreadcrumbItem(label: FabricTypesKeys.title),
-  ]),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.catalog,
+        onTap: () => context.go(CatalogRoutes.hub.path),
+      ),
+      const AppBreadcrumbItem(label: FabricTypesKeys.title),
+    ],
+  ),
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   isMutationEffect: (e) => e is FabricTypesMutatedEffect,
   flows: CrudFlowsConfig<CatalogFabricType, FabricTypesListCubit>(
-    showEditor: (context, {item, duplicate = false}) => showFabricTypeEditor(context, item: item, duplicate: duplicate),
+    showEditor: (context, {item, duplicate = false}) =>
+        showFabricTypeEditor(context, item: item, duplicate: duplicate),
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
-    itemLabel: (e) => e.name, delete: (c, e) => c.delete(e),
-    activate: (c, e) => c.activate(e.id), deactivate: (c, e) => c.deactivate(e.id),
-    labels: fabricTypesCrudLabels, messageArgs: (e) => {'name': e.name},
-    isActive: (e) => e.isActive, canDelete: (e) => e.canDelete,
+    itemLabel: (e) => e.name,
+    delete: (c, e) => c.delete(e),
+    activate: (c, e) => c.activate(e.id),
+    deactivate: (c, e) => c.deactivate(e.id),
+    labels: fabricTypesCrudLabels,
+    messageArgs: (e) => {'name': e.name},
+    isActive: (e) => e.isActive,
+    canDelete: (e) => e.canDelete,
     deleteDisabledReasonKey: FabricTypesKeys.inUse,
   ),
   bulk: CrudBulkConfig<CatalogFabricType, FabricTypesListCubit>(
-    activateLabelKey: FabricTypesKeys.bulkActivate, deactivateLabelKey: FabricTypesKeys.bulkDeactivate,
-    deleteLabelKey: FabricTypesKeys.bulkDelete, deactivateTitleKey: FabricTypesKeys.bulkDeactivateTitle,
-    deactivateMessageKey: FabricTypesKeys.bulkDeactivateMessage, deleteTitleKey: FabricTypesKeys.bulkDeleteTitle,
-    deleteMessageKey: FabricTypesKeys.bulkDeleteMessage, activate: (c, items) => c.bulkActivate(items),
-    deactivate: (c, items) => c.bulkDeactivate(items), delete: (c, items) => c.bulkDelete(items),
+    activateLabelKey: FabricTypesKeys.bulkActivate,
+    deactivateLabelKey: FabricTypesKeys.bulkDeactivate,
+    deleteLabelKey: FabricTypesKeys.bulkDelete,
+    deactivateTitleKey: FabricTypesKeys.bulkDeactivateTitle,
+    deactivateMessageKey: FabricTypesKeys.bulkDeactivateMessage,
+    deleteTitleKey: FabricTypesKeys.bulkDeleteTitle,
+    deleteMessageKey: FabricTypesKeys.bulkDeleteMessage,
+    activate: (c, items) => c.bulkActivate(items),
+    deactivate: (c, items) => c.bulkDeactivate(items),
+    delete: (c, items) => c.bulkDelete(items),
   ),
   dataSection: buildFabricTypesDataSection,
 );

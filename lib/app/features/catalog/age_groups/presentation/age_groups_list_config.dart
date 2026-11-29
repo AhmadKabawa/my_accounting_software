@@ -28,27 +28,39 @@ import 'package:accounting_software/app/features/catalog/age_groups/presentation
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
 const _labels = CrudLabels(
-  edit: AgeGroupsKeys.edit, delete: AgeGroupsKeys.delete,
-  activate: AgeGroupsKeys.activate, deactivate: AgeGroupsKeys.deactivate,
+  edit: AgeGroupsKeys.edit,
+  delete: AgeGroupsKeys.delete,
+  activate: AgeGroupsKeys.activate,
+  deactivate: AgeGroupsKeys.deactivate,
   deleteConfirmationTitle: AgeGroupsKeys.deleteTitle,
   deleteConfirmationMessage: AgeGroupsKeys.deleteMessage,
   deactivateConfirmationTitle: AgeGroupsKeys.deactivateTitle,
   deactivateConfirmationMessage: AgeGroupsKeys.deactivateMessage,
 );
 
-CrudListConfig<AgeGroup, AgeGroupListQuery, AgeGroupsListCubit, AgeGroupsListEffect>
+CrudListConfig<
+  AgeGroup,
+  AgeGroupListQuery,
+  AgeGroupsListCubit,
+  AgeGroupsListEffect
+>
 get ageGroupsListConfig => CrudListConfig(
-  screenId: 'catalog.ageGroups', titleKey: AgeGroupsKeys.title,
-  manageAccess: Permissions.masterData.manage, searchHintKey: AgeGroupsKeys.searchHint,
-  addLabelKey: AgeGroupsKeys.add, createCubit: () => sl<AgeGroupsListCubit>(),
-  rowId: (x) => x.id, itemLabel: (x) => x.name,
+  screenId: 'catalog.ageGroups',
+  titleKey: AgeGroupsKeys.title,
+  manageAccess: Permissions.masterData.manage,
+  searchHintKey: AgeGroupsKeys.searchHint,
+  addLabelKey: AgeGroupsKeys.add,
+  createCubit: () => sl<AgeGroupsListCubit>(),
+  rowId: (x) => x.id,
+  itemLabel: (x) => x.name,
   sort: CrudSortConfig<AgeGroupListQuery, AgeGroupsListCubit>(
     options: const [
       FilterBarSortOption(key: 'order', label: AgeGroupsKeys.sortOrder),
       FilterBarSortOption(key: 'name', label: AgeGroupsKeys.name),
     ],
     current: (q) => [FilterBarSort(q.sortField.name, q.sortAscending)],
-    tableKey: (q) => q.sortField.name, tableAscending: (q) => q.sortAscending,
+    tableKey: (q) => q.sortField.name,
+    tableAscending: (q) => q.sortAscending,
     apply: (c, s) {
       if (s.isEmpty) return;
       final f = AgeGroupSortField.tryParse(s.first.key);
@@ -66,8 +78,10 @@ get ageGroupsListConfig => CrudListConfig(
         AgeGroupStatusFilter.active => StatusFilterValue.active,
         AgeGroupStatusFilter.inactive => StatusFilterValue.inactive,
       },
-      labelKey: AgeGroupsKeys.status, allStatusesKey: AgeGroupsKeys.allStatuses,
-      activeKey: AgeGroupsKeys.active, inactiveKey: AgeGroupsKeys.inactive,
+      labelKey: AgeGroupsKeys.status,
+      allStatusesKey: AgeGroupsKeys.allStatuses,
+      activeKey: AgeGroupsKeys.active,
+      inactiveKey: AgeGroupsKeys.inactive,
       onChanged: (v) => slot.cubit.setStatus(switch (v) {
         StatusFilterValue.all => AgeGroupStatusFilter.all,
         StatusFilterValue.active => AgeGroupStatusFilter.active,
@@ -77,59 +91,132 @@ get ageGroupsListConfig => CrudListConfig(
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.isNotEmpty)
-      FilterBarFilter(id: FilterBar.searchFilterId, label: AgeGroupsKeys.searchHint, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
+      FilterBarFilter(
+        id: FilterBar.searchFilterId,
+        label: AgeGroupsKeys.searchHint,
+        value: slot.state.query.search,
+        onRemove: () => slot.cubit.searchChanged(''),
+      ),
     if (slot.state.query.status != AgeGroupStatusFilter.all)
       FilterBarFilter(
-        id: 'status', label: AgeGroupsKeys.status,
-        value: (slot.state.query.status == AgeGroupStatusFilter.active ? AgeGroupsKeys.active : AgeGroupsKeys.inactive).tr(context: slot.context),
+        id: 'status',
+        label: AgeGroupsKeys.status,
+        value:
+            (slot.state.query.status == AgeGroupStatusFilter.active
+                    ? AgeGroupsKeys.active
+                    : AgeGroupsKeys.inactive)
+                .tr(context: slot.context),
         onRemove: () => slot.cubit.setStatus(AgeGroupStatusFilter.all),
       ),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.catalog, onTap: () => context.go(CatalogRoutes.hub.path)),
-    const AppBreadcrumbItem(label: AgeGroupsKeys.title),
-  ]),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.catalog,
+        onTap: () => context.go(CatalogRoutes.hub.path),
+      ),
+      const AppBreadcrumbItem(label: AgeGroupsKeys.title),
+    ],
+  ),
   viewModes: const [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
-  capabilities: const CrudCapabilities(showCount: true, duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(
+    showCount: true,
+    duplicate: false,
+    bulkSelection: false,
+  ),
   flows: CrudFlowsConfig<AgeGroup, AgeGroupsListCubit>(
     showEditor: (context, {item, duplicate = false}) => showAgeGroupEditor(
-      context, ageGroup: item,
-      existingGroups: context.read<AgeGroupsListCubit>().state.result?.items ?? const <AgeGroup>[],
+      context,
+      ageGroup: item,
+      existingGroups:
+          context.read<AgeGroupsListCubit>().state.result?.items ??
+          const <AgeGroup>[],
     ),
     onSaved: (c, {required isNew}) => c.onAgeGroupSaved(isNew: isNew),
-    itemLabel: (x) => x.name, delete: (c, x) => c.delete(x),
-    activate: (c, x) => c.activate(x.id), deactivate: (c, x) => c.deactivate(x.id),
-    labels: _labels, isActive: (x) => x.isActive,
-    canDelete: (x) => x.canDelete, deleteDisabledReasonKey: AgeGroupsKeys.inUse,
-  ),
-  dataSection: (data) => CrudDataSection<AgeGroup, AgeGroupListQuery, AgeGroupsListCubit>(
-    data: data,
-    columns: [
-      DataTableColumn(labelKey: AgeGroupsKeys.name, sortKey: 'name', priority: DataTableColumnPriority.primary, flex: 3, cellBuilder: (_, x) => AppText.raw(x.name)),
-      DataTableColumn(labelKey: AgeGroupsKeys.ageRange, priority: DataTableColumnPriority.secondary, cellBuilder: (context, x) => AppText.raw(ageGroupRangeLabel(context, x))),
-      DataTableColumn(labelKey: AgeGroupsKeys.sortOrder, sortKey: 'order', numeric: true, priority: DataTableColumnPriority.secondary, cellBuilder: (_, x) => ValueOrDash(value: x.sortOrder.toString())),
-    ],
+    itemLabel: (x) => x.name,
+    delete: (c, x) => c.delete(x),
+    activate: (c, x) => c.activate(x.id),
+    deactivate: (c, x) => c.deactivate(x.id),
     labels: _labels,
-    statusColumn: CrudStatusColumnConfig<AgeGroup>(
-      labelKey: AgeGroupsKeys.status, isActive: (x) => x.isActive,
-      badgeBuilder: (_, x) => AppStatusBadge(isActive: x.isActive, activeLabel: AgeGroupsKeys.active, inactiveLabel: AgeGroupsKeys.inactive),
-    ),
-    cardBuilder: (context, x) => CrudCard(
-      title: x.name, info: [
-        CrudCardInfo(label: AgeGroupsKeys.ageRange, value: ageGroupRangeLabel(context, x)),
-        CrudCardInfo(label: AgeGroupsKeys.sortOrder, value: x.sortOrder.toString()),
-      ],
-      status: AppStatusBadge(isActive: x.isActive, activeLabel: AgeGroupsKeys.active, inactiveLabel: AgeGroupsKeys.inactive),
-    ),
-    gridBuilder: (context, x) => CrudCard(
-      title: x.name, info: [
-        CrudCardInfo(label: AgeGroupsKeys.ageRange, value: ageGroupRangeLabel(context, x)),
-        CrudCardInfo(label: AgeGroupsKeys.sortOrder, value: x.sortOrder.toString()),
-      ],
-      status: AppStatusBadge(isActive: x.isActive, activeLabel: AgeGroupsKeys.active, inactiveLabel: AgeGroupsKeys.inactive),
-    ),
-    icon: AppIcons.ageGroups, emptyTitleKey: AgeGroupsKeys.empty,
-    emptyDescriptionKey: AgeGroupsKeys.emptyDescription,
-    noResultsTitleKey: AgeGroupsKeys.noResults, noResultsDescriptionKey: AgeGroupsKeys.noResultsDescription,
+    isActive: (x) => x.isActive,
+    canDelete: (x) => x.canDelete,
+    deleteDisabledReasonKey: AgeGroupsKeys.inUse,
   ),
+  dataSection: (data) =>
+      CrudDataSection<AgeGroup, AgeGroupListQuery, AgeGroupsListCubit>(
+        data: data,
+        columns: [
+          DataTableColumn(
+            labelKey: AgeGroupsKeys.name,
+            sortKey: 'name',
+            priority: DataTableColumnPriority.primary,
+            flex: 3,
+            cellBuilder: (_, x) => AppText.raw(x.name),
+          ),
+          DataTableColumn(
+            labelKey: AgeGroupsKeys.ageRange,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (context, x) =>
+                AppText.raw(ageGroupRangeLabel(context, x)),
+          ),
+          DataTableColumn(
+            labelKey: AgeGroupsKeys.sortOrder,
+            sortKey: 'order',
+            numeric: true,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (_, x) => ValueOrDash(value: x.sortOrder.toString()),
+          ),
+        ],
+        labels: _labels,
+        statusColumn: CrudStatusColumnConfig<AgeGroup>(
+          labelKey: AgeGroupsKeys.status,
+          isActive: (x) => x.isActive,
+          badgeBuilder: (_, x) => AppStatusBadge(
+            isActive: x.isActive,
+            activeLabel: AgeGroupsKeys.active,
+            inactiveLabel: AgeGroupsKeys.inactive,
+          ),
+        ),
+        cardBuilder: (context, x) => CrudCard(
+          title: x.name,
+          info: [
+            CrudCardInfo(
+              label: AgeGroupsKeys.ageRange,
+              value: ageGroupRangeLabel(context, x),
+            ),
+            CrudCardInfo(
+              label: AgeGroupsKeys.sortOrder,
+              value: x.sortOrder.toString(),
+            ),
+          ],
+          status: AppStatusBadge(
+            isActive: x.isActive,
+            activeLabel: AgeGroupsKeys.active,
+            inactiveLabel: AgeGroupsKeys.inactive,
+          ),
+        ),
+        gridBuilder: (context, x) => CrudCard(
+          title: x.name,
+          info: [
+            CrudCardInfo(
+              label: AgeGroupsKeys.ageRange,
+              value: ageGroupRangeLabel(context, x),
+            ),
+            CrudCardInfo(
+              label: AgeGroupsKeys.sortOrder,
+              value: x.sortOrder.toString(),
+            ),
+          ],
+          status: AppStatusBadge(
+            isActive: x.isActive,
+            activeLabel: AgeGroupsKeys.active,
+            inactiveLabel: AgeGroupsKeys.inactive,
+          ),
+        ),
+        icon: AppIcons.ageGroups,
+        emptyTitleKey: AgeGroupsKeys.empty,
+        emptyDescriptionKey: AgeGroupsKeys.emptyDescription,
+        noResultsTitleKey: AgeGroupsKeys.noResults,
+        noResultsDescriptionKey: AgeGroupsKeys.noResultsDescription,
+      ),
 );

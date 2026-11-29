@@ -13,18 +13,35 @@ class OptionSetsFilterBar {
   };
   static const sortOptions = [
     FilterBarSortOption(key: 'name', label: OptionSetsKeys.sortByName),
-    FilterBarSortOption(key: 'optionCount', label: OptionSetsKeys.sortByOptionCount),
+    FilterBarSortOption(
+      key: 'optionCount',
+      label: OptionSetsKeys.sortByOptionCount,
+    ),
   ];
-  static List<FilterBarFilter> activeFilters(BuildContext context, OptionSetListQuery query, {
+  static List<FilterBarFilter> activeFilters(
+    BuildContext context,
+    OptionSetListQuery query, {
     required ValueChanged<String> onSearchChanged,
     required ValueChanged<OptionSetStatusFilter> onStatusChanged,
   }) => [
     if (query.search.isNotEmpty)
-      FilterBarFilter(id: FilterBar.searchFilterId, label: OptionSetsKeys.search, value: query.search, onRemove: () => onSearchChanged('')),
+      FilterBarFilter(
+        id: FilterBar.searchFilterId,
+        label: OptionSetsKeys.search,
+        value: query.search,
+        onRemove: () => onSearchChanged(''),
+      ),
     if (query.status != OptionSetStatusFilter.all)
-      FilterBarFilter(id: 'status', label: OptionSetsKeys.status, value: statusLabel(query.status).tr(context: context), onRemove: () => onStatusChanged(OptionSetStatusFilter.all)),
+      FilterBarFilter(
+        id: 'status',
+        label: OptionSetsKeys.status,
+        value: statusLabel(query.status).tr(context: context),
+        onRemove: () => onStatusChanged(OptionSetStatusFilter.all),
+      ),
   ];
-  static List<Widget> controls(BuildContext context, OptionSetListQuery query, {
+  static List<Widget> controls(
+    BuildContext context,
+    OptionSetListQuery query, {
     required ValueChanged<OptionSetStatusFilter> onStatusChanged,
   }) => [
     StatusFilterDropdown(
@@ -33,8 +50,10 @@ class OptionSetsFilterBar {
         OptionSetStatusFilter.active => StatusFilterValue.active,
         OptionSetStatusFilter.inactive => StatusFilterValue.inactive,
       },
-      labelKey: OptionSetsKeys.status, allStatusesKey: OptionSetsKeys.all,
-      activeKey: OptionSetsKeys.active, inactiveKey: OptionSetsKeys.inactive,
+      labelKey: OptionSetsKeys.status,
+      allStatusesKey: OptionSetsKeys.all,
+      activeKey: OptionSetsKeys.active,
+      inactiveKey: OptionSetsKeys.inactive,
       onChanged: (value) => onStatusChanged(switch (value) {
         StatusFilterValue.all => OptionSetStatusFilter.all,
         StatusFilterValue.active => OptionSetStatusFilter.active,

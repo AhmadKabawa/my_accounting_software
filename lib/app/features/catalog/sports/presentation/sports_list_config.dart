@@ -176,7 +176,8 @@ get sportsListConfig => CrudListConfig(
             labelKey: SportsKeys.description,
             priority: DataTableColumnPriority.secondary,
             flex: 3,
-            cellBuilder: (_, sport) => ValueOrDash(value: sport.description, maxLines: 2),
+            cellBuilder: (_, sport) =>
+                ValueOrDash(value: sport.description, maxLines: 2),
           ),
         ],
         labels: _crudLabels,

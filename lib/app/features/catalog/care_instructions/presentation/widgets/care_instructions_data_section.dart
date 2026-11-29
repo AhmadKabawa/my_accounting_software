@@ -16,39 +16,98 @@ import 'package:accounting_software/app/features/catalog/care_instructions/prese
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/care_type_presentation.dart';
 
 const careInstructionsCrudLabels = CrudLabels(
-  edit: CareInstructionsKeys.edit, delete: CareInstructionsKeys.delete,
-  activate: CareInstructionsKeys.activate, deactivate: CareInstructionsKeys.deactivate,
+  edit: CareInstructionsKeys.edit,
+  delete: CareInstructionsKeys.delete,
+  activate: CareInstructionsKeys.activate,
+  deactivate: CareInstructionsKeys.deactivate,
   deleteConfirmationTitle: CareInstructionsKeys.deleteTitle,
   deleteConfirmationMessage: CareInstructionsKeys.deleteMessage,
   deactivateConfirmationTitle: CareInstructionsKeys.deactivateTitle,
   deactivateConfirmationMessage: CareInstructionsKeys.deactivateMessage,
 );
 
-Widget buildCareInstructionsDataSection(CrudDataContext<CareInstruction, CareInstructionListQuery, CareInstructionsListCubit> data) =>
-  CrudDataSection<CareInstruction, CareInstructionListQuery, CareInstructionsListCubit>(
-    data: data,
-    columns: [
-      DataTableColumn(labelKey: CareInstructionsKeys.name, sortKey: 'name', priority: DataTableColumnPriority.primary, flex: 3, cellBuilder: (_, item) => AppText.raw(item.name)),
-      DataTableColumn(labelKey: CareInstructionsKeys.code, priority: DataTableColumnPriority.secondary, flex: 2, cellBuilder: (_, item) => Directionality(textDirection: TextDirection.ltr, child: ValueOrDash(value: item.code))),
-      DataTableColumn(labelKey: CareInstructionsKeys.careType, sortKey: 'type', priority: DataTableColumnPriority.secondary, flex: 2, cellBuilder: (_, item) => AppText(careTypeLabel(item.careType))),
-    ],
-    labels: careInstructionsCrudLabels,
-    cardBuilder: (context, item) => CrudCard(
-      title: item.name, subtitle: item.code,
-      info: [CrudCardInfo(label: CareInstructionsKeys.careType, value: careTypeLabel(item.careType).tr(context: context))],
-      status: AppStatusBadge(isActive: item.isActive, activeLabel: CareInstructionsKeys.active, inactiveLabel: CareInstructionsKeys.inactive),
-    ),
-    gridBuilder: (context, item) => CrudCard(
-      title: item.name, subtitle: item.code,
-      info: [CrudCardInfo(label: CareInstructionsKeys.careType, value: careTypeLabel(item.careType).tr(context: context))],
-      status: AppStatusBadge(isActive: item.isActive, activeLabel: CareInstructionsKeys.active, inactiveLabel: CareInstructionsKeys.inactive),
-    ),
-    statusColumn: CrudStatusColumnConfig<CareInstruction>(
-      labelKey: CareInstructionsKeys.status, isActive: (item) => item.isActive,
-      badgeBuilder: (_, item) => AppStatusBadge(isActive: item.isActive, activeLabel: CareInstructionsKeys.active, inactiveLabel: CareInstructionsKeys.inactive),
-    ),
-    icon: AppIcons.catalog, emptyTitleKey: CareInstructionsKeys.empty,
-    emptyDescriptionKey: CareInstructionsKeys.emptyDescription,
-    noResultsTitleKey: CareInstructionsKeys.noResults,
-    noResultsDescriptionKey: CareInstructionsKeys.noResultsDescription,
-  );
+Widget buildCareInstructionsDataSection(
+  CrudDataContext<
+    CareInstruction,
+    CareInstructionListQuery,
+    CareInstructionsListCubit
+  >
+  data,
+) =>
+    CrudDataSection<
+      CareInstruction,
+      CareInstructionListQuery,
+      CareInstructionsListCubit
+    >(
+      data: data,
+      columns: [
+        DataTableColumn(
+          labelKey: CareInstructionsKeys.name,
+          sortKey: 'name',
+          priority: DataTableColumnPriority.primary,
+          flex: 3,
+          cellBuilder: (_, item) => AppText.raw(item.name),
+        ),
+        DataTableColumn(
+          labelKey: CareInstructionsKeys.code,
+          priority: DataTableColumnPriority.secondary,
+          flex: 2,
+          cellBuilder: (_, item) => Directionality(
+            textDirection: TextDirection.ltr,
+            child: ValueOrDash(value: item.code),
+          ),
+        ),
+        DataTableColumn(
+          labelKey: CareInstructionsKeys.careType,
+          sortKey: 'type',
+          priority: DataTableColumnPriority.secondary,
+          flex: 2,
+          cellBuilder: (_, item) => AppText(careTypeLabel(item.careType)),
+        ),
+      ],
+      labels: careInstructionsCrudLabels,
+      cardBuilder: (context, item) => CrudCard(
+        title: item.name,
+        subtitle: item.code,
+        info: [
+          CrudCardInfo(
+            label: CareInstructionsKeys.careType,
+            value: careTypeLabel(item.careType).tr(context: context),
+          ),
+        ],
+        status: AppStatusBadge(
+          isActive: item.isActive,
+          activeLabel: CareInstructionsKeys.active,
+          inactiveLabel: CareInstructionsKeys.inactive,
+        ),
+      ),
+      gridBuilder: (context, item) => CrudCard(
+        title: item.name,
+        subtitle: item.code,
+        info: [
+          CrudCardInfo(
+            label: CareInstructionsKeys.careType,
+            value: careTypeLabel(item.careType).tr(context: context),
+          ),
+        ],
+        status: AppStatusBadge(
+          isActive: item.isActive,
+          activeLabel: CareInstructionsKeys.active,
+          inactiveLabel: CareInstructionsKeys.inactive,
+        ),
+      ),
+      statusColumn: CrudStatusColumnConfig<CareInstruction>(
+        labelKey: CareInstructionsKeys.status,
+        isActive: (item) => item.isActive,
+        badgeBuilder: (_, item) => AppStatusBadge(
+          isActive: item.isActive,
+          activeLabel: CareInstructionsKeys.active,
+          inactiveLabel: CareInstructionsKeys.inactive,
+        ),
+      ),
+      icon: AppIcons.catalog,
+      emptyTitleKey: CareInstructionsKeys.empty,
+      emptyDescriptionKey: CareInstructionsKeys.emptyDescription,
+      noResultsTitleKey: CareInstructionsKeys.noResults,
+      noResultsDescriptionKey: CareInstructionsKeys.noResultsDescription,
+    );

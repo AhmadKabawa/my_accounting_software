@@ -58,32 +58,44 @@ void main() {
       expect(config.bulk!.deleteLabelKey, BrandsKeys.bulkDelete);
     });
 
-    test('blocks deletion when product or discount usage is positive or unknown', () {
-      final canDelete = brandsListConfig.flows!.canDelete!;
-      const unknown = Brand(id: 1, name: 'Brand', slug: 'brand', isActive: true);
-      const used = Brand(
-        id: 2, name: 'Used', slug: 'used', isActive: true, productCount: 1,
-      );
-      const unused = Brand(
-        id: 3,
-        name: 'Unused',
-        slug: 'unused',
-        isActive: true,
-        productCount: 0,
-        discountTargetCount: 0,
-      );
-      const discountUsageUnknown = Brand(
-        id: 4,
-        name: 'Discount usage unknown',
-        slug: 'discount-usage-unknown',
-        isActive: true,
-        productCount: 0,
-      );
-      expect(canDelete(unknown), isFalse);
-      expect(canDelete(used), isFalse);
-      expect(canDelete(unused), isTrue);
-      expect(canDelete(discountUsageUnknown), isFalse);
-    });
+    test(
+      'blocks deletion when product or discount usage is positive or unknown',
+      () {
+        final canDelete = brandsListConfig.flows!.canDelete!;
+        const unknown = Brand(
+          id: 1,
+          name: 'Brand',
+          slug: 'brand',
+          isActive: true,
+        );
+        const used = Brand(
+          id: 2,
+          name: 'Used',
+          slug: 'used',
+          isActive: true,
+          productCount: 1,
+        );
+        const unused = Brand(
+          id: 3,
+          name: 'Unused',
+          slug: 'unused',
+          isActive: true,
+          productCount: 0,
+          discountTargetCount: 0,
+        );
+        const discountUsageUnknown = Brand(
+          id: 4,
+          name: 'Discount usage unknown',
+          slug: 'discount-usage-unknown',
+          isActive: true,
+          productCount: 0,
+        );
+        expect(canDelete(unknown), isFalse);
+        expect(canDelete(used), isFalse);
+        expect(canDelete(unused), isTrue);
+        expect(canDelete(discountUsageUnknown), isFalse);
+      },
+    );
 
     test('retains the feature-owned data section builder', () {
       expect(brandsListConfig.dataSection, isNotNull);

@@ -61,16 +61,28 @@ void main() {
     test('blocks deletion when size-group usage is positive or unknown', () {
       final canDelete = gendersListConfig.flows!.canDelete!;
       const unknown = Gender(
-        id: 1, name: 'Unknown', code: 'UNK', isActive: true,
-        sortOrder: 0, sizeGroupCount: null,
+        id: 1,
+        name: 'Unknown',
+        code: 'UNK',
+        isActive: true,
+        sortOrder: 0,
+        sizeGroupCount: null,
       );
       const used = Gender(
-        id: 2, name: 'Used', code: 'USED', isActive: true,
-        sortOrder: 1, sizeGroupCount: 1,
+        id: 2,
+        name: 'Used',
+        code: 'USED',
+        isActive: true,
+        sortOrder: 1,
+        sizeGroupCount: 1,
       );
       const unused = Gender(
-        id: 3, name: 'Unused', code: 'FREE', isActive: true,
-        sortOrder: 2, sizeGroupCount: 0,
+        id: 3,
+        name: 'Unused',
+        code: 'FREE',
+        isActive: true,
+        sortOrder: 2,
+        sizeGroupCount: 0,
       );
       expect(canDelete(unknown), isFalse);
       expect(canDelete(used), isFalse);

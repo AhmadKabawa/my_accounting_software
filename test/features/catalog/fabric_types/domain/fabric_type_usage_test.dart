@@ -10,9 +10,12 @@ void main() {
     productCount: productCount,
   );
 
-  test('fabric type can be deleted only when usage count is known to be zero', () {
-    expect(fabricType(0).canDelete, isTrue);
-    expect(fabricType(1).canDelete, isFalse);
-    expect(fabricType(null).canDelete, isFalse);
-  });
+  test(
+    'fabric type can be deleted only when usage count is known to be zero',
+    () {
+      expect(fabricType(0).canDelete, isTrue);
+      expect(fabricType(1).canDelete, isFalse);
+      expect(fabricType(null).canDelete, isFalse);
+    },
+  );
 }

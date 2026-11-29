@@ -68,7 +68,10 @@ enum UnitsKeys implements AppKey {
   bulkActivate(ar: 'تفعيل المحدد', en: 'Activate selected'),
   bulkDeactivate(ar: 'إيقاف المحدد', en: 'Deactivate selected'),
   bulkDelete(ar: 'حذف المحدد', en: 'Delete selected'),
-  bulkDeactivateTitle(ar: 'إيقاف الوحدات المحددة', en: 'Deactivate selected units'),
+  bulkDeactivateTitle(
+    ar: 'إيقاف الوحدات المحددة',
+    en: 'Deactivate selected units',
+  ),
   bulkDeactivateMessage(
     ar: 'سيتم إيقاف {count} وحدة مع الاحتفاظ بسجلاتها.',
     en: '{count} units will be deactivated and retained.',

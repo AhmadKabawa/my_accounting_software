@@ -161,7 +161,8 @@ get unitsListConfig => CrudListConfig(
           DataTableColumn(
             labelKey: CommonKeys.updatedAt,
             priority: DataTableColumnPriority.secondary,
-            cellBuilder: (_, unit) => AppDateText(value: unit.updatedAt, dateOnly: true),
+            cellBuilder: (_, unit) =>
+                AppDateText(value: unit.updatedAt, dateOnly: true),
           ),
           DataTableColumn(
             labelKey: UnitsKeys.usage,
@@ -186,8 +187,16 @@ get unitsListConfig => CrudListConfig(
           title: unit.name,
           subtitle: unit.symbol,
           info: [
-            CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
-            CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
+            CrudCardInfo(
+              label: UnitsKeys.type,
+              value: _unitTypeLabel(context, unit.type),
+            ),
+            CrudCardInfo(
+              label: UnitsKeys.usage,
+              value:
+                  unit.usageCount?.toString() ??
+                  UnitsKeys.unknownUsage.tr(context: context),
+            ),
           ],
           status: AppStatusBadge(
             isActive: unit.isActive,
@@ -199,8 +208,16 @@ get unitsListConfig => CrudListConfig(
           title: unit.name,
           subtitle: unit.symbol,
           info: [
-            CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
-            CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
+            CrudCardInfo(
+              label: UnitsKeys.type,
+              value: _unitTypeLabel(context, unit.type),
+            ),
+            CrudCardInfo(
+              label: UnitsKeys.usage,
+              value:
+                  unit.usageCount?.toString() ??
+                  UnitsKeys.unknownUsage.tr(context: context),
+            ),
           ],
           status: AppStatusBadge(
             isActive: unit.isActive,
@@ -215,4 +232,3 @@ get unitsListConfig => CrudListConfig(
         noResultsDescriptionKey: UnitsKeys.noResultsDescription,
       ),
 );
-

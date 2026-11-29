@@ -14,11 +14,17 @@ void main() {
         CareInstructionSort(CareInstructionSortField.type, false),
         CareInstructionSort(CareInstructionSortField.status, true),
       ]);
-      expect(CareInstructionSortField.tryParse('name'), CareInstructionSortField.name);
+      expect(
+        CareInstructionSortField.tryParse('name'),
+        CareInstructionSortField.name,
+      );
       expect(CareInstructionSortField.tryParse('invalid'), isNull);
     });
     test('care type remains typed and status filters are independent', () {
-      const query = CareInstructionListQuery(careType: CareType.drying, status: CareInstructionStatusFilter.active);
+      const query = CareInstructionListQuery(
+        careType: CareType.drying,
+        status: CareInstructionStatusFilter.active,
+      );
       expect(query.careType, CareType.drying);
       expect(query.hasActiveFilters, isTrue);
       final cleared = query.cleared();

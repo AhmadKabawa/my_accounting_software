@@ -32,6 +32,7 @@ class CatalogFabricType extends Equatable {
   final String? description;
   final bool isNamedFabric;
   final bool isActive;
+
   /// Null means usage could not be verified; deletion remains disabled.
   final int? productCount;
   bool get canDelete => productCount == 0;

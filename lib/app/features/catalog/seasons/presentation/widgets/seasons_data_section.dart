@@ -47,19 +47,22 @@ Widget buildSeasonsDataSection(
       sortKey: 'startDate',
       priority: DataTableColumnPriority.secondary,
       flex: 2,
-      cellBuilder: (_, item) => AppDateText(value: item.startDate, dateOnly: true),
+      cellBuilder: (_, item) =>
+          AppDateText(value: item.startDate, dateOnly: true),
     ),
     DataTableColumn(
       labelKey: SeasonsKeys.productsUsed,
       numeric: true,
       priority: DataTableColumnPriority.secondary,
-      cellBuilder: (_, item) => ValueOrDash(value: item.productCount?.toString()),
+      cellBuilder: (_, item) =>
+          ValueOrDash(value: item.productCount?.toString()),
     ),
     DataTableColumn(
       labelKey: SeasonsKeys.type,
       priority: DataTableColumnPriority.hiddenOnMobile,
       flex: 2,
-      cellBuilder: (_, item) => AppText(item.seasonType?.labelKey ?? SeasonsKeys.notSpecified),
+      cellBuilder: (_, item) =>
+          AppText(item.seasonType?.labelKey ?? SeasonsKeys.notSpecified),
     ),
     DataTableColumn(
       labelKey: SeasonsKeys.code,
@@ -73,25 +76,66 @@ Widget buildSeasonsDataSection(
     title: item.name,
     subtitle: item.code,
     info: [
-      CrudCardInfo(label: SeasonsKeys.productsUsed, value: item.productCount?.toString() ?? '-'),
-      CrudCardInfo(label: SeasonsKeys.type, value: (item.seasonType?.labelKey ?? SeasonsKeys.notSpecified).tr(context: context)),
-      CrudCardInfo(label: SeasonsKeys.startDate, value: item.startDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.startDate!, localizations: MaterialLocalizations.of(context))),
+      CrudCardInfo(
+        label: SeasonsKeys.productsUsed,
+        value: item.productCount?.toString() ?? '-',
+      ),
+      CrudCardInfo(
+        label: SeasonsKeys.type,
+        value: (item.seasonType?.labelKey ?? SeasonsKeys.notSpecified).tr(
+          context: context,
+        ),
+      ),
+      CrudCardInfo(
+        label: SeasonsKeys.startDate,
+        value: item.startDate == null
+            ? CommonKeys.noValue.tr(context: context)
+            : AppDateFormatter.formatDate(
+                item.startDate!,
+                localizations: MaterialLocalizations.of(context),
+              ),
+      ),
     ],
-    status: AppStatusBadge(isActive: item.isActive, activeLabel: SeasonsKeys.active, inactiveLabel: SeasonsKeys.inactive),
+    status: AppStatusBadge(
+      isActive: item.isActive,
+      activeLabel: SeasonsKeys.active,
+      inactiveLabel: SeasonsKeys.inactive,
+    ),
   ),
   gridBuilder: (context, item) => CrudCard(
     title: item.name,
     subtitle: item.code,
     info: [
-      CrudCardInfo(label: SeasonsKeys.type, value: (item.seasonType?.labelKey ?? SeasonsKeys.notSpecified).tr(context: context)),
-      CrudCardInfo(label: SeasonsKeys.startDate, value: item.startDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.startDate!, localizations: MaterialLocalizations.of(context))),
+      CrudCardInfo(
+        label: SeasonsKeys.type,
+        value: (item.seasonType?.labelKey ?? SeasonsKeys.notSpecified).tr(
+          context: context,
+        ),
+      ),
+      CrudCardInfo(
+        label: SeasonsKeys.startDate,
+        value: item.startDate == null
+            ? CommonKeys.noValue.tr(context: context)
+            : AppDateFormatter.formatDate(
+                item.startDate!,
+                localizations: MaterialLocalizations.of(context),
+              ),
+      ),
     ],
-    status: AppStatusBadge(isActive: item.isActive, activeLabel: SeasonsKeys.active, inactiveLabel: SeasonsKeys.inactive),
+    status: AppStatusBadge(
+      isActive: item.isActive,
+      activeLabel: SeasonsKeys.active,
+      inactiveLabel: SeasonsKeys.inactive,
+    ),
   ),
   statusColumn: CrudStatusColumnConfig<CatalogSeason>(
     labelKey: SeasonsKeys.status,
     isActive: (item) => item.isActive,
-    badgeBuilder: (_, item) => AppStatusBadge(isActive: item.isActive, activeLabel: SeasonsKeys.active, inactiveLabel: SeasonsKeys.inactive),
+    badgeBuilder: (_, item) => AppStatusBadge(
+      isActive: item.isActive,
+      activeLabel: SeasonsKeys.active,
+      inactiveLabel: SeasonsKeys.inactive,
+    ),
   ),
   icon: AppIcons.catalog,
   emptyTitleKey: SeasonsKeys.empty,

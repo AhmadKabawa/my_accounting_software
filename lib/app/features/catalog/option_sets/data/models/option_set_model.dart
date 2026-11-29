@@ -44,7 +44,13 @@ class OptionSetModel {
       isActive: json['is_active'] as bool? ?? true,
       options: const [],
       optionCount: optionCount,
-      usageCount: [attributes, typeLinks, productValues, variantValues].any((count) => count == null)
+      usageCount:
+          [
+            attributes,
+            typeLinks,
+            productValues,
+            variantValues,
+          ].any((count) => count == null)
           ? null
           : attributes! + typeLinks! + productValues! + variantValues!,
     );

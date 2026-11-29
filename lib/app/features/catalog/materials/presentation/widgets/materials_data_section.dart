@@ -16,10 +16,15 @@ import 'package:accounting_software/app/features/catalog/materials/presentation/
 import 'package:accounting_software/app/features/catalog/materials/presentation/localization/materials_keys.dart';
 
 const materialsCrudLabels = CrudLabels(
-  edit: MaterialsKeys.edit, delete: MaterialsKeys.delete, duplicate: MaterialsKeys.duplicate,
-  activate: MaterialsKeys.activate, deactivate: MaterialsKeys.deactivate,
-  deleteConfirmationTitle: MaterialsKeys.deleteTitle, deleteConfirmationMessage: MaterialsKeys.deleteMessage,
-  deactivateConfirmationTitle: MaterialsKeys.deactivateTitle, deactivateConfirmationMessage: MaterialsKeys.deactivateMessage,
+  edit: MaterialsKeys.edit,
+  delete: MaterialsKeys.delete,
+  duplicate: MaterialsKeys.duplicate,
+  activate: MaterialsKeys.activate,
+  deactivate: MaterialsKeys.deactivate,
+  deleteConfirmationTitle: MaterialsKeys.deleteTitle,
+  deleteConfirmationMessage: MaterialsKeys.deleteMessage,
+  deactivateConfirmationTitle: MaterialsKeys.deactivateTitle,
+  deactivateConfirmationMessage: MaterialsKeys.deactivateMessage,
 );
 
 AppKey _materialTypeLabel(MaterialType? type) => switch (type) {
@@ -29,36 +34,98 @@ AppKey _materialTypeLabel(MaterialType? type) => switch (type) {
   null => MaterialsKeys.notSpecified,
 };
 
-Widget buildMaterialsDataSection(CrudDataContext<CatalogMaterial, MaterialListQuery, MaterialsListCubit> data) =>
-  CrudDataSection<CatalogMaterial, MaterialListQuery, MaterialsListCubit>(
-    data: data,
-    columns: [
-      DataTableColumn(labelKey: MaterialsKeys.materialName, sortKey: 'name', priority: DataTableColumnPriority.primary, flex: 3, cellBuilder: (_, item) => AppText.raw(item.name)),
-      DataTableColumn(labelKey: MaterialsKeys.code, sortKey: 'code', priority: DataTableColumnPriority.secondary, flex: 2, cellBuilder: (_, item) => Directionality(textDirection: TextDirection.ltr, child: ValueOrDash(value: item.code))),
-      DataTableColumn(labelKey: MaterialsKeys.type, priority: DataTableColumnPriority.hiddenOnMobile, flex: 2, cellBuilder: (_, item) => AppText(_materialTypeLabel(item.materialType))),
-      DataTableColumn(labelKey: MaterialsKeys.productCount, numeric: true, priority: DataTableColumnPriority.secondary, cellBuilder: (_, item) => ValueOrDash(value: item.productCount?.toString())),
+Widget buildMaterialsDataSection(
+  CrudDataContext<CatalogMaterial, MaterialListQuery, MaterialsListCubit> data,
+) => CrudDataSection<CatalogMaterial, MaterialListQuery, MaterialsListCubit>(
+  data: data,
+  columns: [
+    DataTableColumn(
+      labelKey: MaterialsKeys.materialName,
+      sortKey: 'name',
+      priority: DataTableColumnPriority.primary,
+      flex: 3,
+      cellBuilder: (_, item) => AppText.raw(item.name),
+    ),
+    DataTableColumn(
+      labelKey: MaterialsKeys.code,
+      sortKey: 'code',
+      priority: DataTableColumnPriority.secondary,
+      flex: 2,
+      cellBuilder: (_, item) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: ValueOrDash(value: item.code),
+      ),
+    ),
+    DataTableColumn(
+      labelKey: MaterialsKeys.type,
+      priority: DataTableColumnPriority.hiddenOnMobile,
+      flex: 2,
+      cellBuilder: (_, item) => AppText(_materialTypeLabel(item.materialType)),
+    ),
+    DataTableColumn(
+      labelKey: MaterialsKeys.productCount,
+      numeric: true,
+      priority: DataTableColumnPriority.secondary,
+      cellBuilder: (_, item) =>
+          ValueOrDash(value: item.productCount?.toString()),
+    ),
+  ],
+  labels: materialsCrudLabels,
+  cardBuilder: (context, item) => CrudCard(
+    title: item.name,
+    subtitle: item.code,
+    info: [
+      CrudCardInfo(
+        label: MaterialsKeys.type,
+        value: _materialTypeLabel(item.materialType).tr(context: context),
+      ),
+      CrudCardInfo(
+        label: MaterialsKeys.productCount,
+        value:
+            item.productCount?.toString() ??
+            CommonKeys.noValue.tr(context: context),
+      ),
     ],
-    labels: materialsCrudLabels,
-    cardBuilder: (context, item) => CrudCard(
-      title: item.name, subtitle: item.code,
-      info: [
-        CrudCardInfo(label: MaterialsKeys.type, value: _materialTypeLabel(item.materialType).tr(context: context)),
-        CrudCardInfo(label: MaterialsKeys.productCount, value: item.productCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
-      ],
-      status: AppStatusBadge(isActive: item.isActive, activeLabel: MaterialsKeys.active, inactiveLabel: MaterialsKeys.inactive),
+    status: AppStatusBadge(
+      isActive: item.isActive,
+      activeLabel: MaterialsKeys.active,
+      inactiveLabel: MaterialsKeys.inactive,
     ),
-    gridBuilder: (context, item) => CrudCard(
-      title: item.name, subtitle: item.code,
-      info: [
-        CrudCardInfo(label: MaterialsKeys.type, value: _materialTypeLabel(item.materialType).tr(context: context)),
-        CrudCardInfo(label: MaterialsKeys.productCount, value: item.productCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
-      ],
-      status: AppStatusBadge(isActive: item.isActive, activeLabel: MaterialsKeys.active, inactiveLabel: MaterialsKeys.inactive),
+  ),
+  gridBuilder: (context, item) => CrudCard(
+    title: item.name,
+    subtitle: item.code,
+    info: [
+      CrudCardInfo(
+        label: MaterialsKeys.type,
+        value: _materialTypeLabel(item.materialType).tr(context: context),
+      ),
+      CrudCardInfo(
+        label: MaterialsKeys.productCount,
+        value:
+            item.productCount?.toString() ??
+            CommonKeys.noValue.tr(context: context),
+      ),
+    ],
+    status: AppStatusBadge(
+      isActive: item.isActive,
+      activeLabel: MaterialsKeys.active,
+      inactiveLabel: MaterialsKeys.inactive,
     ),
-    statusColumn: CrudStatusColumnConfig<CatalogMaterial>(
-      labelKey: MaterialsKeys.status, sortKey: 'status', isActive: (item) => item.isActive,
-      badgeBuilder: (_, item) => AppStatusBadge(isActive: item.isActive, activeLabel: MaterialsKeys.active, inactiveLabel: MaterialsKeys.inactive),
+  ),
+  statusColumn: CrudStatusColumnConfig<CatalogMaterial>(
+    labelKey: MaterialsKeys.status,
+    sortKey: 'status',
+    isActive: (item) => item.isActive,
+    badgeBuilder: (_, item) => AppStatusBadge(
+      isActive: item.isActive,
+      activeLabel: MaterialsKeys.active,
+      inactiveLabel: MaterialsKeys.inactive,
     ),
-    icon: AppIcons.catalog, emptyTitleKey: MaterialsKeys.empty, emptyDescriptionKey: MaterialsKeys.emptyDescription,
-    noResultsTitleKey: MaterialsKeys.noResults, noResultsDescriptionKey: MaterialsKeys.noResultsDescription,
-  );
+  ),
+  icon: AppIcons.catalog,
+  emptyTitleKey: MaterialsKeys.empty,
+  emptyDescriptionKey: MaterialsKeys.emptyDescription,
+  noResultsTitleKey: MaterialsKeys.noResults,
+  noResultsDescriptionKey: MaterialsKeys.noResultsDescription,
+);

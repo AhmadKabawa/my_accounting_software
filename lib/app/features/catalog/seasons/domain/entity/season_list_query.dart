@@ -51,10 +51,14 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
   @override
   final int pageSize;
 
-  List<SeasonSort> get sorts => [SeasonSort(sortField, sortAscending), ...thenSorts];
+  List<SeasonSort> get sorts => [
+    SeasonSort(sortField, sortAscending),
+    ...thenSorts,
+  ];
 
   @override
-  bool get hasActiveFilters => search.isNotEmpty || status != SeasonStatusFilter.all || type != null;
+  bool get hasActiveFilters =>
+      search.isNotEmpty || status != SeasonStatusFilter.all || type != null;
   @override
   SeasonListQuery withSearch(String value) => copyWith(search: value, page: 1);
   @override
@@ -105,5 +109,14 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
   );
 
   @override
-  List<Object?> get props => [search, status, type, sortField, sortAscending, thenSorts, page, pageSize];
+  List<Object?> get props => [
+    search,
+    status,
+    type,
+    sortField,
+    sortAscending,
+    thenSorts,
+    page,
+    pageSize,
+  ];
 }

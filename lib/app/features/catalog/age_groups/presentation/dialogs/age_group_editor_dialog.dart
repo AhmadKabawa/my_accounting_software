@@ -11,12 +11,17 @@ import 'package:accounting_software/app/features/catalog/age_groups/presentation
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/widgets/age_group_editor_fields.dart';
 
 class AgeGroupEditorDialog extends StatefulWidget {
-  const AgeGroupEditorDialog({super.key, this.ageGroup, this.existingGroups = const []});
+  const AgeGroupEditorDialog({
+    super.key,
+    this.ageGroup,
+    this.existingGroups = const [],
+  });
   final AgeGroup? ageGroup;
   final List<AgeGroup> existingGroups;
   @override
   State<AgeGroupEditorDialog> createState() => _AgeGroupEditorDialogState();
 }
+
 class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
   late final CrudEditorFields _fields;
   late final bool _initialActive;
@@ -32,21 +37,33 @@ class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
     final x = widget.ageGroup;
     _initialActive = x?.isActive ?? true;
     _active = _initialActive;
-    _fields = CrudEditorFields(initialValues: {
-      'name': x?.name ?? '', 'minAge': x?.minAge?.toString() ?? '',
-      'maxAge': x?.maxAge?.toString() ?? '', 'sortOrder': (x?.sortOrder ?? 0).toString(),
-    });
+    _fields = CrudEditorFields(
+      initialValues: {
+        'name': x?.name ?? '',
+        'minAge': x?.minAge?.toString() ?? '',
+        'maxAge': x?.maxAge?.toString() ?? '',
+        'sortOrder': (x?.sortOrder ?? 0).toString(),
+      },
+    );
   }
+
   @override
-  void dispose() { _fields.dispose(); super.dispose(); }
+  void dispose() {
+    _fields.dispose();
+    super.dispose();
+  }
+
   int? _optional(TextEditingController c) {
     final s = c.text.trim();
     return s.isEmpty ? null : int.tryParse(s);
   }
+
   List<AppKey> _rangeWarnings() {
     final min = _optional(_min), max = _optional(_max);
     if (min != null && max != null && min > max) return const [];
-    final others = widget.existingGroups.where((g) => g.id != widget.ageGroup?.id).toList();
+    final others = widget.existingGroups
+        .where((g) => g.id != widget.ageGroup?.id)
+        .toList();
     bool overlaps(AgeGroup g) {
       final low = min ?? -1;
       final high = max ?? 999999;
@@ -54,10 +71,10 @@ class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
       final otherHigh = g.maxAge ?? 999999;
       return low <= otherHigh && otherLow <= high;
     }
+
     final hasOverlap = others.any(overlaps);
     final ranges = <({int min, int max})>[
-      for (final g in others)
-        (min: g.minAge ?? -1, max: g.maxAge ?? 999999),
+      for (final g in others) (min: g.minAge ?? -1, max: g.maxAge ?? 999999),
       (min: min ?? -1, max: max ?? 999999),
     ]..sort((a, b) => a.min.compareTo(b.min));
     var hasGap = false;
@@ -69,30 +86,61 @@ class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
       if (hasGap) AgeGroupsKeys.rangeGapWarning,
     ];
   }
+
   Future<void> _save() => context.read<AgeGroupFormCubit>().save(
     id: widget.ageGroup?.id,
     draft: AgeGroupDraft(
-      name: _name.text.trim(), minAge: _optional(_min), maxAge: _optional(_max),
+      name: _name.text.trim(),
+      minAge: _optional(_min),
+      maxAge: _optional(_max),
       sortOrder: int.parse(_order.text.trim()),
-      isActive: widget.ageGroup == null ? _active : (_active == _initialActive ? null : _active),
+      isActive: widget.ageGroup == null
+          ? _active
+          : (_active == _initialActive ? null : _active),
     ),
   );
   @override
-  Widget build(BuildContext context) => CrudEditorDialog<AgeGroupFormCubit, AgeGroupFormStatus, AgeGroupFormEffect>(
-    cubit: context.read<AgeGroupFormCubit>(), fields: _fields,
-    mode: widget.ageGroup == null ? CrudEditorMode.add : CrudEditorMode.edit,
-    labels: ageGroupEditorLabels, isSaving: (s) => s == AgeGroupFormStatus.saving,
-    outcome: (e) => switch (e) {
-      AgeGroupSavedEffect() => const CrudEditorSuccess(),
-      AgeGroupSaveFailedEffect(:final messageKey) => CrudEditorFailure(messageKey),
-    },
-    onSave: _save, extraDirty: _active != _initialActive,
-    onReset: () { if (_active != _initialActive) setState(() => _active = _initialActive); },
-    builder: (context, scope) => AgeGroupEditorFields(
-      name: _name, minAge: _min, maxAge: _max, sortOrder: _order,
-      active: _active, warnings: _rangeWarnings(),
-      onChanged: (_) => scope.clearFailure(),
-      onActiveChanged: scope.busy ? null : (v) { setState(() => _active = v); scope..clearFailure()..changed(); },
-    ),
-  );
+  Widget build(BuildContext context) =>
+      CrudEditorDialog<
+        AgeGroupFormCubit,
+        AgeGroupFormStatus,
+        AgeGroupFormEffect
+      >(
+        cubit: context.read<AgeGroupFormCubit>(),
+        fields: _fields,
+        mode: widget.ageGroup == null
+            ? CrudEditorMode.add
+            : CrudEditorMode.edit,
+        labels: ageGroupEditorLabels,
+        isSaving: (s) => s == AgeGroupFormStatus.saving,
+        outcome: (e) => switch (e) {
+          AgeGroupSavedEffect() => const CrudEditorSuccess(),
+          AgeGroupSaveFailedEffect(:final messageKey) => CrudEditorFailure(
+            messageKey,
+          ),
+        },
+        onSave: _save,
+        extraDirty: _active != _initialActive,
+        onReset: () {
+          if (_active != _initialActive)
+            setState(() => _active = _initialActive);
+        },
+        builder: (context, scope) => AgeGroupEditorFields(
+          name: _name,
+          minAge: _min,
+          maxAge: _max,
+          sortOrder: _order,
+          active: _active,
+          warnings: _rangeWarnings(),
+          onChanged: (_) => scope.clearFailure(),
+          onActiveChanged: scope.busy
+              ? null
+              : (v) {
+                  setState(() => _active = v);
+                  scope
+                    ..clearFailure()
+                    ..changed();
+                },
+        ),
+      );
 }

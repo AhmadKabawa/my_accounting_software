@@ -34,8 +34,10 @@ import 'package:accounting_software/app/features/catalog/option_sets/presentatio
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
 const _labels = CrudLabels(
-  edit: OptionSetsKeys.edit, delete: OptionSetsKeys.delete,
-  activate: OptionSetsKeys.activate, deactivate: OptionSetsKeys.deactivate,
+  edit: OptionSetsKeys.edit,
+  delete: OptionSetsKeys.delete,
+  activate: OptionSetsKeys.activate,
+  deactivate: OptionSetsKeys.deactivate,
   deleteConfirmationTitle: OptionSetsKeys.delete,
   deleteConfirmationMessage: OptionSetsKeys.confirmDelete,
   deactivateConfirmationTitle: OptionSetsKeys.deactivateTitle,
@@ -46,16 +48,26 @@ AppKey _selectionLabel(OptionSelectionType type) => switch (type) {
   OptionSelectionType.multiple => OptionSetsKeys.multiple,
 };
 
-CrudListConfig<OptionSet, OptionSetListQuery, OptionSetsListCubit, OptionSetsListEffect>
+CrudListConfig<
+  OptionSet,
+  OptionSetListQuery,
+  OptionSetsListCubit,
+  OptionSetsListEffect
+>
 get optionSetsListConfig => CrudListConfig(
-  screenId: 'catalog.option-sets', titleKey: OptionSetsKeys.title,
-  manageAccess: Permissions.masterData.manage, searchHintKey: OptionSetsKeys.search,
-  addLabelKey: OptionSetsKeys.add, createCubit: () => sl<OptionSetsListCubit>(),
-  rowId: (set) => set.id, itemLabel: (set) => set.name,
+  screenId: 'catalog.option-sets',
+  titleKey: OptionSetsKeys.title,
+  manageAccess: Permissions.masterData.manage,
+  searchHintKey: OptionSetsKeys.search,
+  addLabelKey: OptionSetsKeys.add,
+  createCubit: () => sl<OptionSetsListCubit>(),
+  rowId: (set) => set.id,
+  itemLabel: (set) => set.name,
   sort: CrudSortConfig<OptionSetListQuery, OptionSetsListCubit>(
     options: OptionSetsFilterBar.sortOptions,
     current: (q) => [FilterBarSort(q.sortField.name, q.sortAscending)],
-    tableKey: (q) => q.sortField.name, tableAscending: (q) => q.sortAscending,
+    tableKey: (q) => q.sortField.name,
+    tableAscending: (q) => q.sortAscending,
     apply: (c, sorts) {
       if (sorts.isEmpty) return;
       final field = OptionSetSortField.tryParse(sorts.first.key);
@@ -66,15 +78,26 @@ get optionSetsListConfig => CrudListConfig(
       if (field != null) c.setSort(field, sort.ascending);
     },
   ),
-  filterControls: (slot) => OptionSetsFilterBar.controls(slot.context, slot.state.query, onStatusChanged: slot.cubit.setStatus),
-  activeFilters: (slot) => OptionSetsFilterBar.activeFilters(
-    slot.context, slot.state.query,
-    onSearchChanged: slot.cubit.searchChanged, onStatusChanged: slot.cubit.setStatus,
+  filterControls: (slot) => OptionSetsFilterBar.controls(
+    slot.context,
+    slot.state.query,
+    onStatusChanged: slot.cubit.setStatus,
   ),
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.catalog, onTap: () => context.go(CatalogRoutes.hub.path)),
-    const AppBreadcrumbItem(label: OptionSetsKeys.title),
-  ]),
+  activeFilters: (slot) => OptionSetsFilterBar.activeFilters(
+    slot.context,
+    slot.state.query,
+    onSearchChanged: slot.cubit.searchChanged,
+    onStatusChanged: slot.cubit.setStatus,
+  ),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.catalog,
+        onTap: () => context.go(CatalogRoutes.hub.path),
+      ),
+      const AppBreadcrumbItem(label: OptionSetsKeys.title),
+    ],
+  ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
   providersWrapper: (child) => BlocProvider<OptionSetStatsCubit>(
@@ -96,56 +119,122 @@ get optionSetsListConfig => CrudListConfig(
     ),
   ),
   flows: CrudFlowsConfig<OptionSet, OptionSetsListCubit>(
-    showEditor: (context, {item, duplicate = false}) => showOptionSetEditor(context, optionSet: item),
+    showEditor: (context, {item, duplicate = false}) =>
+        showOptionSetEditor(context, optionSet: item),
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
-    itemLabel: (set) => set.name, delete: (c, set) => c.delete(set),
-    activate: (c, set) => c.activate(set.id), deactivate: (c, set) => c.deactivate(set.id),
-    labels: _labels, isActive: (set) => set.isActive, canDelete: (set) => set.canDelete,
+    itemLabel: (set) => set.name,
+    delete: (c, set) => c.delete(set),
+    activate: (c, set) => c.activate(set.id),
+    deactivate: (c, set) => c.deactivate(set.id),
+    labels: _labels,
+    isActive: (set) => set.isActive,
+    canDelete: (set) => set.canDelete,
     deleteDisabledReasonKey: OptionSetsKeys.deleteBlocked,
   ),
-  dataSection: (data) => CrudDataSection<OptionSet, OptionSetListQuery, OptionSetsListCubit>(
-    data: data,
-    columns: [
-      DataTableColumn(labelKey: OptionSetsKeys.optionSetName, sortKey: 'name', priority: DataTableColumnPriority.primary, flex: 3, cellBuilder: (_, set) => AppText.raw(set.name)),
-      DataTableColumn(labelKey: OptionSetsKeys.code, priority: DataTableColumnPriority.primary, cellBuilder: (_, set) => AppText.raw(set.code)),
-      DataTableColumn(labelKey: OptionSetsKeys.selectionType, priority: DataTableColumnPriority.secondary, cellBuilder: (_, set) => AppText(_selectionLabel(set.selectionType))),
-      DataTableColumn(
-        labelKey: OptionSetsKeys.option, sortKey: 'optionCount', numeric: true,
-        priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, set) => Row(mainAxisSize: MainAxisSize.min, children: [
-          ValueOrDash(value: set.optionCount?.toString()),
-          context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-          AppText(OptionSetsKeys.optionsLabel),
-          AppIcon(AppIcons.chevronEnd),
-        ]),
+  dataSection: (data) =>
+      CrudDataSection<OptionSet, OptionSetListQuery, OptionSetsListCubit>(
+        data: data,
+        columns: [
+          DataTableColumn(
+            labelKey: OptionSetsKeys.optionSetName,
+            sortKey: 'name',
+            priority: DataTableColumnPriority.primary,
+            flex: 3,
+            cellBuilder: (_, set) => AppText.raw(set.name),
+          ),
+          DataTableColumn(
+            labelKey: OptionSetsKeys.code,
+            priority: DataTableColumnPriority.primary,
+            cellBuilder: (_, set) => AppText.raw(set.code),
+          ),
+          DataTableColumn(
+            labelKey: OptionSetsKeys.selectionType,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (_, set) =>
+                AppText(_selectionLabel(set.selectionType)),
+          ),
+          DataTableColumn(
+            labelKey: OptionSetsKeys.option,
+            sortKey: 'optionCount',
+            numeric: true,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (context, set) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ValueOrDash(value: set.optionCount?.toString()),
+                context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+                AppText(OptionSetsKeys.optionsLabel),
+                AppIcon(AppIcons.chevronEnd),
+              ],
+            ),
+          ),
+          DataTableColumn(
+            labelKey: OptionSetsKeys.used,
+            numeric: true,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (context, set) => AppText.raw(
+              set.usageCount?.toString() ??
+                  CommonKeys.noValue.tr(context: context),
+            ),
+          ),
+        ],
+        labels: _labels,
+        statusColumn: CrudStatusColumnConfig<OptionSet>(
+          labelKey: OptionSetsKeys.status,
+          isActive: (set) => set.isActive,
+          badgeBuilder: (_, set) => AppStatusBadge(
+            isActive: set.isActive,
+            activeLabel: OptionSetsKeys.active,
+            inactiveLabel: OptionSetsKeys.inactive,
+          ),
+        ),
+        cardBuilder: (context, set) => CrudCard(
+          title: set.name,
+          subtitle: set.code,
+          info: [
+            CrudCardInfo(
+              label: OptionSetsKeys.selectionType,
+              value: _selectionLabel(set.selectionType).tr(context: context),
+            ),
+            CrudCardInfo(
+              label: OptionSetsKeys.optionsLabel,
+              value:
+                  set.optionCount?.toString() ??
+                  CommonKeys.noValue.tr(context: context),
+            ),
+          ],
+          status: AppStatusBadge(
+            isActive: set.isActive,
+            activeLabel: OptionSetsKeys.active,
+            inactiveLabel: OptionSetsKeys.inactive,
+          ),
+        ),
+        gridBuilder: (context, set) => CrudCard(
+          title: set.name,
+          subtitle: set.code,
+          info: [
+            CrudCardInfo(
+              label: OptionSetsKeys.selectionType,
+              value: _selectionLabel(set.selectionType).tr(context: context),
+            ),
+            CrudCardInfo(
+              label: OptionSetsKeys.optionsLabel,
+              value:
+                  set.optionCount?.toString() ??
+                  CommonKeys.noValue.tr(context: context),
+            ),
+          ],
+          status: AppStatusBadge(
+            isActive: set.isActive,
+            activeLabel: OptionSetsKeys.active,
+            inactiveLabel: OptionSetsKeys.inactive,
+          ),
+        ),
+        icon: AppIcons.optionSets,
+        emptyTitleKey: OptionSetsKeys.empty,
+        emptyDescriptionKey: OptionSetsKeys.emptyDescription,
+        noResultsTitleKey: OptionSetsKeys.noResults,
+        noResultsDescriptionKey: OptionSetsKeys.noResultsDescription,
+        onRowTap: (set) => showOptionSetOptions(data.context!, set),
       ),
-      DataTableColumn(labelKey: OptionSetsKeys.used, numeric: true, priority: DataTableColumnPriority.secondary, cellBuilder: (context, set) => AppText.raw(set.usageCount?.toString() ?? CommonKeys.noValue.tr(context: context))),
-    ],
-    labels: _labels,
-    statusColumn: CrudStatusColumnConfig<OptionSet>(
-      labelKey: OptionSetsKeys.status, isActive: (set) => set.isActive,
-      badgeBuilder: (_, set) => AppStatusBadge(isActive: set.isActive, activeLabel: OptionSetsKeys.active, inactiveLabel: OptionSetsKeys.inactive),
-    ),
-    cardBuilder: (context, set) => CrudCard(
-      title: set.name, subtitle: set.code,
-      info: [
-        CrudCardInfo(label: OptionSetsKeys.selectionType, value: _selectionLabel(set.selectionType).tr(context: context)),
-        CrudCardInfo(label: OptionSetsKeys.optionsLabel, value: set.optionCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
-      ],
-      status: AppStatusBadge(isActive: set.isActive, activeLabel: OptionSetsKeys.active, inactiveLabel: OptionSetsKeys.inactive),
-    ),
-    gridBuilder: (context, set) => CrudCard(
-      title: set.name, subtitle: set.code,
-      info: [
-        CrudCardInfo(label: OptionSetsKeys.selectionType, value: _selectionLabel(set.selectionType).tr(context: context)),
-        CrudCardInfo(label: OptionSetsKeys.optionsLabel, value: set.optionCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
-      ],
-      status: AppStatusBadge(isActive: set.isActive, activeLabel: OptionSetsKeys.active, inactiveLabel: OptionSetsKeys.inactive),
-    ),
-    icon: AppIcons.optionSets, emptyTitleKey: OptionSetsKeys.empty,
-    emptyDescriptionKey: OptionSetsKeys.emptyDescription,
-    noResultsTitleKey: OptionSetsKeys.noResults,
-    noResultsDescriptionKey: OptionSetsKeys.noResultsDescription,
-    onRowTap: (set) => showOptionSetOptions(data.context!, set),
-  ),
 );

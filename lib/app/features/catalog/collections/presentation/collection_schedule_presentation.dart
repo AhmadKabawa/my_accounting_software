@@ -8,10 +8,16 @@ extension CollectionSchedulePresentation on CatalogCollection {
   CollectionScheduleFilter scheduleAt(DateTime now) {
     final localNow = AppDateFormatter.toSyria(now);
     final today = DateTime(localNow.year, localNow.month, localNow.day);
-    final start = startDate == null ? null : DateTime(startDate!.year, startDate!.month, startDate!.day);
-    final end = endDate == null ? null : DateTime(endDate!.year, endDate!.month, endDate!.day);
-    if (start != null && today.isBefore(start)) return CollectionScheduleFilter.upcoming;
-    if (end != null && today.isAfter(end)) return CollectionScheduleFilter.ended;
+    final start = startDate == null
+        ? null
+        : DateTime(startDate!.year, startDate!.month, startDate!.day);
+    final end = endDate == null
+        ? null
+        : DateTime(endDate!.year, endDate!.month, endDate!.day);
+    if (start != null && today.isBefore(start))
+      return CollectionScheduleFilter.upcoming;
+    if (end != null && today.isAfter(end))
+      return CollectionScheduleFilter.ended;
     return CollectionScheduleFilter.ongoing;
   }
 }

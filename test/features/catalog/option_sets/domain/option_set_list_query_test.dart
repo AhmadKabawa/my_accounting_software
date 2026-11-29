@@ -3,7 +3,11 @@ import 'package:accounting_software/app/features/catalog/option_sets/domain/enti
 
 void main() {
   test('option set query resets page and clears filters', () {
-    const query = OptionSetListQuery(search: 'size', status: OptionSetStatusFilter.inactive, page: 4);
+    const query = OptionSetListQuery(
+      search: 'size',
+      status: OptionSetStatusFilter.inactive,
+      page: 4,
+    );
     expect(query.withSearch('color').page, 1);
     final cleared = query.cleared();
     expect(cleared.search, isEmpty);
@@ -17,7 +21,10 @@ void main() {
     expect(sorted.sortAscending, isFalse);
     expect(sorted.page, 1);
     expect(OptionSetSortField.tryParse('name'), OptionSetSortField.name);
-    expect(OptionSetSortField.tryParse('optionCount'), OptionSetSortField.optionCount);
+    expect(
+      OptionSetSortField.tryParse('optionCount'),
+      OptionSetSortField.optionCount,
+    );
     expect(OptionSetSortField.tryParse('unknown'), isNull);
   });
 }

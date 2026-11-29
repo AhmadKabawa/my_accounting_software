@@ -21,6 +21,7 @@ class CatalogSeason extends Equatable {
   final DateTime? startDate;
   final DateTime? endDate;
   final bool isActive;
+
   /// Null means usage could not be verified; deletion remains disabled.
   final int? productCount;
   bool get canDelete => productCount == 0;

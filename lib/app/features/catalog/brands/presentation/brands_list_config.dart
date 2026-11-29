@@ -154,7 +154,8 @@ get brandsListConfig => CrudListConfig(
             labelKey: BrandsKeys.description,
             priority: DataTableColumnPriority.secondary,
             flex: 2,
-            cellBuilder: (_, brand) => ValueOrDash(value: brand.description, maxLines: 2),
+            cellBuilder: (_, brand) =>
+                ValueOrDash(value: brand.description, maxLines: 2),
           ),
           DataTableColumn(
             labelKey: BrandsKeys.productCount,
@@ -171,7 +172,8 @@ get brandsListConfig => CrudListConfig(
             labelKey: BrandsKeys.updatedAt,
             sortKey: 'updated',
             priority: DataTableColumnPriority.secondary,
-            cellBuilder: (_, brand) => AppDateText(value: brand.updatedAt, dateOnly: true),
+            cellBuilder: (_, brand) =>
+                AppDateText(value: brand.updatedAt, dateOnly: true),
           ),
         ],
         labels: _crudLabels,

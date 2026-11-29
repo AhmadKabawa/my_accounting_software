@@ -3,15 +3,22 @@ import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'fabric_type.dart';
 
 enum FabricTypeStatusFilter { all, active, inactive }
+
 enum FabricTypeSortField {
-  name('name'), code('code'), status('is_active');
+  name('name'),
+  code('code'),
+  status('is_active');
+
   const FabricTypeSortField(this.column);
   final String column;
   static FabricTypeSortField? tryParse(String? key) {
-    for (final value in values) { if (value.name == key) return value; }
+    for (final value in values) {
+      if (value.name == key) return value;
+    }
     return null;
   }
 }
+
 class FabricTypeSort extends Equatable {
   const FabricTypeSort(this.field, this.ascending);
   final FabricTypeSortField field;
@@ -19,11 +26,18 @@ class FabricTypeSort extends Equatable {
   @override
   List<Object?> get props => [field, ascending];
 }
-class FabricTypeListQuery extends Equatable implements PagedQuery<FabricTypeListQuery> {
+
+class FabricTypeListQuery extends Equatable
+    implements PagedQuery<FabricTypeListQuery> {
   const FabricTypeListQuery({
-    this.search = '', this.status = FabricTypeStatusFilter.all, this.category,
-    this.sortField = FabricTypeSortField.name, this.sortAscending = true,
-    this.thenSorts = const [], this.page = 1, this.pageSize = 25,
+    this.search = '',
+    this.status = FabricTypeStatusFilter.all,
+    this.category,
+    this.sortField = FabricTypeSortField.name,
+    this.sortAscending = true,
+    this.thenSorts = const [],
+    this.page = 1,
+    this.pageSize = 25,
   });
   @override
   final String search;
@@ -36,30 +50,70 @@ class FabricTypeListQuery extends Equatable implements PagedQuery<FabricTypeList
   final int page;
   @override
   final int pageSize;
-  List<FabricTypeSort> get sorts => [FabricTypeSort(sortField, sortAscending), ...thenSorts];
+  List<FabricTypeSort> get sorts => [
+    FabricTypeSort(sortField, sortAscending),
+    ...thenSorts,
+  ];
   @override
-  bool get hasActiveFilters => search.isNotEmpty || status != FabricTypeStatusFilter.all || category != null;
+  bool get hasActiveFilters =>
+      search.isNotEmpty ||
+      status != FabricTypeStatusFilter.all ||
+      category != null;
   @override
-  FabricTypeListQuery withSearch(String value) => copyWith(search: value, page: 1);
+  FabricTypeListQuery withSearch(String value) =>
+      copyWith(search: value, page: 1);
   @override
   FabricTypeListQuery withPage(int value) => copyWith(page: value);
   @override
-  FabricTypeListQuery cleared() => copyWith(search: '', status: FabricTypeStatusFilter.all, category: null, clearCategory: true, page: 1);
+  FabricTypeListQuery cleared() => copyWith(
+    search: '',
+    status: FabricTypeStatusFilter.all,
+    category: null,
+    clearCategory: true,
+    page: 1,
+  );
   FabricTypeListQuery withSorts(List<FabricTypeSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
-    return copyWith(sortField: values.first.field, sortAscending: values.first.ascending, thenSorts: values.skip(1).toList(), page: 1);
+    return copyWith(
+      sortField: values.first.field,
+      sortAscending: values.first.ascending,
+      thenSorts: values.skip(1).toList(),
+      page: 1,
+    );
   }
-  bool hasSameSorts(List<FabricTypeSort> values) => values.length == sorts.length && values.asMap().entries.every((e) => e.value == sorts[e.key]);
+
+  bool hasSameSorts(List<FabricTypeSort> values) =>
+      values.length == sorts.length &&
+      values.asMap().entries.every((e) => e.value == sorts[e.key]);
   FabricTypeListQuery copyWith({
-    String? search, FabricTypeStatusFilter? status, FabricCategory? category,
-    bool clearCategory = false, FabricTypeSortField? sortField, bool? sortAscending,
-    List<FabricTypeSort>? thenSorts, int? page, int? pageSize,
+    String? search,
+    FabricTypeStatusFilter? status,
+    FabricCategory? category,
+    bool clearCategory = false,
+    FabricTypeSortField? sortField,
+    bool? sortAscending,
+    List<FabricTypeSort>? thenSorts,
+    int? page,
+    int? pageSize,
   }) => FabricTypeListQuery(
-    search: search ?? this.search, status: status ?? this.status,
+    search: search ?? this.search,
+    status: status ?? this.status,
     category: clearCategory ? null : category ?? this.category,
-    sortField: sortField ?? this.sortField, sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts, page: page ?? this.page, pageSize: pageSize ?? this.pageSize,
+    sortField: sortField ?? this.sortField,
+    sortAscending: sortAscending ?? this.sortAscending,
+    thenSorts: thenSorts ?? this.thenSorts,
+    page: page ?? this.page,
+    pageSize: pageSize ?? this.pageSize,
   );
   @override
-  List<Object?> get props => [search, status, category, sortField, sortAscending, thenSorts, page, pageSize];
+  List<Object?> get props => [
+    search,
+    status,
+    category,
+    sortField,
+    sortAscending,
+    thenSorts,
+    page,
+    pageSize,
+  ];
 }

@@ -18,11 +18,23 @@ class OptionSetsRemoteDataSourceImpl implements OptionSetsRemoteDataSource {
   bool _includeCounts = true;
 
   @override
-  Future<ApiResult<PaginatedResult<OptionSetModel>>> getOptionSets(OptionSetListQuery query) async {
-    final preferred = await _getOptionSets(query, select: _includeCounts ? OptionSetsEndpoint.select : OptionSetsEndpoint.baseSelect);
-    if (preferred case ApiFailure<PaginatedResult<OptionSetModel>>(:final exception)) {
-      if (_includeCounts && exception is ApiException &&
-          (exception.errorCode == 'PGRST200' || exception.errorCode == 'PGRST201' || exception.statusCode == 300)) {
+  Future<ApiResult<PaginatedResult<OptionSetModel>>> getOptionSets(
+    OptionSetListQuery query,
+  ) async {
+    final preferred = await _getOptionSets(
+      query,
+      select: _includeCounts
+          ? OptionSetsEndpoint.select
+          : OptionSetsEndpoint.baseSelect,
+    );
+    if (preferred case ApiFailure<PaginatedResult<OptionSetModel>>(
+      :final exception,
+    )) {
+      if (_includeCounts &&
+          exception is ApiException &&
+          (exception.errorCode == 'PGRST200' ||
+              exception.errorCode == 'PGRST201' ||
+              exception.statusCode == 300)) {
         _includeCounts = false;
         return _getOptionSets(query, select: OptionSetsEndpoint.baseSelect);
       }
@@ -30,71 +42,143 @@ class OptionSetsRemoteDataSourceImpl implements OptionSetsRemoteDataSource {
     return preferred;
   }
 
-  Future<ApiResult<PaginatedResult<OptionSetModel>>> _getOptionSets(OptionSetListQuery query, {required String select}) {
+  Future<ApiResult<PaginatedResult<OptionSetModel>>> _getOptionSets(
+    OptionSetListQuery query, {
+    required String select,
+  }) {
     final term = PostgrestValue.escapeFilter(query.search.trim());
     return _apiClient.getPaginated<OptionSetModel>(
-      OptionSetsEndpoint.collection, fromJson: OptionSetModel.fromJson,
-      page: query.page, limit: query.pageSize, parser: PaginatedParserPresets.supabase,
+      OptionSetsEndpoint.collection,
+      fromJson: OptionSetModel.fromJson,
+      page: query.page,
+      limit: query.pageSize,
+      parser: PaginatedParserPresets.supabase,
       queryParameters: {
         'select': select,
-        'order': '${query.sortField.column}.${query.sortAscending ? 'asc' : 'desc'},id.asc',
-        if (term.isNotEmpty) 'or': '(name.ilike."*$term*",code.ilike."*$term*")',
-        if (query.status == OptionSetStatusFilter.active) 'is_active': 'eq.true',
-        if (query.status == OptionSetStatusFilter.inactive) 'is_active': 'eq.false',
+        'order':
+            '${query.sortField.column}.${query.sortAscending ? 'asc' : 'desc'},id.asc',
+        if (term.isNotEmpty)
+          'or': '(name.ilike."*$term*",code.ilike."*$term*")',
+        if (query.status == OptionSetStatusFilter.active)
+          'is_active': 'eq.true',
+        if (query.status == OptionSetStatusFilter.inactive)
+          'is_active': 'eq.false',
       },
     );
   }
 
   @override
-  Future<ApiResult<List<CatalogOptionModel>>> getOptions({required int optionSetId, String search = ''}) {
+  Future<ApiResult<List<CatalogOptionModel>>> getOptions({
+    required int optionSetId,
+    String search = '',
+  }) {
     final term = PostgrestValue.escapeFilter(search.trim());
     return _apiClient.get<List<CatalogOptionModel>>(
       OptionSetsEndpoint.optionsCollection,
       queryParameters: {
-        'select': OptionSetsEndpoint.optionsSelect, 'option_set_id': 'eq.$optionSetId',
+        'select': OptionSetsEndpoint.optionsSelect,
+        'option_set_id': 'eq.$optionSetId',
         'order': 'sort_order.asc,name.asc,id.asc',
-        if (term.isNotEmpty) 'or': '(name.ilike."*$term*",code.ilike."*$term*")',
+        if (term.isNotEmpty)
+          'or': '(name.ilike."*$term*",code.ilike."*$term*")',
       },
-      fromJsonList: (rows) => rows.map((row) => CatalogOptionModel.fromJson(row)).toList(),
+      fromJsonList: (rows) =>
+          rows.map((row) => CatalogOptionModel.fromJson(row)).toList(),
     );
   }
+
   @override
-  Future<ApiResult<OptionSetModel>> createOptionSet(OptionSetDraft draft) => _apiClient.post(
-    OptionSetsEndpoint.collection, data: _setJson(draft, includeActiveDefault: true),
-    options: Options(headers: {'Prefer': 'return=representation'}), fromJsonList: _single);
+  Future<ApiResult<OptionSetModel>> createOptionSet(OptionSetDraft draft) =>
+      _apiClient.post(
+        OptionSetsEndpoint.collection,
+        data: _setJson(draft, includeActiveDefault: true),
+        options: Options(headers: {'Prefer': 'return=representation'}),
+        fromJsonList: _single,
+      );
   @override
-  Future<ApiResult<OptionSetModel>> updateOptionSet({required int id, required OptionSetDraft draft}) => _apiClient.patch(
-    OptionSetsEndpoint.collection, queryParameters: {'id': 'eq.$id'}, data: _setJson(draft),
-    options: Options(headers: {'Prefer': 'return=representation'}), fromJsonList: _single);
+  Future<ApiResult<OptionSetModel>> updateOptionSet({
+    required int id,
+    required OptionSetDraft draft,
+  }) => _apiClient.patch(
+    OptionSetsEndpoint.collection,
+    queryParameters: {'id': 'eq.$id'},
+    data: _setJson(draft),
+    options: Options(headers: {'Prefer': 'return=representation'}),
+    fromJsonList: _single,
+  );
   @override
   Future<ApiResult<Unit>> deleteOptionSet(int id) => _apiClient.delete(
-    OptionSetsEndpoint.collection, queryParameters: {'id': 'eq.$id'}, options: Options(headers: {'Prefer': 'return=minimal'}));
+    OptionSetsEndpoint.collection,
+    queryParameters: {'id': 'eq.$id'},
+    options: Options(headers: {'Prefer': 'return=minimal'}),
+  );
   @override
-  Future<ApiResult<Unit>> setOptionSetActive({required int id, required bool isActive}) => _apiClient.patch(
-    OptionSetsEndpoint.collection, queryParameters: {'id': 'eq.$id'}, data: {'is_active': isActive},
-    options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit);
+  Future<ApiResult<Unit>> setOptionSetActive({
+    required int id,
+    required bool isActive,
+  }) => _apiClient.patch(
+    OptionSetsEndpoint.collection,
+    queryParameters: {'id': 'eq.$id'},
+    data: {'is_active': isActive},
+    options: Options(headers: {'Prefer': 'return=minimal'}),
+    fromJson: (_) => unit,
+  );
   @override
-  Future<ApiResult<Unit>> createOption({required int optionSetId, required CatalogOptionDraft draft}) => _apiClient.post(
-    OptionSetsEndpoint.optionsCollection, data: _optionJson(optionSetId, draft, includeActiveDefault: true),
-    options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit);
+  Future<ApiResult<Unit>> createOption({
+    required int optionSetId,
+    required CatalogOptionDraft draft,
+  }) => _apiClient.post(
+    OptionSetsEndpoint.optionsCollection,
+    data: _optionJson(optionSetId, draft, includeActiveDefault: true),
+    options: Options(headers: {'Prefer': 'return=minimal'}),
+    fromJson: (_) => unit,
+  );
   @override
-  Future<ApiResult<Unit>> updateOption({required int optionId, required CatalogOptionDraft draft}) => _apiClient.patch(
-    OptionSetsEndpoint.optionsCollection, queryParameters: {'id': 'eq.$optionId'}, data: _optionJson(null, draft),
-    options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit);
+  Future<ApiResult<Unit>> updateOption({
+    required int optionId,
+    required CatalogOptionDraft draft,
+  }) => _apiClient.patch(
+    OptionSetsEndpoint.optionsCollection,
+    queryParameters: {'id': 'eq.$optionId'},
+    data: _optionJson(null, draft),
+    options: Options(headers: {'Prefer': 'return=minimal'}),
+    fromJson: (_) => unit,
+  );
   @override
-  Future<ApiResult<Unit>> setOptionActive({required int optionId, required bool isActive}) => _apiClient.patch(
-    OptionSetsEndpoint.optionsCollection, queryParameters: {'id': 'eq.$optionId'}, data: {'is_active': isActive},
-    options: Options(headers: {'Prefer': 'return=minimal'}), fromJson: (_) => unit);
-  OptionSetModel _single(List<dynamic> rows) => PostgrestValue.single(rows, OptionSetModel.fromJson, what: 'option set');
-  Map<String, Object?> _setJson(OptionSetDraft draft, {bool includeActiveDefault = false}) => {
-    'name': draft.name.trim(), 'code': draft.code.trim(), 'selection_type': draft.selectionType.name,
+  Future<ApiResult<Unit>> setOptionActive({
+    required int optionId,
+    required bool isActive,
+  }) => _apiClient.patch(
+    OptionSetsEndpoint.optionsCollection,
+    queryParameters: {'id': 'eq.$optionId'},
+    data: {'is_active': isActive},
+    options: Options(headers: {'Prefer': 'return=minimal'}),
+    fromJson: (_) => unit,
+  );
+  OptionSetModel _single(List<dynamic> rows) =>
+      PostgrestValue.single(rows, OptionSetModel.fromJson, what: 'option set');
+  Map<String, Object?> _setJson(
+    OptionSetDraft draft, {
+    bool includeActiveDefault = false,
+  }) => {
+    'name': draft.name.trim(),
+    'code': draft.code.trim(),
+    'selection_type': draft.selectionType.name,
     if (includeActiveDefault) 'is_active': draft.isActive ?? true,
-    if (!includeActiveDefault && draft.isActive != null) 'is_active': draft.isActive,
+    if (!includeActiveDefault && draft.isActive != null)
+      'is_active': draft.isActive,
   };
-  Map<String, Object?> _optionJson(int? optionSetId, CatalogOptionDraft draft, {bool includeActiveDefault = false}) => {
-    'option_set_id': ?optionSetId, 'name': draft.name.trim(), 'code': draft.code.trim(),
+  Map<String, Object?> _optionJson(
+    int? optionSetId,
+    CatalogOptionDraft draft, {
+    bool includeActiveDefault = false,
+  }) => {
+    'option_set_id': ?optionSetId,
+    'name': draft.name.trim(),
+    'code': draft.code.trim(),
     'sort_order': draft.sortOrder,
     if (includeActiveDefault) 'is_active': draft.isActive ?? true,
-    if (!includeActiveDefault && draft.isActive != null) 'is_active': draft.isActive,
+    if (!includeActiveDefault && draft.isActive != null)
+      'is_active': draft.isActive,
   };
 }

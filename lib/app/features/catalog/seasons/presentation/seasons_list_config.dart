@@ -19,22 +19,35 @@ import 'package:accounting_software/app/features/catalog/seasons/presentation/lo
 import 'package:accounting_software/app/features/catalog/seasons/presentation/season_type_presentation.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
-CrudListConfig<CatalogSeason, SeasonListQuery, SeasonsListCubit, SeasonsListEffect>
+CrudListConfig<
+  CatalogSeason,
+  SeasonListQuery,
+  SeasonsListCubit,
+  SeasonsListEffect
+>
 get seasonsListConfig => CrudListConfig(
-  screenId: 'catalog.seasons', titleKey: SeasonsKeys.title,
-  manageAccess: Permissions.masterData.manage, searchHintKey: SeasonsKeys.searchHint,
-  addLabelKey: SeasonsKeys.add, createCubit: () => sl<SeasonsListCubit>(),
-  rowId: (e) => e.id, itemLabel: (e) => e.name,
+  screenId: 'catalog.seasons',
+  titleKey: SeasonsKeys.title,
+  manageAccess: Permissions.masterData.manage,
+  searchHintKey: SeasonsKeys.searchHint,
+  addLabelKey: SeasonsKeys.add,
+  createCubit: () => sl<SeasonsListCubit>(),
+  rowId: (e) => e.id,
+  itemLabel: (e) => e.name,
   sort: CrudSortConfig<SeasonListQuery, SeasonsListCubit>(
     options: [
       FilterBarSortOption(key: 'startDate', label: SeasonsKeys.sortByStartDate),
       FilterBarSortOption(key: 'name', label: SeasonsKeys.sortByName),
     ],
-    current: (q) => [for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending)],
-    tableKey: (q) => q.sortField.name, tableAscending: (q) => q.sortAscending,
+    current: (q) => [
+      for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending),
+    ],
+    tableKey: (q) => q.sortField.name,
+    tableAscending: (q) => q.sortAscending,
     apply: (c, s) => c.setSorts([
       for (final item in s)
-        if (SeasonSortField.tryParse(item.key) case final field?) SeasonSort(field, item.ascending),
+        if (SeasonSortField.tryParse(item.key) case final field?)
+          SeasonSort(field, item.ascending),
     ]),
     applyTable: (c, s) {
       final field = SeasonSortField.tryParse(s.key);
@@ -48,8 +61,10 @@ get seasonsListConfig => CrudListConfig(
         SeasonStatusFilter.active => StatusFilterValue.active,
         SeasonStatusFilter.inactive => StatusFilterValue.inactive,
       },
-      labelKey: SeasonsKeys.status, allStatusesKey: SeasonsKeys.allStatuses,
-      activeKey: SeasonsKeys.active, inactiveKey: SeasonsKeys.inactive,
+      labelKey: SeasonsKeys.status,
+      allStatusesKey: SeasonsKeys.allStatuses,
+      activeKey: SeasonsKeys.active,
+      inactiveKey: SeasonsKeys.inactive,
       onChanged: (v) => slot.cubit.setStatus(switch (v) {
         StatusFilterValue.all => SeasonStatusFilter.all,
         StatusFilterValue.active => SeasonStatusFilter.active,
@@ -57,37 +72,65 @@ get seasonsListConfig => CrudListConfig(
       }),
     ),
     SearchableDropdown<SeasonType>(
-      options: SeasonType.values, labelKey: SeasonsKeys.type,
+      options: SeasonType.values,
+      labelKey: SeasonsKeys.type,
       optionLabel: (v) => v.labelKey.tr(context: slot.context),
-      value: slot.state.query.type, clearable: true,
-      mode: SearchableDropdownMode.panel, onChanged: slot.cubit.setType,
+      value: slot.state.query.type,
+      clearable: true,
+      mode: SearchableDropdownMode.panel,
+      onChanged: slot.cubit.setType,
     ),
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.isNotEmpty)
-      FilterBarFilter(id: FilterBar.searchFilterId, label: SeasonsKeys.searchHint, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
+      FilterBarFilter(
+        id: FilterBar.searchFilterId,
+        label: SeasonsKeys.searchHint,
+        value: slot.state.query.search,
+        onRemove: () => slot.cubit.searchChanged(''),
+      ),
     if (slot.state.query.type != null)
-      FilterBarFilter(id: 'type', label: SeasonsKeys.type, value: slot.state.query.type!.labelKey.tr(context: slot.context), onRemove: () => slot.cubit.setType(null)),
+      FilterBarFilter(
+        id: 'type',
+        label: SeasonsKeys.type,
+        value: slot.state.query.type!.labelKey.tr(context: slot.context),
+        onRemove: () => slot.cubit.setType(null),
+      ),
     if (slot.state.query.status != SeasonStatusFilter.all)
       FilterBarFilter(
-        id: 'status', label: SeasonsKeys.status,
-        value: (slot.state.query.status == SeasonStatusFilter.active ? SeasonsKeys.active : SeasonsKeys.inactive).tr(context: slot.context),
+        id: 'status',
+        label: SeasonsKeys.status,
+        value:
+            (slot.state.query.status == SeasonStatusFilter.active
+                    ? SeasonsKeys.active
+                    : SeasonsKeys.inactive)
+                .tr(context: slot.context),
         onRemove: () => slot.cubit.setStatus(SeasonStatusFilter.all),
       ),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.catalog, onTap: () => context.go(CatalogRoutes.hub.path)),
-    const AppBreadcrumbItem(label: SeasonsKeys.title),
-  ]),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.catalog,
+        onTap: () => context.go(CatalogRoutes.hub.path),
+      ),
+      const AppBreadcrumbItem(label: SeasonsKeys.title),
+    ],
+  ),
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
   isMutationEffect: (e) => e is SeasonsMutatedEffect,
   flows: CrudFlowsConfig<CatalogSeason, SeasonsListCubit>(
-    showEditor: (context, {item, duplicate = false}) => showSeasonEditor(context, item: item, duplicate: duplicate),
+    showEditor: (context, {item, duplicate = false}) =>
+        showSeasonEditor(context, item: item, duplicate: duplicate),
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
-    itemLabel: (e) => e.name, delete: (c, e) => c.delete(e),
-    activate: (c, e) => c.activate(e.id), deactivate: (c, e) => c.deactivate(e.id),
-    labels: seasonsCrudLabels, messageArgs: (e) => {'name': e.name},
-    isActive: (e) => e.isActive, canDelete: (e) => e.canDelete,
+    itemLabel: (e) => e.name,
+    delete: (c, e) => c.delete(e),
+    activate: (c, e) => c.activate(e.id),
+    deactivate: (c, e) => c.deactivate(e.id),
+    labels: seasonsCrudLabels,
+    messageArgs: (e) => {'name': e.name},
+    isActive: (e) => e.isActive,
+    canDelete: (e) => e.canDelete,
     deleteDisabledReasonKey: SeasonsKeys.inUse,
   ),
   dataSection: buildSeasonsDataSection,

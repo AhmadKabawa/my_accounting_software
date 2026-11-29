@@ -40,8 +40,11 @@ void main() {
     });
     test('cleared resets filters and preserves approved ordering', () {
       const query = SeasonListQuery(
-        search: 'winter', status: SeasonStatusFilter.inactive,
-        type: SeasonType.winter, sortAscending: false, page: 4,
+        search: 'winter',
+        status: SeasonStatusFilter.inactive,
+        type: SeasonType.winter,
+        sortAscending: false,
+        page: 4,
       );
       final cleared = query.cleared();
       expect(cleared.search, isEmpty);

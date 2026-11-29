@@ -20,23 +20,36 @@ import 'package:accounting_software/app/features/catalog/materials/presentation/
 import 'package:accounting_software/app/features/catalog/materials/presentation/material_type_labels.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
-CrudListConfig<CatalogMaterial, MaterialListQuery, MaterialsListCubit, MaterialsListEffect>
+CrudListConfig<
+  CatalogMaterial,
+  MaterialListQuery,
+  MaterialsListCubit,
+  MaterialsListEffect
+>
 get materialsListConfig => CrudListConfig(
-  screenId: 'catalog.materials', titleKey: MaterialsKeys.title,
-  manageAccess: Permissions.masterData.manage, searchHintKey: MaterialsKeys.searchHint,
-  addLabelKey: MaterialsKeys.add, createCubit: () => sl<MaterialsListCubit>(),
-  rowId: (e) => e.id, itemLabel: (e) => e.name,
+  screenId: 'catalog.materials',
+  titleKey: MaterialsKeys.title,
+  manageAccess: Permissions.masterData.manage,
+  searchHintKey: MaterialsKeys.searchHint,
+  addLabelKey: MaterialsKeys.add,
+  createCubit: () => sl<MaterialsListCubit>(),
+  rowId: (e) => e.id,
+  itemLabel: (e) => e.name,
   sort: CrudSortConfig<MaterialListQuery, MaterialsListCubit>(
     options: [
       FilterBarSortOption(key: 'name', label: MaterialsKeys.sortByName),
       FilterBarSortOption(key: 'code', label: MaterialsKeys.sortByCode),
       FilterBarSortOption(key: 'status', label: MaterialsKeys.sortByStatus),
     ],
-    current: (q) => [for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending)],
-    tableKey: (q) => q.sortField.name, tableAscending: (q) => q.sortAscending,
+    current: (q) => [
+      for (final s in q.sorts) FilterBarSort(s.field.name, s.ascending),
+    ],
+    tableKey: (q) => q.sortField.name,
+    tableAscending: (q) => q.sortAscending,
     apply: (c, s) => c.setSorts([
       for (final item in s)
-        if (MaterialSortField.tryParse(item.key) case final field?) MaterialSort(field, item.ascending),
+        if (MaterialSortField.tryParse(item.key) case final field?)
+          MaterialSort(field, item.ascending),
     ]),
     applyTable: (c, s) {
       final field = MaterialSortField.tryParse(s.key);
@@ -50,8 +63,10 @@ get materialsListConfig => CrudListConfig(
         MaterialStatusFilter.active => StatusFilterValue.active,
         MaterialStatusFilter.inactive => StatusFilterValue.inactive,
       },
-      labelKey: MaterialsKeys.status, allStatusesKey: MaterialsKeys.allStatuses,
-      activeKey: MaterialsKeys.active, inactiveKey: MaterialsKeys.inactive,
+      labelKey: MaterialsKeys.status,
+      allStatusesKey: MaterialsKeys.allStatuses,
+      activeKey: MaterialsKeys.active,
+      inactiveKey: MaterialsKeys.inactive,
       onChanged: (v) => slot.cubit.setStatus(switch (v) {
         StatusFilterValue.all => MaterialStatusFilter.all,
         StatusFilterValue.active => MaterialStatusFilter.active,
@@ -59,41 +74,80 @@ get materialsListConfig => CrudListConfig(
       }),
     ),
     SearchableDropdown<MaterialType>(
-      options: MaterialType.values, labelKey: MaterialsKeys.type,
+      options: MaterialType.values,
+      labelKey: MaterialsKeys.type,
       optionLabel: (v) => materialTypeLabel(v).tr(context: slot.context),
-      value: MaterialType.tryParse(slot.state.query.type), clearable: true,
-      mode: SearchableDropdownMode.panel, onChanged: (value) => slot.cubit.setType(value?.name),
+      value: MaterialType.tryParse(slot.state.query.type),
+      clearable: true,
+      mode: SearchableDropdownMode.panel,
+      onChanged: (value) => slot.cubit.setType(value?.name),
     ),
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.isNotEmpty)
-      FilterBarFilter(id: FilterBar.searchFilterId, label: MaterialsKeys.searchHint, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
+      FilterBarFilter(
+        id: FilterBar.searchFilterId,
+        label: MaterialsKeys.searchHint,
+        value: slot.state.query.search,
+        onRemove: () => slot.cubit.searchChanged(''),
+      ),
     if (slot.state.query.type != null)
-      FilterBarFilter(id: 'type', label: MaterialsKeys.type, value: materialTypeLabel(MaterialType.tryParse(slot.state.query.type)).tr(context: slot.context), onRemove: () => slot.cubit.setType(null)),
+      FilterBarFilter(
+        id: 'type',
+        label: MaterialsKeys.type,
+        value: materialTypeLabel(
+          MaterialType.tryParse(slot.state.query.type),
+        ).tr(context: slot.context),
+        onRemove: () => slot.cubit.setType(null),
+      ),
     if (slot.state.query.status != MaterialStatusFilter.all)
-      FilterBarFilter(id: 'status', label: MaterialsKeys.status, value: (slot.state.query.status == MaterialStatusFilter.active ? MaterialsKeys.active : MaterialsKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(MaterialStatusFilter.all)),
+      FilterBarFilter(
+        id: 'status',
+        label: MaterialsKeys.status,
+        value:
+            (slot.state.query.status == MaterialStatusFilter.active
+                    ? MaterialsKeys.active
+                    : MaterialsKeys.inactive)
+                .tr(context: slot.context),
+        onRemove: () => slot.cubit.setStatus(MaterialStatusFilter.all),
+      ),
   ],
-  breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.catalog, onTap: () => context.go(CatalogRoutes.hub.path)),
-    const AppBreadcrumbItem(label: MaterialsKeys.title),
-  ]),
+  breadcrumb: (context) => AppBreadcrumb(
+    items: [
+      AppBreadcrumbItem(
+        label: NavKeys.catalog,
+        onTap: () => context.go(CatalogRoutes.hub.path),
+      ),
+      const AppBreadcrumbItem(label: MaterialsKeys.title),
+    ],
+  ),
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   isMutationEffect: (e) => e is MaterialsMutatedEffect,
   flows: CrudFlowsConfig<CatalogMaterial, MaterialsListCubit>(
-    showEditor: (context, {item, duplicate = false}) => showMaterialEditor(context, item: item, duplicate: duplicate),
+    showEditor: (context, {item, duplicate = false}) =>
+        showMaterialEditor(context, item: item, duplicate: duplicate),
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
-    itemLabel: (e) => e.name, delete: (c, e) => c.delete(e),
-    activate: (c, e) => c.activate(e.id), deactivate: (c, e) => c.deactivate(e.id),
-    labels: materialsCrudLabels, messageArgs: (e) => {'name': e.name},
-    isActive: (e) => e.isActive, canDelete: (e) => e.canDelete,
+    itemLabel: (e) => e.name,
+    delete: (c, e) => c.delete(e),
+    activate: (c, e) => c.activate(e.id),
+    deactivate: (c, e) => c.deactivate(e.id),
+    labels: materialsCrudLabels,
+    messageArgs: (e) => {'name': e.name},
+    isActive: (e) => e.isActive,
+    canDelete: (e) => e.canDelete,
     deleteDisabledReasonKey: MaterialsKeys.inUse,
   ),
   bulk: CrudBulkConfig<CatalogMaterial, MaterialsListCubit>(
-    activateLabelKey: MaterialsKeys.bulkActivate, deactivateLabelKey: MaterialsKeys.bulkDeactivate,
-    deleteLabelKey: MaterialsKeys.bulkDelete, deactivateTitleKey: MaterialsKeys.bulkDeactivateTitle,
-    deactivateMessageKey: MaterialsKeys.bulkDeactivateMessage, deleteTitleKey: MaterialsKeys.bulkDeleteTitle,
-    deleteMessageKey: MaterialsKeys.bulkDeleteMessage, activate: (c, items) => c.bulkActivate(items),
-    deactivate: (c, items) => c.bulkDeactivate(items), delete: (c, items) => c.bulkDelete(items),
+    activateLabelKey: MaterialsKeys.bulkActivate,
+    deactivateLabelKey: MaterialsKeys.bulkDeactivate,
+    deleteLabelKey: MaterialsKeys.bulkDelete,
+    deactivateTitleKey: MaterialsKeys.bulkDeactivateTitle,
+    deactivateMessageKey: MaterialsKeys.bulkDeactivateMessage,
+    deleteTitleKey: MaterialsKeys.bulkDeleteTitle,
+    deleteMessageKey: MaterialsKeys.bulkDeleteMessage,
+    activate: (c, items) => c.bulkActivate(items),
+    deactivate: (c, items) => c.bulkDeactivate(items),
+    delete: (c, items) => c.bulkDelete(items),
   ),
   dataSection: buildMaterialsDataSection,
 );

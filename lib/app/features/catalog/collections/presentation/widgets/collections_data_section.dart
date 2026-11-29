@@ -21,54 +21,191 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/catalog/collections/presentation/collection_schedule_presentation.dart';
 
 const collectionsCrudLabels = CrudLabels(
-  edit: CollectionsKeys.edit, delete: CollectionsKeys.delete, duplicate: CollectionsKeys.duplicate,
-  activate: CollectionsKeys.activate, deactivate: CollectionsKeys.deactivate,
-  deleteConfirmationTitle: CollectionsKeys.deleteTitle, deleteConfirmationMessage: CollectionsKeys.deleteMessage,
-  deactivateConfirmationTitle: CollectionsKeys.deactivateTitle, deactivateConfirmationMessage: CollectionsKeys.deactivateMessage,
+  edit: CollectionsKeys.edit,
+  delete: CollectionsKeys.delete,
+  duplicate: CollectionsKeys.duplicate,
+  activate: CollectionsKeys.activate,
+  deactivate: CollectionsKeys.deactivate,
+  deleteConfirmationTitle: CollectionsKeys.deleteTitle,
+  deleteConfirmationMessage: CollectionsKeys.deleteMessage,
+  deactivateConfirmationTitle: CollectionsKeys.deactivateTitle,
+  deactivateConfirmationMessage: CollectionsKeys.deactivateMessage,
 );
 
-Widget buildCollectionsDataSection(CrudDataContext<CatalogCollection, CollectionListQuery, CollectionsListCubit> data) =>
-  CrudDataSection<CatalogCollection, CollectionListQuery, CollectionsListCubit>(
-    data: data,
-    columns: [
-      DataTableColumn(labelKey: CollectionsKeys.collectionName, sortKey: 'name', priority: DataTableColumnPriority.primary, flex: 3, cellBuilder: (context, item) => Row(children: [
-        AppLogoThumb(url: item.image, label: item.name, size: AppLogoSize.small, fallbackIcon: AppIcons.catalog),
-        context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
-        Expanded(child: AppText.raw(item.name)),
-      ])),
-      DataTableColumn(labelKey: CollectionsKeys.code, priority: DataTableColumnPriority.secondary, flex: 2, cellBuilder: (_, item) => Directionality(textDirection: TextDirection.ltr, child: ValueOrDash(value: item.code))),
-      DataTableColumn(labelKey: CollectionsKeys.startDate, sortKey: 'startDate', priority: DataTableColumnPriority.secondary, flex: 2, cellBuilder: (_, item) => AppDateText(value: item.startDate, dateOnly: true)),
-      DataTableColumn(labelKey: CollectionsKeys.endDate, sortKey: 'endDate', priority: DataTableColumnPriority.secondary, flex: 2, cellBuilder: (_, item) => AppDateText(value: item.endDate, dateOnly: true)),
-      DataTableColumn(labelKey: CollectionsKeys.status, priority: DataTableColumnPriority.secondary, cellBuilder: (_, item) => AppText(item.scheduleAt(DateTime.now()).labelKey)),
-      DataTableColumn(labelKey: CollectionsKeys.productCount, numeric: true, priority: DataTableColumnPriority.secondary, cellBuilder: (_, item) => ValueOrDash(value: item.productCount?.toString())),
-    ],
-    labels: collectionsCrudLabels,
-    cardBuilder: (context, item) => CrudCard(
-      title: item.name, subtitle: item.code,
-      image: AppLogoThumb(url: item.image, label: item.name, size: AppLogoSize.small, fallbackIcon: AppIcons.catalog),
-      info: [
-        CrudCardInfo(label: CollectionsKeys.startDate, value: item.startDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.startDate!, localizations: MaterialLocalizations.of(context))),
-        CrudCardInfo(label: CollectionsKeys.endDate, value: item.endDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.endDate!, localizations: MaterialLocalizations.of(context))),
-        CrudCardInfo(label: CollectionsKeys.status, value: item.scheduleAt(DateTime.now()).labelKey.tr(context: context)),
-        CrudCardInfo(label: CollectionsKeys.productCount, value: item.productCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
+Widget buildCollectionsDataSection(
+  CrudDataContext<CatalogCollection, CollectionListQuery, CollectionsListCubit>
+  data,
+) =>
+    CrudDataSection<
+      CatalogCollection,
+      CollectionListQuery,
+      CollectionsListCubit
+    >(
+      data: data,
+      columns: [
+        DataTableColumn(
+          labelKey: CollectionsKeys.collectionName,
+          sortKey: 'name',
+          priority: DataTableColumnPriority.primary,
+          flex: 3,
+          cellBuilder: (context, item) => Row(
+            children: [
+              AppLogoThumb(
+                url: item.image,
+                label: item.name,
+                size: AppLogoSize.small,
+                fallbackIcon: AppIcons.catalog,
+              ),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
+              Expanded(child: AppText.raw(item.name)),
+            ],
+          ),
+        ),
+        DataTableColumn(
+          labelKey: CollectionsKeys.code,
+          priority: DataTableColumnPriority.secondary,
+          flex: 2,
+          cellBuilder: (_, item) => Directionality(
+            textDirection: TextDirection.ltr,
+            child: ValueOrDash(value: item.code),
+          ),
+        ),
+        DataTableColumn(
+          labelKey: CollectionsKeys.startDate,
+          sortKey: 'startDate',
+          priority: DataTableColumnPriority.secondary,
+          flex: 2,
+          cellBuilder: (_, item) =>
+              AppDateText(value: item.startDate, dateOnly: true),
+        ),
+        DataTableColumn(
+          labelKey: CollectionsKeys.endDate,
+          sortKey: 'endDate',
+          priority: DataTableColumnPriority.secondary,
+          flex: 2,
+          cellBuilder: (_, item) =>
+              AppDateText(value: item.endDate, dateOnly: true),
+        ),
+        DataTableColumn(
+          labelKey: CollectionsKeys.status,
+          priority: DataTableColumnPriority.secondary,
+          cellBuilder: (_, item) =>
+              AppText(item.scheduleAt(DateTime.now()).labelKey),
+        ),
+        DataTableColumn(
+          labelKey: CollectionsKeys.productCount,
+          numeric: true,
+          priority: DataTableColumnPriority.secondary,
+          cellBuilder: (_, item) =>
+              ValueOrDash(value: item.productCount?.toString()),
+        ),
       ],
-      status: AppStatusBadge(isActive: item.isActive, activeLabel: CollectionsKeys.active, inactiveLabel: CollectionsKeys.inactive),
-    ),
-    gridBuilder: (context, item) => CrudCard(
-      title: item.name, subtitle: item.code,
-      image: AppLogoThumb(url: item.image, label: item.name, size: AppLogoSize.small, fallbackIcon: AppIcons.catalog),
-      info: [
-        CrudCardInfo(label: CollectionsKeys.startDate, value: item.startDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.startDate!, localizations: MaterialLocalizations.of(context))),
-        CrudCardInfo(label: CollectionsKeys.endDate, value: item.endDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.endDate!, localizations: MaterialLocalizations.of(context))),
-        CrudCardInfo(label: CollectionsKeys.status, value: item.scheduleAt(DateTime.now()).labelKey.tr(context: context)),
-        CrudCardInfo(label: CollectionsKeys.productCount, value: item.productCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
-      ],
-      status: AppStatusBadge(isActive: item.isActive, activeLabel: CollectionsKeys.active, inactiveLabel: CollectionsKeys.inactive),
-    ),
-    statusColumn: CrudStatusColumnConfig<CatalogCollection>(
-      labelKey: CollectionsKeys.status, isActive: (item) => item.isActive,
-      badgeBuilder: (_, item) => AppText(item.scheduleAt(DateTime.now()).labelKey),
-    ),
-    icon: AppIcons.catalog, emptyTitleKey: CollectionsKeys.empty, emptyDescriptionKey: CollectionsKeys.emptyDescription,
-    noResultsTitleKey: CollectionsKeys.noResults, noResultsDescriptionKey: CollectionsKeys.noResultsDescription,
-  );
+      labels: collectionsCrudLabels,
+      cardBuilder: (context, item) => CrudCard(
+        title: item.name,
+        subtitle: item.code,
+        image: AppLogoThumb(
+          url: item.image,
+          label: item.name,
+          size: AppLogoSize.small,
+          fallbackIcon: AppIcons.catalog,
+        ),
+        info: [
+          CrudCardInfo(
+            label: CollectionsKeys.startDate,
+            value: item.startDate == null
+                ? CommonKeys.noValue.tr(context: context)
+                : AppDateFormatter.formatDate(
+                    item.startDate!,
+                    localizations: MaterialLocalizations.of(context),
+                  ),
+          ),
+          CrudCardInfo(
+            label: CollectionsKeys.endDate,
+            value: item.endDate == null
+                ? CommonKeys.noValue.tr(context: context)
+                : AppDateFormatter.formatDate(
+                    item.endDate!,
+                    localizations: MaterialLocalizations.of(context),
+                  ),
+          ),
+          CrudCardInfo(
+            label: CollectionsKeys.status,
+            value: item
+                .scheduleAt(DateTime.now())
+                .labelKey
+                .tr(context: context),
+          ),
+          CrudCardInfo(
+            label: CollectionsKeys.productCount,
+            value:
+                item.productCount?.toString() ??
+                CommonKeys.noValue.tr(context: context),
+          ),
+        ],
+        status: AppStatusBadge(
+          isActive: item.isActive,
+          activeLabel: CollectionsKeys.active,
+          inactiveLabel: CollectionsKeys.inactive,
+        ),
+      ),
+      gridBuilder: (context, item) => CrudCard(
+        title: item.name,
+        subtitle: item.code,
+        image: AppLogoThumb(
+          url: item.image,
+          label: item.name,
+          size: AppLogoSize.small,
+          fallbackIcon: AppIcons.catalog,
+        ),
+        info: [
+          CrudCardInfo(
+            label: CollectionsKeys.startDate,
+            value: item.startDate == null
+                ? CommonKeys.noValue.tr(context: context)
+                : AppDateFormatter.formatDate(
+                    item.startDate!,
+                    localizations: MaterialLocalizations.of(context),
+                  ),
+          ),
+          CrudCardInfo(
+            label: CollectionsKeys.endDate,
+            value: item.endDate == null
+                ? CommonKeys.noValue.tr(context: context)
+                : AppDateFormatter.formatDate(
+                    item.endDate!,
+                    localizations: MaterialLocalizations.of(context),
+                  ),
+          ),
+          CrudCardInfo(
+            label: CollectionsKeys.status,
+            value: item
+                .scheduleAt(DateTime.now())
+                .labelKey
+                .tr(context: context),
+          ),
+          CrudCardInfo(
+            label: CollectionsKeys.productCount,
+            value:
+                item.productCount?.toString() ??
+                CommonKeys.noValue.tr(context: context),
+          ),
+        ],
+        status: AppStatusBadge(
+          isActive: item.isActive,
+          activeLabel: CollectionsKeys.active,
+          inactiveLabel: CollectionsKeys.inactive,
+        ),
+      ),
+      statusColumn: CrudStatusColumnConfig<CatalogCollection>(
+        labelKey: CollectionsKeys.status,
+        isActive: (item) => item.isActive,
+        badgeBuilder: (_, item) =>
+            AppText(item.scheduleAt(DateTime.now()).labelKey),
+      ),
+      icon: AppIcons.catalog,
+      emptyTitleKey: CollectionsKeys.empty,
+      emptyDescriptionKey: CollectionsKeys.emptyDescription,
+      noResultsTitleKey: CollectionsKeys.noResults,
+      noResultsDescriptionKey: CollectionsKeys.noResultsDescription,
+    );
