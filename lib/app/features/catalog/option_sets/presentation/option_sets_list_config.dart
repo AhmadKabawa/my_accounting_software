@@ -95,7 +95,6 @@ get optionSetsListConfig => CrudListConfig(
       onRetry: context.read<OptionSetStatsCubit>().refresh,
     ),
   ),
-  isMutationEffect: (effect) => effect is OptionSetsMutatedEffect,
   flows: CrudFlowsConfig<OptionSet, OptionSetsListCubit>(
     showEditor: (context, {item, duplicate = false}) => showOptionSetEditor(context, optionSet: item),
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
