@@ -174,6 +174,15 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> createCareInstructionLink(
+    Map<String, dynamic> body,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId) async =>
+      const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> createOptionSetLink(
     Map<String, dynamic> body,
   ) async => const Right(unit);
@@ -238,6 +247,7 @@ void main() {
             expect(find.text(ProductTypesKeys.noSizeGroups.en), findsWidgets);
             expect(find.text(ProductTypesKeys.noAttributes.en), findsWidgets);
             expect(find.text(ProductTypesKeys.noOptionSets.en), findsWidgets);
+            expect(find.text(ProductTypesKeys.noCareInstructions.en), findsWidgets);
             expect(tester.takeException(), isNull);
           },
         );
