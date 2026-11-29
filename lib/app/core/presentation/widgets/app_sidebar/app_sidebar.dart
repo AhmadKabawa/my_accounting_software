@@ -76,6 +76,7 @@ class AppSidebar extends StatefulWidget {
 
 class _AppSidebarState extends State<AppSidebar> {
   static final Map<String, Set<String>> _sessionGroupState = {};
+  static final Set<String> _sessionManualGroupSections = {};
   final Set<String> _openGroups = {};
   /// At most one open section (an accordion): opening one closes the others.
   final Set<String> _open = {};
@@ -85,6 +86,9 @@ class _AppSidebarState extends State<AppSidebar> {
   @override
   void initState() {
     super.initState();
+    _phoneGroupsManuallyChanged = widget.items.any(
+      (item) => _sessionManualGroupSections.contains(AppSidebar.sectionId(item)),
+    );
     for (final item in widget.items) {
       final sectionId = AppSidebar.sectionId(item);
       final savedGroups = _sessionGroupState[sectionId];
@@ -126,6 +130,7 @@ class _AppSidebarState extends State<AppSidebar> {
 
   void _togglePhoneGroup(String id, String section) {
     _phoneGroupsManuallyChanged = true;
+    _sessionManualGroupSections.add(section);
     setState(() {
       if (!_openGroups.remove(id)) _openGroups.add(id);
       _sessionGroupState[section] = {
@@ -468,12 +473,12 @@ class _SidebarItem extends StatelessWidget {
                   children: [
                     if (highlighted)
                       Container(
-                        width: 3,
-                        height: 20,
+                        width: style.leadingIndicatorWidth,
+                        height: style.leadingIndicatorHeight,
                         color: selected ? style.selectedIndicator : style.ancestorForeground,
                       )
                     else
-                      const SizedBox(width: 3),
+                      SizedBox(width: style.leadingIndicatorWidth),
                     SizedBox(width: style.itemGap),
                     icon,
                     SizedBox(width: style.iconLabelGap),
@@ -697,15 +702,15 @@ class _SidebarGroupTitle extends StatelessWidget {
             overlayColor: style.interactionOverlay,
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: BoxConstraints(minHeight: style.groupHeadingMinHeight),
               child: Padding(
                 padding: style.groupHeadingPadding,
                 child: Row(
                   children: [
                     if (active)
                       Container(
-                        width: 3,
-                        height: 18,
+                        width: style.leadingIndicatorWidth,
+                        height: style.leadingIndicatorHeight,
                         color: style.groupActiveIndicator,
                       )
                     else
