@@ -136,6 +136,20 @@ class ProductTypeLinksRepositoryImpl
   );
 
   @override
+  Future<Either<Failure, Unit>> createCareInstructionLink(
+    Map<String, dynamic> body,
+  ) => execute(
+    () async => (await _remote.createCareInstructionLink(body)).toEither(),
+  );
+
+  @override
+  Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId) =>
+      execute(
+        () async =>
+            (await _remote.deleteAllProductTypeLinks(productTypeId)).toEither(),
+      );
+
+  @override
   Future<Either<Failure, Unit>> createOptionSetLink(
     Map<String, dynamic> body,
   ) =>
