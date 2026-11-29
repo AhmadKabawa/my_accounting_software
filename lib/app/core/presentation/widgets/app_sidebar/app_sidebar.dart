@@ -80,6 +80,7 @@ class _AppSidebarState extends State<AppSidebar> {
   /// At most one open section (an accordion): opening one closes the others.
   final Set<String> _open = {};
   bool _interacted = false;
+  bool _phoneGroupsManuallyChanged = false;
 
   @override
   void initState() {
@@ -108,7 +109,23 @@ class _AppSidebarState extends State<AppSidebar> {
     }
   }
 
+  void _syncPhoneGroupsToRoute() {
+    _openGroups.clear();
+    for (final item in widget.items) {
+      final sectionId = AppSidebar.sectionId(item);
+      final activeGroups = item.groups
+          .where((group) => group.children.any(
+                (child) => AppSidebar.isChildActive(child, widget.activePath),
+              ))
+          .map((group) => '${sectionId}/${group.title?.key ?? ''}')
+          .toSet();
+      _openGroups.addAll(activeGroups);
+      _sessionGroupState[sectionId] = activeGroups;
+    }
+  }
+
   void _togglePhoneGroup(String id, String section) {
+    _phoneGroupsManuallyChanged = true;
     setState(() {
       if (!_openGroups.remove(id)) _openGroups.add(id);
       _sessionGroupState[section] = {
@@ -122,8 +139,10 @@ class _AppSidebarState extends State<AppSidebar> {
     super.didUpdateWidget(old);
     if (old.activeIndex != widget.activeIndex ||
         old.activePath != widget.activePath) {
-      // Going to another page: its section opens, every other one closes
-      // (a page without sub-items closes them all).
+      // Before the user customizes group folding, follow the active route.
+      // Once they interact with a group, route changes never override that
+      // session choice (including when a child is selected).
+      if (!_phoneGroupsManuallyChanged) _syncPhoneGroupsToRoute();
       _syncToRoute();
     } else if (old.initialOpenSections != widget.initialOpenSections &&
         !_interacted &&
