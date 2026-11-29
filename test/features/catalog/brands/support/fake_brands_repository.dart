@@ -88,6 +88,7 @@ class FakeBrandsRepository implements BrandsRepository {
     slug: 'northwind',
     isActive: true,
     productCount: 0,
+    discountTargetCount: 0,
   );
 
   static PaginatedResult<Brand> _page({BrandListQuery? query}) =>
