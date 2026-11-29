@@ -17,6 +17,10 @@ enum ColorsKeys implements AppKey {
     en: 'Usage (products / components)',
   ),
   usageUnknown(ar: 'غير متاح', en: 'Not available'),
+  deleteBlocked(
+    ar: 'لا يمكن حذف اللون إذا كان مستخدماً أو تعذّر التحقق من استخدامه؛ أوقفه بدلاً من حذفه.',
+    en: 'A color cannot be deleted when it is in use or usage cannot be verified; deactivate it instead.',
+  ),
   hexHint(ar: 'اختياري، مثل #1A2B3C', en: 'Optional, for example #1A2B3C'),
   sortOrder(ar: 'ترتيب الظهور (اختياري)', en: 'Display order (optional)'),
   sortOrderHint(

@@ -120,7 +120,7 @@ get unitsListConfig => CrudListConfig(
     labels: _labels,
     isActive: (unit) => unit.isActive,
     canDelete: (unit) => unit.usageCount == 0,
-    deleteDisabledReasonKey: UnitsKeys.unknownUsage,
+    deleteDisabledReasonKey: UnitsKeys.deleteBlocked,
   ),
   dataSection: (data) =>
       CrudDataSection<CatalogUnit, UnitListQuery, UnitsListCubit>(

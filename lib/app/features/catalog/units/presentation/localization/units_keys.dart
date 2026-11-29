@@ -4,6 +4,10 @@ enum UnitsKeys implements AppKey {
   title(ar: 'وحدات القياس', en: 'Units'),
   status(ar: 'الحالة', en: 'Status'),
   delete(ar: 'حذف الوحدة', en: 'Delete unit'),
+  deleteBlocked(
+    ar: 'لا يمكن حذف الوحدة إذا كانت مستخدمة أو تعذّر التحقق من استخدامها؛ أوقفها بدلاً من حذفها.',
+    en: 'A unit cannot be deleted when it is in use or usage cannot be verified; deactivate it instead.',
+  ),
   confirmDelete(ar: 'هل تريد حذف الوحدة {name}؟', en: 'Delete unit {name}?'),
   activate(ar: 'تفعيل', en: 'Activate'),
   deactivate(ar: 'إيقاف', en: 'Deactivate'),

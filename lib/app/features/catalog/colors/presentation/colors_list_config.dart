@@ -133,7 +133,7 @@ get colorsListConfig => CrudListConfig(
 
     isActive: (color) => color.isActive,
     canDelete: (color) => color.canDelete,
-    deleteDisabledReasonKey: ColorsKeys.usageUnknown,
+    deleteDisabledReasonKey: ColorsKeys.deleteBlocked,
   ),
   bulk: CrudBulkConfig<CatalogColor, ColorsListCubit>(
     activateLabelKey: ColorsKeys.bulkActivate,
