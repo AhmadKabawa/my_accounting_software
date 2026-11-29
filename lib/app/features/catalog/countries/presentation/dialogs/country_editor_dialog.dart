@@ -105,7 +105,7 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
               textCapitalization: TextCapitalization.characters,
               validator: (value) {
                 final text = value?.trim() ?? '';
-                if (!RegExp(r'^[A-Z]{2,3}.hasMatch(text.toUpperCase())) {
+                if (!RegExp(r'^[A-Z]{2,3}$').hasMatch(text.toUpperCase())) {
                   return CountriesKeys.codeFormat.tr(context: context);
                 }
                 return null;
