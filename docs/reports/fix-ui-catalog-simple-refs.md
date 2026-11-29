@@ -102,3 +102,55 @@
 3. تشغيل `dart format`, `flutter analyze`, والاختبارات، ثم الحصول على GitHub Actions run ناجح.
 4. اختبار الواجهات عبر أحجام الشاشة واللغتين والثيمين.
 هذه بنود تحقق وليست مبرراً لاختراع بيانات أو تجاهل قيود RLS/FK.
+
+## متابعة تنفيذ النواقص القابلة للحسم من الكود — 2026-11-29
+
+### B1 — Brands
+- نقل حقل `slug` إلى قسم `Advanced` قابل للطي، مع إبقاء التوليد التلقائي والتحرير اليدوي وإعادة التوليد.
+- وسّعت البحث الخادمي ليشمل `name` و`slug` و`description` مع نفس escaping.
+- تأكدت اختبارات الإعداد من تعطيل duplicate، ومنع الحذف عندما يكون `productCount` موجباً أو مجهولاً، وبقاء `showCount` مفعلاً.
+- لا يزال فرز عدد المنتجات وفلتر with/without-products غير منفذين: لا توجد دلالة PostgREST/RLS متحققة تضمن اكتمال العدادات. لا أستبدل ذلك بفلترة محلية على صفحة paginated.
+- لا يوجد مسار قائمة منتجات في شجرة المسارات الحالية يمكن تمرير brand filter إليه؛ لذلك لم أجعل عداد المنتجات رابطاً شكلياً.
+- حذف الماركة لا يحذف كائن شعار التخزين؛ هذا يحافظ على سلامة الملفات المشتركة. ما يزال إثبات الاستخدام عبر `discount_targets` و`price_rules` يتطلب Backend view/contract غير متوفر ضمن هذا النطاق.
+
+### B2 — Colors
+- أضفت عمود `sort_order` وربطت مفتاح الجدول باسم عمود قاعدة البيانات. يقبل محلل الفرز كلاً من مفتاح FilterBar (`order`) وعمود DB (`sort_order`).
+- بطاقات `used/unused` وروابط الاستخدام لا تزال مخفية/مؤجلة لأن `color_stats()` و`v_color_usage` خاضعتان لـRLS ولم يثبت أن أعداد المستخدمين كاملة. لم أضف drag reorder.
+
+### B3 — Units
+- استبدلت حالة النص بـ`AppStatusBadge` في جدول البطاقات والشبكة، وأبقيت `CrudCard` و`AppDateText` و`CommonKeys.updatedAt`.
+- فعّلت bulk selection وربطت bulk activate/deactivate/delete بالعمليات الموجودة في `UnitsListCubit`، وأضفت مفاتيح ترجمتها.
+- أضفت اختباراً مباشراً لـ`UnitsListCubit.beforeDelete` لحالات usage المجهول والموجب والصفر.
+- أبقيت الفرز حسب الاسم فقط وفق العقد الحالي لمواصفة الوحدات؛ لا أضيف فرز usage على بيانات paginated.
+
+### B4 / B5 — Tags وSports
+- وحّدت card/grid presentation على `CrudCard`، وحالة السجل على `AppStatusBadge`، وأبقيت duplicate معطلاً.
+- أظهر Sports عمود `sort_order` قابلاً للفرز، ويستخدم وصفه `ValueOrDash` في الجدول ويظهر في معلومات البطاقة.
+- تصحيح مهم للتقرير السابق: تحويل SQLSTATE `23503` إلى `TagInUseFailure` و`SportInUseFailure` كان موجوداً بالفعل في Repository؛ أضفت اختبارات تثبته. لم أضف `canDelete` مسبقاً لأن نماذج Tags/Sports وإسقاط القائمة لا يحتويان usage count؛ الحذف يظل محكوماً بقيود FK ويعرض رسالة in-use عند رفض الخادم. يلزم Backend usage contract إذا أريد تعطيل الزر قبل المحاولة.
+
+### B6 — Genders
+- وحّدت فرز عمود الجدول على مفتاح DB `sort_order` مع دعم parser لمفتاح FilterBar `order`، وأبقيت `AppIcons.genders` و`CrudCard`.
+- عطّلت duplicate صراحة، وجعلت سبب تعطيل الحذف يوضح الاستخدام الموجب أو تعذر التحقق منه.
+- `gridBuilder` موجود في `CrudDataSection` كوسيط مطلوب من Core، لكن شاشة Genders لا تعرض وضع الشبكة ضمن `viewModes`؛ لا يتاح للمستخدم.
+
+### اختبارات أضيفت/حدّثت
+- تصحيح اختبار Brands الذي كان يتوقع duplicate=true رغم أن config يعطله.
+- تغطية canDelete في Brands/Colors/Units/Genders، ومفتاح فرز `sort_order` في Colors/Genders/Sports، وbulk flows للوحدات، وتحويل FK 23503 في Tags/Sports.
+- أضيفت اختبارات إعدادات Tags/Sports واختبار Cubit مباشر لحارس حذف Units.
+
+### Commits هذه المتابعة
+- `1c5def0faa18265854dcf7c24e9756c480d88319` — إصلاح مفاتيح فرز DB وتوحيد بطاقات Tags/Sports.
+- `7de16708c08eb1b0281b43e1285c90eb81fb9f2e` — اختبارات الفرز والحذف وduplicate.
+- `2ed5abb71793b185e2b20553fb47657c6e9146ff` — AppStatusBadge وbulk للوحدات، Tags/Sports، وسياسة Genders.
+- `d384c0eea2d3fecf7c4f5309b1264abaeee0005a` — Advanced slug وبحث الوصف للماركات.
+- `f05d39912ab70999a5ae5085915e1f854cdc62ab` — اختبار bulk وحارس حذف Units.
+- `c484dca520eff323be20dfb4ace440a815ff3ef6` — AppStatusBadge في شبكة Units.
+- `1d2d290c73608c05e392d310c0f84c2d83e62f4b` — اختبارات حراس حذف Units/Genders.
+
+### CI والتحقق
+- لم تُشغّل Flutter أو Supabase محلياً، ولم أَدّع نجاح أي اختبار.
+- فحص GitHub Actions لهذا الفرع أعاد صفر runs. السبب واضح في `.github/workflows/flutter-ci.yml`: push workflow لا يستهدف هذا الفرع؛ يستهدف فقط `merge/**` و`integration/**` و`vscode`، إضافة إلى `pull_request` و`schedule` و`workflow_dispatch`. لم أفتح PR أو أغيّر إعدادات CI.
+- تبقى اختبارات Flutter، التنسيق والتحليل، واختبارات PostgREST/RLS الحية، ومصفوفة RTL/LTR والثيمات والأحجام غير منفذة.
+
+## الحالة
+العمل البرمجي الممكن ضمن قيود GitHub-only تقدم، لكنه **ليس مكتملاً بالكامل**. الفلاتر/العدادات التي تعتمد على دقة RLS، usage counts غير الموجودة في Entities، أو روابط/عقود Backend غير مثبتة بقيت مؤجلة ومذكورة أعلاه؛ لا تُعامل كمنفذة.
