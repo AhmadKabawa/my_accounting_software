@@ -4,12 +4,13 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -178,7 +179,7 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
             ),
             cardBuilder: _card,
             gridBuilder: _card,
-            icon: AppIcons.catalog,
+            icon: AppIcons.sizeSystems,
             emptyTitleKey: SizeSystemsKeys.emptySizes,
             emptyDescriptionKey: SizeSystemsKeys.emptySizesDescription,
             noResultsTitleKey: SizeSystemsKeys.noResults,
@@ -186,18 +187,24 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
           ),
     );
 
-Widget _card(BuildContext context, CatalogSize size) => AppCard(
-  child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      AppText.raw(size.name, type: AppTextType.titleMedium),
-      SizeCodeText(size.code),
-      AppText.raw(
-        size.numericValue?.toString() ??
-            CommonKeys.noValue.tr(context: context),
-      ),
-      SizeCountText(size.productCount),
-      SizeStatusBadge(isActive: size.isActive),
-    ],
-  ),
+Widget _card(BuildContext context, CatalogSize size) => CrudCard(
+  title: size.name,
+  subtitle: size.code,
+  status: SizeStatusBadge(isActive: size.isActive),
+  info: [
+    CrudCardInfo(
+      label: SizeSystemsKeys.numericValue,
+      value: size.numericValue?.toString() ??
+          CommonKeys.noValue.tr(context: context),
+    ),
+    CrudCardInfo(
+      label: SizeSystemsKeys.sortOrder,
+      value: size.sortOrder.toString(),
+    ),
+    CrudCardInfo(
+      label: SizeSystemsKeys.productCount,
+      value: size.productCount?.toString() ??
+          CommonKeys.unknown.tr(context: context),
+    ),
+  ],
 );
