@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
@@ -77,6 +78,32 @@ class ProductTypesListCubit
     successMessage: ProductTypesKeys.statusUpdated,
     flashFailure: true,
     rowId: id,
+  );
+
+  Future<void> setSort({
+    required ProductTypeSortField field,
+    required bool ascending,
+  }) async {
+    final query = state.query.withSort(field: field, ascending: ascending);
+    if (query != state.query) await applyQueryAndLoad(query);
+  }
+
+  Future<BulkResult<ProductType>> bulkActivate(
+    Iterable<ProductType> items,
+  ) => runBulk(
+    items: items,
+    kind: PagedMutationKind.statusChanged,
+    successMessage: ProductTypesKeys.statusUpdated,
+    action: (item) => _repository.setActive(id: item.id, isActive: true),
+  );
+
+  Future<BulkResult<ProductType>> bulkDeactivate(
+    Iterable<ProductType> items,
+  ) => runBulk(
+    items: items,
+    kind: PagedMutationKind.statusChanged,
+    successMessage: ProductTypesKeys.statusUpdated,
+    action: (item) => _repository.setActive(id: item.id, isActive: false),
   );
 
   Future<void> onProductTypeSaved({required bool isNew}) => reloadAfterMutation(
