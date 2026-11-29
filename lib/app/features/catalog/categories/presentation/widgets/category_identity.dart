@@ -92,7 +92,7 @@ class CategoryIdentity extends StatelessWidget {
                   errorWidget: const AppIcon(AppIcons.brokenImage),
                 )
               else
-                const AppIcon(AppIcons.catalog, tone: AppIconTone.neutral),
+                const AppIcon(AppIcons.categories, tone: AppIconTone.neutral),
               context.ui.spacing.gap(AppSpacing.sm),
               Expanded(
                 child: Column(
