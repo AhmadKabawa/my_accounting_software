@@ -9,7 +9,6 @@ class Brand extends Equatable {
     this.description,
     required this.isActive,
     this.productCount,
-    this.discountTargetCount,
     this.createdAt,
     this.updatedAt,
   });
@@ -21,14 +20,11 @@ class Brand extends Equatable {
   final String? description;
   final bool isActive;
   final int? productCount;
-
-  /// Null until the backend exposes a verified polymorphic discount-target count.
-  final int? discountTargetCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
   bool get hasProducts => productCount != null && productCount! > 0;
-  bool get canDelete => productCount == 0 && discountTargetCount == 0;
+  bool get canDelete => productCount == 0;
   bool get productCountKnown => productCount != null;
 
   @override
@@ -40,7 +36,6 @@ class Brand extends Equatable {
     description,
     isActive,
     productCount,
-    discountTargetCount,
     createdAt,
     updatedAt,
   ];

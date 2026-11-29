@@ -122,10 +122,7 @@ enum BrandsKeys implements AppKey {
     ar: 'سيتم حذف {count} ماركة. الماركات المرتبطة بمنتجات لن تُحذف.',
     en: '{count} brands will be deleted. Brands linked to products will be skipped.',
   ),
-  deleteDisabledReason(
-    ar: 'لا يمكن حذف الماركة قبل التحقق من ارتباطها بالمنتجات وقواعد الأسعار وأهداف الخصم؛ أوقفها بدلاً من حذفها.',
-    en: 'A brand cannot be deleted until product, price-rule and discount references are verified; deactivate it instead.',
-  ),
+  deleteDisabledReason(ar: 'لا يمكن حذف ماركة مرتبطة بمنتجات. وتحتاج مراجعة المراجع الأخرى.', en: 'Brands with products cannot be deleted; other references require backend verification.'),
   duplicate(ar: 'مضاعفة', en: 'Duplicate'),
   duplicateTitle(ar: 'مضاعفة ماركة', en: 'Duplicate brand'),
   duplicateSuffix(ar: '(نسخة)', en: '(Copy)'),
