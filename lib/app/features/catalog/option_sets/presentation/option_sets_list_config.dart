@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -22,13 +23,10 @@ import 'package:accounting_software/app/features/catalog/option_sets/domain/enti
 import 'package:accounting_software/app/features/catalog/option_sets/domain/entity/option_set_list_query.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/cubit/option_sets_list/option_sets_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/cubit/option_sets_list/option_sets_list_effect.dart';
-import 'package:accounting_software/app/features/catalog/option_sets/presentation/cubit/option_set_stats/option_set_stats_cubit.dart';
-import 'package:accounting_software/app/features/catalog/option_sets/presentation/cubit/option_set_stats/option_set_stats_state.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/dialogs/option_set_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/dialogs/option_set_options_launcher.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/localization/option_sets_keys.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/widgets/option_sets_filter_bar.dart';
-import 'package:accounting_software/app/features/catalog/option_sets/presentation/sections/option_set_stats_section.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
 const _labels = CrudLabels(
@@ -75,17 +73,7 @@ get optionSetsListConfig => CrudListConfig(
   ]),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
-  providersWrapper: (child) => BlocProvider<OptionSetStatsCubit>(create: (_) => sl<OptionSetStatsCubit>()..load(), child: child),
   isMutationEffect: (effect) => effect is OptionSetsMutatedEffect,
-  onMutated: (context) => context.read<OptionSetStatsCubit>().refresh(),
-  statsBuilder: (slot) => BlocBuilder<OptionSetStatsCubit, OptionSetStatsState>(
-    builder: (context, stats) => OptionSetStatsSection(
-      stats: stats.stats, selectedFilter: slot.state.query.status,
-      onStatusSelected: slot.cubit.setStatus,
-      loading: stats.status == OptionSetStatsStatus.loading || stats.status == OptionSetStatsStatus.initial,
-      failure: stats.failure?.messageKey, onRetry: context.read<OptionSetStatsCubit>().refresh,
-    ),
-  ),
   flows: CrudFlowsConfig<OptionSet, OptionSetsListCubit>(
     showEditor: (context, {item, duplicate = false}) => showOptionSetEditor(context, optionSet: item),
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
@@ -104,7 +92,7 @@ get optionSetsListConfig => CrudListConfig(
         labelKey: OptionSetsKeys.option, sortKey: 'optionCount', numeric: true,
         priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, set) => Row(mainAxisSize: MainAxisSize.min, children: [
-          AppText.raw(set.optionCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
+          ValueOrDash(value: set.optionCount?.toString()),
           context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
           AppText(OptionSetsKeys.optionsLabel),
           AppIcon(AppIcons.chevronEnd),
