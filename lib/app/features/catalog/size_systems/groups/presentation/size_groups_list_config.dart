@@ -166,7 +166,20 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
         labels: _labels,
         isActive: (group) => group.isActive,
         canDelete: (group) => group.canDelete,
-        hideDeleteWhenCannotDelete: true,
+        deleteDisabledReason: (group) {
+          final counts = [
+            group.sizeCount,
+            group.productTypeCount,
+            group.productUsageCount,
+          ];
+          if (counts.any((count) => count != null && count > 0)) {
+            return CommonKeys.deleteBlockedInUse;
+          }
+          if (counts.any((count) => count == null)) {
+            return CommonKeys.deleteBlockedUsageUnknown;
+          }
+          return null;
+        },
       ),
       dataSection: (data) =>
           CrudDataSection<SizeGroup, SizeGroupListQuery, SizeGroupsListCubit>(
