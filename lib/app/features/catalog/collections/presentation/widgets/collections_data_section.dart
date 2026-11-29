@@ -93,12 +93,7 @@ Widget buildCollectionsDataSection(
             final schedule = item.scheduleAt(DateTime.now());
             return AppBadge(
               label: schedule.labelKey,
-              tone: switch (schedule) {
-                CollectionScheduleFilter.upcoming => AppBadgeTone.info,
-                CollectionScheduleFilter.ongoing => AppBadgeTone.success,
-                CollectionScheduleFilter.ended => AppBadgeTone.neutral,
-                CollectionScheduleFilter.all => AppBadgeTone.neutral,
-              },
+              tone: schedule.badgeTone,
             );
           },
         ),
