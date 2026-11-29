@@ -9,6 +9,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_body/
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
 import 'package:accounting_software/app/features/catalog/colors/presentation/localization/colors_keys.dart';
@@ -85,6 +87,12 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           UnitsKeys.title,
           CatalogHubKeys.unitsDescription,
           () => context.go(UnitsRoutes.units.path),
+        ),
+        _CatalogArea(
+          AppIcons.countries,
+          CountriesKeys.title,
+          CatalogHubKeys.countriesDescription,
+          () => context.go(CountriesRoutes.countries.path),
         ),
       ]),
       _CatalogGroup(CatalogHubKeys.groupProperties, [
