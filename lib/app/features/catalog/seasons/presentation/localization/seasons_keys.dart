@@ -10,6 +10,7 @@ enum SeasonsKeys implements AppKey {
   ),
   seasonName(ar: 'اسم الموسم', en: 'Season name'),
   code(ar: 'الرمز', en: 'Code'),
+  productsUsed(ar: 'المنتجات المرتبطة', en: 'Linked products'),
   type(ar: 'نوع الموسم', en: 'Season type'),
   notSpecified(ar: 'غير محدد', en: 'Not specified'),
   summer(ar: 'صيفي', en: 'Summer'),

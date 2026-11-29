@@ -33,6 +33,8 @@ class OptionSetModel {
     }
     final attributes = _count(json['attributes']);
     final typeLinks = _count(json['product_type_option_sets']);
+    final productValues = _count(json['product_option_values']);
+    final variantValues = _count(json['variant_option_values']);
     final optionCount = _count(json['options']);
     return OptionSetModel(
       id: id,
@@ -42,9 +44,9 @@ class OptionSetModel {
       isActive: json['is_active'] as bool? ?? true,
       options: const [],
       optionCount: optionCount,
-      usageCount: attributes == null || typeLinks == null
+      usageCount: [attributes, typeLinks, productValues, variantValues].any((count) => count == null)
           ? null
-          : attributes + typeLinks,
+          : attributes! + typeLinks! + productValues! + variantValues!,
     );
   }
 

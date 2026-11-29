@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/features/catalog/seasons/domain/entity/season.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/data/embedded_count.dart';
 
 class SeasonModel {
   const SeasonModel({
@@ -10,6 +11,7 @@ class SeasonModel {
     this.seasonType,
     this.startDate,
     this.endDate,
+    this.productCount,
   });
 
   final int id;
@@ -19,6 +21,7 @@ class SeasonModel {
   final SeasonType? seasonType;
   final DateTime? startDate;
   final DateTime? endDate;
+  final int? productCount;
 
   factory SeasonModel.fromJson(Map<String, dynamic> json) {
     final rawId = json['id'];
@@ -32,6 +35,7 @@ class SeasonModel {
       seasonType: _parseType(json['season_type']),
       startDate: DateOnly.fromApiString(json['start_date'] as String?),
       endDate: DateOnly.fromApiString(json['end_date'] as String?),
+      productCount: readEmbeddedCount(json['product_seasons']),
     );
   }
 
@@ -43,6 +47,7 @@ class SeasonModel {
     seasonType: seasonType,
     startDate: startDate,
     endDate: endDate,
+    productCount: productCount,
   );
 
   static String _requiredString(Map<String, dynamic> json, String key) {

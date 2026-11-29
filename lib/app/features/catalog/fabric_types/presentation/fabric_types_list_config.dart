@@ -85,8 +85,8 @@ get fabricTypesListConfig => CrudListConfig(
     itemLabel: (e) => e.name, delete: (c, e) => c.delete(e),
     activate: (c, e) => c.activate(e.id), deactivate: (c, e) => c.deactivate(e.id),
     labels: fabricTypesCrudLabels, messageArgs: (e) => {'name': e.name},
-    isActive: (e) => e.isActive, canDelete: (_) => false,
-    deleteDisabledReasonKey: FabricTypesKeys.usageUnknown,
+    isActive: (e) => e.isActive, canDelete: (e) => e.canDelete,
+    deleteDisabledReasonKey: FabricTypesKeys.inUse,
   ),
   bulk: CrudBulkConfig<CatalogFabricType, FabricTypesListCubit>(
     activateLabelKey: FabricTypesKeys.bulkActivate, deactivateLabelKey: FabricTypesKeys.bulkDeactivate,

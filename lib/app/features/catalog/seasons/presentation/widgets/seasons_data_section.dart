@@ -50,6 +50,12 @@ Widget buildSeasonsDataSection(
       cellBuilder: (_, item) => AppDateText(value: item.startDate, dateOnly: true),
     ),
     DataTableColumn(
+      labelKey: SeasonsKeys.productsUsed,
+      numeric: true,
+      priority: DataTableColumnPriority.secondary,
+      cellBuilder: (_, item) => ValueOrDash(value: item.productCount?.toString()),
+    ),
+    DataTableColumn(
       labelKey: SeasonsKeys.type,
       priority: DataTableColumnPriority.hiddenOnMobile,
       flex: 2,
@@ -67,6 +73,7 @@ Widget buildSeasonsDataSection(
     title: item.name,
     subtitle: item.code,
     info: [
+      CrudCardInfo(label: SeasonsKeys.productsUsed, value: item.productCount?.toString() ?? '-'),
       CrudCardInfo(label: SeasonsKeys.type, value: (item.seasonType?.labelKey ?? SeasonsKeys.notSpecified).tr(context: context)),
       CrudCardInfo(label: SeasonsKeys.startDate, value: item.startDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.startDate!, localizations: MaterialLocalizations.of(context))),
     ],

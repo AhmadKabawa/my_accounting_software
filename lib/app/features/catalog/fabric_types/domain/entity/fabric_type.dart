@@ -22,6 +22,7 @@ class CatalogFabricType extends Equatable {
     this.description,
     this.isNamedFabric = false,
     required this.isActive,
+    this.productCount,
   });
 
   final int id;
@@ -31,6 +32,9 @@ class CatalogFabricType extends Equatable {
   final String? description;
   final bool isNamedFabric;
   final bool isActive;
+  /// Null means usage could not be verified; deletion remains disabled.
+  final int? productCount;
+  bool get canDelete => productCount == 0;
 
   @override
   List<Object?> get props => [
@@ -41,5 +45,6 @@ class CatalogFabricType extends Equatable {
     description,
     isNamedFabric,
     isActive,
+    productCount,
   ];
 }

@@ -11,6 +11,7 @@ class CatalogSeason extends Equatable {
     this.startDate,
     this.endDate,
     required this.isActive,
+    this.productCount,
   });
 
   final int id;
@@ -20,6 +21,9 @@ class CatalogSeason extends Equatable {
   final DateTime? startDate;
   final DateTime? endDate;
   final bool isActive;
+  /// Null means usage could not be verified; deletion remains disabled.
+  final int? productCount;
+  bool get canDelete => productCount == 0;
 
   @override
   List<Object?> get props => [
@@ -30,5 +34,6 @@ class CatalogSeason extends Equatable {
     startDate,
     endDate,
     isActive,
+    productCount,
   ];
 }

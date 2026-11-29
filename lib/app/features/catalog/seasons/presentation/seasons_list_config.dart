@@ -87,8 +87,8 @@ get seasonsListConfig => CrudListConfig(
     itemLabel: (e) => e.name, delete: (c, e) => c.delete(e),
     activate: (c, e) => c.activate(e.id), deactivate: (c, e) => c.deactivate(e.id),
     labels: seasonsCrudLabels, messageArgs: (e) => {'name': e.name},
-    isActive: (e) => e.isActive, canDelete: (_) => false,
-    deleteDisabledReasonKey: SeasonsKeys.usageUnknown,
+    isActive: (e) => e.isActive, canDelete: (e) => e.canDelete,
+    deleteDisabledReasonKey: SeasonsKeys.inUse,
   ),
   dataSection: buildSeasonsDataSection,
 );
