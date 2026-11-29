@@ -9,10 +9,14 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 Future<bool?> showProductTypeEditor(
   BuildContext context, {
   ProductType? productType,
+  bool duplicate = false,
 }) => showAppFormDialog<bool>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<ProductTypeFormCubit>(),
-    child: ProductTypeEditorDialog(productType: productType),
+    child: ProductTypeEditorDialog(
+      productType: productType,
+      duplicate: duplicate,
+    ),
   ),
 );
