@@ -60,7 +60,6 @@ Widget buildCountriesDataSection(
   noResultsDescriptionKey: CountriesKeys.noResultsDescription,
 );
 
-
 CrudCard _countryCard(Country country) => CrudCard(
   title: country.name,
   subtitle: country.code,

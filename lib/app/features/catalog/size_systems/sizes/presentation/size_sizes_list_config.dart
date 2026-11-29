@@ -193,7 +193,8 @@ Widget _card(BuildContext context, CatalogSize size) => CrudCard(
   info: [
     CrudCardInfo(
       label: SizeSystemsKeys.numericValue,
-      value: size.numericValue?.toString() ??
+      value:
+          size.numericValue?.toString() ??
           CommonKeys.noValue.tr(context: context),
     ),
     CrudCardInfo(
@@ -202,7 +203,8 @@ Widget _card(BuildContext context, CatalogSize size) => CrudCard(
     ),
     CrudCardInfo(
       label: SizeSystemsKeys.productCount,
-      value: size.productCount?.toString() ??
+      value:
+          size.productCount?.toString() ??
           CommonKeys.noValue.tr(context: context),
     ),
   ],

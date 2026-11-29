@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'package:dartz/dartz.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart' show Failure, ValidationFailure;
+import 'package:accounting_software/app/core/error/failures/failure.dart'
+    show Failure, ValidationFailure;
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -273,9 +274,9 @@ class CategoriesListCubit
       successMessage: CategoriesKeys.statusUpdated,
       action: (item) async {
         final remainingActiveDescendants =
-            originalTree?.activeDescendantsOf(item.id).where(
-              (child) => !deactivatedIds.contains(child.id),
-            ) ??
+            originalTree
+                ?.activeDescendantsOf(item.id)
+                .where((child) => !deactivatedIds.contains(child.id)) ??
             const [];
         if (remainingActiveDescendants.isNotEmpty) {
           return const Left(CategoryInUseFailure());

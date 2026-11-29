@@ -155,54 +155,62 @@ void main() {
     },
   );
 
-  test('cascade deactivation processes active descendants deepest first', () async {
-    final repository = FakeCategoriesRepository(
-      categories: [
-        _category(1),
-        _category(2, parentId: 1),
-        _category(3, parentId: 2),
-        _category(4, parentId: 1, active: false),
-      ],
-    );
-    final cubit = _cubit(repository);
-    await cubit.load();
-    final parent = cubit.tree!.visible(expandedIds: cubit.tree!.parentIds)
-        .firstWhere((node) => node.id == 1);
+  test(
+    'cascade deactivation processes active descendants deepest first',
+    () async {
+      final repository = FakeCategoriesRepository(
+        categories: [
+          _category(1),
+          _category(2, parentId: 1),
+          _category(3, parentId: 2),
+          _category(4, parentId: 1, active: false),
+        ],
+      );
+      final cubit = _cubit(repository);
+      await cubit.load();
+      final parent = cubit.tree!
+          .visible(expandedIds: cubit.tree!.parentIds)
+          .firstWhere((node) => node.id == 1);
 
-    final result = await cubit.deactivateWithChildren(
-      parent,
-      includeChildren: true,
-    );
+      final result = await cubit.deactivateWithChildren(
+        parent,
+        includeChildren: true,
+      );
 
-    expect(result.successCount, 3);
-    expect(result.failureCount, 0);
-    expect(repository.statusUpdates, [(3, false), (2, false), (1, false)]);
-    await cubit.close();
-  });
+      expect(result.successCount, 3);
+      expect(result.failureCount, 0);
+      expect(repository.statusUpdates, [(3, false), (2, false), (1, false)]);
+      await cubit.close();
+    },
+  );
 
-  test('cascade failure blocks parent deactivation and reports partial result', () async {
-    final repository = FakeCategoriesRepository(
-      categories: [
-        _category(1),
-        _category(2, parentId: 1),
-        _category(3, parentId: 2),
-      ],
-    )..mutationResult = const Left(CategoryInUseFailure());
-    final cubit = _cubit(repository);
-    await cubit.load();
-    final parent = cubit.tree!.visible(expandedIds: cubit.tree!.parentIds)
-        .firstWhere((node) => node.id == 1);
+  test(
+    'cascade failure blocks parent deactivation and reports partial result',
+    () async {
+      final repository = FakeCategoriesRepository(
+        categories: [
+          _category(1),
+          _category(2, parentId: 1),
+          _category(3, parentId: 2),
+        ],
+      )..mutationResult = const Left(CategoryInUseFailure());
+      final cubit = _cubit(repository);
+      await cubit.load();
+      final parent = cubit.tree!
+          .visible(expandedIds: cubit.tree!.parentIds)
+          .firstWhere((node) => node.id == 1);
 
-    final result = await cubit.deactivateWithChildren(
-      parent,
-      includeChildren: true,
-    );
+      final result = await cubit.deactivateWithChildren(
+        parent,
+        includeChildren: true,
+      );
 
-    expect(result.successCount, 0);
-    expect(result.failureCount, 3);
-    expect(repository.statusUpdates, [(3, false), (2, false)]);
-    await cubit.close();
-  });
+      expect(result.successCount, 0);
+      expect(result.failureCount, 3);
+      expect(repository.statusUpdates, [(3, false), (2, false)]);
+      await cubit.close();
+    },
+  );
 
   test('reorder siblings persists consecutive sort orders', () async {
     final repository = FakeCategoriesRepository(

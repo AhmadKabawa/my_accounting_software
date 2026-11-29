@@ -14,8 +14,7 @@ abstract final class ProductTypeEndpoints {
     final direction = query.sortAscending ? 'asc' : 'desc';
     return switch (query.sortField) {
       ProductTypeSortField.name => 'name.$direction,id.asc',
-      ProductTypeSortField.sortOrder =>
-        'sort_order.$direction,name.asc,id.asc',
+      ProductTypeSortField.sortOrder => 'sort_order.$direction,name.asc,id.asc',
       ProductTypeSortField.usage => 'products.count.$direction,name.asc,id.asc',
     };
   }
