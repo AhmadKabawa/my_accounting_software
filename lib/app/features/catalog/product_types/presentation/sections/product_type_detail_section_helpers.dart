@@ -37,7 +37,9 @@ class ProductTypeSectionTitle extends StatelessWidget {
               ? ProductTypesKeys.sizeGroupsCount
               : label == ProductTypesKeys.attributes
               ? ProductTypesKeys.attributesCount
-              : ProductTypesKeys.optionSetsCount,
+              : label == ProductTypesKeys.optionSets
+              ? ProductTypesKeys.optionSetsCount
+              : ProductTypesKeys.careInstructionsCount,
           labelArgs: {'count': count.toString()},
           size: AppBadgeSize.small,
         ),
