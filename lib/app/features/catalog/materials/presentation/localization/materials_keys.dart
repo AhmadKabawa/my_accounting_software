@@ -82,7 +82,8 @@ enum MaterialsKeys implements AppKey {
   ),
   sortByName(ar: 'الاسم', en: 'Name'),
   sortByStatus(ar: 'الحالة', en: 'Status'),
-  sortByCode(ar: 'الرمز', en: 'Code');
+  sortByCode(ar: 'الرمز', en: 'Code'),
+  productCount(ar: 'عدد المنتجات', en: 'Products');
 
   const MaterialsKeys({required this.ar, required this.en});
   @override

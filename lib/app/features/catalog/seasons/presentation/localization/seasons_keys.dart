@@ -10,6 +10,7 @@ enum SeasonsKeys implements AppKey {
   ),
   seasonName(ar: 'اسم الموسم', en: 'Season name'),
   code(ar: 'الرمز', en: 'Code'),
+  productsUsed(ar: 'المنتجات المرتبطة', en: 'Linked products'),
   type(ar: 'نوع الموسم', en: 'Season type'),
   notSpecified(ar: 'غير محدد', en: 'Not specified'),
   summer(ar: 'صيفي', en: 'Summer'),
@@ -53,6 +54,10 @@ enum SeasonsKeys implements AppKey {
   inUse(
     ar: 'الموسم مرتبط بمنتجات؛ أوقفه بدلاً من حذفه.',
     en: 'This season is linked to products; deactivate it instead.',
+  ),
+  usageUnknown(
+    ar: 'تعذر التحقق من استخدام الموسم؛ تم تعطيل الحذف حفاظاً على البيانات.',
+    en: 'Season usage could not be verified; deletion is disabled to protect data.',
   ),
   duplicateError(
     ar: 'رمز الموسم مستخدم مسبقاً.',

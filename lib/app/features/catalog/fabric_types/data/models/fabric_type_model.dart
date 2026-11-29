@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/features/catalog/fabric_types/domain/entity/fabric_type.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/data/embedded_count.dart';
 
 class FabricTypeModel {
   const FabricTypeModel({
@@ -9,6 +10,7 @@ class FabricTypeModel {
     required this.isNamedFabric,
     this.fabricCategory,
     this.description,
+    this.productCount,
   });
   final int id;
   final String name;
@@ -17,6 +19,7 @@ class FabricTypeModel {
   final bool isNamedFabric;
   final FabricCategory? fabricCategory;
   final String? description;
+  final int? productCount;
   factory FabricTypeModel.fromJson(Map<String, dynamic> json) {
     final raw = json['id'];
     final id = raw is int ? raw : int.tryParse(raw.toString());
@@ -29,6 +32,7 @@ class FabricTypeModel {
       isNamedFabric: _boolean(json['is_named_fabric'], fallback: false),
       fabricCategory: FabricCategory.tryParse(json['fabric_category']),
       description: _optionalString(json['description']),
+      productCount: readEmbeddedCount(json['product_fabrics']),
     );
   }
   CatalogFabricType toEntity() => CatalogFabricType(
@@ -39,6 +43,7 @@ class FabricTypeModel {
     isNamedFabric: isNamedFabric,
     fabricCategory: fabricCategory,
     description: description,
+    productCount: productCount,
   );
   Map<String, Object?> toJson() => {
     'name': name,

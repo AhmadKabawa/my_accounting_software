@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/foundation/date/date_only.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -12,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/seasons/domain/entity/s
 import 'package:accounting_software/app/features/catalog/seasons/domain/entity/season_list_query.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/cubit/seasons_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
+import 'package:accounting_software/app/features/catalog/seasons/presentation/season_type_presentation.dart';
 
 const seasonsCrudLabels = CrudLabels(
   edit: SeasonsKeys.edit,
@@ -32,6 +37,7 @@ Widget buildSeasonsDataSection(
   columns: [
     DataTableColumn(
       labelKey: SeasonsKeys.seasonName,
+      sortKey: 'name',
       priority: DataTableColumnPriority.primary,
       flex: 3,
       cellBuilder: (_, item) => AppText.raw(item.name),
@@ -41,76 +47,51 @@ Widget buildSeasonsDataSection(
       sortKey: 'startDate',
       priority: DataTableColumnPriority.secondary,
       flex: 2,
-      cellBuilder: (_, item) => item.startDate == null
-          ? AppText(CommonKeys.noValue)
-          : AppText.raw(DateOnly.toApiString(item.startDate!)),
+      cellBuilder: (_, item) => AppDateText(value: item.startDate, dateOnly: true),
+    ),
+    DataTableColumn(
+      labelKey: SeasonsKeys.productsUsed,
+      numeric: true,
+      priority: DataTableColumnPriority.secondary,
+      cellBuilder: (_, item) => ValueOrDash(value: item.productCount?.toString()),
     ),
     DataTableColumn(
       labelKey: SeasonsKeys.type,
       priority: DataTableColumnPriority.hiddenOnMobile,
       flex: 2,
-      cellBuilder: (_, item) => AppText(switch (item.seasonType) {
-        SeasonType.summer => SeasonsKeys.summer,
-        SeasonType.winter => SeasonsKeys.winter,
-        SeasonType.spring => SeasonsKeys.spring,
-        SeasonType.autumn => SeasonsKeys.autumn,
-        null => SeasonsKeys.notSpecified,
-      }),
+      cellBuilder: (_, item) => AppText(item.seasonType?.labelKey ?? SeasonsKeys.notSpecified),
+    ),
+    DataTableColumn(
+      labelKey: SeasonsKeys.code,
+      priority: DataTableColumnPriority.hiddenOnMobile,
+      flex: 2,
+      cellBuilder: (_, item) => ValueOrDash(value: item.code),
     ),
   ],
   labels: seasonsCrudLabels,
-  cardBuilder: (_, item) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      AppText.raw(item.name, type: AppTextType.titleSmall),
-      AppText.raw(item.code),
-      AppText(switch (item.seasonType) {
-        SeasonType.summer => SeasonsKeys.summer,
-        SeasonType.winter => SeasonsKeys.winter,
-        SeasonType.spring => SeasonsKeys.spring,
-        SeasonType.autumn => SeasonsKeys.autumn,
-        null => SeasonsKeys.notSpecified,
-      }),
-      item.startDate == null
-          ? AppText(CommonKeys.noValue)
-          : AppText.raw(DateOnly.toApiString(item.startDate!)),
-      AppBadge(
-        label: item.isActive ? SeasonsKeys.active : SeasonsKeys.inactive,
-        tone: item.isActive ? AppBadgeTone.success : AppBadgeTone.neutral,
-        size: AppBadgeSize.small,
-      ),
+  cardBuilder: (context, item) => CrudCard(
+    title: item.name,
+    subtitle: item.code,
+    info: [
+      CrudCardInfo(label: SeasonsKeys.productsUsed, value: item.productCount?.toString() ?? '-'),
+      CrudCardInfo(label: SeasonsKeys.type, value: (item.seasonType?.labelKey ?? SeasonsKeys.notSpecified).tr(context: context)),
+      CrudCardInfo(label: SeasonsKeys.startDate, value: item.startDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.startDate!, localizations: MaterialLocalizations.of(context))),
     ],
+    status: AppStatusBadge(isActive: item.isActive, activeLabel: SeasonsKeys.active, inactiveLabel: SeasonsKeys.inactive),
   ),
-  gridBuilder: (_, item) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      AppText.raw(item.name, type: AppTextType.titleSmall),
-      AppText.raw(item.code),
-      AppText(switch (item.seasonType) {
-        SeasonType.summer => SeasonsKeys.summer,
-        SeasonType.winter => SeasonsKeys.winter,
-        SeasonType.spring => SeasonsKeys.spring,
-        SeasonType.autumn => SeasonsKeys.autumn,
-        null => SeasonsKeys.notSpecified,
-      }),
-      item.startDate == null
-          ? AppText(CommonKeys.noValue)
-          : AppText.raw(DateOnly.toApiString(item.startDate!)),
-      AppBadge(
-        label: item.isActive ? SeasonsKeys.active : SeasonsKeys.inactive,
-        tone: item.isActive ? AppBadgeTone.success : AppBadgeTone.neutral,
-        size: AppBadgeSize.small,
-      ),
+  gridBuilder: (context, item) => CrudCard(
+    title: item.name,
+    subtitle: item.code,
+    info: [
+      CrudCardInfo(label: SeasonsKeys.type, value: (item.seasonType?.labelKey ?? SeasonsKeys.notSpecified).tr(context: context)),
+      CrudCardInfo(label: SeasonsKeys.startDate, value: item.startDate == null ? CommonKeys.noValue.tr(context: context) : AppDateFormatter.formatDate(item.startDate!, localizations: MaterialLocalizations.of(context))),
     ],
+    status: AppStatusBadge(isActive: item.isActive, activeLabel: SeasonsKeys.active, inactiveLabel: SeasonsKeys.inactive),
   ),
   statusColumn: CrudStatusColumnConfig<CatalogSeason>(
     labelKey: SeasonsKeys.status,
     isActive: (item) => item.isActive,
-    badgeBuilder: (_, item) => AppBadge(
-      label: item.isActive ? SeasonsKeys.active : SeasonsKeys.inactive,
-      tone: item.isActive ? AppBadgeTone.success : AppBadgeTone.neutral,
-      size: AppBadgeSize.small,
-    ),
+    badgeBuilder: (_, item) => AppStatusBadge(isActive: item.isActive, activeLabel: SeasonsKeys.active, inactiveLabel: SeasonsKeys.inactive),
   ),
   icon: AppIcons.catalog,
   emptyTitleKey: SeasonsKeys.empty,

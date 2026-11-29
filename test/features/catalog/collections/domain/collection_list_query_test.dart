@@ -8,7 +8,20 @@ void main() {
       expect(query.sortField, CollectionSortField.name);
       expect(query.hasActiveFilters, isFalse);
     });
-
+    test('schedule filter and sort options are typed', () {
+      const query = CollectionListQuery(schedule: CollectionScheduleFilter.ended);
+      expect(query.schedule, CollectionScheduleFilter.ended);
+      final sorted = query.withSorts(const [
+        CollectionSort(CollectionSortField.startDate, true),
+        CollectionSort(CollectionSortField.endDate, false),
+      ]);
+      expect(sorted.sorts, const [
+        CollectionSort(CollectionSortField.startDate, true),
+        CollectionSort(CollectionSortField.endDate, false),
+      ]);
+      expect(CollectionSortField.tryParse('endDate'), CollectionSortField.endDate);
+      expect(CollectionSortField.tryParse('invalid'), isNull);
+    });
     test('search resets page', () {
       const query = CollectionListQuery(page: 3);
       final next = query.withSearch('capsule');
@@ -16,17 +29,14 @@ void main() {
       expect(next.page, 1);
       expect(next.hasActiveFilters, isTrue);
     });
-
-    test('cleared removes filters and preserves name ordering', () {
+    test('cleared removes schedule filter and preserves sort direction', () {
       const query = CollectionListQuery(
-        search: 'capsule',
-        status: CollectionStatusFilter.inactive,
-        sortAscending: false,
-        page: 4,
+        search: 'capsule', schedule: CollectionScheduleFilter.ended,
+        sortAscending: false, page: 4,
       );
       final cleared = query.cleared();
       expect(cleared.search, isEmpty);
-      expect(cleared.status, CollectionStatusFilter.all);
+      expect(cleared.schedule, CollectionScheduleFilter.all);
       expect(cleared.sortField, CollectionSortField.name);
       expect(cleared.sortAscending, isFalse);
       expect(cleared.page, 1);

@@ -6,6 +6,7 @@ enum FabricTypesKeys implements AppKey {
   edit(ar: 'تعديل نوع القماش', en: 'Edit fabric type'),
   fabricTypeName(ar: 'اسم نوع القماش', en: 'Fabric type name'),
   code(ar: 'الرمز', en: 'Code'),
+  productsUsed(ar: 'المنتجات المرتبطة', en: 'Linked products'),
   category(ar: 'تصنيف القماش', en: 'Fabric category'),
   notSpecified(ar: 'غير محدد', en: 'Not specified'),
   knit(ar: 'محاك', en: 'Knit'),
@@ -47,6 +48,10 @@ enum FabricTypesKeys implements AppKey {
   inUse(
     ar: 'لا يمكن حذف السجل لأنه مرتبط ببيانات أخرى.',
     en: 'This record is referenced by other data and cannot be deleted.',
+  ),
+  usageUnknown(
+    ar: 'تعذر التحقق من استخدام نوع القماش؛ تم تعطيل الحذف حفاظاً على البيانات.',
+    en: 'Fabric type usage could not be verified; deletion is disabled to protect data.',
   ),
   duplicateError(
     ar: 'رمز نوع القماش مستخدم مسبقاً.',

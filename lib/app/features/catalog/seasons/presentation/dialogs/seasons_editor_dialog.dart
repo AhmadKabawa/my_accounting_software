@@ -10,16 +10,15 @@ import 'package:accounting_software/app/features/catalog/seasons/domain/entity/s
 import 'package:accounting_software/app/features/catalog/seasons/domain/entity/season_draft.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/cubit/seasons_form/season_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
+import 'package:accounting_software/app/features/catalog/seasons/presentation/season_type_presentation.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/widgets/season_field_validators.dart';
 
 class SeasonEditorDialog extends StatefulWidget {
   const SeasonEditorDialog({super.key, this.item});
   final CatalogSeason? item;
-
   @override
   State<SeasonEditorDialog> createState() => _SeasonEditorDialogState();
 }
-
 class _SeasonEditorDialogState extends State<SeasonEditorDialog> {
   late final CrudEditorFields _fields;
   late final bool _initialActive;
@@ -30,15 +29,9 @@ class _SeasonEditorDialogState extends State<SeasonEditorDialog> {
   SeasonType? _selectedType;
   DateTime? _startDate;
   DateTime? _endDate;
-
   TextEditingController get _name => _fields['name'];
   TextEditingController get _code => _fields['code'];
-
-  bool get _extraDirty =>
-      _active != _initialActive ||
-      _selectedType != _initialType ||
-      _startDate != _initialStartDate ||
-      _endDate != _initialEndDate;
+  bool get _extraDirty => _active != _initialActive || _selectedType != _initialType || _startDate != _initialStartDate || _endDate != _initialEndDate;
 
   @override
   void initState() {
@@ -52,66 +45,34 @@ class _SeasonEditorDialogState extends State<SeasonEditorDialog> {
     _selectedType = _initialType;
     _startDate = _initialStartDate;
     _endDate = _initialEndDate;
-    _fields = CrudEditorFields(
-      initialValues: {'name': item?.name ?? '', 'code': item?.code ?? ''},
-    );
+    _fields = CrudEditorFields(initialValues: {'name': item?.name ?? '', 'code': item?.code ?? ''});
   }
-
   @override
-  void dispose() {
-    _fields.dispose();
-    super.dispose();
-  }
-
-  void _resetExternalFields() {
-    setState(() {
-      _active = _initialActive;
-      _selectedType = _initialType;
-      _startDate = _initialStartDate;
-      _endDate = _initialEndDate;
-    });
-  }
-
+  void dispose() { _fields.dispose(); super.dispose(); }
+  void _resetExternalFields() => setState(() {
+    _active = _initialActive; _selectedType = _initialType; _startDate = _initialStartDate; _endDate = _initialEndDate;
+  });
   Future<void> _save() => context.read<SeasonFormCubit>().save(
     id: widget.item?.id,
     draft: SeasonDraft(
-      name: _name.text.trim(),
-      code: _code.text.trim(),
-      seasonType: _selectedType,
-      startDate: _startDate,
-      endDate: _endDate,
-      isActive: widget.item == null || _active != _initialActive
-          ? _active
-          : null,
+      name: _name.text.trim(), code: _code.text.trim(), seasonType: _selectedType,
+      startDate: _startDate, endDate: _endDate,
+      isActive: widget.item == null || _active != _initialActive ? _active : null,
     ),
   );
 
   @override
   Widget build(BuildContext context) {
-    final dateRangeError = AppValidator.validateDateRange(
-      start: _startDate,
-      end: _endDate,
-    );
+    final dateRangeError = AppValidator.validateDateRange(start: _startDate, end: _endDate);
     return CrudEditorDialog<SeasonFormCubit, SeasonFormState, SeasonFormEffect>(
-      cubit: context.read<SeasonFormCubit>(),
-      fields: _fields,
+      cubit: context.read<SeasonFormCubit>(), fields: _fields,
       mode: widget.item == null ? CrudEditorMode.add : CrudEditorMode.edit,
-      labels: const CrudEditorLabels(
-        addTitle: SeasonsKeys.add,
-        editTitle: SeasonsKeys.edit,
-        duplicateTitle: SeasonsKeys.duplicate,
-        subtitle: SeasonsKeys.editorSubtitle,
-        save: SeasonsKeys.save,
-        cancel: SeasonsKeys.cancel,
-      ),
+      labels: const CrudEditorLabels(addTitle: SeasonsKeys.add, editTitle: SeasonsKeys.edit, duplicateTitle: SeasonsKeys.duplicate, subtitle: SeasonsKeys.editorSubtitle, save: SeasonsKeys.save, cancel: SeasonsKeys.cancel),
       isSaving: (status) => status is SeasonFormSaving,
-      extraDirty: _extraDirty,
-      onReset: _resetExternalFields,
+      extraDirty: _extraDirty, onReset: _resetExternalFields,
       outcome: (effect) => switch (effect) {
         SeasonSavedEffect() => const CrudEditorSuccess(),
-        SeasonSaveFailedEffect(:final messageKey) => CrudEditorFailure(
-          messageKey,
-        ),
+        SeasonSaveFailedEffect(:final messageKey) => CrudEditorFailure(messageKey),
       },
       onSave: _save,
       builder: (context, scope) => Column(
@@ -121,55 +82,17 @@ class _SeasonEditorDialogState extends State<SeasonEditorDialog> {
             initialValue: _selectedType,
             decoration: InputDecoration(label: AppText(SeasonsKeys.type)),
             items: [
-              DropdownMenuItem<SeasonType?>(
-                value: null,
-                child: AppText(SeasonsKeys.notSpecified),
-              ),
+              DropdownMenuItem<SeasonType?>(value: null, child: AppText(SeasonsKeys.notSpecified)),
               for (final type in SeasonType.values)
-                DropdownMenuItem<SeasonType?>(
-                  value: type,
-                  child: AppText(switch (type) {
-                    SeasonType.summer => SeasonsKeys.summer,
-                    SeasonType.winter => SeasonsKeys.winter,
-                    SeasonType.spring => SeasonsKeys.spring,
-                    SeasonType.autumn => SeasonsKeys.autumn,
-                  }),
-                ),
+                DropdownMenuItem<SeasonType?>(value: type, child: AppText(type.labelKey)),
             ],
             onChanged: (value) => setState(() => _selectedType = value),
           ),
-          AppDatePickerField(
-            label: SeasonsKeys.startDate,
-            value: _startDate,
-            clearable: true,
-            onChanged: (value) => setState(() => _startDate = value),
-          ),
-          AppDatePickerField(
-            label: SeasonsKeys.endDate,
-            value: _endDate,
-            clearable: true,
-            errorText: dateRangeError,
-            validator: (_) => dateRangeError,
-            onChanged: (value) => setState(() => _endDate = value),
-          ),
-          AppTextField(
-            controller: _name,
-            labelKey: SeasonsKeys.seasonName,
-            validator: SeasonFieldValidators.name,
-            onChanged: (_) => scope.clearFailure(),
-          ),
-          AppTextField(
-            controller: _code,
-            labelKey: SeasonsKeys.code,
-            textDirection: TextDirection.ltr,
-            validator: SeasonFieldValidators.code,
-            onChanged: (_) => scope.clearFailure(),
-          ),
-          AppSwitch(
-            value: _active,
-            labelKey: _active ? SeasonsKeys.active : SeasonsKeys.inactive,
-            onChanged: (value) => setState(() => _active = value),
-          ),
+          AppDatePickerField(label: SeasonsKeys.startDate, value: _startDate, clearable: true, onChanged: (value) => setState(() => _startDate = value)),
+          AppDatePickerField(label: SeasonsKeys.endDate, value: _endDate, clearable: true, errorText: dateRangeError, validator: (_) => dateRangeError, onChanged: (value) => setState(() => _endDate = value)),
+          AppTextField(controller: _name, labelKey: SeasonsKeys.seasonName, validator: SeasonFieldValidators.name, onChanged: (_) => scope.clearFailure()),
+          AppTextField(controller: _code, labelKey: SeasonsKeys.code, textDirection: TextDirection.ltr, validator: SeasonFieldValidators.code, onChanged: (_) => scope.clearFailure()),
+          AppSwitch(value: _active, labelKey: _active ? SeasonsKeys.active : SeasonsKeys.inactive, onChanged: (value) => setState(() => _active = value)),
         ],
       ),
     );

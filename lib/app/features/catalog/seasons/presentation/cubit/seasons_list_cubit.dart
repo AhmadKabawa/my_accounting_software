@@ -13,48 +13,43 @@ import 'package:accounting_software/app/features/catalog/seasons/domain/usecase/
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/cubit/seasons_list_effect.dart';
 
-class SeasonsListCubit
-    extends PagedListCubit<CatalogSeason, SeasonListQuery, SeasonsListEffect> {
+class SeasonsListCubit extends PagedListCubit<CatalogSeason, SeasonListQuery, SeasonsListEffect> {
   SeasonsListCubit({
     required GetSeasonsUseCase getItems,
     required SetSeasonActiveUseCase setActive,
     required DeleteSeasonUseCase deleteItem,
     required super.flashMessages,
-  }) : _get = getItems,
-       _set = setActive,
-       _delete = deleteItem,
-       super(
-         initialQuery: const SeasonListQuery(
-           page: AppConfig.defaultPage,
-           pageSize: AppConfig.defaultPageSize,
-         ),
-       );
+  }) : _get = getItems, _set = setActive, _delete = deleteItem,
+       super(initialQuery: const SeasonListQuery(page: AppConfig.defaultPage, pageSize: AppConfig.defaultPageSize));
+
   final GetSeasonsUseCase _get;
   final SetSeasonActiveUseCase _set;
   final DeleteSeasonUseCase _delete;
+
   @override
-  Future<Either<Failure, PagedResult<CatalogSeason>>> fetch(
-    SeasonListQuery query,
-  ) => _get(query);
+  Future<Either<Failure, PagedResult<CatalogSeason>>> fetch(SeasonListQuery query) => _get(query);
   @override
-  Future<Either<Failure, Unit>> deleteItem(CatalogSeason item) =>
-      _delete(DeleteSeasonParams(item.id));
+  Future<Either<Failure, Unit>> deleteItem(CatalogSeason item) => _delete(DeleteSeasonParams(item.id));
   @override
   AppKey get deletedMessageKey => SeasonsKeys.deleted;
   @override
-  SeasonsListEffect buildMutationEffect(PagedMutationKind kind) =>
-      SeasonsMutatedEffect(switch (kind) {
-        PagedMutationKind.created => SeasonsMutationKind.created,
-        PagedMutationKind.updated => SeasonsMutationKind.updated,
-        PagedMutationKind.statusChanged => SeasonsMutationKind.statusChanged,
-        PagedMutationKind.deleted => SeasonsMutationKind.deleted,
-      });
+  SeasonsListEffect buildMutationEffect(PagedMutationKind kind) => SeasonsMutatedEffect(switch (kind) {
+    PagedMutationKind.created => SeasonsMutationKind.created,
+    PagedMutationKind.updated => SeasonsMutationKind.updated,
+    PagedMutationKind.statusChanged => SeasonsMutationKind.statusChanged,
+    PagedMutationKind.deleted => SeasonsMutationKind.deleted,
+  });
+
   Future<void> setStatus(SeasonStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setSort(SeasonSortField field, bool ascending) =>
       setSorts([SeasonSort(field, ascending)]);
   Future<void> setSorts(List<SeasonSort> sorts) =>
       applyQueryAndLoad(state.query.withSorts(sorts));
+  Future<void> setType(SeasonType? value) => applyQueryAndLoad(
+    state.query.copyWith(type: value, clearType: value == null, page: 1),
+  );
+
   Future<Either<Failure, Unit>> activate(int id) => runMutation(
     () => _set(SetSeasonActiveParams(id: id, isActive: true)),
     kind: PagedMutationKind.statusChanged,
@@ -69,33 +64,25 @@ class SeasonsListCubit
     flashFailure: true,
     rowId: id,
   );
-  Future<BulkResult<CatalogSeason>> bulkActivate(
-    Iterable<CatalogSeason> items,
-  ) => runBulk(
+  Future<BulkResult<CatalogSeason>> bulkActivate(Iterable<CatalogSeason> items) => runBulk(
     items: items,
     action: (item) => _set(SetSeasonActiveParams(id: item.id, isActive: true)),
     kind: PagedMutationKind.statusChanged,
     successMessage: SeasonsKeys.statusUpdated,
   );
-  Future<BulkResult<CatalogSeason>> bulkDeactivate(
-    Iterable<CatalogSeason> items,
-  ) => runBulk(
+  Future<BulkResult<CatalogSeason>> bulkDeactivate(Iterable<CatalogSeason> items) => runBulk(
     items: items,
     action: (item) => _set(SetSeasonActiveParams(id: item.id, isActive: false)),
     kind: PagedMutationKind.statusChanged,
     successMessage: SeasonsKeys.statusUpdated,
   );
-  Future<BulkResult<CatalogSeason>> bulkDelete(Iterable<CatalogSeason> items) =>
-      runBulk(
-        items: items,
-        action: (item) => _delete(DeleteSeasonParams(item.id)),
-        kind: PagedMutationKind.deleted,
-        successMessage: SeasonsKeys.deleted,
-      );
+  Future<BulkResult<CatalogSeason>> bulkDelete(Iterable<CatalogSeason> items) => runBulk(
+    items: items,
+    action: (item) => _delete(DeleteSeasonParams(item.id)),
+    kind: PagedMutationKind.deleted,
+    successMessage: SeasonsKeys.deleted,
+  );
   Future<void> onSaved({required bool isNew}) => reloadAfterMutation(
     isNew ? PagedMutationKind.created : PagedMutationKind.updated,
-  );
-  Future<void> setType(String? value) => applyQueryAndLoad(
-    state.query.copyWith(type: value, clearType: value == null, page: 1),
   );
 }

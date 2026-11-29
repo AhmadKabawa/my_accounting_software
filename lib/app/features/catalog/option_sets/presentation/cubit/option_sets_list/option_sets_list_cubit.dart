@@ -12,77 +12,40 @@ import 'package:accounting_software/app/features/catalog/option_sets/domain/usec
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/cubit/option_sets_list/option_sets_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/localization/option_sets_keys.dart';
 
-class OptionSetsListCubit
-    extends
-        PagedListCubit<OptionSet, OptionSetListQuery, OptionSetsListEffect> {
+class OptionSetsListCubit extends PagedListCubit<OptionSet, OptionSetListQuery, OptionSetsListEffect> {
   OptionSetsListCubit({
-    required GetOptionSetsUseCase getOptionSets,
-    required SetOptionSetActiveUseCase setActive,
-    required DeleteOptionSetUseCase deleteOptionSet,
-    required super.flashMessages,
-  }) : _getOptionSets = getOptionSets,
-       _setActive = setActive,
-       _deleteOptionSet = deleteOptionSet,
-       super(
-         initialQuery: const OptionSetListQuery(
-           page: AppConfig.defaultPage,
-           pageSize: AppConfig.defaultPageSize,
-         ),
-       );
-
+    required GetOptionSetsUseCase getOptionSets, required SetOptionSetActiveUseCase setActive,
+    required DeleteOptionSetUseCase deleteOptionSet, required super.flashMessages,
+  }) : _getOptionSets = getOptionSets, _setActive = setActive, _deleteOptionSet = deleteOptionSet,
+       super(initialQuery: const OptionSetListQuery(page: AppConfig.defaultPage, pageSize: AppConfig.defaultPageSize));
   final GetOptionSetsUseCase _getOptionSets;
   final SetOptionSetActiveUseCase _setActive;
   final DeleteOptionSetUseCase _deleteOptionSet;
-
   @override
-  Future<Either<Failure, PagedResult<OptionSet>>> fetch(
-    OptionSetListQuery query,
-  ) => _getOptionSets(query);
-
+  Future<Either<Failure, PagedResult<OptionSet>>> fetch(OptionSetListQuery query) => _getOptionSets(query);
   @override
-  Future<Either<Failure, Unit>> deleteItem(OptionSet item) =>
-      _deleteOptionSet(item.id);
-
+  Future<Either<Failure, Unit>> deleteItem(OptionSet item) => _deleteOptionSet(item.id);
   @override
-  Failure? beforeDelete(OptionSet item) => item.canDelete
-      ? null
-      : const ValidationFailure(messageKey: OptionSetsKeys.deleteBlocked);
-
+  Failure? beforeDelete(OptionSet item) => item.canDelete ? null : const ValidationFailure(messageKey: OptionSetsKeys.deleteBlocked);
   @override
   AppKey get deletedMessageKey => OptionSetsKeys.deleted;
-
   @override
-  OptionSetsListEffect buildMutationEffect(PagedMutationKind kind) =>
-      OptionSetsMutatedEffect.fromPaged(kind);
-
+  OptionSetsListEffect buildMutationEffect(PagedMutationKind kind) => OptionSetsMutatedEffect.fromPaged(kind);
   Future<void> _loadIfChanged(OptionSetListQuery query) async {
     if (state.query == query) return;
     await applyQueryAndLoad(query);
   }
-
-  Future<void> setStatus(OptionSetStatusFilter status) =>
-      _loadIfChanged(state.query.copyWith(status: status, page: 1));
-
-  Future<void> setSort(bool ascending) =>
-      _loadIfChanged(state.query.withSort(ascending));
-
+  Future<void> setStatus(OptionSetStatusFilter status) => _loadIfChanged(state.query.copyWith(status: status, page: 1));
+  Future<void> setSort(OptionSetSortField field, bool ascending) => _loadIfChanged(state.query.withSort(field, ascending));
   Future<Either<Failure, Unit>> activate(int id) => runMutation(
     () => _setActive(SetOptionSetActiveParams(id: id, isActive: true)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: OptionSetsKeys.statusUpdated,
-    flashFailure: true,
-    rowId: id,
+    kind: PagedMutationKind.statusChanged, successMessage: OptionSetsKeys.statusUpdated,
+    flashFailure: true, rowId: id,
   );
-
   Future<Either<Failure, Unit>> deactivate(int id) => runMutation(
     () => _setActive(SetOptionSetActiveParams(id: id, isActive: false)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: OptionSetsKeys.statusUpdated,
-    flashFailure: true,
-    rowId: id,
+    kind: PagedMutationKind.statusChanged, successMessage: OptionSetsKeys.statusUpdated,
+    flashFailure: true, rowId: id,
   );
-
-  Future<void> onSaved({required bool isNew}) => reloadAfterMutation(
-    isNew ? PagedMutationKind.created : PagedMutationKind.updated,
-  );
+  Future<void> onSaved({required bool isNew}) => reloadAfterMutation(isNew ? PagedMutationKind.created : PagedMutationKind.updated);
 }
