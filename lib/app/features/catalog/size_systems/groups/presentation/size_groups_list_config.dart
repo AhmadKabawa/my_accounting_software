@@ -254,7 +254,8 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
             noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
           );
         },
-      );
+      ),
+    );
 
 Widget _card(BuildContext context, SizeGroup group, Map<int, String> genderNames) => CrudCard(
   title: group.name,

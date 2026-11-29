@@ -93,7 +93,6 @@ abstract final class SizeRangeGenerator {
         ),
       );
       sortOrder += 10;
-      );
     }
     return Right(SizeRangePlan(rows: rows, skippedCodes: skipped));
   }
