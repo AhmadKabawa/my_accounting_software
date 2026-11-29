@@ -7,6 +7,8 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/datasources/product_type_links_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/product_type_links_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
+import 'package:accounting_software/app/features/catalog/care_instructions/domain/entity/care_instruction.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_option_set_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_size_group_link.dart';
@@ -44,6 +46,24 @@ class ProductTypeLinksRemoteDataSourceImpl
             .map((row) => _attributeLink(row as Map<String, dynamic>))
             .toList(growable: false),
       );
+
+  @override
+  Future<ApiResult<List<ProductTypeCareInstructionLink>>>
+  getCareInstructionLinks(int id) => _apiClient.get<
+    List<ProductTypeCareInstructionLink>
+  >(
+    ProductTypeLinksEndpoints.careInstructionLinks,
+    queryParameters: {
+      'select': ProductTypeLinksEndpoints.careInstructionLinkSelect,
+      'product_type_id': 'eq.$id',
+      'order': 'sort_order.asc,care_instruction_id.asc',
+    },
+    fromJsonList: (rows) => rows
+        .map(
+          (row) => _careInstructionLink(row as Map<String, dynamic>),
+        )
+        .toList(growable: false),
+  );
 
   @override
   Future<ApiResult<List<ProductTypeOptionSetLink>>> getOptionSetLinks(int id) =>
@@ -286,6 +306,29 @@ class ProductTypeLinksRemoteDataSourceImpl
       name: attribute['name'] as String? ?? '',
       code: attribute['code'] as String? ?? '',
       dataType: attribute['data_type'] as String? ?? '',
+      isRequired: json['is_required'] as bool? ?? false,
+      sortOrder: json['sort_order'] as int? ?? 0,
+    );
+  }
+
+  ProductTypeCareInstructionLink _careInstructionLink(
+    Map<String, dynamic> json,
+  ) {
+    final instruction = _embedded(json['care_instructions']);
+    final careType = CareType.tryParse(instruction['care_type'] as String?);
+    if (careType == null) {
+      throw const FormatException('Unknown care instruction type');
+    }
+    return ProductTypeCareInstructionLink(
+      careInstruction: CareInstruction(
+        id: instruction['id'] as int,
+        name: instruction['name'] as String? ?? '',
+        code: instruction['code'] as String? ?? '',
+        careType: careType,
+        description: instruction['description'] as String?,
+        isActive: instruction['is_active'] as bool? ?? true,
+        sortOrder: instruction['sort_order'] as int? ?? 0,
+      ),
       isRequired: json['is_required'] as bool? ?? false,
       sortOrder: json['sort_order'] as int? ?? 0,
     );
