@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -18,14 +20,12 @@ Widget buildCountriesDataSection(
     DataTableColumn(
       labelKey: CountriesKeys.name,
       priority: DataTableColumnPriority.primary,
-      sortKey: 'name',
       flex: 3,
       cellBuilder: (_, country) => AppText.raw(country.name),
     ),
     DataTableColumn(
       labelKey: CountriesKeys.code,
       priority: DataTableColumnPriority.secondary,
-      sortKey: 'code',
       cellBuilder: (_, country) => Directionality(
         textDirection: TextDirection.ltr,
         child: AppText.raw(country.code),
