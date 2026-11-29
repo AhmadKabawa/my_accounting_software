@@ -75,7 +75,8 @@
 
 - PR مسودة نحو `vscode`: https://github.com/AhmadKabawa/my_accounting_software/pull/34
 - Workflow: [Flutter CI run 46274084949](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46274084949)
-- النتيجة عند تسجيل التقرير: **قيد التشغيل** (`in_progress`، لا توجد conclusion بعد). لم يُدّعَ نجاح CI.
+- على SHA الكود `fa1fca614cc561bc54af56216d0d890124d0c69c`: فحص التنسيق **نجح**، و`Analyze` **نجح**، والاختبارات كانت **قيد التشغيل** عند آخر قراءة (`in_progress`، لا توجد conclusion بعد). لم يُدّعَ نجاح الاختبارات.
+- محاولة CI الأولى على SHA أسبق فشلت في `Analyze` بسبب أخطاء صياغة في ملف إعداد المجموعة ومولّد النطاق؛ صُححت الأخطاء، وأثبتت المحاولة الثانية نجاح `Analyze`.
 - لم تُشغّل أوامر Flutter محلياً.
 
 ## تحقق يدوي بصري مطلوب من المستخدم
