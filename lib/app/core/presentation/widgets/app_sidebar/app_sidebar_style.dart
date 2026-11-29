@@ -50,13 +50,14 @@ class AppSidebarStyle {
   EdgeInsets get togglePadding => Rh.allPadding(context, AppSpacing.xs);
   BorderRadius get itemRadius => AppSurfaceShape.pill.circular(context);
 
-  Color get background => _scheme.surface;
-  Color get selectedBackground => _saas.selected;
-  Color get selectedForeground => _saas.onSelected;
+  Color get background => _scheme.surfaceContainerLow;
+  Color get groupActiveBackground => _scheme.primaryContainer.withValues(alpha: 0.24);
+  Color get selectedBackground => _scheme.primaryContainer;
+  Color get selectedForeground => _scheme.onPrimaryContainer;
   Color get foreground => _scheme.onSurfaceVariant;
 
   /// The parent of the active child: no fill, the brand color on the label.
-  Color get ancestorForeground => _saas.selected;
+  Color get ancestorForeground => _scheme.primary;
 
   /// The tree line joining a parent to its children.
   Color get line => _scheme.outlineVariant;

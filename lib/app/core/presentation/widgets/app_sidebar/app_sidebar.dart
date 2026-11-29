@@ -75,6 +75,8 @@ class AppSidebar extends StatefulWidget {
 }
 
 class _AppSidebarState extends State<AppSidebar> {
+  static final Map<String, Set<String>> _sessionGroupState = {};
+  final Set<String> _openGroups = {};
   /// At most one open section (an accordion): opening one closes the others.
   final Set<String> _open = {};
   bool _interacted = false;
@@ -82,11 +84,14 @@ class _AppSidebarState extends State<AppSidebar> {
   @override
   void initState() {
     super.initState();
+    for (final item in widget.items) { final id = AppSidebar.sectionId(item); _openGroups.addAll(_sessionGroupState[id] ?? const <String>{}); final active = item.groups.where((g) => g.children.any((c) => AppSidebar.isChildActive(c, widget.activePath))).map((g) => '${id}/${g.title?.key ?? ''}').toSet(); _openGroups.addAll(active); if (active.isNotEmpty) _sessionGroupState[id] = active; }
     _syncToRoute(notify: false);
     if (_open.isEmpty && widget.initialOpenSections.isNotEmpty) {
       _open.add(widget.initialOpenSections.first);
     }
   }
+
+  void _togglePhoneGroup(String id, String section) { setState(() { if (!_openGroups.remove(id)) _openGroups.add(id); }); _sessionGroupState[section] = {..._openGroups.where((v) => v.startsWith('$section/'))}; }
 
   @override
   void didUpdateWidget(AppSidebar old) {
@@ -298,8 +303,11 @@ class _AppSidebarState extends State<AppSidebar> {
                               _SidebarGroupTitle(
                                 title: group.title!,
                                 style: style,
+                                open: _openGroups.contains('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}'),
+                                active: group.children.any((child) => AppSidebar.isChildActive(child, widget.activePath)),
+                                onTap: () => _togglePhoneGroup('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}', AppSidebar.sectionId(item)),
                               ),
-                            for (final child in group.children) ...[
+                            if (group.title == null || _openGroups.contains('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}')) for (final child in group.children) ...[
                               _SidebarChild(
                                 child: child,
                                 selected: AppSidebar.isChildActive(
@@ -603,23 +611,15 @@ class _SidebarChild extends StatelessWidget {
 /// A heading between groups of children (not tappable; the groups of the
 /// double sidebar fold, here the drawer list is short enough not to).
 class _SidebarGroupTitle extends StatelessWidget {
-  const _SidebarGroupTitle({required this.title, required this.style});
-
+  const _SidebarGroupTitle({required this.title, required this.style, required this.open, required this.active, required this.onTap});
   final AppKey title;
   final AppSidebarStyle style;
-
+  final bool open;
+  final bool active;
+  final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Padding(
-      padding: style.groupHeadingPadding,
-      child: AppText(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        type: AppTextType.labelSmall,
-        color: style.groupHeadingForeground,
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => Semantics(header: true, button: true, expanded: open, label: title.tr(context: context), onTap: onTap,
+    child: ExcludeSemantics(child: Material(color: active && !open ? style.groupActiveBackground : Colors.transparent, borderRadius: style.itemRadius,
+      child: InkWell(borderRadius: style.itemRadius, onTap: onTap, child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(padding: style.groupHeadingPadding, child: Row(children: [Expanded(child: AppText(title, maxLines: 1, overflow: TextOverflow.ellipsis, type: AppTextType.labelSmall, color: style.groupHeadingForeground)), AppIcon.fixed(open ? AppIcons.collapse : AppIcons.expand, pixelSize: style.chevronSize, color: style.groupHeadingForeground)]))))));
 }
