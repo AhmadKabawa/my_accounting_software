@@ -5,9 +5,11 @@ import 'package:accounting_software/app/features/catalog/size_systems/groups/dom
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_draft.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_stats.dart';
 
 abstract class SizeGroupsRepository {
   Future<Either<Failure, String?>> getNameById(int id);
+  Future<Either<Failure, SizeSystemStats>> getStatsForSystem(int systemId);
   Future<Either<Failure, PaginatedResult<SizeGroup>>> getSizeGroups(
     SizeGroupListQuery query,
   );

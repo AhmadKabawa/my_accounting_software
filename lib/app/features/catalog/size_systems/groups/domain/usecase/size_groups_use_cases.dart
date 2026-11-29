@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/groups/dom
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_draft.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/repositories/size_groups_repository.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_stats.dart';
 
 class GetSizeGroupsUseCase
     extends UseCase<PaginatedResult<SizeGroup>, SizeGroupListQuery> {
@@ -18,6 +19,15 @@ class GetSizeGroupsUseCase
   Future<Either<Failure, PaginatedResult<SizeGroup>>> call(
     SizeGroupListQuery params,
   ) => _repository.getSizeGroups(params);
+}
+
+class GetSizeGroupStatsUseCase extends UseCase<SizeSystemStats, int> {
+  GetSizeGroupStatsUseCase(this._repository);
+  final SizeGroupsRepository _repository;
+
+  @override
+  Future<Either<Failure, SizeSystemStats>> call(int params) =>
+      _repository.getStatsForSystem(params);
 }
 
 class GetSizeGroupNameUseCase extends UseCase<String?, int> {

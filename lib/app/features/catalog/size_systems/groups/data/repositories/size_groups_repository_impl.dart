@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/groups/dom
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_draft.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_stats.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/repositories/size_groups_repository.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/failures/size_system_failures.dart';
 
@@ -44,6 +45,17 @@ class SizeGroupsRepositoryImpl
       ),
     };
   });
+
+  @override
+  Future<Either<Failure, SizeSystemStats>> getStatsForSystem(int systemId) =>
+      execute(() async {
+        final result = await _remote.getStatsForSystem(systemId);
+        return switch (result) {
+          ApiSuccess<SizeSystemStats>(:final data) => Right(data),
+          ApiFailure<SizeSystemStats>(:final exception) =>
+            Left(ExceptionMapper.map(exception)),
+        };
+      });
 
   @override
   Future<Either<Failure, String?>> getNameById(int id) => execute(() async {
