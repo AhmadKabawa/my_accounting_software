@@ -41,6 +41,18 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: GendersKeys.deactivateMessage,
 );
 
+Widget _genderCard(Gender gender) => CrudCard(
+  title: gender.name,
+  subtitle: gender.code,
+  info: [
+    CrudCardInfo(
+      label: GendersKeys.sortOrder,
+      value: gender.sortOrder.toString(),
+    ),
+  ],
+  status: GenderStatusBadge(gender),
+);
+
 CrudListConfig<Gender, GenderListQuery, GendersListCubit, GendersListEffect>
 get gendersListConfig => CrudListConfig(
   screenId: 'catalog.genders',
@@ -174,18 +186,8 @@ get gendersListConfig => CrudListConfig(
           isActive: (gender) => gender.isActive,
           badgeBuilder: (_, gender) => GenderStatusBadge(gender),
         ),
-        cardBuilder: (_, gender) => CrudCard(
-          title: gender.name,
-          subtitle: gender.code,
-          info: [CrudCardInfo(label: GendersKeys.sortOrder, value: gender.sortOrder.toString())],
-          status: GenderStatusBadge(gender),
-        ),
-        gridBuilder: (_, gender) => CrudCard(
-          title: gender.name,
-          subtitle: gender.code,
-          info: [CrudCardInfo(label: GendersKeys.sortOrder, value: gender.sortOrder.toString())],
-          status: GenderStatusBadge(gender),
-        ),
+        cardBuilder: (_, gender) => _genderCard(gender),
+        gridBuilder: (_, gender) => _genderCard(gender),
         icon: AppIcons.genders,
         emptyTitleKey: GendersKeys.empty,
         emptyDescriptionKey: GendersKeys.emptyDescription,
