@@ -714,7 +714,7 @@ class _SidebarGroupTitle extends StatelessWidget {
                         color: style.groupActiveIndicator,
                       )
                     else
-                      const SizedBox(width: 3),
+                      SizedBox(width: style.leadingIndicatorWidth),
                     SizedBox(width: style.iconLabelGap),
                     Expanded(
                       child: AppText(

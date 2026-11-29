@@ -47,7 +47,7 @@ class CrudFlowsConfig<T, C> {
   /// A deactivation message specific to [item] (key and arguments), for records
   /// whose deactivation affects other records (a parent with active children).
   /// Null, or a null result, keeps the generic [CrudLabels] message.
-  final ({AppKey key, Map<String, String> args})? Function(T item)?
+  final ({AppKey key, Map<String, String> args})? Function(BuildContext context, T item)?
   deactivateMessage;
 
   /// Optional localized explanation for a disabled delete action.
@@ -129,7 +129,7 @@ class CrudFlowsConfig<T, C> {
       return Future<void>.value();
     }
     final cubit = context.read<C>();
-    final specific = deactivateMessage?.call(item);
+    final specific = deactivateMessage?.call(context, item);
     return CrudConfirmations.status(
       context,
       isActive: active(item),

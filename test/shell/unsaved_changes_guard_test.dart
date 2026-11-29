@@ -161,6 +161,11 @@ _pump(
     ],
   );
   addTearDown(router.dispose);
+  // Unmount forms before disposing the notifier they unregister from.
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 
   await tester.pumpWidget(
     BlocProvider.value(
@@ -383,7 +388,7 @@ void main() {
         return true;
       },
     );
-    await tester.tap(find.byTooltip('Branch'));
+    await tester.tap(find.byTooltip('Branch').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();
