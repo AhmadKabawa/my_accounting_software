@@ -7,7 +7,11 @@ void main() {
   test('unit list disables duplicate and bulk selection and guards deletion', () {
     final config = unitsListConfig;
     expect(config.capabilities.duplicate, isFalse);
-    expect(config.capabilities.bulkSelection, isFalse);
+    expect(config.capabilities.bulkSelection, isTrue);
+    expect(config.bulk, isNotNull);
+    expect(config.bulk!.activate, isNotNull);
+    expect(config.bulk!.deactivate, isNotNull);
+    expect(config.bulk!.delete, isNotNull);
     expect(config.flows!.deleteDisabledReasonKey, UnitsKeys.deleteBlocked);
 
     final canDelete = config.flows!.canDelete!;
