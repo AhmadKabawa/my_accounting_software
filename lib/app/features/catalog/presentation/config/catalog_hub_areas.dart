@@ -69,7 +69,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         ),
       ),
       CatalogHubArea(
-        AppIcons.checklist,
+        AppIcons.categories,
         CategoriesKeys.title,
         CatalogHubKeys.categoriesDescription,
         () => context.go(CategoriesRoutes.categories.path),
