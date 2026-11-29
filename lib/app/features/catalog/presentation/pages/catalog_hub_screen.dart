@@ -81,6 +81,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // [catalogD:begin]
     final groups = [
       _CatalogGroup(CatalogHubKeys.groupProductDefinition, [
         _CatalogArea(
@@ -117,7 +118,6 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
             (stats) => stats.inactive,
           ),
         ),
-        // [catalogD:begin]
         _CatalogArea(
           AppIcons.countries,
           CountriesKeys.title,
