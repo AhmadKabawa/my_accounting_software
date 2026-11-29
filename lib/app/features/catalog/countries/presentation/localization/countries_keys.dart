@@ -16,7 +16,7 @@ enum CountriesKeys implements AppKey {
   save(ar: 'حفظ', en: 'Save'),
   cancel(ar: 'إلغاء', en: 'Cancel'),
   required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
-  nameTooLong(ar: 'يجب ألا يتجاوز الاسم 120 حرفاً', en: 'Name must be at most 120 characters'),
+  nameTooLong(ar: 'يجب ألا يتجاوز الاسم 100 حرف', en: 'Name must be at most 100 characters'),
   codeFormat(ar: 'رمز الدولة مطلوب ويجب ألا يتجاوز 3 أحرف', en: 'Country code is required and must be at most 3 characters'),
   codeTooLong(ar: 'يجب ألا يتجاوز الرمز 3 أحرف', en: 'Code must be at most 3 characters'),
   empty(ar: 'لا توجد دول', en: 'No countries yet'),
