@@ -25,6 +25,9 @@ import 'package:accounting_software/app/features/catalog/size_systems/groups/dom
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/cubit/gender_options/gender_options_cubit.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/presentation/size_scoped_stats_cubit.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/cubit/size_system_stats/size_system_stats_state.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/widgets/size_system_stats_bar.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/cubit/size_groups_list/size_groups_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/cubit/size_groups_list/size_groups_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/dialogs/size_group_editor_launcher.dart';
@@ -149,10 +152,30 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
         duplicate: false,
         bulkSelection: true,
       ),
-      providersWrapper: (child) => BlocProvider<GenderOptionsCubit>(
-        create: (_) => sl<GenderOptionsCubit>()..load(),
+      providersWrapper: (child) => MultiBlocProvider(
+        providers: [
+          BlocProvider<GenderOptionsCubit>(
+            create: (_) => sl<GenderOptionsCubit>()..load(),
+          ),
+          BlocProvider<SizeScopedStatsCubit>(
+            create: (_) => SizeScopedStatsCubit(
+              loadStats: () => sl<GetSizeGroupStatsUseCase>()(systemId),
+            )..load(),
+          ),
+        ],
         child: child,
       ),
+      onMutated: (context) => context.read<SizeScopedStatsCubit>().refresh(),
+      statsBuilder: (slot) =>
+          BlocBuilder<SizeScopedStatsCubit, SizeSystemStatsState>(
+            builder: (context, state) => SizeSystemStatsBar(
+              state.stats,
+              selected: slot.state.query.status,
+              loading: state.status == SizeSystemStatsStatus.initial ||
+                  state.status == SizeSystemStatsStatus.loading,
+              onSelected: slot.cubit.setStatus,
+            ),
+          ),
       isMutationEffect: (effect) => effect is SizeGroupsMutatedEffect,
       bulk: CrudBulkConfig<SizeGroup, SizeGroupsListCubit>(
         activateLabelKey: SizeSystemsKeys.bulkActivateLabel,

@@ -68,6 +68,7 @@ void _initGroups() {
   );
   sl.registerLazySingleton(() => GetSizeGroupsUseCase(sl()));
   sl.registerLazySingleton(() => GetSizeGroupNameUseCase(sl()));
+  sl.registerLazySingleton(() => GetSizeGroupStatsUseCase(sl()));
   sl.registerLazySingleton(() => GetGenderOptionsUseCase(sl()));
   sl.registerLazySingleton(() => CreateSizeGroupUseCase(sl()));
   sl.registerLazySingleton(() => UpdateSizeGroupUseCase(sl()));
@@ -94,6 +95,7 @@ void _initSizes() {
   );
   sl.registerLazySingleton<SizesRepository>(() => SizesRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetSizesUseCase(sl()));
+  sl.registerLazySingleton(() => GetCatalogSizeStatsUseCase(sl()));
   sl.registerLazySingleton(() => CreateSizeUseCase(sl()));
   sl.registerLazySingleton(() => CreateSizesBatchUseCase(sl()));
   sl.registerLazySingleton(() => UpdateSizeUseCase(sl()));

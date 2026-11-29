@@ -25,6 +25,9 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/cubit/sizes_list/sizes_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/presentation/size_scoped_stats_cubit.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/cubit/size_system_stats/size_system_stats_state.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/widgets/size_system_stats_bar.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/cubit/sizes_list/sizes_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_range_launcher.dart';
@@ -114,6 +117,23 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
         duplicate: false,
         bulkSelection: true,
       ),
+      providersWrapper: (child) => BlocProvider<SizeScopedStatsCubit>(
+        create: (_) => SizeScopedStatsCubit(
+          loadStats: () => sl<GetCatalogSizeStatsUseCase>()(groupId),
+        )..load(),
+        child: child,
+      ),
+      onMutated: (context) => context.read<SizeScopedStatsCubit>().refresh(),
+      statsBuilder: (slot) =>
+          BlocBuilder<SizeScopedStatsCubit, SizeSystemStatsState>(
+            builder: (context, state) => SizeSystemStatsBar(
+              state.stats,
+              selected: slot.state.query.status,
+              loading: state.status == SizeSystemStatsStatus.initial ||
+                  state.status == SizeSystemStatsStatus.loading,
+              onSelected: slot.cubit.setStatus,
+            ),
+          ),
       isMutationEffect: (effect) => effect is SizesMutatedEffect,
       bulk: CrudBulkConfig<CatalogSize, SizesListCubit>(
         activateLabelKey: SizeSystemsKeys.bulkActivateLabel,
