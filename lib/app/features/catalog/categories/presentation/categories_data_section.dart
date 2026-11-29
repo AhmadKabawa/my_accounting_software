@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -71,7 +72,18 @@ Widget buildCategoriesDataSection(
         onEdit: canManage ? () => flows.edit(context, item: node) : null,
         onAddChild: canManage ? addChild : null,
         onToggleStatus: canManage
-            ? () => flows.toggleStatus(context, node)
+            ? () {
+                if (node.category.isActive) {
+                  confirmCategoryDeactivation(
+                    context: context,
+                    node: node,
+                    tree: tree,
+                    cubit: data.cubit,
+                  );
+                } else {
+                  flows.toggleStatus(context, node);
+                }
+              }
             : null,
         onDuplicate: canManage
             ? () => flows.edit(context, item: node, duplicate: true)
@@ -148,6 +160,10 @@ Widget buildCategoriesDataSection(
                   : AppText.raw(node.category.productCount.toString()),
             ),
             DataTableColumn<CategoryNode>(
+              labelKey: CategoriesKeys.status,
+              cellBuilder: (_, node) => CategoryStatusBadge(node.category),
+            ),
+            DataTableColumn<CategoryNode>(
               labelKey: CategoriesKeys.updatedAt,
               priority: DataTableColumnPriority.secondary,
               cellBuilder: (cellContext, node) =>
@@ -169,12 +185,19 @@ Widget buildCategoriesDataSection(
                 onSaved: () {
                   flows?.onSaved(data.cubit, isNew: true);
                 },
+                onToggleStatus: () {
+                  if (node.category.isActive) {
+                    confirmCategoryDeactivation(
+                      context: actionContext,
+                      node: node,
+                      tree: data.cubit.tree,
+                      cubit: data.cubit,
+                    );
+                  } else {
+                    flows?.toggleStatus(actionContext, node);
+                  }
+                },
               ),
-          statusColumn: CrudStatusColumnConfig<CategoryNode>(
-            labelKey: CategoriesKeys.status,
-            isActive: (node) => node.category.isActive,
-            badgeBuilder: (_, node) => CategoryStatusBadge(node.category),
-          ),
           cardBuilder: (_, node) => CategoryCard(
             node: node,
             onToggle: node.hasChildren
