@@ -137,7 +137,7 @@ Widget buildSeasonsDataSection(
       inactiveLabel: SeasonsKeys.inactive,
     ),
   ),
-  icon: AppIcons.catalog,
+  icon: AppIcons.seasons,
   emptyTitleKey: SeasonsKeys.empty,
   emptyDescriptionKey: SeasonsKeys.emptyDescription,
   noResultsTitleKey: SeasonsKeys.noResults,

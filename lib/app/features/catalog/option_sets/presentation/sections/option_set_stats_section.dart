@@ -56,7 +56,7 @@ class OptionSetStatsSection extends StatelessWidget {
         StatItem(
           labelKey: OptionSetsKeys.total,
           value: stats?.total.toString(),
-          icon: AppIcons.catalog,
+          icon: AppIcons.optionSets,
           tone: AppBadgeTone.info,
           filter: OptionSetStatusFilter.all,
         ),

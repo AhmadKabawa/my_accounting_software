@@ -119,7 +119,7 @@ Widget buildFabricTypesDataSection(
           inactiveLabel: FabricTypesKeys.inactive,
         ),
       ),
-      icon: AppIcons.catalog,
+      icon: AppIcons.fabricTypes,
       emptyTitleKey: FabricTypesKeys.empty,
       emptyDescriptionKey: FabricTypesKeys.emptyDescription,
       noResultsTitleKey: FabricTypesKeys.noResults,
