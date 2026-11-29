@@ -43,12 +43,17 @@ class BrandsListCubit
   Future<Either<Failure, Unit>> deleteItem(Brand item) => _deleteBrand(item.id);
 
   @override
-  Failure? beforeDelete(Brand item) =>
-      item.productCount == null || item.discountTargetCount == null
-      ? const BrandUsageUnknownFailure()
-      : item.canDelete
-      ? null
-      : const BrandInUseFailure();
+  Failure? beforeDelete(Brand item) {
+    final productCount = item.productCount;
+    final discountTargetCount = item.discountTargetCount;
+    if ((productCount ?? 0) > 0 || (discountTargetCount ?? 0) > 0) {
+      return const BrandInUseFailure();
+    }
+    if (productCount == null || discountTargetCount == null) {
+      return const BrandUsageUnknownFailure();
+    }
+    return null;
+  }
 
   @override
   AppKey get deletedMessageKey => BrandsKeys.deleted;
