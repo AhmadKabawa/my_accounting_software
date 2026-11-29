@@ -11,7 +11,10 @@ class CountriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CrudListScreen<Country, CountryListQuery, CountriesListCubit, CountriesMutatedEffect>(
-        config: countriesListConfig,
-      );
+      CrudListScreen<
+        Country,
+        CountryListQuery,
+        CountriesListCubit,
+        CountriesMutatedEffect
+      >(config: countriesListConfig);
 }

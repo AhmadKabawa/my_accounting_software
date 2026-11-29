@@ -10,7 +10,8 @@ abstract interface class ProductTypeLinksRemoteDataSource {
   Future<ApiResult<List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(int id);
   Future<ApiResult<List<ProductTypeAttributeLink>>> getAttributeLinks(int id);
   Future<ApiResult<List<ProductTypeOptionSetLink>>> getOptionSetLinks(int id);
-  Future<ApiResult<List<ProductTypeCareInstructionLink>>> getCareInstructionLinks(int id);
+  Future<ApiResult<List<ProductTypeCareInstructionLink>>>
+  getCareInstructionLinks(int id);
   Future<ApiResult<List<ProductTypeLinkOption>>> getSizeGroupOptions();
   Future<ApiResult<List<ProductTypeLinkOption>>> getAttributeOptions();
   Future<ApiResult<List<ProductTypeLinkOption>>> getOptionSetOptions();

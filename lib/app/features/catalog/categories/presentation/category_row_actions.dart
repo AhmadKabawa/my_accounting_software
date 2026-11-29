@@ -49,7 +49,6 @@ List<AppRowAction> buildCategoryExtraRowActions({
   ),
 ];
 
-
 Future<void> confirmCategoryDeactivation({
   required BuildContext context,
   required CategoryNode node,
@@ -110,7 +109,6 @@ Future<void> confirmCategoryDeactivation({
   }
 }
 
-
 Future<void> showCategorySiblingReorderDialog({
   required BuildContext context,
   required CategoryNode node,
@@ -155,9 +153,9 @@ Future<void> showCategorySiblingReorderDialog({
           ),
           AppButton(
             CategoriesKeys.saveOrder,
-            onPressed: () => Navigator.of(dialogContext).pop(
-              original.map((category) => category.id).toList(),
-            ),
+            onPressed: () => Navigator.of(
+              dialogContext,
+            ).pop(original.map((category) => category.id).toList()),
           ),
         ],
       ),

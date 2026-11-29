@@ -19,7 +19,12 @@ import 'package:accounting_software/app/features/catalog/countries/presentation/
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
-CrudListConfig<Country, CountryListQuery, CountriesListCubit, CountriesMutatedEffect>
+CrudListConfig<
+  Country,
+  CountryListQuery,
+  CountriesListCubit,
+  CountriesMutatedEffect
+>
 get countriesListConfig => CrudListConfig(
   screenId: 'catalog.countries',
   titleKey: CountriesKeys.title,
@@ -39,10 +44,7 @@ get countriesListConfig => CrudListConfig(
   ),
   filterControls: (slot) => [
     SearchableDropdown<CountryStatusFilter>(
-      options: const [
-        CountryStatusFilter.active,
-        CountryStatusFilter.inactive,
-      ],
+      options: const [CountryStatusFilter.active, CountryStatusFilter.inactive],
       labelKey: CountriesKeys.status,
       optionLabel: (value) => value == CountryStatusFilter.active
           ? CountriesKeys.active.tr(context: slot.context)
@@ -69,10 +71,11 @@ get countriesListConfig => CrudListConfig(
       FilterBarFilter(
         id: 'status',
         label: CountriesKeys.status,
-        value: (slot.state.query.status == CountryStatusFilter.active
-                ? CountriesKeys.active
-                : CountriesKeys.inactive)
-            .tr(context: slot.context),
+        value:
+            (slot.state.query.status == CountryStatusFilter.active
+                    ? CountriesKeys.active
+                    : CountriesKeys.inactive)
+                .tr(context: slot.context),
         onRemove: () => slot.cubit.setStatus(CountryStatusFilter.all),
       ),
   ],

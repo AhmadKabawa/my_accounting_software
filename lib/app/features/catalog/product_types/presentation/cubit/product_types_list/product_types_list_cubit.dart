@@ -88,23 +88,21 @@ class ProductTypesListCubit
     if (query != state.query) await applyQueryAndLoad(query);
   }
 
-  Future<BulkResult<ProductType>> bulkActivate(
-    Iterable<ProductType> items,
-  ) => runBulk(
-    items: items,
-    kind: PagedMutationKind.statusChanged,
-    successMessage: ProductTypesKeys.statusUpdated,
-    action: (item) => _repository.setActive(id: item.id, isActive: true),
-  );
+  Future<BulkResult<ProductType>> bulkActivate(Iterable<ProductType> items) =>
+      runBulk(
+        items: items,
+        kind: PagedMutationKind.statusChanged,
+        successMessage: ProductTypesKeys.statusUpdated,
+        action: (item) => _repository.setActive(id: item.id, isActive: true),
+      );
 
-  Future<BulkResult<ProductType>> bulkDeactivate(
-    Iterable<ProductType> items,
-  ) => runBulk(
-    items: items,
-    kind: PagedMutationKind.statusChanged,
-    successMessage: ProductTypesKeys.statusUpdated,
-    action: (item) => _repository.setActive(id: item.id, isActive: false),
-  );
+  Future<BulkResult<ProductType>> bulkDeactivate(Iterable<ProductType> items) =>
+      runBulk(
+        items: items,
+        kind: PagedMutationKind.statusChanged,
+        successMessage: ProductTypesKeys.statusUpdated,
+        action: (item) => _repository.setActive(id: item.id, isActive: false),
+      );
 
   Future<void> onProductTypeSaved({required bool isNew}) => reloadAfterMutation(
     isNew ? PagedMutationKind.created : PagedMutationKind.updated,
