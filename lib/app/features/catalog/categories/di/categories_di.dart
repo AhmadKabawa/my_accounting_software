@@ -55,6 +55,7 @@ void initCategoriesDI() {
       getCategories: sl(),
       setCategoryActive: sl(),
       deleteCategory: sl(),
+      updateCategory: sl(),
       flashMessages: sl<FlashMessages>(),
     ),
   );
