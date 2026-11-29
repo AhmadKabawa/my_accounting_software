@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/features/catalog/collections/domain/entity/collection.dart';
 import 'package:accounting_software/app/features/catalog/collections/domain/entity/collection_list_query.dart';
@@ -28,5 +29,14 @@ extension CollectionScheduleFilterLabel on CollectionScheduleFilter {
     CollectionScheduleFilter.upcoming => CollectionsKeys.upcoming,
     CollectionScheduleFilter.ongoing => CollectionsKeys.ongoing,
     CollectionScheduleFilter.ended => CollectionsKeys.ended,
+  };
+}
+
+extension CollectionScheduleBadgeTone on CollectionScheduleFilter {
+  AppBadgeTone get badgeTone => switch (this) {
+    CollectionScheduleFilter.upcoming => AppBadgeTone.info,
+    CollectionScheduleFilter.ongoing => AppBadgeTone.success,
+    CollectionScheduleFilter.ended => AppBadgeTone.neutral,
+    CollectionScheduleFilter.all => AppBadgeTone.neutral,
   };
 }
