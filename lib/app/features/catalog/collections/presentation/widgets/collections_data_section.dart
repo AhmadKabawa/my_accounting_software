@@ -111,11 +111,7 @@ Widget buildCollectionsDataSection(
       statusColumn: CrudStatusColumnConfig<CatalogCollection>(
         labelKey: CollectionsKeys.activeStatus,
         isActive: (item) => item.isActive,
-        badgeBuilder: (_, item) => AppStatusBadge(
-          isActive: item.isActive,
-          activeLabel: CollectionsKeys.active,
-          inactiveLabel: CollectionsKeys.inactive,
-        ),
+        badgeBuilder: (_, item) => collectionActivationBadge(item),
       ),
       icon: AppIcons.collections,
       emptyTitleKey: CollectionsKeys.empty,
@@ -174,3 +170,9 @@ CrudCard _buildCollectionCard(BuildContext context, CatalogCollection item) {
     ),
   );
 }
+
+Widget collectionActivationBadge(CatalogCollection item) => AppStatusBadge(
+  isActive: item.isActive,
+  activeLabel: CollectionsKeys.active,
+  inactiveLabel: CollectionsKeys.inactive,
+);
