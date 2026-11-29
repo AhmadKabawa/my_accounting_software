@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -136,6 +137,8 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           onChanged: (_) => scope.clearFailure(),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.next,
+          inputFormatters: [LengthLimitingTextInputFormatter(_numericInputMaxLength)],
           validator: (value) => _number(context, value),
         ),
         context.ui.spacing.gap(AppSpacing.sm),
@@ -145,6 +148,8 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           onChanged: (_) => scope.clearFailure(),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.next,
+          inputFormatters: [LengthLimitingTextInputFormatter(_numericInputMaxLength)],
           validator: (value) =>
               _number(context, value) ?? _rangeError(context, _plan().error),
         ),
@@ -155,6 +160,8 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           onChanged: (_) => scope.clearFailure(),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.next,
+          inputFormatters: [LengthLimitingTextInputFormatter(_numericInputMaxLength)],
           validator: (value) {
             final invalid = _number(context, value);
             if (invalid != null) return invalid;
@@ -170,8 +177,10 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           labelKey: SizeSystemsKeys.rangePrefix,
           onChanged: (_) => scope.clearFailure(),
           textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.done,
+          inputFormatters: [LengthLimitingTextInputFormatter(_prefixMaxLength)],
         ),
-        context.ui.spacing.gap(AppSpacing.md),
+        context.ui.spacing.gap(AppSpacing.lg),
         ListenableBuilder(
           listenable: Listenable.merge([_from, _to, _step, _prefix]),
           builder: (context, _) => _RangePreview(result: _plan()),

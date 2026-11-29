@@ -1,11 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/status_filter_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/data/datasources/sizes_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_list_query.dart';
 
 void main() {
+  group('size status filter adapter', () {
+    test('maps every non-null Core value to and from the feature query value', () {
+      for (final value in StatusFilterValue.values) {
+        expect(
+          SizeFilterBar.toStatusFilterValue(
+            SizeFilterBar.fromStatusFilterValue(value),
+          ),
+          value,
+        );
+      }
+    });
+  });
+
   group('SizeSystemListQuery', () {
     test('defaults: name ascending, page 1, no filters', () {
       const query = SizeSystemListQuery();
