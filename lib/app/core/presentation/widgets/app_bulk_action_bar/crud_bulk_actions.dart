@@ -29,13 +29,17 @@ abstract final class CrudBulkActions {
     Future<BulkResult<T>> Function(List<T> selected)? onDelete,
   }) {
     final navigator = Navigator.of(context, rootNavigator: true);
-    Future<void> report(Future<BulkResult<T>> Function(List<T>) action) async {
+    Future<void> report(
+      Future<BulkResult<T>> Function(List<T>) action, {
+      bool isDelete = false,
+    }) async {
       final result = await action(selected);
       if (!navigator.mounted) return;
       await BulkResultDialog.show(
         navigator.context,
         result,
         itemLabel: itemLabel,
+        isDelete: isDelete,
       );
     }
 
@@ -80,7 +84,7 @@ abstract final class CrudBulkActions {
             messageArgs: {'count': count.toString()},
             severity: ConfirmDialogSeverity.critical,
           ),
-          onRun: () => report(onDelete),
+          onRun: () => report(onDelete, isDelete: true),
         ),
     ];
   }

@@ -34,6 +34,18 @@ enum CommonKeys implements AppKey {
   deleteBlockedUsageUnknown(
     ar: 'تعذّر التحقق من الاستخدام الآن',
     en: 'Could not verify usage right now',
+  ),
+  bulkDeleteResultSummary(
+    ar: 'حُذف {done}، وتخطّينا {skipped} لأنها مستخدمة.',
+    en: 'Deleted {done}; skipped {skipped} because they are in use.',
+  ),
+  bulkDeleteResultSummaryUnknown(
+    ar: 'حُذف {done}، وتعذّر حذف {skipped} سجلاً.',
+    en: 'Deleted {done}; could not delete {skipped} records.',
+  ),
+  bulkSkippedReasons(
+    ar: 'أسباب تخطي السجلات',
+    en: 'Skipped record reasons',
   );
 
   const CommonKeys({required this.ar, required this.en});
