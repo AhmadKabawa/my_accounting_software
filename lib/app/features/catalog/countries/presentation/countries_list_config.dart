@@ -107,7 +107,6 @@ get countriesListConfig => CrudListConfig(
       deactivateConfirmationTitle: CountriesKeys.deactivateTitle,
       deactivateConfirmationMessage: CountriesKeys.deactivateMessage,
     ),
-    messageArgs: (country) => {'name': country.name},
     isActive: (country) => country.isActive,
   ),
   bulk: CrudBulkConfig<Country, CountriesListCubit>(

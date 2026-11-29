@@ -189,11 +189,11 @@ get colorsListConfig => CrudListConfig(
             priority: DataTableColumnPriority.secondary,
             flex: 2,
             cellBuilder: (_, color) =>
-                color.productCount == null || color.componentCount == null
-                ? const AppText(ColorsKeys.usageUnknown)
-                : AppText.raw(
-                    '${color.productCount} / ${color.componentCount}',
-                  ),
+                ValueOrDash(
+                  value: color.productCount == null || color.componentCount == null
+                      ? null
+                      : '${color.productCount} / ${color.componentCount}',
+                ),
           ),
         ],
         labels: _crudLabels,
