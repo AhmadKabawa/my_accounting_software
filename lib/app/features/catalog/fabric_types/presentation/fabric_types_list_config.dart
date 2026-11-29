@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_searchable
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/status_filter_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/fabric_types/domain/entity/fabric_type.dart';
 import 'package:accounting_software/app/features/catalog/fabric_types/domain/entity/fabric_type_list_query.dart';
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/cubit/fabric_types_list_cubit.dart';
@@ -43,13 +44,19 @@ get fabricTypesListConfig => CrudListConfig(
     },
   ),
   filterControls: (slot) => [
-    SearchableDropdown<FabricTypeStatusFilter>(
-      options: const [FabricTypeStatusFilter.active, FabricTypeStatusFilter.inactive],
-      labelKey: FabricTypesKeys.status,
-      optionLabel: (v) => (v == FabricTypeStatusFilter.active ? FabricTypesKeys.active : FabricTypesKeys.inactive).tr(context: slot.context),
-      value: slot.state.query.status == FabricTypeStatusFilter.all ? null : slot.state.query.status,
-      clearable: false, mode: SearchableDropdownMode.panel, allOptionLabel: FabricTypesKeys.allStatuses,
-      onChanged: (v) => slot.cubit.setStatus(v ?? FabricTypeStatusFilter.all),
+    StatusFilterDropdown(
+      value: switch (slot.state.query.status) {
+        FabricTypeStatusFilter.all => StatusFilterValue.all,
+        FabricTypeStatusFilter.active => StatusFilterValue.active,
+        FabricTypeStatusFilter.inactive => StatusFilterValue.inactive,
+      },
+      labelKey: FabricTypesKeys.status, allStatusesKey: FabricTypesKeys.allStatuses,
+      activeKey: FabricTypesKeys.active, inactiveKey: FabricTypesKeys.inactive,
+      onChanged: (v) => slot.cubit.setStatus(switch (v) {
+        StatusFilterValue.all => FabricTypeStatusFilter.all,
+        StatusFilterValue.active => FabricTypeStatusFilter.active,
+        StatusFilterValue.inactive => FabricTypeStatusFilter.inactive,
+      }),
     ),
     SearchableDropdown<FabricCategory>(
       options: FabricCategory.values, labelKey: FabricTypesKeys.category,

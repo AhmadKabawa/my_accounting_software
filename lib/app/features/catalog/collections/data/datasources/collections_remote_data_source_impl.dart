@@ -32,7 +32,7 @@ class CollectionsRemoteDataSourceImpl implements CollectionsRemoteDataSource {
         'select': CollectionsEndpoint.select, 'order': _order(query),
         if (term.isNotEmpty) 'or': '(name.ilike."*$term*",code.ilike."*$term*")',
         if (query.schedule == CollectionScheduleFilter.upcoming) 'start_date': 'gt.$today',
-        if (query.schedule == CollectionScheduleFilter.ongoing) ...{'start_date': 'lte.$today', 'end_date': 'gte.$today'},
+        if (query.schedule == CollectionScheduleFilter.ongoing) 'and': '(or(start_date.is.null,start_date.lte.$today),or(end_date.is.null,end_date.gte.$today))',
         if (query.schedule == CollectionScheduleFilter.ended) 'end_date': 'lt.$today',
       },
     );

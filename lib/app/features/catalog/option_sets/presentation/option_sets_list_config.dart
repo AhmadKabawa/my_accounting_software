@@ -107,8 +107,8 @@ get optionSetsListConfig => CrudListConfig(
         cellBuilder: (context, set) => Row(mainAxisSize: MainAxisSize.min, children: [
           AppText.raw(set.optionCount?.toString() ?? CommonKeys.noValue.tr(context: context)),
           context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-          AppText(OptionSetsKeys.optionsLabel, type: AppTextType.labelSmall),
-          AppIcon(AppIcons.chevronEnd, size: AppIconSize.sm),
+          AppText(OptionSetsKeys.optionsLabel),
+          AppIcon(AppIcons.chevronEnd),
         ]),
       ),
       DataTableColumn(labelKey: OptionSetsKeys.used, numeric: true, priority: DataTableColumnPriority.secondary, cellBuilder: (context, set) => AppText.raw(set.usageCount?.toString() ?? CommonKeys.noValue.tr(context: context))),

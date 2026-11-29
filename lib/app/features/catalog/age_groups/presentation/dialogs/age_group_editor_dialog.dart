@@ -41,7 +41,7 @@ class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
   void dispose() { _fields.dispose(); super.dispose(); }
   int? _optional(TextEditingController c) {
     final s = c.text.trim();
-    return s.isEmpty ? null : int.parse(s);
+    return s.isEmpty ? null : int.tryParse(s);
   }
   List<AppKey> _rangeWarnings() {
     final min = _optional(_min), max = _optional(_max);
