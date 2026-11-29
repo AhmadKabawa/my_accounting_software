@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:dartz/dartz.dart' show Either;
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/features/catalog/presentation/widgets/catalog_area_card.dart';
-import 'package:accounting_software/app/features/catalog/presentation/widgets/catalog_area_card.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/usecase/get_brand_stats_use_case.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/usecase/get_color_stats_use_case.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/usecase/get_attribute_stats_use_case.dart';
@@ -224,8 +225,7 @@ class CatalogHubGroup {
 }
 
 class CatalogHubArea {
-  // [catalogD:begin]
-  const CatalogHubArea(
+    const CatalogHubArea(
     this.icon,
     this.title,
     this.description,
@@ -257,6 +257,4 @@ Future<CatalogAreaStats?> _loadStats<T>(
     return null;
   }
 }
-// [catalogD:end]
-
 // [catalogD:end]
