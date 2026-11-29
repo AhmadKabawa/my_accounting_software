@@ -17,7 +17,7 @@ enum CountriesKeys implements AppKey {
   cancel(ar: 'إلغاء', en: 'Cancel'),
   required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
   nameTooLong(ar: 'يجب ألا يتجاوز الاسم 120 حرفاً', en: 'Name must be at most 120 characters'),
-  codeFormat(ar: 'يجب أن يكون الرمز حرفين إنجليزيين كبيرين', en: 'Use a two-letter uppercase country code'),
+  codeFormat(ar: 'استخدم حرفين أو ثلاثة أحرف إنجليزية كبيرة', en: 'Use a two- or three-letter uppercase country code'),
   empty(ar: 'لا توجد دول', en: 'No countries yet'),
   emptyDescription(ar: 'أضف الدول المتاحة في بيانات الكتالوج.', en: 'Add countries available in catalog data.'),
   noResults(ar: 'لا توجد نتائج مطابقة', en: 'No matching countries'),
