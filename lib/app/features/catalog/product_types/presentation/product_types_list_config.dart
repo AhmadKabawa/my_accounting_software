@@ -92,7 +92,7 @@ get productTypesListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
-  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
+  capabilities: const CrudCapabilities(duplicate: true, bulkSelection: true),
   providersWrapper: (child) => BlocProvider<ProductTypeStatsCubit>(
     create: (_) => sl<ProductTypeStatsCubit>()..load(),
     child: child,
@@ -112,7 +112,11 @@ get productTypesListConfig => CrudListConfig(
       ),
   flows: CrudFlowsConfig<ProductType, ProductTypesListCubit>(
     showEditor: (context, {item, duplicate = false}) =>
-        showProductTypeEditor(context, productType: item),
+        showProductTypeEditor(
+          context,
+          productType: item,
+          duplicate: duplicate,
+        ),
     onSaved: (cubit, {required isNew}) =>
         cubit.onProductTypeSaved(isNew: isNew),
     itemLabel: (item) => item.name,
