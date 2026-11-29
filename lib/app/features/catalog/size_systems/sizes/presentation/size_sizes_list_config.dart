@@ -11,12 +11,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/shared/presentation/size_code_direction.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -230,7 +228,8 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
 
 Widget _card(BuildContext context, CatalogSize size) => CrudCard(
   title: size.name,
-  subtitle: sizeCodeLtr(size.code),
+  subtitle: size.code,
+  subtitleDirection: TextDirection.ltr,
   status: AppStatusBadge(
     isActive: size.isActive,
     activeLabel: SizeSystemsKeys.active,
