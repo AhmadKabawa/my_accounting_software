@@ -14,6 +14,8 @@ const sampleColor = CatalogColor(
   hexCode: '#1E3A8A',
   isActive: true,
   sortOrder: 2,
+  productCount: 0,
+  componentCount: 0,
 );
 
 class FakeColorsRepository implements ColorsRepository {
