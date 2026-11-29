@@ -310,6 +310,58 @@ class CategoriesListCubit
     );
   }
 
+  /// Deactivates a category and, when requested, its active descendants.
+  /// Children are processed deepest-first. The parent is blocked if any child
+  /// failed, so the UI never leaves an inactive parent above active children.
+  Future<BulkResult<CategoryNode>> deactivateWithChildren(
+    CategoryNode parent, {
+    required bool includeChildren,
+  }) {
+    final tree = _tree;
+    if (includeChildren && tree == null) {
+      return Future.value(
+        BulkResult(
+          successCount: 0,
+          failures: [
+            BulkFailure(
+              item: parent,
+              reason: const CategoryUsageUnknownFailure(),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final allNodes = tree?.visible(expandedIds: tree.parentIds) ?? [parent];
+    final byId = {for (final node in allNodes) node.id: node};
+    final children = includeChildren
+        ? [
+            for (final category in tree!.activeDescendantsOf(parent.id))
+              if (byId[category.id] case final node?) node,
+          ]
+        : <CategoryNode>[];
+    final ordered = [...children, parent];
+    var childFailed = false;
+
+    return runBulk(
+      items: ordered,
+      kind: PagedMutationKind.statusChanged,
+      successMessage: CategoriesKeys.statusUpdated,
+      action: (item) async {
+        if (item.id == parent.id && childFailed) {
+          return const Left(CategoryInUseFailure());
+        }
+        final result = await _invalidating(
+          () => _setCategoryActive(
+            SetCategoryActiveParams(id: item.id, isActive: false),
+          ),
+        );
+        if (item.id != parent.id && result.isLeft()) childFailed = true;
+        return result;
+      },
+    );
+  }
+
   Future<Either<Failure, Unit>> _setActive(int id, bool isActive) =>
       runMutation(
         () => _invalidating(
