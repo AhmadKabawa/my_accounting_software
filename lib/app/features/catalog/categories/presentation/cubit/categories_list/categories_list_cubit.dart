@@ -3,8 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'package:dartz/dartz.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart' show ValidationFailure;
+import 'package:accounting_software/app/core/error/failures/failure.dart' show Failure, ValidationFailure;
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -322,7 +321,7 @@ class CategoriesListCubit
     required List<int> orderedIds,
   }) {
     final tree = _tree;
-    if (tree == null || orderedIds.isEmpty) {
+    if (tree == null || tree.isEmpty || orderedIds.isEmpty) {
       return Future.value(
         BulkResult<CategoryNode>(successCount: 0, failures: const []),
       );
