@@ -49,7 +49,7 @@ enum UnitsKeys implements AppKey {
   search(ar: 'ابحث بالاسم أو الرمز', en: 'Search by name or symbol'),
   usage(ar: 'مرتبطة بسجلات', en: 'Linked records'),
   inUse(ar: 'لا يمكن حذف وحدة مستخدمة', en: 'A unit in use cannot be deleted'),
-  unknownUsage(ar: '—', en: '—'),
+  unknownUsage(ar: 'الاستخدام غير معروف', en: 'Usage unknown'),
   duplicateSymbol(
     ar: 'رمز الوحدة مستخدم مسبقاً',
     en: 'This unit symbol is already in use',
