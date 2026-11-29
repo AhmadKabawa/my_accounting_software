@@ -35,6 +35,9 @@ class AppSidebarStyle {
   double get itemGap => Rh.spacing(context, AppSpacing.xs);
   double get iconLabelGap => Rh.spacing(context, AppSpacing.smMd);
   double get itemMinHeight => Rh.width(context, AppComponentSize.large);
+  double get groupHeadingMinHeight => Rh.width(context, AppComponentSize.large);
+  double get leadingIndicatorWidth => Rh.spacing(context, AppSpacing.xs);
+  double get leadingIndicatorHeight => Rh.iconSize(context, AppIconSize.md);
 
   EdgeInsetsDirectional get itemPadding => EdgeInsetsDirectional.symmetric(
     horizontal: Rh.spacing(
