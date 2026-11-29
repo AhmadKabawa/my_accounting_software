@@ -8,7 +8,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 
 /// Catalog > Size systems.
-Widget systemsBreadcrumb(BuildContext context) => AppBreadcrumb(
+Widget systemsBreadcrumb(BuildContext context ) => AppBreadcrumb(
   items: [
     AppBreadcrumbItem(
       label: NavKeys.catalog,
@@ -19,45 +19,66 @@ Widget systemsBreadcrumb(BuildContext context) => AppBreadcrumb(
 );
 
 /// Catalog > Size systems > Groups.
-Widget groupsBreadcrumb(BuildContext context) => AppBreadcrumb(
-  items: [
-    AppBreadcrumbItem(
-      label: NavKeys.catalog,
-      onTap: () => context.go(CatalogRoutes.hub.path),
-    ),
-    AppBreadcrumbItem(
-      label: SizeSystemsKeys.systemsTitle,
-      onTap: () => context.go(SizeSystemsRoutes.sizeSystems.path),
-    ),
-    const AppBreadcrumbItem(label: SizeSystemsKeys.groupsTitle),
-  ],
-);
+Widget groupsBreadcrumb(BuildContext context, {SizeRouteContext? labels}) =>
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppBreadcrumb(
+          items: [
+            AppBreadcrumbItem(
+              label: NavKeys.catalog,
+              onTap: () => context.go(CatalogRoutes.hub.path),
+            ),
+            AppBreadcrumbItem(
+              label: SizeSystemsKeys.systemsTitle,
+              onTap: () => context.go(SizeSystemsRoutes.sizeSystems.path),
+            ),
+            const AppBreadcrumbItem(label: SizeSystemsKeys.groupsTitle),
+          ],
+        ),
+        if (labels?.systemName != null)
+          AppText.raw(labels!.systemName!, type: AppTextType.labelSmall),
+      ],
+    );
 
 /// Catalog > Size systems > Groups > Sizes.
 Widget sizesBreadcrumb(
   BuildContext context, {
   required int systemId,
   SizeRouteContext? labels,
-}) => AppBreadcrumb(
-  items: [
-    AppBreadcrumbItem(
-      label: NavKeys.catalog,
-      onTap: () => context.go(CatalogRoutes.hub.path),
+}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    AppBreadcrumb(
+      items: [
+        AppBreadcrumbItem(
+          label: NavKeys.catalog,
+          onTap: () => context.go(CatalogRoutes.hub.path),
+        ),
+        AppBreadcrumbItem(
+          label: SizeSystemsKeys.systemsTitle,
+          onTap: () => context.go(SizeSystemsRoutes.sizeSystems.path),
+        ),
+        AppBreadcrumbItem(
+          label: SizeSystemsKeys.groupsTitle,
+          onTap: () => context.go(
+            SizeSystemsRoutes.groups(systemId),
+            extra: labels == null
+                ? null
+                : SizeRouteContext(systemName: labels.systemName),
+          ),
+        ),
+        const AppBreadcrumbItem(label: SizeSystemsKeys.sizesTitle),
+      ],
     ),
-    AppBreadcrumbItem(
-      label: SizeSystemsKeys.systemsTitle,
-      onTap: () => context.go(SizeSystemsRoutes.sizeSystems.path),
-    ),
-    AppBreadcrumbItem(
-      label: SizeSystemsKeys.groupsTitle,
-      onTap: () => context.go(
-        SizeSystemsRoutes.groups(systemId),
-        extra: labels == null
-            ? null
-            : SizeRouteContext(systemName: labels.systemName),
+    if (labels?.systemName != null || labels?.groupName != null)
+      AppText.raw(
+        [
+          if (labels?.systemName != null) labels!.systemName!,
+          if (labels?.groupName != null) labels!.groupName!,
+        ].join('  ›  '),
+        type: AppTextType.labelSmall,
       ),
-    ),
-    const AppBreadcrumbItem(label: SizeSystemsKeys.sizesTitle),
   ],
 );
 

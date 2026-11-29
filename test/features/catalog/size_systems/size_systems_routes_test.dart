@@ -2,6 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 
 void main() {
+  group('SizeRouteContext', () {
+    test('keeps names supplied in extra and fills missing names from by-id reads', () {
+      const supplied = SizeRouteContext(systemName: 'EU');
+      expect(supplied.withFallback(systemName: 'US', groupName: 'Shoes').systemName, 'EU');
+      expect(supplied.withFallback(systemName: 'US', groupName: 'Shoes').groupName, 'Shoes');
+      expect(const SizeRouteContext().withFallback(systemName: 'US').systemName, 'US');
+    });
+  });
+
   group('SizeSystemsRoutes', () {
     test('the registry exposes only the stable list destination', () {
       expect(SizeSystemsRoutes.all, [SizeSystemsRoutes.sizeSystems]);

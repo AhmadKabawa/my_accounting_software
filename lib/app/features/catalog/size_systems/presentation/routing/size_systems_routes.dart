@@ -8,6 +8,12 @@ class SizeRouteContext {
 
   final String? systemName;
   final String? groupName;
+
+  SizeRouteContext withFallback({String? systemName, String? groupName}) =>
+      SizeRouteContext(
+        systemName: this.systemName ?? systemName,
+        groupName: this.groupName ?? groupName,
+      );
 }
 
 abstract final class SizeSystemsRoutes {
