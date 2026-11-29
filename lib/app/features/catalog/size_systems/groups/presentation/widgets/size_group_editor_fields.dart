@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
@@ -51,12 +52,15 @@ class SizeGroupEditorFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppText(SizeSystemsKeys.identity, type: AppTextType.titleSmall),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: name,
           labelKey: SizeSystemsKeys.nameField,
           onChanged: onChanged,
           textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.name],
+          inputFormatters: [LengthLimitingTextInputFormatter(nameMax)],
           validator: (value) {
             final text = value?.trim() ?? '';
             if (text.isEmpty) {
@@ -74,6 +78,8 @@ class SizeGroupEditorFields extends StatelessWidget {
           labelKey: SizeSystemsKeys.code,
           onChanged: onChanged,
           textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.next,
+          inputFormatters: [LengthLimitingTextInputFormatter(codeMax)],
           validator: (value) {
             final text = value?.trim() ?? '';
             if (text.isEmpty) {
@@ -100,6 +106,8 @@ class SizeGroupEditorFields extends StatelessWidget {
           controller: description,
           labelKey: SizeSystemsKeys.description,
           onChanged: onChanged,
+          maxLines: 3,
+          textInputAction: TextInputAction.done,
         ),
         context.ui.spacing.gap(AppSpacing.sm),
         AppSwitch(

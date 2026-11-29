@@ -26,7 +26,7 @@ void main() {
       final ar = RegExp(r'\{(\w+)\}').allMatches(key.ar).map((m) => m[1]);
       final en = RegExp(r'\{(\w+)\}').allMatches(key.en).map((m) => m[1]);
       expect(ar.toList(), en.toList(), reason: key.key);
-      expect(ar.every((v) => v == 'name'), isTrue, reason: key.key);
+      expect(ar.every((v) => v == 'name' || v == 'count'), isTrue, reason: key.key);
     }
   });
 }

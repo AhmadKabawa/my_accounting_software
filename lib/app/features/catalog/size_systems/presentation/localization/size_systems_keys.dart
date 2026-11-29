@@ -51,6 +51,7 @@ enum SizeSystemsKeys implements AppKey {
     en: 'Try a different search term or clear the status filters.',
   ),
   sortOrder(ar: 'الترتيب', en: 'Order'),
+  sortOrderHint(ar: 'يحدد موضع المقاس في القائمة؛ لا يغيّر قيمته الرقمية المستخدمة كقياس.', en: 'Controls the size position in the list; it does not change the numeric measurement value.'),
   groupCount(ar: 'عدد المجموعات', en: 'Groups'),
   sizeCount(ar: 'عدد المقاسات', en: 'Sizes'),
   productTypeCount(ar: 'أنواع المنتجات', en: 'Product types'),
