@@ -60,7 +60,9 @@ get colorsListConfig => CrudListConfig(
       for (final item in query.sorts)
         FilterBarSort(item.field.name, item.ascending),
     ],
-    tableKey: (query) => query.sortField.name,
+    tableKey: (query) => query.sortField == ColorSortField.newest
+        ? null
+        : query.sortField.column,
     tableAscending: (query) => query.sortAscending,
     apply: (cubit, sorts) => cubit.setSorts(
       mapFilterBarSorts<ColorSortField, ColorSort>(
@@ -157,6 +159,13 @@ get colorsListConfig => CrudListConfig(
             priority: DataTableColumnPriority.primary,
             flex: 3,
             cellBuilder: (_, color) => ColorIdentity(color),
+          ),
+          DataTableColumn(
+            labelKey: ColorsKeys.sortOrder,
+            sortKey: 'sort_order',
+            numeric: true,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (_, color) => AppText.raw(color.sortOrder.toString()),
           ),
           DataTableColumn(
             labelKey: ColorsKeys.code,

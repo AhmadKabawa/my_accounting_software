@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -23,8 +24,6 @@ import 'package:accounting_software/app/features/catalog/tags/presentation/cubit
 import 'package:accounting_software/app/features/catalog/tags/presentation/dialogs/tag_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/localization/tags_keys.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/sections/tag_stats_section.dart';
-import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tag_card.dart';
-import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tag_grid_tile.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tag_identity.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tag_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tags_filter_bar.dart';
@@ -172,8 +171,18 @@ get tagsListConfig => CrudListConfig(
           isActive: (tag) => tag.isActive,
           badgeBuilder: (_, tag) => TagStatusBadge(tag),
         ),
-        cardBuilder: (_, tag) => TagCard(tag),
-        gridBuilder: (_, tag) => TagGridTile(tag),
+        cardBuilder: (_, tag) => CrudCard(
+          title: tag.name,
+          subtitle: tag.slug,
+          image: const AppIcon(AppIcons.tags),
+          status: TagStatusBadge(tag),
+        ),
+        gridBuilder: (_, tag) => CrudCard(
+          title: tag.name,
+          subtitle: tag.slug,
+          image: const AppIcon(AppIcons.tags),
+          status: TagStatusBadge(tag),
+        ),
         icon: AppIcons.tags,
         emptyTitleKey: TagsKeys.empty,
         emptyDescriptionKey: TagsKeys.emptyDescription,

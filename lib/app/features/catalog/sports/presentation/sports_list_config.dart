@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/features/catalog/sports/domain/entity/sport.dart';
 import 'package:accounting_software/app/features/catalog/sports/domain/entity/sport_list_query.dart';
@@ -24,8 +25,6 @@ import 'package:accounting_software/app/features/catalog/sports/presentation/cub
 import 'package:accounting_software/app/features/catalog/sports/presentation/dialogs/sport_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/localization/sports_keys.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/sections/sport_stats_section.dart';
-import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sport_card.dart';
-import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sport_grid_tile.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sport_identity.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sport_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sports_filter_bar.dart';
@@ -60,7 +59,7 @@ get sportsListConfig => CrudListConfig(
       for (final item in query.sorts)
         FilterBarSort(item.field.name, item.ascending),
     ],
-    tableKey: (query) => query.sortField.name,
+    tableKey: (query) => query.sortField.column,
     tableAscending: (query) => query.sortAscending,
     apply: (cubit, sorts) => cubit.setSorts(
       mapFilterBarSorts<SportSortField, SportSort>(
@@ -167,6 +166,13 @@ get sportsListConfig => CrudListConfig(
             ),
           ),
           DataTableColumn(
+            labelKey: SportsKeys.sortOrder,
+            sortKey: 'sort_order',
+            numeric: true,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (_, sport) => AppText.raw(sport.sortOrder.toString()),
+          ),
+          DataTableColumn(
             labelKey: SportsKeys.description,
             priority: DataTableColumnPriority.secondary,
             flex: 3,
@@ -179,8 +185,40 @@ get sportsListConfig => CrudListConfig(
           isActive: (sport) => sport.isActive,
           badgeBuilder: (_, sport) => SportStatusBadge(sport),
         ),
-        cardBuilder: (_, sport) => SportCard(sport),
-        gridBuilder: (_, sport) => SportGridTile(sport),
+        cardBuilder: (_, sport) => CrudCard(
+          title: sport.name,
+          subtitle: sport.code,
+          image: const AppIcon(AppIcons.sports),
+          info: [
+            if (sport.description?.trim().isNotEmpty ?? false)
+              CrudCardInfo(
+                label: SportsKeys.description,
+                value: sport.description!.trim(),
+              ),
+            CrudCardInfo(
+              label: SportsKeys.sortOrder,
+              value: sport.sortOrder.toString(),
+            ),
+          ],
+          status: SportStatusBadge(sport),
+        ),
+        gridBuilder: (_, sport) => CrudCard(
+          title: sport.name,
+          subtitle: sport.code,
+          image: const AppIcon(AppIcons.sports),
+          info: [
+            if (sport.description?.trim().isNotEmpty ?? false)
+              CrudCardInfo(
+                label: SportsKeys.description,
+                value: sport.description!.trim(),
+              ),
+            CrudCardInfo(
+              label: SportsKeys.sortOrder,
+              value: sport.sortOrder.toString(),
+            ),
+          ],
+          status: SportStatusBadge(sport),
+        ),
         icon: AppIcons.sports,
         emptyTitleKey: SportsKeys.empty,
         emptyDescriptionKey: SportsKeys.emptyDescription,

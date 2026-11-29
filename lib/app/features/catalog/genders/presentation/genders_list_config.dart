@@ -57,7 +57,7 @@ get gendersListConfig => CrudListConfig(
       for (final sort in query.sorts)
         FilterBarSort(sort.field.name, sort.ascending),
     ],
-    tableKey: (query) => query.sortField.name,
+    tableKey: (query) => query.sortField.column,
     tableAscending: (query) => query.sortAscending,
     apply: (cubit, sorts) => cubit.setSorts(
       mapFilterBarSorts<GenderSortField, GenderSort>(
