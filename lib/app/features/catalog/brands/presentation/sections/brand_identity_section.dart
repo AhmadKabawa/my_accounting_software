@@ -41,27 +41,36 @@ class BrandIdentitySection extends StatelessWidget {
         onChanged: onNameChanged,
       ),
       context.ui.spacing.gap(AppSpacing.smMd),
-      AppTextField(
-        controller: slug,
-        labelKey: BrandsKeys.slug,
-        validator: (v) => BrandFieldValidators.slug(v),
-        onChanged: onSlugChanged,
-      ),
-      if (showSlugHint) ...[
-        context.ui.spacing.gap(AppSpacing.xs),
-        AppText(BrandsKeys.slugLatinHint, type: AppTextType.bodySmall),
-      ],
-      if (onRegenerateSlug != null) ...[
-        context.ui.spacing.gap(AppSpacing.xs),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AppButton(
-            BrandsKeys.regenerateSlug,
-            variant: AppButtonVariant.text,
-            onPressed: onRegenerateSlug,
+      ExpansionTile(
+        key: const ValueKey('brand-advanced'),
+        initiallyExpanded: false,
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        title: AppText(BrandsKeys.advanced, type: AppTextType.titleSmall),
+        children: [
+          AppTextField(
+            controller: slug,
+            labelKey: BrandsKeys.slug,
+            validator: (v) => BrandFieldValidators.slug(v),
+            onChanged: onSlugChanged,
           ),
-        ),
-      ],
+          if (showSlugHint) ...[
+            context.ui.spacing.gap(AppSpacing.xs),
+            AppText(BrandsKeys.slugLatinHint, type: AppTextType.bodySmall),
+          ],
+          if (onRegenerateSlug != null) ...[
+            context.ui.spacing.gap(AppSpacing.xs),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton(
+                BrandsKeys.regenerateSlug,
+                variant: AppButtonVariant.text,
+                onPressed: onRegenerateSlug,
+              ),
+            ),
+          ],
+        ],
+      ),
     ],
   );
 }

@@ -33,7 +33,7 @@ class BrandsRemoteDataSourceImpl implements BrandsRemoteDataSource {
         'select': BrandsEndpoint.selectWithProductCount,
         'order': _order(query),
         if (searchTerm.isNotEmpty)
-          'or': '(name.ilike."*$searchTerm*",slug.ilike."*$searchTerm*")',
+          'or': '(name.ilike."*$searchTerm*",slug.ilike."*$searchTerm*",description.ilike."*$searchTerm*")',
         if (query.status == BrandStatusFilter.active) 'is_active': 'eq.true',
         if (query.status == BrandStatusFilter.inactive) 'is_active': 'eq.false',
       },

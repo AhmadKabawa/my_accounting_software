@@ -64,6 +64,7 @@ enum BrandsKeys implements AppKey {
   status(ar: 'الحالة', en: 'Status'),
   identitySection(ar: 'هوية الماركة', en: 'Brand identity'),
   logoSection(ar: 'الشعار', en: 'Brand logo'),
+  advanced(ar: 'خيارات متقدمة', en: 'Advanced'),
   detailsSection(ar: 'تفاصيل إضافية', en: 'Additional details'),
   editorSubtitle(
     ar: 'أدخل بيانات الماركة التي ستظهر عند ربطها بالمنتجات.',
