@@ -33,7 +33,6 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: AttributesKeys.confirmDeactivate,
 );
 
-
 CrudListConfig<
   CatalogAttribute,
   AttributeListQuery,

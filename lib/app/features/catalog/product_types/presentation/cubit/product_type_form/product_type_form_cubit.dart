@@ -75,8 +75,7 @@ class ProductTypeFormCubit
           productType.id,
         );
         final cleanupType = await _repository.delete(productType.id);
-        final rollbackFailed =
-            cleanupLinks.isLeft() || cleanupType.isLeft();
+        final rollbackFailed = cleanupLinks.isLeft() || cleanupType.isLeft();
         if (!isClosed) {
           emitEffect(
             ProductTypeSaveFailedEffect(
@@ -100,13 +99,11 @@ class ProductTypeFormCubit
   Future<_ProductTypeLinksLoadResult> _loadLinks(int productTypeId) async {
     final sizeGroups = await _linksRepository.getSizeGroupLinks(productTypeId);
     final sizeFailure = sizeGroups.fold((failure) => failure, (_) => null);
-    if (sizeFailure != null) return _ProductTypeLinksLoadResult.failure(sizeFailure);
+    if (sizeFailure != null)
+      return _ProductTypeLinksLoadResult.failure(sizeFailure);
 
     final attributes = await _linksRepository.getAttributeLinks(productTypeId);
-    final attributeFailure = attributes.fold(
-      (failure) => failure,
-      (_) => null,
-    );
+    final attributeFailure = attributes.fold((failure) => failure, (_) => null);
     if (attributeFailure != null) {
       return _ProductTypeLinksLoadResult.failure(attributeFailure);
     }
@@ -120,7 +117,10 @@ class ProductTypeFormCubit
     final careInstructions = await _linksRepository.getCareInstructionLinks(
       productTypeId,
     );
-    final careFailure = careInstructions.fold((failure) => failure, (_) => null);
+    final careFailure = careInstructions.fold(
+      (failure) => failure,
+      (_) => null,
+    );
     if (careFailure != null) {
       return _ProductTypeLinksLoadResult.failure(careFailure);
     }
@@ -185,7 +185,6 @@ class ProductTypeFormCubit
 
   AppKey _messageKey(Failure failure) => failure.messageKey;
 }
-
 
 class _ProductTypeLinksSnapshot {
   const _ProductTypeLinksSnapshot({
