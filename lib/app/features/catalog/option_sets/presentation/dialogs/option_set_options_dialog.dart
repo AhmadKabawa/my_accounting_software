@@ -199,6 +199,7 @@ class _OptionEditorDialogState extends State<_OptionEditorDialog> {
       key: _formKey,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        spacing: context.ui.spacing.sm,
         children: [
           AppTextField(
             controller: _name,
@@ -207,7 +208,6 @@ class _OptionEditorDialogState extends State<_OptionEditorDialog> {
                 ? OptionSetsKeys.required.tr(context: context)
                 : null,
           ),
-          context.ui.spacing.gap(AppSpacing.sm),
           AppTextField(
             controller: _code,
             labelKey: OptionSetsKeys.code,
@@ -216,7 +216,6 @@ class _OptionEditorDialogState extends State<_OptionEditorDialog> {
                 ? OptionSetsKeys.required.tr(context: context)
                 : null,
           ),
-          context.ui.spacing.gap(AppSpacing.sm),
           AppTextField(
             controller: _sortOrder,
             labelKey: OptionSetsKeys.sortOrder,
