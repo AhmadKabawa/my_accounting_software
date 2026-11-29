@@ -70,7 +70,7 @@ class ProductTypesRemoteDataSourceImpl implements ProductTypesRemoteDataSource {
     parser: PaginatedParserPresets.supabase,
     queryParameters: {
       'select': select,
-      'order': ProductTypeEndpoints.order,
+      'order': ProductTypeEndpoints.orderFor(query),
       if (search.isNotEmpty)
         'or': '(name.ilike."*$search*",code.ilike."*$search*")',
       if (query.status == ProductTypeStatusFilter.active)

@@ -6,6 +6,19 @@ enum AttributeStatusFilter { all, active, inactive }
 
 enum AttributeFilterableFilter { all, filterable, notFilterable }
 
+enum AttributeSortField {
+  name,
+  type,
+  usage;
+
+  static AttributeSortField? tryParse(String? value) {
+    for (final field in values) {
+      if (field.name == value) return field;
+    }
+    return null;
+  }
+}
+
 class AttributeListQuery extends Equatable
     implements PagedQuery<AttributeListQuery> {
   const AttributeListQuery({
@@ -13,6 +26,8 @@ class AttributeListQuery extends Equatable
     this.status = AttributeStatusFilter.all,
     this.dataType,
     this.filterable = AttributeFilterableFilter.all,
+    this.sortField = AttributeSortField.name,
+    this.sortAscending = true,
     this.page = 1,
     this.pageSize = 25,
   });
@@ -21,6 +36,8 @@ class AttributeListQuery extends Equatable
   final AttributeStatusFilter status;
   final AttributeDataType? dataType;
   final AttributeFilterableFilter filterable;
+  final AttributeSortField sortField;
+  final bool sortAscending;
   @override
   final int page;
   @override
@@ -38,12 +55,19 @@ class AttributeListQuery extends Equatable
   AttributeListQuery withPage(int value) => copyWith(page: value);
   @override
   AttributeListQuery cleared() => AttributeListQuery(pageSize: pageSize);
+  AttributeListQuery withSort({
+    required AttributeSortField field,
+    required bool ascending,
+  }) => copyWith(sortField: field, sortAscending: ascending, page: 1);
+
   AttributeListQuery copyWith({
     String? search,
     AttributeStatusFilter? status,
     AttributeDataType? dataType,
     bool clearDataType = false,
     AttributeFilterableFilter? filterable,
+    AttributeSortField? sortField,
+    bool? sortAscending,
     int? page,
     int? pageSize,
   }) => AttributeListQuery(
@@ -51,6 +75,8 @@ class AttributeListQuery extends Equatable
     status: status ?? this.status,
     dataType: clearDataType ? null : dataType ?? this.dataType,
     filterable: filterable ?? this.filterable,
+    sortField: sortField ?? this.sortField,
+    sortAscending: sortAscending ?? this.sortAscending,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
@@ -60,6 +86,8 @@ class AttributeListQuery extends Equatable
     status,
     dataType,
     filterable,
+    sortField,
+    sortAscending,
     page,
     pageSize,
   ];

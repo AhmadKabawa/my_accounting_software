@@ -40,6 +40,9 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     final sizeGroups = await _repository.getSizeGroupLinks(productTypeId);
     final attributes = await _repository.getAttributeLinks(productTypeId);
     final optionSets = await _repository.getOptionSetLinks(productTypeId);
+    final careInstructions = await _repository.getCareInstructionLinks(
+      productTypeId,
+    );
     final sizeOptions = await _repository.getSizeGroupOptions();
     final attributeOptions = await _repository.getAttributeOptions();
     final optionOptions = await _repository.getOptionSetOptions();
@@ -53,6 +56,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         _failureFrom(sizeGroups) ??
         _failureFrom(attributes) ??
         _failureFrom(optionSets) ??
+        _failureFrom(careInstructions) ??
         _failureFrom(sizeOptions) ??
         _failureFrom(attributeOptions) ??
         _failureFrom(optionOptions) ??
@@ -72,6 +76,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         sizeGroups: sizeGroups.getOrElse(() => const []),
         attributes: attributes.getOrElse(() => const []),
         optionSets: optionSets.getOrElse(() => const []),
+        careInstructions: careInstructions.getOrElse(() => const []),
         sizeGroupOptions: sizeOptions.getOrElse(() => const []),
         attributeOptions: attributeOptions.getOrElse(() => const []),
         optionSetOptions: optionOptions.getOrElse(() => const []),

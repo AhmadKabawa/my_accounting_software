@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_draft.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_list_query.dart';
@@ -120,6 +121,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right([]);
 
   @override
+  Future<Either<Failure, List<ProductTypeCareInstructionLink>>>
+  getCareInstructionLinks(int id) async => const Right([]);
+
+  @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
   getSizeGroupOptions() async => const Right([]);
 
@@ -166,6 +171,16 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   Future<Either<Failure, Unit>> deleteAttributeLink(
     int productTypeId,
     int attributeId,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> createCareInstructionLink(
+    Map<String, dynamic> body,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteAllProductTypeLinks(
+    int productTypeId,
   ) async => const Right(unit);
 
   @override
@@ -233,6 +248,10 @@ void main() {
             expect(find.text(ProductTypesKeys.noSizeGroups.en), findsWidgets);
             expect(find.text(ProductTypesKeys.noAttributes.en), findsWidgets);
             expect(find.text(ProductTypesKeys.noOptionSets.en), findsWidgets);
+            expect(
+              find.text(ProductTypesKeys.noCareInstructions.en),
+              findsWidgets,
+            );
             expect(tester.takeException(), isNull);
           },
         );

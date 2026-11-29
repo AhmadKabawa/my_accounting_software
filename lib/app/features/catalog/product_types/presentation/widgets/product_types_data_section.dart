@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/failures/product_type_failures.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_list_query.dart';
@@ -43,6 +44,7 @@ class ProductTypesDataSection extends StatelessWidget {
         columns: [
           DataTableColumn(
             labelKey: ProductTypesKeys.nameLabel,
+            sortKey: 'name',
             priority: DataTableColumnPriority.primary,
             flex: 3,
             cellBuilder: (_, item) => Column(
@@ -62,6 +64,7 @@ class ProductTypesDataSection extends StatelessWidget {
           ),
           DataTableColumn(
             labelKey: ProductTypesKeys.products,
+            sortKey: 'usage',
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (context, item) => item.productCount == null
@@ -85,17 +88,17 @@ class ProductTypesDataSection extends StatelessWidget {
           ),
         ],
         labels: labels,
-        extraRowActions: (actionContext, item) => item.canDelete
-            ? [
-                AppRowAction(
-                  icon: AppIcons.delete,
-                  labelKey: ProductTypesKeys.delete,
-                  destructive: true,
-                  onPressed: () =>
-                      _deleteProductType(actionContext, item, data.cubit),
-                ),
-              ]
-            : const [],
+        extraRowActions: (context, item) => [
+          AppRowAction(
+            icon: AppIcons.delete,
+            labelKey: ProductTypesKeys.delete,
+            destructive: true,
+            onPressed: item.canDelete
+                ? () => _deleteProductType(context, data.cubit, item)
+                : null,
+            disabledReasonKey: ProductTypesKeys.deleteBlocked,
+          ),
+        ],
         statusColumn: CrudStatusColumnConfig<ProductType>(
           labelKey: ProductTypesKeys.status,
           isActive: (item) => item.isActive,
@@ -103,7 +106,7 @@ class ProductTypesDataSection extends StatelessWidget {
         ),
         cardBuilder: (_, item) => ProductTypeCard(item),
         gridBuilder: (_, item) => ProductTypeCard(item),
-        icon: AppIcons.catalog,
+        icon: AppIcons.productTypes,
         emptyTitleKey: ProductTypesKeys.empty,
         emptyDescriptionKey: ProductTypesKeys.emptyDescription,
         noResultsTitleKey: ProductTypesKeys.noResults,
@@ -114,34 +117,47 @@ class ProductTypesDataSection extends StatelessWidget {
 
 Future<void> _deleteProductType(
   BuildContext context,
-  ProductType item,
   ProductTypesListCubit cubit,
+  ProductType item,
 ) async {
   Failure? deleteFailure;
-  await showConfirmDialog(
+  final confirmed = await showConfirmDialog(
     context,
     titleKey: ProductTypesKeys.deleteTitle,
     messageKey: ProductTypesKeys.deleteMessage,
     messageArgs: {'name': item.name},
     targetName: item.name,
     severity: ConfirmDialogSeverity.critical,
-    confirmLabelKey: ProductTypesKeys.delete,
-    onConfirm: () async => (await cubit.delete(item)).fold((failure) {
-      deleteFailure = failure;
-      return failure is ProductTypeInUseFailure ? null : failure.messageKey;
-    }, (_) => null),
+    onConfirm: () async {
+      final result = await cubit.delete(item);
+      return result.fold((failure) {
+        deleteFailure = failure;
+        return null;
+      }, (_) => null);
+    },
   );
 
-  if (deleteFailure is! ProductTypeInUseFailure || !context.mounted) return;
-  await showConfirmDialog(
+  if (confirmed != true || deleteFailure == null || !context.mounted) return;
+
+  if (deleteFailure is ProductTypeInUseFailure) {
+    await showConfirmDialog(
+      context,
+      titleKey: ProductTypesKeys.inUseTitle,
+      messageKey: ProductTypesKeys.inUseMessage,
+      targetName: item.name,
+      severity: ConfirmDialogSeverity.warning,
+      confirmLabelKey: ProductTypesKeys.deactivate,
+      onConfirm: () async {
+        final result = await cubit.deactivate(item.id);
+        return result.fold((failure) => failure.messageKey, (_) => null);
+      },
+    );
+    return;
+  }
+
+  MessageViewWidgets.showMessage(
     context,
-    titleKey: ProductTypesKeys.inUseTitle,
-    messageKey: ProductTypesKeys.inUseMessage,
-    targetName: item.name,
-    severity: ConfirmDialogSeverity.warning,
-    confirmLabelKey: ProductTypesKeys.deactivate,
-    onConfirm: () async => (await cubit.deactivate(
-      item.id,
-    )).fold((failure) => failure.messageKey, (_) => null),
+    messageKey: deleteFailure!.messageKey,
+    type: MessageType.error,
   );
 }

@@ -16,6 +16,11 @@ enum ProductTypesKeys implements AppKey {
   active(ar: 'نشط', en: 'Active'),
   inactive(ar: 'موقوف', en: 'Inactive'),
   status(ar: 'الحالة', en: 'Status'),
+  sortByName(ar: 'الاسم', en: 'Name'),
+  sortByOrder(ar: 'ترتيب العرض', en: 'Display order'),
+  sortByUsage(ar: 'الاستخدام', en: 'Usage'),
+  bulkActivate(ar: 'تفعيل المحدد', en: 'Activate selected'),
+  bulkDeactivate(ar: 'إيقاف المحدد', en: 'Deactivate selected'),
   allStatuses(ar: 'كل الحالات', en: 'All statuses'),
   searchHint(ar: 'ابحث باسم النوع أو رمزه', en: 'Search by type name or code'),
   products(ar: 'المنتجات', en: 'Products'),
@@ -29,6 +34,34 @@ enum ProductTypesKeys implements AppKey {
   optionSets(ar: 'مجموعات الخيارات', en: 'Option sets'),
   optionSetsCount(ar: '{count} مجموعة', en: '{count} option sets'),
   careInstructions(ar: 'تعليمات العناية', en: 'Care instructions'),
+  careInstructionsCount(ar: '{count} تعليمات', en: '{count} instructions'),
+  careType(ar: 'نوع العناية', en: 'Care type'),
+  optional(ar: 'اختيارية', en: 'Optional'),
+  noCareInstructions(
+    ar: 'لا توجد تعليمات عناية مرتبطة بهذا النوع',
+    en: 'No care instructions linked to this type',
+  ),
+  noCareInstructionsDescription(
+    ar: 'اربط تعليمات العناية من شاشة تعديل نوع المنتج.',
+    en: 'Link care instructions from the product type editor.',
+  ),
+  careInstructionsReadOnly(
+    ar: 'تُدار سجلات تعليمات العناية من قسم تعليمات العناية.',
+    en: 'Care instruction records are managed in the Care Instructions section.',
+  ),
+  basics(ar: 'البيانات الأساسية', en: 'Basic information'),
+  noDescription(ar: 'لا يوجد وصف', en: 'No description'),
+  editBasics(ar: 'تعديل البيانات', en: 'Edit details'),
+  duplicateTitle(ar: 'نسخ نوع المنتج', en: 'Duplicate product type'),
+  copySuffix(ar: 'نسخة', en: 'Copy'),
+  copyFailed(
+    ar: 'تعذر نسخ جميع ارتباطات نوع المنتج، وتم التراجع عن النسخة الجديدة.',
+    en: 'Could not copy all product type relationships; the new copy was rolled back.',
+  ),
+  copyRollbackFailed(
+    ar: 'فشل نسخ الارتباطات وتعذر إكمال التراجع. راجع نوع المنتج الجديد يدوياً قبل المتابعة.',
+    en: 'Relationship copy failed and rollback was incomplete. Review the new product type manually before continuing.',
+  ),
   updatedAt(ar: 'آخر تحديث', en: 'Last updated'),
   empty(ar: 'لا توجد أنواع منتجات بعد', en: 'No product types yet'),
   emptyDescription(
@@ -74,6 +107,10 @@ enum ProductTypesKeys implements AppKey {
     en: 'The type and existing products remain linked; it will no longer be offered for new selections.',
   ),
   inUseTitle(ar: 'نوع المنتج مستخدم', en: 'Product type is in use'),
+  deleteBlocked(
+    ar: 'لا يمكن الحذف لأن النوع مستخدم أو تعذر التحقق من ارتباطاته. أوقفه بدلاً من ذلك.',
+    en: 'Cannot delete while this type is in use or its relationships cannot be verified. Deactivate it instead.',
+  ),
   inUseMessage(
     ar: 'لا يمكن حذف هذا النوع. يمكنك إيقافه بدلاً من ذلك.',
     en: 'This type cannot be deleted. You can deactivate it instead.',
@@ -115,8 +152,8 @@ enum ProductTypesKeys implements AppKey {
     en: 'Only the link row will be removed; existing products will not change. Continue?',
   ),
   publishedProductsWarning(
-    ar: 'توجد منتجات منشورة مرتبطة بهذا النوع. قد يمنع التحقق من النشر بعض التغييرات على روابطه.',
-    en: 'Published products use this type. The publish guard may reject changes to its linked settings.',
+    ar: 'توجد منتجات منشورة مرتبطة بهذا النوع. إزالة ربط خاصية إلزامية لا تحذف قيم المنتجات المنشورة ولا توقف نشرها الحالي تلقائياً. يجب التحقق من سلوك تحقق الباك عند تعديل المنتج أو إعادة نشره قبل الاعتماد على هذا التغيير.',
+    en: 'Published products use this type. Removing a required-attribute link does not delete their existing values or automatically unpublish them. Verify the backend validation behavior for later product edits or republishing before relying on this change.',
   ),
   busy(ar: 'جارٍ المعالجة', en: 'Processing'),
   retry(ar: 'إعادة المحاولة', en: 'Retry');

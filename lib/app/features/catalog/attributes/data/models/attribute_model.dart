@@ -13,6 +13,8 @@ class AttributeModel {
     required this.optionSetName,
     required this.optionSetCode,
     required this.isFilterable,
+    required this.isRequired,
+    required this.isVariantOption,
     required this.isActive,
     required this.linkedProductTypesCount,
     required this.valueCount,
@@ -28,6 +30,8 @@ class AttributeModel {
   final String? optionSetName;
   final String? optionSetCode;
   final bool isFilterable;
+  final bool isRequired;
+  final bool isVariantOption;
   final bool isActive;
   final int? linkedProductTypesCount;
   final int? valueCount;
@@ -57,6 +61,8 @@ class AttributeModel {
       optionSetName: optionSet?['name'] as String?,
       optionSetCode: optionSet?['code'] as String?,
       isFilterable: json['is_filterable'] as bool? ?? false,
+      isRequired: json['is_required'] as bool? ?? false,
+      isVariantOption: json['is_variant_option'] as bool? ?? false,
       isActive: json['is_active'] as bool? ?? true,
       linkedProductTypesCount: _count(json['product_type_attributes']),
       valueCount: _count(json['product_attribute_values']),
@@ -93,6 +99,8 @@ class AttributeModel {
     optionSetName: optionSetName,
     optionSetCode: optionSetCode,
     isFilterable: isFilterable,
+    isRequired: isRequired,
+    isVariantOption: isVariantOption,
     isActive: isActive,
     linkedProductTypesCount: linkedProductTypesCount,
     valueCount: valueCount,

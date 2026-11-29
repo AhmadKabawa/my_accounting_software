@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/foundation/base/repository_executor
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/datasources/product_type_links_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_option_set_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_size_group_link.dart';
@@ -34,6 +35,12 @@ class ProductTypeLinksRepositoryImpl
   Future<Either<Failure, List<ProductTypeOptionSetLink>>> getOptionSetLinks(
     int id,
   ) => execute(() async => (await _remote.getOptionSetLinks(id)).toEither());
+
+  @override
+  Future<Either<Failure, List<ProductTypeCareInstructionLink>>>
+  getCareInstructionLinks(int id) => execute(
+    () async => (await _remote.getCareInstructionLinks(id)).toEither(),
+  );
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>> getSizeGroupOptions() =>
@@ -127,6 +134,20 @@ class ProductTypeLinksRepositoryImpl
       attributeId,
     )).toEither(),
   );
+
+  @override
+  Future<Either<Failure, Unit>> createCareInstructionLink(
+    Map<String, dynamic> body,
+  ) => execute(
+    () async => (await _remote.createCareInstructionLink(body)).toEither(),
+  );
+
+  @override
+  Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId) =>
+      execute(
+        () async =>
+            (await _remote.deleteAllProductTypeLinks(productTypeId)).toEither(),
+      );
 
   @override
   Future<Either<Failure, Unit>> createOptionSetLink(

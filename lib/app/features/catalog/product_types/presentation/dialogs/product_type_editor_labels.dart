@@ -4,7 +4,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 const productTypeEditorLabels = CrudEditorLabels(
   addTitle: ProductTypesKeys.add,
   editTitle: ProductTypesKeys.edit,
-  duplicateTitle: ProductTypesKeys.edit,
+  duplicateTitle: ProductTypesKeys.duplicateTitle,
   subtitle: ProductTypesKeys.title,
   save: ProductTypesKeys.save,
   cancel: ProductTypesKeys.cancel,

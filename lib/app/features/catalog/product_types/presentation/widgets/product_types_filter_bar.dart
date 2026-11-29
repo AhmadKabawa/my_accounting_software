@@ -6,6 +6,12 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/en
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 
 abstract final class ProductTypesFilterBar {
+  static const sortOptions = [
+    FilterBarSortOption(key: 'name', label: ProductTypesKeys.sortByName),
+    FilterBarSortOption(key: 'sortOrder', label: ProductTypesKeys.sortByOrder),
+    FilterBarSortOption(key: 'usage', label: ProductTypesKeys.sortByUsage),
+  ];
+
   static AppKey statusLabel(ProductTypeStatusFilter value) => switch (value) {
     ProductTypeStatusFilter.all => ProductTypesKeys.allStatuses,
     ProductTypeStatusFilter.active => ProductTypesKeys.active,

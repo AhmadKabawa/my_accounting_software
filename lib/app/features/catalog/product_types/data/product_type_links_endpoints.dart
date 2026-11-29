@@ -5,6 +5,9 @@ abstract final class ProductTypeLinksEndpoints {
     '/rest/v1/product_type_size_groups',
   );
   static const attributeLinks = AppEndpoint('/rest/v1/product_type_attributes');
+  static const careInstructionLinks = AppEndpoint(
+    '/rest/v1/product_type_care_instructions',
+  );
   static const optionSetLinks = AppEndpoint(
     '/rest/v1/product_type_option_sets',
   );
@@ -19,6 +22,9 @@ abstract final class ProductTypeLinksEndpoints {
       'size_groups(id,name,code,size_systems(name)),genders(id,name)';
   static const attributeLinkSelect =
       'attribute_id,is_required,sort_order,attributes(id,name,code,data_type)';
+  static const careInstructionLinkSelect =
+      'care_instruction_id,is_required,sort_order,'
+      'care_instructions(id,name,code,care_type,description,is_active,sort_order)';
   static const optionSetLinkSelect =
       'option_set_id,is_required,sort_order,option_sets(id,name,code)';
 }

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_option_set_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_size_group_link.dart';
@@ -40,6 +41,7 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
     required this.sizeGroups,
     required this.attributes,
     required this.optionSets,
+    required this.careInstructions,
     required this.sizeGroupOptions,
     required this.attributeOptions,
     required this.optionSetOptions,
@@ -54,6 +56,7 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
   final List<ProductTypeSizeGroupLink> sizeGroups;
   final List<ProductTypeAttributeLink> attributes;
   final List<ProductTypeOptionSetLink> optionSets;
+  final List<ProductTypeCareInstructionLink> careInstructions;
   final List<ProductTypeLinkOption> sizeGroupOptions;
   final List<ProductTypeLinkOption> attributeOptions;
   final List<ProductTypeLinkOption> optionSetOptions;
@@ -66,6 +69,7 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
     List<ProductTypeSizeGroupLink>? sizeGroups,
     List<ProductTypeAttributeLink>? attributes,
     List<ProductTypeOptionSetLink>? optionSets,
+    List<ProductTypeCareInstructionLink>? careInstructions,
     Set<String>? processing,
     Failure? updateFailure,
     bool clearUpdateFailure = false,
@@ -76,6 +80,7 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
     sizeGroups: sizeGroups ?? this.sizeGroups,
     attributes: attributes ?? this.attributes,
     optionSets: optionSets ?? this.optionSets,
+    careInstructions: careInstructions ?? this.careInstructions,
     sizeGroupOptions: sizeGroupOptions,
     attributeOptions: attributeOptions,
     optionSetOptions: optionSetOptions,
@@ -94,6 +99,7 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
     sizeGroups,
     attributes,
     optionSets,
+    careInstructions,
     sizeGroupOptions,
     attributeOptions,
     optionSetOptions,

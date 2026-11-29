@@ -67,7 +67,7 @@ CrudListConfig<
 >
 sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
     CrudListConfig(
-      screenId: 'catalog.sizeSystemGroups',
+      screenId: 'catalog.size_groups',
       titleKey: SizeSystemsKeys.groupsTitle,
       manageAccess: Permissions.masterData.manage,
       searchHintKey: SizeSystemsKeys.searchHint,
@@ -175,7 +175,7 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
                 _openSizes(data.context, systemId, group, labels),
             extraRowActions: (context, group) => [
               AppRowAction(
-                icon: AppIcons.catalog,
+                icon: AppIcons.sort,
                 labelKey: SizeSystemsKeys.openSizes,
                 onPressed: () => _openSizes(context, systemId, group, labels),
               ),
@@ -229,7 +229,7 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
             ),
             cardBuilder: _card,
             gridBuilder: _card,
-            icon: AppIcons.catalog,
+            icon: AppIcons.sort,
             emptyTitleKey: SizeSystemsKeys.emptyGroups,
             emptyDescriptionKey: SizeSystemsKeys.addGroup,
             noResultsTitleKey: SizeSystemsKeys.noResults,

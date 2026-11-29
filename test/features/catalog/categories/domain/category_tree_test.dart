@@ -54,6 +54,17 @@ void main() {
     expect(tree.childrenOf(1), hasLength(2));
   });
 
+  test('returns active descendants in deepest-first cascade order', () {
+    final tree = CategoryTree([
+      _category(1),
+      _category(2, parentId: 1),
+      _category(3, parentId: 2),
+      _category(4, parentId: 1, active: false),
+    ]);
+
+    expect(tree.activeDescendantsOf(1).map((item) => item.id), [3, 2]);
+  });
+
   test('default expansion shows roots and their first-level children', () {
     final tree = CategoryTree([
       _category(1),

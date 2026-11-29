@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'package:dartz/dartz.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart'
+    show Failure, ValidationFailure;
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -12,11 +13,13 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_list_query.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_draft.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_tree.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failures.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/delete_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/get_categories_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/set_category_active_use_case.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/usecase/update_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/categories_list/categories_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 
@@ -33,15 +36,18 @@ class CategoriesListCubit
     required GetCategoriesUseCase getCategories,
     required SetCategoryActiveUseCase setCategoryActive,
     required DeleteCategoryUseCase deleteCategory,
+    required UpdateCategoryUseCase updateCategory,
     required super.flashMessages,
   }) : _getCategories = getCategories,
        _setCategoryActive = setCategoryActive,
        _deleteCategory = deleteCategory,
+       _updateCategory = updateCategory,
        super(initialQuery: const CategoryListQuery());
 
   final GetCategoriesUseCase _getCategories;
   final SetCategoryActiveUseCase _setCategoryActive;
   final DeleteCategoryUseCase _deleteCategory;
+  final UpdateCategoryUseCase _updateCategory;
 
   CategoryTree? _tree;
   final ValueNotifier<int?> selectedId = ValueNotifier(null);
@@ -94,7 +100,9 @@ class CategoriesListCubit
     CategoryTree tree,
     CategoryListQuery query,
   ) {
-    if (!query.hasActiveFilters) {
+    if (!query.hasActiveFilters &&
+        query.sortField == CategorySortField.sortOrder &&
+        query.sortAscending) {
       final rows = tree.visible(expandedIds: query.expandedIds);
       return PagedResult(
         items: rows,
@@ -192,8 +200,13 @@ class CategoriesListCubit
 
   @override
   Future<void> clearFilters() async {
-    if (!state.query.hasActiveFilters) return;
-    _reproject(state.query.cleared());
+    final query = state.query;
+    if (!query.hasActiveFilters &&
+        query.sortField == CategorySortField.sortOrder &&
+        query.sortAscending) {
+      return;
+    }
+    _reproject(query.cleared());
   }
 
   Future<void> setStatus(CategoryStatusFilter status) async {
@@ -218,7 +231,6 @@ class CategoriesListCubit
   }
 
   void setSort(CategorySortField field, bool ascending) {
-    if (!state.query.hasActiveFilters) return;
     _reproject(state.query.withSort(field: field, ascending: ascending));
   }
 
@@ -248,7 +260,37 @@ class CategoriesListCubit
 
   Future<BulkResult<CategoryNode>> bulkDeactivate(
     Iterable<CategoryNode> items,
-  ) => _bulkSetActive(items, false);
+  ) {
+    final originalTree = _tree;
+    final deactivatedIds = <int>{};
+    final ordered = items.toList()
+      ..sort((a, b) {
+        final byDepth = b.depth.compareTo(a.depth);
+        return byDepth != 0 ? byDepth : a.id.compareTo(b.id);
+      });
+    return runBulk(
+      items: ordered,
+      kind: PagedMutationKind.statusChanged,
+      successMessage: CategoriesKeys.statusUpdated,
+      action: (item) async {
+        final remainingActiveDescendants =
+            originalTree
+                ?.activeDescendantsOf(item.id)
+                .where((child) => !deactivatedIds.contains(child.id)) ??
+            const [];
+        if (remainingActiveDescendants.isNotEmpty) {
+          return const Left(CategoryInUseFailure());
+        }
+        final result = await _invalidating(
+          () => _setCategoryActive(
+            SetCategoryActiveParams(id: item.id, isActive: false),
+          ),
+        );
+        if (result.isRight()) deactivatedIds.add(item.id);
+        return result;
+      },
+    );
+  }
 
   Future<BulkResult<CategoryNode>> _bulkSetActive(
     Iterable<CategoryNode> items,
@@ -299,6 +341,131 @@ class CategoriesListCubit
           deletedIds.add(item.id);
           _tree = null;
         });
+        return result;
+      },
+    );
+  }
+
+  /// Persists the new sort_order for one complete sibling set.
+  Future<BulkResult<CategoryNode>> reorderSiblings({
+    required int? parentId,
+    required List<int> orderedIds,
+  }) {
+    final tree = _tree;
+    if (tree == null || tree.isEmpty || orderedIds.isEmpty) {
+      return Future.value(
+        BulkResult<CategoryNode>(successCount: 0, failures: const []),
+      );
+    }
+    final siblings = tree.childrenOf(parentId);
+    final siblingIds = siblings.map((item) => item.id).toSet();
+    if (siblingIds.length != orderedIds.length ||
+        !siblingIds.containsAll(orderedIds)) {
+      final nodes = tree.visible(expandedIds: tree.parentIds);
+      final fallback = nodes.first;
+      return Future.value(
+        BulkResult(
+          successCount: 0,
+          failures: [
+            BulkFailure(
+              item: fallback,
+              reason: const ValidationFailure(
+                messageKey: CategoriesKeys.reorderFailed,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final nodes = {
+      for (final node in tree.visible(expandedIds: tree.parentIds))
+        node.id: node,
+    };
+    final orderedNodes = [
+      for (final id in orderedIds)
+        if (nodes[id] case final node?) node,
+    ];
+    final sortOrders = {
+      for (var index = 0; index < orderedIds.length; index++)
+        orderedIds[index]: index,
+    };
+
+    return runBulk(
+      items: orderedNodes,
+      kind: PagedMutationKind.updated,
+      successMessage: CategoriesKeys.reordered,
+      action: (node) {
+        final category = node.category;
+        return _invalidating(
+          () => _updateCategory(
+            UpdateCategoryParams(
+              id: category.id,
+              draft: CategoryDraft(
+                parentId: category.parentId,
+                name: category.name,
+                slug: category.slug,
+                description: category.description,
+                image: category.image,
+                sortOrder: sortOrders[category.id]!,
+                isActive: category.isActive,
+              ),
+            ),
+          ).then((result) => result.map((_) => unit)),
+        );
+      },
+    );
+  }
+
+  /// Deactivates a category and, when requested, its active descendants.
+  /// Children are processed deepest-first. The parent is blocked if any child
+  /// failed, so the UI never leaves an inactive parent above active children.
+  Future<BulkResult<CategoryNode>> deactivateWithChildren(
+    CategoryNode parent, {
+    required bool includeChildren,
+  }) {
+    final tree = _tree;
+    if (includeChildren && tree == null) {
+      return Future.value(
+        BulkResult(
+          successCount: 0,
+          failures: [
+            BulkFailure(
+              item: parent,
+              reason: const CategoryUsageUnknownFailure(),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final allNodes = tree == null
+        ? [parent]
+        : tree.visible(expandedIds: tree.parentIds);
+    final byId = {for (final node in allNodes) node.id: node};
+    final children = includeChildren
+        ? [
+            for (final category in tree!.activeDescendantsOf(parent.id))
+              if (byId[category.id] case final node?) node,
+          ]
+        : <CategoryNode>[];
+    final ordered = [...children, parent];
+    var childFailed = false;
+
+    return runBulk(
+      items: ordered,
+      kind: PagedMutationKind.statusChanged,
+      successMessage: CategoriesKeys.statusUpdated,
+      action: (item) async {
+        if (item.id == parent.id && childFailed) {
+          return const Left(CategoryInUseFailure());
+        }
+        final result = await _invalidating(
+          () => _setCategoryActive(
+            SetCategoryActiveParams(id: item.id, isActive: false),
+          ),
+        );
+        if (item.id != parent.id && result.isLeft()) childFailed = true;
         return result;
       },
     );

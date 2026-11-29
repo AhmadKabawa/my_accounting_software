@@ -54,7 +54,7 @@ CrudListConfig<
   SizeSystemsListEffect
 >
 get sizeSystemsListConfig => CrudListConfig(
-  screenId: 'catalog.sizeSystems',
+  screenId: 'catalog.size_systems',
   titleKey: SizeSystemsKeys.systemsTitle,
   manageAccess: Permissions.masterData.manage,
   searchHintKey: SizeSystemsKeys.searchHint,
@@ -137,7 +137,7 @@ get sizeSystemsListConfig => CrudListConfig(
         onRowTap: (system) => _openGroups(data.context, system),
         extraRowActions: (context, system) => [
           AppRowAction(
-            icon: AppIcons.catalog,
+            icon: AppIcons.sizeSystems,
             labelKey: SizeSystemsKeys.openGroups,
             onPressed: () => _openGroups(context, system),
           ),
@@ -180,7 +180,7 @@ get sizeSystemsListConfig => CrudListConfig(
         ),
         cardBuilder: _card,
         gridBuilder: _card,
-        icon: AppIcons.catalog,
+        icon: AppIcons.sizeSystems,
         emptyTitleKey: SizeSystemsKeys.emptySystems,
         emptyDescriptionKey: SizeSystemsKeys.addSystem,
         noResultsTitleKey: SizeSystemsKeys.noResults,

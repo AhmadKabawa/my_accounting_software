@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/catalog/option_sets/presentation/sections/option_set_stats_section.dart';
+import 'package:accounting_software/app/features/catalog/option_sets/presentation/cubit/option_set_stats/option_set_stats_state.dart';
+import 'package:accounting_software/app/features/catalog/option_sets/presentation/cubit/option_set_stats/option_set_stats_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -73,6 +77,24 @@ get optionSetsListConfig => CrudListConfig(
   ]),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
+  providersWrapper: (child) => BlocProvider<OptionSetStatsCubit>(
+    create: (_) => sl<OptionSetStatsCubit>()..load(),
+    child: child,
+  ),
+  isMutationEffect: (effect) => effect is OptionSetsMutatedEffect,
+  onMutated: (context) => context.read<OptionSetStatsCubit>().refresh(),
+  statsBuilder: (slot) => BlocBuilder<OptionSetStatsCubit, OptionSetStatsState>(
+    builder: (context, stats) => OptionSetStatsSection(
+      stats: stats.stats,
+      selectedFilter: slot.state.query.status,
+      onStatusSelected: slot.cubit.setStatus,
+      loading:
+          stats.status == OptionSetStatsStatus.loading ||
+          stats.status == OptionSetStatsStatus.initial,
+      failure: stats.failure?.messageKey,
+      onRetry: context.read<OptionSetStatsCubit>().refresh,
+    ),
+  ),
   isMutationEffect: (effect) => effect is OptionSetsMutatedEffect,
   flows: CrudFlowsConfig<OptionSet, OptionSetsListCubit>(
     showEditor: (context, {item, duplicate = false}) => showOptionSetEditor(context, optionSet: item),

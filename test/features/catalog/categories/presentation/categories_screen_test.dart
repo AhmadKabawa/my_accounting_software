@@ -114,6 +114,7 @@ void _register(
       getCategories: GetCategoriesUseCase(repository),
       setCategoryActive: SetCategoryActiveUseCase(repository),
       deleteCategory: DeleteCategoryUseCase(repository),
+      updateCategory: UpdateCategoryUseCase(repository),
       flashMessages: sl<FlashMessages>(),
     ),
   );
