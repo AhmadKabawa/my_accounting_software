@@ -259,7 +259,37 @@ class CategoriesListCubit
 
   Future<BulkResult<CategoryNode>> bulkDeactivate(
     Iterable<CategoryNode> items,
-  ) => _bulkSetActive(items, false);
+  ) {
+    final originalTree = _tree;
+    final deactivatedIds = <int>{};
+    final ordered = items.toList()
+      ..sort((a, b) {
+        final byDepth = b.depth.compareTo(a.depth);
+        return byDepth != 0 ? byDepth : a.id.compareTo(b.id);
+      });
+    return runBulk(
+      items: ordered,
+      kind: PagedMutationKind.statusChanged,
+      successMessage: CategoriesKeys.statusUpdated,
+      action: (item) async {
+        final remainingActiveDescendants =
+            originalTree?.activeDescendantsOf(item.id).where(
+              (child) => !deactivatedIds.contains(child.id),
+            ) ??
+            const [];
+        if (remainingActiveDescendants.isNotEmpty) {
+          return const Left(CategoryInUseFailure());
+        }
+        final result = await _invalidating(
+          () => _setCategoryActive(
+            SetCategoryActiveParams(id: item.id, isActive: false),
+          ),
+        );
+        if (result.isRight()) deactivatedIds.add(item.id);
+        return result;
+      },
+    );
+  }
 
   Future<BulkResult<CategoryNode>> _bulkSetActive(
     Iterable<CategoryNode> items,
