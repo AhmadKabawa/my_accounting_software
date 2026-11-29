@@ -9,7 +9,11 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import '../../../helpers/localized_app.dart';
 
-class _TestCubit extends Cubit<int> {\n  _TestCubit() : super(0);\n}\n\nvoid main() {
+class _TestCubit extends Cubit<int> {
+  _TestCubit() : super(0);
+}
+
+void main() {
   setUp(() => useTranslations(const Locale('en')));
 
   testWidgets('delete flow uses the entity confirmation title', (tester) async {
