@@ -54,7 +54,10 @@ class AppImage extends StatelessWidget {
   final double? width; // العرض (يمكن أن null ويتكيف)
   final double? height; // الارتفاع (يمكن أن null ويتكيف)
   final AppImageShape shape;
-  final double borderRadius; // فعّال فقط مع AppImageShape.rounded
+  final double? borderRadius; // Explicit override; otherwise resolved from the responsive token.
+  final AppComponentSize? _defaultWidth;
+  final AppComponentSize? _defaultHeight;
+  final AppRadius? _defaultBorderRadius;
   final BoxFit fit;
   final VoidCallback? onTap;
   final String? heroTag; // لتفعيل Hero animation
@@ -73,14 +76,15 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.shape = AppImageShape.rectangle,
-    this.borderRadius = AppRadius.lg.mobile,
+    this.borderRadius,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
     this.semanticsLabel,
     this.errorWidget,
     this.loadingWidget,
-  }) : isNetwork = false;
+  }) : _defaultBorderRadius = AppRadius.lg,
+       isNetwork = false;
 
   /// صورة من network
   const AppImage.network(
@@ -89,21 +93,22 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.shape = AppImageShape.rectangle,
-    this.borderRadius = AppRadius.lg.mobile,
+    this.borderRadius,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
     this.semanticsLabel,
     this.errorWidget,
     this.loadingWidget,
-  }) : isNetwork = true;
+  }) : _defaultBorderRadius = AppRadius.lg,
+       isNetwork = true;
 
   /// avatar دائري — shortcut شائع
   const AppImage.avatar(
     this.path, {
     super.key,
-    this.width = AppComponentSize.large.mobile,
-    this.height = AppComponentSize.large.mobile,
+    this.width,
+    this.height,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
@@ -111,14 +116,17 @@ class AppImage extends StatelessWidget {
     this.errorWidget,
     this.loadingWidget,
     this.isNetwork = true,
-  }) : shape = AppImageShape.circle,
-       borderRadius = AppRadius.none.mobile;
+  }) : _defaultWidth = AppComponentSize.large,
+       _defaultHeight = AppComponentSize.large,
+       _defaultBorderRadius = AppRadius.none,
+       shape = AppImageShape.circle,
+       borderRadius = null;
 
   /// banner عرض كامل
   const AppImage.banner(
     this.path, {
     super.key,
-    this.height = AppComponentSize.cardHeight.mobile,
+    this.height,
     this.width = double.infinity,
     this.fit = BoxFit.cover,
     this.onTap,
@@ -127,8 +135,10 @@ class AppImage extends StatelessWidget {
     this.errorWidget,
     this.loadingWidget,
     this.isNetwork = true,
-  }) : shape = AppImageShape.rounded,
-       borderRadius = AppRadius.xl.mobile;
+  }) : _defaultHeight = AppComponentSize.cardHeight,
+       _defaultBorderRadius = AppRadius.xl,
+       shape = AppImageShape.rounded,
+       borderRadius = null;
 
   /// صورة مربعة (Square)
   const AppImage.square(
@@ -145,7 +155,8 @@ class AppImage extends StatelessWidget {
     this.loadingWidget,
     this.isNetwork = true,
   }) : width = size,
-       height = size;
+       height = size,
+       _defaultBorderRadius = AppRadius.lg;
 
   // ───────────────────────────────────────────────────────────────
   // BUILD
@@ -153,8 +164,9 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = width;
-    final h = height;
+    final w = width ?? _defaultWidth?.of(context);
+    final h = height ?? _defaultHeight?.of(context);
+    final radius = borderRadius ?? _defaultBorderRadius?.of(context) ?? AppRadius.lg.of(context);
 
     if (w == null && h == null) {
       // إذا كان العرض والارتفاع null، نستخدم SizedBox.expand
@@ -164,7 +176,7 @@ class AppImage extends StatelessWidget {
     Widget image = _buildImage(context, w, h);
 
     // ── تطبيق الشكل (clip)
-    image = _applyShape(image, w, h);
+    image = _applyShape(image, w, h, radius);
 
     // ── Semantics
     if (semanticsLabel != null) {
@@ -217,7 +229,7 @@ class AppImage extends StatelessWidget {
   // SHAPE CLIPPING
   // ───────────────────────────────────────────────────────────────
 
-  Widget _applyShape(Widget child, double? w, double? h) => switch (shape) {
+  Widget _applyShape(Widget child, double? w, double? h, double radius) => switch (shape) {
     AppImageShape.rectangle => SizedBox(
       width: w == double.infinity ? null : w,
       height: h,
@@ -225,7 +237,7 @@ class AppImage extends StatelessWidget {
     ),
 
     AppImageShape.rounded => ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
+      borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
         width: w == double.infinity ? null : w,
         height: h,
@@ -249,7 +261,7 @@ class AppImage extends StatelessWidget {
     final borderRadiusValue = shape == AppImageShape.circle
         ? (width ?? height) / 2
         : shape == AppImageShape.rounded
-        ? borderRadius
+        ? (borderRadius ?? _defaultBorderRadius?.of(context) ?? AppRadius.lg.of(context))
         : AppRadius.none.of(context);
 
     return _ShimmerBox(
@@ -293,7 +305,7 @@ class _ShimmerBox extends StatefulWidget {
   const _ShimmerBox({
     this.width,
     required this.height,
-    this.borderRadius = AppRadius.none.mobile,
+    required this.borderRadius,
   });
 
   @override
