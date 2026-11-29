@@ -12,6 +12,12 @@ void main() {
     Object? links = const [
       {'count': 1},
     ],
+    Object? productValues = const [
+      {'count': 0},
+    ],
+    Object? variantValues = const [
+      {'count': 0},
+    ],
   }) => {
     'id': 9,
     'name': 'Colours',
@@ -21,6 +27,8 @@ void main() {
     'options': options,
     'attributes': attributes,
     'product_type_option_sets': links,
+    'product_option_values': productValues,
+    'variant_option_values': variantValues,
   };
 
   test('parses count projections without embedding option rows', () {
