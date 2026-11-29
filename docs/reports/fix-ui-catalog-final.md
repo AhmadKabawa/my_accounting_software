@@ -131,3 +131,14 @@
 - commits إصلاحات: 3d4d4004490b3cc454bc70b0c290227c9ff7e276، 7dff637639f8babcce74338d66d313012241511b، a36a50670358408bd26132dbd64503f383f3c140.
 - لم يثبت بعد نجاح إعادة CI على هذه الإصلاحات؛ لا تزال النتيجة pending/unverified.
 - فشل Core الأربعة: mobile header action layout، desktop short-content wrapping، 800x400 landscape fixed sheet actions، short desktop fixed actions. خارج النطاق الحالي، ولم أغير Core.
+
+
+## تدقيق إضافي للمحررات والمسافات — 29-11-2026
+
+- أُعيد فحص AGENTS.md وCLAUDE.md وDATA_MODEL.md قبل تعديل العرض.
+- رصدت مسافات صغيرة (sm) متكررة بين حقول Gender وSize Group وSize وSize System، وهي تسبب تكدس الحقول؛ رفعتها إلى md في هذه المحررات.
+- محرر Collections كان يعرض حقول التواريخ والنص والصورة والحالة متتابعة دون فواصل؛ أضفت gap md بين الحقول لتجنب التصاقها.
+- Category Editor كان يضع عنوان قسم الهوية مباشرة بعد تلميح parent؛ أضفت مسافة فصل lg.
+- commits: b4b3e6a8b193e3ebed4c18325e635d05f2b0cf70 (genders)، b62aa69f43575a657f64f047a82a98e59a1b17b8 (size groups)، b89a4d71a1cdd090c3cd023047fd37dd0674f4cf (sizes)، cc9127e46c31127606cf1f27c20db991663fe053 (size systems)، d0e43a0e00c9e1dc5678b7702aab1987e0250352 (collections)، 85833814e8e8300febf28d6da0559d8d1b759157 (categories).
+- هذه مراجعة/إصلاح موضعي للمحررات أعلاه، وليست ادعاء مطابقة كل حقول كل catalog table مع DATA_MODEL؛ لا تزال مراجعة columns/data model واختبارات editor spacing تحتاج CI ومراجعة إضافية.
+- CI بعد SHA 85833814e8e8300febf28d6da0559d8d1b759157 غير متاح/لم يظهر run مرتبط بعد. لا يُعلن نجاح الاختبارات.
