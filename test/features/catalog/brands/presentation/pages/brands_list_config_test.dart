@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/brands_list_config.dart';
+import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 
 void main() {
@@ -17,7 +18,7 @@ void main() {
         AppViewMode.grid,
       ]);
       expect(config.capabilities.showCount, isTrue);
-      expect(config.capabilities.duplicate, isTrue);
+      expect(config.capabilities.duplicate, isFalse);
       expect(config.capabilities.bulkSelection, isTrue);
     });
 
@@ -55,6 +56,20 @@ void main() {
       expect(config.bulk!.activateLabelKey, BrandsKeys.bulkActivate);
       expect(config.bulk!.deactivateLabelKey, BrandsKeys.bulkDeactivate);
       expect(config.bulk!.deleteLabelKey, BrandsKeys.bulkDelete);
+    });
+
+    test('blocks deletion when product usage is positive or unknown', () {
+      final canDelete = brandsListConfig.flows!.canDelete!;
+      const unknown = Brand(id: 1, name: 'Brand', slug: 'brand', isActive: true);
+      const used = Brand(
+        id: 2, name: 'Used', slug: 'used', isActive: true, productCount: 1,
+      );
+      const unused = Brand(
+        id: 3, name: 'Unused', slug: 'unused', isActive: true, productCount: 0,
+      );
+      expect(canDelete(unknown), isFalse);
+      expect(canDelete(used), isFalse);
+      expect(canDelete(unused), isTrue);
     });
 
     test('retains the feature-owned data section builder', () {

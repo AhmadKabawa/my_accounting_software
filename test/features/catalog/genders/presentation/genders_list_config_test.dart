@@ -21,6 +21,7 @@ void main() {
       () {
         final config = gendersListConfig;
 
+        expect(config.sort.tableKey(const GenderListQuery()), 'sort_order');
         expect(config.sort.options.map((option) => option.key), [
           'order',
           'name',
