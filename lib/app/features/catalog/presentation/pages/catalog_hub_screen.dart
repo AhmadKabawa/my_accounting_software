@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -8,6 +12,15 @@ import 'package:accounting_software/app/features/catalog/presentation/widgets/ca
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/brands/domain/usecase/get_brand_stats_use_case.dart';
+import 'package:accounting_software/app/features/catalog/colors/domain/usecase/get_color_stats_use_case.dart';
+import 'package:accounting_software/app/features/catalog/attributes/domain/usecase/get_attribute_stats_use_case.dart';
+import 'package:accounting_software/app/features/catalog/units/domain/usecase/get_unit_stats_use_case.dart';
+import 'package:accounting_software/app/features/catalog/option_sets/domain/usecase/get_option_set_stats_use_case.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/usecase/size_systems_use_cases.dart';
+import 'package:accounting_software/app/features/catalog/tags/domain/usecase/get_tag_stats_use_case.dart';
+import 'package:accounting_software/app/features/catalog/sports/domain/usecase/get_sport_stats_use_case.dart';
+import 'package:accounting_software/app/features/catalog/genders/domain/usecase/get_gender_stats_use_case.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
@@ -69,6 +82,11 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           BrandsKeys.title,
           CatalogHubKeys.brandsDescription,
           () => context.go(BrandsRoutes.brands.path),
+          loadStats: () => _loadStats(
+            () => sl<GetBrandStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.checklist,
@@ -87,6 +105,11 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           UnitsKeys.title,
           CatalogHubKeys.unitsDescription,
           () => context.go(UnitsRoutes.units.path),
+          loadStats: () => _loadStats(
+            () => sl<GetUnitStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.countries,
@@ -101,24 +124,44 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           AttributesKeys.title,
           CatalogHubKeys.attributesDescription,
           () => context.go(AttributesRoutes.attributes.path),
+          loadStats: () => _loadStats(
+            () => sl<GetAttributeStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.sizeSystems,
           SizeSystemsKeys.systemsTitle,
           SizeSystemsKeys.hubDescription,
           () => context.go(SizeSystemsRoutes.sizeSystems.path),
+          loadStats: () => _loadStats(
+            () => sl<GetSizeSystemStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.optionSets,
           OptionSetsKeys.title,
           CatalogHubKeys.optionSetsDescription,
           () => context.go(OptionSetsRoutes.optionSets.path),
+          loadStats: () => _loadStats(
+            () => sl<GetOptionSetStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.colors,
           ColorsKeys.title,
           CatalogHubKeys.colorsDescription,
           () => context.go(ColorsRoutes.colors.path),
+          loadStats: () => _loadStats(
+            () => sl<GetColorStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.materials,
@@ -139,6 +182,11 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           TagsKeys.title,
           CatalogHubKeys.tagsDescription,
           () => context.go(TagsRoutes.tags.path),
+          loadStats: () => _loadStats(
+            () => sl<GetTagStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.careInstructions,
@@ -163,12 +211,22 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           SportsKeys.title,
           CatalogHubKeys.sportsDescription,
           () => context.go(SportsRoutes.sports.path),
+          loadStats: () => _loadStats(
+            () => sl<GetSportStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.genders,
           GendersKeys.title,
           CatalogHubKeys.gendersDescription,
           () => context.go(GendersRoutes.genders.path),
+          loadStats: () => _loadStats(
+            () => sl<GetGenderStatsUseCase>()(NoParams()),
+            (stats) => stats.active,
+            (stats) => stats.inactive,
+          ),
         ),
         _CatalogArea(
           AppIcons.ageGroups,
@@ -233,6 +291,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
                     titleKey: area.title,
                     descriptionKey: area.description,
                     onOpen: area.open,
+                    loadStats: area.loadStats,
                   ),
               ],
             ),
@@ -251,9 +310,35 @@ class _CatalogGroup {
 }
 
 class _CatalogArea {
-  const _CatalogArea(this.icon, this.title, this.description, this.open);
+  const _CatalogArea(
+    this.icon,
+    this.title,
+    this.description,
+    this.open, {
+    this.loadStats,
+  });
   final AppIconData icon;
   final AppKey title;
   final AppKey description;
   final VoidCallback open;
+  final Future<CatalogAreaStats?> Function()? loadStats;
+}
+
+Future<CatalogAreaStats?> _loadStats<T>(
+  Future<Either<Failure, T>> Function() load,
+  int Function(T) activeCount,
+  int Function(T) inactiveCount,
+) async {
+  try {
+    final result = await load();
+    return result.fold(
+      (_) => null,
+      (stats) => CatalogAreaStats(
+        active: activeCount(stats),
+        inactive: inactiveCount(stats),
+      ),
+    );
+  } catch (_) {
+    return null;
+  }
 }
