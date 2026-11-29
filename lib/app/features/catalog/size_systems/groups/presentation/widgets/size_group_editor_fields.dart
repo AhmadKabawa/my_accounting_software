@@ -51,7 +51,7 @@ class SizeGroupEditorFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppText(SizeSystemsKeys.identity, type: AppTextType.titleSmall),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: name,
           labelKey: SizeSystemsKeys.nameField,
@@ -68,7 +68,7 @@ class SizeGroupEditorFields extends StatelessWidget {
             return null;
           },
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: code,
           labelKey: SizeSystemsKeys.code,
@@ -85,7 +85,7 @@ class SizeGroupEditorFields extends StatelessWidget {
             return null;
           },
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         SearchableDropdown<GenderOption>(
           options: options,
           labelKey: SizeSystemsKeys.gender,
@@ -95,13 +95,13 @@ class SizeGroupEditorFields extends StatelessWidget {
           mode: SearchableDropdownMode.panel,
           onChanged: (gender) => onGenderChanged?.call(gender?.id),
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: description,
           labelKey: SizeSystemsKeys.description,
           onChanged: onChanged,
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppSwitch(
           value: active,
           labelKey: SizeSystemsKeys.active,
