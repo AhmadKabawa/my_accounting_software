@@ -34,6 +34,9 @@ class SizeRangeDialog extends StatefulWidget {
 }
 
 class _SizeRangeDialogState extends State<SizeRangeDialog> {
+  static const _numericInputMaxLength = 12;
+  static const _prefixMaxLength = 50;
+
   late final CrudEditorFields _fields;
 
   TextEditingController get _from => _fields['from'];
@@ -141,7 +144,7 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           inputFormatters: [LengthLimitingTextInputFormatter(_numericInputMaxLength)],
           validator: (value) => _number(context, value),
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: _to,
           labelKey: SizeSystemsKeys.rangeTo,
@@ -153,7 +156,7 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           validator: (value) =>
               _number(context, value) ?? _rangeError(context, _plan().error),
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: _step,
           labelKey: SizeSystemsKeys.rangeStep,
@@ -171,7 +174,7 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
                 : null;
           },
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: _prefix,
           labelKey: SizeSystemsKeys.rangePrefix,
@@ -211,7 +214,7 @@ class _RangePreview extends StatelessWidget {
           AppText.raw(plan.rows.map((row) => row.name).join('  ·  ')),
         ],
         if (plan.skippedCodes.isNotEmpty) ...[
-          context.ui.spacing.gap(AppSpacing.sm),
+          context.ui.spacing.gap(AppSpacing.md),
           AppText(SizeSystemsKeys.rangeSkipped),
           AppText.raw(plan.skippedCodes.join('  ·  ')),
         ],
