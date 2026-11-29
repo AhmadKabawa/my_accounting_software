@@ -460,6 +460,7 @@ void main() {
         slug: 'unused',
         isActive: true,
         productCount: 0,
+        discountTargetCount: 0,
       );
 
       final result = await cubit.bulkDelete([used, unused]);
