@@ -49,12 +49,12 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
       initialValues: {
         'name': item == null
             ? ''
-            : duplicate
+            : widget.duplicate
             ? '${item.name} ${ProductTypesKeys.copySuffix.tr(context: context)}'
             : item.name,
         'code': item == null
             ? ''
-            : duplicate
+            : widget.duplicate
             ? '${item.code.length > 45 ? item.code.substring(0, 45) : item.code}_COPY'
             : item.code,
         'description': item?.description ?? '',
