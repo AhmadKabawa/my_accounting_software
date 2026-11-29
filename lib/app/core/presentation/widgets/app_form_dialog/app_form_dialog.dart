@@ -158,7 +158,12 @@ class _AppFormDialogState extends State<AppFormDialog> {
         ),
         ui.spacing.gap(AppSpacing.md),
       ],
-      FocusScope(key: _formFocusScopeKey, child: widget.child),
+      FocusScope(
+        child: Builder(
+          key: _formFocusScopeKey,
+          builder: (_) => widget.child,
+        ),
+      ),
     ];
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,7 +221,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
             context.ui.size.width(AppComponentSize.large) *
                 _headerActionCount +
             context.ui.spacing.xs * 2;
-        final minimumTitleWidth = context.ui.spacing.xxl;
+        final minimumTitleWidth = context.ui.spacing.xxl * 2;
         if (constraints.maxWidth >= actionsWidth + minimumTitleWidth) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
