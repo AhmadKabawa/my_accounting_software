@@ -8,7 +8,6 @@ enum CatalogHubKeys implements AppKey {
   ),
   groupClassification(ar: 'التصنيف الوصفي', en: 'Descriptive classification'),
   title(ar: 'الكتالوج', en: 'Catalog'),
-  // [catalogD:begin]
   search(ar: 'بحث في الكتالوج', en: 'Search catalog'),
   searchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search catalog areas'),
   noSearchResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching catalog areas'),
@@ -16,7 +15,6 @@ enum CatalogHubKeys implements AppKey {
     ar: '{active} نشطة، {inactive} موقوفة',
     en: '{active} active, {inactive} inactive',
   ),
-  // [catalogD:end]
   subtitle(
     ar: 'نظّم بيانات المنتجات الأساسية من مكان واحد.',
     en: 'Organize your core product data from one place.',
@@ -33,12 +31,10 @@ enum CatalogHubKeys implements AppKey {
     ar: 'إدارة وحدات القياس والرموز وأنواعها.',
     en: 'Manage measurement units, symbols and types.',
   ),
-  // [catalogD:begin]
   countriesDescription(
     ar: 'الدول والرموز المستخدمة في بيانات الكتالوج.',
     en: 'Countries and codes used by catalog data.',
   ),
-  // [catalogD:end]
   optionSetsDescription(
     ar: 'إدارة مجموعات الخيارات والقيم المرتبطة بها.',
     en: 'Manage option sets and their values.',

@@ -29,7 +29,7 @@ class GenderEditorFields extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppText(GendersKeys.identity, type: AppTextType.titleSmall),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: name,
         labelKey: GendersKeys.name,
@@ -43,7 +43,7 @@ class GenderEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: code,
         labelKey: GendersKeys.code,
@@ -56,7 +56,7 @@ class GenderEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: sortOrder,
         labelKey: GendersKeys.sortOrder,
@@ -69,7 +69,7 @@ class GenderEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppSwitch(
         value: active,
         labelKey: GendersKeys.active,

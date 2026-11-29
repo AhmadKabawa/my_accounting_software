@@ -105,7 +105,7 @@ Widget buildCareInstructionsDataSection(
           inactiveLabel: CareInstructionsKeys.inactive,
         ),
       ),
-      icon: AppIcons.catalog,
+      icon: AppIcons.careInstructions,
       emptyTitleKey: CareInstructionsKeys.empty,
       emptyDescriptionKey: CareInstructionsKeys.emptyDescription,
       noResultsTitleKey: CareInstructionsKeys.noResults,

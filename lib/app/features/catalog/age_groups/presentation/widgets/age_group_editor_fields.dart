@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -42,6 +43,9 @@ class AgeGroupEditorFields extends StatelessWidget {
       AppTextField(
         controller: name,
         labelKey: AgeGroupsKeys.name,
+        autofillHints: const [AutofillHints.name],
+        textInputAction: TextInputAction.next,
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
         onChanged: onChanged,
         validator: (v) {
           final s = v?.trim() ?? '';
@@ -51,16 +55,17 @@ class AgeGroupEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: minAge,
         labelKey: AgeGroupsKeys.minAge,
         keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.next,
         textDirection: TextDirection.ltr,
         onChanged: onChanged,
         validator: (v) => _ageError(context, v),
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: maxAge,
         labelKey: AgeGroupsKeys.maxAge,
@@ -70,15 +75,16 @@ class AgeGroupEditorFields extends StatelessWidget {
         validator: (v) => _ageError(context, v),
       ),
       if (warnings.isNotEmpty) ...[
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         for (final warning in warnings)
           AppText(warning, type: AppTextType.bodySmall),
       ],
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: sortOrder,
         labelKey: AgeGroupsKeys.sortOrder,
         keyboardType: TextInputType.number,
+        textInputAction: TextInputAction.done,
         textDirection: TextDirection.ltr,
         onChanged: onChanged,
         validator: (v) {
@@ -88,7 +94,7 @@ class AgeGroupEditorFields extends StatelessWidget {
               : null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppSwitch(
         value: active,
         labelKey: AgeGroupsKeys.active,

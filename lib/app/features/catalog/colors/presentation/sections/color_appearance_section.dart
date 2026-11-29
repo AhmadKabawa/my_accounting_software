@@ -71,7 +71,7 @@ class _ColorAppearanceSectionState extends State<ColorAppearanceSection> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppText(ColorsKeys.appearanceSection, type: AppTextType.titleSmall),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       FormField<String>(
         initialValue: widget.hex.text,
         validator: (_) => ColorFieldValidators.hex(widget.hex.text),

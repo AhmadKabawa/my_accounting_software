@@ -18,6 +18,7 @@ enum CollectionsKeys implements AppKey {
     en: 'You do not have permission to upload a collection image.',
   ),
   status(ar: 'حالة الفترة', en: 'Schedule status'),
+  activeStatus(ar: 'حالة التفعيل', en: 'Activation status'),
   active(ar: 'فعالة', en: 'Active'),
   inactive(ar: 'موقوفة', en: 'Inactive'),
   allStatuses(ar: 'كل الحالات', en: 'All statuses'),

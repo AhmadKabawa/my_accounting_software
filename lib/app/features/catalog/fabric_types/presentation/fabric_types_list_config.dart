@@ -132,7 +132,6 @@ get fabricTypesListConfig => CrudListConfig(
     activate: (c, e) => c.activate(e.id),
     deactivate: (c, e) => c.deactivate(e.id),
     labels: fabricTypesCrudLabels,
-    messageArgs: (e) => {'name': e.name},
     isActive: (e) => e.isActive,
     canDelete: (e) => e.canDelete,
     deleteDisabledReasonKey: FabricTypesKeys.inUse,

@@ -213,8 +213,7 @@ Widget buildCategoriesDataSection(
                 ? () => data.cubit.toggleExpanded(node.id)
                 : null,
           ),
-          gridBuilder: (_, node) => CategoryCard(node: node),
-          onRowTap: (node) {
+            onRowTap: (node) {
             if (ScreenEngine.isDesktop(context)) {
               data.cubit.selectDetails(node.id);
             } else {

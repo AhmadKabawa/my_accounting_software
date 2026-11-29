@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
@@ -54,7 +55,7 @@ Widget buildCollectionsDataSection(
                 url: item.image,
                 label: item.name,
                 size: AppLogoSize.small,
-                fallbackIcon: AppIcons.catalog,
+                fallbackIcon: AppIcons.collections,
               ),
               context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
               Expanded(child: AppText.raw(item.name)),
@@ -89,8 +90,13 @@ Widget buildCollectionsDataSection(
         DataTableColumn(
           labelKey: CollectionsKeys.status,
           priority: DataTableColumnPriority.secondary,
-          cellBuilder: (_, item) =>
-              AppText(item.scheduleAt(DateTime.now()).labelKey),
+          cellBuilder: (_, item) {
+            final schedule = item.scheduleAt(DateTime.now());
+            return AppBadge(
+              label: schedule.labelKey,
+              tone: schedule.badgeTone,
+            );
+          },
         ),
         DataTableColumn(
           labelKey: CollectionsKeys.productCount,
@@ -101,111 +107,73 @@ Widget buildCollectionsDataSection(
         ),
       ],
       labels: collectionsCrudLabels,
-      cardBuilder: (context, item) => CrudCard(
-        title: item.name,
-        subtitle: item.code,
-        image: AppLogoThumb(
-          url: item.image,
-          label: item.name,
-          size: AppLogoSize.small,
-          fallbackIcon: AppIcons.catalog,
-        ),
-        info: [
-          CrudCardInfo(
-            label: CollectionsKeys.startDate,
-            value: item.startDate == null
-                ? CommonKeys.noValue.tr(context: context)
-                : AppDateFormatter.formatDate(
-                    item.startDate!,
-                    localizations: MaterialLocalizations.of(context),
-                  ),
-          ),
-          CrudCardInfo(
-            label: CollectionsKeys.endDate,
-            value: item.endDate == null
-                ? CommonKeys.noValue.tr(context: context)
-                : AppDateFormatter.formatDate(
-                    item.endDate!,
-                    localizations: MaterialLocalizations.of(context),
-                  ),
-          ),
-          CrudCardInfo(
-            label: CollectionsKeys.status,
-            value: item
-                .scheduleAt(DateTime.now())
-                .labelKey
-                .tr(context: context),
-          ),
-          CrudCardInfo(
-            label: CollectionsKeys.productCount,
-            value:
-                item.productCount?.toString() ??
-                CommonKeys.noValue.tr(context: context),
-          ),
-        ],
-        status: AppStatusBadge(
-          isActive: item.isActive,
-          activeLabel: CollectionsKeys.active,
-          inactiveLabel: CollectionsKeys.inactive,
-        ),
-      ),
-      gridBuilder: (context, item) => CrudCard(
-        title: item.name,
-        subtitle: item.code,
-        image: AppLogoThumb(
-          url: item.image,
-          label: item.name,
-          size: AppLogoSize.small,
-          fallbackIcon: AppIcons.catalog,
-        ),
-        info: [
-          CrudCardInfo(
-            label: CollectionsKeys.startDate,
-            value: item.startDate == null
-                ? CommonKeys.noValue.tr(context: context)
-                : AppDateFormatter.formatDate(
-                    item.startDate!,
-                    localizations: MaterialLocalizations.of(context),
-                  ),
-          ),
-          CrudCardInfo(
-            label: CollectionsKeys.endDate,
-            value: item.endDate == null
-                ? CommonKeys.noValue.tr(context: context)
-                : AppDateFormatter.formatDate(
-                    item.endDate!,
-                    localizations: MaterialLocalizations.of(context),
-                  ),
-          ),
-          CrudCardInfo(
-            label: CollectionsKeys.status,
-            value: item
-                .scheduleAt(DateTime.now())
-                .labelKey
-                .tr(context: context),
-          ),
-          CrudCardInfo(
-            label: CollectionsKeys.productCount,
-            value:
-                item.productCount?.toString() ??
-                CommonKeys.noValue.tr(context: context),
-          ),
-        ],
-        status: AppStatusBadge(
-          isActive: item.isActive,
-          activeLabel: CollectionsKeys.active,
-          inactiveLabel: CollectionsKeys.inactive,
-        ),
-      ),
+      cardBuilder: _buildCollectionCard,
+      gridBuilder: _buildCollectionCard,
       statusColumn: CrudStatusColumnConfig<CatalogCollection>(
-        labelKey: CollectionsKeys.status,
+        labelKey: CollectionsKeys.activeStatus,
         isActive: (item) => item.isActive,
-        badgeBuilder: (_, item) =>
-            AppText(item.scheduleAt(DateTime.now()).labelKey),
+        badgeBuilder: (_, item) => collectionActivationBadge(item),
       ),
-      icon: AppIcons.catalog,
+      icon: AppIcons.collections,
       emptyTitleKey: CollectionsKeys.empty,
       emptyDescriptionKey: CollectionsKeys.emptyDescription,
       noResultsTitleKey: CollectionsKeys.noResults,
       noResultsDescriptionKey: CollectionsKeys.noResultsDescription,
     );
+
+CrudCard _buildCollectionCard(BuildContext context, CatalogCollection item) {
+  // Capture one clock value per card build so the schedule fields cannot
+  // disagree when a render crosses midnight.
+  final now = DateTime.now();
+  final schedule = item.scheduleAt(now);
+  return CrudCard(
+    title: item.name,
+    subtitle: item.code,
+    image: AppLogoThumb(
+      url: item.image,
+      label: item.name,
+      size: AppLogoSize.small,
+      fallbackIcon: AppIcons.collections,
+    ),
+    info: [
+      CrudCardInfo(
+        label: CollectionsKeys.startDate,
+        value: item.startDate == null
+            ? CommonKeys.noValue.tr(context: context)
+            : AppDateFormatter.formatDate(
+                item.startDate!,
+                localizations: MaterialLocalizations.of(context),
+              ),
+      ),
+      CrudCardInfo(
+        label: CollectionsKeys.endDate,
+        value: item.endDate == null
+            ? CommonKeys.noValue.tr(context: context)
+            : AppDateFormatter.formatDate(
+                item.endDate!,
+                localizations: MaterialLocalizations.of(context),
+              ),
+      ),
+      CrudCardInfo(
+        label: CollectionsKeys.status,
+        value: schedule.labelKey.tr(context: context),
+      ),
+      CrudCardInfo(
+        label: CollectionsKeys.productCount,
+        value: item.productCount?.toString() ??
+            CommonKeys.noValue.tr(context: context),
+      ),
+    ],
+    status: AppStatusBadge(
+      isActive: item.isActive,
+      activeLabel: CollectionsKeys.active,
+      inactiveLabel: CollectionsKeys.inactive,
+    ),
+  );
+}
+
+Widget collectionActivationBadge(CatalogCollection item) => AppStatusBadge(
+  isActive: item.isActive,
+  activeLabel: CollectionsKeys.active,
+  inactiveLabel: CollectionsKeys.inactive,
+);

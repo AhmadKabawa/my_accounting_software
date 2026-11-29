@@ -78,7 +78,7 @@ Widget buildSeasonsDataSection(
     info: [
       CrudCardInfo(
         label: SeasonsKeys.productsUsed,
-        value: item.productCount?.toString() ?? '-',
+        value: item.productCount?.toString() ?? CommonKeys.noValue.tr(context: context),
       ),
       CrudCardInfo(
         label: SeasonsKeys.type,
@@ -137,7 +137,7 @@ Widget buildSeasonsDataSection(
       inactiveLabel: SeasonsKeys.inactive,
     ),
   ),
-  icon: AppIcons.catalog,
+  icon: AppIcons.seasons,
   emptyTitleKey: SeasonsKeys.empty,
   emptyDescriptionKey: SeasonsKeys.emptyDescription,
   noResultsTitleKey: SeasonsKeys.noResults,

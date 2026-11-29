@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -97,6 +98,9 @@ class _UnitEditorDialogState extends State<UnitEditorDialog> {
         AppTextField(
           controller: _name,
           labelKey: UnitsKeys.unitName,
+          autofillHints: const [AutofillHints.name],
+          textInputAction: TextInputAction.next,
+          inputFormatters: [LengthLimitingTextInputFormatter(100)],
           onChanged: (_) => scope.clearFailure(),
           validator: (value) {
             final text = value?.trim() ?? '';
@@ -107,10 +111,12 @@ class _UnitEditorDialogState extends State<UnitEditorDialog> {
             return null;
           },
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: _symbol,
           labelKey: UnitsKeys.symbol,
+          textInputAction: TextInputAction.next,
+          inputFormatters: [LengthLimitingTextInputFormatter(20)],
           onChanged: (_) => scope.clearFailure(),
           validator: (value) {
             final text = value?.trim() ?? '';
@@ -122,7 +128,7 @@ class _UnitEditorDialogState extends State<UnitEditorDialog> {
           },
           textDirection: TextDirection.ltr,
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         SearchableDropdown<UnitType>(
           options: UnitType.values,
           labelKey: UnitsKeys.type,
@@ -135,7 +141,7 @@ class _UnitEditorDialogState extends State<UnitEditorDialog> {
             scope.clearFailure();
           },
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppSwitch(
           value: _active,
           labelKey: widget.unit == null

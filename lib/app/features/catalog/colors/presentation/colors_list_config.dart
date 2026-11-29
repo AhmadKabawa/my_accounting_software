@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
@@ -131,7 +132,6 @@ get colorsListConfig => CrudListConfig(
     activate: (cubit, color) => cubit.activate(color.id),
     deactivate: (cubit, color) => cubit.deactivate(color.id),
     labels: _crudLabels,
-    messageArgs: (color) => {'name': color.name},
 
     isActive: (color) => color.isActive,
     canDelete: (color) => color.canDelete,
@@ -189,11 +189,11 @@ get colorsListConfig => CrudListConfig(
             priority: DataTableColumnPriority.secondary,
             flex: 2,
             cellBuilder: (_, color) =>
-                color.productCount == null || color.componentCount == null
-                ? const AppText(ColorsKeys.usageUnknown)
-                : AppText.raw(
-                    '${color.productCount} / ${color.componentCount}',
-                  ),
+                ValueOrDash(
+                  value: color.productCount == null || color.componentCount == null
+                      ? null
+                      : '${color.productCount} / ${color.componentCount}',
+                ),
           ),
         ],
         labels: _crudLabels,

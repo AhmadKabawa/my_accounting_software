@@ -70,7 +70,7 @@ class CategoryDetailsPanel extends StatelessWidget {
                       errorWidget: const AppIcon(AppIcons.brokenImage),
                     )
                   else
-                    const AppIcon(AppIcons.catalog),
+                    const AppIcon(AppIcons.categories),
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
                   Expanded(
                     child: Column(

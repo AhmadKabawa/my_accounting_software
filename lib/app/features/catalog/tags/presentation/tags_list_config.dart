@@ -127,7 +127,6 @@ get tagsListConfig => CrudListConfig(
     activate: (cubit, tag) => cubit.activate(tag.id),
     deactivate: (cubit, tag) => cubit.deactivate(tag.id),
     labels: _crudLabels,
-    messageArgs: (tag) => {'name': tag.name},
 
     isActive: (tag) => tag.isActive,
   ),

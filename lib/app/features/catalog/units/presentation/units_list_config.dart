@@ -170,7 +170,7 @@ get unitsListConfig => CrudListConfig(
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (_, unit) => AppText.raw(
-              unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(),
+              unit.usageCount?.toString() ?? CommonKeys.noValue.tr(),
             ),
           ),
         ],
@@ -196,7 +196,7 @@ get unitsListConfig => CrudListConfig(
               label: UnitsKeys.usage,
               value:
                   unit.usageCount?.toString() ??
-                  UnitsKeys.unknownUsage.tr(context: context),
+                  CommonKeys.noValue.tr(context: context),
             ),
           ],
           status: AppStatusBadge(
@@ -205,28 +205,7 @@ get unitsListConfig => CrudListConfig(
             inactiveLabel: UnitsKeys.inactive,
           ),
         ),
-        gridBuilder: (context, unit) => CrudCard(
-          title: unit.name,
-          subtitle: unit.symbol,
-          info: [
-            CrudCardInfo(
-              label: UnitsKeys.type,
-              value: _unitTypeLabel(context, unit.type),
-            ),
-            CrudCardInfo(
-              label: UnitsKeys.usage,
-              value:
-                  unit.usageCount?.toString() ??
-                  UnitsKeys.unknownUsage.tr(context: context),
-            ),
-          ],
-          status: AppStatusBadge(
-            isActive: unit.isActive,
-            activeLabel: UnitsKeys.active,
-            inactiveLabel: UnitsKeys.inactive,
-          ),
-        ),
-        icon: AppIcons.catalog,
+        icon: AppIcons.units,
         emptyTitleKey: UnitsKeys.empty,
         emptyDescriptionKey: UnitsKeys.emptyDescription,
         noResultsTitleKey: UnitsKeys.noResults,

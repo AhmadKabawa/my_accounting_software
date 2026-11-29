@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/pages/catalog_hub_screen.dart';
@@ -61,6 +63,30 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.byType(AppCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('catalog hub searches descriptions and uses the categories icon', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(home: const Scaffold(body: CatalogHubScreen())),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppIcon && widget.icon == AppIcons.categories,
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'logos');
+    await tester.pumpAndSettle();
+
+    expect(find.text(BrandsKeys.title.en), findsOneWidget);
+    expect(find.text(CategoriesKeys.title.en), findsNothing);
     expect(find.byType(AppCard), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

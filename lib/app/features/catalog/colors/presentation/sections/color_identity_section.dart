@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/foundation/formatters/uppercase_code_formatter.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -28,10 +29,13 @@ class ColorIdentitySection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppText(ColorsKeys.identitySection, type: AppTextType.titleSmall),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: name,
         labelKey: ColorsKeys.colorName,
+        autofillHints: const [AutofillHints.name],
+        textInputAction: TextInputAction.next,
+        inputFormatters: [LengthLimitingTextInputFormatter(ColorFieldValidators.maxName)],
         autofocus: true,
         validator: ColorFieldValidators.name,
         onChanged: (_) {
@@ -47,24 +51,32 @@ class ColorIdentitySection extends StatelessWidget {
         ),
         AppText.raw(suggestedName!, type: AppTextType.bodySmall),
       ],
-      context.ui.spacing.gap(AppSpacing.smMd),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: code,
         labelKey: ColorsKeys.code,
+        textInputAction: TextInputAction.next,
         hintKey: ColorsKeys.codeHint,
         textDirection: TextDirection.ltr,
         validator: ColorFieldValidators.code,
         textCapitalization: TextCapitalization.characters,
-        inputFormatters: const [UppercaseCodeFormatter()],
+        inputFormatters: [
+          UppercaseCodeFormatter(),
+          LengthLimitingTextInputFormatter(ColorFieldValidators.maxCode),
+        ],
         onChanged: (_) => onChanged(),
       ),
-      context.ui.spacing.gap(AppSpacing.smMd),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: sortOrder,
         labelKey: ColorsKeys.sortOrder,
         keyboardType: TextInputType.number,
         textDirection: TextDirection.ltr,
         textInputAction: TextInputAction.done,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(9),
+        ],
         validator: ColorFieldValidators.sortOrder,
         onChanged: (_) => onChanged(),
       ),

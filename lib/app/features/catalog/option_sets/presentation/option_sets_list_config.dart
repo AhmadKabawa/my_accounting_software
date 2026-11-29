@@ -208,27 +208,6 @@ get optionSetsListConfig => CrudListConfig(
             inactiveLabel: OptionSetsKeys.inactive,
           ),
         ),
-        gridBuilder: (context, set) => CrudCard(
-          title: set.name,
-          subtitle: set.code,
-          info: [
-            CrudCardInfo(
-              label: OptionSetsKeys.selectionType,
-              value: _selectionLabel(set.selectionType).tr(context: context),
-            ),
-            CrudCardInfo(
-              label: OptionSetsKeys.optionsLabel,
-              value:
-                  set.optionCount?.toString() ??
-                  CommonKeys.noValue.tr(context: context),
-            ),
-          ],
-          status: AppStatusBadge(
-            isActive: set.isActive,
-            activeLabel: OptionSetsKeys.active,
-            inactiveLabel: OptionSetsKeys.inactive,
-          ),
-        ),
         icon: AppIcons.optionSets,
         emptyTitleKey: OptionSetsKeys.empty,
         emptyDescriptionKey: OptionSetsKeys.emptyDescription,

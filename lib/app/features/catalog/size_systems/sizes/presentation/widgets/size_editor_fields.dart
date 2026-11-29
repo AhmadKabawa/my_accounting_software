@@ -50,7 +50,7 @@ class SizeEditorFields extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppText(SizeSystemsKeys.identity, type: AppTextType.titleSmall),
-      context.ui.spacing.gap(AppSpacing.lg),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: name,
         labelKey: SizeSystemsKeys.nameField,

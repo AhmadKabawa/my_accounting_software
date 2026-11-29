@@ -25,7 +25,7 @@ class GenderStatsBar extends StatelessWidget {
       StatItem(
         labelKey: GendersKeys.total,
         value: stats?.total.toString(),
-        icon: AppIcons.catalog,
+        icon: AppIcons.genders,
         tone: AppBadgeTone.info,
         filter: GenderStatusFilter.all,
       ),

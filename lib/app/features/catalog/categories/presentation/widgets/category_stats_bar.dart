@@ -69,7 +69,7 @@ class CategoryStatsBar extends StatelessWidget {
         StatItem(
           labelKey: CategoriesKeys.totalCategories,
           value: value?.length.toString(),
-          icon: AppIcons.catalog,
+          icon: AppIcons.categories,
           tone: AppBadgeTone.info,
           filter: CategoryStatsFilter.all,
         ),

@@ -123,7 +123,7 @@ Widget buildMaterialsDataSection(
       inactiveLabel: MaterialsKeys.inactive,
     ),
   ),
-  icon: AppIcons.catalog,
+  icon: AppIcons.materials,
   emptyTitleKey: MaterialsKeys.empty,
   emptyDescriptionKey: MaterialsKeys.emptyDescription,
   noResultsTitleKey: MaterialsKeys.noResults,

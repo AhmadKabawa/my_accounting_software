@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_list_query.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/failures/product_type_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_types_list/product_types_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_types_list/product_types_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/dialogs/product_type_editor_launcher.dart';
@@ -117,8 +118,7 @@ get productTypesListConfig => CrudListConfig(
         cubit.onProductTypeSaved(isNew: isNew),
     itemLabel: (item) => item.name,
     canDelete: (item) => item.canDelete,
-    deleteDisabledReasonKey: ProductTypesKeys.deleteBlocked,
-    hideDeleteWhenCannotDelete: false,
+    deleteDisabledReason: productTypeDeleteDisabledReason,
     activate: (cubit, item) => cubit.activate(item.id),
     deactivate: (cubit, item) => cubit.deactivate(item.id),
     labels: _labels,
@@ -134,3 +134,9 @@ get productTypesListConfig => CrudListConfig(
   ),
   dataSection: (data) => ProductTypesDataSection(data: data, labels: _labels),
 );
+
+ProductTypeFailureKeys? productTypeDeleteDisabledReason(ProductType item) {
+  if (!item.usageKnown) return ProductTypeFailureKeys.usageUnknown;
+  if (item.hasUsage) return ProductTypeFailureKeys.inUse;
+  return null;
+}

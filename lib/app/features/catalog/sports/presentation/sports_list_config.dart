@@ -128,7 +128,6 @@ get sportsListConfig => CrudListConfig(
     activate: (cubit, sport) => cubit.activate(sport.id),
     deactivate: (cubit, sport) => cubit.deactivate(sport.id),
     labels: _crudLabels,
-    messageArgs: (sport) => {'name': sport.name},
 
     isActive: (sport) => sport.isActive,
   ),

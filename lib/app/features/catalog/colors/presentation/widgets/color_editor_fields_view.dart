@@ -35,7 +35,7 @@ class ColorEditorFieldsView extends StatelessWidget {
         suggestedName: suggestedName,
         onChanged: onChanged,
       ),
-      context.ui.spacing.gap(AppSpacing.md),
+      context.ui.spacing.gap(AppSpacing.lg),
       ColorAppearanceSection(hex: hex, onChanged: onHexChanged),
     ],
   );

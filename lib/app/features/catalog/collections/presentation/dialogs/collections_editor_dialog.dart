@@ -146,6 +146,7 @@ class _CollectionEditorDialogState extends State<CollectionEditorDialog> {
             clearable: true,
             onChanged: (value) => setState(() => _startDate = value),
           ),
+          context.ui.spacing.gap(AppSpacing.md),
           AppDatePickerField(
             label: CollectionsKeys.endDate,
             value: _endDate,
@@ -154,12 +155,14 @@ class _CollectionEditorDialogState extends State<CollectionEditorDialog> {
             validator: (_) => dateRangeError,
             onChanged: (value) => setState(() => _endDate = value),
           ),
+          context.ui.spacing.gap(AppSpacing.md),
           AppTextField(
             controller: _name,
             labelKey: CollectionsKeys.collectionName,
             validator: CollectionFieldValidators.name,
             onChanged: (_) => scope.clearFailure(),
           ),
+          context.ui.spacing.gap(AppSpacing.md),
           AppTextField(
             controller: _code,
             labelKey: CollectionsKeys.code,
@@ -167,11 +170,13 @@ class _CollectionEditorDialogState extends State<CollectionEditorDialog> {
             validator: CollectionFieldValidators.code,
             onChanged: (_) => scope.clearFailure(),
           ),
+          context.ui.spacing.gap(AppSpacing.md),
           AppTextField(
             controller: _description,
             labelKey: CollectionsKeys.description,
             maxLines: 3,
           ),
+          context.ui.spacing.gap(AppSpacing.md),
           CollectionImageSection(
             image: _image,
             collectionName: _name,
@@ -189,6 +194,7 @@ class _CollectionEditorDialogState extends State<CollectionEditorDialog> {
               }
             },
           ),
+          context.ui.spacing.gap(AppSpacing.md),
           AppSwitch(
             value: _active,
             labelKey: _active
