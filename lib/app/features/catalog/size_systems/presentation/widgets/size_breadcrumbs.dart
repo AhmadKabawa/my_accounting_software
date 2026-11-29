@@ -63,6 +63,3 @@ Widget sizesBreadcrumb(
     const AppBreadcrumbItem(label: SizeSystemsKeys.sizesTitle),
   ],
 );
-
-/// Optional header content outside the breadcrumb; names now live in the trail.
-List<Widget> parentHeader(SizeRouteContext? labels) => const [];
