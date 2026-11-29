@@ -124,7 +124,6 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           CatalogHubKeys.countriesDescription,
           () => context.go(CountriesRoutes.countries.path),
         ),
-        // [catalogD:end]
       ]),
       _CatalogGroup(CatalogHubKeys.groupProperties, [
         _CatalogArea(
@@ -244,6 +243,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
         ),
       ]),
     ];
+    // [catalogD:end]
     // [catalogD:begin]
     final term = _searchController.text.trim().toLowerCase();
     final visibleGroups = [
