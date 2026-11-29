@@ -59,11 +59,26 @@ get attributesListConfig => CrudListConfig(
   rowId: (item) => item.id,
   itemLabel: (item) => item.name,
   sort: CrudSortConfig<AttributeListQuery, AttributesListCubit>(
-    current: (_) => const [],
-    tableKey: (_) => null,
-    tableAscending: (_) => true,
-    apply: (_, _) {},
-    applyTable: (_, _) {},
+    maxSorts: 1,
+    options: AttributesFilterBar.sortOptions,
+    current: (query) => [
+      FilterBarSort(query.sortField.name, query.sortAscending),
+    ],
+    tableKey: (query) => query.sortField.name,
+    tableAscending: (query) => query.sortAscending,
+    apply: (cubit, sorts) {
+      if (sorts.isEmpty) return;
+      final field = AttributeSortField.tryParse(sorts.first.key);
+      if (field != null) {
+        cubit.setSort(field: field, ascending: sorts.first.ascending);
+      }
+    },
+    applyTable: (cubit, sort) {
+      final field = AttributeSortField.tryParse(sort.key);
+      if (field != null) {
+        cubit.setSort(field: field, ascending: sort.ascending);
+      }
+    },
   ),
   filterControls: (slot) => AttributesFilterBar.controls(
     slot.context,
@@ -175,6 +190,7 @@ get attributesListConfig => CrudListConfig(
           ),
           DataTableColumn(
             labelKey: AttributesKeys.dataType,
+            sortKey: 'type',
             priority: DataTableColumnPriority.primary,
             cellBuilder: (context, item) =>
                 AppText(_typeLabel(context, item.dataType)),
@@ -197,6 +213,16 @@ get attributesListConfig => CrudListConfig(
               item.isFilterable
                   ? AttributesKeys.filterableOn
                   : AttributesKeys.notFilterable,
+            ),
+          ),
+          DataTableColumn(
+            labelKey: AttributesKeys.valueCount,
+            sortKey: 'usage',
+            numeric: true,
+            priority: DataTableColumnPriority.secondary,
+            cellBuilder: (context, item) => AppText.raw(
+              item.valueCount?.toString() ??
+                  AttributesKeys.unknown.tr(context: context),
             ),
           ),
           DataTableColumn(
