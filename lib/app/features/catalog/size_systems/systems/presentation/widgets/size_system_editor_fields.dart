@@ -32,7 +32,7 @@ class SizeSystemEditorFields extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppText(SizeSystemsKeys.identity, type: AppTextType.titleSmall),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: name,
         labelKey: SizeSystemsKeys.nameField,
@@ -48,7 +48,7 @@ class SizeSystemEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: code,
         labelKey: SizeSystemsKeys.code,
@@ -64,13 +64,13 @@ class SizeSystemEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: description,
         labelKey: SizeSystemsKeys.description,
         onChanged: onChanged,
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppSwitch(
         value: active,
         labelKey: SizeSystemsKeys.active,
