@@ -14,6 +14,7 @@ class AppRowAction {
     this.destructive = false,
     this.iconColor,
     this.disabledReasonKey,
+    this.disabledReasonArgs,
   });
 
   final AppIconData icon;
@@ -26,8 +27,9 @@ class AppRowAction {
   /// Optional tint for the icon only; leaves the button surface unchanged.
   final Color? iconColor;
 
-  /// Optional localized explanation shown below a disabled menu action.
+  /// Optional localized explanation for a disabled action.
   final AppKey? disabledReasonKey;
+  final Map<String, String>? disabledReasonArgs;
 }
 
 /// Row/card actions as icon buttons (never text buttons).
@@ -67,6 +69,8 @@ class AppRowActions extends StatelessWidget {
               : AppButtonVariant.text,
           size: AppButtonSize.small,
           color: action.iconColor,
+          disabledReasonKey: action.disabledReasonKey,
+          disabledReasonArgs: action.disabledReasonArgs,
           onPressed: action.onPressed,
         ),
       if (overflow.isNotEmpty)
@@ -81,6 +85,9 @@ class AppRowActions extends StatelessWidget {
                 enabled: action.onPressed != null,
                 description: action.onPressed == null
                     ? action.disabledReasonKey
+                    : null,
+                descriptionArgs: action.onPressed == null
+                    ? action.disabledReasonArgs
                     : null,
                 onSelected: action.onPressed ?? () {},
               ),

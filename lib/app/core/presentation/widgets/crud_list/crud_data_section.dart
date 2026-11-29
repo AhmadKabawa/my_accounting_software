@@ -138,6 +138,9 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
     final duplicateKey = data.canDuplicate ? labels.duplicate : null;
     final canDelete = flows?.canDelete?.call(row) ?? true;
     final hideDelete = flows?.hideDeleteWhenCannotDelete == true && !canDelete;
+    final dynamicDeleteReason = canDelete
+        ? null
+        : flows?.deleteDisabledReason?.call(row);
     bool? isActive;
     VoidCallback? onToggleStatus;
     if (status != null && flows != null && flows.hasStatus) {
@@ -152,7 +155,11 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       onDelete: flows != null && flows.hasDelete && canDelete
           ? () => flows.deleteItem(context, row)
           : null,
-      deleteDisabledReasonKey: flows?.deleteDisabledReasonKey,
+      deleteDisabledReasonKey:
+          dynamicDeleteReason ?? flows?.deleteDisabledReasonKey,
+      deleteDisabledReasonArgs: dynamicDeleteReason == null
+          ? null
+          : flows?.deleteDisabledReasonArgs?.call(row),
       duplicateLabelKey: flows == null ? null : duplicateKey,
       onDuplicate: flows != null && duplicateKey != null
           ? () => flows.edit(context, item: row, duplicate: true)

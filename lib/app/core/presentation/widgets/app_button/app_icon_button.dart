@@ -21,6 +21,8 @@ class AppIconButton extends StatefulWidget {
     this.size = AppButtonSize.medium,
     this.color,
     this.density,
+    this.disabledReasonKey,
+    this.disabledReasonArgs,
   });
 
   /// Take it from `AppIcons`.
@@ -40,6 +42,8 @@ class AppIconButton extends StatefulWidget {
 
   /// Optional per-button override; null inherits AppDensityScope.
   final AppDensity? density;
+  final AppKey? disabledReasonKey;
+  final Map<String, String>? disabledReasonArgs;
 
   @override
   State<AppIconButton> createState() => _AppIconButtonState();
@@ -59,11 +63,21 @@ class _AppIconButtonState extends State<AppIconButton> {
     final visual = styles.resolve(widget.variant, widget.size, state: _state);
     final borderColor = visual.borderColor;
     final label = widget.tooltipKey.tr(context: context);
+    final disabledReason = widget.onPressed == null
+        ? widget.disabledReasonKey?.tr(
+            context: context,
+            namedArgs: widget.disabledReasonArgs,
+          )
+        : null;
+    final tooltip = disabledReason ?? label;
+    final semanticLabel = disabledReason == null
+        ? label
+        : '$label: $disabledReason';
 
     final button = Semantics(
       button: true,
       enabled: widget.onPressed != null,
-      label: label,
+      label: semanticLabel,
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: styles.touchTarget,
@@ -96,6 +110,6 @@ class _AppIconButtonState extends State<AppIconButton> {
     // when a surface intentionally has no Navigator/Overlay ancestor.
     return Overlay.maybeOf(context) == null
         ? button
-        : Tooltip(message: label, child: button);
+        : Tooltip(message: tooltip, child: button);
   }
 }

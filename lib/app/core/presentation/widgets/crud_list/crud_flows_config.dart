@@ -25,6 +25,8 @@ class CrudFlowsConfig<T, C> {
     this.canDelete,
     this.messageArgs,
     this.deactivateMessage,
+    this.deleteDisabledReason,
+    this.deleteDisabledReasonArgs,
     this.deleteDisabledReasonKey,
     this.hideDeleteWhenCannotDelete = false,
   });
@@ -50,6 +52,15 @@ class CrudFlowsConfig<T, C> {
   deactivateMessage;
 
   /// Optional localized explanation for a disabled delete action.
+  ///
+  /// When it returns a key, it takes precedence over
+  /// [deleteDisabledReasonKey].
+  final AppKey? Function(T item)? deleteDisabledReason;
+
+  /// Interpolation arguments for [deleteDisabledReason].
+  final Map<String, String>? Function(T item)? deleteDisabledReasonArgs;
+
+  /// Fallback localized explanation for a disabled delete action.
   final AppKey? deleteDisabledReasonKey;
 
   /// @deprecated Keep delete visible and disabled instead of hiding it.

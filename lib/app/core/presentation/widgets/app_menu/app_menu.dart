@@ -11,6 +11,7 @@ class AppMenuEntry {
     this.icon,
     this.enabled = true,
     this.description,
+    this.descriptionArgs,
     this.requiresUnsavedChangesCheck = false,
     this.onSelectedAsync,
     this.onSelectedGuardedAsync,
@@ -21,6 +22,7 @@ class AppMenuEntry {
   final VoidCallback onSelected;
   final bool enabled;
   final AppKey? description;
+  final Map<String, String>? descriptionArgs;
   final bool requiresUnsavedChangesCheck;
   final Future<void> Function()? onSelectedAsync;
   final Future<bool> Function()? onSelectedGuardedAsync;
@@ -84,8 +86,11 @@ class AppMenu extends StatelessWidget {
                         useEllipsis: true,
                       ),
                       if (entries[i].description != null)
-                        AppText(
-                          entries[i].description!,
+                        AppText.raw(
+                          entries[i].description!.tr(
+                            context: context,
+                            namedArgs: entries[i].descriptionArgs,
+                          ),
                           type: AppTextType.bodySmall,
                           color: context.ui.theme.colors.onSurfaceVariant,
                         ),

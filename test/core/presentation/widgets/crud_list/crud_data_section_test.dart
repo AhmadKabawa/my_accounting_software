@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -35,6 +36,7 @@ const _activate = TestKey('row activate');
 const _deactivate = TestKey('row deactivate');
 const _confirmTitle = TestKey('confirm title');
 const _confirmMessage = TestKey('confirm message');
+const _deleteBlockedReason = TestKey('delete blocked for {name}');
 
 const _fullLabels = CrudLabels(
   edit: _edit,
@@ -83,6 +85,8 @@ CrudFlowsConfig<_Row, Object> _flows(
   CrudLabels labels, {
   bool withStatus = true,
   bool withDelete = true,
+  bool canDelete = true,
+  AppKey? deleteDisabledReason,
 }) => CrudFlowsConfig<_Row, Object>(
   showEditor: (_, {item, duplicate = false}) async => false,
   onSaved: (_, {required isNew}) async {},
@@ -92,6 +96,14 @@ CrudFlowsConfig<_Row, Object> _flows(
   activate: withStatus ? (_, _) async => const Right(unit) : null,
   deactivate: withStatus ? (_, _) async => const Right(unit) : null,
   isActive: withStatus ? (_) => true : null,
+  canDelete: (_) => canDelete,
+  deleteDisabledReasonKey: CommonKeys.deleteBlockedUsageUnknown,
+  deleteDisabledReason: deleteDisabledReason == null
+      ? null
+      : (_) => deleteDisabledReason,
+  deleteDisabledReasonArgs: deleteDisabledReason == null
+      ? null
+      : (row) => {'name': row.id},
 );
 
 CrudDataSection<_Row, _Query, Object> _section({
@@ -310,6 +322,34 @@ void main() {
     );
     expect(rowActions.primary.map((action) => action.labelKey), [_edit]);
     expect(rowActions.overflow, isEmpty);
+  });
+
+  testWidgets('per-row delete reason takes precedence and carries arguments', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _section(
+          withStatus: false,
+          flows: _flows(
+            _noStatusLabels,
+            withStatus: false,
+            canDelete: false,
+            deleteDisabledReason: _deleteBlockedReason,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rowActions = tester.widget<AppRowActions>(
+      find.byType(AppRowActions).first,
+    );
+    final deleteAction = rowActions.primary.last;
+    expect(deleteAction.labelKey, _delete);
+    expect(deleteAction.onPressed, isNull);
+    expect(deleteAction.disabledReasonKey, _deleteBlockedReason);
+    expect(deleteAction.disabledReasonArgs, {'name': 'one'});
   });
 
   testWidgets('empty state distinguishes filters from a new list', (

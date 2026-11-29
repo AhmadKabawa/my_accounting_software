@@ -25,6 +25,7 @@ class CrudRowActions extends StatelessWidget {
     this.extraOverflow = const [],
     this.statusBusy = false,
     this.deleteDisabledReasonKey,
+    this.deleteDisabledReasonArgs,
   });
 
   final Permission permission;
@@ -50,46 +51,59 @@ class CrudRowActions extends StatelessWidget {
   /// A status change for this row is running: its menu action is disabled.
   final bool statusBusy;
   final AppKey? deleteDisabledReasonKey;
+  final Map<String, String>? deleteDisabledReasonArgs;
 
   @override
-  Widget build(BuildContext context) => PermissionGate(
-    permission: permission,
-    child: AppRowActions(
-      primary: [
-        AppRowAction(
-          icon: AppIcons.edit,
-          labelKey: editLabelKey,
-          onPressed: onEdit,
-        ),
-      ],
-      overflow: [
-        if (isActive != null &&
-            onToggleStatus != null &&
-            activateLabelKey != null &&
-            deactivateLabelKey != null)
-          AppRowAction(
-            icon: isActive! ? AppIcons.block : AppIcons.restore,
-            labelKey: isActive! ? deactivateLabelKey! : activateLabelKey!,
-            onPressed: statusBusy ? null : onToggleStatus,
-          ),
-        if (onDuplicate != null && duplicateLabelKey != null)
-          AppRowAction(
-            icon: AppIcons.copy,
-            labelKey: duplicateLabelKey!,
-            onPressed: onDuplicate,
-          ),
-        ...extraOverflow,
-        if (deleteLabelKey case final deleteKey?)
-          AppRowAction(
+  Widget build(BuildContext context) {
+    final deleteKey = deleteLabelKey;
+    final deleteAction = deleteKey == null
+        ? null
+        : AppRowAction(
             icon: AppIcons.delete,
             labelKey: deleteKey,
             destructive: true,
             onPressed: onDelete,
             disabledReasonKey: deleteDisabledReasonKey,
+            disabledReasonArgs: deleteDisabledReasonArgs,
+          );
+    final showDisabledDeleteIcon =
+        deleteLabelKey != null &&
+        onDelete == null &&
+        deleteDisabledReasonKey != null;
+
+    return PermissionGate(
+      permission: permission,
+      child: AppRowActions(
+        primary: [
+          AppRowAction(
+            icon: AppIcons.edit,
+            labelKey: editLabelKey,
+            onPressed: onEdit,
           ),
-      ],
-    ),
-  );
+          if (showDisabledDeleteIcon && deleteAction != null) deleteAction,
+        ],
+        overflow: [
+          if (isActive != null &&
+              onToggleStatus != null &&
+              activateLabelKey != null &&
+              deactivateLabelKey != null)
+            AppRowAction(
+              icon: isActive! ? AppIcons.block : AppIcons.restore,
+              labelKey: isActive! ? deactivateLabelKey! : activateLabelKey!,
+              onPressed: statusBusy ? null : onToggleStatus,
+            ),
+          if (onDuplicate != null && duplicateLabelKey != null)
+            AppRowAction(
+              icon: AppIcons.copy,
+              labelKey: duplicateLabelKey!,
+              onPressed: onDuplicate,
+            ),
+          ...extraOverflow,
+          if (deleteAction != null && !showDisabledDeleteIcon) deleteAction,
+        ],
+      ),
+    );
+  }
 }
 
 /// The shared status column: a permission-gated switch or a read-only badge.

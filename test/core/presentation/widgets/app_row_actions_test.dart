@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
@@ -74,6 +75,36 @@ void main() {
       // Two inline icon buttons plus the "more" menu button.
       expect(find.byType(AppIconButton), findsNWidgets(2));
       expect(find.byTooltip('More actions'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'disabled icon actions expose the reason to tooltip and semantics',
+    (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppRowActions(
+              primary: [
+                AppRowAction(
+                  icon: AppIcons.delete,
+                  labelKey: CatalogUiKeys.retry,
+                  onPressed: null,
+                  disabledReasonKey: CommonKeys.deleteBlockedInUse,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byTooltip(CommonKeys.deleteBlockedInUse.en), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          '${CatalogUiKeys.retry.en}: ${CommonKeys.deleteBlockedInUse.en}',
+        ),
+        findsOneWidget,
+      );
     },
   );
 }

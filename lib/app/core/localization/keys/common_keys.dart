@@ -26,6 +26,14 @@ enum CommonKeys implements AppKey {
   statusUndo(
     ar: 'تم التراجع عن تغيير حالة {name}',
     en: 'Undid the status change for {name}',
+  ),
+  deleteBlockedInUse(
+    ar: 'مستخدم في سجلات أخرى',
+    en: 'Used in other records',
+  ),
+  deleteBlockedUsageUnknown(
+    ar: 'تعذّر التحقق من الاستخدام الآن',
+    en: 'Could not verify usage right now',
   );
 
   const CommonKeys({required this.ar, required this.en});
