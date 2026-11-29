@@ -608,14 +608,21 @@ void main() {
     expect(_location(env.router), '/branch-1');
     expect(find.text(ShellKeys.branch.en), findsOneWidget);
   });
-  test('catalog sidebar places gender and age groups before product types', () {
+  test('catalog classification entries follow product definitions', () {
     final children = appDestinations[1].item.children;
-    final categoriesIndex = children.indexWhere(
-      (child) => child.path == '/catalog/categories',
+    final productTypesIndex = children.indexWhere(
+      (child) => child.path == '/catalog/product-types',
     );
-    expect(categoriesIndex, greaterThanOrEqualTo(0));
-    expect(children[categoriesIndex + 1].path, '/catalog/genders');
-    expect(children[categoriesIndex + 2].path, '/catalog/age-groups');
-    expect(children[categoriesIndex + 3].path, '/catalog/product-types');
-  });
-}
+    final genderIndex = children.indexWhere(
+      (child) => child.path == '/catalog/genders',
+    );
+    final ageGroupsIndex = children.indexWhere(
+      (child) => child.path == '/catalog/age-groups',
+    );
+    final countriesIndex = children.indexWhere(
+      (child) => child.path == '/catalog/countries',
+    );
+    expect(genderIndex, greaterThan(productTypesIndex));
+    expect(ageGroupsIndex, genderIndex + 1);
+    expect(countriesIndex, ageGroupsIndex + 1);
+  });}
