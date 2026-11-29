@@ -1,3 +1,53 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/color_hue.dart';
-void main(){test('HSL conversion and short hex',(){expect(hexToHsl('#FF0000')!.hue,closeTo(0,.01));expect(hexToHsl('f00')!.saturation,closeTo(1,.01));expect(hexToHsl('invalid'),isNull);});test('families include warm, neutral, and missing values',(){expect(classifyFamily('#FF0000'),ColorFamily.red);expect(classifyFamily('#FF8800'),ColorFamily.orange);expect(classifyFamily('#006600'),ColorFamily.green);expect(classifyFamily('#663300'),ColorFamily.brown);expect(classifyFamily('#FFFFFF'),ColorFamily.white);expect(classifyFamily('#000000'),ColorFamily.black);expect(classifyFamily('#808080'),ColorFamily.gray);expect(classifyFamily(null),ColorFamily.unspecified);});test('HEX matching supports partial prefixes',(){expect(matchesHexQuery('#FF0000','#FF'),true);expect(matchesHexQuery('ff0000','ff00'),true);expect(matchesHexQuery('f00','FF'),true);expect(matchesHexQuery('#00FF00','ff'),false);});}
+
+void main() {
+  group('hexToHsl', () {
+    test('normalizes six and three digit HEX values', () {
+      expect(hexToHsl('#FF0000')!.hue, closeTo(0, .01));
+      expect(hexToHsl('f00')!.saturation, closeTo(1, .01));
+      expect(hexToHsl('00FF00')!.hue, closeTo(120, .01));
+    });
+
+    test('accepts alpha HEX and rejects malformed values', () {
+      expect(hexToHsl('#FF000080')!.hue, closeTo(0, .01));
+      expect(hexToHsl('invalid'), isNull);
+      expect(hexToHsl('#12'), isNull);
+      expect(hexToHsl(null), isNull);
+    });
+  });
+
+  group('classifyFamily', () {
+    test('classifies chromatic and warm brown colors', () {
+      expect(classifyFamily('#FF0000'), ColorFamily.red);
+      expect(classifyFamily('#FF8800'), ColorFamily.orange);
+      expect(classifyFamily('#006600'), ColorFamily.green);
+      expect(classifyFamily('#663300'), ColorFamily.brown);
+      expect(classifyFamily('#00FFFF'), ColorFamily.cyan);
+      expect(classifyFamily('#0000FF'), ColorFamily.blue);
+    });
+
+    test('classifies neutral extremes and missing values', () {
+      expect(classifyFamily('#FFFFFF'), ColorFamily.white);
+      expect(classifyFamily('#000000'), ColorFamily.black);
+      expect(classifyFamily('#808080'), ColorFamily.gray);
+      expect(classifyFamily(null), ColorFamily.unspecified);
+      expect(classifyFamily('not-hex'), ColorFamily.unspecified);
+    });
+  });
+
+  group('matchesHexQuery', () {
+    test('matches case-insensitive prefixes with optional hash', () {
+      expect(matchesHexQuery('#FF0000', '#FF'), isTrue);
+      expect(matchesHexQuery('ff0000', 'ff00'), isTrue);
+      expect(matchesHexQuery('f00', 'FF'), isTrue);
+      expect(matchesHexQuery('#00FF00', 'ff'), isFalse);
+    });
+
+    test('rejects empty and malformed queries', () {
+      expect(matchesHexQuery('#FF0000', ''), isFalse);
+      expect(matchesHexQuery('#FF0000', '##F'), isFalse);
+      expect(matchesHexQuery(null, 'F'), isFalse);
+    });
+  });
+}

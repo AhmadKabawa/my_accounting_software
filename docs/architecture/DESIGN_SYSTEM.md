@@ -111,5 +111,5 @@
 
 ### Sidebar — تحديث تصحيحي (2026-11-29)
 
-- توثيق سابق يذكر primaryContainer/onPrimaryContainer كالمظهر المعتمد للعنصر النشط، بينما `app_sidebar_style.dart` على `vscode` يستخدم AppSaasColors.selected/onSelected وعلى خلفية ColorScheme.surface. الكود هو المرجع، ولم يجر تطبيق تغيير الألوان في هذه المهمة الجزئية بعد.
-- إعادة تصميم Light المطلوبة (surfaceContainerLow، primaryContainer، indicator primary، outlineVariant) مؤجلة ضمن D-SB-02 إلى أن تُنفذ وتُختبر.
+- يطبق `app_sidebar_style.dart` على فرع `fix/shell-sidebar-countries-colors` خلفية `surfaceContainerLow` وتحديد `primaryContainer/onPrimaryContainer` مع مؤشر `primary` وحد `outlineVariant`. هذا التنفيذ لم يُدمج بعد، ويلزم التحقق الآلي والبصري قبل اعتماده.
+- تفاصيل حالة التنفيذ والتحقق في `docs/OPEN_DECISIONS.md` ضمن D-SB-02.

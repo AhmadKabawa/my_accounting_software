@@ -1,13 +1,11 @@
-import 'package:accounting_software/app/core/presentation/design_system/theme/extensions/app_saas_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/helper/responsive_helper.dart';
 
 /// Every visual value of `AppSidebar`, resolved for the current context.
 ///
-/// The look comes from tokens: the active pill is `AppSaasColors.selected`
-/// (the brand color), the pill shape is `AppSurfaceShape.pill`, and the
-/// surface is the card surface; change those and the sidebar follows.
+/// The look is resolved from the active theme's ColorScheme and responsive
+/// design tokens; the same component therefore follows light and dark themes.
 class AppSidebarStyle {
   final BuildContext context;
   final bool collapsed;
@@ -18,7 +16,6 @@ class AppSidebarStyle {
   static const _scrimOpacity = 0.32;
 
   ColorScheme get _scheme => Theme.of(context).colorScheme;
-  AppSaasColors get _saas => context.ui.theme.saasColors;
 
   double get width => Rh.width(
     context,
@@ -52,6 +49,7 @@ class AppSidebarStyle {
 
   Color get background => _scheme.surfaceContainerLow;
   Color get groupActiveBackground => _scheme.primaryContainer.withValues(alpha: 0.24);
+  Color get groupActiveIndicator => _scheme.primary;
   Color get selectedBackground => _scheme.primaryContainer;
   Color get selectedForeground => _scheme.onPrimaryContainer;
   Color get foreground => _scheme.onSurfaceVariant;

@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/colors/presentation/rou
 import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/routing/genders_routes.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/routing/age_groups_routes.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/routing/sports_routes.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/routing/tags_routes.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/routing/product_types_routes.dart';
@@ -94,6 +95,9 @@ void main() {
       items: [for (final destination in appDestinations) destination.item],
       height: 2000,
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
+    await tester.tap(find.text(CatalogHubKeys.groupClassification.en));
     await tester.pumpAndSettle();
     expect(find.text(CatalogHubKeys.materialsTitle.en), findsOneWidget);
     expect(find.text(CatalogHubKeys.fabricTypesTitle.en), findsOneWidget);
@@ -206,6 +210,7 @@ void main() {
       SportsRoutes.sports.path,
       GendersRoutes.genders.path,
       AgeGroupsRoutes.ageGroups.path,
+      CountriesRoutes.countries.path,
     ]);
   });
 
@@ -216,7 +221,7 @@ void main() {
       CatalogHubKeys.groupProperties,
       CatalogHubKeys.groupClassification,
     ]);
-    expect(groups.map((group) => group.children.length), [4, 6, 7]);
+    expect(groups.map((group) => group.children.length), [4, 6, 8]);
     expect(
       groups.expand((group) => group.children).length,
       appDestinations[1].item.children.length,
