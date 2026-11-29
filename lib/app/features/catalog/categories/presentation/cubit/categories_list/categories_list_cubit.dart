@@ -332,7 +332,9 @@ class CategoriesListCubit
       );
     }
 
-    final allNodes = tree?.visible(expandedIds: tree.parentIds) ?? [parent];
+    final allNodes = tree == null
+        ? [parent]
+        : tree.visible(expandedIds: tree.parentIds);
     final byId = {for (final node in allNodes) node.id: node};
     final children = includeChildren
         ? [
