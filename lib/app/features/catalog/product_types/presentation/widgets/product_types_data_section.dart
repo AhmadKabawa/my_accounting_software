@@ -166,3 +166,5 @@ Future<void> _deleteProductType(
     type: MessageType.error,
   );
 }
+
+
