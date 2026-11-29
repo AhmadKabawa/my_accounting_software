@@ -20,23 +20,26 @@ abstract final class AppIcons {
   static const brands = AppIconData.material(Icons.workspace_premium_outlined);
   static const colors = AppIconData.material(Icons.palette_outlined);
   static const catalog = AppIconData.material(Icons.category_outlined);
+  static const categories = AppIconData.material(Icons.account_tree_outlined);
   static const productTypes = AppIconData.material(Icons.inventory_2_outlined);
   static const units = AppIconData.material(Icons.straighten_outlined);
   static const optionSets = AppIconData.material(Icons.list_alt_outlined);
   static const attributes = AppIconData.material(Icons.tune_outlined);
-  static const materials = AppIconData.material(Icons.layers);
+  static const materials = AppIconData.material(Icons.layers_outlined);
   static const fabricTypes = AppIconData.material(Icons.texture);
-  static const genders = AppIconData.material(Icons.wc);
-  static const ageGroups = AppIconData.material(Icons.child_care);
+  static const genders = AppIconData.material(Icons.wc_outlined);
+  static const ageGroups = AppIconData.material(Icons.child_care_outlined);
   static const sports = AppIconData.material(Icons.sports_soccer_outlined);
   static const tags = AppIconData.material(Icons.label_outline);
-  static const sizeSystems = AppIconData.material(Icons.format_size);
+  static const sizeSystems = AppIconData.material(Icons.square_foot_outlined);
   static const careInstructions = AppIconData.material(
-    Icons.local_laundry_service,
+    Icons.local_laundry_service_outlined,
   );
   static const seasons = AppIconData.material(Icons.wb_sunny_outlined);
-  static const collections = AppIconData.material(Icons.collections_bookmark);
-  static const countries = AppIconData.material(Icons.public);
+  static const collections = AppIconData.material(
+    Icons.collections_bookmark_outlined,
+  );
+  static const countries = AppIconData.material(Icons.public_outlined);
   static const add = AppIconData.material(Icons.add_outlined);
 
   static const sale = AppIconData.material(Icons.receipt_long_outlined);
