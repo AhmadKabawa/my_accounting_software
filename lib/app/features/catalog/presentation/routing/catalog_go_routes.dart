@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_feature_go_routes.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_go_routes.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_go_routes.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/routing/units_go_routes.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/routing/option_sets_go_routes.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_go_routes.dart';
@@ -29,6 +30,10 @@ List<RouteBase> buildCatalogRoutes({
     isAuthenticated: isAuthenticated,
   ),
   ...buildBrandsGoRoutes(
+    accessCubit: accessCubit,
+    isAuthenticated: isAuthenticated,
+  ),
+  ...buildCountriesGoRoutes(
     accessCubit: accessCubit,
     isAuthenticated: isAuthenticated,
   ),
