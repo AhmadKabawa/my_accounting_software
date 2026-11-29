@@ -406,7 +406,7 @@ void main() {
               find.byTooltip(CatalogUiKeys.moreActions.en).first,
             );
             await tester.pumpAndSettle();
-            expect(find.text(OptionSetsKeys.delete.en), findsNothing);
+            expect(find.text(OptionSetsKeys.delete.en), findsOneWidget);
             expect(tester.takeException(), isNull);
           },
         );
