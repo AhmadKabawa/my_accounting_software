@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart' show UnexpectedFailure;
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -10,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/failures/size_system_failures.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
@@ -76,14 +76,14 @@ class SizesListCubit
 
   Future<BulkResult<CatalogSize>> activateBulk(List<CatalogSize> items) => runBulk(
     items: items,
-    action: (item) => _setActive(item.id, true),
+    action: (item) => _setActive(SetSizeActiveParams(id: item.id, isActive: true)),
     kind: PagedMutationKind.statusChanged,
     successMessage: SizeSystemsKeys.statusUpdated,
   );
 
   Future<BulkResult<CatalogSize>> deactivateBulk(List<CatalogSize> items) => runBulk(
     items: items,
-    action: (item) => _setActive(item.id, false),
+    action: (item) => _setActive(SetSizeActiveParams(id: item.id, isActive: false)),
     kind: PagedMutationKind.statusChanged,
     successMessage: SizeSystemsKeys.statusUpdated,
   );
@@ -91,10 +91,10 @@ class SizesListCubit
   Future<BulkResult<CatalogSize>> deleteBulk(List<CatalogSize> items) async {
     final blocked = <BulkFailure<CatalogSize>>[
       for (final item in items)
-        if (!(item) => item.canDelete(item))
+        if (!item.canDelete)
           BulkFailure<CatalogSize>(
             item: item,
-            reason: (item) => item.productCount == null(item)
+            reason: item.productCount == null
                 ? const UnexpectedFailure(messageKey: CommonKeys.deleteBlockedUsageUnknown)
                 : const SizeInUseFailure(),
           ),
@@ -102,7 +102,7 @@ class SizesListCubit
     final deletable = items.where((item) => item.canDelete).toList(growable: false);
     final result = await runBulk(
       items: deletable,
-      action: (item) => _delete(item),
+      action: (item) => _delete(item.id),
       kind: PagedMutationKind.deleted,
       successMessage: deletedMessageKey,
     );
