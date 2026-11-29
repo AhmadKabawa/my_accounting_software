@@ -169,3 +169,49 @@
 - **القرار المطلوب:** قبول الاقتراح أو رفضه مع السبب، وتحديد نطاق الصلاحية (كل الكتالوج أم وحدات محددة) إن قُبل.
 - **الحالة:** مفتوح — قرار الباك إند/مالك المنتج مطلوب.
 - **حدود التنفيذ الحالي:** لا تُنشأ `catalog.view` في التطبيق أو قاعدة البيانات الآن، ولا يُفترض أن حارس Flutter بديل عن RLS. تبقى قاعدة البيانات حد الأمان الفعلي. يجب أن يراجع الباك إند أيضاً ما إذا كان فصل العرض عن الإدارة سيحتاج إلى `masterdata.view` بجانب `catalog.view`.
+
+
+## B-34 — حارس حذف الماركة لأهداف الخصم polymorphic (عالية — مفتوح)
+
+- **سبب الطلب من فحص Supabase الحي (قراءة فقط، 2026-11-29):** يوجد FK من `products.brand_id` إلى `brands.id`، وFK من `price_rules.brand_id` إلى `brands.id`؛ كلاهما يحمي الحذف من هذه العلاقات. لكن `discount_targets` يقبل `target_type = 'brand'` ضمن CHECK، بينما `target_id` لا يملك FK إلى `brands` لأنه polymorphic.
+- **الأثر:** يمكن نظرياً أن يبقى هدف خصم يشير إلى ماركة محذوفة. الجدول كان فارغاً وقت الفحص، لكن المخطط يسمح بإنشاء هذه الإشارة لاحقاً.
+- **المطلوب:** إضافة حارس خادمي على حذف `brands` يتحقق من `discount_targets.target_type = 'brand' AND target_id = OLD.id` ويرفض الحذف إذا وُجد مرجع. لا تحذف هدف الخصم تلقائياً ولا تضف FK عاماً يكسر الأنواع الأخرى.
+- **عقد الخطأ:** SQLSTATE `23503` أو رمز ERP ثابت يمكن للتطبيق تحويله إلى «الماركة مرتبطة بخصم؛ أوقفها بدلاً من حذفها».
+- **اختبارات القبول:** حذف ماركة بلا مراجع ينجح؛ حذف ماركة مرتبطة بـ`discount_targets` يرفض؛ يبقى هدف الخصم كما هو؛ لا يتأثر حذف ماركة مرتبطة بـ`price_rules` (FK الموجود يظل حارساً).
+- **أثر الواجهة:** لا تعرض الواجهة أن الماركة قابلة للحذف اعتماداً على `product_count = 0` وحده. إلى أن يُسلَّم الحارس/عقد usage آمن، تعرض المراجع الإضافية كـ`—` ولا تقدّم عدداً تخمينياً. يبقى فشل الحذف الخادمي هو الحارس النهائي.
+- **الحالة:** مفتوح — تطوير Backend مطلوب. مرتبط بعرض حالة الحذف في Brands.
+
+## B-35 — عقد عدد استخدام Tags وSports (متوسطة — مفتوح للتحقق)
+
+- **سبب الطلب من فحص المخطط:** توجد العلاقات `product_tags.tag_id → tags.id` و`product_sports.sport_id → sports.id`، وسياسات القراءة على جدولي الربط تسمح بـSELECT للمستخدم `authenticated`. لكن Entities/Models وطلبات القائمة في Flutter لا تطلب أعداد الاستخدام حالياً.
+- **المطلوب:** التحقق بحساب JWT للمستخدم المسجّل من PostgREST embedding لكل من `product_tags(count)` و`product_sports(count)`، وتثبيت أسماء العلاقات في OpenAPI/schema cache. يجب أن يعرّف العدد بأنه عدد المنتجات المميزة المرتبطة بكل Tag/Sport، لا عدد الصفوف المكررة إن كان الربط يسمح بها.
+- **إذا فشل embedding أو لم يكن العدد مستقراً:** قدّم View أو RPC من نوع SECURITY INVOKER يعيد `tag_id/product_count` و`sport_id/product_count` مع احترام RLS، ولا تستخدم SECURITY DEFINER لتجاوز القراءة دون سبب موثق.
+- **اختبارات القبول:** صفر/واحد/عدة منتجات، pagination لا يغيّر العدد، المستخدم read-only يرى العدد نفسه المسموح له، وFK 23503 يمنع حذف المستخدم فعلياً.
+- **أثر الواجهة:** تبقى خانة الاستخدام `—` إلى حين إثبات العقد. لا تُعرض أصفار افتراضية ولا تُعطّل إمكانية الحذف اعتماداً على قيمة مجهولة.
+- **الحالة:** مفتوح — تحقق/تطوير Backend عند الحاجة. مرتبط بمهمة Usage metadata في Tags وSports.
+
+## B-36 — اختبارات قبول PostgREST لإحصاءات Brands وColors (متوسطة — مفتوح)
+
+- **ما ثبت بنيوياً في 2026-11-29:** `brand_stats()` و`color_stats()` SECURITY INVOKER، EXECUTE ممنوح لـ`authenticated` وغير ممنوح لـ`anon`. View `v_color_usage` لها `security_invoker=true` وSELECT لـ`authenticated` دون `anon`. سياسات SELECT على الجداول المصدر ذات الصلة (`brands`, `products`, `colors`, `product_color_components`) تسمح بقراءة `authenticated`.
+- **ما لم يثبت:** لم يُرسل GET/RPC فعلي عبر PostgREST باستخدام JWT لمستخدم read-only؛ استعلام SQL الإداري لا يثبت شكل JSON أو cache أو أخطاء API أو سلوك عميل حقيقي.
+- **المطلوب:** تنفيذ اختبارات API read-only لـ`brand_stats`, `color_stats`, `v_color_usage` و`brands?select=...,products(count)`. تسجيل HTTP status/body، مطابقة الأعمدة، count semantics، pagination independence، ونتائج حساب يملك القراءة دون `masterdata.manage`.
+- **معيار القبول:** أعداد total/active/inactive/with_products/without_products وtotal/active/inactive/used/unused متطابقة مع استعلامات مرجعية على بيانات اختبار؛ فشل endpoint لا يعطّل تحميل القائمة؛ لا يتحول unknown إلى صفر.
+- **أثر الواجهة:** بطاقات with/without products وused/unused تظهر حالياً بقيمة `—` مع «قريباً»، وتبقى غير قابلة للنقر حتى نجاح الاختبارات.
+- **الحالة:** مفتوح — اختبار Backend/API مطلوب، دون migration ما لم يكشف الاختبار فجوة فعلية.
+
+## B-37 — مراجعة تحذيرات Supabase Security Advisor (عالية — مفتوح)
+
+- **لقطة الفحص:** 2026-11-29T00:49:25Z. أظهر Security Advisor:
+  - 4 Views في `public` مصنفة SECURITY DEFINER: `v_sale_items_costs`, `v_stock_movements_costs`, `v_purchase_items_costs`, `v_transfer_costs`.
+  - 54 دالة SECURITY DEFINER قابلة للتنفيذ من `authenticated`.
+  - تحذير Auth بأن Leaked Password Protection معطّل.
+- **معلومة موازنة مهمة:** تعريفات Views الأربع تتضمن `erp.has_permission('costs.view')` وفحوص الوصول للفرع/المستودع، و`anon` لا يملك SELECT عليها. كثير من الدوال الظاهرة في التحذير تحتوي `erp.require_perm` أو تفويضاً إلى overload محمي؛ لذلك لا يعني عدد التحذيرات وحده وجود استغلال مؤكد. لكنه يتطلب مراجعة كل مسار وصلاحياته الفعلية.
+- **المطلوب للباك إند/الأمن:**
+  1. تصنيف كل View ودالة: API مقصود للمستخدم، أو helper داخلي، أو endpoint غير مطلوب.
+  2. اختبار Views الأربع بمستخدم يملك `costs.view` وآخر لا يملكها، مع فرعين/مستودعين مختلفين؛ تقرير هل `security_invoker=true` آمن أم يجب إبقاء owner execution مع قيود صريحة.
+  3. تدقيق كل واحدة من الدوال الـ54 للتأكد من وجود تحقق هوية وصلاحية ونطاق فرع/مستودع مناسب قبل أي قراءة أو كتابة؛ مراجعة overloads والـwrappers وعدم الاكتفاء بوجود دالة أخرى محمية.
+  4. سحب EXECUTE من `authenticated` للدوال الداخلية غير المقصودة كـRPC، وعدم تطبيق REVOKE جماعي قبل التصنيف.
+  5. مراجعة وتفعيل Leaked Password Protection في Auth بعد اعتماد مالك المشروع.
+- **اختبارات القبول:** negative tests لكل permission boundary، وعدم قدرة مستخدم بلا `costs.view` على قراءة التكلفة عبر أي View أو RPC؛ وعدم كسر التدفقات المقصودة للمستخدم المخوّل.
+- **الحالة:** مفتوح — مراجعة Backend/Security مطلوبة. لا تعديل في قاعدة البيانات من مهمة الواجهة هذه.
+
