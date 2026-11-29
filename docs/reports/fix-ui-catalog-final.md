@@ -95,3 +95,29 @@
 - colors: بطاقات الألوان والشبكة، swatch، الاسم، الرمز، وHEX.
 - catalog hub: البحث بالاسم والوصف، وظهور أيقونة التصنيفات.
 - لا تعتبر المراجعة البصرية منفذة من خلال قراءة الكود أو CI.
+
+
+## فحص Supabase — قراءة فقط (29-11-2026)
+
+- المشروع الذي تم فحصه: `test vaude store with claude` (ref: `mgtkjmkaydqrugvhplci`، ACTIVE_HEALTHY). لم تُنفذ أي كتابة أو migration أو تغيير إعداد.
+- أظهرت البيانات في وقت الفحص: `tags=0`، `product_tags=0`، `discount_targets=0`، `collections=0`، `option_sets=0`، `product_type_option_sets=0`، `products=4`. هذه أعداد لحظة الفحص.
+- جدول `tags` يحوي name/slug/is_active فقط. توجد علاقة `product_tags(product_id, tag_id)`، لكنها لا تدعم ارتباطات tag بأهداف discount.
+- جدول `discount_targets` يسمح حاليًا بالأنواع: product, variant, category, product_type, brand؛ tag ليس ضمن CHECK constraint.
+- جدول `collections` يحوي name/code/description/image/start_date/end_date/is_active، والعلاقة `product_collections(product_id, collection_id)` موجودة.
+- جدول `option_sets` يحوي selection_type single/multiple؛ وربطه بنوع المنتج عبر `product_type_option_sets`.
+- سياسات RLS التي عُرضت لهذه الجداول تسمح بالقراءة للمستخدم authenticated (qual=true)، وتقيّد الكتابة عبر `erp.has_permission('masterdata.manage')` أو `catalog.manage` أو `pricing.manage` وفق الجدول. هذا ليس تقييمًا شاملاً للأمان.
+
+### طلبات Backend المقترحة
+
+1. **CAT-BE-01 — ربط tag بأهداف الخصم:** إضافة دعم tag كنوع target في `discount_targets` مع مراجعة القيود، التحقق من صلاحية target_id، واحتساب الاستخدام. السبب: constraint الحالي لا يسمح tag، فلا يمكن للواجهة حساب استخدام tag في الخصومات بأمان.
+2. **CAT-BE-02 — إسقاط usage للعلامات:** توفير counts موثوقة للمنتجات المرتبطة عبر product_tags ولأهداف الخصم بعد دعمها، أو RPC/UseCase موثق يضمن نفس المعنى. السبب: schema tags لا توفر هذه الأعداد، ولا يجوز للواجهة استنتاجها أو محاكاة منع الحذف.
+3. **CAT-BE-03 — سياسة الحذف عند الاستخدام:** بعد توفير usage counts، تحديد عقد موحد للحذف (منع/سبب واضح أو soft-delete) لضمان عدم كسر روابط المنتجات والخصومات. السبب: العلاقات وقيود FK لا توفر للواجهة وحدها حكمًا كاملاً.
+4. **CAT-BE-04 — عقد نسخ Collections وOption Sets (مشروط):** لم يظهر في الفحص عقد نسخ موثق؛ لا أوصي باختراع نسخ client-side. يلزم تحديد transactional copy semantics والروابط المنسوخة والـ permissions إذا كانت ميزة النسخ مطلوبة. هذا طلب مشروط وليس نقصًا مؤكّدًا.
+
+### ملاحظات أمنية خارج نطاق CAT (تحتاج مراجعة مستقلة)
+
+- Advisor الأمن أظهر 4 views من نوع SECURITY DEFINER: `v_sale_items_costs`, `v_stock_movements_costs`, `v_purchase_items_costs`, `v_transfer_costs`. يلزم مراجعة تعريفاتها وامتيازاتها/RLS؛ التنبيه وحده ليس إثبات استغلال.
+- Advisor أظهر 54 SECURITY DEFINER functions متاحة لـ authenticated. العدد تنبيه واسع وليس إثبات أن جميعها غير آمنة؛ يلزم فرز والتحقق من permission checks، search_path، صلاحيات EXECUTE ونطاق البيانات.
+- Advisor أظهر أن حماية كلمات المرور المخترقة (Leaked Password Protection) غير مفعلة؛ يُطلب تقييم/تفعيل إعداد Auth بواسطة المسؤول.
+
+**تأكيد:** هذه الطلبات والملاحظات موثقة فقط؛ لم أعدل Supabase ولا طبقت أي migration أو تغيير إعداد.
