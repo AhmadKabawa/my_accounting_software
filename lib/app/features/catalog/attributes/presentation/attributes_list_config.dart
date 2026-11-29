@@ -135,6 +135,7 @@ get attributesListConfig => CrudListConfig(
     isActive: (item) => item.isActive,
     delete: (cubit, item) => cubit.delete(item),
     canDelete: (item) => item.canDelete,
+    deleteDisabledReasonKey: AttributesKeys.deleteBlocked,
     hideDeleteWhenCannotDelete: false,
     labels: _labels,
   ),
