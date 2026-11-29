@@ -4,7 +4,7 @@ import 'package:accounting_software/app/features/catalog/units/presentation/unit
 import 'package:accounting_software/app/features/catalog/units/presentation/localization/units_keys.dart';
 
 void main() {
-  test('unit list disables duplicate and bulk selection and guards deletion', () {
+  test('unit list disables duplicate, exposes bulk actions and guards deletion', () {
     final config = unitsListConfig;
     expect(config.capabilities.duplicate, isFalse);
     expect(config.capabilities.bulkSelection, isTrue);
