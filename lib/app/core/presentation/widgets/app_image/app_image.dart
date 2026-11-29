@@ -146,7 +146,7 @@ class AppImage extends StatelessWidget {
     super.key,
     required double size,
     this.shape = AppImageShape.rectangle,
-    this.borderRadius = AppRadius.lg.mobile,
+    this.borderRadius,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
