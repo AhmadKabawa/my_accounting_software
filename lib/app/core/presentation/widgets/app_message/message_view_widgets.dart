@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/message_keys.dart';
+import 'package:accounting_software/app/core/presentation/design_system/tokens/app_motion.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge_style.dart';
@@ -27,8 +29,9 @@ enum MessageType { error, success, warning, info, loading }
 /// - الألوان: خلفية هادئة ونص ملوّن من توكنات الحبات (`AppSaasColors`)، نفس
 ///   مصدر `AppBadge`. الخطأ لا يأخذ لون النجاح أبداً، والأيقونة تُعرض فعلاً.
 /// - Toast: نص مختصر (3 أسطر)، أيقونة دلالية، زر إغلاق، وإجراء اختياري
-///   ([showMessage] `actionKey` + `onAction`)، بعرض محدود على التابلت والديسكتوب.
-///   الرسالة المكررة (نفس النص والنوع وهي ظاهرة) لا تُعرض مرتين.
+///   ([showMessage] `actionKey` + `onAction`)، بعرض محدود على التابلت والديسكتوب،
+///   وبحد أقصى ثلاث رسائل ظاهرة. الرسائل المتطابقة في النوع والنص والوسائط
+///   و`dedupeKey` لا تُعرض مرتين.
 /// - loading: Dialog حاجب مخصص للعمليات التي لا يصح معها التفاعل. حيث يمكن
 ///   مؤشر مضمّن (زر `isLoading`، `refreshing` في القوائم، هياكل Skeleton) يُفضَّل
 ///   ولا يُستعمل هذا الحاجب (قرار UI-04 في docs/design/UI_DECISIONS_LOG.md).
@@ -273,26 +276,33 @@ class _ToastMessage {
   final _MessageStyle style;
   final AppKey? actionKey;
   final VoidCallback? onAction;
+  bool isDismissing = false;
   Timer? timer;
+  Timer? dismissTimer;
 }
 
 class AppToastHost extends ChangeNotifier {
   AppToastHost._(this.overlay);
 
+  static const _maxVisibleMessages = 3;
+
   final OverlayState overlay;
   final List<_ToastMessage> messages = [];
+  final Queue<_ToastMessage> _pendingMessages = Queue<_ToastMessage>();
   OverlayEntry? _entry;
   bool _inserted = false;
 
   void show(_ToastMessage message) {
-    if (messages.any((item) => item.identity == message.identity)) return;
-    messages.add(message);
-    if (message.type != MessageType.error) {
-      message.timer = Timer(
-        const Duration(seconds: 3),
-        () => remove(message.identity),
-      );
+    if (messages.any((item) => item.identity == message.identity) ||
+        _pendingMessages.any((item) => item.identity == message.identity)) {
+      return;
     }
+    if (messages.length == _maxVisibleMessages) {
+      _pendingMessages.addLast(message);
+      _startDismiss(messages.first);
+      return;
+    }
+    _add(message);
     _entry ??= OverlayEntry(builder: (_) => _ToastOverlay(controller: this));
     if (!_inserted) {
       overlay.insert(_entry!);
@@ -301,25 +311,62 @@ class AppToastHost extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _add(_ToastMessage message) {
+    messages.add(message);
+    if (message.type != MessageType.error) {
+      message.timer = Timer(
+        const Duration(seconds: 3),
+        () => remove(message.identity),
+      );
+    }
+  }
+
   void remove(String identity) {
     final index = messages.indexWhere((item) => item.identity == identity);
+    if (index < 0 || messages[index].isDismissing) return;
+    final message = messages[index];
+    _startDismiss(message);
+  }
+
+  void _startDismiss(_ToastMessage message, {bool notify = true}) {
+    if (message.isDismissing) return;
+    message.isDismissing = true;
+    message.timer?.cancel();
+    message.dismissTimer = Timer(
+      AppMotion.duration(overlay.context, AppMotionDuration.fast),
+      () => _finishDismiss(message.identity),
+    );
+    if (notify) notifyListeners();
+  }
+
+  void _finishDismiss(String identity) {
+    final index = messages.indexWhere((item) => item.identity == identity);
     if (index < 0) return;
-    messages[index].timer?.cancel();
-    messages.removeAt(index);
-    if (messages.isEmpty) {
+    final removed = messages.removeAt(index);
+    removed.timer?.cancel();
+    removed.dismissTimer?.cancel();
+    while (_pendingMessages.isNotEmpty &&
+        messages.length < _maxVisibleMessages) {
+      _add(_pendingMessages.removeFirst());
+    }
+    if (_pendingMessages.isNotEmpty && messages.length == _maxVisibleMessages) {
+      _startDismiss(messages.first, notify: false);
+    }
+    if (messages.isEmpty && _pendingMessages.isEmpty) {
       _entry?.remove();
       _entry = null;
       _inserted = false;
-    } else {
-      notifyListeners();
     }
+    notifyListeners();
   }
 
   void clear() {
     for (final message in messages) {
       message.timer?.cancel();
+      message.dismissTimer?.cancel();
     }
     messages.clear();
+    _pendingMessages.clear();
     _entry?.remove();
     _entry = null;
     _inserted = false;
@@ -345,6 +392,7 @@ class _ToastOverlay extends StatelessWidget {
             children: [
               for (final message in controller.messages)
                 Padding(
+                  key: ValueKey(message.identity),
                   padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
                   child: _ToastCard(
                     message: message,
@@ -373,14 +421,47 @@ class _ToastOverlay extends StatelessWidget {
   );
 }
 
-class _ToastCard extends StatelessWidget {
+class _ToastCard extends StatefulWidget {
   const _ToastCard({required this.message, required this.onClose});
 
   final _ToastMessage message;
   final VoidCallback onClose;
 
   @override
+  State<_ToastCard> createState() => _ToastCardState();
+}
+
+class _ToastCardState extends State<_ToastCard> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _shown = true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final message = widget.message;
+    final visible = _shown && !message.isDismissing;
+    final duration = AppMotion.duration(context, AppMotionDuration.fast);
+    final curve = visible ? AppMotion.enter : AppMotion.exit;
+    return AnimatedOpacity(
+      duration: duration,
+      curve: curve,
+      opacity: visible ? 1 : 0,
+      child: AnimatedSlide(
+        duration: duration,
+        curve: curve,
+        offset: visible ? Offset.zero : const Offset(0, -0.08),
+        child: _buildCard(context, message),
+      ),
+    );
+  }
+
+  Widget _buildCard(BuildContext context, _ToastMessage message) {
     final style = message.style;
     final hasAction = message.actionKey != null && message.onAction != null;
     return Material(
@@ -422,7 +503,7 @@ class _ToastCard extends StatelessWidget {
                   variant: AppButtonVariant.text,
                   size: AppButtonSize.small,
                   onPressed: () {
-                    if (message.type != MessageType.error) onClose();
+                    widget.onClose();
                     message.onAction!();
                   },
                 ),
@@ -431,7 +512,7 @@ class _ToastCard extends StatelessWidget {
                 tooltipKey: MessageKeys.close,
                 size: AppButtonSize.small,
                 color: style.foreground,
-                onPressed: onClose,
+                onPressed: widget.onClose,
               ),
             ],
           ),

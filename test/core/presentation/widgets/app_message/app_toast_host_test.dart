@@ -81,10 +81,74 @@ void main() {
         (widget) => widget is AppButton && widget.labelKey == CommonKeys.undo,
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(undone, isTrue);
     expect(find.text('Status changed'), findsNothing);
+  });
+
+  testWidgets('error toast action invokes callback and closes the toast', (
+    tester,
+  ) async {
+    var retried = false;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => MessageViewWidgets.showMessage(
+                context,
+                message: 'Cannot save',
+                type: MessageType.error,
+                actionKey: CommonKeys.retry,
+                onAction: () => retried = true,
+              ),
+              child: const Text('show'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('show'));
+    await tester.pump();
+    await tester.tap(find.text(CommonKeys.retry.en));
+    await tester.pumpAndSettle();
+
+    expect(retried, isTrue);
+    expect(find.text('Cannot save'), findsNothing);
+  });
+
+  testWidgets('at most three toasts are visible; the oldest is replaced', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (value) {
+              context = value;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+
+    for (var index = 1; index <= 4; index++) {
+      MessageViewWidgets.showMessage(
+        context,
+        message: 'Toast $index',
+        type: MessageType.error,
+      );
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('Toast 1'), findsNothing);
+    expect(find.text('Toast 2'), findsOneWidget);
+    expect(find.text('Toast 3'), findsOneWidget);
+    expect(find.text('Toast 4'), findsOneWidget);
   });
 
   testWidgets('error toast remains until the user closes it', (tester) async {
@@ -136,7 +200,7 @@ void main() {
     expect(find.text('Saved'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 3));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Saved'), findsNothing);
   });
