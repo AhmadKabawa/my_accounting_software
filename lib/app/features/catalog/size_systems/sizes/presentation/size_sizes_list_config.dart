@@ -124,7 +124,11 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
         labels: _labels,
         isActive: (size) => size.isActive,
         canDelete: (size) => size.canDelete,
-        hideDeleteWhenCannotDelete: true,
+        deleteDisabledReason: (size) => size.productCount == null
+            ? CommonKeys.deleteBlockedUsageUnknown
+            : size.productCount! > 0
+            ? CommonKeys.deleteBlockedInUse
+            : null,
       ),
       dataSection: (data) =>
           CrudDataSection<CatalogSize, CatalogSizeListQuery, SizesListCubit>(
