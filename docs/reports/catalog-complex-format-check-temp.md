@@ -1,0 +1,1 @@
+Temporary formatter trigger for fix/ui-catalog-complex. Do not merge this branch.
