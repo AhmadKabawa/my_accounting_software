@@ -14,11 +14,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/value
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/shared/presentation/size_code_direction.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -303,7 +301,8 @@ Widget _card(
   Map<int, String> genderNames,
 ) => CrudCard(
   title: group.name,
-  subtitle: sizeCodeLtr(group.code),
+  subtitle: group.code,
+  subtitleDirection: TextDirection.ltr,
   status: AppStatusBadge(
     isActive: group.isActive,
     activeLabel: SizeSystemsKeys.active,
