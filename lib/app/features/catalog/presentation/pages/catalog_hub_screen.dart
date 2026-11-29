@@ -124,6 +124,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           CatalogHubKeys.countriesDescription,
           () => context.go(CountriesRoutes.countries.path),
         ),
+        // [catalogD:end]
       ]),
       _CatalogGroup(CatalogHubKeys.groupProperties, [
         _CatalogArea(
