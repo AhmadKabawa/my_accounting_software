@@ -404,7 +404,7 @@ void main() {
             // This set is in use, so deletion is intentionally disabled and
             // surfaced as a primary icon action with an explanatory tooltip.
             expect(
-              find.byTooltip(OptionSetsKeys.delete.en),
+              find.byTooltip(OptionSetsKeys.deleteBlocked.en),
               findsOneWidget,
             );
             expect(tester.takeException(), isNull);
