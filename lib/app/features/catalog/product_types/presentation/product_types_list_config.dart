@@ -12,6 +12,9 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_list_query.dart';
@@ -51,20 +54,30 @@ get productTypesListConfig => CrudListConfig(
   rowId: (item) => item.id,
   itemLabel: (item) => item.name,
   sort: CrudSortConfig<ProductTypeListQuery, ProductTypesListCubit>(
-    maxSorts: 1,
-    options: ProductTypesFilterBar.sortOptions,
+    optionsForState: (_, cubit) => ProductTypesFilterBar.sortOptions(
+      usageAvailable: cubit.usageCountsAvailable,
+    ),
     current: (query) => [
-      FilterBarSort(query.sortField.name, query.sortAscending),
+      for (final criterion in query.sortCriteria.criteria)
+        FilterBarSort(criterion.field.name, criterion.ascending),
     ],
-    tableKey: (query) => query.sortField.name,
-    tableAscending: (query) => query.sortAscending,
-    apply: (cubit, sorts) {
-      if (sorts.isEmpty) return;
-      final field = ProductTypeSortField.tryParse(sorts.first.key);
-      if (field != null) {
-        cubit.setSort(field: field, ascending: sorts.first.ascending);
-      }
-    },
+    tableKey: (query) => query.sortCriteria.criteria.first.field.name,
+    tableAscending: (query) => query.sortCriteria.criteria.first.ascending,
+    apply: (cubit, sorts) => cubit.setSortCriteria(
+      SortCriteria.of(
+        mapFilterBarSorts<
+          ProductTypeSortField,
+          SortCriterion<ProductTypeSortField>
+        >(
+          sorts,
+          parse: ProductTypeSortField.tryParse,
+          build: (field, ascending) => SortCriterion(
+            field,
+            ascending ? SortDirection.ascending : SortDirection.descending,
+          ),
+        ),
+      ),
+    ),
     applyTable: (cubit, sort) {
       final field = ProductTypeSortField.tryParse(sort.key);
       if (field != null) {
@@ -111,6 +124,15 @@ get productTypesListConfig => CrudListConfig(
           onFilterSelected: slot.cubit.setStatus,
         ),
       ),
+  headerExtras: (slot) => slot.cubit.usageCountsAvailable
+      ? const []
+      : [
+          AppText(
+            ProductTypesKeys.usageSortUnavailable,
+            type: AppTextType.bodySmall,
+            color: slot.context.ui.theme.colors.onSurfaceVariant,
+          ),
+        ],
   flows: CrudFlowsConfig<ProductType, ProductTypesListCubit>(
     showEditor: (context, {item, duplicate = false}) =>
         showProductTypeEditor(context, productType: item, duplicate: duplicate),

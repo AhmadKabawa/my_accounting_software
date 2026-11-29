@@ -86,6 +86,9 @@ final _sample = ProductType(
 );
 
 class _FakeProductTypesRepository implements ProductTypesRepository {
+  @override
+  bool get usageCountsAvailable => true;
+
   final List<ProductTypeListQuery> queries = [];
   Failure? deleteFailure;
   bool deactivated = false;

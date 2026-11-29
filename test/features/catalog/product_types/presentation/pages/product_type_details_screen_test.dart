@@ -62,6 +62,9 @@ final _productType = ProductType(
 );
 
 class _FakeTypesRepository implements ProductTypesRepository {
+  @override
+  bool get usageCountsAvailable => true;
+
   Failure? loadFailure;
   int getByIdCalls = 0;
 

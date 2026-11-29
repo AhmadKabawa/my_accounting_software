@@ -19,6 +19,10 @@ enum ProductTypesKeys implements AppKey {
   sortByName(ar: 'الاسم', en: 'Name'),
   sortByOrder(ar: 'ترتيب العرض', en: 'Display order'),
   sortByUsage(ar: 'الاستخدام', en: 'Usage'),
+  usageSortUnavailable(
+    ar: 'الفرز حسب الاستخدام غير متاح مؤقتاً.',
+    en: 'Sorting by usage is temporarily unavailable.',
+  ),
   bulkActivate(ar: 'تفعيل المحدد', en: 'Activate selected'),
   bulkDeactivate(ar: 'إيقاف المحدد', en: 'Deactivate selected'),
   allStatuses(ar: 'كل الحالات', en: 'All statuses'),

@@ -107,6 +107,9 @@ ProductTypeSizeGroupLink _sizeGroup({
 
 class _FakeTypesRepository implements ProductTypesRepository {
   @override
+  bool get usageCountsAvailable => true;
+
+  @override
   Future<Either<Failure, ProductType>> getById(int id) async => Right(_type());
 
   @override

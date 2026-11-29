@@ -55,6 +55,66 @@ void main() {
     expect(cubit.state.status, PagedListStatus.ready);
   });
 
+  test(
+    'all-active-inactive-all changes keep the latest filter state',
+    () async {
+      repository.result = Right(_page([_type(1)]));
+
+      await cubit.setStatus(ProductTypeStatusFilter.active);
+      await cubit.setStatus(ProductTypeStatusFilter.inactive);
+      await cubit.setStatus(ProductTypeStatusFilter.all);
+
+      expect(repository.queries.map((query) => query.status), [
+        ProductTypeStatusFilter.active,
+        ProductTypeStatusFilter.inactive,
+        ProductTypeStatusFilter.all,
+      ]);
+      expect(cubit.state.status, PagedListStatus.ready);
+    },
+  );
+
+  test('search and status filters coexist while sorting is retained', () async {
+    await cubit.setSort(field: ProductTypeSortField.usage, ascending: false);
+    cubit.searchChanged('boots');
+    await cubit.setStatus(ProductTypeStatusFilter.active);
+
+    final query = repository.queries.last;
+    expect(query.search, 'boots');
+    expect(query.status, ProductTypeStatusFilter.active);
+    expect(query.sortCriteria.criteria.first.field, ProductTypeSortField.usage);
+    expect(query.sortCriteria.criteria.first.ascending, isFalse);
+    expect(query.page, 1);
+  });
+
+  test(
+    'a sort change during loading prevents an older filter response winning',
+    () async {
+      final oldRequest =
+          Completer<Either<Failure, PaginatedResult<ProductType>>>();
+      final newRequest =
+          Completer<Either<Failure, PaginatedResult<ProductType>>>();
+      repository.pending.addAll([oldRequest, newRequest]);
+
+      final oldLoad = cubit.setStatus(ProductTypeStatusFilter.active);
+      final latestLoad = cubit.setSort(
+        field: ProductTypeSortField.usage,
+        ascending: false,
+      );
+
+      newRequest.complete(Right(_page([_type(2, name: 'Latest')])));
+      await latestLoad;
+      oldRequest.complete(Right(_page([_type(1, name: 'Stale')])));
+      await oldLoad;
+
+      expect(cubit.state.query.status, ProductTypeStatusFilter.active);
+      expect(
+        cubit.state.query.sortCriteria.criteria.first.field,
+        ProductTypeSortField.usage,
+      );
+      expect(cubit.state.result?.items.single.name, 'Latest');
+    },
+  );
+
   test('debounce keeps only the last search and latest request wins', () async {
     final first = Completer<Either<Failure, PaginatedResult<ProductType>>>();
     final second = Completer<Either<Failure, PaginatedResult<ProductType>>>();
@@ -113,6 +173,9 @@ ProductType _type(int id, {String name = 'Shoes', int? products = 0}) =>
     );
 
 class _FakeProductTypesRepository implements ProductTypesRepository {
+  @override
+  bool get usageCountsAvailable => true;
+
   Either<Failure, PaginatedResult<ProductType>> result = Right(_page(const []));
   final List<ProductTypeListQuery> queries = [];
   final List<Completer<Either<Failure, PaginatedResult<ProductType>>>> pending =

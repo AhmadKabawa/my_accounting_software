@@ -3,19 +3,39 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/en
 
 abstract final class ProductTypeEndpoints {
   static const collection = AppEndpoint('/rest/v1/product_types');
-  static const select =
+  static const selectWithCounts =
       'id,name,code,description,is_active,sort_order,updated_at,'
       'products(count),product_type_size_groups(count),'
       'product_type_attributes(count),product_type_option_sets(count),'
       'product_type_care_instructions(count)';
-  static const selectWithoutUsageCounts =
+  static const selectWithoutCounts =
       'id,name,code,description,is_active,sort_order,updated_at';
-  static String orderFor(ProductTypeListQuery query) {
-    final direction = query.sortAscending ? 'asc' : 'desc';
-    return switch (query.sortField) {
-      ProductTypeSortField.name => 'name.$direction,id.asc',
-      ProductTypeSortField.sortOrder => 'sort_order.$direction,name.asc,id.asc',
-      ProductTypeSortField.usage => 'products.count.$direction,name.asc,id.asc',
-    };
+}
+
+class ProductTypesQueryPlan {
+  const ProductTypesQueryPlan({required this.query, required this.withCounts});
+
+  final ProductTypeListQuery query;
+  final bool withCounts;
+
+  String get select => withCounts
+      ? ProductTypeEndpoints.selectWithCounts
+      : ProductTypeEndpoints.selectWithoutCounts;
+
+  String get order {
+    final orderBy = <String>[
+      for (final criterion in query.sortCriteria.criteria)
+        if (criterion.field != ProductTypeSortField.usage || withCounts)
+          '${_columnFor(criterion.field)}.'
+              '${criterion.ascending ? 'asc' : 'desc'}.nullslast',
+      'id.asc.nullslast',
+    ];
+    return orderBy.join(',');
   }
+
+  String _columnFor(ProductTypeSortField field) => switch (field) {
+    ProductTypeSortField.name => 'name',
+    ProductTypeSortField.sortOrder => 'sort_order',
+    ProductTypeSortField.usage => 'products(count)',
+  };
 }
