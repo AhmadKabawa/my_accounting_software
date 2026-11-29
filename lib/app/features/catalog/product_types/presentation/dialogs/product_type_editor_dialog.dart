@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -14,9 +15,14 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 
 class ProductTypeEditorDialog extends StatefulWidget {
-  const ProductTypeEditorDialog({super.key, this.productType});
+  const ProductTypeEditorDialog({
+    super.key,
+    this.productType,
+    this.duplicate = false,
+  });
 
   final ProductType? productType;
+  final bool duplicate;
 
   @override
   State<ProductTypeEditorDialog> createState() =>
@@ -41,8 +47,16 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
     _active = _initialActive;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': item?.name ?? '',
-        'code': item?.code ?? '',
+        'name': item == null
+            ? ''
+            : duplicate
+            ? '${item.name} ${ProductTypesKeys.copySuffix.tr(context: context)}'
+            : item.name,
+        'code': item == null
+            ? ''
+            : duplicate
+            ? '${item.code.length > 45 ? item.code.substring(0, 45) : item.code}_COPY'
+            : item.code,
         'description': item?.description ?? '',
         'sortOrder': (item?.sortOrder ?? 0).toString(),
       },
@@ -56,7 +70,8 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
   }
 
   Future<void> _save() => context.read<ProductTypeFormCubit>().save(
-    id: widget.productType?.id,
+    id: widget.duplicate ? null : widget.productType?.id,
+    copyFromProductTypeId: widget.duplicate ? widget.productType?.id : null,
     draft: ProductTypeDraft(
       name: _name.text.trim(),
       code: _code.text.trim(),
@@ -78,7 +93,9 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
       >(
         cubit: context.read<ProductTypeFormCubit>(),
         fields: _fields,
-        mode: widget.productType == null
+        mode: widget.duplicate
+            ? CrudEditorMode.duplicate
+            : widget.productType == null
             ? CrudEditorMode.add
             : CrudEditorMode.edit,
         labels: productTypeEditorLabels,
@@ -117,7 +134,8 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
             AppTextField(
               controller: _code,
               labelKey: ProductTypesKeys.codeLabel,
-              readOnly: widget.productType?.codeLocked ?? false,
+              readOnly: !widget.duplicate &&
+                  (widget.productType?.codeLocked ?? false),
               validator: (value) => AppValidator.validate(
                 value,
                 [ValidationRule.required, ValidationRule.maxLength],
