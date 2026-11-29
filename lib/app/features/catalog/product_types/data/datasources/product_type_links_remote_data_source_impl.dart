@@ -49,21 +49,18 @@ class ProductTypeLinksRemoteDataSourceImpl
 
   @override
   Future<ApiResult<List<ProductTypeCareInstructionLink>>>
-  getCareInstructionLinks(int id) => _apiClient.get<
-    List<ProductTypeCareInstructionLink>
-  >(
-    ProductTypeLinksEndpoints.careInstructionLinks,
-    queryParameters: {
-      'select': ProductTypeLinksEndpoints.careInstructionLinkSelect,
-      'product_type_id': 'eq.$id',
-      'order': 'sort_order.asc,care_instruction_id.asc',
-    },
-    fromJsonList: (rows) => rows
-        .map(
-          (row) => _careInstructionLink(row as Map<String, dynamic>),
-        )
-        .toList(growable: false),
-  );
+  getCareInstructionLinks(int id) =>
+      _apiClient.get<List<ProductTypeCareInstructionLink>>(
+        ProductTypeLinksEndpoints.careInstructionLinks,
+        queryParameters: {
+          'select': ProductTypeLinksEndpoints.careInstructionLinkSelect,
+          'product_type_id': 'eq.$id',
+          'order': 'sort_order.asc,care_instruction_id.asc',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) => _careInstructionLink(row as Map<String, dynamic>))
+            .toList(growable: false),
+      );
 
   @override
   Future<ApiResult<List<ProductTypeOptionSetLink>>> getOptionSetLinks(int id) =>
