@@ -132,3 +132,14 @@
 - لم تُرجع حالة commit أي checks أو workflow runs مرتبطة بالالتزام النهائي وقت الفحص.
 - لم يُشغّل التطبيق أو بيئة Flutter. Supabase استُخدم للفحص read-only فقط، ولم تُنفّذ عليه تغييرات.
 - لم يُعدّل `pubspec.yaml`، ولم تُضف حزم، ولم تُنشأ migrations، ولم تُعدّل ملفات `docs/archive`.
+
+
+## متابعة إصلاح CI (بعد مراجعة Flutter Analyze)
+
+- كشف تشغيل CI رقم `3238` أن `flutter analyze --no-fatal-infos` توقف بسبب تحذيرين من نوع `unused_import` في:
+  - `lib/app/features/catalog/age_groups/presentation/age_groups_list_config.dart`
+  - `lib/app/features/catalog/collections/presentation/collections_list_config.dart`
+- أزيل استيراد `flutter/material.dart` غير المستخدم من الملفين في commitين مستقلين.
+- بقية مخرجات التحليل كانت معلومات lint وليست أخطاء أو تحذيرات مانعة؛ الأمر يستخدم `--no-fatal-infos` للإبقاء عليها غير مانعة.
+- لم تُشغّل الاختبارات في التشغيل 3238 لأن خطوة Analyze فشلت قبْلها.
+- يلزم تشغيل CI على آخر commit للتحقق من نجاح Analyze ثم تنفيذ كامل الاختبارات؛ لا يُعلن جاهزية الدمج قبل ظهور نتيجتيهما الخضراوين.
