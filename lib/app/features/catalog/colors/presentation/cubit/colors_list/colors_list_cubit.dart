@@ -111,8 +111,10 @@ class ColorsListCubit
         successMessage: ColorsKeys.deleted,
       );
 
-  Future<Either<Failure, Unit>> _deleteIfUnused(CatalogColor color) {
-    if (!color.canDelete) return const Left<Failure, Unit>(ColorInUseFailure());
+  Future<Either<Failure, Unit>> _deleteIfUnused(CatalogColor color) async {
+    if (!color.canDelete) {
+      return const Left<Failure, Unit>(ColorInUseFailure());
+    }
     return _deleteColor(DeleteColorParams(color.id));
   }
 
