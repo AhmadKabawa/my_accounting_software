@@ -302,12 +302,18 @@ void main() {
     expect(find.text(ColorsKeys.title.en), findsNothing);
     expect(find.text(CountriesKeys.title.en), findsOneWidget);
 
-    await _pump(
-      tester,
-      activeIndex: 0,
-      activePath: '/catalog/brands',
-      items: const [_phoneGroupsItem],
-      height: 1200,
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppSidebar(
+            key: const ValueKey('recreated-phone-sidebar'),
+            items: const [_phoneGroupsItem],
+            activeIndex: 0,
+            activePath: '/catalog/brands',
+            onIndexChanged: (_) {},
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text(ColorsKeys.title.en), findsNothing);
