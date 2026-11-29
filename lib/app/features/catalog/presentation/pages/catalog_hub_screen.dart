@@ -299,6 +299,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
               children: [
                 for (final area in group.areas)
                   CatalogAreaCard(
+                    key: ValueKey(area.title.key),
                     icon: area.icon,
                     titleKey: area.title,
                     descriptionKey: area.description,
