@@ -52,15 +52,12 @@ class SizeGroupEditorFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppText(SizeSystemsKeys.identity, type: AppTextType.titleSmall),
-        context.ui.spacing.gap(AppSpacing.md),
+        context.ui.spacing.gap(AppSpacing.lg),
         AppTextField(
           controller: name,
           labelKey: SizeSystemsKeys.nameField,
           onChanged: onChanged,
           textCapitalization: TextCapitalization.words,
-        textInputAction: TextInputAction.next,
-        autofillHints: const [AutofillHints.name],
-        inputFormatters: [LengthLimitingTextInputFormatter(nameMax)],
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.name],
           inputFormatters: [LengthLimitingTextInputFormatter(nameMax)],
