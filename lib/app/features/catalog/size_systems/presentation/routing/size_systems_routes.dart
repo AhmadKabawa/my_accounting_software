@@ -11,8 +11,12 @@ class SizeRouteContext {
 
   SizeRouteContext withFallback({String? systemName, String? groupName}) =>
       SizeRouteContext(
-        systemName: this.systemName ?? systemName,
-        groupName: this.groupName ?? groupName,
+        systemName: this.systemName?.isNotEmpty == true
+            ? this.systemName
+            : systemName,
+        groupName: this.groupName?.isNotEmpty == true
+            ? this.groupName
+            : groupName,
       );
 }
 

@@ -8,6 +8,7 @@ void main() {
       expect(supplied.withFallback(systemName: 'US', groupName: 'Shoes').systemName, 'EU');
       expect(supplied.withFallback(systemName: 'US', groupName: 'Shoes').groupName, 'Shoes');
       expect(const SizeRouteContext().withFallback(systemName: 'US').systemName, 'US');
+      expect(const SizeRouteContext(systemName: '').withFallback(systemName: 'US').systemName, 'US');
     });
   });
 
