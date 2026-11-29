@@ -32,7 +32,7 @@ void main() {
 
     await tester.pumpWidget(
       buildTestApp(
-        home: BlocProvider<Cubit<int>>(
+        home: BlocProvider<_TestCubit>(
           create: (_) => _TestCubit(),
           child: Scaffold(
             body: Builder(
