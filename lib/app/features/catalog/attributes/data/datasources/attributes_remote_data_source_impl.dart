@@ -30,7 +30,7 @@ class AttributesRemoteDataSourceImpl implements AttributesRemoteDataSource {
       parser: PaginatedParserPresets.supabase,
       queryParameters: {
         'select': AttributesEndpoint.select,
-        'order': 'name.asc,id.asc',
+        'order': _order(query),
         if (term.isNotEmpty)
           'or': '(name.ilike."*$term*",code.ilike."*$term*")',
         if (query.status == AttributeStatusFilter.active)
@@ -44,6 +44,16 @@ class AttributesRemoteDataSourceImpl implements AttributesRemoteDataSource {
           'is_filterable': 'eq.false',
       },
     );
+  }
+
+  String _order(AttributeListQuery query) {
+    final direction = query.sortAscending ? 'asc' : 'desc';
+    return switch (query.sortField) {
+      AttributeSortField.name => 'name.$direction,id.asc',
+      AttributeSortField.type => 'data_type.$direction,name.asc,id.asc',
+      AttributeSortField.usage =>
+        'product_attribute_values.count.$direction,name.asc,id.asc',
+    };
   }
 
   @override
