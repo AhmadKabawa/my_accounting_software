@@ -6,7 +6,7 @@
 - الأساس: `vscode`
 - SHA البداية (HEAD لـ `vscode` عند إنشاء الفرع): `d2996f3d373a2135e745a808fb5bdc5686cc638b`
 - SHA نهاية تغييرات الكود قبل هذا التقرير: `bef6bf2bd75c7efcc77f164fa7075241d86918b3`
-- كان الفرع قبل commit هذا التقرير متقدماً بـ 40 commit عن الأساس، ومتأخراً بـ 0؛ قائمة الملفات المعدلة محصورة في `lib/app/features/catalog/size_systems/**` واختباراتها، إضافة إلى هذا التقرير.
+- كان الفرع قبل commit هذا التقرير متقدماً بـ 41 commit عن الأساس، ومتأخراً بـ 0؛ وبعد commit التقرير أصبح متقدماً بـ 42 commit؛ قائمة الملفات المعدلة محصورة في `lib/app/features/catalog/size_systems/**` واختباراتها، إضافة إلى هذا التقرير.
 - لم يتم تشغيل Flutter أو Supabase أو التطبيق محلياً. التحقق البرمجي تم عبر GitHub Actions فقط.
 - لم تُضف حزم، ولم تُنشأ migrations، ولم تُمس ملفات `docs/archive` أو Core أو ميزات أخرى.
 
@@ -116,8 +116,8 @@
 ## حالة CI
 
 - PR مسودة نحو `vscode`: https://github.com/AhmadKabawa/my_accounting_software/pull/34
-- تشغيل CI على SHA الكود `bef6bf2bd75c7efcc77f164fa7075241d86918b3`: [Flutter CI run 46277474883](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46277474883).
-- آخر حالة مرصودة أثناء إعداد هذا التقرير: Format **نجح**، Analyze **نجح**، Tests **قيد التشغيل**. لا أدّعي نجاح الاختبارات قبل ظهور conclusion.
+- تشغيل CI على HEAD الحالي وقت إعداد هذا التقرير: [Flutter CI run 46277765139](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46277765139).
+- آخر حالة مرصودة: Format **نجح**، Analyze **نجح**، Tests **قيد التشغيل**. لا أدّعي نجاح الاختبارات قبل ظهور conclusion.
 - المحاولة الأسبق على SHA `b9b4f187a6adc403b94f6df26be695672bdc98ff` فشلت في Analyze بسبب imports/اعتمادات أضيفت أثناء توصيل الإحصائيات؛ صُححت، وأثبت التشغيل اللاحق نجاح Analyze.
 - لم تُشغّل أوامر Flutter محلياً.
 
