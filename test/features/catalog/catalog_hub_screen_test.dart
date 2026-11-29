@@ -52,7 +52,13 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Countries');
     await tester.pumpAndSettle();
 
-    expect(find.text(CountriesKeys.title.en), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppCard),
+        matching: find.text(CountriesKeys.title.en),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(AppCard), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
