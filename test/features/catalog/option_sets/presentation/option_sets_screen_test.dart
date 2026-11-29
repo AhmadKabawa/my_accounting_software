@@ -402,11 +402,12 @@ void main() {
 
             await tester.tap(find.text(OptionSetsKeys.cancel.en).last);
             await tester.pumpAndSettle();
-            await tester.tap(
-              find.byTooltip(CatalogUiKeys.moreActions.en).first,
+            // This set is in use, so deletion is intentionally disabled and
+            // surfaced as a primary icon action with an explanatory tooltip.
+            expect(
+              find.byTooltip(OptionSetsKeys.delete.en),
+              findsOneWidget,
             );
-            await tester.pumpAndSettle();
-            expect(find.text(OptionSetsKeys.delete.en), findsOneWidget);
             expect(tester.takeException(), isNull);
           },
         );
