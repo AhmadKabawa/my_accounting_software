@@ -28,7 +28,7 @@ void main() {
     expect(sorted.sortAscending, isFalse);
   });
 
-  test('clear resets all local filters and sort while retaining expansion', () {
+  test('clear resets local filters but preserves sort and expansion', () {
     final query = const CategoryListQuery(expandedIds: {1, 2})
         .withSearch('shoes')
         .withStatus(CategoryStatusFilter.inactive)
@@ -41,7 +41,8 @@ void main() {
     expect(cleared.status, CategoryStatusFilter.all);
     expect(cleared.level, CategoryLevelFilter.all);
     expect(cleared.usage, CategoryUsageFilter.all);
-    expect(cleared.sortField, CategorySortField.sortOrder);
+    expect(cleared.sortField, CategorySortField.name);
+    expect(cleared.sortAscending, isFalse);
     expect(cleared.expandedIds, {1, 2});
   });
 }

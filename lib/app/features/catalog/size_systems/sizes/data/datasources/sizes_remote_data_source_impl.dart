@@ -67,17 +67,9 @@ class SizesRemoteDataSourceImpl implements SizesRemoteDataSource {
     );
   }
 
-  /// The default order is the group's natural one: sort_order, then
-  /// numeric_value (nulls last), then id. Other sorts keep `id` as tiebreaker.
+  /// User criteria are followed only by the stable id tie-breaker.
   static String order(CatalogSizeListQuery query) {
-    final dir = query.sortAscending ? 'asc' : 'desc';
-    return switch (query.sortField) {
-      CatalogSizeSortField.order =>
-        'sort_order.$dir,numeric_value.$dir.nullslast,id.asc',
-      CatalogSizeSortField.value => 'numeric_value.$dir.nullslast,id.asc',
-      CatalogSizeSortField.name => 'name.$dir,id.asc',
-      CatalogSizeSortField.code => 'code.$dir,id.asc',
-    };
+    return SizeQueryHelpers.order(query.sortCriteria, (field) => field.column);
   }
 
   @override

@@ -17,6 +17,7 @@ class SortCriterionRow extends StatelessWidget {
     required this.onDirection,
     required this.expandField,
     required this.onMoveUp,
+    required this.onMoveDown,
     required this.reserveRemoveSlot,
     required this.onRemove,
   });
@@ -28,6 +29,7 @@ class SortCriterionRow extends StatelessWidget {
   final VoidCallback? onDirection;
   final bool expandField;
   final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
   final bool reserveRemoveSlot;
   final VoidCallback? onRemove;
 
@@ -40,6 +42,8 @@ class SortCriterionRow extends StatelessWidget {
       onSelect: onSelect,
       onDirection: onDirection,
       onMoveUp: onMoveUp,
+      onMoveDown: onMoveDown,
+      showMoveControls: onMoveUp != null || onMoveDown != null,
       expandField: expandField,
     );
 

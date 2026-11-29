@@ -64,7 +64,7 @@ class CareInstructionsListCubit
     ),
   );
   Future<void> setSort(CareInstructionSortField field, bool ascending) =>
-      setSorts([CareInstructionSort(field, ascending)]);
+      applyQueryAndLoad(state.query.withSort(field, ascending));
   Future<void> setSorts(List<CareInstructionSort> sorts) =>
       applyQueryAndLoad(state.query.withSorts(sorts));
   Future<Either<Failure, Unit>> activate(int id) => runMutation(

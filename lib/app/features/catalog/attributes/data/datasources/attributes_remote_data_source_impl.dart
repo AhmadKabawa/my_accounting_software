@@ -47,13 +47,15 @@ class AttributesRemoteDataSourceImpl implements AttributesRemoteDataSource {
   }
 
   String _order(AttributeListQuery query) {
-    final direction = query.sortAscending ? 'asc' : 'desc';
-    return switch (query.sortField) {
-      AttributeSortField.name => 'name.$direction,id.asc',
-      AttributeSortField.type => 'data_type.$direction,name.asc,id.asc',
-      AttributeSortField.usage =>
-        'product_attribute_values.count.$direction,name.asc,id.asc',
-    };
+    final terms = [
+      for (final criterion in query.sortCriteria.criteria)
+        '${switch (criterion.field) {
+          AttributeSortField.name => 'name',
+          AttributeSortField.type => 'data_type',
+          AttributeSortField.usage => 'product_attribute_values(count)',
+        }}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
+    ];
+    return [...terms, 'id.asc.nullslast'].join(',');
   }
 
   @override

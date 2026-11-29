@@ -426,6 +426,7 @@ class ListPageTemplate extends StatelessWidget {
           sortAscending: config.sortAscending,
           onSort: config.onSort,
           sorts: config.sorts,
+          defaultSorts: config.defaultSorts,
           onSortsChanged: config.onSortsChanged,
           maxSorts: config.maxSorts,
           leading: hasModes && config.onViewModeChanged != null

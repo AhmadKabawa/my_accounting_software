@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -12,7 +11,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
@@ -33,6 +31,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/pres
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/usecase/sizes_use_cases.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_range_launcher.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/size_sizes_card_list_config.dart';
 
 const _labels = CrudLabels(
   edit: SizeSystemsKeys.edit,
@@ -65,16 +64,26 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
       itemLabel: (size) => size.name,
       sort: CrudSortConfig<CatalogSizeListQuery, SizesListCubit>(
         options: SizeFilterBar.sizeSortOptions,
-        maxSorts: 1,
         current: (query) => [
-          FilterBarSort(query.sortField.name, query.sortAscending),
+          for (final criterion in query.sortCriteria.criteria)
+            FilterBarSort(criterion.field.name, criterion.ascending),
         ],
-        tableKey: (query) => query.sortField.name,
-        tableAscending: (query) => query.sortAscending,
+        tableKey: (query) => query.sortCriteria.criteria.first.field.name,
+        tableAscending: (query) => query.sortCriteria.criteria.first.ascending,
         apply: (cubit, sorts) {
           if (sorts.isEmpty) return;
-          final field = CatalogSizeSortField.tryParse(sorts.first.key);
-          if (field != null) cubit.setSort(field, sorts.first.ascending);
+          cubit.setSortCriteria(
+            SortCriteria.of([
+              for (final sort in sorts)
+                if (CatalogSizeSortField.tryParse(sort.key) case final field?)
+                  SortCriterion(
+                    field,
+                    sort.ascending
+                        ? SortDirection.ascending
+                        : SortDirection.descending,
+                  ),
+            ]),
+          );
         },
         applyTable: (cubit, sort) {
           final field = CatalogSizeSortField.tryParse(sort.key);
@@ -217,7 +226,7 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
                 inactiveLabel: SizeSystemsKeys.inactive,
               ),
             ),
-            cardBuilder: _card,
+            cardBuilder: sizeSizesCardListConfig,
             icon: AppIcons.sizeSystems,
             emptyTitleKey: SizeSystemsKeys.emptySizes,
             emptyDescriptionKey: SizeSystemsKeys.emptySizesDescription,
@@ -225,32 +234,3 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
             noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
           ),
     );
-
-Widget _card(BuildContext context, CatalogSize size) => CrudCard(
-  title: size.name,
-  subtitle: size.code,
-  subtitleDirection: TextDirection.ltr,
-  status: AppStatusBadge(
-    isActive: size.isActive,
-    activeLabel: SizeSystemsKeys.active,
-    inactiveLabel: SizeSystemsKeys.inactive,
-  ),
-  info: [
-    CrudCardInfo(
-      label: SizeSystemsKeys.numericValue,
-      value:
-          size.numericValue?.toString() ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-    CrudCardInfo(
-      label: SizeSystemsKeys.sortOrder,
-      value: size.sortOrder.toString(),
-    ),
-    CrudCardInfo(
-      label: SizeSystemsKeys.productCount,
-      value:
-          size.productCount?.toString() ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-  ],
-);

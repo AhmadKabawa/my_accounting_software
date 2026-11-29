@@ -51,7 +51,7 @@ get seasonsListConfig => CrudListConfig(
     ]),
     applyTable: (c, s) {
       final field = SeasonSortField.tryParse(s.key);
-      if (field != null) c.setSorts([SeasonSort(field, s.ascending)]);
+      if (field != null) c.setSort(field, s.ascending);
     },
   ),
   filterControls: (slot) => [

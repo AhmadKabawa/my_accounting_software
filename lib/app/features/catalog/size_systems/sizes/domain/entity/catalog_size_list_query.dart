@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
 
 enum CatalogSizeSortField {
@@ -26,8 +27,7 @@ class CatalogSizeListQuery extends Equatable
     required this.sizeGroupId,
     this.search = '',
     this.status = SizeStatusFilter.all,
-    this.sortField = CatalogSizeSortField.order,
-    this.sortAscending = true,
+    this.sortCriteria = const SortCriteria.single(CatalogSizeSortField.order),
     this.page = 1,
     this.pageSize = 50,
   });
@@ -37,8 +37,9 @@ class CatalogSizeListQuery extends Equatable
   @override
   final String search;
   final SizeStatusFilter status;
-  final CatalogSizeSortField sortField;
-  final bool sortAscending;
+  final SortCriteria<CatalogSizeSortField> sortCriteria;
+  CatalogSizeSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
@@ -63,34 +64,56 @@ class CatalogSizeListQuery extends Equatable
       status == value ? this : copyWith(status: value, page: 1);
 
   CatalogSizeListQuery withSort(CatalogSizeSortField field, bool ascending) =>
-      sortField == field && sortAscending == ascending
-      ? this
-      : copyWith(sortField: field, sortAscending: ascending, page: 1);
+      withSortCriteria(
+        sortCriteria.promote(
+          field,
+          ascending ? SortDirection.ascending : SortDirection.descending,
+          maxSorts: CatalogSizeSortField.values.length,
+        ),
+      );
+
+  CatalogSizeListQuery withSortCriteria(
+    SortCriteria<CatalogSizeSortField> value,
+  ) => value == sortCriteria ? this : copyWith(sortCriteria: value, page: 1);
 
   CatalogSizeListQuery copyWith({
     String? search,
     SizeStatusFilter? status,
     CatalogSizeSortField? sortField,
     bool? sortAscending,
+    SortCriteria<CatalogSizeSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => CatalogSizeListQuery(
     sizeGroupId: sizeGroupId,
     search: search ?? this.search,
     status: status ?? this.status,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
+    sortCriteria:
+        sortCriteria ?? _updatedSortCriteria(sortField, sortAscending),
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
+
+  SortCriteria<CatalogSizeSortField> _updatedSortCriteria(
+    CatalogSizeSortField? field,
+    bool? ascending,
+  ) {
+    if (field == null && ascending == null) return sortCriteria;
+    return sortCriteria.promote(
+      field ?? sortField,
+      (ascending ?? sortAscending)
+          ? SortDirection.ascending
+          : SortDirection.descending,
+      maxSorts: CatalogSizeSortField.values.length,
+    );
+  }
 
   @override
   List<Object?> get props => [
     sizeGroupId,
     search,
     status,
-    sortField,
-    sortAscending,
+    sortCriteria,
     page,
     pageSize,
   ];

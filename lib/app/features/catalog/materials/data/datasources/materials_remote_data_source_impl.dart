@@ -75,10 +75,9 @@ class MaterialsRemoteDataSourceImpl implements MaterialsRemoteDataSource {
   String _order(MaterialListQuery q) {
     final terms = [
       for (final sort in q.sorts)
-        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
+        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
     ];
-    final hasName = q.sorts.any((sort) => sort.field == MaterialSortField.name);
-    return [...terms, if (!hasName) 'name.asc', 'id.asc'].join(',');
+    return [...terms, 'id.asc.nullslast'].join(',');
   }
 
   MaterialModel _single(List<dynamic> rows) =>

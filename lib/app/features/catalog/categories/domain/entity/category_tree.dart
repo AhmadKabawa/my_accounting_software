@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_list_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 /// The category hierarchy built from the flat table rows. Pure Dart.
 ///
@@ -222,6 +223,7 @@ class CategoryTree {
     CategoryUsageFilter usage = CategoryUsageFilter.all,
     CategorySortField sortField = CategorySortField.sortOrder,
     bool sortAscending = true,
+    SortCriteria<CategorySortField>? sortCriteria,
   }) {
     final term = search.trim().toLowerCase();
     final rows = <CategoryNode>[];
@@ -250,24 +252,34 @@ class CategoryTree {
     }
 
     _roots.forEach(walk);
+    final criteria =
+        sortCriteria ??
+        SortCriteria.single(
+          sortField,
+          direction: sortAscending
+              ? SortDirection.ascending
+              : SortDirection.descending,
+        );
     int compare(CategoryNode a, CategoryNode b) {
-      final ac = a.category.productCount;
-      final bc = b.category.productCount;
-      if (sortField == CategorySortField.productCount &&
-          (ac == null) != (bc == null)) {
-        return ac == null ? 1 : -1;
+      for (final criterion in criteria.criteria) {
+        final ac = a.category.productCount;
+        final bc = b.category.productCount;
+        if (criterion.field == CategorySortField.productCount &&
+            (ac == null) != (bc == null)) {
+          return ac == null ? 1 : -1;
+        }
+        final result = switch (criterion.field) {
+          CategorySortField.name => a.category.name.toLowerCase().compareTo(
+            b.category.name.toLowerCase(),
+          ),
+          CategorySortField.sortOrder => a.category.sortOrder.compareTo(
+            b.category.sortOrder,
+          ),
+          CategorySortField.productCount => (ac ?? 0).compareTo(bc ?? 0),
+        };
+        if (result != 0) return criterion.ascending ? result : -result;
       }
-      final result = switch (sortField) {
-        CategorySortField.name => a.category.name.toLowerCase().compareTo(
-          b.category.name.toLowerCase(),
-        ),
-        CategorySortField.sortOrder => a.category.sortOrder.compareTo(
-          b.category.sortOrder,
-        ),
-        CategorySortField.productCount => (ac ?? 0).compareTo(bc ?? 0),
-      };
-      final ordered = sortAscending ? result : -result;
-      return ordered != 0 ? ordered : _compare(a.category, b.category);
+      return a.category.id.compareTo(b.category.id);
     }
 
     rows.sort(compare);

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'fabric_type.dart';
 
 enum FabricTypeStatusFilter { all, active, inactive }
@@ -33,9 +34,7 @@ class FabricTypeListQuery extends Equatable
     this.search = '',
     this.status = FabricTypeStatusFilter.all,
     this.category,
-    this.sortField = FabricTypeSortField.name,
-    this.sortAscending = true,
-    this.thenSorts = const [],
+    this.sortCriteria = const SortCriteria.single(FabricTypeSortField.name),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -43,16 +42,16 @@ class FabricTypeListQuery extends Equatable
   final String search;
   final FabricTypeStatusFilter status;
   final FabricCategory? category;
-  final FabricTypeSortField sortField;
-  final bool sortAscending;
-  final List<FabricTypeSort> thenSorts;
+  final SortCriteria<FabricTypeSortField> sortCriteria;
+  FabricTypeSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
   final int pageSize;
   List<FabricTypeSort> get sorts => [
-    FabricTypeSort(sortField, sortAscending),
-    ...thenSorts,
+    for (final criterion in sortCriteria.criteria)
+      FabricTypeSort(criterion.field, criterion.ascending),
   ];
   @override
   bool get hasActiveFilters =>
@@ -75,12 +74,25 @@ class FabricTypeListQuery extends Equatable
   FabricTypeListQuery withSorts(List<FabricTypeSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
     return copyWith(
-      sortField: values.first.field,
-      sortAscending: values.first.ascending,
-      thenSorts: values.skip(1).toList(),
+      sortCriteria: SortCriteria.of([
+        for (final value in values)
+          SortCriterion(
+            value.field,
+            value.ascending
+                ? SortDirection.ascending
+                : SortDirection.descending,
+          ),
+      ]),
       page: 1,
     );
   }
+
+  FabricTypeListQuery withSort(FabricTypeSortField field, bool ascending) =>
+      withSorts([
+        FabricTypeSort(field, ascending),
+        for (final criterion in sorts)
+          if (criterion.field != field) criterion,
+      ]);
 
   bool hasSameSorts(List<FabricTypeSort> values) =>
       values.length == sorts.length &&
@@ -90,18 +102,14 @@ class FabricTypeListQuery extends Equatable
     FabricTypeStatusFilter? status,
     FabricCategory? category,
     bool clearCategory = false,
-    FabricTypeSortField? sortField,
-    bool? sortAscending,
-    List<FabricTypeSort>? thenSorts,
+    SortCriteria<FabricTypeSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => FabricTypeListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
     category: clearCategory ? null : category ?? this.category,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
@@ -110,9 +118,7 @@ class FabricTypeListQuery extends Equatable
     search,
     status,
     category,
-    sortField,
-    sortAscending,
-    thenSorts,
+    sortCriteria,
     page,
     pageSize,
   ];

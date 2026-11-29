@@ -62,8 +62,8 @@ class SizeSystemsRemoteDataSourceImpl implements SizeSystemsRemoteDataSource {
       queryParameters: {
         'select': select,
         'order': SizeQueryHelpers.order(
-          query.sortField.column,
-          query.sortAscending,
+          query.sortCriteria,
+          (field) => field.column,
         ),
         if (search != null) 'or': search,
         if (status != null) 'is_active': status,

@@ -1,21 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
@@ -31,6 +22,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/systems/pr
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/cubit/size_groups_list/size_groups_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/cubit/size_groups_list/size_groups_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/dialogs/size_group_editor_launcher.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/size_groups_data_list_config.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/usecase/size_groups_use_cases.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
@@ -47,22 +39,6 @@ const _labels = CrudLabels(
   deactivateConfirmationTitle: SizeSystemsKeys.groupDeactivateTitle,
   deactivateConfirmationMessage: SizeSystemsKeys.groupDeactivateMessage,
 );
-
-void _openSizes(
-  BuildContext? context,
-  int systemId,
-  SizeGroup group,
-  SizeRouteContext? labels,
-) {
-  if (context == null) return;
-  context.go(
-    SizeSystemsRoutes.sizes(systemId, group.id),
-    extra: SizeRouteContext(
-      systemName: labels?.systemName,
-      groupName: group.name,
-    ),
-  );
-}
 
 /// The groups of one system. [systemId] comes from the route path; [labels]
 /// (parent names) is optional and only decorates the header.
@@ -84,16 +60,26 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
       itemLabel: (group) => group.name,
       sort: CrudSortConfig<SizeGroupListQuery, SizeGroupsListCubit>(
         options: SizeFilterBar.groupSortOptions,
-        maxSorts: 1,
         current: (query) => [
-          FilterBarSort(query.sortField.name, query.sortAscending),
+          for (final criterion in query.sortCriteria.criteria)
+            FilterBarSort(criterion.field.name, criterion.ascending),
         ],
-        tableKey: (query) => query.sortField.name,
-        tableAscending: (query) => query.sortAscending,
+        tableKey: (query) => query.sortCriteria.criteria.first.field.name,
+        tableAscending: (query) => query.sortCriteria.criteria.first.ascending,
         apply: (cubit, sorts) {
           if (sorts.isEmpty) return;
-          final field = SizeGroupSortField.tryParse(sorts.first.key);
-          if (field != null) cubit.setSort(field, sorts.first.ascending);
+          cubit.setSortCriteria(
+            SortCriteria.of([
+              for (final sort in sorts)
+                if (SizeGroupSortField.tryParse(sort.key) case final field?)
+                  SortCriterion(
+                    field,
+                    sort.ascending
+                        ? SortDirection.ascending
+                        : SortDirection.descending,
+                  ),
+            ]),
+          );
         },
         applyTable: (cubit, sort) {
           final field = SizeGroupSortField.tryParse(sort.key);
@@ -210,122 +196,14 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
           key: SizeSystemsKeys.groupDeactivateMessage,
           args: {
             'name': group.name,
-            'count': group.sizeCount?.toString() ?? '—',
+            'count': group.sizeCount?.toString() ?? CommonKeys.noValue.tr(),
           },
         ),
       ),
-      dataSection: (data) =>
-          BlocBuilder<GenderOptionsCubit, GenderOptionsState>(
-            builder: (context, genderState) {
-              final genderNames = genderNamesById(genderState.genders);
-              return CrudDataSection<
-                SizeGroup,
-                SizeGroupListQuery,
-                SizeGroupsListCubit
-              >(
-                data: data,
-                onRowTap: (group) =>
-                    _openSizes(data.context, systemId, group, labels),
-                extraRowActions: (context, group) => [
-                  AppRowAction(
-                    icon: AppIcons.chevronEnd,
-                    labelKey: SizeSystemsKeys.openSizes,
-                    onPressed: () =>
-                        _openSizes(context, systemId, group, labels),
-                  ),
-                ],
-                columns: [
-                  DataTableColumn(
-                    labelKey: SizeSystemsKeys.nameField,
-                    sortKey: 'name',
-                    priority: DataTableColumnPriority.primary,
-                    flex: 3,
-                    cellBuilder: (_, group) => AppText.raw(group.name),
-                  ),
-                  DataTableColumn(
-                    labelKey: SizeSystemsKeys.code,
-                    sortKey: 'code',
-                    priority: DataTableColumnPriority.secondary,
-                    flex: 2,
-                    cellBuilder: (_, group) => Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: ValueOrDash(value: group.code),
-                    ),
-                  ),
-                  DataTableColumn(
-                    labelKey: SizeSystemsKeys.gender,
-                    priority: DataTableColumnPriority.secondary,
-                    cellBuilder: (context, group) =>
-                        ValueOrDash(value: genderNames[group.genderId]),
-                  ),
-                  DataTableColumn(
-                    labelKey: SizeSystemsKeys.sizeCount,
-                    numeric: true,
-                    priority: DataTableColumnPriority.secondary,
-                    cellBuilder: (_, group) =>
-                        ValueOrDash(value: group.sizeCount?.toString()),
-                  ),
-                  DataTableColumn(
-                    labelKey: SizeSystemsKeys.productTypeCount,
-                    numeric: true,
-                    priority: DataTableColumnPriority.secondary,
-                    cellBuilder: (_, group) =>
-                        ValueOrDash(value: group.productTypeCount?.toString()),
-                  ),
-                ],
-                labels: _labels,
-                statusColumn: CrudStatusColumnConfig<SizeGroup>(
-                  labelKey: SizeSystemsKeys.status,
-                  isActive: (group) => group.isActive,
-                  badgeBuilder: (_, group) => AppStatusBadge(
-                    isActive: group.isActive,
-                    activeLabel: SizeSystemsKeys.active,
-                    inactiveLabel: SizeSystemsKeys.inactive,
-                  ),
-                ),
-                cardBuilder: (context, group) =>
-                    _card(context, group, genderNames),
-                icon: AppIcons.sizeSystems,
-                emptyTitleKey: SizeSystemsKeys.emptyGroups,
-                emptyDescriptionKey: SizeSystemsKeys.emptyGroupsDescription,
-                noResultsTitleKey: SizeSystemsKeys.noResults,
-                noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
-              );
-            },
-          ),
+      dataSection: (data) => sizeGroupsDataListSection(
+        data,
+        systemId: systemId,
+        labels: labels,
+        crudLabels: _labels,
+      ),
     );
-
-Widget _card(
-  BuildContext context,
-  SizeGroup group,
-  Map<int, String> genderNames,
-) => CrudCard(
-  title: group.name,
-  subtitle: group.code,
-  subtitleDirection: TextDirection.ltr,
-  status: AppStatusBadge(
-    isActive: group.isActive,
-    activeLabel: SizeSystemsKeys.active,
-    inactiveLabel: SizeSystemsKeys.inactive,
-  ),
-  info: [
-    CrudCardInfo(
-      label: SizeSystemsKeys.gender,
-      value:
-          genderNames[group.genderId] ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-    CrudCardInfo(
-      label: SizeSystemsKeys.sizeCount,
-      value:
-          group.sizeCount?.toString() ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-    CrudCardInfo(
-      label: SizeSystemsKeys.productTypeCount,
-      value:
-          group.productTypeCount?.toString() ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-  ],
-);

@@ -55,8 +55,11 @@ class OptionSetsRemoteDataSourceImpl implements OptionSetsRemoteDataSource {
       parser: PaginatedParserPresets.supabase,
       queryParameters: {
         'select': select,
-        'order':
-            '${query.sortField.column}.${query.sortAscending ? 'asc' : 'desc'},id.asc',
+        'order': [
+          for (final criterion in query.sortCriteria.criteria)
+            '${criterion.field.column}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
+          'id.asc.nullslast',
+        ].join(','),
         if (term.isNotEmpty)
           'or': '(name.ilike."*$term*",code.ilike."*$term*")',
         if (query.status == OptionSetStatusFilter.active)

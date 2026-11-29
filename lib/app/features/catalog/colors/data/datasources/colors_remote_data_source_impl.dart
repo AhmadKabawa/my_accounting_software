@@ -128,12 +128,9 @@ class ColorsRemoteDataSourceImpl implements ColorsRemoteDataSource {
   String _order(ColorListQuery query) {
     final terms = [
       for (final sort in query.sorts)
-        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
+        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
     ];
-    final hasName = query.sorts.any(
-      (sort) => sort.field == ColorSortField.name,
-    );
-    return [...terms, if (!hasName) 'name.asc', 'id.asc'].join(',');
+    return [...terms, 'id.asc.nullslast'].join(',');
   }
 
   ColorModel _single(List<dynamic> rows) =>

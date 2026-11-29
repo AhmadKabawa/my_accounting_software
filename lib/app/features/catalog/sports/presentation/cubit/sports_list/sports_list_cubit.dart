@@ -65,6 +65,11 @@ class SportsListCubit
     await applyQueryAndLoad(query);
   }
 
+  Future<void> setSort(SportSortField field, bool ascending) async {
+    final query = state.query.withSort(field, ascending);
+    if (query != state.query) await applyQueryAndLoad(query);
+  }
+
   Future<Either<Failure, Unit>> activate(int id) => runMutation(
     () => _setSportActive(SetSportActiveParams(id: id, isActive: true)),
     kind: PagedMutationKind.statusChanged,

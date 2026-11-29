@@ -352,7 +352,7 @@ void main() {
   // 4) an empty sort list is ignored; two sorts change the query: request 4.
   // 5) repeating those same two sorts is equal: no request.
   // 6) page 2 is request 5; changing to three sorts resets page to 1: request 6.
-  // 7) changing to name/ascending clears thenSorts and resets page 1: request 7.
+  // 7) changing to name/ascending promotes it and preserves other criteria.
   test('status and multi-sort public API remains available', () async {
     final repository = FakeBrandsRepository();
     final cubit = _listCubit(repository);
@@ -369,7 +369,7 @@ void main() {
     const secondary = BrandSort(BrandSortField.updated, false);
     await cubit.setSorts([primary]);
     expect(repository.queries, hasLength(2));
-    expect(cubit.state.query.thenSorts, isEmpty);
+    expect(cubit.state.query.sorts, [primary]);
 
     await cubit.setSorts([
       primary,
@@ -377,7 +377,7 @@ void main() {
       BrandSort(BrandSortField.newest, true),
     ]);
     expect(repository.queries, hasLength(3));
-    expect(cubit.state.query.thenSorts, [
+    expect(cubit.state.query.sorts.skip(1), [
       secondary,
       const BrandSort(BrandSortField.newest, true),
     ]);
@@ -385,7 +385,7 @@ void main() {
     await cubit.setSorts([]);
     await cubit.setSorts([primary, secondary]);
     expect(repository.queries, hasLength(4));
-    expect(cubit.state.query.thenSorts, [secondary]);
+    expect(cubit.state.query.sorts.skip(1), [secondary]);
 
     await cubit.setSorts([primary, secondary]);
     expect(repository.queries, hasLength(4));
@@ -402,7 +402,12 @@ void main() {
 
     await cubit.setSort(field: BrandSortField.name, ascending: true);
     expect(repository.queries, hasLength(7));
-    expect(cubit.state.query.thenSorts, isEmpty);
+    expect(cubit.state.query.sorts, [
+      const BrandSort(BrandSortField.name, true),
+      primary,
+      secondary,
+      const BrandSort(BrandSortField.newest, true),
+    ]);
     expect(cubit.state.query.page, 1);
 
     final clearedQuery = cubit.state.query

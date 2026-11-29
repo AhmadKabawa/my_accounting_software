@@ -71,7 +71,7 @@ get sportsListConfig => CrudListConfig(
     applyTable: (cubit, sort) {
       final field = SportSortField.tryParse(sort.key);
       if (field != null) {
-        cubit.setSorts([SportSort(field, sort.ascending)]);
+        cubit.setSort(field, sort.ascending);
       }
     },
   ),

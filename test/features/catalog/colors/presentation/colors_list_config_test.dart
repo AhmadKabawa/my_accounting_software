@@ -12,7 +12,7 @@ void main() {
     expect(config.sort.tableKey(const ColorListQuery()), 'sort_order');
     expect(
       config.sort.tableKey(
-        const ColorListQuery(sortField: ColorSortField.newest),
+        const ColorListQuery().withSort(ColorSortField.newest, true),
       ),
       isNull,
     );

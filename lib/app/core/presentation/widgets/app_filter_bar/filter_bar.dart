@@ -79,6 +79,7 @@ class FilterBar extends StatefulWidget {
     this.sortAscending = true,
     this.onSort,
     this.sorts = const [],
+    this.defaultSorts = const [],
     this.onSortsChanged,
     this.maxSorts = 0,
     this.searchSuffix,
@@ -108,6 +109,7 @@ class FilterBar extends StatefulWidget {
   /// Multi-sort: the active criteria in priority order. When
   /// [onSortsChanged] is set it replaces [sortKey]/[onSort].
   final List<FilterBarSort> sorts;
+  final List<FilterBarSort> defaultSorts;
   final ValueChanged<List<FilterBarSort>>? onSortsChanged;
   final int maxSorts;
 
@@ -166,6 +168,7 @@ class _FilterBarState extends State<FilterBar> {
         builder: (context, sorts, _) => SortPanel(
           options: widget.sortOptions,
           sorts: sorts,
+          defaultSorts: widget.defaultSorts,
           maxSorts: widget.maxSorts,
           width: width,
           onChanged: _onSortsChanged,

@@ -23,6 +23,7 @@ class ListToolbarConfig {
     this.sortAscending = true,
     this.onSort,
     this.sorts = const [],
+    this.defaultSorts = const [],
     this.onSortsChanged,
     this.maxSorts = 0,
     this.viewModes = const [],
@@ -52,6 +53,7 @@ class ListToolbarConfig {
   /// Zero [maxSorts] means all distinct [sortOptions] may be used.
   /// Replaces [sortKey]/[onSort].
   final List<FilterBarSort> sorts;
+  final List<FilterBarSort> defaultSorts;
   final ValueChanged<List<FilterBarSort>>? onSortsChanged;
   final int maxSorts;
 

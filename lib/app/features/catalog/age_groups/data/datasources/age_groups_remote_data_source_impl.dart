@@ -27,8 +27,11 @@ class AgeGroupsRemoteDataSourceImpl implements AgeGroupsRemoteDataSource {
       parser: PaginatedParserPresets.supabase,
       queryParameters: {
         'select': AgeGroupsEndpoint.select,
-        'order':
-            '${q.sortField.column}.${q.sortAscending ? 'asc' : 'desc'},id.asc',
+        'order': [
+          for (final criterion in q.sortCriteria.criteria)
+            '${criterion.field.column}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
+          'id.asc.nullslast',
+        ].join(','),
         if (term.isNotEmpty) 'name': 'ilike.*$term*',
         if (q.status == AgeGroupStatusFilter.active) 'is_active': 'eq.true',
         if (q.status == AgeGroupStatusFilter.inactive) 'is_active': 'eq.false',

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 enum BrandStatusFilter { all, active, inactive }
 
@@ -33,9 +34,7 @@ class BrandListQuery extends Equatable implements PagedQuery<BrandListQuery> {
   const BrandListQuery({
     this.search = '',
     this.status = BrandStatusFilter.all,
-    this.sortField = BrandSortField.name,
-    this.sortAscending = true,
-    this.thenSorts = const [],
+    this.sortCriteria = const SortCriteria.single(BrandSortField.name),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -43,12 +42,12 @@ class BrandListQuery extends Equatable implements PagedQuery<BrandListQuery> {
   @override
   final String search;
   final BrandStatusFilter status;
-  final BrandSortField sortField;
-  final bool sortAscending;
-  final List<BrandSort> thenSorts;
+  final SortCriteria<BrandSortField> sortCriteria;
+  BrandSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   List<BrandSort> get sorts => [
-    BrandSort(sortField, sortAscending),
-    ...thenSorts,
+    for (final criterion in sortCriteria.criteria)
+      BrandSort(criterion.field, criterion.ascending),
   ];
   @override
   final int page;
@@ -70,63 +69,45 @@ class BrandListQuery extends Equatable implements PagedQuery<BrandListQuery> {
   BrandListQuery withSort({
     required BrandSortField field,
     required bool ascending,
-  }) => sortField == field && sortAscending == ascending && thenSorts.isEmpty
-      ? this
-      : copyWith(
-          sortField: field,
-          sortAscending: ascending,
-          thenSorts: const [],
-          page: 1,
-        );
+  }) => withSorts([
+    BrandSort(field, ascending),
+    for (final criterion in sorts)
+      if (criterion.field != field) criterion,
+  ]);
   BrandListQuery withSorts(List<BrandSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
-    final primary = values.first;
     return copyWith(
-      sortField: primary.field,
-      sortAscending: primary.ascending,
-      thenSorts: values.skip(1).toList(),
+      sortCriteria: SortCriteria.of([
+        for (final value in values)
+          SortCriterion(
+            value.field,
+            value.ascending
+                ? SortDirection.ascending
+                : SortDirection.descending,
+          ),
+      ]),
       page: 1,
     );
   }
 
-  bool hasSameSorts(List<BrandSort> values) {
-    if (values.isEmpty) return false;
-    final primary = values.first;
-    final secondary = values.skip(1).toList();
-    return sortField == primary.field &&
-        sortAscending == primary.ascending &&
-        thenSorts.length == secondary.length &&
-        thenSorts.asMap().entries.every(
-          (entry) => entry.value == secondary[entry.key],
-        );
-  }
+  bool hasSameSorts(List<BrandSort> values) =>
+      values.length == sorts.length &&
+      values.asMap().entries.every((entry) => entry.value == sorts[entry.key]);
 
   BrandListQuery copyWith({
     String? search,
     BrandStatusFilter? status,
-    BrandSortField? sortField,
-    bool? sortAscending,
-    List<BrandSort>? thenSorts,
+    SortCriteria<BrandSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => BrandListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
 
   @override
-  List<Object?> get props => [
-    search,
-    status,
-    sortField,
-    sortAscending,
-    thenSorts,
-    page,
-    pageSize,
-  ];
+  List<Object?> get props => [search, status, sortCriteria, page, pageSize];
 }

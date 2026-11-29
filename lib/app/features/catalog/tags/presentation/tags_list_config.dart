@@ -70,7 +70,7 @@ get tagsListConfig => CrudListConfig(
     applyTable: (cubit, sort) {
       final field = TagSortField.tryParse(sort.key);
       if (field != null) {
-        cubit.setSorts([TagSort(field, sort.ascending)]);
+        cubit.setSort(field, sort.ascending);
       }
     },
   ),

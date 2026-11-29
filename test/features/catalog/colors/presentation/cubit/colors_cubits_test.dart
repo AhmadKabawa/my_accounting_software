@@ -89,7 +89,7 @@ void main() {
       ]);
       expect(repository.queries.last.sortField, ColorSortField.code);
       expect(repository.queries.last.sortAscending, isFalse);
-      expect(repository.queries.last.thenSorts, [
+      expect(repository.queries.last.sorts.skip(1), [
         const ColorSort(ColorSortField.name, true),
       ]);
       await cubit.close();

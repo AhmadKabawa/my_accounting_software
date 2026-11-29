@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
@@ -58,13 +59,26 @@ get ageGroupsListConfig => CrudListConfig(
       FilterBarSortOption(key: 'order', label: AgeGroupsKeys.sortOrder),
       FilterBarSortOption(key: 'name', label: AgeGroupsKeys.name),
     ],
-    current: (q) => [FilterBarSort(q.sortField.name, q.sortAscending)],
-    tableKey: (q) => q.sortField.name,
-    tableAscending: (q) => q.sortAscending,
+    current: (q) => [
+      for (final criterion in q.sortCriteria.criteria)
+        FilterBarSort(criterion.field.name, criterion.ascending),
+    ],
+    tableKey: (q) => q.sortCriteria.criteria.first.field.name,
+    tableAscending: (q) => q.sortCriteria.criteria.first.ascending,
     apply: (c, s) {
       if (s.isEmpty) return;
-      final f = AgeGroupSortField.tryParse(s.first.key);
-      if (f != null) c.setSort(f, s.first.ascending);
+      c.setSortCriteria(
+        SortCriteria.of([
+          for (final sort in s)
+            if (AgeGroupSortField.tryParse(sort.key) case final field?)
+              SortCriterion(
+                field,
+                sort.ascending
+                    ? SortDirection.ascending
+                    : SortDirection.descending,
+              ),
+        ]),
+      );
     },
     applyTable: (c, s) {
       final f = AgeGroupSortField.tryParse(s.key);

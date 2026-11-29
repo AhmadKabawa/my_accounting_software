@@ -67,6 +67,11 @@ class GendersListCubit
     if (query != state.query) await applyQueryAndLoad(query);
   }
 
+  Future<void> setSort(GenderSortField field, bool ascending) async {
+    final query = state.query.withSort(field, ascending);
+    if (query != state.query) await applyQueryAndLoad(query);
+  }
+
   Future<Either<Failure, Unit>> activate(int id) => runMutation(
     () => _setActive(SetGenderActiveParams(id: id, isActive: true)),
     kind: PagedMutationKind.statusChanged,

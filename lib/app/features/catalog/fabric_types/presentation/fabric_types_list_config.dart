@@ -53,7 +53,7 @@ get fabricTypesListConfig => CrudListConfig(
     ]),
     applyTable: (c, s) {
       final field = FabricTypeSortField.tryParse(s.key);
-      if (field != null) c.setSorts([FabricTypeSort(field, s.ascending)]);
+      if (field != null) c.setSort(field, s.ascending);
     },
   ),
   filterControls: (slot) => [

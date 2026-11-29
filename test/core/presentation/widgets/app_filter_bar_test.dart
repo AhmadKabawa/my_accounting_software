@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -509,13 +510,13 @@ void main() {
 
         await tester.tap(find.text('Sort by'));
         await tester.pumpAndSettle();
-        expect(find.byTooltip('Then by'), findsOneWidget);
+        expect(find.byTooltip('Add a second sort criterion'), findsOneWidget);
 
         // The direction target changes the value without opening the field menu.
         await tester.tap(find.byTooltip('Ascending'));
         await tester.pumpAndSettle();
         expect(current, [const FilterBarSort('name', false)]);
-        expect(find.byTooltip('Then by'), findsOneWidget);
+        expect(find.byTooltip('Add a second sort criterion'), findsOneWidget);
         expect(find.byType(MenuItemButton).hitTestable(), findsNothing);
 
         // The field target opens the nested menu; selecting a field closes only it.
@@ -526,7 +527,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(current, [const FilterBarSort('status', false)]);
-        expect(find.byTooltip('Then by'), findsOneWidget);
+        expect(find.byTooltip('Add a second sort criterion'), findsOneWidget);
         expect(find.byType(MenuItemButton).hitTestable(), findsNothing);
         expect(tester.takeException(), isNull);
       },
@@ -683,12 +684,82 @@ void main() {
     expect(calls, 1);
     expect(current.single.ascending, isFalse);
     expect(find.byTooltip('Descending'), findsOneWidget);
-    await tester.tap(find.byTooltip('Then by'));
+    await tester.tap(find.byTooltip('Add a second sort criterion'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Filters').last);
     await tester.pumpAndSettle();
     expect(calls, 2);
     expect(current.map((sort) => sort.key), ['name', 'status']);
+  });
+
+  testWidgets(
+    'secondary criterion is highlighted and defaults restore separately',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final defaults = const [FilterBarSort('name', true)];
+      var current = const [FilterBarSort('status', false)];
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: SortPanel(
+              options: const [
+                FilterBarSortOption(key: 'name', label: CatalogUiKeys.search),
+                FilterBarSortOption(
+                  key: 'status',
+                  label: CatalogUiKeys.filters,
+                ),
+              ],
+              sorts: current,
+              defaultSorts: defaults,
+              onChanged: (next) => current = next,
+            ),
+          ),
+        ),
+      );
+
+      final addButton = tester.widget<AppIconButton>(
+        find
+            .ancestor(
+              of: find.byTooltip('Add a second sort criterion'),
+              matching: find.byType(AppIconButton),
+            )
+            .first,
+      );
+      expect(addButton.variant, AppButtonVariant.secondary);
+      expect(addButton.onPressed, isNotNull);
+      await tester.tap(find.text('Restore default sort'));
+      expect(current, defaults);
+    },
+  );
+
+  testWidgets('adding is disabled when every sort field is already used', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: SortPanel(
+            options: const [
+              FilterBarSortOption(key: 'name', label: CatalogUiKeys.search),
+              FilterBarSortOption(key: 'status', label: CatalogUiKeys.filters),
+            ],
+            sorts: const [
+              FilterBarSort('name', true),
+              FilterBarSort('status', true),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    final addButton = tester.widget<AppIconButton>(
+      find.byType(AppIconButton).last,
+    );
+    expect(addButton.onPressed, isNull);
+    expect(addButton.tooltipKey, CatalogUiKeys.sortLimitExceeded);
   });
 
   testWidgets(
@@ -820,7 +891,7 @@ void main() {
       final menuItems = tester.widgetList<MenuItemButton>(
         find.byType(MenuItemButton),
       );
-      expect(menuItems, hasLength(3));
+      expect(menuItems, hasLength(5));
       expect(menuItems.elementAt(1).onPressed, isNull);
       expect(changed, initial);
       expect(tester.takeException(), isNull);
@@ -900,7 +971,11 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final label in ['Filters', 'Refresh data', 'Retry']) {
-      await tester.tap(find.byTooltip('Then by'));
+      await tester.tap(
+        find.byTooltip(
+          changed.length == 1 ? 'Add a second sort criterion' : 'Then by',
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
@@ -1034,9 +1109,9 @@ void main() {
       await tester.tap(find.text('Sort by'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Ascending'), findsOneWidget);
-      expect(find.byTooltip('Then by'), findsOneWidget);
+      expect(find.byTooltip('Add a second sort criterion'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Then by'));
+      await tester.tap(find.byTooltip('Add a second sort criterion'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Filters').last);
       await tester.pumpAndSettle();
@@ -1304,7 +1379,7 @@ void main() {
         ),
       );
 
-      expect(find.byTooltip('Then by'), findsOneWidget);
+      expect(find.byTooltip('Add a second sort criterion'), findsOneWidget);
       expect(find.text('Then by'), findsNothing);
       expect(find.text('Move sort up'), findsNothing);
       expect(find.byTooltip('Move sort down'), findsNothing);
@@ -1314,7 +1389,7 @@ void main() {
       expect(find.text('Move sort up'), findsNothing);
       await tester.tap(find.text('Search').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Then by'));
+      await tester.tap(find.byTooltip('Add a second sort criterion'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Filters').last);
       await tester.pumpAndSettle();

@@ -97,9 +97,9 @@ class BrandsRemoteDataSourceImpl implements BrandsRemoteDataSource {
   String _order(BrandListQuery query) {
     final terms = [
       for (final sort in query.sorts)
-        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
+        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
     ];
-    return [...terms, 'id.asc'].join(',');
+    return [...terms, 'id.asc.nullslast'].join(',');
   }
 
   BrandModel _singleBrandFromList(List<dynamic> rows) {
