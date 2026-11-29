@@ -52,6 +52,7 @@ Widget buildCountriesDataSection(
     ),
   ),
   cardBuilder: (_, country) => _countryCard(country),
+  gridBuilder: (_, country) => _countryCard(country),
   icon: AppIcons.countries,
   emptyTitleKey: CountriesKeys.empty,
   emptyDescriptionKey: CountriesKeys.emptyDescription,
