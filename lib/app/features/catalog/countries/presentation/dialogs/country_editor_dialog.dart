@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
 import 'package:accounting_software/app/features/catalog/countries/domain/entity/country.dart';
@@ -110,22 +109,6 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
                 }
                 if (text.length > 3) {
                   return CountriesKeys.codeTooLong.tr(context: context);
-                }
-                return null;
-              },
-              onChanged: (_) => scope.clearFailure(),
-            ),
-            AppSwitch(
-              value: _active,
-              labelKey: _active ? CountriesKeys.active : CountriesKeys.inactive,
-              onChanged: (value) => setState(() => _active = value),
-            ),
-          ],
-        ),
-      );
-}
-).hasMatch(text.toUpperCase())) {
-                  return CountriesKeys.codeFormat.tr(context: context);
                 }
                 return null;
               },
