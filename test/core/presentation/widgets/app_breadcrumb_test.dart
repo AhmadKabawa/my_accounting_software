@@ -29,7 +29,7 @@ void main() {
     });
   }
 
-  testWidgets('link hit target is sufficient and current label is unique', (
+  testWidgets('renders a runtime label as a breadcrumb item', (tester) async {\n    await tester.pumpWidget(\n      buildTestApp(\n        home: const Scaffold(\n          body: AppBreadcrumb(\n            items: [\n              AppBreadcrumbItem(label: TemplateKeys.defaultError),\n              AppBreadcrumbItem.text(label: 'EU system'),\n              AppBreadcrumbItem(label: TemplateKeys.save),\n            ],\n          ),\n        ),\n      ),\n    );\n\n    expect(find.text('EU system'), findsOneWidget);\n    expect(tester.takeException(), isNull);\n  });\n\n  testWidgets('link hit target is sufficient and current label is unique', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
