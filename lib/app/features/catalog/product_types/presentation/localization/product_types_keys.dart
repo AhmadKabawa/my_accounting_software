@@ -133,8 +133,8 @@ enum ProductTypesKeys implements AppKey {
     en: 'Only the link row will be removed; existing products will not change. Continue?',
   ),
   publishedProductsWarning(
-    ar: 'توجد منتجات منشورة مرتبطة بهذا النوع. حذف ربط خاصية إلزامية لا يحذف قيم المنتجات المنشورة تلقائياً؛ ويُعاد التحقق عند تغيير نوع المنتج أو إعادة نشره.',
-    en: 'Published products use this type. Removing a required-attribute link does not automatically delete existing product values; validation runs again when a product type is changed or a product is published again.',
+    ar: 'توجد منتجات منشورة مرتبطة بهذا النوع. إزالة ربط خاصية إلزامية لا تحذف قيم المنتجات المنشورة ولا توقف نشرها الحالي تلقائياً. يجب التحقق من سلوك تحقق الباك عند تعديل المنتج أو إعادة نشره قبل الاعتماد على هذا التغيير.',
+    en: 'Published products use this type. Removing a required-attribute link does not delete their existing values or automatically unpublish them. Verify the backend validation behavior for later product edits or republishing before relying on this change.',
   ),
   busy(ar: 'جارٍ المعالجة', en: 'Processing'),
   retry(ar: 'إعادة المحاولة', en: 'Retry');
