@@ -60,8 +60,10 @@ Future<void> confirmCategoryDeactivation({
   final includeChildren = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const AppText(
-        CategoriesKeys.deactivateChoiceTitle,
+      title: AppText(
+        activeChildren.isEmpty
+            ? CategoriesKeys.deactivateTitle
+            : CategoriesKeys.deactivateChoiceTitle,
         type: AppTextType.titleMedium,
       ),
       content: AppText.raw(
@@ -79,7 +81,9 @@ Future<void> confirmCategoryDeactivation({
           onPressed: () => Navigator.of(dialogContext).pop(),
         ),
         AppButton(
-          CategoriesKeys.deactivateParentOnly,
+          activeChildren.isEmpty
+              ? CategoriesKeys.deactivate
+              : CategoriesKeys.deactivateParentOnly,
           variant: AppButtonVariant.outlined,
           onPressed: () => Navigator.of(dialogContext).pop(false),
         ),
