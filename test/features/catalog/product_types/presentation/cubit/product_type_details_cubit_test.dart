@@ -43,6 +43,7 @@ void main() {
     expect(state.sizeGroups, hasLength(1));
     expect(state.attributes, isEmpty);
     expect(state.optionSets, isEmpty);
+    expect(state.careInstructions, isEmpty);
   });
 
   test('rejects a second default size group for the null gender', () async {
@@ -213,6 +214,15 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int productTypeId,
     int attributeId,
   ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> createCareInstructionLink(
+    Map<String, dynamic> body,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId) async =>
+      const Right(unit);
 
   @override
   Future<Either<Failure, Unit>> createOptionSetLink(
