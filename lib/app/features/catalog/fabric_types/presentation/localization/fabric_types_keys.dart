@@ -48,6 +48,10 @@ enum FabricTypesKeys implements AppKey {
     ar: 'لا يمكن حذف السجل لأنه مرتبط ببيانات أخرى.',
     en: 'This record is referenced by other data and cannot be deleted.',
   ),
+  usageUnknown(
+    ar: 'تعذر التحقق من استخدام نوع القماش؛ تم تعطيل الحذف حفاظاً على البيانات.',
+    en: 'Fabric type usage could not be verified; deletion is disabled to protect data.',
+  ),
   duplicateError(
     ar: 'رمز نوع القماش مستخدم مسبقاً.',
     en: 'This fabric type code is already in use.',

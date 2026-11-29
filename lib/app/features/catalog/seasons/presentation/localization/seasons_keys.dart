@@ -54,6 +54,10 @@ enum SeasonsKeys implements AppKey {
     ar: 'الموسم مرتبط بمنتجات؛ أوقفه بدلاً من حذفه.',
     en: 'This season is linked to products; deactivate it instead.',
   ),
+  usageUnknown(
+    ar: 'تعذر التحقق من استخدام الموسم؛ تم تعطيل الحذف حفاظاً على البيانات.',
+    en: 'Season usage could not be verified; deletion is disabled to protect data.',
+  ),
   duplicateError(
     ar: 'رمز الموسم مستخدم مسبقاً.',
     en: 'This season code is already in use.',
