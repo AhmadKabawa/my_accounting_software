@@ -34,6 +34,14 @@ enum SizeSystemsKeys implements AppKey {
     ar: 'اختياري؛ اتركه فارغاً للمقاسات التي لا تعتمد على قيمة رقمية.',
     en: 'Optional; leave blank for sizes that do not use a numeric value.',
   ),
+  emptySystemsDescription(
+    ar: 'أنشئ نظاماً مثل EU أو US، ثم أضف مجموعاته ومقاساته لاستخدامها في المنتجات.',
+    en: 'Create a system such as EU or US, then add its groups and sizes for use on products.',
+  ),
+  emptyGroupsDescription(
+    ar: 'أضف مجموعة لتحديد سياق المقاسات، مثل أحذية الرجال أو ملابس الأطفال، واربطها بالجنس عند الحاجة.',
+    en: 'Add a group to define a size context, such as men’s shoes or children’s clothing, and assign a gender when relevant.',
+  ),
   emptySizesDescription(
     ar: 'أضف المقاسات التي تنتمي إلى هذه المجموعة لتظهر عند اختيارها في المنتجات.',
     en: 'Add the sizes that belong to this group so they can be selected on products.',
