@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/features/catalog/presentation/widgets/catalog_view_mode_migration.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/size_sizes_list_config.dart';
