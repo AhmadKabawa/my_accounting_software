@@ -16,7 +16,7 @@ enum ColorsKeys implements AppKey {
     ar: 'الاستخدام (منتجات / مكونات)',
     en: 'Usage (products / components)',
   ),
-  usageUnknown(ar: '—', en: '—'),
+  usageUnknown(ar: 'الاستخدام غير معروف', en: 'Usage unknown'),
   deleteBlocked(
     ar: 'لا يمكن حذف اللون إذا كان مستخدماً أو تعذّر التحقق من استخدامه؛ أوقفه بدلاً من حذفه.',
     en: 'A color cannot be deleted when it is in use or usage cannot be verified; deactivate it instead.',
