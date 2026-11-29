@@ -9,6 +9,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -28,7 +31,6 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_breadcrumbs.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_list_cells.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_status_badge.dart';
 
 const _labels = CrudLabels(
   edit: SizeSystemsKeys.edit,
@@ -188,7 +190,7 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
                 _openSizes(data.context, systemId, group, labels),
             extraRowActions: (context, group) => [
               AppRowAction(
-                icon: AppIcons.sort,
+                icon: AppIcons.chevronEnd,
                 labelKey: SizeSystemsKeys.openSizes,
                 onPressed: () => _openSizes(context, systemId, group, labels),
               ),
@@ -206,56 +208,70 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
                 sortKey: 'code',
                 priority: DataTableColumnPriority.secondary,
                 flex: 2,
-                cellBuilder: (_, group) => SizeCodeText(group.code),
+                cellBuilder: (_, group) => Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: ValueOrDash(value: group.code),
+                ),
               ),
               DataTableColumn(
                 labelKey: SizeSystemsKeys.gender,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (_, group) =>
-                    BlocBuilder<GenderOptionsCubit, GenderOptionsState>(
-                      builder: (context, state) => AppText.raw(
-                        state.nameOf(group.genderId) ??
-                            CommonKeys.noValue.tr(context: context),
-                      ),
-                    ),
+                cellBuilder: (_, group) => ValueOrDash(
+                  value: context.read<GenderOptionsCubit>().state.nameOf(group.genderId),
+                ),
               ),
               DataTableColumn(
                 labelKey: SizeSystemsKeys.sizeCount,
                 numeric: true,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (_, group) => SizeCountText(group.sizeCount),
+                cellBuilder: (_, group) => ValueOrDash(value: group.sizeCount?.toString()),
               ),
               DataTableColumn(
                 labelKey: SizeSystemsKeys.productTypeCount,
                 numeric: true,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (_, group) =>
-                    SizeCountText(group.productTypeCount),
+                cellBuilder: (_, group) => ValueOrDash(value: group.productTypeCount?.toString()),
               ),
             ],
             labels: _labels,
             statusColumn: CrudStatusColumnConfig<SizeGroup>(
               labelKey: SizeSystemsKeys.status,
               isActive: (group) => group.isActive,
-              badgeBuilder: (_, group) =>
-                  SizeStatusBadge(isActive: group.isActive),
+              badgeBuilder: (_, group) => AppStatusBadge(
+                isActive: group.isActive,
+                activeLabel: SizeSystemsKeys.active,
+                inactiveLabel: SizeSystemsKeys.inactive,
+              ),
             ),
             cardBuilder: _card,
-            gridBuilder: _card,
-            icon: AppIcons.sort,
+            icon: AppIcons.sizeSystems,
             emptyTitleKey: SizeSystemsKeys.emptyGroups,
-            emptyDescriptionKey: SizeSystemsKeys.addGroup,
+            emptyDescriptionKey: SizeSystemsKeys.emptyGroupsDescription,
             noResultsTitleKey: SizeSystemsKeys.noResults,
-            noResultsDescriptionKey: SizeSystemsKeys.noResults,
+            noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
           ),
     );
 
-Widget _card(BuildContext context, SizeGroup group) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    AppText.raw(group.name, type: AppTextType.titleMedium),
-    SizeCodeText(group.code),
-    SizeCountText(group.sizeCount),
-    SizeStatusBadge(isActive: group.isActive),
+Widget _card(BuildContext context, SizeGroup group) => CrudCard(
+  title: group.name,
+  subtitle: group.code,
+  status: AppStatusBadge(
+    isActive: group.isActive,
+    activeLabel: SizeSystemsKeys.active,
+    inactiveLabel: SizeSystemsKeys.inactive,
+  ),
+  info: [
+    CrudCardInfo(
+      label: SizeSystemsKeys.gender,
+      value: context.read<GenderOptionsCubit>().state.nameOf(group.genderId) ?? CommonKeys.noValue.tr(context: context),
+    ),
+    CrudCardInfo(
+      label: SizeSystemsKeys.sizeCount,
+      value: group.sizeCount?.toString() ?? CommonKeys.noValue.tr(context: context),
+    ),
+    CrudCardInfo(
+      label: SizeSystemsKeys.productTypeCount,
+      value: group.productTypeCount?.toString() ?? CommonKeys.noValue.tr(context: context),
+    ),
   ],
 );
