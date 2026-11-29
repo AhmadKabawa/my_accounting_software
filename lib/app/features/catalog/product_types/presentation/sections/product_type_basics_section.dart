@@ -46,10 +46,6 @@ class ProductTypeBasicsSection extends StatelessWidget {
           runSpacing: context.ui.spacing.md,
           children: [
             _ProductTypeDetailValue(
-              label: ProductTypesKeys.nameLabel,
-              value: productType.name,
-            ),
-            _ProductTypeDetailValue(
               label: ProductTypesKeys.codeLabel,
               value: productType.code,
               ltr: true,
