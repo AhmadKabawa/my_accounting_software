@@ -8,6 +8,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
@@ -19,7 +21,6 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_breadcrumbs.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_list_cells.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/cubit/sizes_list/sizes_list_cubit.dart';
@@ -146,7 +147,10 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
                 sortKey: 'code',
                 priority: DataTableColumnPriority.secondary,
                 flex: 2,
-                cellBuilder: (_, size) => SizeCodeText(size.code),
+                cellBuilder: (_, size) => Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: ValueOrDash(value: size.code),
+                ),
               ),
               DataTableColumn(
                 labelKey: SizeSystemsKeys.numericValue,
@@ -177,11 +181,13 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
             statusColumn: CrudStatusColumnConfig<CatalogSize>(
               labelKey: SizeSystemsKeys.status,
               isActive: (size) => size.isActive,
-              badgeBuilder: (_, size) =>
-                  SizeStatusBadge(isActive: size.isActive),
+              badgeBuilder: (_, size) => AppStatusBadge(
+                isActive: size.isActive,
+                activeLabel: SizeSystemsKeys.active,
+                inactiveLabel: SizeSystemsKeys.inactive,
+              ),
             ),
             cardBuilder: _card,
-            gridBuilder: _card,
             icon: AppIcons.sizeSystems,
             emptyTitleKey: SizeSystemsKeys.emptySizes,
             emptyDescriptionKey: SizeSystemsKeys.emptySizesDescription,
@@ -193,7 +199,11 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
 Widget _card(BuildContext context, CatalogSize size) => CrudCard(
   title: size.name,
   subtitle: size.code,
-  status: SizeStatusBadge(isActive: size.isActive),
+  status: AppStatusBadge(
+    isActive: size.isActive,
+    activeLabel: SizeSystemsKeys.active,
+    inactiveLabel: SizeSystemsKeys.inactive,
+  ),
   info: [
     CrudCardInfo(
       label: SizeSystemsKeys.numericValue,
