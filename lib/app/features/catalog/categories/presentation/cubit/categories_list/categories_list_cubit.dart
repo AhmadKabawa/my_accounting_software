@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart' show ValidationFailure;
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -12,11 +13,13 @@ import 'package:accounting_software/app/core/presentation/state_management/paged
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_list_query.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_draft.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_tree.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failures.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/delete_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/get_categories_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/set_category_active_use_case.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/usecase/update_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/categories_list/categories_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 
@@ -33,15 +36,18 @@ class CategoriesListCubit
     required GetCategoriesUseCase getCategories,
     required SetCategoryActiveUseCase setCategoryActive,
     required DeleteCategoryUseCase deleteCategory,
+    required UpdateCategoryUseCase updateCategory,
     required super.flashMessages,
   }) : _getCategories = getCategories,
        _setCategoryActive = setCategoryActive,
        _deleteCategory = deleteCategory,
+       _updateCategory = updateCategory,
        super(initialQuery: const CategoryListQuery());
 
   final GetCategoriesUseCase _getCategories;
   final SetCategoryActiveUseCase _setCategoryActive;
   final DeleteCategoryUseCase _deleteCategory;
+  final UpdateCategoryUseCase _updateCategory;
 
   CategoryTree? _tree;
   final ValueNotifier<int?> selectedId = ValueNotifier(null);
@@ -306,6 +312,77 @@ class CategoriesListCubit
           _tree = null;
         });
         return result;
+      },
+    );
+  }
+
+  /// Persists the new sort_order for one complete sibling set.
+  Future<BulkResult<CategoryNode>> reorderSiblings({
+    required int? parentId,
+    required List<int> orderedIds,
+  }) {
+    final tree = _tree;
+    if (tree == null || orderedIds.isEmpty) {
+      return Future.value(
+        BulkResult<CategoryNode>(successCount: 0, failures: const []),
+      );
+    }
+    final siblings = tree.childrenOf(parentId);
+    final siblingIds = siblings.map((item) => item.id).toSet();
+    if (siblingIds.length != orderedIds.length ||
+        !siblingIds.containsAll(orderedIds)) {
+      final nodes = tree.visible(expandedIds: tree.parentIds);
+      final fallback = nodes.first;
+      return Future.value(
+        BulkResult(
+          successCount: 0,
+          failures: [
+            BulkFailure(
+              item: fallback,
+              reason: const ValidationFailure(
+                messageKey: CategoriesKeys.reorderFailed,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final nodes = {
+      for (final node in tree.visible(expandedIds: tree.parentIds))
+        node.id: node,
+    };
+    final orderedNodes = [
+      for (final id in orderedIds)
+        if (nodes[id] case final node?) node,
+    ];
+    final sortOrders = {
+      for (var index = 0; index < orderedIds.length; index++)
+        orderedIds[index]: index,
+    };
+
+    return runBulk(
+      items: orderedNodes,
+      kind: PagedMutationKind.updated,
+      successMessage: CategoriesKeys.reordered,
+      action: (node) {
+        final category = node.category;
+        return _invalidating(
+          () => _updateCategory(
+            UpdateCategoryParams(
+              id: category.id,
+              draft: CategoryDraft(
+                parentId: category.parentId,
+                name: category.name,
+                slug: category.slug,
+                description: category.description,
+                image: category.image,
+                sortOrder: sortOrders[category.id]!,
+                isActive: category.isActive,
+              ),
+            ),
+          ).then((result) => result.map((_) => unit)),
+        );
       },
     );
   }
