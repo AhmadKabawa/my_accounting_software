@@ -11,22 +11,43 @@ void main() {
     }
   });
 
-  test('empty and no-results descriptions are distinct from action/title labels', () {
-    expect(SizeSystemsKeys.emptySystemsDescription, isNot(SizeSystemsKeys.addSystem));
-    expect(SizeSystemsKeys.emptyGroupsDescription, isNot(SizeSystemsKeys.addGroup));
-    expect(SizeSystemsKeys.emptySizesDescription, isNot(SizeSystemsKeys.addSize));
-    expect(SizeSystemsKeys.noResultsDescription, isNot(SizeSystemsKeys.noResults));
-  });
+  test(
+    'empty and no-results descriptions are distinct from action/title labels',
+    () {
+      expect(
+        SizeSystemsKeys.emptySystemsDescription,
+        isNot(SizeSystemsKeys.addSystem),
+      );
+      expect(
+        SizeSystemsKeys.emptyGroupsDescription,
+        isNot(SizeSystemsKeys.addGroup),
+      );
+      expect(
+        SizeSystemsKeys.emptySizesDescription,
+        isNot(SizeSystemsKeys.addSize),
+      );
+      expect(
+        SizeSystemsKeys.noResultsDescription,
+        isNot(SizeSystemsKeys.noResults),
+      );
+    },
+  );
 
-  test('entity operation messages identify the correct entity and child count', () {
-    expect(SizeSystemsKeys.systemDeleteMessage.ar, contains('نظام'));
-    expect(SizeSystemsKeys.groupDeleteMessage.ar, contains('مجموعة'));
-    expect(SizeSystemsKeys.sizeDeleteMessage.ar, contains('المقاس'));
-    expect(SizeSystemsKeys.systemDeactivateMessage.ar, contains('{count}'));
-    expect(SizeSystemsKeys.groupDeactivateMessage.ar, contains('{count}'));
-    expect(SizeSystemsKeys.systemDeactivateMessage.ar, isNot(contains('المقاسات')));
-    expect(SizeSystemsKeys.groupDeactivateMessage.ar, contains('المقاسات'));
-  });
+  test(
+    'entity operation messages identify the correct entity and child count',
+    () {
+      expect(SizeSystemsKeys.systemDeleteMessage.ar, contains('نظام'));
+      expect(SizeSystemsKeys.groupDeleteMessage.ar, contains('مجموعة'));
+      expect(SizeSystemsKeys.sizeDeleteMessage.ar, contains('المقاس'));
+      expect(SizeSystemsKeys.systemDeactivateMessage.ar, contains('{count}'));
+      expect(SizeSystemsKeys.groupDeactivateMessage.ar, contains('{count}'));
+      expect(
+        SizeSystemsKeys.systemDeactivateMessage.ar,
+        isNot(contains('المقاسات')),
+      );
+      expect(SizeSystemsKeys.groupDeactivateMessage.ar, contains('المقاسات'));
+    },
+  );
 
   test('keys follow the registry shape: lowercase section, one dot', () {
     final shape = RegExp(r'^[a-z]+\.[A-Za-z0-9]+$');
@@ -43,7 +64,11 @@ void main() {
       final ar = RegExp(r'\{(\w+)\}').allMatches(key.ar).map((m) => m[1]);
       final en = RegExp(r'\{(\w+)\}').allMatches(key.en).map((m) => m[1]);
       expect(ar.toList(), en.toList(), reason: key.key);
-      expect(ar.every((v) => v == 'name' || v == 'count'), isTrue, reason: key.key);
+      expect(
+        ar.every((v) => v == 'name' || v == 'count'),
+        isTrue,
+        reason: key.key,
+      );
     }
   });
 }

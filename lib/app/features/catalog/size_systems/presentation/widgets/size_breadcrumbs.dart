@@ -8,7 +8,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 
 /// Catalog > Size systems.
-Widget systemsBreadcrumb(BuildContext context ) => AppBreadcrumb(
+Widget systemsBreadcrumb(BuildContext context) => AppBreadcrumb(
   items: [
     AppBreadcrumbItem(
       label: NavKeys.catalog,

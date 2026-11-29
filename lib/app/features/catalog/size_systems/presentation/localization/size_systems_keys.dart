@@ -51,7 +51,10 @@ enum SizeSystemsKeys implements AppKey {
     en: 'Try a different search term or clear the status filters.',
   ),
   sortOrder(ar: 'الترتيب', en: 'Order'),
-  sortOrderHint(ar: 'يحدد موضع المقاس في القائمة؛ لا يغيّر قيمته الرقمية المستخدمة كقياس.', en: 'Controls the size position in the list; it does not change the numeric measurement value.'),
+  sortOrderHint(
+    ar: 'يحدد موضع المقاس في القائمة؛ لا يغيّر قيمته الرقمية المستخدمة كقياس.',
+    en: 'Controls the size position in the list; it does not change the numeric measurement value.',
+  ),
   groupCount(ar: 'عدد المجموعات', en: 'Groups'),
   sizeCount(ar: 'عدد المقاسات', en: 'Sizes'),
   productTypeCount(ar: 'أنواع المنتجات', en: 'Product types'),
@@ -79,33 +82,102 @@ enum SizeSystemsKeys implements AppKey {
   saved(ar: 'تم الحفظ', en: 'Saved'),
   deleted(ar: 'تم الحذف', en: 'Deleted'),
   statusUpdated(ar: 'تم تحديث الحالة', en: 'Status updated'),
-  systemDeleteTitle(ar: 'حذف نظام المقاسات {name}؟', en: 'Delete size system {name}?'),
-  systemDeleteMessage(ar: 'سيُحذف نظام المقاسات {name} نهائياً. هل تريد المتابعة؟', en: 'Size system {name} will be permanently deleted. Continue?'),
-  groupDeleteTitle(ar: 'حذف مجموعة المقاسات {name}؟', en: 'Delete size group {name}?'),
-  groupDeleteMessage(ar: 'ستُحذف مجموعة المقاسات {name} نهائياً. هل تريد المتابعة؟', en: 'Size group {name} will be permanently deleted. Continue?'),
+  systemDeleteTitle(
+    ar: 'حذف نظام المقاسات {name}؟',
+    en: 'Delete size system {name}?',
+  ),
+  systemDeleteMessage(
+    ar: 'سيُحذف نظام المقاسات {name} نهائياً. هل تريد المتابعة؟',
+    en: 'Size system {name} will be permanently deleted. Continue?',
+  ),
+  groupDeleteTitle(
+    ar: 'حذف مجموعة المقاسات {name}؟',
+    en: 'Delete size group {name}?',
+  ),
+  groupDeleteMessage(
+    ar: 'ستُحذف مجموعة المقاسات {name} نهائياً. هل تريد المتابعة؟',
+    en: 'Size group {name} will be permanently deleted. Continue?',
+  ),
   sizeDeleteTitle(ar: 'حذف المقاس {name}؟', en: 'Delete size {name}?'),
-  sizeDeleteMessage(ar: 'سيُحذف المقاس {name} نهائياً. هل تريد المتابعة؟', en: 'Size {name} will be permanently deleted. Continue?'),
-  systemDeactivateTitle(ar: 'إيقاف نظام المقاسات {name}؟', en: 'Deactivate size system {name}?'),
-  systemDeactivateMessage(ar: 'سيُوقف النظام {name}. ستبقى مجموعاته ({count}) كما هي ولن تُوقف تلقائياً.', en: 'System {name} will be deactivated. Its {count} groups will remain unchanged and will not be deactivated automatically.'),
-  groupDeactivateTitle(ar: 'إيقاف مجموعة المقاسات {name}؟', en: 'Deactivate size group {name}?'),
-  groupDeactivateMessage(ar: 'ستُوقف المجموعة {name}. ستبقى مقاساتها ({count}) كما هي ولن تُوقف تلقائياً.', en: 'Group {name} will be deactivated. Its {count} sizes will remain unchanged and will not be deactivated automatically.'),
-  sizeDeactivateTitle(ar: 'إيقاف المقاس {name}؟', en: 'Deactivate size {name}?'),
-  sizeDeactivateMessage(ar: 'سيتوقف المقاس {name} عن الظهور في الاختيارات الجديدة فقط.', en: 'Size {name} will no longer appear in new selections.'),
+  sizeDeleteMessage(
+    ar: 'سيُحذف المقاس {name} نهائياً. هل تريد المتابعة؟',
+    en: 'Size {name} will be permanently deleted. Continue?',
+  ),
+  systemDeactivateTitle(
+    ar: 'إيقاف نظام المقاسات {name}؟',
+    en: 'Deactivate size system {name}?',
+  ),
+  systemDeactivateMessage(
+    ar: 'سيُوقف النظام {name}. ستبقى مجموعاته ({count}) كما هي ولن تُوقف تلقائياً.',
+    en: 'System {name} will be deactivated. Its {count} groups will remain unchanged and will not be deactivated automatically.',
+  ),
+  groupDeactivateTitle(
+    ar: 'إيقاف مجموعة المقاسات {name}؟',
+    en: 'Deactivate size group {name}?',
+  ),
+  groupDeactivateMessage(
+    ar: 'ستُوقف المجموعة {name}. ستبقى مقاساتها ({count}) كما هي ولن تُوقف تلقائياً.',
+    en: 'Group {name} will be deactivated. Its {count} sizes will remain unchanged and will not be deactivated automatically.',
+  ),
+  sizeDeactivateTitle(
+    ar: 'إيقاف المقاس {name}؟',
+    en: 'Deactivate size {name}?',
+  ),
+  sizeDeactivateMessage(
+    ar: 'سيتوقف المقاس {name} عن الظهور في الاختيارات الجديدة فقط.',
+    en: 'Size {name} will no longer appear in new selections.',
+  ),
   bulkActivateLabel(ar: 'تفعيل المحدد', en: 'Activate selected'),
   bulkDeactivateLabel(ar: 'إيقاف المحدد', en: 'Deactivate selected'),
   bulkDeleteLabel(ar: 'حذف المحدد', en: 'Delete selected'),
-  systemBulkDeactivateTitle(ar: 'إيقاف الأنظمة المحددة؟', en: 'Deactivate selected systems?'),
-  systemBulkDeactivateMessage(ar: 'سيتم إيقاف {count} من أنظمة المقاسات المحددة.', en: '{count} selected size systems will be deactivated.'),
-  groupBulkDeactivateTitle(ar: 'إيقاف المجموعات المحددة؟', en: 'Deactivate selected groups?'),
-  groupBulkDeactivateMessage(ar: 'سيتم إيقاف {count} من مجموعات المقاسات المحددة.', en: '{count} selected size groups will be deactivated.'),
-  sizeBulkDeactivateTitle(ar: 'إيقاف المقاسات المحددة؟', en: 'Deactivate selected sizes?'),
-  sizeBulkDeactivateMessage(ar: 'سيتم إيقاف {count} من المقاسات المحددة.', en: '{count} selected sizes will be deactivated.'),
-  systemBulkDeleteTitle(ar: 'حذف الأنظمة المحددة؟', en: 'Delete selected systems?'),
-  systemBulkDeleteMessage(ar: 'سيُحذف فقط ما تسمح سياسة الاستخدام بحذفه من أنظمة المقاسات المحددة (إجمالي المحدد: {count}).', en: 'Only eligible selected size systems will be deleted (selected: {count}).'),
-  groupBulkDeleteTitle(ar: 'حذف المجموعات المحددة؟', en: 'Delete selected groups?'),
-  groupBulkDeleteMessage(ar: 'ستُحذف فقط مجموعات المقاسات المحددة التي تسمح سياسة الاستخدام بحذفها (إجمالي المحدد: {count}).', en: 'Only eligible selected size groups will be deleted (selected: {count}).'),
-  sizeBulkDeleteTitle(ar: 'حذف المقاسات المحددة؟', en: 'Delete selected sizes?'),
-  sizeBulkDeleteMessage(ar: 'سيُحذف فقط المقاسات المحددة التي تسمح سياسة الاستخدام بحذفها (إجمالي المحدد: {count}).', en: 'Only eligible selected sizes will be deleted (selected: {count}).'),
+  systemBulkDeactivateTitle(
+    ar: 'إيقاف الأنظمة المحددة؟',
+    en: 'Deactivate selected systems?',
+  ),
+  systemBulkDeactivateMessage(
+    ar: 'سيتم إيقاف {count} من أنظمة المقاسات المحددة.',
+    en: '{count} selected size systems will be deactivated.',
+  ),
+  groupBulkDeactivateTitle(
+    ar: 'إيقاف المجموعات المحددة؟',
+    en: 'Deactivate selected groups?',
+  ),
+  groupBulkDeactivateMessage(
+    ar: 'سيتم إيقاف {count} من مجموعات المقاسات المحددة.',
+    en: '{count} selected size groups will be deactivated.',
+  ),
+  sizeBulkDeactivateTitle(
+    ar: 'إيقاف المقاسات المحددة؟',
+    en: 'Deactivate selected sizes?',
+  ),
+  sizeBulkDeactivateMessage(
+    ar: 'سيتم إيقاف {count} من المقاسات المحددة.',
+    en: '{count} selected sizes will be deactivated.',
+  ),
+  systemBulkDeleteTitle(
+    ar: 'حذف الأنظمة المحددة؟',
+    en: 'Delete selected systems?',
+  ),
+  systemBulkDeleteMessage(
+    ar: 'سيُحذف فقط ما تسمح سياسة الاستخدام بحذفه من أنظمة المقاسات المحددة (إجمالي المحدد: {count}).',
+    en: 'Only eligible selected size systems will be deleted (selected: {count}).',
+  ),
+  groupBulkDeleteTitle(
+    ar: 'حذف المجموعات المحددة؟',
+    en: 'Delete selected groups?',
+  ),
+  groupBulkDeleteMessage(
+    ar: 'ستُحذف فقط مجموعات المقاسات المحددة التي تسمح سياسة الاستخدام بحذفها (إجمالي المحدد: {count}).',
+    en: 'Only eligible selected size groups will be deleted (selected: {count}).',
+  ),
+  sizeBulkDeleteTitle(
+    ar: 'حذف المقاسات المحددة؟',
+    en: 'Delete selected sizes?',
+  ),
+  sizeBulkDeleteMessage(
+    ar: 'سيُحذف فقط المقاسات المحددة التي تسمح سياسة الاستخدام بحذفها (إجمالي المحدد: {count}).',
+    en: 'Only eligible selected sizes will be deleted (selected: {count}).',
+  ),
   emptySystems(ar: 'لا توجد أنظمة مقاسات بعد', en: 'No size systems yet'),
   emptyGroups(
     ar: 'لا توجد مجموعات في هذا النظام',

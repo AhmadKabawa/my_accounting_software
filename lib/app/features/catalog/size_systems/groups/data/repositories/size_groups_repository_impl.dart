@@ -52,8 +52,9 @@ class SizeGroupsRepositoryImpl
         final result = await _remote.getStatsForSystem(systemId);
         return switch (result) {
           ApiSuccess<SizeSystemStats>(:final data) => Right(data),
-          ApiFailure<SizeSystemStats>(:final exception) =>
-            Left(ExceptionMapper.map(exception)),
+          ApiFailure<SizeSystemStats>(:final exception) => Left(
+            ExceptionMapper.map(exception),
+          ),
         };
       });
 
@@ -62,7 +63,9 @@ class SizeGroupsRepositoryImpl
     final result = await _remote.getNameById(id);
     return switch (result) {
       ApiSuccess<String?>(:final data) => Right(data),
-      ApiFailure<String?>(:final exception) => Left(ExceptionMapper.map(exception)),
+      ApiFailure<String?>(:final exception) => Left(
+        ExceptionMapper.map(exception),
+      ),
     };
   });
 

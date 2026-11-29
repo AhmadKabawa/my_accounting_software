@@ -49,8 +49,9 @@ class SizesRepositoryImpl with RepositoryExecutor implements SizesRepository {
         final result = await _remote.getStatsForGroup(groupId);
         return switch (result) {
           ApiSuccess<SizeSystemStats>(:final data) => Right(data),
-          ApiFailure<SizeSystemStats>(:final exception) =>
-            Left(ExceptionMapper.map(exception)),
+          ApiFailure<SizeSystemStats>(:final exception) => Left(
+            ExceptionMapper.map(exception),
+          ),
         };
       });
 

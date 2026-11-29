@@ -50,7 +50,9 @@ class SizeSystemsRepositoryImpl
     final result = await _remote.getNameById(id);
     return switch (result) {
       ApiSuccess<String?>(:final data) => Right(data),
-      ApiFailure<String?>(:final exception) => Left(ExceptionMapper.map(exception)),
+      ApiFailure<String?>(:final exception) => Left(
+        ExceptionMapper.map(exception),
+      ),
     };
   });
 

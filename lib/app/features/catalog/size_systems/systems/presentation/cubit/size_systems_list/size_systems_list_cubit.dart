@@ -70,19 +70,23 @@ class SizeSystemsListCubit
 
   Future<Either<Failure, Unit>> deactivate(int id) => _toggle(id, false);
 
-  Future<BulkResult<SizeSystem>> activateBulk(List<SizeSystem> items) => runBulk(
-    items: items,
-    action: (item) => _setActive(SetSizeSystemActiveParams(id: item.id, isActive: true)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: SizeSystemsKeys.statusUpdated,
-  );
+  Future<BulkResult<SizeSystem>> activateBulk(List<SizeSystem> items) =>
+      runBulk(
+        items: items,
+        action: (item) =>
+            _setActive(SetSizeSystemActiveParams(id: item.id, isActive: true)),
+        kind: PagedMutationKind.statusChanged,
+        successMessage: SizeSystemsKeys.statusUpdated,
+      );
 
-  Future<BulkResult<SizeSystem>> deactivateBulk(List<SizeSystem> items) => runBulk(
-    items: items,
-    action: (item) => _setActive(SetSizeSystemActiveParams(id: item.id, isActive: false)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: SizeSystemsKeys.statusUpdated,
-  );
+  Future<BulkResult<SizeSystem>> deactivateBulk(List<SizeSystem> items) =>
+      runBulk(
+        items: items,
+        action: (item) =>
+            _setActive(SetSizeSystemActiveParams(id: item.id, isActive: false)),
+        kind: PagedMutationKind.statusChanged,
+        successMessage: SizeSystemsKeys.statusUpdated,
+      );
 
   Future<BulkResult<SizeSystem>> deleteBulk(List<SizeSystem> items) async {
     final blocked = <BulkFailure<SizeSystem>>[
@@ -91,11 +95,15 @@ class SizeSystemsListCubit
           BulkFailure<SizeSystem>(
             item: item,
             reason: item.groupCount == null
-                ? const UnexpectedFailure(messageKey: CommonKeys.deleteBlockedUsageUnknown)
+                ? const UnexpectedFailure(
+                    messageKey: CommonKeys.deleteBlockedUsageUnknown,
+                  )
                 : const SizeSystemInUseFailure(),
           ),
     ];
-    final deletable = items.where((item) => item.canDelete).toList(growable: false);
+    final deletable = items
+        .where((item) => item.canDelete)
+        .toList(growable: false);
     final result = await runBulk(
       items: deletable,
       action: (item) => _delete(item.id),

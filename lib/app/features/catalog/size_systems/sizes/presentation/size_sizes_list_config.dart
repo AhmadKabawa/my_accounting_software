@@ -132,7 +132,8 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
             builder: (context, state) => SizeSystemStatsBar(
               state.stats,
               selected: slot.state.query.status,
-              loading: state.status == SizeSystemStatsStatus.initial ||
+              loading:
+                  state.status == SizeSystemStatsStatus.initial ||
                   state.status == SizeSystemStatsStatus.loading,
               onSelected: slot.cubit.setStatus,
             ),
@@ -189,7 +190,8 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
                 sortKey: 'value',
                 numeric: true,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (_, size) => ValueOrDash(value: size.numericValue?.toString()),
+                cellBuilder: (_, size) =>
+                    ValueOrDash(value: size.numericValue?.toString()),
               ),
               DataTableColumn(
                 labelKey: SizeSystemsKeys.sortOrder,
@@ -203,7 +205,8 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
                 labelKey: SizeSystemsKeys.productCount,
                 numeric: true,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (_, size) => ValueOrDash(value: size.productCount?.toString()),
+                cellBuilder: (_, size) =>
+                    ValueOrDash(value: size.productCount?.toString()),
               ),
             ],
             labels: _labels,

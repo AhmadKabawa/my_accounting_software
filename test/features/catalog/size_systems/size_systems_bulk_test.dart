@@ -21,9 +21,9 @@ class _GetSystems implements GetSizeSystemsUseCase {
   @override
   Future<Either<Failure, PaginatedResult<SizeSystem>>> call(
     SizeSystemListQuery params,
-  ) async => const Right(PaginatedResult(
-    items: [], totalCount: 0, currentPage: 1, totalPages: 0,
-  ));
+  ) async => const Right(
+    PaginatedResult(items: [], totalCount: 0, currentPage: 1, totalPages: 0),
+  );
 }
 
 class _SetSystemActive implements SetSizeSystemActiveUseCase {
@@ -48,9 +48,9 @@ class _GetGroups implements GetSizeGroupsUseCase {
   @override
   Future<Either<Failure, PaginatedResult<SizeGroup>>> call(
     SizeGroupListQuery params,
-  ) async => const Right(PaginatedResult(
-    items: [], totalCount: 0, currentPage: 1, totalPages: 0,
-  ));
+  ) async => const Right(
+    PaginatedResult(items: [], totalCount: 0, currentPage: 1, totalPages: 0),
+  );
 }
 
 class _SetGroupActive implements SetSizeGroupActiveUseCase {
@@ -75,9 +75,9 @@ class _GetSizes implements GetSizesUseCase {
   @override
   Future<Either<Failure, PaginatedResult<CatalogSize>>> call(
     CatalogSizeListQuery params,
-  ) async => const Right(PaginatedResult(
-    items: [], totalCount: 0, currentPage: 1, totalPages: 0,
-  ));
+  ) async => const Right(
+    PaginatedResult(items: [], totalCount: 0, currentPage: 1, totalPages: 0),
+  );
 }
 
 class _SetSizeActive implements SetSizeActiveUseCase {
@@ -113,38 +113,46 @@ void main() {
       await cubit.activateBulk(items);
       await cubit.deactivateBulk(items);
 
-      expect(setActive.calls.map((call) => call.isActive), [true, true, false, false]);
-      await cubit.close();
-    });
-
-    test('bulk delete deletes only eligible systems and reports rejected usage', () async {
-      final delete = _DeleteSystem();
-      final cubit = SizeSystemsListCubit(
-        get: _GetSystems(),
-        setActive: _SetSystemActive(),
-        delete: delete,
-        flashMessages: FlashMessages(),
-      );
-
-      final individual = await cubit.delete(_system(9, null));
-      expect(individual.isLeft(), isTrue);
-      expect(delete.ids, isEmpty);
-
-      final result = await cubit.deleteBulk([
-        _system(1, 0),
-        _system(2, null),
-        _system(3, 2),
+      expect(setActive.calls.map((call) => call.isActive), [
+        true,
+        true,
+        false,
+        false,
       ]);
-
-      expect(delete.ids, [1]);
-      expect(result.successCount, 1);
-      expect(result.failures.map((failure) => failure.item.id), [2, 3]);
-      expect(
-        result.failures.map((failure) => failure.reason.messageKey),
-        [CommonKeys.deleteBlockedUsageUnknown, CommonKeys.deleteBlockedInUse],
-      );
       await cubit.close();
     });
+
+    test(
+      'bulk delete deletes only eligible systems and reports rejected usage',
+      () async {
+        final delete = _DeleteSystem();
+        final cubit = SizeSystemsListCubit(
+          get: _GetSystems(),
+          setActive: _SetSystemActive(),
+          delete: delete,
+          flashMessages: FlashMessages(),
+        );
+
+        final individual = await cubit.delete(_system(9, null));
+        expect(individual.isLeft(), isTrue);
+        expect(delete.ids, isEmpty);
+
+        final result = await cubit.deleteBulk([
+          _system(1, 0),
+          _system(2, null),
+          _system(3, 2),
+        ]);
+
+        expect(delete.ids, [1]);
+        expect(result.successCount, 1);
+        expect(result.failures.map((failure) => failure.item.id), [2, 3]);
+        expect(result.failures.map((failure) => failure.reason.messageKey), [
+          CommonKeys.deleteBlockedUsageUnknown,
+          CommonKeys.deleteBlockedInUse,
+        ]);
+        await cubit.close();
+      },
+    );
   });
 
   group('size groups bulk actions', () {
@@ -166,35 +174,40 @@ void main() {
       await cubit.close();
     });
 
-    test('bulk delete rejects unknown and in-use groups without deleting them', () async {
-      final delete = _DeleteGroup();
-      final cubit = SizeGroupsListCubit(
-        sizeSystemId: 1,
-        get: _GetGroups(),
-        setActive: _SetGroupActive(),
-        delete: delete,
-        flashMessages: FlashMessages(),
-      );
+    test(
+      'bulk delete rejects unknown and in-use groups without deleting them',
+      () async {
+        final delete = _DeleteGroup();
+        final cubit = SizeGroupsListCubit(
+          sizeSystemId: 1,
+          get: _GetGroups(),
+          setActive: _SetGroupActive(),
+          delete: delete,
+          flashMessages: FlashMessages(),
+        );
 
-      final individual = await cubit.delete(_group(9, sizes: null, types: 0, usage: 0));
-      expect(individual.isLeft(), isTrue);
-      expect(delete.ids, isEmpty);
+        final individual = await cubit.delete(
+          _group(9, sizes: null, types: 0, usage: 0),
+        );
+        expect(individual.isLeft(), isTrue);
+        expect(delete.ids, isEmpty);
 
-      final result = await cubit.deleteBulk([
-        _group(1, sizes: 0, types: 0, usage: 0),
-        _group(2, sizes: 0, types: 0, usage: null),
-        _group(3, sizes: null, types: 1, usage: 0),
-      ]);
+        final result = await cubit.deleteBulk([
+          _group(1, sizes: 0, types: 0, usage: 0),
+          _group(2, sizes: 0, types: 0, usage: null),
+          _group(3, sizes: null, types: 1, usage: 0),
+        ]);
 
-      expect(delete.ids, [1]);
-      expect(result.successCount, 1);
-      expect(result.failures.map((failure) => failure.item.id), [2, 3]);
-      expect(
-        result.failures.map((failure) => failure.reason.messageKey),
-        [CommonKeys.deleteBlockedUsageUnknown, CommonKeys.deleteBlockedInUse],
-      );
-      await cubit.close();
-    });
+        expect(delete.ids, [1]);
+        expect(result.successCount, 1);
+        expect(result.failures.map((failure) => failure.item.id), [2, 3]);
+        expect(result.failures.map((failure) => failure.reason.messageKey), [
+          CommonKeys.deleteBlockedUsageUnknown,
+          CommonKeys.deleteBlockedInUse,
+        ]);
+        await cubit.close();
+      },
+    );
   });
 
   group('catalog sizes bulk actions', () {
@@ -216,52 +229,71 @@ void main() {
       await cubit.close();
     });
 
-    test('bulk delete rejects unknown and in-use sizes without deleting them', () async {
-      final delete = _DeleteSize();
-      final cubit = SizesListCubit(
-        sizeGroupId: 2,
-        get: _GetSizes(),
-        setActive: _SetSizeActive(),
-        delete: delete,
-        flashMessages: FlashMessages(),
-      );
+    test(
+      'bulk delete rejects unknown and in-use sizes without deleting them',
+      () async {
+        final delete = _DeleteSize();
+        final cubit = SizesListCubit(
+          sizeGroupId: 2,
+          get: _GetSizes(),
+          setActive: _SetSizeActive(),
+          delete: delete,
+          flashMessages: FlashMessages(),
+        );
 
-      final individual = await cubit.delete(_size(9, null));
-      expect(individual.isLeft(), isTrue);
-      expect(delete.ids, isEmpty);
+        final individual = await cubit.delete(_size(9, null));
+        expect(individual.isLeft(), isTrue);
+        expect(delete.ids, isEmpty);
 
-      final result = await cubit.deleteBulk([
-        _size(1, 0),
-        _size(2, null),
-        _size(3, 4),
-      ]);
+        final result = await cubit.deleteBulk([
+          _size(1, 0),
+          _size(2, null),
+          _size(3, 4),
+        ]);
 
-      expect(delete.ids, [1]);
-      expect(result.successCount, 1);
-      expect(result.failures.map((failure) => failure.item.id), [2, 3]);
-      expect(
-        result.failures.map((failure) => failure.reason.messageKey),
-        [CommonKeys.deleteBlockedUsageUnknown, CommonKeys.deleteBlockedInUse],
-      );
-      await cubit.close();
-    });
+        expect(delete.ids, [1]);
+        expect(result.successCount, 1);
+        expect(result.failures.map((failure) => failure.item.id), [2, 3]);
+        expect(result.failures.map((failure) => failure.reason.messageKey), [
+          CommonKeys.deleteBlockedUsageUnknown,
+          CommonKeys.deleteBlockedInUse,
+        ]);
+        await cubit.close();
+      },
+    );
   });
 }
 
 SizeSystem _system(int id, int? groups) => SizeSystem(
-  id: id, name: 'System $id', code: 'S$id', isActive: true,
+  id: id,
+  name: 'System $id',
+  code: 'S$id',
+  isActive: true,
   groupCount: groups,
 );
 
 SizeGroup _group(
-  int id, {required int? sizes, required int? types, required int? usage}
-) => SizeGroup(
-  id: id, sizeSystemId: 1, name: 'Group $id', code: 'G$id',
-  isActive: true, sizeCount: sizes, productTypeCount: types,
+  int id, {
+  required int? sizes,
+  required int? types,
+  required int? usage,
+}) => SizeGroup(
+  id: id,
+  sizeSystemId: 1,
+  name: 'Group $id',
+  code: 'G$id',
+  isActive: true,
+  sizeCount: sizes,
+  productTypeCount: types,
   productUsageCount: usage,
 );
 
 CatalogSize _size(int id, int? products) => CatalogSize(
-  id: id, sizeGroupId: 2, name: 'Size $id', code: 'Z$id',
-  sortOrder: id * 10, isActive: true, productCount: products,
+  id: id,
+  sizeGroupId: 2,
+  name: 'Size $id',
+  code: 'Z$id',
+  sortOrder: id * 10,
+  isActive: true,
+  productCount: products,
 );

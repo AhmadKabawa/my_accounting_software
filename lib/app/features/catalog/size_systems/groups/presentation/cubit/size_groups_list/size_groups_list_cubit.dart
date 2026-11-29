@@ -80,17 +80,20 @@ class SizeGroupsListCubit
 
   Future<BulkResult<SizeGroup>> activateBulk(List<SizeGroup> items) => runBulk(
     items: items,
-    action: (item) => _setActive(SetSizeGroupActiveParams(id: item.id, isActive: true)),
+    action: (item) =>
+        _setActive(SetSizeGroupActiveParams(id: item.id, isActive: true)),
     kind: PagedMutationKind.statusChanged,
     successMessage: SizeSystemsKeys.statusUpdated,
   );
 
-  Future<BulkResult<SizeGroup>> deactivateBulk(List<SizeGroup> items) => runBulk(
-    items: items,
-    action: (item) => _setActive(SetSizeGroupActiveParams(id: item.id, isActive: false)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: SizeSystemsKeys.statusUpdated,
-  );
+  Future<BulkResult<SizeGroup>> deactivateBulk(List<SizeGroup> items) =>
+      runBulk(
+        items: items,
+        action: (item) =>
+            _setActive(SetSizeGroupActiveParams(id: item.id, isActive: false)),
+        kind: PagedMutationKind.statusChanged,
+        successMessage: SizeSystemsKeys.statusUpdated,
+      );
 
   Future<BulkResult<SizeGroup>> deleteBulk(List<SizeGroup> items) async {
     final blocked = <BulkFailure<SizeGroup>>[
@@ -98,12 +101,18 @@ class SizeGroupsListCubit
         if (!item.canDelete)
           BulkFailure<SizeGroup>(
             item: item,
-            reason: sizeGroupDeleteDisabledReason(item) == CommonKeys.deleteBlockedUsageUnknown
-                ? const UnexpectedFailure(messageKey: CommonKeys.deleteBlockedUsageUnknown)
+            reason:
+                sizeGroupDeleteDisabledReason(item) ==
+                    CommonKeys.deleteBlockedUsageUnknown
+                ? const UnexpectedFailure(
+                    messageKey: CommonKeys.deleteBlockedUsageUnknown,
+                  )
                 : const SizeGroupInUseFailure(),
           ),
     ];
-    final deletable = items.where((item) => item.canDelete).toList(growable: false);
+    final deletable = items
+        .where((item) => item.canDelete)
+        .toList(growable: false);
     final result = await runBulk(
       items: deletable,
       action: (item) => _delete(item.id),

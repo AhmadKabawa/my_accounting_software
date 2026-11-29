@@ -3,13 +3,32 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 
 void main() {
   group('SizeRouteContext', () {
-    test('keeps names supplied in extra and fills missing names from by-id reads', () {
-      const supplied = SizeRouteContext(systemName: 'EU');
-      expect(supplied.withFallback(systemName: 'US', groupName: 'Shoes').systemName, 'EU');
-      expect(supplied.withFallback(systemName: 'US', groupName: 'Shoes').groupName, 'Shoes');
-      expect(const SizeRouteContext().withFallback(systemName: 'US').systemName, 'US');
-      expect(const SizeRouteContext(systemName: '').withFallback(systemName: 'US').systemName, 'US');
-    });
+    test(
+      'keeps names supplied in extra and fills missing names from by-id reads',
+      () {
+        const supplied = SizeRouteContext(systemName: 'EU');
+        expect(
+          supplied
+              .withFallback(systemName: 'US', groupName: 'Shoes')
+              .systemName,
+          'EU',
+        );
+        expect(
+          supplied.withFallback(systemName: 'US', groupName: 'Shoes').groupName,
+          'Shoes',
+        );
+        expect(
+          const SizeRouteContext().withFallback(systemName: 'US').systemName,
+          'US',
+        );
+        expect(
+          const SizeRouteContext(
+            systemName: '',
+          ).withFallback(systemName: 'US').systemName,
+          'US',
+        );
+      },
+    );
   });
 
   group('SizeSystemsRoutes', () {

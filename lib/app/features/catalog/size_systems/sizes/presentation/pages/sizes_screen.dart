@@ -57,10 +57,7 @@ class _SizesScreenState extends State<SizesScreen> {
     final groupName = needsGroup
         ? results[index].fold<String?>((_) => null, (name) => name)
         : null;
-    return supplied.withFallback(
-      systemName: systemName,
-      groupName: groupName,
-    );
+    return supplied.withFallback(systemName: systemName, groupName: groupName);
   }
 
   @override

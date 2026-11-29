@@ -15,10 +15,12 @@ class SizeScopedStatsCubit extends BaseCubit<SizeSystemStatsState, Never> {
     if (isClosed) return;
     final version = ++_version;
     if (state.stats == null) {
-      emit(state.copyWith(
-        status: SizeSystemStatsStatus.loading,
-        clearFailure: true,
-      ));
+      emit(
+        state.copyWith(
+          status: SizeSystemStatsStatus.loading,
+          clearFailure: true,
+        ),
+      );
     }
     final result = await loadStats();
     if (isClosed || version != _version) return;

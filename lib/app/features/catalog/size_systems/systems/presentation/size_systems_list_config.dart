@@ -151,7 +151,10 @@ get sizeSystemsListConfig => CrudListConfig(
     deleteDisabledReason: sizeSystemDeleteDisabledReason,
     deactivateMessage: (system) => (
       key: SizeSystemsKeys.systemDeactivateMessage,
-      args: {'name': system.name, 'count': system.groupCount?.toString() ?? '—'},
+      args: {
+        'name': system.name,
+        'count': system.groupCount?.toString() ?? '—',
+      },
     ),
   ),
   dataSection: (data) =>
@@ -187,7 +190,8 @@ get sizeSystemsListConfig => CrudListConfig(
             labelKey: SizeSystemsKeys.groupCount,
             numeric: true,
             priority: DataTableColumnPriority.secondary,
-            cellBuilder: (_, system) => ValueOrDash(value: system.groupCount?.toString()),
+            cellBuilder: (_, system) =>
+                ValueOrDash(value: system.groupCount?.toString()),
           ),
           DataTableColumn(
             labelKey: SizeSystemsKeys.updatedAt,
@@ -227,7 +231,9 @@ Widget _card(BuildContext context, SizeSystem system) => CrudCard(
   info: [
     CrudCardInfo(
       label: SizeSystemsKeys.groupCount,
-      value: system.groupCount?.toString() ?? CommonKeys.noValue.tr(context: context),
+      value:
+          system.groupCount?.toString() ??
+          CommonKeys.noValue.tr(context: context),
     ),
   ],
 );

@@ -114,10 +114,12 @@ class SizesRemoteDataSourceImpl implements SizesRemoteDataSource {
       queryParameters: {'select': 'id', ...filter},
     );
     return switch (result) {
-      ApiSuccess<PaginatedResult<int>>(:final data) =>
-        ApiSuccess(data.totalCount),
-      ApiFailure<PaginatedResult<int>>(:final exception) =>
-        ApiFailure<int>(exception),
+      ApiSuccess<PaginatedResult<int>>(:final data) => ApiSuccess(
+        data.totalCount,
+      ),
+      ApiFailure<PaginatedResult<int>>(:final exception) => ApiFailure<int>(
+        exception,
+      ),
     };
   }
 

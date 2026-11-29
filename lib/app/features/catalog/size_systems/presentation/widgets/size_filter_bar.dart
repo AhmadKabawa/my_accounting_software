@@ -7,17 +7,19 @@ import 'package:accounting_software/app/features/catalog/size_systems/shared/dom
 
 /// Filter controls shared by the three size lists.
 abstract final class SizeFilterBar {
-  static StatusFilterValue toStatusFilterValue(SizeStatusFilter value) => switch (value) {
-    SizeStatusFilter.all => StatusFilterValue.all,
-    SizeStatusFilter.active => StatusFilterValue.active,
-    SizeStatusFilter.inactive => StatusFilterValue.inactive,
-  };
+  static StatusFilterValue toStatusFilterValue(SizeStatusFilter value) =>
+      switch (value) {
+        SizeStatusFilter.all => StatusFilterValue.all,
+        SizeStatusFilter.active => StatusFilterValue.active,
+        SizeStatusFilter.inactive => StatusFilterValue.inactive,
+      };
 
-  static SizeStatusFilter fromStatusFilterValue(StatusFilterValue value) => switch (value) {
-    StatusFilterValue.all => SizeStatusFilter.all,
-    StatusFilterValue.active => SizeStatusFilter.active,
-    StatusFilterValue.inactive => SizeStatusFilter.inactive,
-  };
+  static SizeStatusFilter fromStatusFilterValue(StatusFilterValue value) =>
+      switch (value) {
+        StatusFilterValue.all => SizeStatusFilter.all,
+        StatusFilterValue.active => SizeStatusFilter.active,
+        StatusFilterValue.inactive => SizeStatusFilter.inactive,
+      };
 
   static AppKey statusLabel(SizeStatusFilter value) => switch (value) {
     SizeStatusFilter.all => SizeSystemsKeys.allStatuses,

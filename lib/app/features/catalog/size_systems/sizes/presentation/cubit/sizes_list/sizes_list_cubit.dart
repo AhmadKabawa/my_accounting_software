@@ -72,19 +72,23 @@ class SizesListCubit
 
   Future<Either<Failure, Unit>> deactivate(int id) => _toggle(id, false);
 
-  Future<BulkResult<CatalogSize>> activateBulk(List<CatalogSize> items) => runBulk(
-    items: items,
-    action: (item) => _setActive(SetSizeActiveParams(id: item.id, isActive: true)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: SizeSystemsKeys.statusUpdated,
-  );
+  Future<BulkResult<CatalogSize>> activateBulk(List<CatalogSize> items) =>
+      runBulk(
+        items: items,
+        action: (item) =>
+            _setActive(SetSizeActiveParams(id: item.id, isActive: true)),
+        kind: PagedMutationKind.statusChanged,
+        successMessage: SizeSystemsKeys.statusUpdated,
+      );
 
-  Future<BulkResult<CatalogSize>> deactivateBulk(List<CatalogSize> items) => runBulk(
-    items: items,
-    action: (item) => _setActive(SetSizeActiveParams(id: item.id, isActive: false)),
-    kind: PagedMutationKind.statusChanged,
-    successMessage: SizeSystemsKeys.statusUpdated,
-  );
+  Future<BulkResult<CatalogSize>> deactivateBulk(List<CatalogSize> items) =>
+      runBulk(
+        items: items,
+        action: (item) =>
+            _setActive(SetSizeActiveParams(id: item.id, isActive: false)),
+        kind: PagedMutationKind.statusChanged,
+        successMessage: SizeSystemsKeys.statusUpdated,
+      );
 
   Future<BulkResult<CatalogSize>> deleteBulk(List<CatalogSize> items) async {
     final blocked = <BulkFailure<CatalogSize>>[
@@ -93,11 +97,15 @@ class SizesListCubit
           BulkFailure<CatalogSize>(
             item: item,
             reason: item.productCount == null
-                ? const UnexpectedFailure(messageKey: CommonKeys.deleteBlockedUsageUnknown)
+                ? const UnexpectedFailure(
+                    messageKey: CommonKeys.deleteBlockedUsageUnknown,
+                  )
                 : const SizeInUseFailure(),
           ),
     ];
-    final deletable = items.where((item) => item.canDelete).toList(growable: false);
+    final deletable = items
+        .where((item) => item.canDelete)
+        .toList(growable: false);
     final result = await runBulk(
       items: deletable,
       action: (item) => _delete(item.id),

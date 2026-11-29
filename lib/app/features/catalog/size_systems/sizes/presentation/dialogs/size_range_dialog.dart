@@ -141,7 +141,9 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          inputFormatters: [LengthLimitingTextInputFormatter(_numericInputMaxLength)],
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(_numericInputMaxLength),
+          ],
           validator: (value) => _number(context, value),
         ),
         context.ui.spacing.gap(AppSpacing.md),
@@ -152,7 +154,9 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          inputFormatters: [LengthLimitingTextInputFormatter(_numericInputMaxLength)],
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(_numericInputMaxLength),
+          ],
           validator: (value) =>
               _number(context, value) ?? _rangeError(context, _plan().error),
         ),
@@ -164,7 +168,9 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          inputFormatters: [LengthLimitingTextInputFormatter(_numericInputMaxLength)],
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(_numericInputMaxLength),
+          ],
           validator: (value) {
             final invalid = _number(context, value);
             if (invalid != null) return invalid;

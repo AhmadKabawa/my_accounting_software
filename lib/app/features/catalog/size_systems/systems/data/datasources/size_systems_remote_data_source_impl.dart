@@ -82,8 +82,9 @@ class SizeSystemsRemoteDataSourceImpl implements SizeSystemsRemoteDataSource {
       queryParameters: {'select': 'name', 'id': 'eq.$id'},
     );
     return switch (result) {
-      ApiSuccess<PaginatedResult<String>>(:final data) =>
-        ApiSuccess(data.items.isEmpty ? null : data.items.first),
+      ApiSuccess<PaginatedResult<String>>(:final data) => ApiSuccess(
+        data.items.isEmpty ? null : data.items.first,
+      ),
       ApiFailure<PaginatedResult<String>>(:final exception) =>
         ApiFailure<String?>(exception),
     };

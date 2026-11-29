@@ -9,16 +9,19 @@ import 'package:accounting_software/app/features/catalog/size_systems/systems/do
 
 void main() {
   group('size status filter adapter', () {
-    test('maps every non-null Core value to and from the feature query value', () {
-      for (final value in StatusFilterValue.values) {
-        expect(
-          SizeFilterBar.toStatusFilterValue(
-            SizeFilterBar.fromStatusFilterValue(value),
-          ),
-          value,
-        );
-      }
-    });
+    test(
+      'maps every non-null Core value to and from the feature query value',
+      () {
+        for (final value in StatusFilterValue.values) {
+          expect(
+            SizeFilterBar.toStatusFilterValue(
+              SizeFilterBar.fromStatusFilterValue(value),
+            ),
+            value,
+          );
+        }
+      },
+    );
   });
 
   group('SizeSystemListQuery', () {
