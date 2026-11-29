@@ -66,14 +66,14 @@ class ColorIdentitySection extends StatelessWidget {
         ],
         onChanged: (_) => onChanged(),
       ),
-      context.ui.spacing.gap(AppSpacing.smMd),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: sortOrder,
         labelKey: ColorsKeys.sortOrder,
         keyboardType: TextInputType.number,
         textDirection: TextDirection.ltr,
         textInputAction: TextInputAction.done,
-        inputFormatters: const [
+        inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter(9),
         ],
