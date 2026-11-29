@@ -78,7 +78,7 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
       description: _description.text.trim(),
       sortOrder: int.tryParse(_sortOrder.text.trim()) ?? 0,
       isActive:
-          widget.productType == null || _active != widget.productType!.isActive
+          widget.duplicate || widget.productType == null || _active != widget.productType!.isActive
           ? _active
           : null,
     ),
