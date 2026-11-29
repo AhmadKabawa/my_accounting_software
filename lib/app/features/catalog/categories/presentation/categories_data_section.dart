@@ -197,6 +197,16 @@ Widget buildCategoriesDataSection(
                     flows?.toggleStatus(actionContext, node);
                   }
                 },
+                onReorder: () {
+                  final tree = data.cubit.tree;
+                  if (tree == null) return;
+                  showCategorySiblingReorderDialog(
+                    context: actionContext,
+                    node: node,
+                    tree: tree,
+                    cubit: data.cubit,
+                  );
+                },
               ),
           cardBuilder: (_, node) => CategoryCard(
             node: node,
