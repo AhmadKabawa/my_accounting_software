@@ -3,7 +3,18 @@ import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
 enum ProductTypeStatusFilter { all, active, inactive }
 
-enum ProductTypeSortField { name, sortOrder, usage }
+enum ProductTypeSortField {
+  name,
+  sortOrder,
+  usage;
+
+  static ProductTypeSortField? tryParse(String? value) {
+    for (final field in values) {
+      if (field.name == value) return field;
+    }
+    return null;
+  }
+}
 
 class ProductTypeListQuery extends Equatable
     implements PagedQuery<ProductTypeListQuery> {
