@@ -61,10 +61,11 @@ class _CatalogViewModeMigrationState extends State<CatalogViewModeMigration> {
   @override
   Widget build(BuildContext context) => FutureBuilder<void>(
     future: _migration,
-    builder: (context, snapshot) => snapshot.connectionState ==
-            ConnectionState.done
+    builder: (context, snapshot) =>
+        snapshot.connectionState == ConnectionState.done
         ? widget.child
         : const SizedBox.shrink(),
   );
 }
+
 // [catalogD:end]

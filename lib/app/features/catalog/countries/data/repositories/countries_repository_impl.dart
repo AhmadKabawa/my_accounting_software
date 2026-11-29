@@ -72,7 +72,9 @@ class CountriesRepositoryImpl
     final result = await _remote.deleteCountry(id);
     return switch (result) {
       ApiSuccess<Unit>() => const Right(unit),
-      ApiFailure<Unit>(:final exception) => Left(ExceptionMapper.map(exception)),
+      ApiFailure<Unit>(:final exception) => Left(
+        ExceptionMapper.map(exception),
+      ),
     };
   });
 
@@ -84,7 +86,9 @@ class CountriesRepositoryImpl
     final result = await _remote.setCountryActive(id: id, isActive: isActive);
     return switch (result) {
       ApiSuccess<Unit>() => const Right(unit),
-      ApiFailure<Unit>(:final exception) => Left(ExceptionMapper.map(exception)),
+      ApiFailure<Unit>(:final exception) => Left(
+        ExceptionMapper.map(exception),
+      ),
     };
   });
 

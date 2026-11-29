@@ -7,10 +7,9 @@ class SizeSystemsScreen extends StatelessWidget {
   const SizeSystemsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      CatalogViewModeMigration(
-        oldScreenId: 'catalog.sizeSystems',
-        newScreenId: 'catalog.size_systems',
-        child: CrudListScreen(config: sizeSystemsListConfig),
-      );
+  Widget build(BuildContext context) => CatalogViewModeMigration(
+    oldScreenId: 'catalog.sizeSystems',
+    newScreenId: 'catalog.size_systems',
+    child: CrudListScreen(config: sizeSystemsListConfig),
+  );
 }

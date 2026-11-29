@@ -115,8 +115,6 @@ class ProductTypesDataSection extends StatelessWidget {
       );
 }
 
-
-
 Future<void> _deleteProductType(
   BuildContext context,
   ProductTypesListCubit cubit,
@@ -132,13 +130,10 @@ Future<void> _deleteProductType(
     severity: ConfirmDialogSeverity.critical,
     onConfirm: () async {
       final result = await cubit.delete(item);
-      return result.fold(
-        (failure) {
-          deleteFailure = failure;
-          return null;
-        },
-        (_) => null,
-      );
+      return result.fold((failure) {
+        deleteFailure = failure;
+        return null;
+      }, (_) => null);
     },
   );
 
@@ -166,5 +161,3 @@ Future<void> _deleteProductType(
     type: MessageType.error,
   );
 }
-
-
