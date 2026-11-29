@@ -120,8 +120,8 @@ class FilterBar extends StatefulWidget {
 }
 
 class _FilterBarState extends State<FilterBar> {
-  static const double _minimumSearchWidth =
-      AppComponentSize.compactContentMinWidth.mobile;
+  static const _minimumSearchWidth =
+      AppComponentSize.compactContentMinWidth;
   late final TextEditingController _ownedController;
   late final ValueNotifier<List<FilterBarSort>> _sortsNotifier;
   bool _showEditor = false;
@@ -442,7 +442,7 @@ class _FilterBarState extends State<FilterBar> {
     final searchGroupWidth = math
         .min(
           searchWidth,
-          math.max(_minimumSearchWidth, availableWidth - suffixWidth),
+          math.max(_minimumSearchWidth.of(context), availableWidth - suffixWidth),
         )
         .toDouble();
     final count = widget.resultCount;
