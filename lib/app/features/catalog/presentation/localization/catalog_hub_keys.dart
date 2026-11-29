@@ -8,6 +8,9 @@ enum CatalogHubKeys implements AppKey {
   ),
   groupClassification(ar: 'التصنيف الوصفي', en: 'Descriptive classification'),
   title(ar: 'الكتالوج', en: 'Catalog'),
+  search(ar: 'بحث في الكتالوج', en: 'Search catalog'),
+  searchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search catalog areas'),
+  noSearchResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching catalog areas'),
   subtitle(
     ar: 'نظّم بيانات المنتجات الأساسية من مكان واحد.',
     en: 'Organize your core product data from one place.',
