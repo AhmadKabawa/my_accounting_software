@@ -664,15 +664,74 @@ class _SidebarChild extends StatelessWidget {
 
 /// A foldable heading for one independently remembered phone-drawer group.
 class _SidebarGroupTitle extends StatelessWidget {
-  const _SidebarGroupTitle({required this.title, required this.style, required this.open, required this.active, required this.onTap});
+  const _SidebarGroupTitle({
+    required this.title,
+    required this.style,
+    required this.open,
+    required this.active,
+    required this.onTap,
+  });
+
   final AppKey title;
   final AppSidebarStyle style;
   final bool open;
   final bool active;
   final VoidCallback onTap;
+
   @override
-  Widget build(BuildContext context) => Semantics(header: true, button: true, expanded: open, label: title.tr(context: context), onTap: onTap,
-    child: ExcludeSemantics(child: Material(color: active && !open ? style.groupActiveBackground : Colors.transparent, borderRadius: style.itemRadius,
-      child: InkWell(borderRadius: style.itemRadius, overlayColor: style.interactionOverlay, onTap: onTap, child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
-        child: Padding(padding: style.groupHeadingPadding, child: Row(children: [if (active) Container(width: 3, height: 18, color: style.groupActiveIndicator) else const SizedBox(width: 3), SizedBox(width: style.iconLabelGap), Expanded(child: AppText(title, maxLines: 1, overflow: TextOverflow.ellipsis, type: AppTextType.labelSmall, color: style.groupHeadingForeground)), AppIcon.fixed(open ? AppIcons.collapse : AppIcons.expand, pixelSize: style.chevronSize, color: style.groupHeadingForeground)]))))));
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      button: true,
+      expanded: open,
+      label: title.tr(context: context),
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: active && !open
+              ? style.groupActiveBackground
+              : Colors.transparent,
+          borderRadius: style.itemRadius,
+          child: InkWell(
+            borderRadius: style.itemRadius,
+            overlayColor: style.interactionOverlay,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: style.groupHeadingPadding,
+                child: Row(
+                  children: [
+                    if (active)
+                      Container(
+                        width: 3,
+                        height: 18,
+                        color: style.groupActiveIndicator,
+                      )
+                    else
+                      const SizedBox(width: 3),
+                    SizedBox(width: style.iconLabelGap),
+                    Expanded(
+                      child: AppText(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        type: AppTextType.labelSmall,
+                        color: style.groupHeadingForeground,
+                      ),
+                    ),
+                    AppIcon.fixed(
+                      open ? AppIcons.collapse : AppIcons.expand,
+                      pixelSize: style.chevronSize,
+                      color: style.groupHeadingForeground,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
