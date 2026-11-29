@@ -87,6 +87,7 @@ enum ProductTypesKeys implements AppKey {
     en: 'The type and existing products remain linked; it will no longer be offered for new selections.',
   ),
   inUseTitle(ar: 'نوع المنتج مستخدم', en: 'Product type is in use'),
+  deleteBlocked(ar: 'لا يمكن الحذف لأن النوع مستخدم أو تعذر التحقق من ارتباطاته. أوقفه بدلاً من ذلك.', en: 'Cannot delete while this type is in use or its relationships cannot be verified. Deactivate it instead.'),
   inUseMessage(
     ar: 'لا يمكن حذف هذا النوع. يمكنك إيقافه بدلاً من ذلك.',
     en: 'This type cannot be deleted. You can deactivate it instead.',
