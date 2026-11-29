@@ -78,7 +78,9 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
       description: _description.text.trim(),
       sortOrder: int.tryParse(_sortOrder.text.trim()) ?? 0,
       isActive:
-          widget.duplicate || widget.productType == null || _active != widget.productType!.isActive
+          widget.duplicate ||
+              widget.productType == null ||
+              _active != widget.productType!.isActive
           ? _active
           : null,
     ),
@@ -134,7 +136,8 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
             AppTextField(
               controller: _code,
               labelKey: ProductTypesKeys.codeLabel,
-              readOnly: !widget.duplicate &&
+              readOnly:
+                  !widget.duplicate &&
                   (widget.productType?.codeLocked ?? false),
               validator: (value) => AppValidator.validate(
                 value,

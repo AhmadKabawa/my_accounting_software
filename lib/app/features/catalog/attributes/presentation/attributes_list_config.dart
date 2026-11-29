@@ -249,7 +249,8 @@ get attributesListConfig => CrudListConfig(
         ),
         cardBuilder: (context, item) => CrudCard(
           title: item.name,
-          subtitle: '${item.code} • ${_typeLabel(context, item.dataType).tr(context: context)}',
+          subtitle:
+              '${item.code} • ${_typeLabel(context, item.dataType).tr(context: context)}',
           status: AppStatusBadge(
             isActive: item.isActive,
             activeLabel: AttributesKeys.active,

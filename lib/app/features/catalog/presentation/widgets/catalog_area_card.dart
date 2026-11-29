@@ -96,4 +96,5 @@ class _CatalogAreaCardState extends State<CatalogAreaCard> {
     ),
   );
 }
+
 // [catalogD:end]

@@ -30,10 +30,6 @@ class CountryModel {
     );
   }
 
-  Country toEntity() => Country(
-    id: id,
-    name: name,
-    code: code,
-    isActive: isActive,
-  );
+  Country toEntity() =>
+      Country(id: id, name: name, code: code, isActive: isActive);
 }

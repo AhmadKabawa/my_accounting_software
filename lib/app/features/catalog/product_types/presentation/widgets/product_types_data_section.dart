@@ -98,4 +98,3 @@ class ProductTypesDataSection extends StatelessWidget {
         onRowTap: (item) => context.push(ProductTypesRoutes.details(item.id)),
       );
 }
-
