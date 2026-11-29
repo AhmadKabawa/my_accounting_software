@@ -126,6 +126,10 @@ void main() {
         flashMessages: FlashMessages(),
       );
 
+      final individual = await cubit.delete(_system(9, null));
+      expect(individual.isLeft(), isTrue);
+      expect(delete.ids, isEmpty);
+
       final result = await cubit.deleteBulk([
         _system(1, 0),
         _system(2, null),
@@ -172,6 +176,10 @@ void main() {
         flashMessages: FlashMessages(),
       );
 
+      final individual = await cubit.delete(_group(9, sizes: null, types: 0, usage: 0));
+      expect(individual.isLeft(), isTrue);
+      expect(delete.ids, isEmpty);
+
       final result = await cubit.deleteBulk([
         _group(1, sizes: 0, types: 0, usage: 0),
         _group(2, sizes: 0, types: 0, usage: null),
@@ -217,6 +225,10 @@ void main() {
         delete: delete,
         flashMessages: FlashMessages(),
       );
+
+      final individual = await cubit.delete(_size(9, null));
+      expect(individual.isLeft(), isTrue);
+      expect(delete.ids, isEmpty);
 
       final result = await cubit.deleteBulk([
         _size(1, 0),
