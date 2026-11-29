@@ -288,7 +288,7 @@ get attributesListConfig => CrudListConfig(
               ),
           ],
         ),
-        icon: AppIcons.catalog,
+        icon: AppIcons.attributes,
         emptyTitleKey: AttributesKeys.empty,
         emptyDescriptionKey: AttributesKeys.emptyDescription,
         noResultsTitleKey: AttributesKeys.noResults,
