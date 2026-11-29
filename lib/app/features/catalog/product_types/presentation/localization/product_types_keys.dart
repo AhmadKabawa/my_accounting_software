@@ -42,6 +42,10 @@ enum ProductTypesKeys implements AppKey {
   basics(ar: 'البيانات الأساسية', en: 'Basic information'),
   noDescription(ar: 'لا يوجد وصف', en: 'No description'),
   editBasics(ar: 'تعديل البيانات', en: 'Edit details'),
+  duplicateTitle(ar: 'نسخ نوع المنتج', en: 'Duplicate product type'),
+  copySuffix(ar: 'نسخة', en: 'Copy'),
+  copyFailed(ar: 'تعذر نسخ جميع ارتباطات نوع المنتج، وتم التراجع عن النسخة الجديدة.', en: 'Could not copy all product type relationships; the new copy was rolled back.'),
+  copyRollbackFailed(ar: 'فشل نسخ الارتباطات وتعذر إكمال التراجع. راجع نوع المنتج الجديد يدوياً قبل المتابعة.', en: 'Relationship copy failed and rollback was incomplete. Review the new product type manually before continuing.'),
   updatedAt(ar: 'آخر تحديث', en: 'Last updated'),
   empty(ar: 'لا توجد أنواع منتجات بعد', en: 'No product types yet'),
   emptyDescription(
