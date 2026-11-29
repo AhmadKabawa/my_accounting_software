@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
+// [catalogD:begin]
 class CatalogAreaStats {
   const CatalogAreaStats({required this.active, required this.inactive});
   final int active;
@@ -95,3 +96,4 @@ class _CatalogAreaCardState extends State<CatalogAreaCard> {
     ),
   );
 }
+// [catalogD:end]
