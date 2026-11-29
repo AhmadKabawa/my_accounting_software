@@ -11,6 +11,23 @@ void main() {
     }
   });
 
+  test('empty and no-results descriptions are distinct from action/title labels', () {
+    expect(SizeSystemsKeys.emptySystemsDescription, isNot(SizeSystemsKeys.addSystem));
+    expect(SizeSystemsKeys.emptyGroupsDescription, isNot(SizeSystemsKeys.addGroup));
+    expect(SizeSystemsKeys.emptySizesDescription, isNot(SizeSystemsKeys.addSize));
+    expect(SizeSystemsKeys.noResultsDescription, isNot(SizeSystemsKeys.noResults));
+  });
+
+  test('entity operation messages identify the correct entity and child count', () {
+    expect(SizeSystemsKeys.systemDeleteMessage.ar, contains('نظام'));
+    expect(SizeSystemsKeys.groupDeleteMessage.ar, contains('مجموعة'));
+    expect(SizeSystemsKeys.sizeDeleteMessage.ar, contains('المقاس'));
+    expect(SizeSystemsKeys.systemDeactivateMessage.ar, contains('{count}'));
+    expect(SizeSystemsKeys.groupDeactivateMessage.ar, contains('{count}'));
+    expect(SizeSystemsKeys.systemDeactivateMessage.ar, isNot(contains('المقاسات')));
+    expect(SizeSystemsKeys.groupDeactivateMessage.ar, contains('المقاسات'));
+  });
+
   test('keys follow the registry shape: lowercase section, one dot', () {
     final shape = RegExp(r'^[a-z]+\.[A-Za-z0-9]+$');
     for (final key in <AppKey>[
