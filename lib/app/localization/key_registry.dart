@@ -1,4 +1,7 @@
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
+// [catalogD:begin]
+import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
+// [catalogD:end]
 import 'package:accounting_software/app/core/access/keys/access_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
@@ -105,6 +108,9 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductTypesKeys.values,
   ...ProductTypeFailureKeys.values,
   ...CatalogHubKeys.values,
+  // [catalogD:begin]
+  ...CountriesKeys.values,
+  // [catalogD:end]
   ...MaterialsKeys.values,
   ...MaterialFailureKeys.values,
   ...FabricTypesKeys.values,
