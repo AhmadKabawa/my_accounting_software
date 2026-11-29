@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
@@ -77,7 +78,7 @@ Widget buildFabricTypesDataSection(
         info: [
           CrudCardInfo(
             label: FabricTypesKeys.productsUsed,
-            value: item.productCount?.toString() ?? '-',
+            value: item.productCount?.toString() ?? CommonKeys.noValue.tr(context: context),
           ),
           CrudCardInfo(
             label: FabricTypesKeys.category,

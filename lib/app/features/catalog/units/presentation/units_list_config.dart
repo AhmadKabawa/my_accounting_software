@@ -170,7 +170,7 @@ get unitsListConfig => CrudListConfig(
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (_, unit) => AppText.raw(
-              unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(),
+              unit.usageCount?.toString() ?? CommonKeys.noValue.tr(),
             ),
           ),
         ],
@@ -196,7 +196,7 @@ get unitsListConfig => CrudListConfig(
               label: UnitsKeys.usage,
               value:
                   unit.usageCount?.toString() ??
-                  UnitsKeys.unknownUsage.tr(context: context),
+                  CommonKeys.noValue.tr(context: context),
             ),
           ],
           status: AppStatusBadge(
