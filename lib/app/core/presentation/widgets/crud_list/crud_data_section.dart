@@ -38,13 +38,13 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
     required this.columns,
     required this.labels,
     required this.cardBuilder,
-    required this.gridBuilder,
     required this.icon,
     required this.emptyTitleKey,
     required this.emptyDescriptionKey,
     required this.noResultsTitleKey,
     required this.noResultsDescriptionKey,
     this.statusColumn,
+    this.gridBuilder,
     this.extraRowActions,
     this.onRowTap,
   });
@@ -54,7 +54,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
   final CrudLabels labels;
   final CrudStatusColumnConfig<T>? statusColumn;
   final Widget Function(BuildContext context, T row) cardBuilder;
-  final Widget Function(BuildContext context, T row) gridBuilder;
+  final Widget Function(BuildContext context, T row)? gridBuilder;
   final AppIconData icon;
   final AppKey emptyTitleKey;
   final AppKey emptyDescriptionKey;

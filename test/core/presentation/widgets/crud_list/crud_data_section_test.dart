@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_grid.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
@@ -114,6 +115,7 @@ CrudDataSection<_Row, _Query, Object> _section({
   List<AppRowAction> Function(BuildContext context, _Row row)? extraRowActions,
   CrudLabels labels = _fullLabels,
   bool withStatus = true,
+  bool withGridBuilder = true,
   CrudFlowsConfig<_Row, Object>? flows,
 }) {
   final data = CrudDataContext<_Row, _Query, Object>(
@@ -161,7 +163,9 @@ CrudDataSection<_Row, _Query, Object> _section({
           )
         : null,
     cardBuilder: (_, row) => Text('card ${row.id}'),
-    gridBuilder: (_, row) => Text('grid ${row.id}'),
+    gridBuilder: withGridBuilder
+        ? (_, row) => Text('grid ${row.id}')
+        : null,
     icon: AppIcons.brands,
     emptyTitleKey: _empty,
     emptyDescriptionKey: _emptyDescription,
@@ -223,6 +227,21 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('omits grid mode when no grid builder is supplied', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _section(mode: AppViewMode.grid, withGridBuilder: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('grid one'), findsNothing);
+    expect(find.byType(AppDataGrid<_Row>), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('projects busy status and extra row overflow actions', (
