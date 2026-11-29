@@ -91,7 +91,7 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
                   return CountriesKeys.required.tr(context: context);
                 }
                 if (text.length > 100) {
-                  return CountriesKeys.countryNameTooLong.tr(context: context);
+                  return CountriesKeys.nameTooLong.tr(context: context);
                 }
                 return null;
               },
