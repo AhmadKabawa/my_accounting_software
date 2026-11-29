@@ -20,7 +20,7 @@ class AppColorSwatch extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.semanticLabel,
-  });
+  }) : assert(onTap == null || semanticLabel != null);
 
   final String? hex;
   final AppIconSize size;

@@ -45,6 +45,12 @@ class AppIconSize extends ResponsiveToken {
   /// Mobile: 48px | Tablet: 52px | Desktop: 56px
   static const huge = AppIconSize(48, 52, 56);
 
+  /// Lower image error fallback bound (20px on every screen size).
+  static const imageFallbackMin = AppIconSize(20, 20, 20);
+
+  /// Upper image error fallback bound (80px on every screen size).
+  static const imageFallbackMax = AppIconSize(80, 80, 80);
+
   @override
   AppIconSize overrideWith({double? mobile, double? tablet, double? desktop}) {
     return AppIconSize(

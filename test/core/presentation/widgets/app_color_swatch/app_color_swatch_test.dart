@@ -27,6 +27,13 @@ Future<void> _pump(WidgetTester tester, String? hex) async {
 }
 
 void main() {
+  test('selectable swatches require an accessible label', () {
+    expect(
+      () => AppColorSwatch(hex: '#FF0000', onTap: () {}),
+      throwsAssertionError,
+    );
+  });
+
   testWidgets('fills the circle with the parsed color', (tester) async {
     await _pump(tester, '#FF0000');
     final decoration = _decoration(tester);
@@ -78,7 +85,12 @@ void main() {
     final plain = (_decoration(tester).border! as Border).top.width;
     await _pumpSwatch(
       tester,
-      AppColorSwatch(hex: '#FF0000', selected: true, onTap: () {}),
+      AppColorSwatch(
+        hex: '#FF0000',
+        selected: true,
+        onTap: () {},
+        semanticLabel: 'Red',
+      ),
     );
     final chosen = (_decoration(tester).border! as Border).top.width;
     expect(chosen, greaterThan(plain));

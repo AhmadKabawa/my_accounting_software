@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_stat_card/app_stat_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 
-const double _minCardWidth = 180;
+const double _minCardWidth = AppComponentSize.compactContentMinWidth.mobile;
 const AppSpacing _cardGap = AppSpacing.sm;
 
 /// Responsive, wrapping statistics for CRUD list pages.

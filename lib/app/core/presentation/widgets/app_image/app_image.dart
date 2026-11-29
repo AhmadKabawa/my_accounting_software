@@ -11,8 +11,9 @@
 // ✅ تحكم كامل بالأبعاد من المستخدم
 // ─────────────────────────────────────────────────────────────────
 
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 
 // ─────────────────────────────────────────────────────────────────
 // app_image_shape.dart
@@ -72,7 +73,7 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.shape = AppImageShape.rectangle,
-    this.borderRadius = 12,
+    this.borderRadius = AppRadius.lg.mobile,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
@@ -88,7 +89,7 @@ class AppImage extends StatelessWidget {
     this.width,
     this.height,
     this.shape = AppImageShape.rectangle,
-    this.borderRadius = 12,
+    this.borderRadius = AppRadius.lg.mobile,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
@@ -101,8 +102,8 @@ class AppImage extends StatelessWidget {
   const AppImage.avatar(
     this.path, {
     super.key,
-    this.width = 48,
-    this.height = 48,
+    this.width = AppComponentSize.large.mobile,
+    this.height = AppComponentSize.large.mobile,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
@@ -111,13 +112,13 @@ class AppImage extends StatelessWidget {
     this.loadingWidget,
     this.isNetwork = true,
   }) : shape = AppImageShape.circle,
-       borderRadius = 0;
+       borderRadius = AppRadius.none.mobile;
 
   /// banner عرض كامل
   const AppImage.banner(
     this.path, {
     super.key,
-    this.height = 200,
+    this.height = AppComponentSize.cardHeight.mobile,
     this.width = double.infinity,
     this.fit = BoxFit.cover,
     this.onTap,
@@ -127,7 +128,7 @@ class AppImage extends StatelessWidget {
     this.loadingWidget,
     this.isNetwork = true,
   }) : shape = AppImageShape.rounded,
-       borderRadius = 16;
+       borderRadius = AppRadius.xl.mobile;
 
   /// صورة مربعة (Square)
   const AppImage.square(
@@ -135,7 +136,7 @@ class AppImage extends StatelessWidget {
     super.key,
     required double size,
     this.shape = AppImageShape.rectangle,
-    this.borderRadius = 12,
+    this.borderRadius = AppRadius.lg.mobile,
     this.fit = BoxFit.cover,
     this.onTap,
     this.heroTag,
@@ -160,7 +161,7 @@ class AppImage extends StatelessWidget {
       // أو نترك الصورة تأخذ حجمها الطبيعي
     }
 
-    Widget image = _buildImage(w, h);
+    Widget image = _buildImage(context, w, h);
 
     // ── تطبيق الشكل (clip)
     image = _applyShape(image, w, h);
@@ -187,14 +188,14 @@ class AppImage extends StatelessWidget {
   // BUILD IMAGE
   // ───────────────────────────────────────────────────────────────
 
-  Widget _buildImage(double? w, double? h) {
+  Widget _buildImage(BuildContext context, double? w, double? h) {
     if (!isNetwork) {
       return Image.asset(
         path,
         width: w == double.infinity ? null : w,
         height: h,
         fit: fit,
-        errorBuilder: (_, _, _) => _buildError(w, h),
+        errorBuilder: (context, _, _) => _buildError(context, w, h),
       );
     }
 
@@ -205,9 +206,10 @@ class AppImage extends StatelessWidget {
       fit: fit,
       loadingBuilder: (_, child, loadingProgress) {
         if (loadingProgress == null) return child;
-        return loadingWidget ?? _buildShimmer(w, h);
+        return loadingWidget ?? _buildShimmer(context, w, h);
       },
-      errorBuilder: (_, _, _) => errorWidget ?? _buildError(w, h),
+      errorBuilder: (context, _, _) =>
+          errorWidget ?? _buildError(context, w, h),
     );
   }
 
@@ -241,14 +243,14 @@ class AppImage extends StatelessWidget {
   // ───────────────────────────────────────────────────────────────
 
   /// Shimmer بسيط للـ loading
-  Widget _buildShimmer(double? w, double? h) {
+  Widget _buildShimmer(BuildContext context, double? w, double? h) {
     final width = w;
-    final height = h ?? 100;
+    final height = h ?? AppComponentSize.imagePlaceholderHeight.of(context);
     final borderRadiusValue = shape == AppImageShape.circle
         ? (width ?? height) / 2
         : shape == AppImageShape.rounded
         ? borderRadius
-        : 0.0;
+        : AppRadius.none.of(context);
 
     return _ShimmerBox(
       width: width == double.infinity ? null : width,
@@ -258,19 +260,22 @@ class AppImage extends StatelessWidget {
   }
 
   /// Error fallback
-  Widget _buildError(double? w, double? h) {
+  Widget _buildError(BuildContext context, double? w, double? h) {
     final width = w;
-    final height = h ?? 100;
+    final height = h ?? AppComponentSize.imagePlaceholderHeight.of(context);
     final iconSize = (width ?? height) * 0.4;
 
     return Container(
       width: width == double.infinity ? null : width,
       height: height,
-      color: Colors.grey.shade200,
+      color: context.ui.theme.colors.surfaceContainerHighest,
       child: AppIcon.fixed(
         AppIcons.brokenImage,
-        pixelSize: iconSize.clamp(20.0, 80.0),
-        color: Colors.grey.shade400,
+        pixelSize: iconSize.clamp(
+          AppIconSize.imageFallbackMin.of(context),
+          AppIconSize.imageFallbackMax.of(context),
+        ),
+        color: context.ui.theme.colors.onSurfaceVariant,
       ),
     );
   }
@@ -285,7 +290,11 @@ class _ShimmerBox extends StatefulWidget {
   final double height;
   final double borderRadius;
 
-  const _ShimmerBox({this.width, required this.height, this.borderRadius = 0});
+  const _ShimmerBox({
+    this.width,
+    required this.height,
+    this.borderRadius = AppRadius.none.mobile,
+  });
 
   @override
   State<_ShimmerBox> createState() => _ShimmerBoxState();
@@ -317,6 +326,7 @@ class _ShimmerBoxState extends State<_ShimmerBox>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.ui.theme.colors;
     return AnimatedBuilder(
       animation: _animation,
       builder: (_, _) => Container(
@@ -332,10 +342,10 @@ class _ShimmerBoxState extends State<_ShimmerBox>
               _animation.value.clamp(0.0, 1.0),
               (_animation.value + 0.3).clamp(0.0, 1.0),
             ],
-            colors: const [
-              Color(0xFFE0E0E0), // grey.shade300
-              Color(0xFFF5F5F5), // grey.shade100
-              Color(0xFFE0E0E0), // grey.shade300
+            colors: [
+              colors.surfaceContainerLow,
+              colors.surfaceContainerHighest,
+              colors.surfaceContainerLow,
             ],
           ),
         ),

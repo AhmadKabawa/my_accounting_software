@@ -15,7 +15,7 @@ class AppDetailsPanel extends StatelessWidget {
     required this.closeLabelKey,
     required this.onClose,
     required this.child,
-    this.width = 360,
+    this.width = AppComponentSize.detailsPanelWidth.mobile,
   });
 
   final AppKey titleKey;

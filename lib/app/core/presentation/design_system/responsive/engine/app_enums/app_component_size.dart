@@ -69,6 +69,18 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 200px | Tablet: 260px | Desktop: 260px
   static const filterControlWidth = AppComponentSize(200, 260, 260);
 
+  /// Minimum width for the inline details panel.
+  /// Mobile: 360px | Tablet: 360px | Desktop: 360px
+  static const detailsPanelWidth = AppComponentSize(360, 360, 360);
+
+  /// Minimum width used when sizing search fields and statistics cards.
+  /// Mobile: 180px | Tablet: 180px | Desktop: 180px
+  static const compactContentMinWidth = AppComponentSize(180, 180, 180);
+
+  /// Fallback height for images without an explicit height.
+  /// Mobile: 100px | Tablet: 100px | Desktop: 100px
+  static const imagePlaceholderHeight = AppComponentSize(100, 100, 100);
+
   /// Avatar — standard profile picture size
   /// Mobile: 40px | Tablet: 48px | Desktop: 56px
   static const avatar = AppComponentSize(40, 48, 56);
