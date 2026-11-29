@@ -52,8 +52,6 @@ import 'package:accounting_software/app/features/catalog/seasons/presentation/lo
 import 'package:accounting_software/app/features/catalog/seasons/presentation/routing/seasons_routes.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/routing/collections_routes.dart';
-
-// [catalogD:begin]
 List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
   return [
     CatalogHubGroup(CatalogHubKeys.groupProductDefinition, [
@@ -257,5 +255,3 @@ Future<CatalogAreaStats?> _loadStats<T>(
     return null;
   }
 }
-
-// [catalogD:end]

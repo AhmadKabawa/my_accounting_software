@@ -18,7 +18,6 @@ class CatalogHubScreen extends StatefulWidget {
 }
 
 class _CatalogHubScreenState extends State<CatalogHubScreen> {
-  // [catalogD:begin]
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -26,12 +25,9 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
     _searchController.dispose();
     super.dispose();
   }
-  // [catalogD:end]
-
   @override
   Widget build(BuildContext context) {
     final groups = buildCatalogHubGroups(context);
-    // [catalogD:begin]
     final term = _searchController.text.trim().toLowerCase();
     final visibleGroups = [
       for (final group in groups)
@@ -46,7 +42,6 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
               area,
         ]),
     ].where((group) => group.areas.isNotEmpty).toList(growable: false);
-    // [catalogD:end]
     return AppPageBody(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +54,6 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
               color: context.ui.theme.colors.onSurfaceVariant,
             ),
           ),
-          // [catalogD:begin]
           context.ui.spacing.gap(AppSpacing.md),
           AppTextField(
             controller: _searchController,
@@ -70,7 +64,6 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
             onChanged: (_) => setState(() {}),
           ),
           context.ui.spacing.gap(AppSpacing.lg),
-          // [catalogD:end]
           if (visibleGroups.isEmpty)
             const AppText(
               CatalogHubKeys.noSearchResults,
@@ -91,9 +84,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
                       titleKey: area.title,
                       descriptionKey: area.description,
                       onOpen: area.open,
-                      // [catalogD:begin]
                       loadStats: area.loadStats,
-                      // [catalogD:end]
                     ),
                 ],
               ),
