@@ -216,7 +216,7 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
               DataTableColumn(
                 labelKey: SizeSystemsKeys.gender,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (_, group) => ValueOrDash(
+                cellBuilder: (context, group) => ValueOrDash(
                   value: context.read<GenderOptionsCubit>().state.nameOf(group.genderId),
                 ),
               ),
