@@ -17,8 +17,12 @@ class SizesScreen extends StatelessWidget {
   final SizeRouteContext? labels;
 
   @override
-  Widget build(BuildContext context) => CrudListScreen(
-    key: ValueKey('sizes-$groupId'),
-    config: sizesListConfig(systemId, groupId, labels: labels),
+  Widget build(BuildContext context) => CatalogViewModeMigration(
+    oldScreenId: 'catalog.sizeGroupSizes',
+    newScreenId: 'catalog.size_group_sizes',
+    child: CrudListScreen(
+      key: ValueKey('sizes-$groupId'),
+      config: sizesListConfig(systemId, groupId, labels: labels),
+    ),
   );
 }
