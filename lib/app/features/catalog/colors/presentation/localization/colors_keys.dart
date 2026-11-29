@@ -16,7 +16,7 @@ enum ColorsKeys implements AppKey {
     ar: 'الاستخدام (منتجات / مكونات)',
     en: 'Usage (products / components)',
   ),
-  usageUnknown(ar: 'غير متاح', en: 'Not available'),
+  usageUnknown(ar: '—', en: '—'),
   deleteBlocked(
     ar: 'لا يمكن حذف اللون إذا كان مستخدماً أو تعذّر التحقق من استخدامه؛ أوقفه بدلاً من حذفه.',
     en: 'A color cannot be deleted when it is in use or usage cannot be verified; deactivate it instead.',
@@ -50,6 +50,14 @@ enum ColorsKeys implements AppKey {
   inactiveColors(ar: 'الألوان الموقوفة', en: 'Inactive colors'),
   usedColors(ar: 'ألوان مستخدمة', en: 'Used colors'),
   unusedColors(ar: 'ألوان غير مستخدمة', en: 'Unused colors'),
+  usedColorsComingSoon(
+    ar: 'ألوان مستخدمة · قريباً',
+    en: 'Used colors · Coming soon',
+  ),
+  unusedColorsComingSoon(
+    ar: 'ألوان غير مستخدمة · قريباً',
+    en: 'Unused colors · Coming soon',
+  ),
   empty(ar: 'لا توجد ألوان بعد', en: 'No colors yet'),
   emptyDescription(
     ar: 'أضف الألوان التي تتوفر بها منتجاتك لتختارها لاحقاً عند تعريف المنتج.',

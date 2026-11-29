@@ -48,6 +48,20 @@ class BrandStatsBar extends StatelessWidget {
         tone: AppBadgeTone.neutral,
         filter: BrandStatusFilter.inactive,
       ),
+      // Keep product-presence metrics visible as explicit upcoming placeholders
+      // until the live PostgREST relation-count acceptance test is recorded.
+      StatItem(
+        labelKey: BrandsKeys.brandsWithProductsComingSoon,
+        value: null,
+        icon: AppIcons.brands,
+        tone: AppBadgeTone.neutral,
+      ),
+      StatItem(
+        labelKey: BrandsKeys.brandsWithoutProductsComingSoon,
+        value: null,
+        icon: AppIcons.brands,
+        tone: AppBadgeTone.neutral,
+      ),
     ],
     selected: selectedFilter,
     onSelected: onFilterSelected,

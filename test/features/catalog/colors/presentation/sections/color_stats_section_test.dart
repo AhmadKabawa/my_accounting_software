@@ -28,7 +28,8 @@ void main() {
       ),
     );
 
-    expect(find.byType(AppCard), findsNWidgets(3));
+    expect(find.byType(AppCard), findsNWidgets(5));
+    expect(find.text('—'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 }

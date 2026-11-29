@@ -72,7 +72,7 @@ enum BrandsKeys implements AppKey {
   ),
   productCount(ar: 'عدد المنتجات', en: 'Products'),
   productsLabel(ar: 'المنتجات: {count}', en: 'Products: {count}'),
-  productsUnknown(ar: 'المنتجات: غير متاح', en: 'Products: n/a'),
+  productsUnknown(ar: 'المنتجات: —', en: 'Products: —'),
   activate(ar: 'إعادة تفعيل', en: 'Reactivate'),
   deactivate(ar: 'إيقاف', en: 'Deactivate'),
   deactivateTitle(ar: 'إيقاف الماركة', en: 'Deactivate brand'),
@@ -95,6 +95,14 @@ enum BrandsKeys implements AppKey {
   inactiveBrands(ar: 'الماركات الموقوفة', en: 'Inactive brands'),
   brandsWithProducts(ar: 'ماركات بمنتجات', en: 'Brands with products'),
   brandsWithoutProducts(ar: 'ماركات بلا منتجات', en: 'Brands without products'),
+  brandsWithProductsComingSoon(
+    ar: 'ماركات بمنتجات · قريباً',
+    en: 'Brands with products · Coming soon',
+  ),
+  brandsWithoutProductsComingSoon(
+    ar: 'ماركات بلا منتجات · قريباً',
+    en: 'Brands without products · Coming soon',
+  ),
   uploadLogo(ar: 'رفع صورة', en: 'Upload image'),
   replaceLogo(ar: 'استبدال الصورة', en: 'Replace image'),
   removeLogo(ar: 'إزالة الشعار', en: 'Remove logo'),
