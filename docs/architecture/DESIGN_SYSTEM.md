@@ -107,3 +107,9 @@
 | neutral | تعديل/عرض/ثانوي؛ من `ColorScheme.onSurface` |
 
 هذه دلالات عامة لا تنشئ palette موازية. تمرير لون مباشر يتجاوز دلالة tone ويُمنع في Features.
+
+
+### Sidebar — تحديث تصحيحي (2026-11-29)
+
+- توثيق سابق يذكر primaryContainer/onPrimaryContainer كالمظهر المعتمد للعنصر النشط، بينما `app_sidebar_style.dart` على `vscode` يستخدم AppSaasColors.selected/onSelected وعلى خلفية ColorScheme.surface. الكود هو المرجع، ولم يجر تطبيق تغيير الألوان في هذه المهمة الجزئية بعد.
+- إعادة تصميم Light المطلوبة (surfaceContainerLow، primaryContainer، indicator primary، outlineVariant) مؤجلة ضمن D-SB-02 إلى أن تُنفذ وتُختبر.
