@@ -55,7 +55,7 @@ void main() {
         expect(repository.queries.last.status, OptionSetStatusFilter.active);
 
         await cubit.setPage(3);
-        await cubit.setSort(false);
+        await cubit.setSort(OptionSetSortField.name, false);
         expect(cubit.state.query.page, 1);
         expect(cubit.state.query.sortAscending, isFalse);
       },
