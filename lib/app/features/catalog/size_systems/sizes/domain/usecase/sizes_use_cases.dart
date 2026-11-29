@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/doma
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_draft.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/repositories/sizes_repository.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_stats.dart';
 
 class GetSizesUseCase
     extends UseCase<PaginatedResult<CatalogSize>, CatalogSizeListQuery> {
@@ -17,6 +18,15 @@ class GetSizesUseCase
   Future<Either<Failure, PaginatedResult<CatalogSize>>> call(
     CatalogSizeListQuery params,
   ) => _repository.getSizes(params);
+}
+
+class GetCatalogSizeStatsUseCase extends UseCase<SizeSystemStats, int> {
+  GetCatalogSizeStatsUseCase(this._repository);
+  final SizesRepository _repository;
+
+  @override
+  Future<Either<Failure, SizeSystemStats>> call(int params) =>
+      _repository.getStatsForGroup(params);
 }
 
 class CreateSizeUseCase extends UseCase<CatalogSize, CatalogSizeDraft> {

@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/data
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/data/sizes_endpoint.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_draft.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_stats.dart';
 
 class SizesRemoteDataSourceImpl implements SizesRemoteDataSource {
   SizesRemoteDataSourceImpl(this._apiClient);
@@ -76,6 +77,47 @@ class SizesRemoteDataSourceImpl implements SizesRemoteDataSource {
       CatalogSizeSortField.value => 'numeric_value.$dir.nullslast,id.asc',
       CatalogSizeSortField.name => 'name.$dir,id.asc',
       CatalogSizeSortField.code => 'code.$dir,id.asc',
+    };
+  }
+
+  @override
+  Future<ApiResult<SizeSystemStats>> getStatsForGroup(int groupId) async {
+    final total = await _count({'size_group_id': 'eq.$groupId'});
+    if (total case ApiFailure<int>(:final exception)) {
+      return ApiFailure<SizeSystemStats>(exception);
+    }
+    final active = await _count({
+      'size_group_id': 'eq.$groupId',
+      'is_active': 'eq.true',
+    });
+    if (active case ApiFailure<int>(:final exception)) {
+      return ApiFailure<SizeSystemStats>(exception);
+    }
+    final totalCount = (total as ApiSuccess<int>).data;
+    final activeCount = (active as ApiSuccess<int>).data;
+    return ApiSuccess(
+      SizeSystemStats(
+        total: totalCount,
+        active: activeCount,
+        inactive: totalCount - activeCount,
+      ),
+    );
+  }
+
+  Future<ApiResult<int>> _count(Map<String, dynamic> filter) async {
+    final result = await _apiClient.getPaginated<int>(
+      SizesEndpoint.collection,
+      fromJson: (json) => json['id'] as int,
+      page: 1,
+      limit: 1,
+      parser: PaginatedParserPresets.supabase,
+      queryParameters: {'select': 'id', ...filter},
+    );
+    return switch (result) {
+      ApiSuccess<PaginatedResult<int>>(:final data) =>
+        ApiSuccess(data.totalCount),
+      ApiFailure<PaginatedResult<int>>(:final exception) =>
+        ApiFailure<int>(exception),
     };
   }
 

@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/data
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_draft.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_stats.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/repositories/sizes_repository.dart';
 
 class SizesRepositoryImpl with RepositoryExecutor implements SizesRepository {
@@ -41,6 +42,17 @@ class SizesRepositoryImpl with RepositoryExecutor implements SizesRepository {
       ),
     };
   });
+
+  @override
+  Future<Either<Failure, SizeSystemStats>> getStatsForGroup(int groupId) =>
+      execute(() async {
+        final result = await _remote.getStatsForGroup(groupId);
+        return switch (result) {
+          ApiSuccess<SizeSystemStats>(:final data) => Right(data),
+          ApiFailure<SizeSystemStats>(:final exception) =>
+            Left(ExceptionMapper.map(exception)),
+        };
+      });
 
   @override
   Future<Either<Failure, CatalogSize>> createSize(CatalogSizeDraft draft) =>
