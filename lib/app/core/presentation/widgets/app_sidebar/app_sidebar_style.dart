@@ -62,7 +62,7 @@ class AppSidebarStyle {
   Color get ancestorForeground => _scheme.primary;
 
   /// The tree line joining a parent to its children.
-  Color get line => _scheme.outline;
+  Color get line => Color.lerp(background, _scheme.onSurface, 0.40)!;
   double get lineWidth => AppBorderWidth.thin.of(context);
 
   Color itemBackground({required bool selected, bool ancestor = false}) =>
@@ -125,5 +125,5 @@ class AppSidebarStyle {
   double get groupGap => Rh.spacing(context, AppSpacing.sm);
 
   BorderDirectional get border =>
-      BorderDirectional(end: BorderSide(color: _scheme.outline));
+      BorderDirectional(end: BorderSide(color: line));
 }
