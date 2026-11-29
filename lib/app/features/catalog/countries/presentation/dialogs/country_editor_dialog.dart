@@ -84,14 +84,14 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
           children: [
             AppTextField(
               controller: _name,
-              labelKey: CountriesKeys.name,
+              labelKey: CountriesKeys.countryName,
               validator: (value) {
                 final text = value?.trim() ?? '';
                 if (text.isEmpty) {
                   return CountriesKeys.required.tr(context: context);
                 }
                 if (text.length > 100) {
-                  return CountriesKeys.nameTooLong.tr(context: context);
+                  return CountriesKeys.countryNameTooLong.tr(context: context);
                 }
                 return null;
               },
