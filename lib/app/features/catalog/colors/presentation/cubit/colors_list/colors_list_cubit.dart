@@ -112,7 +112,7 @@ class ColorsListCubit
       );
 
   Future<Either<Failure, Unit>> _deleteIfUnused(CatalogColor color) {
-    if (!color.canDelete) return const Left(ColorInUseFailure());
+    if (!color.canDelete) return const Left<Failure, Unit>(ColorInUseFailure());
     return _deleteColor(DeleteColorParams(color.id));
   }
 
