@@ -92,7 +92,8 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const CatalogHubScreen(),
+          builder: (context, state) =>
+              const Scaffold(body: CatalogHubScreen()),
         ),
         GoRoute(
           path: BrandsRoutes.brands.path,
