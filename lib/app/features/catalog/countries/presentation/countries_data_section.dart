@@ -18,7 +18,7 @@ Widget buildCountriesDataSection(
   data: data,
   columns: [
     DataTableColumn(
-      labelKey: CountriesKeys.name,
+      labelKey: CountriesKeys.countryName,
       priority: DataTableColumnPriority.primary,
       flex: 3,
       cellBuilder: (_, country) => AppText.raw(country.name),
