@@ -539,7 +539,7 @@ BlocEffectListener<AuthFlowEffect, AuthFlowCubit>(
 
 ## الشريط الجانبي: عناصر فرعية
 
-`NavBarItem.icons(..., children: [NavBarChild(label:, icon:, path:)])` في `shell/destinations.dart`. تظهر في `AppSidebar` فقط تحت العنصر المحدد (يمرَّر `activePath` و`onChildSelected` من الشل، ويستخدم `context.go(path)`). لا يتأثر شريط الهاتف ولا الـ rail. المسار الفرعي يجب أن يكون داخل فرع العنصر نفسه.
+`NavBarItem.icons(..., children: [NavBarChild(label:, icon:, path:, group:)])` في `shell/destinations.dart`. `group` (AppKey) هو العنوان الذي يُدرج الصفحة تحته؛ ينظّم فقط ولا يخفي شيئاً (`NavBarItem.groups`). تظهر الأبناء في `AppDoubleSidebar` (التابلت والمكتب: عمود وحدات + لوحة صفحات بعناوين قابلة للطي) وفي `AppSidebar` (درج الهاتف: شجرة، وصفها الأول «نظرة عامة» يفتح صفحة الأب). يمرَّر `activePath` و`onChildSelected` من الشل ويستخدم `context.go(path)`. لا يتأثر شريط الهاتف السفلي. المسار الفرعي يجب أن يكون داخل فرع العنصر نفسه. قواعد الضغط في `docs/ui/sidebar_behavior.md`، والميزات المؤجلة في `docs/ui/sidebar_future_features.md`.
 
 ## AppDataTable: الشكل
 

@@ -14,6 +14,16 @@ enum ShellKeys implements AppKey {
   expandSidebar(ar: 'توسيع الشريط الجانبي', en: 'Expand sidebar'),
   expandSection(ar: 'فتح القسم', en: 'Expand section'),
   collapseSection(ar: 'إغلاق القسم', en: 'Collapse section'),
+  overview(ar: 'نظرة عامة', en: 'Overview'),
+  foldMenuHint(
+    ar: 'اضغط مرة أخرى لطي القائمة',
+    en: 'Tap again to fold the menu',
+  ),
+  unfoldMenuHint(
+    ar: 'اضغط مرة أخرى لفتح القائمة',
+    en: 'Tap again to unfold the menu',
+  ),
+  closeMenu(ar: 'إغلاق القائمة', en: 'Close menu'),
   back(ar: 'رجوع', en: 'Back');
 
   const ShellKeys({required this.ar, required this.en});

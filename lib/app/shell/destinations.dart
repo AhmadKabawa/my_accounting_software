@@ -55,92 +55,115 @@ const appDestinations = [
       icon: AppIcons.catalog,
       activeIcon: AppIcons.catalog,
       label: NavKeys.catalog,
-      // Sidebar-only sub-entries; the hub itself is the parent item.
+      // Sidebar-only sub-entries; the hub itself is the parent item. They sit
+      // under the same three headings as the catalog hub page
+      // (`catalog_hub_areas.dart`). Nothing is hidden: the headings only
+      // organize the list.
       children: [
+        // ── Product definition ──
         NavBarChild(
+          group: CatalogHubKeys.groupProductDefinition,
           label: BrandsKeys.title,
           icon: AppIcons.brands,
           path: '/catalog/brands',
         ),
         NavBarChild(
+          group: CatalogHubKeys.groupProductDefinition,
+          label: CategoriesKeys.title,
+          icon: AppIcons.categories,
+          path: '/catalog/categories',
+        ),
+        NavBarChild(
+          group: CatalogHubKeys.groupProductDefinition,
+          label: ProductTypesKeys.title,
+          icon: AppIcons.productTypes,
+          path: '/catalog/product-types',
+        ),
+        NavBarChild(
+          group: CatalogHubKeys.groupProductDefinition,
           label: UnitsKeys.title,
-          icon: AppIcons.catalog,
+          icon: AppIcons.units,
           path: '/catalog/units',
         ),
+        // ── Properties and specifications ──
         NavBarChild(
-          label: OptionSetsKeys.title,
-          icon: AppIcons.catalog,
-          path: '/catalog/option-sets',
-        ),
-        NavBarChild(
+          group: CatalogHubKeys.groupProperties,
           label: AttributesKeys.title,
-          icon: AppIcons.catalog,
+          icon: AppIcons.attributes,
           path: '/catalog/attributes',
         ),
         NavBarChild(
+          group: CatalogHubKeys.groupProperties,
+          label: OptionSetsKeys.title,
+          icon: AppIcons.optionSets,
+          path: '/catalog/option-sets',
+        ),
+        NavBarChild(
+          group: CatalogHubKeys.groupProperties,
           label: SizeSystemsKeys.systemsTitle,
-          icon: AppIcons.catalog,
+          icon: AppIcons.sizeSystems,
           path: '/catalog/size-systems',
         ),
         NavBarChild(
+          group: CatalogHubKeys.groupProperties,
           label: ColorsKeys.title,
           icon: AppIcons.colors,
           path: '/catalog/colors',
         ),
         NavBarChild(
-          label: CategoriesKeys.title,
-          icon: AppIcons.catalog,
-          path: '/catalog/categories',
+          group: CatalogHubKeys.groupProperties,
+          label: CatalogHubKeys.materialsTitle,
+          icon: AppIcons.materials,
+          path: '/catalog/materials',
         ),
         NavBarChild(
-          label: GendersKeys.title,
-          icon: AppIcons.catalog,
-          path: '/catalog/genders',
+          group: CatalogHubKeys.groupProperties,
+          label: CatalogHubKeys.fabricTypesTitle,
+          icon: AppIcons.fabricTypes,
+          path: '/catalog/fabric-types',
         ),
+        // ── Descriptive classification ──
         NavBarChild(
-          label: AgeGroupsKeys.title,
-          icon: AppIcons.catalog,
-          path: '/catalog/age-groups',
-        ),
-        NavBarChild(
-          label: ProductTypesKeys.title,
-          icon: AppIcons.catalog,
-          path: '/catalog/product-types',
-        ),
-        NavBarChild(
+          group: CatalogHubKeys.groupClassification,
           label: TagsKeys.title,
           icon: AppIcons.tags,
           path: '/catalog/tags',
         ),
         NavBarChild(
+          group: CatalogHubKeys.groupClassification,
           label: CatalogHubKeys.careInstructionsTitle,
-          icon: AppIcons.catalog,
+          icon: AppIcons.careInstructions,
           path: '/catalog/care-instructions',
         ),
         NavBarChild(
+          group: CatalogHubKeys.groupClassification,
           label: SeasonsKeys.title,
-          icon: AppIcons.catalog,
+          icon: AppIcons.seasons,
           path: '/catalog/seasons',
         ),
         NavBarChild(
+          group: CatalogHubKeys.groupClassification,
           label: CollectionsKeys.title,
-          icon: AppIcons.catalog,
+          icon: AppIcons.collections,
           path: '/catalog/collections',
         ),
         NavBarChild(
-          label: CatalogHubKeys.materialsTitle,
-          icon: AppIcons.catalog,
-          path: '/catalog/materials',
-        ),
-        NavBarChild(
-          label: CatalogHubKeys.fabricTypesTitle,
-          icon: AppIcons.catalog,
-          path: '/catalog/fabric-types',
-        ),
-        NavBarChild(
+          group: CatalogHubKeys.groupClassification,
           label: SportsKeys.title,
           icon: AppIcons.sports,
           path: '/catalog/sports',
+        ),
+        NavBarChild(
+          group: CatalogHubKeys.groupClassification,
+          label: GendersKeys.title,
+          icon: AppIcons.genders,
+          path: '/catalog/genders',
+        ),
+        NavBarChild(
+          group: CatalogHubKeys.groupClassification,
+          label: AgeGroupsKeys.title,
+          icon: AppIcons.ageGroups,
+          path: '/catalog/age-groups',
         ),
       ],
     ),

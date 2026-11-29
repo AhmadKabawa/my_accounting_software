@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
+
 import '../helpers/localized_app.dart';
+
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
@@ -21,6 +23,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
 import 'package:accounting_software/app/shell/app_shell.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
@@ -173,12 +176,14 @@ void main() {
       expect(scaffold.floatingActionButton, isNull);
     });
 
-    testWidgets('tablet → sidebar, icon-only by default', (tester) async {
+    testWidgets('tablet → sidebar, panel folded by default', (tester) async {
       await _pump(tester, const Size(800, 1280));
 
-      expect(find.byType(AppSidebar), findsOneWidget);
+      expect(find.byType(AppDoubleSidebar), findsOneWidget);
       expect(
-        tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
+        tester
+            .widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar))
+            .collapsed,
         isTrue,
       );
       expect(find.byType(AppNavigationBar), findsNothing);
@@ -187,7 +192,7 @@ void main() {
     testWidgets('desktop → sidebar only', (tester) async {
       await _pump(tester, const Size(1400, 900));
 
-      expect(find.byType(AppSidebar), findsOneWidget);
+      expect(find.byType(AppDoubleSidebar), findsOneWidget);
       expect(find.byType(AppNavigationBar), findsNothing);
     });
 
@@ -294,21 +299,21 @@ void main() {
     testWidgets('600 width uses the tablet sidebar', (tester) async {
       await _pump(tester, const Size(600, 900));
 
-      expect(find.byType(AppSidebar), findsOneWidget);
+      expect(find.byType(AppDoubleSidebar), findsOneWidget);
       expect(find.byType(AppNavigationBar), findsNothing);
     });
 
     testWidgets('900 width uses the tablet sidebar', (tester) async {
       await _pump(tester, const Size(900, 1200));
 
-      expect(find.byType(AppSidebar), findsOneWidget);
+      expect(find.byType(AppDoubleSidebar), findsOneWidget);
       expect(find.byType(AppNavigationBar), findsNothing);
     });
 
     testWidgets('1200 width uses the desktop sidebar', (tester) async {
       await _pump(tester, const Size(1200, 900));
 
-      expect(find.byType(AppSidebar), findsOneWidget);
+      expect(find.byType(AppDoubleSidebar), findsOneWidget);
       expect(find.byType(AppNavigationBar), findsNothing);
     });
   });

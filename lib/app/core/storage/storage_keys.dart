@@ -24,6 +24,11 @@ class StorageKeys {
   static const StorageKey sidebarOpenSections = StorageKey(
     'sidebar_open_sections',
   );
+
+  /// Sidebar headings the user folded (comma-separated ids).
+  static const StorageKey sidebarClosedGroups = StorageKey(
+    'sidebar_closed_groups',
+  );
   static const StorageKey tokenKey = StorageKey('auth_token');
   static const StorageKey accessToken = StorageKey('auth_token');
   static const StorageKey refreshToken = StorageKey('refreshToken');

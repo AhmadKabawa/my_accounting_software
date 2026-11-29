@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scope_selector/scope_selector.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_shell/app_shell_top_bar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
@@ -261,36 +262,23 @@ class AppShell extends StatelessWidget {
         : null;
     final topBar = buildTopBar();
 
-    Widget withSideNav(Widget nav) => Scaffold(
+    // Tablet and desktop: the module rail plus the page panel. On a tablet the
+    // panel floats over the page (`overlay`) and starts folded.
+    Widget withDoubleSidebar({bool overlay = false}) => Scaffold(
       appBar: topBar,
-      body: Row(
-        children: [
-          nav,
-          Expanded(child: shellContent),
-        ],
+      body: _PersistedDoubleSidebar(
+        items: items,
+        activeIndex: current < 0 ? 0 : current,
+        onIndexChanged: onSelect,
+        body: shellContent,
+        settingsManager: settingsManager,
+        collapsible: overlay || supportsCollapsibleSidebar,
+        overlay: overlay,
+        activePath: _activePath(context),
+        activeIsBranchRoot: _isAtBranchRoot(context),
+        onChildSelected: (path) => context.go(path),
       ),
     );
-
-    Widget sidebar({bool startCollapsed = false}) => settingsManager != null
-        ? _PersistedSidebar(
-            items: items,
-            activeIndex: current < 0 ? 0 : current,
-            onIndexChanged: onSelect,
-            settingsManager: settingsManager!,
-            collapsible: startCollapsed || supportsCollapsibleSidebar,
-            startCollapsed: startCollapsed,
-            activePath: _activePath(context),
-            activeIsBranchRoot: _isAtBranchRoot(context),
-            onChildSelected: (path) => context.go(path),
-          )
-        : AppSidebar(
-            items: items,
-            activeIndex: current < 0 ? 0 : current,
-            onIndexChanged: onSelect,
-            collapsed: startCollapsed,
-            activePath: _activePath(context),
-            onChildSelected: (path) => context.go(path),
-          );
 
     return AccessStatusGate(
       signOutLabel: AuthKeys.signOut,
@@ -368,56 +356,69 @@ class AppShell extends StatelessWidget {
                     ),
             );
           },
-          // A tablet gets the same sidebar, icon-only until the user opens it.
-          tablet: (_) => withSideNav(sidebar(startCollapsed: true)),
-          desktop: (_) => withSideNav(sidebar()),
+          // A tablet gets the same two steps, with the panel folded until the
+          // user opens it (it then floats over the page).
+          tablet: (_) => withDoubleSidebar(overlay: true),
+          desktop: (_) => withDoubleSidebar(),
         ),
       ),
     );
   }
 }
 
-/// The desktop sidebar with its preferences: the open sections are always
-/// restored and saved; collapsing is offered only where [collapsible].
+/// The tablet and desktop sidebar with its preferences: the folded headings
+/// are always restored and saved; folding the panel is offered only where
+/// [collapsible].
 ///
-/// Where it collapses: a tap on the page already shown folds the sidebar when
-/// open and opens it when folded; on the folded rail any other icon navigates
-/// and opens it, and a parent opens it with its list unfolded.
-class _PersistedSidebar extends StatefulWidget {
-  const _PersistedSidebar({
+/// What a tap does (VS Code activity bar as the precedent):
+///
+/// * the module you are on, at its root page: folds / unfolds its panel, no
+///   navigation (a module without sub-pages has nothing to fold: no-op);
+/// * the module you are on, deeper (a sub-page or a detail): goes back to the
+///   module's page and shows the panel;
+/// * another module: goes there and shows its panel if it has one;
+/// * the active page in the panel: folds the panel (focus mode); another page
+///   navigates, and on a tablet the floating panel closes after the choice.
+///
+/// The desktop choice is saved; on a tablet (`overlay`) the panel always
+/// starts folded and its state is not saved, because the saved choice belongs
+/// to the docked panel.
+class _PersistedDoubleSidebar extends StatefulWidget {
+  const _PersistedDoubleSidebar({
     required this.items,
     required this.activeIndex,
     required this.onIndexChanged,
-    required this.settingsManager,
+    required this.body,
     required this.collapsible,
-    this.startCollapsed = false,
+    required this.overlay,
+    this.settingsManager,
     this.activePath,
     this.activeIsBranchRoot = false,
     this.onChildSelected,
   });
 
+  final List<NavBarItem> items;
+  final int activeIndex;
+  final ValueChanged<int> onIndexChanged;
+  final Widget body;
+  final bool collapsible;
+  final bool overlay;
+  final AppSettingsManager? settingsManager;
   final String? activePath;
 
   /// The shown page is the root of its branch (see AppShell).
   final bool activeIsBranchRoot;
   final ValueChanged<String>? onChildSelected;
-  final List<NavBarItem> items;
-  final int activeIndex;
-  final ValueChanged<int> onIndexChanged;
-  final AppSettingsManager settingsManager;
-  final bool collapsible;
-
-  /// The collapsed state when nothing was saved yet (tablet: icon-only).
-  final bool startCollapsed;
 
   @override
-  State<_PersistedSidebar> createState() => _PersistedSidebarState();
+  State<_PersistedDoubleSidebar> createState() =>
+      _PersistedDoubleSidebarState();
 }
 
-class _PersistedSidebarState extends State<_PersistedSidebar> {
-  late bool _collapsed = widget.startCollapsed;
+class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
+  late bool _collapsed = widget.overlay;
   bool _restored = false;
-  Set<String> _openSections = const {};
+  Set<String> _closedGroups = const {};
 
   @override
   void initState() {
@@ -426,15 +427,17 @@ class _PersistedSidebarState extends State<_PersistedSidebar> {
   }
 
   Future<void> _restore() async {
-    final collapsed = widget.collapsible
-        ? await widget.settingsManager.getSidebarCollapsedOrNull() ??
-              widget.startCollapsed
-        : widget.startCollapsed;
-    final open = await widget.settingsManager.getSidebarOpenSections();
+    final settings = widget.settingsManager;
+    final collapsed = settings != null && widget.collapsible && !widget.overlay
+        ? await settings.getSidebarCollapsedOrNull() ?? false
+        : widget.overlay;
+    final closed = settings == null
+        ? <String>{}
+        : await settings.getSidebarClosedGroups();
     if (!mounted) return;
     setState(() {
       _collapsed = collapsed;
-      _openSections = open;
+      _closedGroups = closed;
       _restored = true;
     });
   }
@@ -442,29 +445,29 @@ class _PersistedSidebarState extends State<_PersistedSidebar> {
   Future<void> _toggle() async {
     final collapsed = !_collapsed;
     setState(() => _collapsed = collapsed);
-    await widget.settingsManager.setSidebarCollapsed(collapsed);
+    if (!widget.overlay) {
+      await widget.settingsManager?.setSidebarCollapsed(collapsed);
+    }
   }
 
-  /// The folded rail: any tap opens the sidebar (see [_onItem], [_onChild]).
-  bool get _foldedAndReady => _restored && widget.collapsible && _collapsed;
-
-  /// The page already shown, reached from a leaf item: tapping it toggles the
-  /// sidebar instead of navigating.
-  bool _isCurrentLeafAtRoot(int index) {
-    if (!widget.activeIsBranchRoot || index != widget.activeIndex) return false;
-    return widget.items[index].children.isEmpty;
-  }
+  bool _hasPanel(int index) =>
+      index >= 0 &&
+      index < widget.items.length &&
+      widget.items[index].children.isNotEmpty;
 
   void _onItem(int index) {
     if (!_restored || !widget.collapsible) {
       widget.onIndexChanged(index);
       return;
     }
-    if (_isCurrentLeafAtRoot(index)) {
-      _toggle(); // opens when folded, folds when open
+    final hasPanel = _hasPanel(index);
+    if (index == widget.activeIndex && widget.activeIsBranchRoot) {
+      // The page already shown: fold or unfold its panel; never navigate (a
+      // reselect would reset the page).
+      if (hasPanel) _toggle();
       return;
     }
-    if (_foldedAndReady) _toggle(); // another page from the rail: open it
+    if (hasPanel && _collapsed) _toggle(); // show the pages of that module
     widget.onIndexChanged(index);
   }
 
@@ -480,24 +483,29 @@ class _PersistedSidebarState extends State<_PersistedSidebar> {
       widget.onChildSelected?.call(path);
       return;
     }
-    final wasFolded = _collapsed;
-    if (wasFolded || _isActivePath(path)) _toggle();
-    if (!_isActivePath(path)) widget.onChildSelected?.call(path);
+    if (_isActivePath(path)) {
+      _toggle(); // the page you are on: fold the panel
+      return;
+    }
+    widget.onChildSelected?.call(path);
+    if (widget.overlay && !_collapsed) _toggle(); // a floating panel closes
   }
 
   @override
-  Widget build(BuildContext context) => AppSidebar(
+  Widget build(BuildContext context) => AppDoubleSidebar(
     items: widget.items,
     activeIndex: widget.activeIndex,
     onIndexChanged: _onItem,
+    body: widget.body,
     collapsed: _collapsed,
+    overlay: widget.overlay,
     onToggle: _restored && widget.collapsible ? _toggle : null,
     activePath: widget.activePath,
     onChildSelected: _onChild,
-    initialOpenSections: _openSections,
-    onOpenSectionsChanged: (open) {
-      _openSections = open;
-      widget.settingsManager.setSidebarOpenSections(open);
+    initialClosedGroups: _closedGroups,
+    onClosedGroupsChanged: (closed) {
+      _closedGroups = closed;
+      widget.settingsManager?.setSidebarClosedGroups(closed);
     },
   );
 }

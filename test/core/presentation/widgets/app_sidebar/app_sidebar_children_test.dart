@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../../../helpers/localized_app.dart';
+
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
@@ -90,7 +92,7 @@ void main() {
       tester,
       activeIndex: 1,
       items: [for (final destination in appDestinations) destination.item],
-      height: 1600,
+      height: 2000,
     );
     await tester.pumpAndSettle();
     expect(find.text(CatalogHubKeys.materialsTitle.en), findsOneWidget);
@@ -130,12 +132,13 @@ void main() {
     expect(find.text('Brands'), findsNothing);
   });
 
-  testWidgets('a double tap on a parent opens its own page', (tester) async {
+  testWidgets('the Overview row opens the parent page', (tester) async {
     final taps = <int>[];
     await _pump(tester, activeIndex: 0, onIndex: taps.add);
     await tester.tap(find.text('Catalog'));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(find.text('Catalog'));
+    await tester.pumpAndSettle();
+    expect(taps, isEmpty);
+    await tester.tap(find.text('Overview'));
     await tester.pumpAndSettle();
     expect(taps, [1]);
   });
@@ -183,23 +186,79 @@ void main() {
   test('the catalog destination children point at the real routes', () {
     final catalog = appDestinations[1].item;
     expect(catalog.children.map((child) => child.path), [
+      // Product definition
       BrandsRoutes.brands.path,
+      CategoriesRoutes.categories.path,
+      ProductTypesRoutes.productTypes.path,
       UnitsRoutes.units.path,
-      OptionSetsRoutes.optionSets.path,
+      // Properties and specifications
       AttributesRoutes.attributes.path,
+      OptionSetsRoutes.optionSets.path,
       SizeSystemsRoutes.sizeSystems.path,
       ColorsRoutes.colors.path,
-      CategoriesRoutes.categories.path,
-      GendersRoutes.genders.path,
-      AgeGroupsRoutes.ageGroups.path,
-      ProductTypesRoutes.productTypes.path,
+      MaterialsRoutes.materials.path,
+      FabricTypesRoutes.fabricTypes.path,
+      // Descriptive classification
       TagsRoutes.tags.path,
       CareInstructionsRoutes.careInstructions.path,
       SeasonsRoutes.seasons.path,
       CollectionsRoutes.collections.path,
-      MaterialsRoutes.materials.path,
-      FabricTypesRoutes.fabricTypes.path,
       SportsRoutes.sports.path,
+      GendersRoutes.genders.path,
+      AgeGroupsRoutes.ageGroups.path,
     ]);
+  });
+
+  test('the catalog children sit under the three hub headings, all kept', () {
+    final groups = appDestinations[1].item.groups;
+    expect(groups.map((group) => group.title), [
+      CatalogHubKeys.groupProductDefinition,
+      CatalogHubKeys.groupProperties,
+      CatalogHubKeys.groupClassification,
+    ]);
+    expect(groups.map((group) => group.children.length), [4, 6, 7]);
+    expect(
+      groups.expand((group) => group.children).length,
+      appDestinations[1].item.children.length,
+    );
+  });
+
+  test('children without a group stay in one heading-less group, in order', () {
+    const item = NavBarItem.icons(
+      icon: AppIcons.catalog,
+      label: NavKeys.catalog,
+      children: [
+        NavBarChild(label: BrandsKeys.title, icon: AppIcons.brands, path: '/a'),
+        NavBarChild(
+          label: SeasonsKeys.title,
+          icon: AppIcons.seasons,
+          path: '/b',
+          group: CatalogHubKeys.groupClassification,
+        ),
+        NavBarChild(
+          label: CollectionsKeys.title,
+          icon: AppIcons.collections,
+          path: '/c',
+        ),
+      ],
+    );
+    expect(item.groups.map((group) => group.title), [
+      null,
+      CatalogHubKeys.groupClassification,
+    ]);
+    expect(item.groups.first.children.map((child) => child.path), ['/a', '/c']);
+  });
+
+  testWidgets('the open list shows the headings of the groups', (tester) async {
+    await _pump(
+      tester,
+      activeIndex: 1,
+      items: [for (final destination in appDestinations) destination.item],
+      height: 2000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(CatalogHubKeys.groupProductDefinition.en), findsOneWidget);
+    expect(find.text(CatalogHubKeys.groupProperties.en), findsOneWidget);
+    expect(find.text(CatalogHubKeys.groupClassification.en), findsOneWidget);
   });
 }

@@ -148,7 +148,7 @@
 - `AppButton`: زر موحد، بـ `AppKey` أو `AppButton.raw`، مع variants/sizes/loading. التصميم في `AppButtonStyle`.
 - `AppImageUploadField` (`widgets/app_image_upload/app_image_upload_field.dart`): معاينة `AppLogoThumb` مع اختيار/استبدال/إزالة، `ImagePolicy` وuploader يمررهما المستهلك، ورسائل `InlineBanner`، ودعم drop اختياري، و`onBusyChanged` لربط الرفع بـ `CrudEditorDialog.extraBusy`.
 - `AppIcon` و`AppImage`: عرض الأيقونات والصور؛ خريطة الرموز الدلالية في `AppIcons`، وتستخدم بدائل الصور ألوان الثيم وأحجامه. اقرأ الـ API قبل إعادة التنفيذ.
-- `AppNavigationBar` و`AppNavigationRail` و`AppSidebar` وأنماطها: عناصر التنقل حسب حجم الشاشة.
+- `AppNavigationBar` و`AppNavigationRail` و`AppSidebar` و`AppDoubleSidebar` وأنماطها: عناصر التنقل حسب حجم الشاشة.
 - `MessageViewWidgets` و`MessageType` (`widgets/app_message/message_view_widgets.dart`): نظام الرسائل الموحد (SnackBar/Dialog/Loading). يقبل `messageKey` (AppKey، المفضل) أو `message` (String للتوافق)، ويبني على `AppText`/`AppButton`، وألوانه من `colors.error` و`semanticColors`. أنواع الرسالة: error وsuccess وwarning وinfo وloading. لا يوجد استهلاك فعّال حالياً (شاشات auth التي ستستخدمه معلّقة). `hideMessage` يُخفي أعلى نافذة رسالة فقط (يتعرف عليها باسم المسار على الـ root navigator) ولا يغلق صفحة، ولا أثر له إن لم توجد رسالة. `failureBanner(Failure)` يبني `InlineBanner` للخطأ: عنوان «يرجى مراجعة البيانات» لـ `ValidationFailure`، و«تعذّر إكمال العملية» لأعطال الشبكة والخادم والتخزين وغير المتوقع، وبلا عنوان للجلسة والصلاحية وغير الموجود؛ والنص دائماً `failure.messageKey` المترجم (لا نص خادم). مسار `message:` النصي لا يُستعمل لنص الخادم.
 - `InlineBanner` و`InlineBannerVariant` (`widgets/app_inline_banner/inline_banner.dart`، C38): رسالة داخل الشاشة (success/error/warning/info) بعنوان اختياري وأيقونة وزر إغلاق عند تمرير `onDismiss`. النص `AppKey` فقط (لا `String`). ألوانه `xContainer` للخلفية و`x` للنص والأيقونة والحد من `semanticColors` (والخطأ من `ColorScheme`)، فيعمل في Light وDark دون فرع. منطقة حية (`liveRegion`) باسم نوعها لقارئ الشاشة، والنص قابل للتحديد (`selectable`). يتبع `AppDensityScope`: في الوضع المضغوط على شاشة أكبر من الهاتف تضيق المسافة الرأسية ويضيق زر الإغلاق (عبر `AppIconButton`)، ولا يتغير على الهاتف. نصوصه في `MessageKeys` (قسم `message`).
 
@@ -299,7 +299,7 @@
 - `widgets/app_filter_bar/`: `FilterBar` بخانات `leading/trailing` وفرز وفلاتر ومربع بحث حبة.
 - `widgets/app_page_template/`: `ListPageTemplate` ببطاقة واحدة وعقد أخطاء موحّد.
 - `theme/extensions/app_saas_colors.dart`: توكنات canvas/الجدول/selected/الحبات؛ `AppSurfaceShape` للأشكال.
-- `widgets/app_sidebar/` شجرة قابلة للطي، `app_navigation_rail/` سكة قابلة للتوسع، `app_shell/app_shell_top_bar.dart`.
+- `widgets/app_sidebar/`: `app_double_sidebar.dart` (عمود وحدات + لوحة صفحات بعناوين، للتابلت والمكتب) و`app_sidebar.dart` (شجرة قابلة للطي لدرج الهاتف)، `app_navigation_rail/` سكة قابلة للتوسع، `app_shell/app_shell_top_bar.dart`.
 
 
 ### List page composition

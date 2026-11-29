@@ -83,6 +83,20 @@ class AppSettingsManager {
     return raw.split(',').where((id) => id.isNotEmpty).toSet();
   }
 
+  /// Sidebar headings the user folded; every heading is open by default.
+  Future<void> setSidebarClosedGroups(Set<String> ids) async {
+    await storage.write<String>(
+      StorageKeys.sidebarClosedGroups,
+      (ids.toList()..sort()).join(','),
+    );
+  }
+
+  Future<Set<String>> getSidebarClosedGroups() async {
+    final raw = await storage.read<String>(StorageKeys.sidebarClosedGroups);
+    if (raw == null || raw.isEmpty) return <String>{};
+    return raw.split(',').where((id) => id.isNotEmpty).toSet();
+  }
+
   // ─── Onboarding ────────────────────────────────────────────────────────────
   Future<void> setOnboarded() async {
     await storage.write<bool>(StorageKeys.onboardingKey, true);

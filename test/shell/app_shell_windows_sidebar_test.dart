@@ -14,12 +14,13 @@ import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/core/storage/storage_key.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
 import 'package:accounting_software/app/shell/app_shell.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
+
 import '../helpers/localized_app.dart';
 
 class _Repository implements AccessRepository {
@@ -76,6 +77,7 @@ Future<void> _pump(
   Size size = const Size(1400, 900),
   String initialLocation = '/first',
   bool secondHasChild = false,
+  bool grouped = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -100,6 +102,7 @@ Future<void> _pump(
                   label: ShellKeys.more,
                   icon: MaterialIconData(Icons.circle_outlined),
                   path: '/second/child',
+                  group: grouped ? NavKeys.person : null,
                 ),
               ]
             : const [],
@@ -163,160 +166,144 @@ Future<void> _pump(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('Windows sidebar collapses and restores its saved preference', (
-    tester,
-  ) async {
-    final settings = AppSettingsManager(storage: _MemoryStorage());
-    await _pump(tester, settings);
+  bool collapsed(WidgetTester tester) =>
+      tester.widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar)).collapsed;
 
-    expect(
-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
-      isFalse,
-    );
-    await tester.tap(find.byTooltip(ShellKeys.collapseSidebar.en));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
-      isTrue,
-    );
+  // Rail icons: both destinations are labelled "home", so the tooltip is
+  // found by index (0 = first, 1 = second).
+  Finder railIcon(int index) => find.byTooltip('home').at(index);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _pump(tester, settings);
-    expect(
-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
-      isTrue,
-    );
-    expect(find.byTooltip(ShellKeys.expandSidebar.en), findsOneWidget);
-  });
+  Finder childRow() => find.descendant(
+    of: find.byType(AppDoubleSidebar),
+    matching: find.text(ShellKeys.more.en),
+  );
 
-  testWidgets('open sections are saved and restored', (tester) async {
-    final settings = AppSettingsManager(storage: _MemoryStorage());
-    await settings.setSidebarOpenSections({'nav.home'});
-    expect(await settings.getSidebarOpenSections(), {'nav.home'});
-    await _pump(tester, settings);
-    expect(tester.takeException(), isNull);
-  });
+  Future<void> settle(WidgetTester tester) => tester.pumpAndSettle();
 
-  testWidgets('tablet sidebar starts icon-only and opens on demand', (
-    tester,
-  ) async {
-    final settings = AppSettingsManager(storage: _MemoryStorage());
-    await _pump(tester, settings, size: const Size(800, 900));
-    expect(
-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
-      isTrue,
-    );
-    await tester.tap(find.byTooltip(ShellKeys.expandSidebar.en));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
-      isFalse,
-    );
-  });
-
-  group('tapping the page already shown', () {
-    bool collapsed(WidgetTester tester) =>
-        tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed;
-
-    Finder expandedItem(int index) => find
-        .descendant(of: find.byType(AppSidebar), matching: find.text('home'))
-        .at(index);
-
-    Finder iconItem(int index) => find.byTooltip('home').at(index);
-
-    testWidgets('folds an open sidebar and opens it again from the icon', (
+  group('the panel of a module with sub-pages', () {
+    testWidgets('folds with the rail button and restores its preference', (
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
-      await _pump(tester, settings);
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
       expect(collapsed(tester), isFalse);
+      expect(childRow(), findsOneWidget);
 
-      await tester.tap(expandedItem(0));
-      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(ShellKeys.collapseSidebar.en));
+      await settle(tester);
       expect(collapsed(tester), isTrue);
-      expect(find.text('First'), findsOneWidget);
-
-      await tester.tap(iconItem(0));
-      await tester.pumpAndSettle();
-      expect(collapsed(tester), isFalse);
-      expect(find.text('First'), findsOneWidget);
-      expect(find.text('Second'), findsNothing);
-    });
-
-    testWidgets('the choice is saved like the toggle button', (tester) async {
-      final settings = AppSettingsManager(storage: _MemoryStorage());
-      await _pump(tester, settings);
-      await tester.tap(expandedItem(0));
-      await tester.pumpAndSettle();
+      expect(childRow(), findsNothing);
       expect(await settings.getSidebarCollapsedOrNull(), isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
+      expect(collapsed(tester), isTrue);
+      expect(find.byTooltip(ShellKeys.expandSidebar.en), findsOneWidget);
     });
 
-    testWidgets('another page from the folded rail navigates and opens', (
+    testWidgets('a module without sub-pages has no panel and no fold button', (
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(tester, settings, secondHasChild: true);
+      expect(find.text('First'), findsOneWidget);
+      expect(find.byTooltip(ShellKeys.collapseSidebar.en), findsNothing);
+      expect(find.byTooltip(ShellKeys.expandSidebar.en), findsNothing);
+    });
+
+    testWidgets('the Overview row opens the module page', (tester) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second/child',
+        secondHasChild: true,
+      );
+      expect(find.text('Child'), findsOneWidget);
+
+      await tester.tap(find.text(ShellKeys.overview.en));
+      await settle(tester);
+      expect(find.text('Second'), findsOneWidget);
+    });
+
+    testWidgets('a heading folds on its own and the choice is saved', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second',
+        secondHasChild: true,
+        grouped: true,
+      );
+      expect(childRow(), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppDoubleSidebar),
+          matching: find.text(NavKeys.person.en),
+        ),
+      );
+      await settle(tester);
+      expect(childRow(), findsNothing);
+      expect(await settings.getSidebarClosedGroups(), {'nav.home/nav.person'});
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second',
+        secondHasChild: true,
+        grouped: true,
+      );
+      // Restored folded (the shown page is the module root, not a child).
+      expect(childRow(), findsNothing);
+    });
+
+    testWidgets('open sections are still saved and restored', (tester) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await settings.setSidebarOpenSections({'nav.home'});
+      expect(await settings.getSidebarOpenSections(), {'nav.home'});
       await _pump(tester, settings);
-      await tester.tap(expandedItem(0));
-      await tester.pumpAndSettle();
-      expect(collapsed(tester), isTrue);
-
-      await tester.tap(iconItem(1));
-      await tester.pumpAndSettle();
-      expect(find.text('Second'), findsOneWidget);
-      expect(collapsed(tester), isFalse);
-
-      // Open: another page navigates and keeps it open.
-      await tester.tap(expandedItem(0));
-      await tester.pumpAndSettle();
-      expect(find.text('First'), findsOneWidget);
-      expect(collapsed(tester), isFalse);
-    });
-
-    testWidgets('on a detail page it returns to the root instead', (
-      tester,
-    ) async {
-      final settings = AppSettingsManager(storage: _MemoryStorage());
-      await _pump(tester, settings, initialLocation: '/first/detail');
-      expect(find.text('Detail'), findsOneWidget);
-
-      await tester.tap(expandedItem(0));
-      await tester.pumpAndSettle();
-      expect(find.text('First'), findsOneWidget);
-      expect(collapsed(tester), isFalse);
-
-      // Now at the root: the same tap folds it.
-      await tester.tap(expandedItem(0));
-      await tester.pumpAndSettle();
-      expect(collapsed(tester), isTrue);
-    });
-
-    testWidgets('the tablet rail opens from the icon of the current page', (
-      tester,
-    ) async {
-      final settings = AppSettingsManager(storage: _MemoryStorage());
-      await _pump(tester, settings, size: const Size(800, 900));
-      expect(collapsed(tester), isTrue);
-
-      await tester.tap(iconItem(0));
-      await tester.pumpAndSettle();
-      expect(collapsed(tester), isFalse);
-
-      await tester.tap(expandedItem(1));
-      await tester.pumpAndSettle();
-      expect(collapsed(tester), isFalse);
-      expect(find.text('Second'), findsOneWidget);
-
-      await tester.tap(expandedItem(1));
-      await tester.pumpAndSettle();
-      expect(collapsed(tester), isTrue);
+      expect(tester.takeException(), isNull);
     });
   });
 
-  group('a section with sub-items', () {
-    bool collapsed(WidgetTester tester) =>
-        tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed;
+  group('tapping the page already shown (desktop)', () {
+    testWidgets('the module icon at its root folds and unfolds the panel', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
 
-    testWidgets('tapping the active sub-item folds and reopens the sidebar', (
+      await tester.tap(railIcon(1));
+      await settle(tester);
+      expect(collapsed(tester), isTrue);
+      expect(find.text('Second'), findsOneWidget);
+
+      await tester.tap(railIcon(1));
+      await settle(tester);
+      expect(collapsed(tester), isFalse);
+      expect(find.text('Second'), findsOneWidget);
+    });
+
+    testWidgets('deeper in the module the icon goes back to the module page', (
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
@@ -326,44 +313,119 @@ void main() {
         initialLocation: '/second/child',
         secondHasChild: true,
       );
+      await tester.tap(railIcon(1));
+      await settle(tester);
+      expect(find.text('Second'), findsOneWidget);
       expect(collapsed(tester), isFalse);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AppSidebar),
-          matching: find.text(ShellKeys.more.en),
-        ),
-      );
-      await tester.pumpAndSettle();
+      // Now at the root: the same tap folds.
+      await tester.tap(railIcon(1));
+      await settle(tester);
       expect(collapsed(tester), isTrue);
-      expect(find.text('Child'), findsOneWidget);
-
-      await tester.tap(find.byTooltip(ShellKeys.more.en));
-      await tester.pumpAndSettle();
-      expect(collapsed(tester), isFalse);
-      expect(find.text('Child'), findsOneWidget);
     });
 
-    testWidgets('the folded rail opens from the parent page icon', (
+    testWidgets('the active page in the panel folds it without navigating', (
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
       await _pump(
         tester,
         settings,
-        size: const Size(800, 900),
+        initialLocation: '/second/child',
+        secondHasChild: true,
+      );
+      await tester.tap(childRow());
+      await settle(tester);
+      expect(collapsed(tester), isTrue);
+      expect(find.text('Child'), findsOneWidget);
+      expect(await settings.getSidebarCollapsedOrNull(), isTrue);
+    });
+
+    testWidgets('a module without sub-pages: the same tap does nothing', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(tester, settings, secondHasChild: true);
+      await tester.tap(railIcon(0));
+      await settle(tester);
+      expect(find.text('First'), findsOneWidget);
+      expect(await settings.getSidebarCollapsedOrNull(), isNull);
+    });
+
+    testWidgets('another module navigates and shows its panel', (tester) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await settings.setSidebarCollapsed(true);
+      await _pump(tester, settings, secondHasChild: true);
+      expect(find.text('First'), findsOneWidget);
+
+      await tester.tap(railIcon(1));
+      await settle(tester);
+      expect(find.text('Second'), findsOneWidget);
+      expect(collapsed(tester), isFalse);
+      expect(childRow(), findsOneWidget);
+    });
+  });
+
+  group('tablet', () {
+    const tablet = Size(800, 900);
+
+    testWidgets('the panel starts folded and is not read from storage', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await settings.setSidebarCollapsed(false);
+      await _pump(
+        tester,
+        settings,
+        size: tablet,
         initialLocation: '/second',
         secondHasChild: true,
       );
       expect(collapsed(tester), isTrue);
+      expect(
+        tester.widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar)).overlay,
+        isTrue,
+      );
+    });
 
-      await tester.tap(find.byTooltip('home').at(1));
-      // A parent also listens for a double tap, so the single tap is
-      // delivered after the double-tap window.
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
+    testWidgets('opens from the rail button, closes on the scrim, unsaved', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        size: tablet,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
+      await tester.tap(find.byTooltip(ShellKeys.expandSidebar.en));
+      await settle(tester);
       expect(collapsed(tester), isFalse);
-      expect(find.text('Second'), findsOneWidget);
+      expect(childRow(), findsOneWidget);
+
+      await tester.tapAt(const Offset(50, 450));
+      await settle(tester);
+      expect(collapsed(tester), isTrue);
+      expect(await settings.getSidebarCollapsedOrNull(), isNull);
+    });
+
+    testWidgets('choosing a page closes the floating panel', (tester) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        size: tablet,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
+      await tester.tap(find.byTooltip(ShellKeys.expandSidebar.en));
+      await settle(tester);
+
+      await tester.tap(childRow());
+      await settle(tester);
+      expect(find.text('Child'), findsOneWidget);
+      expect(collapsed(tester), isTrue);
     });
   });
 }

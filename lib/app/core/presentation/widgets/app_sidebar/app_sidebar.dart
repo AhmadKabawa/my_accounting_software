@@ -10,20 +10,23 @@ import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:flutter/rendering.dart';
 
-/// Desktop navigation as a tree, optionally reduced to an icon rail.
+/// Navigation as a tree, optionally reduced to an icon rail. The phone drawer
+/// uses it; tablet and desktop use `AppDoubleSidebar`.
 ///
 /// * Each item with [NavBarItem.children] is a section: it opens and closes on
 ///   its own with a chevron; the others are not touched. The chevron only
 ///   toggles; tapping the row also opens its destination.
-/// * Children are indented under a connecting line. The active child gets the
+/// * Children are indented under a connecting line, gathered under their
+///   headings ([NavBarItem.groups]). The first row of an open list,
+///   "Overview", opens the parent's own page. The active child gets the
 ///   filled pill and its parent only the brand color (the selected item and
 ///   its ancestor are both visible, never two fills).
 /// * The section of the selected destination or active child opens by itself.
 /// * Open sections are reported through [onOpenSectionsChanged] (the owner
 ///   persists them) and restored from [initialOpenSections].
 /// * Accordion: one section open at a time. One tap on a parent opens or
-///   closes its list (it never leaves the page); a double tap opens the
-///   parent's own page. A page without sub-items closes every list.
+///   closes its list (it never leaves the page); the "Overview" row opens
+///   the parent's own page. A page without sub-items closes every list.
 /// * [collapsed] (icons only): a tooltip names each item; the children of the
 ///   open section show as smaller icons under their parent.
 /// * The owner filters items by permission before passing them.
@@ -205,7 +208,7 @@ class _AppSidebarState extends State<AppSidebar> {
       collapsed: widget.collapsed,
       open: children.isEmpty ? null : open,
       // A parent with sub-items: one tap opens/closes its list and never
-      // leaves the page; a double tap goes to the parent's own page.
+      // leaves the page; its own page is the "Overview" row in the list.
       onTap: () {
         if (children.isEmpty) {
           _closeAll();
@@ -220,13 +223,6 @@ class _AppSidebarState extends State<AppSidebar> {
           _toggle(item);
         }
       },
-      onDoubleTap: children.isEmpty
-          ? null
-          : () {
-              _interacted = true;
-              setState(() => _setOpen(AppSidebar.sectionId(item)));
-              widget.onIndexChanged(index);
-            },
       onToggle: children.isEmpty ? null : () => _toggle(item),
     );
 
@@ -279,24 +275,48 @@ class _AppSidebarState extends State<AppSidebar> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final child in children) ...[
-                            _SidebarChild(
-                              child: child,
-                              selected: AppSidebar.isChildActive(
-                                child,
-                                widget.activePath,
-                              ),
-                              style: style,
-                              onTap: () {
-                                _interacted = true;
-                                setState(
-                                  () => _setOpen(AppSidebar.sectionId(item)),
-                                );
-                                widget.onChildSelected?.call(child.path);
-                              },
+                          // The parent's own page as a visible row.
+                          _SidebarChild(
+                            child: NavBarChild(
+                              label: ShellKeys.overview,
+                              icon: item.icon,
+                              path: '',
                             ),
-                            if (child != children.last)
+                            selected: false,
+                            style: style,
+                            onTap: () {
+                              _interacted = true;
+                              setState(
+                                () => _setOpen(AppSidebar.sectionId(item)),
+                              );
+                              widget.onIndexChanged(index);
+                            },
+                          ),
+                          SizedBox(height: style.itemGap),
+                          for (final group in item.groups) ...[
+                            if (group.title != null)
+                              _SidebarGroupTitle(
+                                title: group.title!,
+                                style: style,
+                              ),
+                            for (final child in group.children) ...[
+                              _SidebarChild(
+                                child: child,
+                                selected: AppSidebar.isChildActive(
+                                  child,
+                                  widget.activePath,
+                                ),
+                                style: style,
+                                onTap: () {
+                                  _interacted = true;
+                                  setState(
+                                    () => _setOpen(AppSidebar.sectionId(item)),
+                                  );
+                                  widget.onChildSelected?.call(child.path);
+                                },
+                              ),
                               SizedBox(height: style.itemGap),
+                            ],
                           ],
                         ],
                       ),
@@ -321,8 +341,6 @@ class _SidebarItem extends StatelessWidget {
   final bool? open;
   final VoidCallback onTap;
 
-  /// Items with sub-items: the second tap of a double tap (opens the page).
-  final VoidCallback? onDoubleTap;
   final VoidCallback? onToggle;
 
   const _SidebarItem({
@@ -333,19 +351,8 @@ class _SidebarItem extends StatelessWidget {
     required this.collapsed,
     required this.open,
     required this.onTap,
-    required this.onDoubleTap,
     required this.onToggle,
   });
-
-  /// Screen readers cannot double tap the row: give them an explicit action.
-  Map<CustomSemanticsAction, VoidCallback>? _openPageAction(
-    BuildContext context,
-  ) => onDoubleTap == null
-      ? null
-      : {
-          CustomSemanticsAction(label: ShellKeys.openPage.tr(context: context)):
-              onDoubleTap!,
-        };
 
   @override
   Widget build(BuildContext context) {
@@ -365,7 +372,6 @@ class _SidebarItem extends StatelessWidget {
         button: true,
         selected: selected || ancestor,
         onTap: onTap,
-        customSemanticsActions: _openPageAction(context),
         child: ExcludeSemantics(
           child: Center(
             child: Tooltip(
@@ -379,7 +385,6 @@ class _SidebarItem extends StatelessWidget {
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: onTap,
-                    onDoubleTap: onDoubleTap,
                     child: Center(child: icon),
                   ),
                 ),
@@ -396,7 +401,6 @@ class _SidebarItem extends StatelessWidget {
       selected: selected || ancestor,
       expanded: open,
       onTap: onTap,
-      customSemanticsActions: _openPageAction(context),
       child: ExcludeSemantics(
         child: Material(
           color: style.itemBackground(selected: selected),
@@ -404,7 +408,6 @@ class _SidebarItem extends StatelessWidget {
           child: InkWell(
             borderRadius: style.itemRadius,
             onTap: onTap,
-            onDoubleTap: onDoubleTap,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: style.itemMinHeight),
               child: Padding(
@@ -595,4 +598,28 @@ class _SidebarChild extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A heading between groups of children (not tappable; the groups of the
+/// double sidebar fold, here the drawer list is short enough not to).
+class _SidebarGroupTitle extends StatelessWidget {
+  const _SidebarGroupTitle({required this.title, required this.style});
+
+  final AppKey title;
+  final AppSidebarStyle style;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Padding(
+      padding: style.groupHeadingPadding,
+      child: AppText(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        type: AppTextType.labelSmall,
+        color: style.groupHeadingForeground,
+      ),
+    ),
+  );
 }

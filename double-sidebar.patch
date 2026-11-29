@@ -1,0 +1,2610 @@
+From 3709681ce3b3f9111f81254ce4e81e7702b4b8e7 Mon Sep 17 00:00:00 2001
+From: claude <a@b.c>
+Date: Sun, 29 Nov 2026 13:20:43 +0000
+Subject: [PATCH] feat(shell): double sidebar (module rail + page panel)
+
+---
+ docs/architecture/CORE_MAP.md                 |   4 +-
+ docs/architecture/CORE_TEST_COVERAGE.md       |   2 +-
+ docs/architecture/CORE_USAGE.md               |   2 +-
+ docs/design/UI_DECISIONS_LOG.md               |   8 +
+ docs/ui/sidebar_behavior.md                   |  90 ++-
+ docs/ui/sidebar_future_features.md            |  77 +++
+ .../core/localization/keys/shell_keys.dart    |  10 +
+ .../app_navigation_bar.dart                   |  34 +
+ .../app_sidebar/app_double_sidebar.dart       | 630 ++++++++++++++++++
+ .../widgets/app_sidebar/app_sidebar.dart      | 117 ++--
+ .../app_sidebar/app_sidebar_style.dart        |  24 +
+ .../app_settings_manager.dart                 |  14 +
+ lib/app/core/storage/storage_keys.dart        |   5 +
+ lib/app/shell/app_shell.dart                  | 164 ++---
+ lib/app/shell/destinations.dart               |  97 ++-
+ .../app_sidebar/app_double_sidebar_test.dart  | 219 ++++++
+ .../app_sidebar_children_test.dart            |  81 ++-
+ test/shell/app_shell_test.dart                |  19 +-
+ .../shell/app_shell_windows_sidebar_test.dart | 330 +++++----
+ test/shell/unsaved_changes_guard_test.dart    |   7 +-
+ 20 files changed, 1581 insertions(+), 353 deletions(-)
+ create mode 100644 docs/ui/sidebar_future_features.md
+ create mode 100644 lib/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart
+ create mode 100644 test/core/presentation/widgets/app_sidebar/app_double_sidebar_test.dart
+
+diff --git a/docs/architecture/CORE_MAP.md b/docs/architecture/CORE_MAP.md
+index 76e88d1..c177121 100644
+--- a/docs/architecture/CORE_MAP.md
++++ b/docs/architecture/CORE_MAP.md
+@@ -148,7 +148,7 @@
+ - `AppButton`: زر موحد، بـ `AppKey` أو `AppButton.raw`، مع variants/sizes/loading. التصميم في `AppButtonStyle`.
+ - `AppImageUploadField` (`widgets/app_image_upload/app_image_upload_field.dart`): معاينة `AppLogoThumb` مع اختيار/استبدال/إزالة، `ImagePolicy` وuploader يمررهما المستهلك، ورسائل `InlineBanner`، ودعم drop اختياري، و`onBusyChanged` لربط الرفع بـ `CrudEditorDialog.extraBusy`.
+ - `AppIcon` و`AppImage`: عرض الأيقونات والصور؛ خريطة الرموز الدلالية في `AppIcons`، وتستخدم بدائل الصور ألوان الثيم وأحجامه. اقرأ الـ API قبل إعادة التنفيذ.
+-- `AppNavigationBar` و`AppNavigationRail` و`AppSidebar` وأنماطها: عناصر التنقل حسب حجم الشاشة.
++- `AppNavigationBar` و`AppNavigationRail` و`AppSidebar` و`AppDoubleSidebar` وأنماطها: عناصر التنقل حسب حجم الشاشة.
+ - `MessageViewWidgets` و`MessageType` (`widgets/app_message/message_view_widgets.dart`): نظام الرسائل الموحد (SnackBar/Dialog/Loading). يقبل `messageKey` (AppKey، المفضل) أو `message` (String للتوافق)، ويبني على `AppText`/`AppButton`، وألوانه من `colors.error` و`semanticColors`. أنواع الرسالة: error وsuccess وwarning وinfo وloading. لا يوجد استهلاك فعّال حالياً (شاشات auth التي ستستخدمه معلّقة). `hideMessage` يُخفي أعلى نافذة رسالة فقط (يتعرف عليها باسم المسار على الـ root navigator) ولا يغلق صفحة، ولا أثر له إن لم توجد رسالة. `failureBanner(Failure)` يبني `InlineBanner` للخطأ: عنوان «يرجى مراجعة البيانات» لـ `ValidationFailure`، و«تعذّر إكمال العملية» لأعطال الشبكة والخادم والتخزين وغير المتوقع، وبلا عنوان للجلسة والصلاحية وغير الموجود؛ والنص دائماً `failure.messageKey` المترجم (لا نص خادم). مسار `message:` النصي لا يُستعمل لنص الخادم.
+ - `InlineBanner` و`InlineBannerVariant` (`widgets/app_inline_banner/inline_banner.dart`، C38): رسالة داخل الشاشة (success/error/warning/info) بعنوان اختياري وأيقونة وزر إغلاق عند تمرير `onDismiss`. النص `AppKey` فقط (لا `String`). ألوانه `xContainer` للخلفية و`x` للنص والأيقونة والحد من `semanticColors` (والخطأ من `ColorScheme`)، فيعمل في Light وDark دون فرع. منطقة حية (`liveRegion`) باسم نوعها لقارئ الشاشة، والنص قابل للتحديد (`selectable`). يتبع `AppDensityScope`: في الوضع المضغوط على شاشة أكبر من الهاتف تضيق المسافة الرأسية ويضيق زر الإغلاق (عبر `AppIconButton`)، ولا يتغير على الهاتف. نصوصه في `MessageKeys` (قسم `message`).
+ 
+@@ -299,7 +299,7 @@
+ - `widgets/app_filter_bar/`: `FilterBar` بخانات `leading/trailing` وفرز وفلاتر ومربع بحث حبة.
+ - `widgets/app_page_template/`: `ListPageTemplate` ببطاقة واحدة وعقد أخطاء موحّد.
+ - `theme/extensions/app_saas_colors.dart`: توكنات canvas/الجدول/selected/الحبات؛ `AppSurfaceShape` للأشكال.
+-- `widgets/app_sidebar/` شجرة قابلة للطي، `app_navigation_rail/` سكة قابلة للتوسع، `app_shell/app_shell_top_bar.dart`.
++- `widgets/app_sidebar/`: `app_double_sidebar.dart` (عمود وحدات + لوحة صفحات بعناوين، للتابلت والمكتب) و`app_sidebar.dart` (شجرة قابلة للطي لدرج الهاتف)، `app_navigation_rail/` سكة قابلة للتوسع، `app_shell/app_shell_top_bar.dart`.
+ 
+ 
+ ### List page composition
+diff --git a/docs/architecture/CORE_TEST_COVERAGE.md b/docs/architecture/CORE_TEST_COVERAGE.md
+index c1f86c9..d412842 100644
+--- a/docs/architecture/CORE_TEST_COVERAGE.md
++++ b/docs/architecture/CORE_TEST_COVERAGE.md
+@@ -51,7 +51,7 @@
+ - `test/shell/dashboard_template_test.dart`: DashboardTemplate في Loading/Empty/Error/Grid.
+ - `test/core/presentation/widgets/app_icon_button_test.dart`: مساحة اللمس وسلوك التفعيل والتعطيل لـ `AppIconButton`.
+ - `test/shell/stateful_shell_route_preservation_test.dart`: اختبار مكتوب للتحقق من بقاء حالة نموذج الفرع عند التبديل إلى فرع آخر والعودة ضمن indexedStack.
+-- `test/shell/app_shell_windows_sidebar_test.dart`: اختبار مكتوب لطي Sidebar واستعادة التفضيل من AppSettingsManager.
++- `test/shell/app_shell_windows_sidebar_test.dart`: اختبارات مكتوبة لطي لوحة الشريط المزدوج واستعادة التفضيل، وقواعد الضغط على أيقونة الوحدة والصفحة الحالية وصف «نظرة عامة»، وطي العناوين وحفظها، ولوحة التابلت العائمة. `test/core/presentation/widgets/app_sidebar/app_double_sidebar_test.dart`: عرض العمود واللوحة والعناوين وطيها واستعادتها والكشف التلقائي والـ overlay وEsc. كلها مكتوبة ولم تُشغَّل.
+ - `test/shell/unsaved_changes_guard_test.dart`: اختبارات مكتوبة للسماح والرفض، الحالة النظيفة، النقر المزدوج، الشريط السفلي وRail وSidebar وورقة المزيد وقائمة المستخدم وتغيير الفرع المؤسسي.
+ - أضيفت app_badge_test.dart (كل Tone × Size، مع/بدون أيقونة، RTL/LTR، فاتح/داكن، comfortable/compact، 360/600، نص طويل، وتباين 4.5) وdoc_status_badge_test.dart (كل الحالات الموثقة والحالة غير المعروفة). كما حُدّث unsaved_changes_guard_test.dart لتغطية التبويب غير النشط والنشط، رفض المالك، ترتيب تغيير الفرع، discard بعد النجاح، والنقر السريع على «المزيد».
+ - نتيجة CI لهذا التحديث: لم يُتحقق من نتيجة GitHub Actions بعد. لذلك لا تُسجّل اختبارات الحارس وAppBadge وDocStatusBadge و`stateful_shell_route_preservation_test.dart` على أنها ناجحة؛ حالة اختبار route preservation: لم يُتحقق من تشغيله. لا يوجد تحقق بصري على المتصفح أو أجهزة فعلية.
+diff --git a/docs/architecture/CORE_USAGE.md b/docs/architecture/CORE_USAGE.md
+index 02be456..1bf8469 100644
+--- a/docs/architecture/CORE_USAGE.md
++++ b/docs/architecture/CORE_USAGE.md
+@@ -539,7 +539,7 @@ BlocEffectListener<AuthFlowEffect, AuthFlowCubit>(
+ 
+ ## الشريط الجانبي: عناصر فرعية
+ 
+-`NavBarItem.icons(..., children: [NavBarChild(label:, icon:, path:)])` في `shell/destinations.dart`. تظهر في `AppSidebar` فقط تحت العنصر المحدد (يمرَّر `activePath` و`onChildSelected` من الشل، ويستخدم `context.go(path)`). لا يتأثر شريط الهاتف ولا الـ rail. المسار الفرعي يجب أن يكون داخل فرع العنصر نفسه.
++`NavBarItem.icons(..., children: [NavBarChild(label:, icon:, path:, group:)])` في `shell/destinations.dart`. `group` (AppKey) هو العنوان الذي يُدرج الصفحة تحته؛ ينظّم فقط ولا يخفي شيئاً (`NavBarItem.groups`). تظهر الأبناء في `AppDoubleSidebar` (التابلت والمكتب: عمود وحدات + لوحة صفحات بعناوين قابلة للطي) وفي `AppSidebar` (درج الهاتف: شجرة، وصفها الأول «نظرة عامة» يفتح صفحة الأب). يمرَّر `activePath` و`onChildSelected` من الشل ويستخدم `context.go(path)`. لا يتأثر شريط الهاتف السفلي. المسار الفرعي يجب أن يكون داخل فرع العنصر نفسه. قواعد الضغط في `docs/ui/sidebar_behavior.md`، والميزات المؤجلة في `docs/ui/sidebar_future_features.md`.
+ 
+ ## AppDataTable: الشكل
+ 
+diff --git a/docs/design/UI_DECISIONS_LOG.md b/docs/design/UI_DECISIONS_LOG.md
+index c001185..a13ddf9 100644
+--- a/docs/design/UI_DECISIONS_LOG.md
++++ b/docs/design/UI_DECISIONS_LOG.md
+@@ -98,3 +98,11 @@
+ | D-DT-6: كيان typed لكل جدول وصفي ثم استخراج قشرة | يتجنب محركاً عاماً بـ`Map` | `CAT-07_descriptive_tables.md` §23 |
+ | CL-1..CL-6: اعتماد سلوك شاشة الألوان الحالي (حذف/جماعي/إحصاءات/بحث HEX) | يحسم التعارض مع المواصفة | `CAT-07_colors.md` |
+ | ترتيب CAT-01 بعد أنواع المنتجات وCAT-02 | قائمة بلا منشئ لا قيمة لها | `CAT-01_products_list.md` §23 |
++
++## UI-06 شريط جانبي مزدوج (rail + panel) لشاشات التابلت والمكتب
++- القرار: عمود أيقونات للوحدات ولوحة صفحات بعناوين قابلة للطي (`AppDoubleSidebar`)؛ الهاتف يبقى على شجرة الدرج (`AppSidebar`).
++- البدائل: شجرة واحدة بأكورديون (لا تتسع لـ 17 صفحة كتالوج ولا لـ 11 وحدة)؛ قائمة علوية.
++- السبب: وضوح السياق، وتنظيم الصفحات تحت عناوين دون حذف أي صفحة.
++- الأثر: الضغط المزدوج على الأب أُزيل واستُبدل بصف «نظرة عامة»؛ التابلت لوحة عائمة لا تُحفظ حالتها؛ مفتاح تخزين جديد `sidebar_closed_groups`.
++- التراجع: إعادة `AppSidebar` في `AppShell` (الشجرة ما زالت موجودة وتعمل).
++
+diff --git a/docs/ui/sidebar_behavior.md b/docs/ui/sidebar_behavior.md
+index c652758..3c210f1 100644
+--- a/docs/ui/sidebar_behavior.md
++++ b/docs/ui/sidebar_behavior.md
+@@ -1,42 +1,64 @@
+ # Sidebar behavior by device
+ 
+-Source: `lib/app/shell/app_shell.dart` (`AppShell`, `_PersistedSidebar`) and
+-`lib/app/core/presentation/widgets/app_sidebar/app_sidebar.dart`. Tests:
+-`test/shell/app_shell_windows_sidebar_test.dart`.
++Source: `lib/app/shell/app_shell.dart` (`AppShell`, `_PersistedDoubleSidebar`),
++`lib/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart` (tablet
++and desktop) and `app_sidebar.dart` (phone drawer). Tests:
++`test/shell/app_shell_windows_sidebar_test.dart`,
++`test/core/presentation/widgets/app_sidebar/`.
+ 
+-| Device | Navigation | Collapse |
++## The two steps
++
++```
++ desktop   | rail | panel (pushes the page) | page ............... |
++ tablet    | rail | page ........ [panel floats over it + scrim] ... |
++ phone     | page ............... + drawer (tree) + bottom bar       |
++```
++
++* **Rail**: one icon per module (`NavBarItem`), always visible on tablet and
++  desktop. The button that folds/unfolds the panel sits on top of it.
++* **Panel**: the active module's pages, under headings (`NavBarItem.groups`).
++  Every heading folds on its own; the folded set is saved
++  (`StorageKeys.sidebarClosedGroups`). The first row, **Overview**, opens the
++  module's own page. A module without sub-pages has no panel.
++* **Headings only organize.** Every child stays reachable. Catalog uses the
++  same three headings as the catalog hub page (Product definition, Properties
++  and specifications, Descriptive classification).
++
++| Device | Navigation | Fold |
+ |---|---|---|
+-| Desktop / Windows | Sidebar tree, open by default | Yes: chevron button and the page-tap toggle below. Saved in settings. |
+-| Tablet | Same sidebar, icon-only until opened | Same as desktop |
+-| Phone | Bottom bar (4 destinations + "More" tree above 5) and the full sidebar as a drawer from the menu icon | No rail; the drawer is always expanded and closes after a choice |
++| Desktop / Windows | Rail + docked panel, open by default | Yes. Saved in settings (`sidebarCollapsed`) |
++| Tablet | Rail; the panel floats over the page, starts folded | Yes, not saved (the saved choice belongs to the docked panel) |
++| Phone | Bottom bar and the tree as a drawer | No; the drawer closes after a choice |
+ 
+-## Tapping on desktop and tablet
++## What a tap does (tablet and desktop)
+ 
+ Precedent: the VS Code activity bar.
+ 
+-| State | Tap | Result |
+-|---|---|---|
+-| Open | the page shown (leaf at its branch root) | folds to icons, no navigation |
+-| Open | the active sub-item | folds, no navigation |
+-| Open | another page or sub-item | navigates, stays open |
+-| Open | a parent with sub-items | opens/closes its list (double tap: its page) |
+-| Folded | the page shown (icon) | opens, no navigation |
+-| Folded | another page's icon | navigates **and** opens |
+-| Folded | a parent's icon | opens with its list unfolded, no navigation |
+-| Folded | a sub-item icon | navigates (unless active) **and** opens |
+-
+-The choice is saved like the chevron button. Guards: a leaf toggles only at its
+-branch root (a detail page goes back to the root first); only after the saved
+-preference was restored; only where collapsing is supported
+-(`supportsCollapsibleSidebar`, or a tablet).
+-
+-## Phone notes
+-
+-* The drawer shows the section of the current page open; a choice closes the
+-  drawer, then navigates (the unsaved-changes guard still applies).
+-* Reselecting the active bottom-bar tab resets the branch to its root, because
+-  there is no sidebar to fold.
+-* Known gap: a drawer parent with sub-items opens its own page only through a
+-  double tap, which is hard to discover on touch. The "More" sheet does not have
+-  this problem (its parent row opens the page). Candidate follow-up: add an
+-  explicit "open page" row at the top of an open drawer section.
++| Tap | Result |
++|---|---|
++| The module you are on, at its root page | folds / unfolds its panel, **no navigation** |
++| The module you are on, deeper (a sub-page or detail) | goes back to the module page; shows the panel if folded |
++| A module without sub-pages, already shown | nothing (a reselect would reset the page) |
++| Another module | navigates; shows its panel if it has one and it was folded |
++| The active page in the panel | folds the panel (focus mode), no navigation |
++| Another page in the panel | navigates; on a tablet the floating panel closes |
++| The Overview row | the module page (same as the rail icon rule above) |
++| A heading | folds / unfolds that heading only |
++| Scrim or Esc (tablet) | closes the floating panel |
++
++A heading that holds the page you go to is unfolded automatically, so the
++page is never hidden. Screen readers get a hint on the active rail icon
++("Tap again to fold the menu").
++
++Guards: toggling only after the saved preference was restored; only where
++folding is supported (`supportsCollapsibleSidebar`, or a tablet); the
++unsaved-changes guard still runs before every navigation.
++
++## Phone
++
++* The drawer is the tree (`AppSidebar`): one section open at a time, children
++  under their headings. **A parent opens/closes its list on one tap; its own
++  page is the "Overview" row inside the list.** The old double tap is gone (it
++  was hard to discover on touch and delayed every single tap).
++* A choice closes the drawer, then navigates (the guard still applies).
++* Reselecting the active bottom-bar tab resets the branch to its root.
+diff --git a/docs/ui/sidebar_future_features.md b/docs/ui/sidebar_future_features.md
+new file mode 100644
+index 0000000..9c0fcbc
+--- /dev/null
++++ b/docs/ui/sidebar_future_features.md
+@@ -0,0 +1,77 @@
++# Sidebar: features not built yet and the logic each needs
++
++The double sidebar (rail + panel) is built and tested. These ideas fit it but
++are **not implemented**; each needs logic outside the widget, so they are
++documented here instead of being half-built. Each entry says where it plugs in.
++
++## 1. Live badges (counts on rail icons and panel rows)
++* Examples: low stock, transfers waiting for approval, overdue invoices,
++  drafts.
++* Logic: counts come from the notification/KPI source (NTF-01), computed live
++  per branch and permission; refresh on branch change and on a timer; hide at
++  zero; cap at `99+`. Never block navigation while loading.
++* Plug-in: `NavBarItem.badge` / `NavBarChild.badge` (a `Stream<int>` or a
++  cubit-provided value) drawn by `_RailItem` and `_PanelRow` with `CountBadge`
++  (C41). The owner (`AppShell`) provides the data; core only draws it.
++
++## 2. Favorites and recents
++* A pinned section at the top of the panel; "recent" = the last N pages
++  visited (per user, per branch).
++* Logic: storing per user in `AppSettingsManager` (ids = paths); drop paths the
++  user can no longer open (permission); a limit and ordering rule; a way to pin
++  and unpin from the panel row.
++
++## 3. Search inside the panel and the command palette (Ctrl+K)
++* Panel search filters the module's pages. The palette searches every page the
++  user may open, then records (invoice number, customer phone, barcode).
++* Logic: an index of destinations built from `appDestinations` and
++  permissions; records need per-feature search use cases; keyboard handling
++  (`Shortcuts`/`Actions`, no package); on the web `Ctrl+K` may be taken by the
++  browser: confirm the shortcut per browser.
++
++## 4. Permission-aware groups
++* Today the owner filters whole modules (`filterDestinations`). Children and
++  headings are not filtered individually.
++* Logic: a `permission` on `NavBarChild`; hide a heading with no visible
++  child; a module with no visible child falls back to rail-only. Required as
++  soon as modules other than Catalog get sub-pages (roles see different
++  pages).
++
++## 5. Quick actions at the top of the panel
++* Per role ("New purchase invoice", "New transfer"), shown above Overview.
++* Logic: action list per module and permission; a route or a dialog opener;
++  must respect the unsaved-changes guard.
++
++## 6. "Start here" checklist
++* Shown on Home's panel until the first-run setup (FIN-09 / journey 6.2) is
++  complete; disappears afterwards.
++* Logic: setup progress from the backend; each step deep-links to its screen.
++
++## 7. POS mode
++* The Windows POS (T7) is full-screen touch: no rail, no panel.
++* Logic: the POS branch declares a "chrome-less" flag; `AppShell` skips the
++  sidebar for it and offers a clear way back. Not decided yet: whether the rail
++  stays visible for managers.
++
++## 8. Keyboard
++* Arrow keys inside the panel, Esc to fold, a shortcut to fold the panel
++  (VS Code uses Ctrl+B; clashes with some browsers on the web).
++* Logic: focus order rail -> panel -> page; visible focus ring from tokens.
++
++## 9. Resizable panel
++* Drag to resize the panel width (saved per user). Skipped: the three fixed
++  widths (`AppComponentSize`) already adapt; revisit if 1366px laptops need it.
++
++## 10. Per-module memory of the last page
++* `StatefulShellRoute` already keeps each branch's last page when you switch
++  modules. If product wants "always open the module page", change `onSelect`
++  to reset the branch; this is a product decision, not a UI one.
++
++## Observations found while building
++* The catalog hub page lists **Countries**, but the sidebar had no entry for
++  it (and still has none, because nothing was to be removed or added). Decide
++  whether to add it under *Product definition*.
++* Most catalog children used the generic catalog icon; they now use their own
++  `AppIcons` (units, size systems, colors, categories...).
++* Module count: when more modules are added, keep the rail to about 8-9 icons;
++  group them (see `ERP_Screen_Navigation_Map.md`) instead of adding icons.
+diff --git a/lib/app/core/localization/keys/shell_keys.dart b/lib/app/core/localization/keys/shell_keys.dart
+index 3b0227c..d1d7994 100644
+--- a/lib/app/core/localization/keys/shell_keys.dart
++++ b/lib/app/core/localization/keys/shell_keys.dart
+@@ -14,6 +14,16 @@ enum ShellKeys implements AppKey {
+   expandSidebar(ar: 'توسيع الشريط الجانبي', en: 'Expand sidebar'),
+   expandSection(ar: 'فتح القسم', en: 'Expand section'),
+   collapseSection(ar: 'إغلاق القسم', en: 'Collapse section'),
++  overview(ar: 'نظرة عامة', en: 'Overview'),
++  foldMenuHint(
++    ar: 'اضغط مرة أخرى لطي القائمة',
++    en: 'Tap again to fold the menu',
++  ),
++  unfoldMenuHint(
++    ar: 'اضغط مرة أخرى لفتح القائمة',
++    en: 'Tap again to unfold the menu',
++  ),
++  closeMenu(ar: 'إغلاق القائمة', en: 'Close menu'),
+   back(ar: 'رجوع', en: 'Back');
+ 
+   const ShellKeys({required this.ar, required this.en});
+diff --git a/lib/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart b/lib/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart
+index 61a894c..4921eb5 100644
+--- a/lib/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart
++++ b/lib/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart
+@@ -23,21 +23,55 @@ export 'package:accounting_software/app/core/presentation/widgets/app_navigation
+ /// نموذج بيانات للـ navigation item
+ /// A second-level entry shown under a [NavBarItem] in the sidebar only
+ /// (the bottom bar and rail ignore it). It opens [path] in the same branch.
++///
++/// [group] is the heading it is listed under in the sidebar (null = no
++/// heading). It only organizes the list: every child stays reachable.
+ class NavBarChild {
+   const NavBarChild({
+     required this.label,
+     required this.icon,
+     required this.path,
++    this.group,
+   });
+ 
+   final AppKey label;
+   final AppIconData icon;
+   final String path;
++  final AppKey? group;
++}
++
++/// The children of a [NavBarItem] that share one heading ([title]; null for
++/// the children listed without a heading).
++class NavBarGroup {
++  const NavBarGroup({required this.title, required this.children});
++
++  final AppKey? title;
++  final List<NavBarChild> children;
+ }
+ 
+ class NavBarItem {
+   /// Sidebar-only sub-entries; the item is "expanded" while it is selected.
+   final List<NavBarChild> children;
++
++  /// [children] gathered under their headings: groups appear in the order
++  /// their first child appears, and children keep their order inside a group.
++  List<NavBarGroup> get groups {
++    final order = <AppKey?>[];
++    final byTitle = <AppKey?, List<NavBarChild>>{};
++    for (final child in children) {
++      byTitle
++          .putIfAbsent(child.group, () {
++            order.add(child.group);
++            return <NavBarChild>[];
++          })
++          .add(child);
++    }
++    return [
++      for (final title in order)
++        NavBarGroup(title: title, children: byTitle[title]!),
++    ];
++  }
++
+   final AppIconData icon;
+   final AppIconData? activeIcon;
+   final AppKey label;
+diff --git a/lib/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart b/lib/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart
+new file mode 100644
+index 0000000..e26b21c
+--- /dev/null
++++ b/lib/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart
+@@ -0,0 +1,630 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
++import 'package:accounting_software/app/core/localization/translations/app_key.dart';
++import 'package:accounting_software/app/core/presentation/design_system/tokens/app_motion.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar_style.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
++
++/// Desktop and tablet navigation in two steps, laid out around the page
++/// ([body]):
++///
++/// * the **rail** (always there): one icon per module (a [NavBarItem]);
++/// * the **panel** (beside the rail): the pages of the active module, under
++///   their headings ([NavBarItem.groups]). Each heading folds on its own; the
++///   open/folded headings are reported through [onClosedGroupsChanged] and
++///   restored from [initialClosedGroups]. The first row of the panel,
++///   "Overview", opens the module's own page, so no hidden gesture is needed.
++///
++/// A module without sub-pages has no panel: the rail is all there is.
++///
++/// [collapsed] hides the panel (rail only). When [onToggle] is not null the
++/// rail shows the button that folds and unfolds it. The owner decides what a
++/// tap on the page already shown does (see `_PersistedDoubleSidebar` in
++/// `AppShell`); this widget only reports the taps.
++///
++/// [overlay] (tablet): the panel floats over the page instead of pushing it,
++/// with a scrim behind it; tapping the scrim or pressing Esc calls
++/// [onToggle].
++///
++/// The owner filters items by permission before passing them.
++class AppDoubleSidebar extends StatefulWidget {
++  final List<NavBarItem> items;
++  final int activeIndex;
++
++  /// A tap on a module icon or on the "Overview" row (the active module's own
++  /// page).
++  final ValueChanged<int> onIndexChanged;
++  final Widget body;
++  final bool collapsed;
++  final VoidCallback? onToggle;
++  final bool overlay;
++
++  /// Current route path; highlights the matching [NavBarChild].
++  final String? activePath;
++
++  /// Called with a child's path; the owner navigates.
++  final ValueChanged<String>? onChildSelected;
++
++  /// Group ids (see [groupId]) folded at first, e.g. restored from storage.
++  final Set<String> initialClosedGroups;
++
++  /// Called with the full set of folded groups whenever it changes.
++  final ValueChanged<Set<String>>? onClosedGroupsChanged;
++
++  const AppDoubleSidebar({
++    super.key,
++    required this.items,
++    required this.activeIndex,
++    required this.onIndexChanged,
++    required this.body,
++    this.collapsed = false,
++    this.onToggle,
++    this.overlay = false,
++    this.activePath,
++    this.onChildSelected,
++    this.initialClosedGroups = const {},
++    this.onClosedGroupsChanged,
++  });
++
++  /// The stable id of a heading: its module and its title key.
++  static String groupId(NavBarItem item, NavBarGroup group) =>
++      '${item.label.key}/${group.title?.key ?? ''}';
++
++  @override
++  State<AppDoubleSidebar> createState() => _AppDoubleSidebarState();
++}
++
++class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
++  final Set<String> _closed = {};
++  bool _interacted = false;
++
++  NavBarItem? get _active =>
++      widget.activeIndex >= 0 && widget.activeIndex < widget.items.length
++      ? widget.items[widget.activeIndex]
++      : null;
++
++  bool get _hasPanel => _active?.children.isNotEmpty ?? false;
++  bool get _panelVisible => _hasPanel && !widget.collapsed;
++
++  @override
++  void initState() {
++    super.initState();
++    _closed.addAll(widget.initialClosedGroups);
++    _revealActiveGroup(notify: false);
++  }
++
++  @override
++  void didUpdateWidget(AppDoubleSidebar old) {
++    super.didUpdateWidget(old);
++    if (old.initialClosedGroups != widget.initialClosedGroups && !_interacted) {
++      // Storage answered late: restore once, never over the user's choice.
++      _closed
++        ..clear()
++        ..addAll(widget.initialClosedGroups);
++      _revealActiveGroup(notify: false);
++    }
++    if (old.activeIndex != widget.activeIndex ||
++        old.activePath != widget.activePath) {
++      _revealActiveGroup();
++    }
++  }
++
++  /// Going to a page unfolds the heading that holds it, so the page is never
++  /// hidden behind a folded heading.
++  void _revealActiveGroup({bool notify = true}) {
++    final item = _active;
++    if (item == null) return;
++    var changed = false;
++    for (final group in item.groups) {
++      if (group.title == null) continue;
++      final holdsActive = group.children.any(
++        (child) => AppSidebar.isChildActive(child, widget.activePath),
++      );
++      if (holdsActive &&
++          _closed.remove(AppDoubleSidebar.groupId(item, group))) {
++        changed = true;
++      }
++    }
++    if (changed && notify) widget.onClosedGroupsChanged?.call({..._closed});
++  }
++
++  void _toggleGroup(String id) {
++    _interacted = true;
++    setState(() {
++      if (!_closed.remove(id)) _closed.add(id);
++    });
++    widget.onClosedGroupsChanged?.call({..._closed});
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final item = _active;
++    final panelStyle = AppSidebarStyle(context);
++    final activeChild =
++        item != null &&
++        item.children.any(
++          (child) => AppSidebar.isChildActive(child, widget.activePath),
++        );
++
++    final rail = _Rail(
++      items: widget.items,
++      activeIndex: widget.activeIndex,
++      style: AppSidebarStyle(context, collapsed: true),
++      onIndexChanged: widget.onIndexChanged,
++      // Nothing to fold when the module has no panel.
++      onToggle: _hasPanel ? widget.onToggle : null,
++      panelVisible: _panelVisible,
++    );
++
++    Widget? panel;
++    if (item != null && _hasPanel) {
++      panel = _Panel(
++        item: item,
++        overviewSelected: !activeChild,
++        activePath: widget.activePath,
++        closedGroups: _closed,
++        style: panelStyle,
++        onOverview: () => widget.onIndexChanged(widget.activeIndex),
++        onChild: (path) => widget.onChildSelected?.call(path),
++        onToggleGroup: _toggleGroup,
++      );
++    }
++
++    if (widget.overlay) {
++      return Row(
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: [
++          rail,
++          Expanded(
++            child: Stack(
++              children: [
++                Positioned.fill(child: widget.body),
++                if (_panelVisible && panel != null) ...[
++                  Positioned.fill(
++                    child: GestureDetector(
++                      behavior: HitTestBehavior.opaque,
++                      onTap: widget.onToggle,
++                      child: ColoredBox(color: panelStyle.scrim),
++                    ),
++                  ),
++                  PositionedDirectional(
++                    start: 0,
++                    top: 0,
++                    bottom: 0,
++                    child: CallbackShortcuts(
++                      bindings: {
++                        const SingleActivator(LogicalKeyboardKey.escape): () =>
++                            widget.onToggle?.call(),
++                      },
++                      child: Focus(
++                        autofocus: true,
++                        child: Material(
++                          color: panelStyle.background,
++                          elevation: panelStyle.floatingElevation,
++                          child: SizedBox(
++                            width: panelStyle.width,
++                            child: panel,
++                          ),
++                        ),
++                      ),
++                    ),
++                  ),
++                ],
++              ],
++            ),
++          ),
++        ],
++      );
++    }
++
++    return Row(
++      crossAxisAlignment: CrossAxisAlignment.stretch,
++      children: [
++        rail,
++        AnimatedSize(
++          duration: AppMotion.duration(context, AppMotionDuration.fast),
++          alignment: AlignmentDirectional.centerStart,
++          child: _panelVisible && panel != null
++              ? SizedBox(width: panelStyle.width, child: panel)
++              : const SizedBox.shrink(),
++        ),
++        Expanded(child: widget.body),
++      ],
++    );
++  }
++}
++
++/// The module icons, with the fold button above them.
++class _Rail extends StatelessWidget {
++  const _Rail({
++    required this.items,
++    required this.activeIndex,
++    required this.style,
++    required this.onIndexChanged,
++    required this.onToggle,
++    required this.panelVisible,
++  });
++
++  final List<NavBarItem> items;
++  final int activeIndex;
++  final AppSidebarStyle style;
++  final ValueChanged<int> onIndexChanged;
++  final VoidCallback? onToggle;
++  final bool panelVisible;
++
++  @override
++  Widget build(BuildContext context) {
++    return DecoratedBox(
++      decoration: BoxDecoration(
++        color: style.railBackground,
++        border: style.border,
++      ),
++      child: SafeArea(
++        child: SizedBox(
++          width: style.width,
++          child: Column(
++            children: [
++              if (onToggle != null)
++                Padding(
++                  padding: style.togglePadding,
++                  child: AppIconButton(
++                    panelVisible
++                        ? AppIcons.sidebarCollapse
++                        : AppIcons.sidebarExpand,
++                    tooltipKey: panelVisible
++                        ? ShellKeys.collapseSidebar
++                        : ShellKeys.expandSidebar,
++                    onPressed: onToggle,
++                  ),
++                ),
++              Expanded(
++                child: ListView.separated(
++                  padding: style.padding,
++                  itemCount: items.length,
++                  separatorBuilder: (_, _) => SizedBox(height: style.itemGap),
++                  itemBuilder: (context, index) {
++                    final selected = index == activeIndex;
++                    final hasPanel = items[index].children.isNotEmpty;
++                    return _RailItem(
++                      item: items[index],
++                      selected: selected,
++                      // Only the module you are on and that has a panel
++                      // folds it by a second tap.
++                      hint: selected && hasPanel
++                          ? (panelVisible
++                                ? ShellKeys.foldMenuHint
++                                : ShellKeys.unfoldMenuHint)
++                          : null,
++                      style: style,
++                      onTap: () => onIndexChanged(index),
++                    );
++                  },
++                ),
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++class _RailItem extends StatelessWidget {
++  const _RailItem({
++    required this.item,
++    required this.selected,
++    required this.hint,
++    required this.style,
++    required this.onTap,
++  });
++
++  final NavBarItem item;
++  final bool selected;
++  final AppKey? hint;
++  final AppSidebarStyle style;
++  final VoidCallback onTap;
++
++  @override
++  Widget build(BuildContext context) {
++    final label = item.label.tr(context: context);
++    final side = style.itemMinHeight;
++    final color = style.itemForeground(selected: selected);
++    return Semantics(
++      label: label,
++      hint: hint?.tr(context: context),
++      button: true,
++      selected: selected,
++      onTap: onTap,
++      child: ExcludeSemantics(
++        child: Center(
++          child: Tooltip(
++            message: label,
++            child: SizedBox(
++              width: side,
++              height: side,
++              child: Material(
++                color: style.itemBackground(selected: selected),
++                shape: const CircleBorder(),
++                child: InkWell(
++                  customBorder: const CircleBorder(),
++                  onTap: onTap,
++                  child: Center(
++                    child: AppIcon.fixed(
++                      selected ? (item.activeIcon ?? item.icon) : item.icon,
++                      pixelSize: style.iconSize,
++                      color: color,
++                    ),
++                  ),
++                ),
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++/// The pages of one module: its title, the "Overview" row, then the headings.
++class _Panel extends StatelessWidget {
++  const _Panel({
++    required this.item,
++    required this.overviewSelected,
++    required this.activePath,
++    required this.closedGroups,
++    required this.style,
++    required this.onOverview,
++    required this.onChild,
++    required this.onToggleGroup,
++  });
++
++  final NavBarItem item;
++  final bool overviewSelected;
++  final String? activePath;
++  final Set<String> closedGroups;
++  final AppSidebarStyle style;
++  final VoidCallback onOverview;
++  final ValueChanged<String> onChild;
++  final ValueChanged<String> onToggleGroup;
++
++  @override
++  Widget build(BuildContext context) {
++    return DecoratedBox(
++      decoration: BoxDecoration(color: style.background, border: style.border),
++      child: SafeArea(
++        child: Column(
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          children: [
++            Padding(
++              padding: style.padding,
++              child: AppText(
++                item.label,
++                maxLines: 1,
++                overflow: TextOverflow.ellipsis,
++                type: AppTextType.titleSmall,
++              ),
++            ),
++            Expanded(
++              child: ListView(
++                padding: style.padding,
++                children: [
++                  _PanelRow(
++                    icon: item.icon,
++                    label: ShellKeys.overview,
++                    selected: overviewSelected,
++                    style: style,
++                    onTap: onOverview,
++                  ),
++                  for (final group in item.groups)
++                    _Group(
++                      group: group,
++                      open: !closedGroups.contains(
++                        AppDoubleSidebar.groupId(item, group),
++                      ),
++                      activePath: activePath,
++                      style: style,
++                      onToggle: () =>
++                          onToggleGroup(AppDoubleSidebar.groupId(item, group)),
++                      onChild: onChild,
++                    ),
++                ],
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++/// One heading and its pages. A group without a title has no heading and
++/// cannot be folded.
++class _Group extends StatelessWidget {
++  const _Group({
++    required this.group,
++    required this.open,
++    required this.activePath,
++    required this.style,
++    required this.onToggle,
++    required this.onChild,
++  });
++
++  final NavBarGroup group;
++  final bool open;
++  final String? activePath;
++  final AppSidebarStyle style;
++  final VoidCallback onToggle;
++  final ValueChanged<String> onChild;
++
++  @override
++  Widget build(BuildContext context) {
++    final title = group.title;
++    final showChildren = title == null || open;
++    return Padding(
++      padding: EdgeInsets.only(top: style.groupGap),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: [
++          if (title != null)
++            _GroupHeading(
++              title: title,
++              open: open,
++              style: style,
++              onTap: onToggle,
++            ),
++          AnimatedSize(
++            duration: AppMotion.duration(context, AppMotionDuration.fast),
++            alignment: AlignmentDirectional.topStart,
++            child: showChildren
++                ? Column(
++                    crossAxisAlignment: CrossAxisAlignment.stretch,
++                    children: [
++                      for (final child in group.children)
++                        Padding(
++                          padding: EdgeInsets.only(top: style.itemGap),
++                          child: _PanelRow(
++                            icon: child.icon,
++                            label: child.label,
++                            selected: AppSidebar.isChildActive(
++                              child,
++                              activePath,
++                            ),
++                            style: style,
++                            onTap: () => onChild(child.path),
++                          ),
++                        ),
++                    ],
++                  )
++                : const SizedBox(width: double.infinity),
++          ),
++        ],
++      ),
++    );
++  }
++}
++
++class _GroupHeading extends StatelessWidget {
++  const _GroupHeading({
++    required this.title,
++    required this.open,
++    required this.style,
++    required this.onTap,
++  });
++
++  final AppKey title;
++  final bool open;
++  final AppSidebarStyle style;
++  final VoidCallback onTap;
++
++  @override
++  Widget build(BuildContext context) {
++    final color = style.groupHeadingForeground;
++    final label = title.tr(context: context);
++    return Tooltip(
++      message: (open ? ShellKeys.collapseSection : ShellKeys.expandSection).tr(
++        context: context,
++      ),
++      child: Semantics(
++        label: label,
++        button: true,
++        expanded: open,
++        onTap: onTap,
++        child: ExcludeSemantics(
++          child: InkWell(
++            borderRadius: style.itemRadius,
++            onTap: onTap,
++            child: Padding(
++              padding: style.groupHeadingPadding,
++              child: Row(
++                children: [
++                  Expanded(
++                    child: AppText(
++                      title,
++                      maxLines: 1,
++                      overflow: TextOverflow.ellipsis,
++                      type: AppTextType.labelSmall,
++                      color: color,
++                    ),
++                  ),
++                  AppIcon.fixed(
++                    open ? AppIcons.collapse : AppIcons.expand,
++                    pixelSize: style.chevronSize,
++                    color: color,
++                  ),
++                ],
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++/// One page link: the "Overview" row or a child.
++class _PanelRow extends StatelessWidget {
++  const _PanelRow({
++    required this.icon,
++    required this.label,
++    required this.selected,
++    required this.style,
++    required this.onTap,
++  });
++
++  final AppIconData icon;
++  final AppKey label;
++  final bool selected;
++  final AppSidebarStyle style;
++  final VoidCallback onTap;
++
++  @override
++  Widget build(BuildContext context) {
++    final color = style.itemForeground(selected: selected);
++    return Semantics(
++      label: label.tr(context: context),
++      button: true,
++      selected: selected,
++      onTap: onTap,
++      child: ExcludeSemantics(
++        child: Material(
++          color: style.itemBackground(selected: selected),
++          borderRadius: style.itemRadius,
++          child: InkWell(
++            borderRadius: style.itemRadius,
++            onTap: onTap,
++            child: ConstrainedBox(
++              constraints: BoxConstraints(minHeight: style.itemMinHeight),
++              child: Padding(
++                padding: style.itemPadding,
++                child: Row(
++                  children: [
++                    AppIcon.fixed(
++                      icon,
++                      pixelSize: style.childIconSize,
++                      color: color,
++                    ),
++                    SizedBox(width: style.iconLabelGap),
++                    Expanded(
++                      child: AppText(
++                        label,
++                        maxLines: 1,
++                        overflow: TextOverflow.ellipsis,
++                        type: AppTextType.labelMedium,
++                        color: color,
++                      ),
++                    ),
++                  ],
++                ),
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++}
+diff --git a/lib/app/core/presentation/widgets/app_sidebar/app_sidebar.dart b/lib/app/core/presentation/widgets/app_sidebar/app_sidebar.dart
+index 8f3f43a..4f9a03c 100644
+--- a/lib/app/core/presentation/widgets/app_sidebar/app_sidebar.dart
++++ b/lib/app/core/presentation/widgets/app_sidebar/app_sidebar.dart
+@@ -10,20 +10,23 @@ import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/ap
+ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+ import 'package:flutter/rendering.dart';
+ 
+-/// Desktop navigation as a tree, optionally reduced to an icon rail.
++/// Navigation as a tree, optionally reduced to an icon rail. The phone drawer
++/// uses it; tablet and desktop use `AppDoubleSidebar`.
+ ///
+ /// * Each item with [NavBarItem.children] is a section: it opens and closes on
+ ///   its own with a chevron; the others are not touched. The chevron only
+ ///   toggles; tapping the row also opens its destination.
+-/// * Children are indented under a connecting line. The active child gets the
++/// * Children are indented under a connecting line, gathered under their
++///   headings ([NavBarItem.groups]). The first row of an open list,
++///   "Overview", opens the parent's own page. The active child gets the
+ ///   filled pill and its parent only the brand color (the selected item and
+ ///   its ancestor are both visible, never two fills).
+ /// * The section of the selected destination or active child opens by itself.
+ /// * Open sections are reported through [onOpenSectionsChanged] (the owner
+ ///   persists them) and restored from [initialOpenSections].
+ /// * Accordion: one section open at a time. One tap on a parent opens or
+-///   closes its list (it never leaves the page); a double tap opens the
+-///   parent's own page. A page without sub-items closes every list.
++///   closes its list (it never leaves the page); the "Overview" row opens
++///   the parent's own page. A page without sub-items closes every list.
+ /// * [collapsed] (icons only): a tooltip names each item; the children of the
+ ///   open section show as smaller icons under their parent.
+ /// * The owner filters items by permission before passing them.
+@@ -205,7 +208,7 @@ class _AppSidebarState extends State<AppSidebar> {
+       collapsed: widget.collapsed,
+       open: children.isEmpty ? null : open,
+       // A parent with sub-items: one tap opens/closes its list and never
+-      // leaves the page; a double tap goes to the parent's own page.
++      // leaves the page; its own page is the "Overview" row in the list.
+       onTap: () {
+         if (children.isEmpty) {
+           _closeAll();
+@@ -220,13 +223,6 @@ class _AppSidebarState extends State<AppSidebar> {
+           _toggle(item);
+         }
+       },
+-      onDoubleTap: children.isEmpty
+-          ? null
+-          : () {
+-              _interacted = true;
+-              setState(() => _setOpen(AppSidebar.sectionId(item)));
+-              widget.onIndexChanged(index);
+-            },
+       onToggle: children.isEmpty ? null : () => _toggle(item),
+     );
+ 
+@@ -279,24 +275,48 @@ class _AppSidebarState extends State<AppSidebar> {
+                       child: Column(
+                         crossAxisAlignment: CrossAxisAlignment.stretch,
+                         children: [
+-                          for (final child in children) ...[
+-                            _SidebarChild(
+-                              child: child,
+-                              selected: AppSidebar.isChildActive(
+-                                child,
+-                                widget.activePath,
+-                              ),
+-                              style: style,
+-                              onTap: () {
+-                                _interacted = true;
+-                                setState(
+-                                  () => _setOpen(AppSidebar.sectionId(item)),
+-                                );
+-                                widget.onChildSelected?.call(child.path);
+-                              },
++                          // The parent's own page as a visible row.
++                          _SidebarChild(
++                            child: NavBarChild(
++                              label: ShellKeys.overview,
++                              icon: item.icon,
++                              path: '',
+                             ),
+-                            if (child != children.last)
++                            selected: false,
++                            style: style,
++                            onTap: () {
++                              _interacted = true;
++                              setState(
++                                () => _setOpen(AppSidebar.sectionId(item)),
++                              );
++                              widget.onIndexChanged(index);
++                            },
++                          ),
++                          SizedBox(height: style.itemGap),
++                          for (final group in item.groups) ...[
++                            if (group.title != null)
++                              _SidebarGroupTitle(
++                                title: group.title!,
++                                style: style,
++                              ),
++                            for (final child in group.children) ...[
++                              _SidebarChild(
++                                child: child,
++                                selected: AppSidebar.isChildActive(
++                                  child,
++                                  widget.activePath,
++                                ),
++                                style: style,
++                                onTap: () {
++                                  _interacted = true;
++                                  setState(
++                                    () => _setOpen(AppSidebar.sectionId(item)),
++                                  );
++                                  widget.onChildSelected?.call(child.path);
++                                },
++                              ),
+                               SizedBox(height: style.itemGap),
++                            ],
+                           ],
+                         ],
+                       ),
+@@ -321,8 +341,6 @@ class _SidebarItem extends StatelessWidget {
+   final bool? open;
+   final VoidCallback onTap;
+ 
+-  /// Items with sub-items: the second tap of a double tap (opens the page).
+-  final VoidCallback? onDoubleTap;
+   final VoidCallback? onToggle;
+ 
+   const _SidebarItem({
+@@ -333,20 +351,9 @@ class _SidebarItem extends StatelessWidget {
+     required this.collapsed,
+     required this.open,
+     required this.onTap,
+-    required this.onDoubleTap,
+     required this.onToggle,
+   });
+ 
+-  /// Screen readers cannot double tap the row: give them an explicit action.
+-  Map<CustomSemanticsAction, VoidCallback>? _openPageAction(
+-    BuildContext context,
+-  ) => onDoubleTap == null
+-      ? null
+-      : {
+-          CustomSemanticsAction(label: ShellKeys.openPage.tr(context: context)):
+-              onDoubleTap!,
+-        };
+-
+   @override
+   Widget build(BuildContext context) {
+     final color = style.itemForeground(selected: selected, ancestor: ancestor);
+@@ -365,7 +372,6 @@ class _SidebarItem extends StatelessWidget {
+         button: true,
+         selected: selected || ancestor,
+         onTap: onTap,
+-        customSemanticsActions: _openPageAction(context),
+         child: ExcludeSemantics(
+           child: Center(
+             child: Tooltip(
+@@ -379,7 +385,6 @@ class _SidebarItem extends StatelessWidget {
+                   child: InkWell(
+                     customBorder: const CircleBorder(),
+                     onTap: onTap,
+-                    onDoubleTap: onDoubleTap,
+                     child: Center(child: icon),
+                   ),
+                 ),
+@@ -396,7 +401,6 @@ class _SidebarItem extends StatelessWidget {
+       selected: selected || ancestor,
+       expanded: open,
+       onTap: onTap,
+-      customSemanticsActions: _openPageAction(context),
+       child: ExcludeSemantics(
+         child: Material(
+           color: style.itemBackground(selected: selected),
+@@ -404,7 +408,6 @@ class _SidebarItem extends StatelessWidget {
+           child: InkWell(
+             borderRadius: style.itemRadius,
+             onTap: onTap,
+-            onDoubleTap: onDoubleTap,
+             child: ConstrainedBox(
+               constraints: BoxConstraints(minHeight: style.itemMinHeight),
+               child: Padding(
+@@ -596,3 +599,27 @@ class _SidebarChild extends StatelessWidget {
+     );
+   }
+ }
++
++/// A heading between groups of children (not tappable; the groups of the
++/// double sidebar fold, here the drawer list is short enough not to).
++class _SidebarGroupTitle extends StatelessWidget {
++  const _SidebarGroupTitle({required this.title, required this.style});
++
++  final AppKey title;
++  final AppSidebarStyle style;
++
++  @override
++  Widget build(BuildContext context) => Semantics(
++    header: true,
++    child: Padding(
++      padding: style.groupHeadingPadding,
++      child: AppText(
++        title,
++        maxLines: 1,
++        overflow: TextOverflow.ellipsis,
++        type: AppTextType.labelSmall,
++        color: style.groupHeadingForeground,
++      ),
++    ),
++  );
++}
+diff --git a/lib/app/core/presentation/widgets/app_sidebar/app_sidebar_style.dart b/lib/app/core/presentation/widgets/app_sidebar/app_sidebar_style.dart
+index 6f175e6..94372b7 100644
+--- a/lib/app/core/presentation/widgets/app_sidebar/app_sidebar_style.dart
++++ b/lib/app/core/presentation/widgets/app_sidebar/app_sidebar_style.dart
+@@ -15,6 +15,7 @@ class AppSidebarStyle {
+   const AppSidebarStyle(this.context, {this.collapsed = false});
+ 
+   static const _width = AppComponentSize(240, 256, 272);
++  static const _scrimOpacity = 0.32;
+ 
+   ColorScheme get _scheme => Theme.of(context).colorScheme;
+   AppSaasColors get _saas => context.ui.theme.saasColors;
+@@ -71,6 +72,29 @@ class AppSidebarStyle {
+       ? ancestorForeground
+       : foreground;
+ 
++  // ─── Double sidebar (module rail + page panel) ────────────────────────────
++
++  /// The module rail sits a step darker than the panel beside it.
++  Color get railBackground => _scheme.surfaceContainerLow;
++
++  /// Dims the page behind a panel that floats over it (tablet).
++  Color get scrim => _scheme.scrim.withValues(alpha: _scrimOpacity);
++
++  /// Shadow of the floating panel.
++  double get floatingElevation => context.ui.shadow.value(AppElevation.lg);
++
++  /// A group heading is quieter than an item and never looks selected.
++  Color get groupHeadingForeground => _scheme.onSurfaceVariant;
++
++  EdgeInsetsDirectional get groupHeadingPadding =>
++      EdgeInsetsDirectional.symmetric(
++        horizontal: Rh.spacing(context, AppSpacing.smMd),
++        vertical: Rh.spacing(context, AppSpacing.xs),
++      );
++
++  /// Space above a group heading, to set the groups apart.
++  double get groupGap => Rh.spacing(context, AppSpacing.sm);
++
+   BorderDirectional get border =>
+       BorderDirectional(end: BorderSide(color: _scheme.outlineVariant));
+ }
+diff --git a/lib/app/core/storage/shared_preferences/app_settings_manager.dart b/lib/app/core/storage/shared_preferences/app_settings_manager.dart
+index 6902254..2259bcf 100644
+--- a/lib/app/core/storage/shared_preferences/app_settings_manager.dart
++++ b/lib/app/core/storage/shared_preferences/app_settings_manager.dart
+@@ -83,6 +83,20 @@ class AppSettingsManager {
+     return raw.split(',').where((id) => id.isNotEmpty).toSet();
+   }
+ 
++  /// Sidebar headings the user folded; every heading is open by default.
++  Future<void> setSidebarClosedGroups(Set<String> ids) async {
++    await storage.write<String>(
++      StorageKeys.sidebarClosedGroups,
++      (ids.toList()..sort()).join(','),
++    );
++  }
++
++  Future<Set<String>> getSidebarClosedGroups() async {
++    final raw = await storage.read<String>(StorageKeys.sidebarClosedGroups);
++    if (raw == null || raw.isEmpty) return <String>{};
++    return raw.split(',').where((id) => id.isNotEmpty).toSet();
++  }
++
+   // ─── Onboarding ────────────────────────────────────────────────────────────
+   Future<void> setOnboarded() async {
+     await storage.write<bool>(StorageKeys.onboardingKey, true);
+diff --git a/lib/app/core/storage/storage_keys.dart b/lib/app/core/storage/storage_keys.dart
+index c1d54d4..3c6fb3c 100644
+--- a/lib/app/core/storage/storage_keys.dart
++++ b/lib/app/core/storage/storage_keys.dart
+@@ -24,6 +24,11 @@ class StorageKeys {
+   static const StorageKey sidebarOpenSections = StorageKey(
+     'sidebar_open_sections',
+   );
++
++  /// Sidebar headings the user folded (comma-separated ids).
++  static const StorageKey sidebarClosedGroups = StorageKey(
++    'sidebar_closed_groups',
++  );
+   static const StorageKey tokenKey = StorageKey('auth_token');
+   static const StorageKey accessToken = StorageKey('auth_token');
+   static const StorageKey refreshToken = StorageKey('refreshToken');
+diff --git a/lib/app/shell/app_shell.dart b/lib/app/shell/app_shell.dart
+index 312eab8..b72cd9a 100644
+--- a/lib/app/shell/app_shell.dart
++++ b/lib/app/shell/app_shell.dart
+@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
+ import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_scope_selector/scope_selector.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_shell/app_shell_top_bar.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+ import 'package:accounting_software/app/shell/destinations.dart';
+@@ -261,37 +262,24 @@ class AppShell extends StatelessWidget {
+         : null;
+     final topBar = buildTopBar();
+ 
+-    Widget withSideNav(Widget nav) => Scaffold(
++    // Tablet and desktop: the module rail plus the page panel. On a tablet the
++    // panel floats over the page (`overlay`) and starts folded.
++    Widget withDoubleSidebar({bool overlay = false}) => Scaffold(
+       appBar: topBar,
+-      body: Row(
+-        children: [
+-          nav,
+-          Expanded(child: shellContent),
+-        ],
++      body: _PersistedDoubleSidebar(
++        items: items,
++        activeIndex: current < 0 ? 0 : current,
++        onIndexChanged: onSelect,
++        body: shellContent,
++        settingsManager: settingsManager,
++        collapsible: overlay || supportsCollapsibleSidebar,
++        overlay: overlay,
++        activePath: _activePath(context),
++        activeIsBranchRoot: _isAtBranchRoot(context),
++        onChildSelected: (path) => context.go(path),
+       ),
+     );
+ 
+-    Widget sidebar({bool startCollapsed = false}) => settingsManager != null
+-        ? _PersistedSidebar(
+-            items: items,
+-            activeIndex: current < 0 ? 0 : current,
+-            onIndexChanged: onSelect,
+-            settingsManager: settingsManager!,
+-            collapsible: startCollapsed || supportsCollapsibleSidebar,
+-            startCollapsed: startCollapsed,
+-            activePath: _activePath(context),
+-            activeIsBranchRoot: _isAtBranchRoot(context),
+-            onChildSelected: (path) => context.go(path),
+-          )
+-        : AppSidebar(
+-            items: items,
+-            activeIndex: current < 0 ? 0 : current,
+-            onIndexChanged: onSelect,
+-            collapsed: startCollapsed,
+-            activePath: _activePath(context),
+-            onChildSelected: (path) => context.go(path),
+-          );
+-
+     return AccessStatusGate(
+       signOutLabel: AuthKeys.signOut,
+       onSignOut: () async {
+@@ -368,56 +356,69 @@ class AppShell extends StatelessWidget {
+                     ),
+             );
+           },
+-          // A tablet gets the same sidebar, icon-only until the user opens it.
+-          tablet: (_) => withSideNav(sidebar(startCollapsed: true)),
+-          desktop: (_) => withSideNav(sidebar()),
++          // A tablet gets the same two steps, with the panel folded until the
++          // user opens it (it then floats over the page).
++          tablet: (_) => withDoubleSidebar(overlay: true),
++          desktop: (_) => withDoubleSidebar(),
+         ),
+       ),
+     );
+   }
+ }
+ 
+-/// The desktop sidebar with its preferences: the open sections are always
+-/// restored and saved; collapsing is offered only where [collapsible].
++/// The tablet and desktop sidebar with its preferences: the folded headings
++/// are always restored and saved; folding the panel is offered only where
++/// [collapsible].
++///
++/// What a tap does (VS Code activity bar as the precedent):
+ ///
+-/// Where it collapses: a tap on the page already shown folds the sidebar when
+-/// open and opens it when folded; on the folded rail any other icon navigates
+-/// and opens it, and a parent opens it with its list unfolded.
+-class _PersistedSidebar extends StatefulWidget {
+-  const _PersistedSidebar({
++/// * the module you are on, at its root page: folds / unfolds its panel, no
++///   navigation (a module without sub-pages has nothing to fold: no-op);
++/// * the module you are on, deeper (a sub-page or a detail): goes back to the
++///   module's page and shows the panel;
++/// * another module: goes there and shows its panel if it has one;
++/// * the active page in the panel: folds the panel (focus mode); another page
++///   navigates, and on a tablet the floating panel closes after the choice.
++///
++/// The desktop choice is saved; on a tablet (`overlay`) the panel always
++/// starts folded and its state is not saved, because the saved choice belongs
++/// to the docked panel.
++class _PersistedDoubleSidebar extends StatefulWidget {
++  const _PersistedDoubleSidebar({
+     required this.items,
+     required this.activeIndex,
+     required this.onIndexChanged,
+-    required this.settingsManager,
++    required this.body,
+     required this.collapsible,
+-    this.startCollapsed = false,
++    required this.overlay,
++    this.settingsManager,
+     this.activePath,
+     this.activeIsBranchRoot = false,
+     this.onChildSelected,
+   });
+ 
+-  final String? activePath;
+-
+-  /// The shown page is the root of its branch (see AppShell).
+-  final bool activeIsBranchRoot;
+-  final ValueChanged<String>? onChildSelected;
+   final List<NavBarItem> items;
+   final int activeIndex;
+   final ValueChanged<int> onIndexChanged;
+-  final AppSettingsManager settingsManager;
++  final Widget body;
+   final bool collapsible;
++  final bool overlay;
++  final AppSettingsManager? settingsManager;
++  final String? activePath;
+ 
+-  /// The collapsed state when nothing was saved yet (tablet: icon-only).
+-  final bool startCollapsed;
++  /// The shown page is the root of its branch (see AppShell).
++  final bool activeIsBranchRoot;
++  final ValueChanged<String>? onChildSelected;
+ 
+   @override
+-  State<_PersistedSidebar> createState() => _PersistedSidebarState();
++  State<_PersistedDoubleSidebar> createState() =>
++      _PersistedDoubleSidebarState();
+ }
+ 
+-class _PersistedSidebarState extends State<_PersistedSidebar> {
+-  late bool _collapsed = widget.startCollapsed;
++class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
++  late bool _collapsed = widget.overlay;
+   bool _restored = false;
+-  Set<String> _openSections = const {};
++  Set<String> _closedGroups = const {};
+ 
+   @override
+   void initState() {
+@@ -426,15 +427,17 @@ class _PersistedSidebarState extends State<_PersistedSidebar> {
+   }
+ 
+   Future<void> _restore() async {
+-    final collapsed = widget.collapsible
+-        ? await widget.settingsManager.getSidebarCollapsedOrNull() ??
+-              widget.startCollapsed
+-        : widget.startCollapsed;
+-    final open = await widget.settingsManager.getSidebarOpenSections();
++    final settings = widget.settingsManager;
++    final collapsed = settings != null && widget.collapsible && !widget.overlay
++        ? await settings.getSidebarCollapsedOrNull() ?? false
++        : widget.overlay;
++    final closed = settings == null
++        ? <String>{}
++        : await settings.getSidebarClosedGroups();
+     if (!mounted) return;
+     setState(() {
+       _collapsed = collapsed;
+-      _openSections = open;
++      _closedGroups = closed;
+       _restored = true;
+     });
+   }
+@@ -442,29 +445,29 @@ class _PersistedSidebarState extends State<_PersistedSidebar> {
+   Future<void> _toggle() async {
+     final collapsed = !_collapsed;
+     setState(() => _collapsed = collapsed);
+-    await widget.settingsManager.setSidebarCollapsed(collapsed);
++    if (!widget.overlay) {
++      await widget.settingsManager?.setSidebarCollapsed(collapsed);
++    }
+   }
+ 
+-  /// The folded rail: any tap opens the sidebar (see [_onItem], [_onChild]).
+-  bool get _foldedAndReady => _restored && widget.collapsible && _collapsed;
+-
+-  /// The page already shown, reached from a leaf item: tapping it toggles the
+-  /// sidebar instead of navigating.
+-  bool _isCurrentLeafAtRoot(int index) {
+-    if (!widget.activeIsBranchRoot || index != widget.activeIndex) return false;
+-    return widget.items[index].children.isEmpty;
+-  }
++  bool _hasPanel(int index) =>
++      index >= 0 &&
++      index < widget.items.length &&
++      widget.items[index].children.isNotEmpty;
+ 
+   void _onItem(int index) {
+     if (!_restored || !widget.collapsible) {
+       widget.onIndexChanged(index);
+       return;
+     }
+-    if (_isCurrentLeafAtRoot(index)) {
+-      _toggle(); // opens when folded, folds when open
++    final hasPanel = _hasPanel(index);
++    if (index == widget.activeIndex && widget.activeIsBranchRoot) {
++      // The page already shown: fold or unfold its panel; never navigate (a
++      // reselect would reset the page).
++      if (hasPanel) _toggle();
+       return;
+     }
+-    if (_foldedAndReady) _toggle(); // another page from the rail: open it
++    if (hasPanel && _collapsed) _toggle(); // show the pages of that module
+     widget.onIndexChanged(index);
+   }
+ 
+@@ -480,24 +483,29 @@ class _PersistedSidebarState extends State<_PersistedSidebar> {
+       widget.onChildSelected?.call(path);
+       return;
+     }
+-    final wasFolded = _collapsed;
+-    if (wasFolded || _isActivePath(path)) _toggle();
+-    if (!_isActivePath(path)) widget.onChildSelected?.call(path);
++    if (_isActivePath(path)) {
++      _toggle(); // the page you are on: fold the panel
++      return;
++    }
++    widget.onChildSelected?.call(path);
++    if (widget.overlay && !_collapsed) _toggle(); // a floating panel closes
+   }
+ 
+   @override
+-  Widget build(BuildContext context) => AppSidebar(
++  Widget build(BuildContext context) => AppDoubleSidebar(
+     items: widget.items,
+     activeIndex: widget.activeIndex,
+     onIndexChanged: _onItem,
++    body: widget.body,
+     collapsed: _collapsed,
++    overlay: widget.overlay,
+     onToggle: _restored && widget.collapsible ? _toggle : null,
+     activePath: widget.activePath,
+     onChildSelected: _onChild,
+-    initialOpenSections: _openSections,
+-    onOpenSectionsChanged: (open) {
+-      _openSections = open;
+-      widget.settingsManager.setSidebarOpenSections(open);
++    initialClosedGroups: _closedGroups,
++    onClosedGroupsChanged: (closed) {
++      _closedGroups = closed;
++      widget.settingsManager?.setSidebarClosedGroups(closed);
+     },
+   );
+ }
+diff --git a/lib/app/shell/destinations.dart b/lib/app/shell/destinations.dart
+index fee5c34..1f5bb88 100644
+--- a/lib/app/shell/destinations.dart
++++ b/lib/app/shell/destinations.dart
+@@ -55,92 +55,115 @@ const appDestinations = [
+       icon: AppIcons.catalog,
+       activeIcon: AppIcons.catalog,
+       label: NavKeys.catalog,
+-      // Sidebar-only sub-entries; the hub itself is the parent item.
++      // Sidebar-only sub-entries; the hub itself is the parent item. They sit
++      // under the same three headings as the catalog hub page
++      // (`catalog_hub_areas.dart`). Nothing is hidden: the headings only
++      // organize the list.
+       children: [
++        // ── Product definition ──
+         NavBarChild(
++          group: CatalogHubKeys.groupProductDefinition,
+           label: BrandsKeys.title,
+           icon: AppIcons.brands,
+           path: '/catalog/brands',
+         ),
+         NavBarChild(
+-          label: UnitsKeys.title,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/units',
++          group: CatalogHubKeys.groupProductDefinition,
++          label: CategoriesKeys.title,
++          icon: AppIcons.categories,
++          path: '/catalog/categories',
+         ),
+         NavBarChild(
+-          label: OptionSetsKeys.title,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/option-sets',
++          group: CatalogHubKeys.groupProductDefinition,
++          label: ProductTypesKeys.title,
++          icon: AppIcons.productTypes,
++          path: '/catalog/product-types',
++        ),
++        NavBarChild(
++          group: CatalogHubKeys.groupProductDefinition,
++          label: UnitsKeys.title,
++          icon: AppIcons.units,
++          path: '/catalog/units',
+         ),
++        // ── Properties and specifications ──
+         NavBarChild(
++          group: CatalogHubKeys.groupProperties,
+           label: AttributesKeys.title,
+-          icon: AppIcons.catalog,
++          icon: AppIcons.attributes,
+           path: '/catalog/attributes',
+         ),
+         NavBarChild(
++          group: CatalogHubKeys.groupProperties,
++          label: OptionSetsKeys.title,
++          icon: AppIcons.optionSets,
++          path: '/catalog/option-sets',
++        ),
++        NavBarChild(
++          group: CatalogHubKeys.groupProperties,
+           label: SizeSystemsKeys.systemsTitle,
+-          icon: AppIcons.catalog,
++          icon: AppIcons.sizeSystems,
+           path: '/catalog/size-systems',
+         ),
+         NavBarChild(
++          group: CatalogHubKeys.groupProperties,
+           label: ColorsKeys.title,
+           icon: AppIcons.colors,
+           path: '/catalog/colors',
+         ),
+         NavBarChild(
+-          label: CategoriesKeys.title,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/categories',
+-        ),
+-        NavBarChild(
+-          label: GendersKeys.title,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/genders',
+-        ),
+-        NavBarChild(
+-          label: AgeGroupsKeys.title,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/age-groups',
++          group: CatalogHubKeys.groupProperties,
++          label: CatalogHubKeys.materialsTitle,
++          icon: AppIcons.materials,
++          path: '/catalog/materials',
+         ),
+         NavBarChild(
+-          label: ProductTypesKeys.title,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/product-types',
++          group: CatalogHubKeys.groupProperties,
++          label: CatalogHubKeys.fabricTypesTitle,
++          icon: AppIcons.fabricTypes,
++          path: '/catalog/fabric-types',
+         ),
++        // ── Descriptive classification ──
+         NavBarChild(
++          group: CatalogHubKeys.groupClassification,
+           label: TagsKeys.title,
+           icon: AppIcons.tags,
+           path: '/catalog/tags',
+         ),
+         NavBarChild(
++          group: CatalogHubKeys.groupClassification,
+           label: CatalogHubKeys.careInstructionsTitle,
+-          icon: AppIcons.catalog,
++          icon: AppIcons.careInstructions,
+           path: '/catalog/care-instructions',
+         ),
+         NavBarChild(
++          group: CatalogHubKeys.groupClassification,
+           label: SeasonsKeys.title,
+-          icon: AppIcons.catalog,
++          icon: AppIcons.seasons,
+           path: '/catalog/seasons',
+         ),
+         NavBarChild(
++          group: CatalogHubKeys.groupClassification,
+           label: CollectionsKeys.title,
+-          icon: AppIcons.catalog,
++          icon: AppIcons.collections,
+           path: '/catalog/collections',
+         ),
+         NavBarChild(
+-          label: CatalogHubKeys.materialsTitle,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/materials',
++          group: CatalogHubKeys.groupClassification,
++          label: SportsKeys.title,
++          icon: AppIcons.sports,
++          path: '/catalog/sports',
+         ),
+         NavBarChild(
+-          label: CatalogHubKeys.fabricTypesTitle,
+-          icon: AppIcons.catalog,
+-          path: '/catalog/fabric-types',
++          group: CatalogHubKeys.groupClassification,
++          label: GendersKeys.title,
++          icon: AppIcons.genders,
++          path: '/catalog/genders',
+         ),
+         NavBarChild(
+-          label: SportsKeys.title,
+-          icon: AppIcons.sports,
+-          path: '/catalog/sports',
++          group: CatalogHubKeys.groupClassification,
++          label: AgeGroupsKeys.title,
++          icon: AppIcons.ageGroups,
++          path: '/catalog/age-groups',
+         ),
+       ],
+     ),
+diff --git a/test/core/presentation/widgets/app_sidebar/app_double_sidebar_test.dart b/test/core/presentation/widgets/app_sidebar/app_double_sidebar_test.dart
+new file mode 100644
+index 0000000..0604fea
+--- /dev/null
++++ b/test/core/presentation/widgets/app_sidebar/app_double_sidebar_test.dart
+@@ -0,0 +1,219 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++import '../../../../helpers/localized_app.dart';
++
++import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
++import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
++import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
++import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
++import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
++
++const _items = [
++  NavBarItem.icons(icon: AppIcons.home, label: NavKeys.home),
++  NavBarItem.icons(
++    icon: AppIcons.catalog,
++    label: NavKeys.catalog,
++    children: [
++      NavBarChild(
++        label: BrandsKeys.title,
++        icon: AppIcons.brands,
++        path: '/catalog/brands',
++        group: CatalogHubKeys.groupProductDefinition,
++      ),
++      NavBarChild(
++        label: SeasonsKeys.title,
++        icon: AppIcons.seasons,
++        path: '/catalog/seasons',
++        group: CatalogHubKeys.groupClassification,
++      ),
++    ],
++  ),
++];
++
++Future<void> _pump(
++  WidgetTester tester, {
++  int activeIndex = 1,
++  String? activePath,
++  bool collapsed = false,
++  bool overlay = false,
++  VoidCallback? onToggle,
++  ValueChanged<int>? onIndex,
++  ValueChanged<String>? onChild,
++  Set<String> closed = const {},
++  ValueChanged<Set<String>>? onClosed,
++  Widget? body,
++}) async {
++  tester.view.physicalSize = const Size(1400, 900);
++  tester.view.devicePixelRatio = 1;
++  addTearDown(tester.view.reset);
++  await tester.pumpWidget(
++    buildTestApp(
++      home: Scaffold(
++        body: AppDoubleSidebar(
++          items: _items,
++          activeIndex: activeIndex,
++          onIndexChanged: onIndex ?? (_) {},
++          activePath: activePath,
++          onChildSelected: onChild,
++          collapsed: collapsed,
++          overlay: overlay,
++          onToggle: onToggle,
++          initialClosedGroups: closed,
++          onClosedGroupsChanged: onClosed,
++          body: body ?? const Text('page body'),
++        ),
++      ),
++    ),
++  );
++  await tester.pumpAndSettle();
++}
++
++void main() {
++  setUpAll(() => useTranslations(const Locale('en')));
++
++  testWidgets('shows the rail, the panel and the page body', (tester) async {
++    await _pump(tester);
++    expect(find.byTooltip('home'), findsOneWidget);
++    expect(find.byTooltip('Catalog'), findsOneWidget);
++    expect(find.text('Brands'), findsOneWidget);
++    expect(find.text('Seasons'), findsOneWidget);
++    expect(find.text('page body'), findsOneWidget);
++  });
++
++  testWidgets('every child sits under the heading of its group', (
++    tester,
++  ) async {
++    await _pump(tester);
++    expect(find.text(CatalogHubKeys.groupProductDefinition.en), findsOneWidget);
++    expect(find.text(CatalogHubKeys.groupClassification.en), findsOneWidget);
++    expect(find.text(CatalogHubKeys.groupProperties.en), findsNothing);
++  });
++
++  testWidgets('a module without sub-pages has no panel', (tester) async {
++    await _pump(tester, activeIndex: 0);
++    expect(find.text('Brands'), findsNothing);
++    expect(find.text(ShellKeys.overview.en), findsNothing);
++    expect(find.text('page body'), findsOneWidget);
++  });
++
++  testWidgets('collapsed hides the panel but keeps the rail', (tester) async {
++    await _pump(tester, collapsed: true);
++    expect(find.text('Brands'), findsNothing);
++    expect(find.byTooltip('Catalog'), findsOneWidget);
++    expect(find.text('page body'), findsOneWidget);
++  });
++
++  testWidgets('a rail icon reports its index', (tester) async {
++    final taps = <int>[];
++    await _pump(tester, onIndex: taps.add);
++    await tester.tap(find.byTooltip('home'));
++    expect(taps, [0]);
++  });
++
++  testWidgets('the Overview row reports the active module', (tester) async {
++    final taps = <int>[];
++    await _pump(tester, onIndex: taps.add);
++    await tester.tap(find.text(ShellKeys.overview.en));
++    expect(taps, [1]);
++  });
++
++  testWidgets('a child reports its path', (tester) async {
++    String? opened;
++    await _pump(tester, onChild: (path) => opened = path);
++    await tester.tap(find.text('Seasons'));
++    expect(opened, '/catalog/seasons');
++  });
++
++  testWidgets('the fold button shows only when the owner allows folding', (
++    tester,
++  ) async {
++    await _pump(tester);
++    expect(find.byTooltip(ShellKeys.collapseSidebar.en), findsNothing);
++
++    var toggles = 0;
++    await _pump(tester, onToggle: () => toggles++);
++    await tester.tap(find.byTooltip(ShellKeys.collapseSidebar.en));
++    expect(toggles, 1);
++
++    await _pump(tester, collapsed: true, onToggle: () {});
++    expect(find.byTooltip(ShellKeys.expandSidebar.en), findsOneWidget);
++  });
++
++  testWidgets('no fold button on a module without a panel', (tester) async {
++    await _pump(tester, activeIndex: 0, onToggle: () {});
++    expect(find.byTooltip(ShellKeys.collapseSidebar.en), findsNothing);
++    expect(find.byTooltip(ShellKeys.expandSidebar.en), findsNothing);
++  });
++
++  group('headings', () {
++    testWidgets('fold on their own and report the folded set', (tester) async {
++      Set<String>? reported;
++      await _pump(tester, onClosed: (closed) => reported = closed);
++      await tester.tap(find.text(CatalogHubKeys.groupProductDefinition.en));
++      await tester.pumpAndSettle();
++      expect(find.text('Brands'), findsNothing);
++      expect(find.text('Seasons'), findsOneWidget);
++      expect(reported, {
++        'nav.catalog/${CatalogHubKeys.groupProductDefinition.key}',
++      });
++
++      await tester.tap(find.text(CatalogHubKeys.groupProductDefinition.en));
++      await tester.pumpAndSettle();
++      expect(find.text('Brands'), findsOneWidget);
++      expect(reported, <String>{});
++    });
++
++    testWidgets('start folded when restored as folded', (tester) async {
++      await _pump(
++        tester,
++        closed: {'nav.catalog/${CatalogHubKeys.groupClassification.key}'},
++      );
++      expect(find.text('Seasons'), findsNothing);
++      expect(find.text('Brands'), findsOneWidget);
++    });
++
++    testWidgets('the heading holding the active page is never left folded', (
++      tester,
++    ) async {
++      await _pump(
++        tester,
++        activePath: '/catalog/seasons',
++        closed: {'nav.catalog/${CatalogHubKeys.groupClassification.key}'},
++      );
++      expect(find.text('Seasons'), findsOneWidget);
++    });
++  });
++
++  group('overlay (tablet)', () {
++    testWidgets('floats over the page with a scrim and closes on tap', (
++      tester,
++    ) async {
++      var toggles = 0;
++      await _pump(tester, overlay: true, onToggle: () => toggles++);
++      expect(find.text('Brands'), findsOneWidget);
++      expect(find.text('page body'), findsOneWidget);
++
++      // The panel is on the start side (right in RTL); the left is scrim.
++      await tester.tapAt(const Offset(50, 450));
++      expect(toggles, 1);
++    });
++
++    testWidgets('folded: only the rail and the page', (tester) async {
++      await _pump(tester, overlay: true, collapsed: true, onToggle: () {});
++      expect(find.text('Brands'), findsNothing);
++      expect(find.text('page body'), findsOneWidget);
++    });
++
++    testWidgets('Esc closes it', (tester) async {
++      var toggles = 0;
++      await _pump(tester, overlay: true, onToggle: () => toggles++);
++      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
++      expect(toggles, 1);
++    });
++  });
++}
+diff --git a/test/core/presentation/widgets/app_sidebar/app_sidebar_children_test.dart b/test/core/presentation/widgets/app_sidebar/app_sidebar_children_test.dart
+index ae0e912..c3466d4 100644
+--- a/test/core/presentation/widgets/app_sidebar/app_sidebar_children_test.dart
++++ b/test/core/presentation/widgets/app_sidebar/app_sidebar_children_test.dart
+@@ -1,6 +1,8 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter_test/flutter_test.dart';
++
+ import '../../../../helpers/localized_app.dart';
++
+ import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
+@@ -90,7 +92,7 @@ void main() {
+       tester,
+       activeIndex: 1,
+       items: [for (final destination in appDestinations) destination.item],
+-      height: 1600,
++      height: 2000,
+     );
+     await tester.pumpAndSettle();
+     expect(find.text(CatalogHubKeys.materialsTitle.en), findsOneWidget);
+@@ -130,12 +132,13 @@ void main() {
+     expect(find.text('Brands'), findsNothing);
+   });
+ 
+-  testWidgets('a double tap on a parent opens its own page', (tester) async {
++  testWidgets('the Overview row opens the parent page', (tester) async {
+     final taps = <int>[];
+     await _pump(tester, activeIndex: 0, onIndex: taps.add);
+     await tester.tap(find.text('Catalog'));
+-    await tester.pump(const Duration(milliseconds: 50));
+-    await tester.tap(find.text('Catalog'));
++    await tester.pumpAndSettle();
++    expect(taps, isEmpty);
++    await tester.tap(find.text('Overview'));
+     await tester.pumpAndSettle();
+     expect(taps, [1]);
+   });
+@@ -183,23 +186,79 @@ void main() {
+   test('the catalog destination children point at the real routes', () {
+     final catalog = appDestinations[1].item;
+     expect(catalog.children.map((child) => child.path), [
++      // Product definition
+       BrandsRoutes.brands.path,
++      CategoriesRoutes.categories.path,
++      ProductTypesRoutes.productTypes.path,
+       UnitsRoutes.units.path,
+-      OptionSetsRoutes.optionSets.path,
++      // Properties and specifications
+       AttributesRoutes.attributes.path,
++      OptionSetsRoutes.optionSets.path,
+       SizeSystemsRoutes.sizeSystems.path,
+       ColorsRoutes.colors.path,
+-      CategoriesRoutes.categories.path,
+-      GendersRoutes.genders.path,
+-      AgeGroupsRoutes.ageGroups.path,
+-      ProductTypesRoutes.productTypes.path,
++      MaterialsRoutes.materials.path,
++      FabricTypesRoutes.fabricTypes.path,
++      // Descriptive classification
+       TagsRoutes.tags.path,
+       CareInstructionsRoutes.careInstructions.path,
+       SeasonsRoutes.seasons.path,
+       CollectionsRoutes.collections.path,
+-      MaterialsRoutes.materials.path,
+-      FabricTypesRoutes.fabricTypes.path,
+       SportsRoutes.sports.path,
++      GendersRoutes.genders.path,
++      AgeGroupsRoutes.ageGroups.path,
+     ]);
+   });
++
++  test('the catalog children sit under the three hub headings, all kept', () {
++    final groups = appDestinations[1].item.groups;
++    expect(groups.map((group) => group.title), [
++      CatalogHubKeys.groupProductDefinition,
++      CatalogHubKeys.groupProperties,
++      CatalogHubKeys.groupClassification,
++    ]);
++    expect(groups.map((group) => group.children.length), [4, 6, 7]);
++    expect(
++      groups.expand((group) => group.children).length,
++      appDestinations[1].item.children.length,
++    );
++  });
++
++  test('children without a group stay in one heading-less group, in order', () {
++    const item = NavBarItem.icons(
++      icon: AppIcons.catalog,
++      label: NavKeys.catalog,
++      children: [
++        NavBarChild(label: BrandsKeys.title, icon: AppIcons.brands, path: '/a'),
++        NavBarChild(
++          label: SeasonsKeys.title,
++          icon: AppIcons.seasons,
++          path: '/b',
++          group: CatalogHubKeys.groupClassification,
++        ),
++        NavBarChild(
++          label: CollectionsKeys.title,
++          icon: AppIcons.collections,
++          path: '/c',
++        ),
++      ],
++    );
++    expect(item.groups.map((group) => group.title), [
++      null,
++      CatalogHubKeys.groupClassification,
++    ]);
++    expect(item.groups.first.children.map((child) => child.path), ['/a', '/c']);
++  });
++
++  testWidgets('the open list shows the headings of the groups', (tester) async {
++    await _pump(
++      tester,
++      activeIndex: 1,
++      items: [for (final destination in appDestinations) destination.item],
++      height: 2000,
++    );
++    await tester.pumpAndSettle();
++    expect(find.text(CatalogHubKeys.groupProductDefinition.en), findsOneWidget);
++    expect(find.text(CatalogHubKeys.groupProperties.en), findsOneWidget);
++    expect(find.text(CatalogHubKeys.groupClassification.en), findsOneWidget);
++  });
+ }
+diff --git a/test/shell/app_shell_test.dart b/test/shell/app_shell_test.dart
+index 3a9ba63..84ab3ad 100644
+--- a/test/shell/app_shell_test.dart
++++ b/test/shell/app_shell_test.dart
+@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:go_router/go_router.dart';
+ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+ import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
++
+ import '../helpers/localized_app.dart';
++
+ import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+ import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+@@ -21,6 +23,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
+ import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+ import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
+ import 'package:accounting_software/app/shell/app_shell.dart';
+ import 'package:accounting_software/app/shell/destinations.dart';
+@@ -173,12 +176,14 @@ void main() {
+       expect(scaffold.floatingActionButton, isNull);
+     });
+ 
+-    testWidgets('tablet → sidebar, icon-only by default', (tester) async {
++    testWidgets('tablet → sidebar, panel folded by default', (tester) async {
+       await _pump(tester, const Size(800, 1280));
+ 
+-      expect(find.byType(AppSidebar), findsOneWidget);
++      expect(find.byType(AppDoubleSidebar), findsOneWidget);
+       expect(
+-        tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
++        tester
++            .widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar))
++            .collapsed,
+         isTrue,
+       );
+       expect(find.byType(AppNavigationBar), findsNothing);
+@@ -187,7 +192,7 @@ void main() {
+     testWidgets('desktop → sidebar only', (tester) async {
+       await _pump(tester, const Size(1400, 900));
+ 
+-      expect(find.byType(AppSidebar), findsOneWidget);
++      expect(find.byType(AppDoubleSidebar), findsOneWidget);
+       expect(find.byType(AppNavigationBar), findsNothing);
+     });
+ 
+@@ -294,21 +299,21 @@ void main() {
+     testWidgets('600 width uses the tablet sidebar', (tester) async {
+       await _pump(tester, const Size(600, 900));
+ 
+-      expect(find.byType(AppSidebar), findsOneWidget);
++      expect(find.byType(AppDoubleSidebar), findsOneWidget);
+       expect(find.byType(AppNavigationBar), findsNothing);
+     });
+ 
+     testWidgets('900 width uses the tablet sidebar', (tester) async {
+       await _pump(tester, const Size(900, 1200));
+ 
+-      expect(find.byType(AppSidebar), findsOneWidget);
++      expect(find.byType(AppDoubleSidebar), findsOneWidget);
+       expect(find.byType(AppNavigationBar), findsNothing);
+     });
+ 
+     testWidgets('1200 width uses the desktop sidebar', (tester) async {
+       await _pump(tester, const Size(1200, 900));
+ 
+-      expect(find.byType(AppSidebar), findsOneWidget);
++      expect(find.byType(AppDoubleSidebar), findsOneWidget);
+       expect(find.byType(AppNavigationBar), findsNothing);
+     });
+   });
+diff --git a/test/shell/app_shell_windows_sidebar_test.dart b/test/shell/app_shell_windows_sidebar_test.dart
+index 3e9e797..3a4ce60 100644
+--- a/test/shell/app_shell_windows_sidebar_test.dart
++++ b/test/shell/app_shell_windows_sidebar_test.dart
+@@ -14,12 +14,13 @@ import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
+ import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
+-import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
+ import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+ import 'package:accounting_software/app/core/storage/storage_key.dart';
+ import 'package:accounting_software/app/core/storage/storage_service.dart';
+ import 'package:accounting_software/app/shell/app_shell.dart';
+ import 'package:accounting_software/app/shell/destinations.dart';
++
+ import '../helpers/localized_app.dart';
+ 
+ class _Repository implements AccessRepository {
+@@ -76,6 +77,7 @@ Future<void> _pump(
+   Size size = const Size(1400, 900),
+   String initialLocation = '/first',
+   bool secondHasChild = false,
++  bool grouped = false,
+ }) async {
+   tester.view.physicalSize = size;
+   tester.view.devicePixelRatio = 1;
+@@ -100,6 +102,7 @@ Future<void> _pump(
+                   label: ShellKeys.more,
+                   icon: MaterialIconData(Icons.circle_outlined),
+                   path: '/second/child',
++                  group: grouped ? NavKeys.person : null,
+                 ),
+               ]
+             : const [],
+@@ -163,207 +166,266 @@ Future<void> _pump(
+ void main() {
+   setUpAll(() => useTranslations(const Locale('en')));
+ 
+-  testWidgets('Windows sidebar collapses and restores its saved preference', (
+-    tester,
+-  ) async {
+-    final settings = AppSettingsManager(storage: _MemoryStorage());
+-    await _pump(tester, settings);
+-
+-    expect(
+-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
+-      isFalse,
+-    );
+-    await tester.tap(find.byTooltip(ShellKeys.collapseSidebar.en));
+-    await tester.pumpAndSettle();
+-    expect(
+-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
+-      isTrue,
+-    );
+-
+-    await tester.pumpWidget(const SizedBox.shrink());
+-    await _pump(tester, settings);
+-    expect(
+-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
+-      isTrue,
+-    );
+-    expect(find.byTooltip(ShellKeys.expandSidebar.en), findsOneWidget);
+-  });
++  bool collapsed(WidgetTester tester) =>
++      tester.widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar)).collapsed;
+ 
+-  testWidgets('open sections are saved and restored', (tester) async {
+-    final settings = AppSettingsManager(storage: _MemoryStorage());
+-    await settings.setSidebarOpenSections({'nav.home'});
+-    expect(await settings.getSidebarOpenSections(), {'nav.home'});
+-    await _pump(tester, settings);
+-    expect(tester.takeException(), isNull);
+-  });
+-
+-  testWidgets('tablet sidebar starts icon-only and opens on demand', (
+-    tester,
+-  ) async {
+-    final settings = AppSettingsManager(storage: _MemoryStorage());
+-    await _pump(tester, settings, size: const Size(800, 900));
+-    expect(
+-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
+-      isTrue,
+-    );
+-    await tester.tap(find.byTooltip(ShellKeys.expandSidebar.en));
+-    await tester.pumpAndSettle();
+-    expect(
+-      tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed,
+-      isFalse,
+-    );
+-  });
++  // Rail icons: both destinations are labelled "home", so the tooltip is
++  // found by index (0 = first, 1 = second).
++  Finder railIcon(int index) => find.byTooltip('home').at(index);
+ 
+-  group('tapping the page already shown', () {
+-    bool collapsed(WidgetTester tester) =>
+-        tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed;
+-
+-    Finder expandedItem(int index) => find
+-        .descendant(of: find.byType(AppSidebar), matching: find.text('home'))
+-        .at(index);
++  Finder childRow() => find.descendant(
++    of: find.byType(AppDoubleSidebar),
++    matching: find.text(ShellKeys.more.en),
++  );
+ 
+-    Finder iconItem(int index) => find.byTooltip('home').at(index);
++  Future<void> settle(WidgetTester tester) => tester.pumpAndSettle();
+ 
+-    testWidgets('folds an open sidebar and opens it again from the icon', (
++  group('the panel of a module with sub-pages', () {
++    testWidgets('folds with the rail button and restores its preference', (
+       tester,
+     ) async {
+       final settings = AppSettingsManager(storage: _MemoryStorage());
+-      await _pump(tester, settings);
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second',
++        secondHasChild: true,
++      );
+       expect(collapsed(tester), isFalse);
++      expect(childRow(), findsOneWidget);
+ 
+-      await tester.tap(expandedItem(0));
+-      await tester.pumpAndSettle();
++      await tester.tap(find.byTooltip(ShellKeys.collapseSidebar.en));
++      await settle(tester);
+       expect(collapsed(tester), isTrue);
+-      expect(find.text('First'), findsOneWidget);
++      expect(childRow(), findsNothing);
++      expect(await settings.getSidebarCollapsedOrNull(), isTrue);
+ 
+-      await tester.tap(iconItem(0));
+-      await tester.pumpAndSettle();
+-      expect(collapsed(tester), isFalse);
++      await tester.pumpWidget(const SizedBox.shrink());
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second',
++        secondHasChild: true,
++      );
++      expect(collapsed(tester), isTrue);
++      expect(find.byTooltip(ShellKeys.expandSidebar.en), findsOneWidget);
++    });
++
++    testWidgets('a module without sub-pages has no panel and no fold button', (
++      tester,
++    ) async {
++      final settings = AppSettingsManager(storage: _MemoryStorage());
++      await _pump(tester, settings, secondHasChild: true);
+       expect(find.text('First'), findsOneWidget);
+-      expect(find.text('Second'), findsNothing);
++      expect(find.byTooltip(ShellKeys.collapseSidebar.en), findsNothing);
++      expect(find.byTooltip(ShellKeys.expandSidebar.en), findsNothing);
+     });
+ 
+-    testWidgets('the choice is saved like the toggle button', (tester) async {
++    testWidgets('the Overview row opens the module page', (tester) async {
+       final settings = AppSettingsManager(storage: _MemoryStorage());
+-      await _pump(tester, settings);
+-      await tester.tap(expandedItem(0));
+-      await tester.pumpAndSettle();
+-      expect(await settings.getSidebarCollapsedOrNull(), isTrue);
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second/child',
++        secondHasChild: true,
++      );
++      expect(find.text('Child'), findsOneWidget);
++
++      await tester.tap(find.text(ShellKeys.overview.en));
++      await settle(tester);
++      expect(find.text('Second'), findsOneWidget);
+     });
+ 
+-    testWidgets('another page from the folded rail navigates and opens', (
++    testWidgets('a heading folds on its own and the choice is saved', (
+       tester,
+     ) async {
+       final settings = AppSettingsManager(storage: _MemoryStorage());
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second',
++        secondHasChild: true,
++        grouped: true,
++      );
++      expect(childRow(), findsOneWidget);
++
++      await tester.tap(
++        find.descendant(
++          of: find.byType(AppDoubleSidebar),
++          matching: find.text(NavKeys.person.en),
++        ),
++      );
++      await settle(tester);
++      expect(childRow(), findsNothing);
++      expect(await settings.getSidebarClosedGroups(), {'nav.home/nav.person'});
++
++      await tester.pumpWidget(const SizedBox.shrink());
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second',
++        secondHasChild: true,
++        grouped: true,
++      );
++      // Restored folded (the shown page is the module root, not a child).
++      expect(childRow(), findsNothing);
++    });
++
++    testWidgets('open sections are still saved and restored', (tester) async {
++      final settings = AppSettingsManager(storage: _MemoryStorage());
++      await settings.setSidebarOpenSections({'nav.home'});
++      expect(await settings.getSidebarOpenSections(), {'nav.home'});
+       await _pump(tester, settings);
+-      await tester.tap(expandedItem(0));
+-      await tester.pumpAndSettle();
+-      expect(collapsed(tester), isTrue);
++      expect(tester.takeException(), isNull);
++    });
++  });
+ 
+-      await tester.tap(iconItem(1));
+-      await tester.pumpAndSettle();
++  group('tapping the page already shown (desktop)', () {
++    testWidgets('the module icon at its root folds and unfolds the panel', (
++      tester,
++    ) async {
++      final settings = AppSettingsManager(storage: _MemoryStorage());
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second',
++        secondHasChild: true,
++      );
++
++      await tester.tap(railIcon(1));
++      await settle(tester);
++      expect(collapsed(tester), isTrue);
+       expect(find.text('Second'), findsOneWidget);
+-      expect(collapsed(tester), isFalse);
+ 
+-      // Open: another page navigates and keeps it open.
+-      await tester.tap(expandedItem(0));
+-      await tester.pumpAndSettle();
+-      expect(find.text('First'), findsOneWidget);
++      await tester.tap(railIcon(1));
++      await settle(tester);
+       expect(collapsed(tester), isFalse);
++      expect(find.text('Second'), findsOneWidget);
+     });
+ 
+-    testWidgets('on a detail page it returns to the root instead', (
++    testWidgets('deeper in the module the icon goes back to the module page', (
+       tester,
+     ) async {
+       final settings = AppSettingsManager(storage: _MemoryStorage());
+-      await _pump(tester, settings, initialLocation: '/first/detail');
+-      expect(find.text('Detail'), findsOneWidget);
+-
+-      await tester.tap(expandedItem(0));
+-      await tester.pumpAndSettle();
+-      expect(find.text('First'), findsOneWidget);
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second/child',
++        secondHasChild: true,
++      );
++      await tester.tap(railIcon(1));
++      await settle(tester);
++      expect(find.text('Second'), findsOneWidget);
+       expect(collapsed(tester), isFalse);
+ 
+-      // Now at the root: the same tap folds it.
+-      await tester.tap(expandedItem(0));
+-      await tester.pumpAndSettle();
++      // Now at the root: the same tap folds.
++      await tester.tap(railIcon(1));
++      await settle(tester);
+       expect(collapsed(tester), isTrue);
+     });
+ 
+-    testWidgets('the tablet rail opens from the icon of the current page', (
++    testWidgets('the active page in the panel folds it without navigating', (
+       tester,
+     ) async {
+       final settings = AppSettingsManager(storage: _MemoryStorage());
+-      await _pump(tester, settings, size: const Size(800, 900));
++      await _pump(
++        tester,
++        settings,
++        initialLocation: '/second/child',
++        secondHasChild: true,
++      );
++      await tester.tap(childRow());
++      await settle(tester);
+       expect(collapsed(tester), isTrue);
++      expect(find.text('Child'), findsOneWidget);
++      expect(await settings.getSidebarCollapsedOrNull(), isTrue);
++    });
+ 
+-      await tester.tap(iconItem(0));
+-      await tester.pumpAndSettle();
+-      expect(collapsed(tester), isFalse);
++    testWidgets('a module without sub-pages: the same tap does nothing', (
++      tester,
++    ) async {
++      final settings = AppSettingsManager(storage: _MemoryStorage());
++      await _pump(tester, settings, secondHasChild: true);
++      await tester.tap(railIcon(0));
++      await settle(tester);
++      expect(find.text('First'), findsOneWidget);
++      expect(await settings.getSidebarCollapsedOrNull(), isNull);
++    });
+ 
+-      await tester.tap(expandedItem(1));
+-      await tester.pumpAndSettle();
+-      expect(collapsed(tester), isFalse);
+-      expect(find.text('Second'), findsOneWidget);
++    testWidgets('another module navigates and shows its panel', (tester) async {
++      final settings = AppSettingsManager(storage: _MemoryStorage());
++      await settings.setSidebarCollapsed(true);
++      await _pump(tester, settings, secondHasChild: true);
++      expect(find.text('First'), findsOneWidget);
+ 
+-      await tester.tap(expandedItem(1));
+-      await tester.pumpAndSettle();
+-      expect(collapsed(tester), isTrue);
++      await tester.tap(railIcon(1));
++      await settle(tester);
++      expect(find.text('Second'), findsOneWidget);
++      expect(collapsed(tester), isFalse);
++      expect(childRow(), findsOneWidget);
+     });
+   });
+ 
+-  group('a section with sub-items', () {
+-    bool collapsed(WidgetTester tester) =>
+-        tester.widget<AppSidebar>(find.byType(AppSidebar)).collapsed;
++  group('tablet', () {
++    const tablet = Size(800, 900);
+ 
+-    testWidgets('tapping the active sub-item folds and reopens the sidebar', (
++    testWidgets('the panel starts folded and is not read from storage', (
+       tester,
+     ) async {
+       final settings = AppSettingsManager(storage: _MemoryStorage());
++      await settings.setSidebarCollapsed(false);
+       await _pump(
+         tester,
+         settings,
+-        initialLocation: '/second/child',
++        size: tablet,
++        initialLocation: '/second',
+         secondHasChild: true,
+       );
+-      expect(collapsed(tester), isFalse);
+-
+-      await tester.tap(
+-        find.descendant(
+-          of: find.byType(AppSidebar),
+-          matching: find.text(ShellKeys.more.en),
+-        ),
+-      );
+-      await tester.pumpAndSettle();
+       expect(collapsed(tester), isTrue);
+-      expect(find.text('Child'), findsOneWidget);
+-
+-      await tester.tap(find.byTooltip(ShellKeys.more.en));
+-      await tester.pumpAndSettle();
+-      expect(collapsed(tester), isFalse);
+-      expect(find.text('Child'), findsOneWidget);
++      expect(
++        tester.widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar)).overlay,
++        isTrue,
++      );
+     });
+ 
+-    testWidgets('the folded rail opens from the parent page icon', (
++    testWidgets('opens from the rail button, closes on the scrim, unsaved', (
+       tester,
+     ) async {
+       final settings = AppSettingsManager(storage: _MemoryStorage());
+       await _pump(
+         tester,
+         settings,
+-        size: const Size(800, 900),
++        size: tablet,
+         initialLocation: '/second',
+         secondHasChild: true,
+       );
++      await tester.tap(find.byTooltip(ShellKeys.expandSidebar.en));
++      await settle(tester);
++      expect(collapsed(tester), isFalse);
++      expect(childRow(), findsOneWidget);
++
++      await tester.tapAt(const Offset(50, 450));
++      await settle(tester);
+       expect(collapsed(tester), isTrue);
++      expect(await settings.getSidebarCollapsedOrNull(), isNull);
++    });
+ 
+-      await tester.tap(find.byTooltip('home').at(1));
+-      // A parent also listens for a double tap, so the single tap is
+-      // delivered after the double-tap window.
+-      await tester.pump(const Duration(milliseconds: 400));
+-      await tester.pumpAndSettle();
+-      expect(collapsed(tester), isFalse);
+-      expect(find.text('Second'), findsOneWidget);
++    testWidgets('choosing a page closes the floating panel', (tester) async {
++      final settings = AppSettingsManager(storage: _MemoryStorage());
++      await _pump(
++        tester,
++        settings,
++        size: tablet,
++        initialLocation: '/second',
++        secondHasChild: true,
++      );
++      await tester.tap(find.byTooltip(ShellKeys.expandSidebar.en));
++      await settle(tester);
++
++      await tester.tap(childRow());
++      await settle(tester);
++      expect(find.text('Child'), findsOneWidget);
++      expect(collapsed(tester), isTrue);
+     });
+   });
+ }
+diff --git a/test/shell/unsaved_changes_guard_test.dart b/test/shell/unsaved_changes_guard_test.dart
+index ef9174f..fb35f5e 100644
+--- a/test/shell/unsaved_changes_guard_test.dart
++++ b/test/shell/unsaved_changes_guard_test.dart
+@@ -17,11 +17,12 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
+ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_scope_selector/scope_selector.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
+-import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
+ import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+ import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
+ import 'package:accounting_software/app/shell/app_shell.dart';
+ import 'package:accounting_software/app/shell/destinations.dart';
++
+ import '../helpers/localized_app.dart';
+ 
+ class _Repository implements AccessRepository {
+@@ -267,7 +268,7 @@ void main() {
+       dirty: true,
+       onDiscard: () => discarded++,
+     );
+-    expect(find.byType(AppSidebar), findsOneWidget);
++    expect(find.byType(AppDoubleSidebar), findsOneWidget);
+     await tester.tap(find.byIcon(_icons[1]));
+     await tester.pumpAndSettle();
+     expect(find.byType(Dialog), findsNothing);
+@@ -292,7 +293,7 @@ void main() {
+       dirty: true,
+       onDiscard: () => discarded++,
+     );
+-    expect(find.byType(AppSidebar), findsOneWidget);
++    expect(find.byType(AppDoubleSidebar), findsOneWidget);
+     await tester.tap(find.byIcon(_icons[1]));
+     await tester.pumpAndSettle();
+     expect(find.byType(Dialog), findsNothing);
+-- 
+2.43.0
+

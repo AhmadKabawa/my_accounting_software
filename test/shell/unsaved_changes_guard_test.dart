@@ -17,11 +17,12 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scope_selector/scope_selector.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/shell/app_shell.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
+
 import '../helpers/localized_app.dart';
 
 class _Repository implements AccessRepository {
@@ -267,7 +268,7 @@ void main() {
       dirty: true,
       onDiscard: () => discarded++,
     );
-    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.byType(AppDoubleSidebar), findsOneWidget);
     await tester.tap(find.byIcon(_icons[1]));
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
@@ -292,7 +293,7 @@ void main() {
       dirty: true,
       onDiscard: () => discarded++,
     );
-    expect(find.byType(AppSidebar), findsOneWidget);
+    expect(find.byType(AppDoubleSidebar), findsOneWidget);
     await tester.tap(find.byIcon(_icons[1]));
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);

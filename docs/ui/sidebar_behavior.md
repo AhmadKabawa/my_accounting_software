@@ -1,42 +1,64 @@
 # Sidebar behavior by device
 
-Source: `lib/app/shell/app_shell.dart` (`AppShell`, `_PersistedSidebar`) and
-`lib/app/core/presentation/widgets/app_sidebar/app_sidebar.dart`. Tests:
-`test/shell/app_shell_windows_sidebar_test.dart`.
+Source: `lib/app/shell/app_shell.dart` (`AppShell`, `_PersistedDoubleSidebar`),
+`lib/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart` (tablet
+and desktop) and `app_sidebar.dart` (phone drawer). Tests:
+`test/shell/app_shell_windows_sidebar_test.dart`,
+`test/core/presentation/widgets/app_sidebar/`.
 
-| Device | Navigation | Collapse |
+## The two steps
+
+```
+ desktop   | rail | panel (pushes the page) | page ............... |
+ tablet    | rail | page ........ [panel floats over it + scrim] ... |
+ phone     | page ............... + drawer (tree) + bottom bar       |
+```
+
+* **Rail**: one icon per module (`NavBarItem`), always visible on tablet and
+  desktop. The button that folds/unfolds the panel sits on top of it.
+* **Panel**: the active module's pages, under headings (`NavBarItem.groups`).
+  Every heading folds on its own; the folded set is saved
+  (`StorageKeys.sidebarClosedGroups`). The first row, **Overview**, opens the
+  module's own page. A module without sub-pages has no panel.
+* **Headings only organize.** Every child stays reachable. Catalog uses the
+  same three headings as the catalog hub page (Product definition, Properties
+  and specifications, Descriptive classification).
+
+| Device | Navigation | Fold |
 |---|---|---|
-| Desktop / Windows | Sidebar tree, open by default | Yes: chevron button and the page-tap toggle below. Saved in settings. |
-| Tablet | Same sidebar, icon-only until opened | Same as desktop |
-| Phone | Bottom bar (4 destinations + "More" tree above 5) and the full sidebar as a drawer from the menu icon | No rail; the drawer is always expanded and closes after a choice |
+| Desktop / Windows | Rail + docked panel, open by default | Yes. Saved in settings (`sidebarCollapsed`) |
+| Tablet | Rail; the panel floats over the page, starts folded | Yes, not saved (the saved choice belongs to the docked panel) |
+| Phone | Bottom bar and the tree as a drawer | No; the drawer closes after a choice |
 
-## Tapping on desktop and tablet
+## What a tap does (tablet and desktop)
 
 Precedent: the VS Code activity bar.
 
-| State | Tap | Result |
-|---|---|---|
-| Open | the page shown (leaf at its branch root) | folds to icons, no navigation |
-| Open | the active sub-item | folds, no navigation |
-| Open | another page or sub-item | navigates, stays open |
-| Open | a parent with sub-items | opens/closes its list (double tap: its page) |
-| Folded | the page shown (icon) | opens, no navigation |
-| Folded | another page's icon | navigates **and** opens |
-| Folded | a parent's icon | opens with its list unfolded, no navigation |
-| Folded | a sub-item icon | navigates (unless active) **and** opens |
+| Tap | Result |
+|---|---|
+| The module you are on, at its root page | folds / unfolds its panel, **no navigation** |
+| The module you are on, deeper (a sub-page or detail) | goes back to the module page; shows the panel if folded |
+| A module without sub-pages, already shown | nothing (a reselect would reset the page) |
+| Another module | navigates; shows its panel if it has one and it was folded |
+| The active page in the panel | folds the panel (focus mode), no navigation |
+| Another page in the panel | navigates; on a tablet the floating panel closes |
+| The Overview row | the module page (same as the rail icon rule above) |
+| A heading | folds / unfolds that heading only |
+| Scrim or Esc (tablet) | closes the floating panel |
 
-The choice is saved like the chevron button. Guards: a leaf toggles only at its
-branch root (a detail page goes back to the root first); only after the saved
-preference was restored; only where collapsing is supported
-(`supportsCollapsibleSidebar`, or a tablet).
+A heading that holds the page you go to is unfolded automatically, so the
+page is never hidden. Screen readers get a hint on the active rail icon
+("Tap again to fold the menu").
 
-## Phone notes
+Guards: toggling only after the saved preference was restored; only where
+folding is supported (`supportsCollapsibleSidebar`, or a tablet); the
+unsaved-changes guard still runs before every navigation.
 
-* The drawer shows the section of the current page open; a choice closes the
-  drawer, then navigates (the unsaved-changes guard still applies).
-* Reselecting the active bottom-bar tab resets the branch to its root, because
-  there is no sidebar to fold.
-* Known gap: a drawer parent with sub-items opens its own page only through a
-  double tap, which is hard to discover on touch. The "More" sheet does not have
-  this problem (its parent row opens the page). Candidate follow-up: add an
-  explicit "open page" row at the top of an open drawer section.
+## Phone
+
+* The drawer is the tree (`AppSidebar`): one section open at a time, children
+  under their headings. **A parent opens/closes its list on one tap; its own
+  page is the "Overview" row inside the list.** The old double tap is gone (it
+  was hard to discover on touch and delayed every single tap).
+* A choice closes the drawer, then navigates (the guard still applies).
+* Reselecting the active bottom-bar tab resets the branch to its root.

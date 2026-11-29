@@ -15,6 +15,7 @@ class AppSidebarStyle {
   const AppSidebarStyle(this.context, {this.collapsed = false});
 
   static const _width = AppComponentSize(240, 256, 272);
+  static const _scrimOpacity = 0.32;
 
   ColorScheme get _scheme => Theme.of(context).colorScheme;
   AppSaasColors get _saas => context.ui.theme.saasColors;
@@ -70,6 +71,29 @@ class AppSidebarStyle {
       : ancestor
       ? ancestorForeground
       : foreground;
+
+  // ─── Double sidebar (module rail + page panel) ────────────────────────────
+
+  /// The module rail sits a step darker than the panel beside it.
+  Color get railBackground => _scheme.surfaceContainerLow;
+
+  /// Dims the page behind a panel that floats over it (tablet).
+  Color get scrim => _scheme.scrim.withValues(alpha: _scrimOpacity);
+
+  /// Shadow of the floating panel.
+  double get floatingElevation => context.ui.shadow.value(AppElevation.lg);
+
+  /// A group heading is quieter than an item and never looks selected.
+  Color get groupHeadingForeground => _scheme.onSurfaceVariant;
+
+  EdgeInsetsDirectional get groupHeadingPadding =>
+      EdgeInsetsDirectional.symmetric(
+        horizontal: Rh.spacing(context, AppSpacing.smMd),
+        vertical: Rh.spacing(context, AppSpacing.xs),
+      );
+
+  /// Space above a group heading, to set the groups apart.
+  double get groupGap => Rh.spacing(context, AppSpacing.sm);
 
   BorderDirectional get border =>
       BorderDirectional(end: BorderSide(color: _scheme.outlineVariant));

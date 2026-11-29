@@ -23,21 +23,55 @@ export 'package:accounting_software/app/core/presentation/widgets/app_navigation
 /// نموذج بيانات للـ navigation item
 /// A second-level entry shown under a [NavBarItem] in the sidebar only
 /// (the bottom bar and rail ignore it). It opens [path] in the same branch.
+///
+/// [group] is the heading it is listed under in the sidebar (null = no
+/// heading). It only organizes the list: every child stays reachable.
 class NavBarChild {
   const NavBarChild({
     required this.label,
     required this.icon,
     required this.path,
+    this.group,
   });
 
   final AppKey label;
   final AppIconData icon;
   final String path;
+  final AppKey? group;
+}
+
+/// The children of a [NavBarItem] that share one heading ([title]; null for
+/// the children listed without a heading).
+class NavBarGroup {
+  const NavBarGroup({required this.title, required this.children});
+
+  final AppKey? title;
+  final List<NavBarChild> children;
 }
 
 class NavBarItem {
   /// Sidebar-only sub-entries; the item is "expanded" while it is selected.
   final List<NavBarChild> children;
+
+  /// [children] gathered under their headings: groups appear in the order
+  /// their first child appears, and children keep their order inside a group.
+  List<NavBarGroup> get groups {
+    final order = <AppKey?>[];
+    final byTitle = <AppKey?, List<NavBarChild>>{};
+    for (final child in children) {
+      byTitle
+          .putIfAbsent(child.group, () {
+            order.add(child.group);
+            return <NavBarChild>[];
+          })
+          .add(child);
+    }
+    return [
+      for (final title in order)
+        NavBarGroup(title: title, children: byTitle[title]!),
+    ];
+  }
+
   final AppIconData icon;
   final AppIconData? activeIcon;
   final AppKey label;
