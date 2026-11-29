@@ -46,5 +46,6 @@ enum CountriesKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'countries.$name';
+  String get key =>
+      this == CountriesKeys.countryName ? 'countries.name' : 'countries.$name';
 }
