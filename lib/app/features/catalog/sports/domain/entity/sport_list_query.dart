@@ -13,7 +13,7 @@ enum SportSortField {
 
   static SportSortField? tryParse(String? name) {
     for (final value in values) {
-      if (value.name == name) return value;
+      if (value.name == name || value.column == name) return value;
     }
     return null;
   }

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/genders_list_config.dart';
+import 'package:accounting_software/app/features/catalog/genders/domain/entity/gender_list_query.dart';
+import 'package:accounting_software/app/features/catalog/genders/domain/entity/gender.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/localization/genders_keys.dart';
 
 void main() {
@@ -13,6 +15,7 @@ void main() {
       expect(config.manageAccess, Permissions.masterData.manage);
       expect(config.viewModes, [AppViewMode.table, AppViewMode.cards]);
       expect(config.capabilities.showCount, isTrue);
+      expect(config.capabilities.duplicate, isFalse);
       expect(config.capabilities.bulkSelection, isTrue);
     });
 
@@ -21,6 +24,7 @@ void main() {
       () {
         final config = gendersListConfig;
 
+        expect(config.sort.tableKey(const GenderListQuery()), 'sort_order');
         expect(config.sort.options.map((option) => option.key), [
           'order',
           'name',
@@ -52,6 +56,25 @@ void main() {
       expect(config.bulk!.activateLabelKey, GendersKeys.bulkActivate);
       expect(config.bulk!.deactivateLabelKey, GendersKeys.bulkDeactivate);
       expect(config.bulk!.deleteLabelKey, GendersKeys.bulkDelete);
+    });
+
+    test('blocks deletion when size-group usage is positive or unknown', () {
+      final canDelete = gendersListConfig.flows!.canDelete!;
+      const unknown = Gender(
+        id: 1, name: 'Unknown', code: 'UNK', isActive: true,
+        sortOrder: 0, sizeGroupCount: null,
+      );
+      const used = Gender(
+        id: 2, name: 'Used', code: 'USED', isActive: true,
+        sortOrder: 1, sizeGroupCount: 1,
+      );
+      const unused = Gender(
+        id: 3, name: 'Unused', code: 'FREE', isActive: true,
+        sortOrder: 2, sizeGroupCount: 0,
+      );
+      expect(canDelete(unknown), isFalse);
+      expect(canDelete(used), isFalse);
+      expect(canDelete(unused), isTrue);
     });
 
     test(

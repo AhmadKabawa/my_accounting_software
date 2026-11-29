@@ -62,6 +62,22 @@ void main() {
     },
   );
 
+  test('23503 delete failure maps to translated tag-in-use failure', () async {
+    final api = FakeCatalogApiClient()
+      ..nextDeleteFailure = ApiException.conflict(errorCode: '23503');
+    final repository = TagsRepositoryImpl(
+      TagsRemoteDataSourceImpl(api),
+      _StatsRemote(),
+    );
+
+    final result = await repository.deleteTag(9);
+
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      isA<TagInUseFailure>(),
+    );
+  });
+
   test(
     '23505 for the unique name or slug maps to a tag duplicate failure',
     () async {

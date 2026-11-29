@@ -3,7 +3,7 @@ import 'package:accounting_software/app/features/catalog/brands/domain/entity/br
 
 void main() {
   test(
-    'hasProducts and canDelete handle zero, positive and unknown counts',
+    'hasProducts and canDelete fail closed for unknown references',
     () {
       const empty = Brand(
         id: 1,
@@ -11,6 +11,7 @@ void main() {
         slug: 'empty',
         isActive: true,
         productCount: 0,
+        discountTargetCount: 0,
       );
       const used = Brand(
         id: 2,
@@ -28,6 +29,24 @@ void main() {
 
       expect(empty.hasProducts, isFalse);
       expect(empty.canDelete, isTrue);
+
+      const discountReferenceUnknown = Brand(
+        id: 4,
+        name: 'Pending check',
+        slug: 'pending-check',
+        isActive: true,
+        productCount: 0,
+      );
+      const discountUsed = Brand(
+        id: 5,
+        name: 'Discount used',
+        slug: 'discount-used',
+        isActive: true,
+        productCount: 0,
+        discountTargetCount: 1,
+      );
+      expect(discountReferenceUnknown.canDelete, isFalse);
+      expect(discountUsed.canDelete, isFalse);
       expect(used.hasProducts, isTrue);
       expect(used.canDelete, isFalse);
       expect(unknown.hasProducts, isFalse);

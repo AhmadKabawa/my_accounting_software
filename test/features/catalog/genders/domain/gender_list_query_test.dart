@@ -22,6 +22,11 @@ void main() {
       expect(cleared.hasActiveFilters, isFalse);
     });
 
+    test('sort parser accepts the database column key', () {
+      expect(GenderSortField.tryParse('sort_order'), GenderSortField.order);
+      expect(GenderSortField.tryParse('order'), GenderSortField.order);
+    });
+
     test('sort criteria are retained in priority order', () {
       const query = GenderListQuery();
       final sorted = query.withSorts(const [

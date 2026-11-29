@@ -67,6 +67,22 @@ void main() {
     },
   );
 
+  test('23503 delete failure maps to translated sport-in-use failure', () async {
+    final api = FakeCatalogApiClient()
+      ..nextDeleteFailure = ApiException.conflict(errorCode: '23503');
+    final repository = SportsRepositoryImpl(
+      SportsRemoteDataSourceImpl(api),
+      _StatsRemote(),
+    );
+
+    final result = await repository.deleteSport(8);
+
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      isA<SportInUseFailure>(),
+    );
+  });
+
   test('23505 is mapped to a sport duplicate failure', () async {
     final api = FakeCatalogApiClient()
       ..nextPostFailure = ApiException.conflict(errorCode: '23505');

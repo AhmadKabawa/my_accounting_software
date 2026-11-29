@@ -13,7 +13,7 @@ enum GenderSortField {
 
   static GenderSortField? tryParse(String? value) {
     for (final field in values) {
-      if (field.name == value) return field;
+      if (field.name == value || field.column == value) return field;
     }
     return null;
   }

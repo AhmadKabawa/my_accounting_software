@@ -100,6 +100,8 @@ Future<void> _pumpEditor(
   );
   await tester.tap(find.text('Open editor'));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('brand-advanced')));
+  await tester.pumpAndSettle();
 }
 
 void main() {

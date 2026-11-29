@@ -4,6 +4,10 @@ enum UnitsKeys implements AppKey {
   title(ar: 'وحدات القياس', en: 'Units'),
   status(ar: 'الحالة', en: 'Status'),
   delete(ar: 'حذف الوحدة', en: 'Delete unit'),
+  deleteBlocked(
+    ar: 'لا يمكن حذف الوحدة إذا كانت مستخدمة أو تعذّر التحقق من استخدامها؛ أوقفها بدلاً من حذفها.',
+    en: 'A unit cannot be deleted when it is in use or usage cannot be verified; deactivate it instead.',
+  ),
   confirmDelete(ar: 'هل تريد حذف الوحدة {name}؟', en: 'Delete unit {name}?'),
   activate(ar: 'تفعيل', en: 'Activate'),
   deactivate(ar: 'إيقاف', en: 'Deactivate'),
@@ -45,10 +49,7 @@ enum UnitsKeys implements AppKey {
   search(ar: 'ابحث بالاسم أو الرمز', en: 'Search by name or symbol'),
   usage(ar: 'مرتبطة بسجلات', en: 'Linked records'),
   inUse(ar: 'لا يمكن حذف وحدة مستخدمة', en: 'A unit in use cannot be deleted'),
-  unknownUsage(
-    ar: 'تعذر التحقق من الاستخدام؛ لا يمكن الحذف',
-    en: 'Usage could not be verified; deletion is blocked',
-  ),
+  unknownUsage(ar: '—', en: '—'),
   duplicateSymbol(
     ar: 'رمز الوحدة مستخدم مسبقاً',
     en: 'This unit symbol is already in use',
@@ -63,6 +64,19 @@ enum UnitsKeys implements AppKey {
   symbolTooLong(
     ar: 'الرمز يجب ألا يتجاوز 20 حرفاً',
     en: 'Symbol must be 20 characters or fewer',
+  ),
+  bulkActivate(ar: 'تفعيل المحدد', en: 'Activate selected'),
+  bulkDeactivate(ar: 'إيقاف المحدد', en: 'Deactivate selected'),
+  bulkDelete(ar: 'حذف المحدد', en: 'Delete selected'),
+  bulkDeactivateTitle(ar: 'إيقاف الوحدات المحددة', en: 'Deactivate selected units'),
+  bulkDeactivateMessage(
+    ar: 'سيتم إيقاف {count} وحدة مع الاحتفاظ بسجلاتها.',
+    en: '{count} units will be deactivated and retained.',
+  ),
+  bulkDeleteTitle(ar: 'حذف الوحدات المحددة', en: 'Delete selected units'),
+  bulkDeleteMessage(
+    ar: 'سيتم حذف {count} وحدة.',
+    en: '{count} units will be deleted.',
   ),
   sortByName(ar: 'الاسم', en: 'Name'),
   total(ar: 'إجمالي الوحدات', en: 'Total units'),

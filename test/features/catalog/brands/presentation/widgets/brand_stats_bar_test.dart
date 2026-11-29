@@ -33,6 +33,11 @@ void main() {
 
     await tester.tap(find.byType(AppCard).first);
     expect(selected, BrandStatusFilter.all);
+
+    // Upcoming product-presence cards are intentionally informational only.
+    await tester.tap(find.byType(AppCard).at(3));
+    await tester.tap(find.byType(AppCard).at(4));
+    expect(selected, BrandStatusFilter.all);
   });
 
   testWidgets('visually selects the card matching the current filter', (

@@ -25,6 +25,8 @@ class CatalogColor extends Equatable {
   final int? productCount;
   final int? componentCount;
 
+  bool get canDelete => productCount == 0 && componentCount == 0;
+
   @override
   List<Object?> get props => [
     id,
