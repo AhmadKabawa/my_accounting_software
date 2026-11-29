@@ -53,170 +53,169 @@ import 'package:accounting_software/app/features/catalog/seasons/presentation/ro
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/routing/collections_routes.dart';
 
- // [catalogD:begin]
+// [catalogD:begin]
 List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
-    return [
-      CatalogHubGroup(CatalogHubKeys.groupProductDefinition, [
-        CatalogHubArea(
-          AppIcons.brands,
-          BrandsKeys.title,
-          CatalogHubKeys.brandsDescription,
-          () => context.go(BrandsRoutes.brands.path),
-          loadStats: () => _loadStats(
-            () => sl<GetBrandStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
+  return [
+    CatalogHubGroup(CatalogHubKeys.groupProductDefinition, [
+      CatalogHubArea(
+        AppIcons.brands,
+        BrandsKeys.title,
+        CatalogHubKeys.brandsDescription,
+        () => context.go(BrandsRoutes.brands.path),
+        loadStats: () => _loadStats(
+          () => sl<GetBrandStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.checklist,
-          CategoriesKeys.title,
-          CatalogHubKeys.categoriesDescription,
-          () => context.go(CategoriesRoutes.categories.path),
+      ),
+      CatalogHubArea(
+        AppIcons.checklist,
+        CategoriesKeys.title,
+        CatalogHubKeys.categoriesDescription,
+        () => context.go(CategoriesRoutes.categories.path),
+      ),
+      CatalogHubArea(
+        AppIcons.productTypes,
+        ProductTypesKeys.title,
+        ProductTypesKeys.hubDescription,
+        () => context.go(ProductTypesRoutes.productTypes.path),
+      ),
+      CatalogHubArea(
+        AppIcons.units,
+        UnitsKeys.title,
+        CatalogHubKeys.unitsDescription,
+        () => context.go(UnitsRoutes.units.path),
+        loadStats: () => _loadStats(
+          () => sl<GetUnitStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.productTypes,
-          ProductTypesKeys.title,
-          ProductTypesKeys.hubDescription,
-          () => context.go(ProductTypesRoutes.productTypes.path),
+      ),
+      CatalogHubArea(
+        AppIcons.countries,
+        CountriesKeys.title,
+        CatalogHubKeys.countriesDescription,
+        () => context.go(CountriesRoutes.countries.path),
+      ),
+    ]),
+    CatalogHubGroup(CatalogHubKeys.groupProperties, [
+      CatalogHubArea(
+        AppIcons.attributes,
+        AttributesKeys.title,
+        CatalogHubKeys.attributesDescription,
+        () => context.go(AttributesRoutes.attributes.path),
+        loadStats: () => _loadStats(
+          () => sl<GetAttributeStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.units,
-          UnitsKeys.title,
-          CatalogHubKeys.unitsDescription,
-          () => context.go(UnitsRoutes.units.path),
-          loadStats: () => _loadStats(
-            () => sl<GetUnitStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
+      ),
+      CatalogHubArea(
+        AppIcons.sizeSystems,
+        SizeSystemsKeys.systemsTitle,
+        SizeSystemsKeys.hubDescription,
+        () => context.go(SizeSystemsRoutes.sizeSystems.path),
+        loadStats: () => _loadStats(
+          () => sl<GetSizeSystemStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.countries,
-          CountriesKeys.title,
-          CatalogHubKeys.countriesDescription,
-          () => context.go(CountriesRoutes.countries.path),
+      ),
+      CatalogHubArea(
+        AppIcons.optionSets,
+        OptionSetsKeys.title,
+        CatalogHubKeys.optionSetsDescription,
+        () => context.go(OptionSetsRoutes.optionSets.path),
+        loadStats: () => _loadStats(
+          () => sl<GetOptionSetStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-      ]),
-      CatalogHubGroup(CatalogHubKeys.groupProperties, [
-        CatalogHubArea(
-          AppIcons.attributes,
-          AttributesKeys.title,
-          CatalogHubKeys.attributesDescription,
-          () => context.go(AttributesRoutes.attributes.path),
-          loadStats: () => _loadStats(
-            () => sl<GetAttributeStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
+      ),
+      CatalogHubArea(
+        AppIcons.colors,
+        ColorsKeys.title,
+        CatalogHubKeys.colorsDescription,
+        () => context.go(ColorsRoutes.colors.path),
+        loadStats: () => _loadStats(
+          () => sl<GetColorStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.sizeSystems,
-          SizeSystemsKeys.systemsTitle,
-          SizeSystemsKeys.hubDescription,
-          () => context.go(SizeSystemsRoutes.sizeSystems.path),
-          loadStats: () => _loadStats(
-            () => sl<GetSizeSystemStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
+      ),
+      CatalogHubArea(
+        AppIcons.materials,
+        CatalogHubKeys.materialsTitle,
+        CatalogHubKeys.materialsDescription,
+        () => context.go(MaterialsRoutes.materials.path),
+      ),
+      CatalogHubArea(
+        AppIcons.fabricTypes,
+        CatalogHubKeys.fabricTypesTitle,
+        CatalogHubKeys.fabricTypesDescription,
+        () => context.go(FabricTypesRoutes.fabricTypes.path),
+      ),
+    ]),
+    CatalogHubGroup(CatalogHubKeys.groupClassification, [
+      CatalogHubArea(
+        AppIcons.tags,
+        TagsKeys.title,
+        CatalogHubKeys.tagsDescription,
+        () => context.go(TagsRoutes.tags.path),
+        loadStats: () => _loadStats(
+          () => sl<GetTagStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.optionSets,
-          OptionSetsKeys.title,
-          CatalogHubKeys.optionSetsDescription,
-          () => context.go(OptionSetsRoutes.optionSets.path),
-          loadStats: () => _loadStats(
-            () => sl<GetOptionSetStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
+      ),
+      CatalogHubArea(
+        AppIcons.careInstructions,
+        CareInstructionsKeys.title,
+        CatalogHubKeys.careInstructionsDescription,
+        () => context.go(CareInstructionsRoutes.careInstructions.path),
+      ),
+      CatalogHubArea(
+        AppIcons.seasons,
+        SeasonsKeys.title,
+        CatalogHubKeys.seasonsDescription,
+        () => context.go(SeasonsRoutes.seasons.path),
+      ),
+      CatalogHubArea(
+        AppIcons.collections,
+        CollectionsKeys.title,
+        CatalogHubKeys.collectionsDescription,
+        () => context.go(CollectionsRoutes.collections.path),
+      ),
+      CatalogHubArea(
+        AppIcons.sports,
+        SportsKeys.title,
+        CatalogHubKeys.sportsDescription,
+        () => context.go(SportsRoutes.sports.path),
+        loadStats: () => _loadStats(
+          () => sl<GetSportStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.colors,
-          ColorsKeys.title,
-          CatalogHubKeys.colorsDescription,
-          () => context.go(ColorsRoutes.colors.path),
-          loadStats: () => _loadStats(
-            () => sl<GetColorStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
+      ),
+      CatalogHubArea(
+        AppIcons.genders,
+        GendersKeys.title,
+        CatalogHubKeys.gendersDescription,
+        () => context.go(GendersRoutes.genders.path),
+        loadStats: () => _loadStats(
+          () => sl<GetGenderStatsUseCase>()(NoParams()),
+          (stats) => stats.active,
+          (stats) => stats.inactive,
         ),
-        CatalogHubArea(
-          AppIcons.materials,
-          CatalogHubKeys.materialsTitle,
-          CatalogHubKeys.materialsDescription,
-          () => context.go(MaterialsRoutes.materials.path),
-        ),
-        CatalogHubArea(
-          AppIcons.fabricTypes,
-          CatalogHubKeys.fabricTypesTitle,
-          CatalogHubKeys.fabricTypesDescription,
-          () => context.go(FabricTypesRoutes.fabricTypes.path),
-        ),
-      ]),
-      CatalogHubGroup(CatalogHubKeys.groupClassification, [
-        CatalogHubArea(
-          AppIcons.tags,
-          TagsKeys.title,
-          CatalogHubKeys.tagsDescription,
-          () => context.go(TagsRoutes.tags.path),
-          loadStats: () => _loadStats(
-            () => sl<GetTagStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
-        ),
-        CatalogHubArea(
-          AppIcons.careInstructions,
-          CareInstructionsKeys.title,
-          CatalogHubKeys.careInstructionsDescription,
-          () => context.go(CareInstructionsRoutes.careInstructions.path),
-        ),
-        CatalogHubArea(
-          AppIcons.seasons,
-          SeasonsKeys.title,
-          CatalogHubKeys.seasonsDescription,
-          () => context.go(SeasonsRoutes.seasons.path),
-        ),
-        CatalogHubArea(
-          AppIcons.collections,
-          CollectionsKeys.title,
-          CatalogHubKeys.collectionsDescription,
-          () => context.go(CollectionsRoutes.collections.path),
-        ),
-        CatalogHubArea(
-          AppIcons.sports,
-          SportsKeys.title,
-          CatalogHubKeys.sportsDescription,
-          () => context.go(SportsRoutes.sports.path),
-          loadStats: () => _loadStats(
-            () => sl<GetSportStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
-        ),
-        CatalogHubArea(
-          AppIcons.genders,
-          GendersKeys.title,
-          CatalogHubKeys.gendersDescription,
-          () => context.go(GendersRoutes.genders.path),
-          loadStats: () => _loadStats(
-            () => sl<GetGenderStatsUseCase>()(NoParams()),
-            (stats) => stats.active,
-            (stats) => stats.inactive,
-          ),
-        ),
-        CatalogHubArea(
-          AppIcons.ageGroups,
-          AgeGroupsKeys.title,
-          CatalogHubKeys.ageGroupsDescription,
-          () => context.go(AgeGroupsRoutes.ageGroups.path),
-        ),
-      ]),
-    ];
-
+      ),
+      CatalogHubArea(
+        AppIcons.ageGroups,
+        AgeGroupsKeys.title,
+        CatalogHubKeys.ageGroupsDescription,
+        () => context.go(AgeGroupsRoutes.ageGroups.path),
+      ),
+    ]),
+  ];
 }
 
 class CatalogHubGroup {
@@ -226,7 +225,7 @@ class CatalogHubGroup {
 }
 
 class CatalogHubArea {
-    const CatalogHubArea(
+  const CatalogHubArea(
     this.icon,
     this.title,
     this.description,
@@ -258,4 +257,5 @@ Future<CatalogAreaStats?> _loadStats<T>(
     return null;
   }
 }
+
 // [catalogD:end]

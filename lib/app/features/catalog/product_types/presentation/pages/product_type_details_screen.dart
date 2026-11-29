@@ -133,16 +133,16 @@ class _ProductTypeDetailsBody extends StatelessWidget {
                 productType: state.productType,
                 onEdit: canManage
                     ? () async {
-                  final saved = await showProductTypeEditor(
-                    context,
-                    productType: state.productType,
-                  );
-                  if (saved == true && context.mounted) {
-                    await context.read<ProductTypeDetailsCubit>().load(
-                      productTypeId,
-                    );
-                  }
-                }
+                        final saved = await showProductTypeEditor(
+                          context,
+                          productType: state.productType,
+                        );
+                        if (saved == true && context.mounted) {
+                          await context.read<ProductTypeDetailsCubit>().load(
+                            productTypeId,
+                          );
+                        }
+                      }
                     : null,
               ),
               context.ui.spacing.gap(AppSpacing.md),

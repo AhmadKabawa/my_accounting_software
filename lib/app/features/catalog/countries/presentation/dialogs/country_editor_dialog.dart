@@ -75,8 +75,9 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
         onReset: () => setState(() => _active = _initialActive),
         outcome: (effect) => switch (effect) {
           CountrySavedEffect() => const CrudEditorSuccess(),
-          CountrySaveFailedEffect(:final messageKey) =>
-            CrudEditorFailure(messageKey),
+          CountrySaveFailedEffect(:final messageKey) => CrudEditorFailure(
+            messageKey,
+          ),
         },
         onSave: _save,
         builder: (context, scope) => Column(

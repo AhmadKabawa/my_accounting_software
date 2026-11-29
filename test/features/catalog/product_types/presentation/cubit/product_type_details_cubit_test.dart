@@ -221,8 +221,9 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
-  Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId) async =>
-      const Right(unit);
+  Future<Either<Failure, Unit>> deleteAllProductTypeLinks(
+    int productTypeId,
+  ) async => const Right(unit);
 
   @override
   Future<Either<Failure, Unit>> createOptionSetLink(
