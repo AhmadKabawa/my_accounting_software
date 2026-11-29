@@ -6,7 +6,7 @@
 - الفرع: `fix/ui-catalog-final`
 - الفرع الأساس: `vscode`
 - SHA البداية: `d2996f3d373a2135e745a808fb5bdc5686cc638b`
-- SHA النهاية عند إعداد التقرير: `b44f643937dd1f1a14384490f85fec6de080bfbe`
+- SHA نهاية تغييرات الكود قبل تحديث هذا التقرير: `a9eab6901797ab05adf9da90d68076ddf12f4813`
 - النطاق البرمجي: `lib/app/features/catalog/**` واختباراته فقط. لم تُعدّل ملفات Core أو pubspec أو migrations أو docs/archive.
 - طريقة التحقق: قراءة GitHub ومراجعة diff؛ لم تُشغّل Flutter أو Supabase محلياً.
 
@@ -48,6 +48,7 @@
 - استُبدلت أيقونات catalog العامة المكتشفة بأيقونات الكيانات، بما فيها categories وgenders وmaterials وfabric types وseasons وunits وoption sets وcare instructions.
 - حُوّل ColorStatusBadge إلى wrapper يستخدم `AppStatusBadge`.
 - حُوّلت بطاقتا colors cards/grid من Column خام إلى `CrudCard`.
+- حسّنت محررات colors وunits وage groups: حدود إدخال الاسم/الرمز حيث توجد قيود DB، `TextInputAction`، `AutofillHints` المناسبة، وفواصل md بين الحقول وlg بين قسمي محرر الألوان.
 - لا أعتبر XF مكتملاً: لم يكتمل تدقيق كل محرر وكل عمود مقابل DATA_MODEL.md، ولم تُراجع كل حالات tooltip/Semantics، keyboardType، textInputAction، autofillHints، maxLength، وفواصل الحقول والأقسام. هذه البنود مدرجة صراحة أدناه.
 
 ## بنود لم تُنفّذ + السبب
@@ -78,8 +79,12 @@
 
 ## حالة CI
 
-- عند إعداد التقرير: لم يُشغَّل.
-- سيُفتح PR مسودة نحو `vscode` لتشغيل workflow الخاص بـ pull_request. تُحدّث هذه الفقرة بعد قراءة Run الفعلي؛ لا يُعد وجود PR دليلاً على نجاح CI.
+- Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/35 نحو `vscode`.
+- Run 46276968584: فشل Analyze بسبب استيراد AppDateText المفقود؛ أُصلح في commit `2017a205ac3067708e699ed0333bd2460fe0fbc0`.
+- Run 46277105067: Analyze ناجح؛ أُلغي أثناء الاختبارات بعد دفع تغييرات إضافية.
+- Run 46277448621: فشل Analyze بسبب const غير صالح في inputFormatters؛ أُصلح في commit `a9eab6901797ab05adf9da90d68076ddf12f4813`.
+- Run 46277606345: Format check ناجح وAnalyze ناجح؛ `flutter test` كان قيد التشغيل عند تحديث التقرير.
+- لا توجد نتيجة نجاح نهائية للاختبارات حتى الآن. لم تُشغّل أوامر محلية.
 
 ## تحقق يدوي بصري مطلوب من المستخدم
 
