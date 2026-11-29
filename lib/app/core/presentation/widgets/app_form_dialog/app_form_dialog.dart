@@ -64,6 +64,8 @@ class AppFormDialog extends StatefulWidget {
 }
 
 class _AppFormDialogState extends State<AppFormDialog> {
+  static const _headerActionCount = 3;
+
   final _formFocusScopeKey = GlobalKey();
   bool _autofocusRequested = false;
 
@@ -208,23 +210,62 @@ class _AppFormDialogState extends State<AppFormDialog> {
         ),
       ],
     );
+    final mobileHeader = LayoutBuilder(
+      builder: (context, constraints) {
+        final actionsWidth =
+            context.ui.size.width(AppComponentSize.large) *
+                _headerActionCount +
+            context.ui.spacing.xs * 2;
+        final minimumTitleWidth = context.ui.spacing.xxl;
+        if (constraints.maxWidth >= actionsWidth + minimumTitleWidth) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: AppText(
+                      widget.titleKey,
+                      type: AppTextType.titleLarge,
+                      maxLines: 1,
+                      useEllipsis: true,
+                    ),
+                  ),
+                  actions,
+                ],
+              ),
+              if (widget.subtitleKey != null) ...[
+                ui.spacing.gap(AppSpacing.xs),
+                AppText(
+                  widget.subtitleKey!,
+                  type: AppTextType.bodySmall,
+                  maxLines: 2,
+                  useEllipsis: true,
+                ),
+              ],
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            title,
+            ui.spacing.gap(AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: actions,
+            ),
+          ],
+        );
+      },
+    );
     final header = Padding(
       padding: ui.padding.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
       child: ScreenEngine.isMobile(context)
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                title,
-                ui.spacing.gap(AppSpacing.sm),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: actions,
-                ),
-              ],
-            )
+          ? mobileHeader
           : Row(
               children: [
                 Expanded(child: title),
