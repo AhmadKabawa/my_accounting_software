@@ -20,6 +20,7 @@ class CrudCard extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleDirection,
     this.image,
     this.info = const [],
     this.status,
@@ -29,6 +30,8 @@ class CrudCard extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+  /// Optional direction override for runtime subtitle text such as codes.
+  final TextDirection? subtitleDirection;
   final Widget? image;
   final List<CrudCardInfo> info;
   final Widget? status;
@@ -71,11 +74,15 @@ class CrudCard extends StatelessWidget {
                       useEllipsis: true,
                     ),
                     if (subtitle != null && subtitle!.trim().isNotEmpty)
-                      AppText.raw(
-                        subtitle!.trim(),
-                        type: AppTextType.bodySmall,
-                        maxLines: mobile ? 1 : 2,
-                        useEllipsis: true,
+                      Directionality(
+                        textDirection:
+                            subtitleDirection ?? Directionality.of(context),
+                        child: AppText.raw(
+                          subtitle!.trim(),
+                          type: AppTextType.bodySmall,
+                          maxLines: mobile ? 1 : 2,
+                          useEllipsis: true,
+                        ),
                       ),
                   ],
                 ),
