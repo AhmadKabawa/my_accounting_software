@@ -20,7 +20,6 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_breadcrumbs.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_list_cells.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/cubit/sizes_list/sizes_list_cubit.dart';
