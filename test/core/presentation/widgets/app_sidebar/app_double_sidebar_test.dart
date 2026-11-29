@@ -9,9 +9,11 @@ import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
+import 'package:accounting_software/app/features/catalog/age_groups/presentation/localization/age_groups_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
+import 'package:accounting_software/app/shell/destinations.dart';
 
 const _items = [
   NavBarItem.icons(icon: AppIcons.home, label: NavKeys.home),
@@ -47,6 +49,9 @@ Future<void> _pump(
   Set<String> closed = const {},
   ValueChanged<Set<String>>? onClosed,
   Widget? body,
+  Set<int> marked = const {},
+  bool labels = false,
+  List<NavBarItem> items = _items,
 }) async {
   tester.view.physicalSize = const Size(1400, 900);
   tester.view.devicePixelRatio = 1;
@@ -55,7 +60,7 @@ Future<void> _pump(
     buildTestApp(
       home: Scaffold(
         body: AppDoubleSidebar(
-          items: _items,
+          items: items,
           activeIndex: activeIndex,
           onIndexChanged: onIndex ?? (_) {},
           activePath: activePath,
@@ -65,6 +70,8 @@ Future<void> _pump(
           onToggle: onToggle,
           initialClosedGroups: closed,
           onClosedGroupsChanged: onClosed,
+          markedIndexes: marked,
+          showRailLabels: labels,
           body: body ?? const Text('page body'),
         ),
       ),
@@ -214,6 +221,42 @@ void main() {
       await _pump(tester, overlay: true, onToggle: () => toggles++);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       expect(toggles, 1);
+    });
+  });
+
+  group('marks', () {
+    testWidgets('only the marked module icons get a dot', (tester) async {
+      await _pump(tester, marked: const {1});
+      expect(
+        find.byKey(const ValueKey('appDoubleSidebar.mark.nav.catalog')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('appDoubleSidebar.mark.nav.home')),
+        findsNothing,
+      );
+    });
+  });
+
+  group('rail labels', () {
+    testWidgets('a name under each icon only when asked', (tester) async {
+      await _pump(tester, collapsed: true);
+      expect(find.text('Catalog'), findsNothing);
+
+      await _pump(tester, collapsed: true, labels: true);
+      expect(find.text('Catalog'), findsOneWidget);
+      expect(find.text('home'), findsOneWidget);
+    });
+  });
+
+  group('long lists', () {
+    testWidgets('the panel scrolls to the page shown', (tester) async {
+      final items = [for (final d in appDestinations) d.item];
+      await _pump(tester, items: items, activePath: '/catalog/age-groups');
+      final row = find.text(AgeGroupsKeys.title.en);
+      expect(row, findsOneWidget);
+      // Visible inside the 900px window, not hidden below the fold.
+      expect(tester.getRect(row).bottom, lessThanOrEqualTo(900));
     });
   });
 }

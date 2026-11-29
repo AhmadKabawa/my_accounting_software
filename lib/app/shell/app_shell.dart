@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -57,6 +58,11 @@ bool _runSyncMenuAction(AppMenuEntry entry) {
 }
 
 class AppShell extends StatelessWidget {
+  /// Below this width the docked panel starts folded: the page keeps its
+  /// 1200 maximum width only when rail (88) + panel (272) + 1200 fit, and
+  /// laptops of 1366 do not.
+  static const _compactDesktopWidth = 1440.0;
+
   final StatefulNavigationShell navigationShell;
   final List<AppDestination> destinations;
   final List<AppMenuEntry> userMenuEntries;
@@ -274,6 +280,13 @@ class AppShell extends StatelessWidget {
         settingsManager: settingsManager,
         collapsible: overlay || supportsCollapsibleSidebar,
         overlay: overlay,
+        // A narrow desktop starts with the panel folded (until the user
+        // chooses); a wider one keeps it open.
+        preferFolded: MediaQuery.sizeOf(context).width < _compactDesktopWidth,
+        guard: unsavedChangesGuard,
+        branchIndexes: [
+          for (final destination in visible) destination.branchIndex,
+        ],
         activePath: _activePath(context),
         activeIsBranchRoot: _isAtBranchRoot(context),
         onChildSelected: (path) => context.go(path),
@@ -391,6 +404,9 @@ class _PersistedDoubleSidebar extends StatefulWidget {
     required this.body,
     required this.collapsible,
     required this.overlay,
+    this.preferFolded = false,
+    this.guard,
+    this.branchIndexes = const [],
     this.settingsManager,
     this.activePath,
     this.activeIsBranchRoot = false,
@@ -403,6 +419,14 @@ class _PersistedDoubleSidebar extends StatefulWidget {
   final Widget body;
   final bool collapsible;
   final bool overlay;
+
+  /// Where nothing is saved yet, the docked panel starts folded.
+  final bool preferFolded;
+
+  /// Marks the modules whose branch holds unsaved changes; [branchIndexes]
+  /// gives the branch of each item.
+  final UnsavedChangesGuard? guard;
+  final List<int> branchIndexes;
   final AppSettingsManager? settingsManager;
   final String? activePath;
 
@@ -419,27 +443,72 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   late bool _collapsed = widget.overlay;
   bool _restored = false;
   Set<String> _closedGroups = const {};
+  Set<int> _dirtyBranches = const {};
+  bool _guardSyncScheduled = false;
+  bool _railLabels = false;
 
   @override
   void initState() {
     super.initState();
+    _dirtyBranches = widget.guard?.dirtyBranches ?? const {};
+    widget.guard?.addListener(_onGuardChanged);
     _restore();
+  }
+
+  @override
+  void didUpdateWidget(_PersistedDoubleSidebar old) {
+    super.didUpdateWidget(old);
+    if (old.guard != widget.guard) {
+      old.guard?.removeListener(_onGuardChanged);
+      widget.guard?.addListener(_onGuardChanged);
+      _dirtyBranches = widget.guard?.dirtyBranches ?? const {};
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.guard?.removeListener(_onGuardChanged);
+    super.dispose();
+  }
+
+  /// The guard may notify in the middle of a build, so the marks refresh after
+  /// the frame instead of calling setState from the listener.
+  void _onGuardChanged() {
+    if (_guardSyncScheduled) return;
+    _guardSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _guardSyncScheduled = false;
+      final next = widget.guard?.dirtyBranches ?? const <int>{};
+      if (!mounted || setEquals(next, _dirtyBranches)) return;
+      setState(() => _dirtyBranches = next);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _restore() async {
     final settings = widget.settingsManager;
-    final collapsed = settings != null && widget.collapsible && !widget.overlay
-        ? await settings.getSidebarCollapsedOrNull() ?? false
-        : widget.overlay;
+    var collapsed = widget.overlay;
+    if (!widget.overlay && widget.collapsible) {
+      collapsed =
+          await settings?.getSidebarCollapsedOrNull() ?? widget.preferFolded;
+    }
     final closed = settings == null
         ? <String>{}
         : await settings.getSidebarClosedGroups();
+    final railLabels = await settings?.getSidebarRailLabels() ?? false;
     if (!mounted) return;
     setState(() {
       _collapsed = collapsed;
       _closedGroups = closed;
+      _railLabels = railLabels;
       _restored = true;
     });
+  }
+
+  Future<void> _toggleRailLabels() async {
+    final show = !_railLabels;
+    setState(() => _railLabels = show);
+    await widget.settingsManager?.setSidebarRailLabels(show);
   }
 
   Future<void> _toggle() async {
@@ -507,6 +576,14 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       _closedGroups = closed;
       widget.settingsManager?.setSidebarClosedGroups(closed);
     },
+    markedIndexes: {
+      for (var i = 0; i < widget.branchIndexes.length; i++)
+        if (_dirtyBranches.contains(widget.branchIndexes[i])) i,
+    },
+    showRailLabels: _railLabels,
+    onToggleRailLabels: widget.settingsManager == null
+        ? null
+        : _toggleRailLabels,
   );
 }
 

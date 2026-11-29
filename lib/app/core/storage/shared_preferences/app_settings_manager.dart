@@ -97,6 +97,14 @@ class AppSettingsManager {
     return raw.split(',').where((id) => id.isNotEmpty).toSet();
   }
 
+  Future<void> setSidebarRailLabels(bool show) async {
+    await storage.write<bool>(StorageKeys.sidebarRailLabels, show);
+  }
+
+  /// Off by default: the rail shows icons with tooltips.
+  Future<bool> getSidebarRailLabels() async =>
+      await storage.read<bool>(StorageKeys.sidebarRailLabels) ?? false;
+
   // ─── Onboarding ────────────────────────────────────────────────────────────
   Future<void> setOnboarded() async {
     await storage.write<bool>(StorageKeys.onboardingKey, true);

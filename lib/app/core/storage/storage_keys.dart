@@ -29,6 +29,9 @@ class StorageKeys {
   static const StorageKey sidebarClosedGroups = StorageKey(
     'sidebar_closed_groups',
   );
+
+  /// Whether the module rail shows a short name under each icon.
+  static const StorageKey sidebarRailLabels = StorageKey('sidebar_rail_labels');
   static const StorageKey tokenKey = StorageKey('auth_token');
   static const StorageKey accessToken = StorageKey('auth_token');
   static const StorageKey refreshToken = StorageKey('refreshToken');

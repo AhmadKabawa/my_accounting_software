@@ -77,6 +77,14 @@ class AppSidebarStyle {
   /// The module rail sits a step darker than the panel beside it.
   Color get railBackground => _scheme.surfaceContainerLow;
 
+  /// The dot on a module icon whose branch holds unsaved changes.
+  Color get markColor => _scheme.tertiary;
+  double get markSize => Rh.spacing(context, AppSpacing.xs);
+
+  /// A short name under a rail icon (optional).
+  Color railLabelForeground({required bool selected}) =>
+      selected ? ancestorForeground : foreground;
+
   /// Dims the page behind a panel that floats over it (tablet).
   Color get scrim => _scheme.scrim.withValues(alpha: _scrimOpacity);
 

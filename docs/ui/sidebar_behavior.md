@@ -54,6 +54,23 @@ Guards: toggling only after the saved preference was restored; only where
 folding is supported (`supportsCollapsibleSidebar`, or a tablet); the
 unsaved-changes guard still runs before every navigation.
 
+## Refinements (tablet and desktop)
+
+* **Unsaved-changes dot.** A small dot on a module icon means its branch holds
+  a dirty form (`UnsavedChangesGuard.dirtyBranches`). The dot refreshes after
+  the frame, because the guard may notify in the middle of a build. Screen
+  readers hear "Unsaved changes" as the icon's value.
+* **Narrow desktop.** Below 1440px the docked panel starts folded, because the
+  page keeps its 1200px maximum only when rail (88) + panel (272) + 1200 fit.
+  This is a default, not a choice: nothing is saved until the user folds or
+  unfolds it, and a saved choice always wins. It is read once, when the shell
+  mounts; resizing the window afterwards does not move the panel.
+* **Scroll to the page shown.** When the page changes, or the panel opens, the
+  panel scrolls so the active row is in view (centered).
+* **Names under the icons (optional).** A button at the bottom of the rail
+  shows or hides a short name under each icon (off by default, saved in
+  `StorageKeys.sidebarRailLabels`). The tooltip stays either way.
+
 ## Phone
 
 * The drawer is the tree (`AppSidebar`): one section open at a time, children

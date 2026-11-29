@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon_data.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_double_sidebar.dart';
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/core/storage/storage_key.dart';
 import 'package:accounting_software/app/core/storage/storage_service.dart';
@@ -74,10 +75,11 @@ class _MemoryStorage implements StorageService {
 Future<void> _pump(
   WidgetTester tester,
   AppSettingsManager settings, {
-  Size size = const Size(1400, 900),
+  Size size = const Size(1600, 900),
   String initialLocation = '/first',
   bool secondHasChild = false,
   bool grouped = false,
+  UnsavedChangesGuard? guard,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -119,6 +121,7 @@ Future<void> _pump(
           destinations: destinations,
           supportsCollapsibleSidebar: true,
           settingsManager: settings,
+          unsavedChangesGuard: guard,
         ),
         branches: [
           StatefulShellBranch(
@@ -426,6 +429,104 @@ void main() {
       await settle(tester);
       expect(find.text('Child'), findsOneWidget);
       expect(collapsed(tester), isTrue);
+    });
+  });
+
+  group('narrow desktop', () {
+    const laptop = Size(1366, 768);
+
+    testWidgets('starts with the panel folded when nothing is saved', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        size: laptop,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
+      expect(collapsed(tester), isTrue);
+      // A default is not a choice: nothing is saved.
+      expect(await settings.getSidebarCollapsedOrNull(), isNull);
+    });
+
+    testWidgets('a saved choice wins over the width', (tester) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await settings.setSidebarCollapsed(false);
+      await _pump(
+        tester,
+        settings,
+        size: laptop,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
+      expect(collapsed(tester), isFalse);
+    });
+
+    testWidgets('a wide desktop keeps the panel open', (tester) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/second',
+        secondHasChild: true,
+      );
+      expect(collapsed(tester), isFalse);
+    });
+  });
+
+  group('module names under the rail icons', () {
+    testWidgets('off by default, switched by the rail button and saved', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(tester, settings);
+      expect(
+        tester
+            .widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar))
+            .showRailLabels,
+        isFalse,
+      );
+
+      await tester.tap(find.byTooltip(ShellKeys.showRailLabels.en));
+      await settle(tester);
+      expect(
+        tester
+            .widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar))
+            .showRailLabels,
+        isTrue,
+      );
+      expect(await settings.getSidebarRailLabels(), isTrue);
+      expect(find.byTooltip(ShellKeys.hideRailLabels.en), findsOneWidget);
+    });
+  });
+
+  group('unsaved changes', () {
+    Finder mark() =>
+        find.byKey(const ValueKey('appDoubleSidebar.mark.nav.home'));
+
+    testWidgets('a dot appears on the module whose branch is dirty', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      final guard = UnsavedChangesGuard();
+      await _pump(tester, settings, guard: guard);
+      expect(mark(), findsNothing);
+
+      guard.updateForm(
+        key: 'form',
+        branchIndex: 1,
+        dirty: true,
+        confirm: () async => true,
+        discard: () {},
+      );
+      await settle(tester);
+      expect(mark(), findsOneWidget);
+
+      guard.unregister('form');
+      await settle(tester);
+      expect(mark(), findsNothing);
     });
   });
 }

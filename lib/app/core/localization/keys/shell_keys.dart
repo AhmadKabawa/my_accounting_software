@@ -24,6 +24,9 @@ enum ShellKeys implements AppKey {
     en: 'Tap again to unfold the menu',
   ),
   closeMenu(ar: 'إغلاق القائمة', en: 'Close menu'),
+  unsavedChanges(ar: 'تعديلات غير محفوظة', en: 'Unsaved changes'),
+  showRailLabels(ar: 'إظهار أسماء الوحدات', en: 'Show module names'),
+  hideRailLabels(ar: 'إخفاء أسماء الوحدات', en: 'Hide module names'),
   back(ar: 'رجوع', en: 'Back');
 
   const ShellKeys({required this.ar, required this.en});

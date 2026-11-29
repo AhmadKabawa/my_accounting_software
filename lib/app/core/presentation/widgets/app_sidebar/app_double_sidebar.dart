@@ -31,6 +31,11 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 /// with a scrim behind it; tapping the scrim or pressing Esc calls
 /// [onToggle].
 ///
+/// [markedIndexes] puts a dot on those module icons (a branch with unsaved
+/// changes). [showRailLabels] shows a short name under each icon; when
+/// [onToggleRailLabels] is not null the rail offers the button that switches
+/// it. The panel scrolls to the active row when the page changes.
+///
 /// The owner filters items by permission before passing them.
 class AppDoubleSidebar extends StatefulWidget {
   final List<NavBarItem> items;
@@ -56,6 +61,11 @@ class AppDoubleSidebar extends StatefulWidget {
   /// Called with the full set of folded groups whenever it changes.
   final ValueChanged<Set<String>>? onClosedGroupsChanged;
 
+  /// Indexes (into [items]) of modules to mark with a dot.
+  final Set<int> markedIndexes;
+  final bool showRailLabels;
+  final VoidCallback? onToggleRailLabels;
+
   const AppDoubleSidebar({
     super.key,
     required this.items,
@@ -69,6 +79,9 @@ class AppDoubleSidebar extends StatefulWidget {
     this.onChildSelected,
     this.initialClosedGroups = const {},
     this.onClosedGroupsChanged,
+    this.markedIndexes = const {},
+    this.showRailLabels = false,
+    this.onToggleRailLabels,
   });
 
   /// The stable id of a heading: its module and its title key.
@@ -83,6 +96,9 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
   final Set<String> _closed = {};
   bool _interacted = false;
 
+  /// Put on the row of the page shown, to scroll to it.
+  final GlobalKey _activeRowKey = GlobalKey(debugLabel: 'activeSidebarRow');
+
   NavBarItem? get _active =>
       widget.activeIndex >= 0 && widget.activeIndex < widget.items.length
       ? widget.items[widget.activeIndex]
@@ -96,6 +112,7 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
     super.initState();
     _closed.addAll(widget.initialClosedGroups);
     _revealActiveGroup(notify: false);
+    _scrollToActive();
   }
 
   @override
@@ -111,7 +128,24 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
     if (old.activeIndex != widget.activeIndex ||
         old.activePath != widget.activePath) {
       _revealActiveGroup();
+      _scrollToActive();
+    } else if (old.collapsed && !widget.collapsed) {
+      _scrollToActive(); // the panel just opened
     }
+  }
+
+  /// A long list: after the frame, bring the row of the shown page into view.
+  void _scrollToActive() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final rowContext = _activeRowKey.currentContext;
+      if (!mounted || rowContext == null) return;
+      Scrollable.ensureVisible(
+        rowContext,
+        alignment: 0.5,
+        duration: AppMotion.duration(context, AppMotionDuration.base),
+        curve: AppMotion.standard,
+      );
+    });
   }
 
   /// Going to a page unfolds the heading that holds it, so the page is never
@@ -145,11 +179,9 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
   Widget build(BuildContext context) {
     final item = _active;
     final panelStyle = AppSidebarStyle(context);
-    final activeChild =
-        item != null &&
-        item.children.any(
-          (child) => AppSidebar.isChildActive(child, widget.activePath),
-        );
+    final activeChild = item?.children
+        .where((child) => AppSidebar.isChildActive(child, widget.activePath))
+        .firstOrNull;
 
     final rail = _Rail(
       items: widget.items,
@@ -159,13 +191,17 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
       // Nothing to fold when the module has no panel.
       onToggle: _hasPanel ? widget.onToggle : null,
       panelVisible: _panelVisible,
+      marked: widget.markedIndexes,
+      showLabels: widget.showRailLabels,
+      onToggleLabels: widget.onToggleRailLabels,
     );
 
     Widget? panel;
     if (item != null && _hasPanel) {
       panel = _Panel(
         item: item,
-        overviewSelected: !activeChild,
+        activeChild: activeChild,
+        activeRowKey: _activeRowKey,
         activePath: widget.activePath,
         closedGroups: _closed,
         style: panelStyle,
@@ -248,6 +284,9 @@ class _Rail extends StatelessWidget {
     required this.onIndexChanged,
     required this.onToggle,
     required this.panelVisible,
+    required this.marked,
+    required this.showLabels,
+    required this.onToggleLabels,
   });
 
   final List<NavBarItem> items;
@@ -256,6 +295,9 @@ class _Rail extends StatelessWidget {
   final ValueChanged<int> onIndexChanged;
   final VoidCallback? onToggle;
   final bool panelVisible;
+  final Set<int> marked;
+  final bool showLabels;
+  final VoidCallback? onToggleLabels;
 
   @override
   Widget build(BuildContext context) {
@@ -300,12 +342,25 @@ class _Rail extends StatelessWidget {
                                 ? ShellKeys.foldMenuHint
                                 : ShellKeys.unfoldMenuHint)
                           : null,
+                      marked: marked.contains(index),
+                      showLabel: showLabels,
                       style: style,
                       onTap: () => onIndexChanged(index),
                     );
                   },
                 ),
               ),
+              if (onToggleLabels != null)
+                Padding(
+                  padding: style.togglePadding,
+                  child: AppIconButton(
+                    AppIcons.railLabels,
+                    tooltipKey: showLabels
+                        ? ShellKeys.hideRailLabels
+                        : ShellKeys.showRailLabels,
+                    onPressed: onToggleLabels,
+                  ),
+                ),
             ],
           ),
         ),
@@ -319,6 +374,8 @@ class _RailItem extends StatelessWidget {
     required this.item,
     required this.selected,
     required this.hint,
+    required this.marked,
+    required this.showLabel,
     required this.style,
     required this.onTap,
   });
@@ -326,6 +383,8 @@ class _RailItem extends StatelessWidget {
   final NavBarItem item;
   final bool selected;
   final AppKey? hint;
+  final bool marked;
+  final bool showLabel;
   final AppSidebarStyle style;
   final VoidCallback onTap;
 
@@ -334,9 +393,53 @@ class _RailItem extends StatelessWidget {
     final label = item.label.tr(context: context);
     final side = style.itemMinHeight;
     final color = style.itemForeground(selected: selected);
+    final circle = SizedBox(
+      width: side,
+      height: side,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Material(
+            color: style.itemBackground(selected: selected),
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onTap,
+              child: Center(
+                child: AppIcon.fixed(
+                  selected ? (item.activeIcon ?? item.icon) : item.icon,
+                  pixelSize: style.iconSize,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+          // Unsaved changes in this module's branch.
+          if (marked)
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              child: IgnorePointer(
+                child: SizedBox(
+                  key: ValueKey('appDoubleSidebar.mark.${item.label.key}'),
+                  width: style.markSize,
+                  height: style.markSize,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: style.markColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
     return Semantics(
       label: label,
       hint: hint?.tr(context: context),
+      value: marked ? ShellKeys.unsavedChanges.tr(context: context) : null,
       button: true,
       selected: selected,
       onTap: onTap,
@@ -344,24 +447,23 @@ class _RailItem extends StatelessWidget {
         child: Center(
           child: Tooltip(
             message: label,
-            child: SizedBox(
-              width: side,
-              height: side,
-              child: Material(
-                color: style.itemBackground(selected: selected),
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onTap,
-                  child: Center(
-                    child: AppIcon.fixed(
-                      selected ? (item.activeIcon ?? item.icon) : item.icon,
-                      pixelSize: style.iconSize,
-                      color: color,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                circle,
+                if (showLabel)
+                  Padding(
+                    padding: EdgeInsets.only(top: style.itemGap),
+                    child: AppText(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      type: AppTextType.labelSmall,
+                      color: style.railLabelForeground(selected: selected),
                     ),
                   ),
-                ),
-              ),
+              ],
             ),
           ),
         ),
@@ -374,7 +476,8 @@ class _RailItem extends StatelessWidget {
 class _Panel extends StatelessWidget {
   const _Panel({
     required this.item,
-    required this.overviewSelected,
+    required this.activeChild,
+    required this.activeRowKey,
     required this.activePath,
     required this.closedGroups,
     required this.style,
@@ -384,7 +487,10 @@ class _Panel extends StatelessWidget {
   });
 
   final NavBarItem item;
-  final bool overviewSelected;
+
+  /// The first child matching the current page; null = the module page itself.
+  final NavBarChild? activeChild;
+  final GlobalKey activeRowKey;
   final String? activePath;
   final Set<String> closedGroups;
   final AppSidebarStyle style;
@@ -410,29 +516,38 @@ class _Panel extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: ListView(
+              // The lists are short: build every row, so the active one always
+              // exists to be scrolled to.
+              child: SingleChildScrollView(
                 padding: style.padding,
-                children: [
-                  _PanelRow(
-                    icon: item.icon,
-                    label: ShellKeys.overview,
-                    selected: overviewSelected,
-                    style: style,
-                    onTap: onOverview,
-                  ),
-                  for (final group in item.groups)
-                    _Group(
-                      group: group,
-                      open: !closedGroups.contains(
-                        AppDoubleSidebar.groupId(item, group),
-                      ),
-                      activePath: activePath,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _PanelRow(
+                      key: activeChild == null ? activeRowKey : null,
+                      icon: item.icon,
+                      label: ShellKeys.overview,
+                      selected: activeChild == null,
                       style: style,
-                      onToggle: () =>
-                          onToggleGroup(AppDoubleSidebar.groupId(item, group)),
-                      onChild: onChild,
+                      onTap: onOverview,
                     ),
-                ],
+                    for (final group in item.groups)
+                      _Group(
+                        group: group,
+                        activeChild: activeChild,
+                        activeRowKey: activeRowKey,
+                        open: !closedGroups.contains(
+                          AppDoubleSidebar.groupId(item, group),
+                        ),
+                        activePath: activePath,
+                        style: style,
+                        onToggle: () => onToggleGroup(
+                          AppDoubleSidebar.groupId(item, group),
+                        ),
+                        onChild: onChild,
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -447,6 +562,8 @@ class _Panel extends StatelessWidget {
 class _Group extends StatelessWidget {
   const _Group({
     required this.group,
+    required this.activeChild,
+    required this.activeRowKey,
     required this.open,
     required this.activePath,
     required this.style,
@@ -455,6 +572,8 @@ class _Group extends StatelessWidget {
   });
 
   final NavBarGroup group;
+  final NavBarChild? activeChild;
+  final GlobalKey activeRowKey;
   final bool open;
   final String? activePath;
   final AppSidebarStyle style;
@@ -488,6 +607,9 @@ class _Group extends StatelessWidget {
                         Padding(
                           padding: EdgeInsets.only(top: style.itemGap),
                           child: _PanelRow(
+                            key: identical(child, activeChild)
+                                ? activeRowKey
+                                : null,
                             icon: child.icon,
                             label: child.label,
                             selected: AppSidebar.isChildActive(
@@ -569,6 +691,7 @@ class _GroupHeading extends StatelessWidget {
 /// One page link: the "Overview" row or a child.
 class _PanelRow extends StatelessWidget {
   const _PanelRow({
+    super.key,
     required this.icon,
     required this.label,
     required this.selected,

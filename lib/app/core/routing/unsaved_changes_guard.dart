@@ -31,6 +31,11 @@ class UnsavedChangesGuard extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The branches that hold at least one dirty form, e.g. to mark their icon.
+  Set<int> get dirtyBranches => {
+    for (final form in _forms.values) form.branchIndex,
+  };
+
   void unregister(Object key) {
     if (_forms.remove(key) != null) notifyListeners();
   }

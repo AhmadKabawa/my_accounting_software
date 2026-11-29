@@ -75,3 +75,14 @@ documented here instead of being half-built. Each entry says where it plugs in.
   `AppIcons` (units, size systems, colors, categories...).
 * Module count: when more modules are added, keep the rail to about 8-9 icons;
   group them (see `ERP_Screen_Navigation_Map.md`) instead of adding icons.
+
+## Left out of the second pass
+* **Sticky group headings while the panel scrolls.** Needs slivers with a
+  pinned header of a known height (text scale changes it), so it was not done
+  blind. Candidate: `CustomScrollView` + `SliverMainAxisGroup` +
+  `SliverPersistentHeader(pinned: true)`, with the height from `AppSidebarStyle`.
+  Scrolling to the active row (done) covers the main case.
+* **Re-evaluating the narrow-desktop default on resize.** Today it is read
+  once at mount (a deliberate choice, so the panel never jumps under the
+  user's hand).
+

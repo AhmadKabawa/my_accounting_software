@@ -77,6 +77,7 @@ abstract final class AppIcons {
   static const back = AppIconData.material(Icons.arrow_back);
   static const sidebarCollapse = AppIconData.material(Icons.menu_open);
   static const sidebarExpand = AppIconData.material(Icons.menu);
+  static const railLabels = AppIconData.material(Icons.short_text);
   static const menu = AppIconData.material(Icons.menu);
 
   // Pickers (ScopeSelector).
