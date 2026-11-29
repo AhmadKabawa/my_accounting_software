@@ -49,6 +49,7 @@ enum AttributesKeys implements AppKey {
   status(ar: 'الحالة', en: 'Status'),
   linkedProductTypes(ar: 'أنواع المنتجات المرتبطة', en: 'Linked product types'),
   valueCount(ar: 'القيم المسندة', en: 'Assigned values'),
+  yes(ar: 'نعم', en: 'Yes'),
   unknown(ar: 'غير معروف', en: 'Unknown'),
   empty(ar: 'لا توجد خصائص', en: 'No attributes'),
   emptyDescription(
