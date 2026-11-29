@@ -105,7 +105,23 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
               textCapitalization: TextCapitalization.characters,
               validator: (value) {
                 final text = value?.trim() ?? '';
-                if (!RegExp(r'^[A-Z]{2}$').hasMatch(text.toUpperCase())) {
+                if (!RegExp(r'^[A-Z]{2,3}.hasMatch(text.toUpperCase())) {
+                  return CountriesKeys.codeFormat.tr(context: context);
+                }
+                return null;
+              },
+              onChanged: (_) => scope.clearFailure(),
+            ),
+            AppSwitch(
+              value: _active,
+              labelKey: _active ? CountriesKeys.active : CountriesKeys.inactive,
+              onChanged: (value) => setState(() => _active = value),
+            ),
+          ],
+        ),
+      );
+}
+).hasMatch(text.toUpperCase())) {
                   return CountriesKeys.codeFormat.tr(context: context);
                 }
                 return null;
