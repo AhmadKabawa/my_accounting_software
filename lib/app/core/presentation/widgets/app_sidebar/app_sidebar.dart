@@ -454,10 +454,11 @@ class _SidebarItem extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
         child: Material(
-          color: style.itemBackground(selected: selected),
+          color: style.itemBackground(selected: selected, ancestor: ancestor),
           borderRadius: style.itemRadius,
           child: InkWell(
             borderRadius: style.itemRadius,
+            overlayColor: style.interactionOverlay,
             onTap: onTap,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: style.itemMinHeight),
@@ -465,6 +466,15 @@ class _SidebarItem extends StatelessWidget {
                 padding: style.itemPadding,
                 child: Row(
                   children: [
+                    if (highlighted)
+                      Container(
+                        width: 3,
+                        height: 20,
+                        color: selected ? style.selectedIndicator : style.ancestorForeground,
+                      )
+                    else
+                      const SizedBox(width: 3),
+                    SizedBox(width: style.itemGap),
                     icon,
                     SizedBox(width: style.iconLabelGap),
                     Expanded(
@@ -621,6 +631,7 @@ class _SidebarChild extends StatelessWidget {
           borderRadius: style.itemRadius,
           child: InkWell(
             borderRadius: style.itemRadius,
+            overlayColor: style.interactionOverlay,
             onTap: onTap,
             child: Padding(
               padding: style.itemPadding,
@@ -662,6 +673,6 @@ class _SidebarGroupTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(header: true, button: true, expanded: open, label: title.tr(context: context), onTap: onTap,
     child: ExcludeSemantics(child: Material(color: active && !open ? style.groupActiveBackground : Colors.transparent, borderRadius: style.itemRadius,
-      child: InkWell(borderRadius: style.itemRadius, onTap: onTap, child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
+      child: InkWell(borderRadius: style.itemRadius, overlayColor: style.interactionOverlay, onTap: onTap, child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48),
         child: Padding(padding: style.groupHeadingPadding, child: Row(children: [if (active) Container(width: 3, height: 18, color: style.groupActiveIndicator) else const SizedBox(width: 3), SizedBox(width: style.iconLabelGap), Expanded(child: AppText(title, maxLines: 1, overflow: TextOverflow.ellipsis, type: AppTextType.labelSmall, color: style.groupHeadingForeground)), AppIcon.fixed(open ? AppIcons.collapse : AppIcons.expand, pixelSize: style.chevronSize, color: style.groupHeadingForeground)]))))));
 }

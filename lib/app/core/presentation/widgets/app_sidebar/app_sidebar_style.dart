@@ -52,6 +52,7 @@ class AppSidebarStyle {
   Color get groupActiveIndicator => _scheme.primary;
   Color get selectedBackground => _scheme.primaryContainer;
   Color get selectedForeground => _scheme.onPrimaryContainer;
+  Color get selectedIndicator => _scheme.primary;
   Color get foreground => _scheme.onSurfaceVariant;
 
   /// The parent of the active child: no fill, the brand color on the label.
@@ -61,8 +62,26 @@ class AppSidebarStyle {
   Color get line => _scheme.outlineVariant;
   double get lineWidth => AppBorderWidth.thin.of(context);
 
-  Color itemBackground({required bool selected}) =>
-      selected ? selectedBackground : Colors.transparent;
+  Color itemBackground({required bool selected, bool ancestor = false}) =>
+      selected
+      ? selectedBackground
+      : ancestor
+      ? _scheme.primary.withValues(alpha: 0.06)
+      : Colors.transparent;
+
+  WidgetStateProperty<Color?> get interactionOverlay =>
+      WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.pressed)) {
+          return _scheme.onSurface.withValues(alpha: 0.10);
+        }
+        if (states.contains(WidgetState.hovered)) {
+          return _scheme.onSurface.withValues(alpha: 0.06);
+        }
+        if (states.contains(WidgetState.focused)) {
+          return _scheme.onSurface.withValues(alpha: 0.10);
+        }
+        return null;
+      });
 
   Color itemForeground({required bool selected, bool ancestor = false}) =>
       selected
