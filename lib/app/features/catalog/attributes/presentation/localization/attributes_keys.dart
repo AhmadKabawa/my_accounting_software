@@ -73,6 +73,8 @@ enum AttributesKeys implements AppKey {
   statusUpdated(ar: 'تم تحديث حالة الخاصية', en: 'Attribute status updated'),
   saved(ar: 'تم حفظ الخاصية', en: 'Attribute saved'),
   sortByName(ar: 'الاسم', en: 'Name'),
+  sortByType(ar: 'نوع البيانات', en: 'Data type'),
+  sortByUsage(ar: 'الاستخدام', en: 'Usage'),
   unitName(ar: 'الوحدة', en: 'Unit'),
   optionSetName(ar: 'مجموعة الخيارات', en: 'Option set'),
   filterableOn(ar: 'قابلة للتصفية', en: 'Filterable'),
