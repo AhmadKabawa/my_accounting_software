@@ -116,6 +116,9 @@ get productTypesListConfig => CrudListConfig(
     onSaved: (cubit, {required isNew}) =>
         cubit.onProductTypeSaved(isNew: isNew),
     itemLabel: (item) => item.name,
+    delete: (cubit, item) => cubit.delete(item),
+    canDelete: (item) => item.canDelete,
+    deleteDisabledReasonKey: ProductTypesKeys.deleteBlocked,
     activate: (cubit, item) => cubit.activate(item.id),
     deactivate: (cubit, item) => cubit.deactivate(item.id),
     labels: _labels,
