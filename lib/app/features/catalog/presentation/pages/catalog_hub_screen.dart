@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+// [catalogD:begin]
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -21,9 +22,12 @@ import 'package:accounting_software/app/features/catalog/size_systems/systems/do
 import 'package:accounting_software/app/features/catalog/tags/domain/usecase/get_tag_stats_use_case.dart';
 import 'package:accounting_software/app/features/catalog/sports/domain/usecase/get_sport_stats_use_case.dart';
 import 'package:accounting_software/app/features/catalog/genders/domain/usecase/get_gender_stats_use_case.dart';
+// [catalogD:end]
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
+// [catalogD:begin]
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
+// [catalogD:end]
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
 import 'package:accounting_software/app/features/catalog/colors/presentation/localization/colors_keys.dart';
@@ -65,6 +69,7 @@ class CatalogHubScreen extends StatefulWidget {
 }
 
 class _CatalogHubScreenState extends State<CatalogHubScreen> {
+  // [catalogD:begin]
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -72,6 +77,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
     _searchController.dispose();
     super.dispose();
   }
+  // [catalogD:end]
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +117,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
             (stats) => stats.inactive,
           ),
         ),
+        // [catalogD:begin]
         _CatalogArea(
           AppIcons.countries,
           CountriesKeys.title,
@@ -236,6 +243,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
         ),
       ]),
     ];
+    // [catalogD:begin]
     final term = _searchController.text.trim().toLowerCase();
     final visibleGroups = [
       for (final group in groups)
@@ -250,6 +258,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           ],
         ),
     ].where((group) => group.areas.isNotEmpty).toList(growable: false);
+    // [catalogD:end]
     return AppPageBody(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -262,6 +271,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
               color: context.ui.theme.colors.onSurfaceVariant,
             ),
           ),
+          // [catalogD:begin]
           context.ui.spacing.gap(AppSpacing.md),
           AppTextField(
             controller: _searchController,
@@ -272,6 +282,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
             onChanged: (_) => setState(() {}),
           ),
           context.ui.spacing.gap(AppSpacing.lg),
+          // [catalogD:end]
           if (visibleGroups.isEmpty)
             const AppText(
               CatalogHubKeys.noSearchResults,
@@ -291,7 +302,9 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
                     titleKey: area.title,
                     descriptionKey: area.description,
                     onOpen: area.open,
+                    // [catalogD:begin]
                     loadStats: area.loadStats,
+                    // [catalogD:end]
                   ),
               ],
             ),
@@ -310,6 +323,7 @@ class _CatalogGroup {
 }
 
 class _CatalogArea {
+  // [catalogD:begin]
   const _CatalogArea(
     this.icon,
     this.title,
@@ -342,3 +356,4 @@ Future<CatalogAreaStats?> _loadStats<T>(
     return null;
   }
 }
+// [catalogD:end]
