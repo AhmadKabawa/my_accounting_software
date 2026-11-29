@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/pages/catalog_hub_screen.dart';
 import '../../helpers/localized_app.dart';
@@ -27,7 +29,7 @@ void main() {
     expect(find.text(CatalogHubKeys.groupProductDefinition.en), findsOneWidget);
     expect(find.text(CatalogHubKeys.groupProperties.en), findsOneWidget);
     expect(find.text(CatalogHubKeys.groupClassification.en), findsOneWidget);
-    expect(find.byType(AppCard), findsNWidgets(17));
+    expect(find.byType(AppCard), findsNWidgets(18));
     expect(tester.takeException(), isNull);
 
     await pumpScreenMatrix(
@@ -37,7 +39,49 @@ void main() {
       dark: true,
       home: const Scaffold(body: CatalogHubScreen()),
     );
-    expect(find.byType(AppCard), findsNWidgets(17));
+    expect(find.byType(AppCard), findsNWidgets(18));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('catalog hub search filters areas by translated name', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(home: const Scaffold(body: CatalogHubScreen())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), 'Countries');
+    await tester.pumpAndSettle();
+
+    expect(find.text(CountriesKeys.title.en), findsOneWidget);
+    expect(find.byType(AppCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('countries catalog area opens its configured route', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const CatalogHubScreen(),
+        ),
+        GoRoute(
+          path: CountriesRoutes.countries.path,
+          builder: (context, state) =>
+              const Scaffold(body: Text('countries-destination')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(buildTestApp(router: router));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(CountriesKeys.title.en));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(CountriesKeys.title.en));
+    await tester.pumpAndSettle();
+
+    expect(find.text('countries-destination'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -61,6 +105,8 @@ void main() {
     await tester.pumpWidget(buildTestApp(router: router));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text(BrandsKeys.title.en).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text(BrandsKeys.title.en).last);
     await tester.pumpAndSettle();
 

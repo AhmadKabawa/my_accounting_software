@@ -141,6 +141,22 @@ class CategoryTree {
     return result;
   }
 
+  /// All descendants of [id], ordered by depth then stable sibling order.
+  List<Category> descendantsOf(int id) {
+    final ids = descendantIds(id);
+    final result = [for (final childId in ids) _byId[childId]!];
+    result.sort((a, b) {
+      final byDepth = depthOf(b.id).compareTo(depthOf(a.id));
+      if (byDepth != 0) return byDepth;
+      return _compare(a, b);
+    });
+    return result;
+  }
+
+  /// Active descendants that would be affected by cascading a deactivation.
+  List<Category> activeDescendantsOf(int id) =>
+      descendantsOf(id).where((category) => category.isActive).toList();
+
   /// Ids of every category that has children.
   Set<int> get parentIds => {
     for (final entry in _children.entries)

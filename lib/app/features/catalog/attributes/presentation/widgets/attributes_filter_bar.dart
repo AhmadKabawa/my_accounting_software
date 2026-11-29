@@ -7,6 +7,11 @@ import 'package:accounting_software/app/features/catalog/attributes/domain/entit
 import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
 
 class AttributesFilterBar {
+  static const sortOptions = [
+    FilterBarSortOption(key: 'name', label: AttributesKeys.sortByName),
+    FilterBarSortOption(key: 'type', label: AttributesKeys.sortByType),
+    FilterBarSortOption(key: 'usage', label: AttributesKeys.sortByUsage),
+  ];
   static AppKey statusLabel(AttributeStatusFilter value) => switch (value) {
     AttributeStatusFilter.all => AttributesKeys.all,
     AttributeStatusFilter.active => AttributesKeys.active,

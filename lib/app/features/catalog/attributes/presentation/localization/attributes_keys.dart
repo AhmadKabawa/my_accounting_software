@@ -19,6 +19,9 @@ enum AttributesKeys implements AppKey {
   json(ar: 'JSON', en: 'JSON'),
   option(ar: 'اختيار من مجموعة', en: 'Option set'),
   unit(ar: 'وحدة القياس', en: 'Unit'),
+  unitOrOptionSet(ar: 'الوحدة / مجموعة الخيارات', en: 'Unit / option set'),
+  requiredBadge(ar: 'إلزامية', en: 'Required'),
+  variantOptionBadge(ar: 'خيار متغير', en: 'Variant option'),
   optionSet(ar: 'مجموعة الخيارات', en: 'Option set'),
   filterable(ar: 'قابلة للتصفية', en: 'Filterable'),
   active(ar: 'فعّالة', en: 'Active'),
@@ -45,6 +48,8 @@ enum AttributesKeys implements AppKey {
   filterableCount(ar: 'القابلة للتصفية', en: 'Filterable'),
   status(ar: 'الحالة', en: 'Status'),
   linkedProductTypes(ar: 'أنواع المنتجات المرتبطة', en: 'Linked product types'),
+  valueCount(ar: 'القيم المسندة', en: 'Assigned values'),
+  yes(ar: 'نعم', en: 'Yes'),
   unknown(ar: 'غير معروف', en: 'Unknown'),
   empty(ar: 'لا توجد خصائص', en: 'No attributes'),
   emptyDescription(
@@ -70,6 +75,8 @@ enum AttributesKeys implements AppKey {
   statusUpdated(ar: 'تم تحديث حالة الخاصية', en: 'Attribute status updated'),
   saved(ar: 'تم حفظ الخاصية', en: 'Attribute saved'),
   sortByName(ar: 'الاسم', en: 'Name'),
+  sortByType(ar: 'نوع البيانات', en: 'Data type'),
+  sortByUsage(ar: 'الاستخدام', en: 'Usage'),
   unitName(ar: 'الوحدة', en: 'Unit'),
   optionSetName(ar: 'مجموعة الخيارات', en: 'Option set'),
   filterableOn(ar: 'قابلة للتصفية', en: 'Filterable'),
@@ -112,7 +119,23 @@ enum AttributesKeys implements AppKey {
   ),
   activate(ar: 'تفعيل', en: 'Activate'),
   deactivate(ar: 'إيقاف', en: 'Deactivate'),
-  confirmDelete(ar: 'هل تريد حذف هذه الخاصية؟', en: 'Delete this attribute?');
+  confirmDelete(ar: 'هل تريد حذف هذه الخاصية؟', en: 'Delete this attribute?'),
+  bulkActivate(ar: 'تفعيل المحدد', en: 'Activate selected'),
+  bulkDeactivate(ar: 'إيقاف المحدد', en: 'Deactivate selected'),
+  bulkDelete(ar: 'حذف المحدد', en: 'Delete selected'),
+  bulkDeactivateTitle(
+    ar: 'إيقاف الخصائص المحددة',
+    en: 'Deactivate selected attributes',
+  ),
+  bulkDeactivateMessage(
+    ar: 'سيتم إيقاف الخصائص المحددة ومنع إسناد قيم جديدة لها.',
+    en: 'Selected attributes will be deactivated and cannot receive new values.',
+  ),
+  bulkDeleteTitle(ar: 'حذف الخصائص المحددة', en: 'Delete selected attributes'),
+  bulkDeleteMessage(
+    ar: 'سيتم حذف الخصائص المحددة غير المستخدمة فقط.',
+    en: 'Only selected attributes that are not in use can be deleted.',
+  );
 
   const AttributesKeys({required this.ar, required this.en});
   @override

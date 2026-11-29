@@ -37,12 +37,11 @@ get categoriesListConfig => CrudListConfig(
   itemLabel: (node) => node.category.name,
   sort: CrudSortConfig<CategoryListQuery, CategoriesListCubit>(
     maxSorts: 1,
-    optionsForQuery: (query) =>
-        query.hasActiveFilters ? CategoriesFilterBar.sortOptions : const [],
-    current: (query) => query.hasActiveFilters
-        ? [FilterBarSort(query.sortField.name, query.sortAscending)]
-        : const [],
-    tableKey: (query) => query.hasActiveFilters ? query.sortField.name : null,
+    optionsForQuery: (_) => CategoriesFilterBar.sortOptions,
+    current: (query) => [
+      FilterBarSort(query.sortField.name, query.sortAscending),
+    ],
+    tableKey: (query) => query.sortField.name,
     tableAscending: (query) => query.sortAscending,
     apply: (cubit, sorts) {
       if (sorts.isEmpty) return;

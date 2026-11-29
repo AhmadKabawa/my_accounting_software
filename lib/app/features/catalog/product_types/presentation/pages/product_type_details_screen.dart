@@ -19,6 +19,9 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/routing/product_types_routes.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attributes_section.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_basics_section.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_care_instructions_section.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/dialogs/product_type_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_option_sets_section.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_size_groups_section.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
@@ -126,11 +129,30 @@ class _ProductTypeDetailsBody extends StatelessWidget {
                   messageKey: ProductTypesKeys.publishedProductsWarning,
                   variant: InlineBannerVariant.warning,
                 ),
+              ProductTypeBasicsSection(
+                productType: state.productType,
+                onEdit: canManage
+                    ? () async {
+                  final saved = await showProductTypeEditor(
+                    context,
+                    productType: state.productType,
+                  );
+                  if (saved == true && context.mounted) {
+                    await context.read<ProductTypeDetailsCubit>().load(
+                      productTypeId,
+                    );
+                  }
+                }
+                    : null,
+              ),
+              context.ui.spacing.gap(AppSpacing.md),
               ProductTypeSizeGroupsSection(state: state, canManage: canManage),
               context.ui.spacing.gap(AppSpacing.md),
               ProductTypeAttributesSection(state: state, canManage: canManage),
               context.ui.spacing.gap(AppSpacing.md),
               ProductTypeOptionSetsSection(state: state, canManage: canManage),
+              context.ui.spacing.gap(AppSpacing.md),
+              ProductTypeCareInstructionsSection(state: state),
             ],
           ],
         ),

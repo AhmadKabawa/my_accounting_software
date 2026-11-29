@@ -176,7 +176,7 @@ get optionSetsListConfig => CrudListConfig(
         ),
         cardBuilder: (context, set) => _OptionSetCard(set: set),
         gridBuilder: (context, set) => _OptionSetCard(set: set),
-        icon: AppIcons.catalog,
+        icon: AppIcons.optionSets,
         emptyTitleKey: OptionSetsKeys.empty,
         emptyDescriptionKey: OptionSetsKeys.emptyDescription,
         noResultsTitleKey: OptionSetsKeys.noResults,

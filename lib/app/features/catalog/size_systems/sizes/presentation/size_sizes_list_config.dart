@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_view/
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -47,7 +48,7 @@ CrudListConfig<
 >
 sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
     CrudListConfig(
-      screenId: 'catalog.sizeGroupSizes',
+      screenId: 'catalog.size_group_sizes',
       titleKey: SizeSystemsKeys.sizesTitle,
       manageAccess: Permissions.masterData.manage,
       searchHintKey: SizeSystemsKeys.searchHint,
@@ -177,23 +178,32 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
             ),
             cardBuilder: _card,
             gridBuilder: _card,
-            icon: AppIcons.catalog,
+            icon: AppIcons.sizeSystems,
             emptyTitleKey: SizeSystemsKeys.emptySizes,
-            emptyDescriptionKey: SizeSystemsKeys.addSize,
+            emptyDescriptionKey: SizeSystemsKeys.emptySizesDescription,
             noResultsTitleKey: SizeSystemsKeys.noResults,
-            noResultsDescriptionKey: SizeSystemsKeys.noResults,
+            noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
           ),
     );
 
-Widget _card(BuildContext context, CatalogSize size) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    AppText.raw(size.name, type: AppTextType.titleMedium),
-    SizeCodeText(size.code),
-    AppText.raw(
-      size.numericValue?.toString() ?? CommonKeys.noValue.tr(context: context),
+Widget _card(BuildContext context, CatalogSize size) => CrudCard(
+  title: size.name,
+  subtitle: size.code,
+  status: SizeStatusBadge(isActive: size.isActive),
+  info: [
+    CrudCardInfo(
+      label: SizeSystemsKeys.numericValue,
+      value: size.numericValue?.toString() ??
+          CommonKeys.noValue.tr(context: context),
     ),
-    SizeCountText(size.productCount),
-    SizeStatusBadge(isActive: size.isActive),
+    CrudCardInfo(
+      label: SizeSystemsKeys.sortOrder,
+      value: size.sortOrder.toString(),
+    ),
+    CrudCardInfo(
+      label: SizeSystemsKeys.productCount,
+      value: size.productCount?.toString() ??
+          CommonKeys.noValue.tr(context: context),
+    ),
   ],
 );

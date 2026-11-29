@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
+import 'package:accounting_software/app/features/catalog/countries/domain/entity/country.dart';
+import 'package:accounting_software/app/features/catalog/countries/domain/entity/country_list_query.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/cubit/countries_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
+
+Widget buildCountriesDataSection(
+  CrudDataContext<Country, CountryListQuery, CountriesListCubit> data,
+) => CrudDataSection<Country, CountryListQuery, CountriesListCubit>(
+  data: data,
+  columns: [
+    DataTableColumn(
+      labelKey: CountriesKeys.name,
+      priority: DataTableColumnPriority.primary,
+      flex: 3,
+      cellBuilder: (_, country) => AppText.raw(country.name),
+    ),
+    DataTableColumn(
+      labelKey: CountriesKeys.code,
+      priority: DataTableColumnPriority.secondary,
+      cellBuilder: (_, country) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: AppText.raw(country.code),
+      ),
+    ),
+  ],
+  labels: const CrudLabels(
+    edit: CountriesKeys.edit,
+    delete: CountriesKeys.delete,
+    activate: CountriesKeys.activate,
+    deactivate: CountriesKeys.deactivate,
+    deleteConfirmationTitle: CountriesKeys.deleteTitle,
+    deleteConfirmationMessage: CountriesKeys.deleteMessage,
+    deactivateConfirmationTitle: CountriesKeys.deactivateTitle,
+    deactivateConfirmationMessage: CountriesKeys.deactivateMessage,
+  ),
+  statusColumn: CrudStatusColumnConfig<Country>(
+    labelKey: CountriesKeys.status,
+    isActive: (country) => country.isActive,
+    badgeBuilder: (_, country) => AppStatusBadge(
+      isActive: country.isActive,
+      activeLabel: CountriesKeys.active,
+      inactiveLabel: CountriesKeys.inactive,
+    ),
+  ),
+  cardBuilder: (_, country) => _countryCard(country),
+  gridBuilder: (_, country) => _countryCard(country),
+  icon: AppIcons.countries,
+  emptyTitleKey: CountriesKeys.empty,
+  emptyDescriptionKey: CountriesKeys.emptyDescription,
+  noResultsTitleKey: CountriesKeys.noResults,
+  noResultsDescriptionKey: CountriesKeys.noResultsDescription,
+);
+
+
+CrudCard _countryCard(Country country) => CrudCard(
+  title: country.name,
+  subtitle: country.code,
+  status: AppStatusBadge(
+    isActive: country.isActive,
+    activeLabel: CountriesKeys.active,
+    inactiveLabel: CountriesKeys.inactive,
+  ),
+);

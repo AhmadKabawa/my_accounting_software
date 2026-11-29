@@ -30,6 +30,18 @@ enum SizeSystemsKeys implements AppKey {
   allGenders(ar: 'كل الأجناس', en: 'All genders'),
   noGender(ar: 'بدون جنس', en: 'No gender'),
   numericValue(ar: 'القيمة الرقمية', en: 'Numeric value'),
+  numericValueHint(
+    ar: 'اختياري؛ اتركه فارغاً للمقاسات التي لا تعتمد على قيمة رقمية.',
+    en: 'Optional; leave blank for sizes that do not use a numeric value.',
+  ),
+  emptySizesDescription(
+    ar: 'أضف المقاسات التي تنتمي إلى هذه المجموعة لتظهر عند اختيارها في المنتجات.',
+    en: 'Add the sizes that belong to this group so they can be selected on products.',
+  ),
+  noResultsDescription(
+    ar: 'جرّب تغيير عبارة البحث أو إزالة فلاتر الحالة.',
+    en: 'Try a different search term or clear the status filters.',
+  ),
   sortOrder(ar: 'الترتيب', en: 'Order'),
   groupCount(ar: 'عدد المجموعات', en: 'Groups'),
   sizeCount(ar: 'عدد المقاسات', en: 'Sizes'),

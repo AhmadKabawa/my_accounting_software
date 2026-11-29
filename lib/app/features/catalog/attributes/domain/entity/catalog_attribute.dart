@@ -15,6 +15,8 @@ class CatalogAttribute extends Equatable {
     required this.optionSetName,
     required this.optionSetCode,
     required this.isFilterable,
+    this.isRequired = false,
+    this.isVariantOption = false,
     required this.isActive,
     required this.linkedProductTypesCount,
     required this.valueCount,
@@ -30,6 +32,8 @@ class CatalogAttribute extends Equatable {
   final String? optionSetName;
   final String? optionSetCode;
   final bool isFilterable;
+  final bool isRequired;
+  final bool isVariantOption;
   final bool isActive;
 
   /// Null means the relationship count is unknown.
@@ -57,6 +61,8 @@ class CatalogAttribute extends Equatable {
     optionSetName,
     optionSetCode,
     isFilterable,
+    isRequired,
+    isVariantOption,
     isActive,
     linkedProductTypesCount,
     valueCount,

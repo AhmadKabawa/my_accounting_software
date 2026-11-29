@@ -173,6 +173,15 @@ enum CategoriesKeys implements AppKey {
     ar: 'سيتم إيقاف التصنيف. له {count} تصنيف فرعي فعّال سيبقى فعّالاً.',
     en: 'This category will be deactivated. Its {count} active subcategories will stay active.',
   ),
+  deactivateChoiceTitle(ar: 'إيقاف تصنيف مع فروع فعّالة', en: 'Deactivate category with active descendants'),
+  deactivateChoiceMessage(ar: 'يوجد {count} تصنيف فرعي فعّال ضمن هذا الفرع. اختر ما تريد إيقافه.', en: 'There are {count} active subcategories under this branch. Choose what to deactivate.'),
+  deactivateParentOnly(ar: 'إيقاف الأب فقط', en: 'Deactivate parent only'),
+  deactivateChildrenToo(ar: 'إيقاف الأب والفروع الفعّالة', en: 'Deactivate parent and active descendants'),
+  reorderSiblings(ar: 'ترتيب الأشقاء', en: 'Reorder siblings'),
+  reorderTitle(ar: 'ترتيب التصنيفات الشقيقة', en: 'Reorder sibling categories'),
+  saveOrder(ar: 'حفظ الترتيب', en: 'Save order'),
+  reordered(ar: 'تم حفظ ترتيب التصنيفات', en: 'Category order saved'),
+  reorderFailed(ar: 'تغيرت قائمة التصنيفات. حدّث البيانات وحاول مجدداً.', en: 'The category list changed. Refresh and try again.'),
   saved(ar: 'تم حفظ التصنيف.', en: 'Category saved.'),
   statusUpdated(ar: 'تم تحديث حالة التصنيف.', en: 'Category status updated.');
 

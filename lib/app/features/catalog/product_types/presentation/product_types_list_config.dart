@@ -10,6 +10,8 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_stats_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_list_query.dart';
@@ -39,7 +41,7 @@ CrudListConfig<
   ProductTypesListEffect
 >
 get productTypesListConfig => CrudListConfig(
-  screenId: 'catalog.productTypes',
+  screenId: 'catalog.product_types',
   titleKey: ProductTypesKeys.title,
   manageAccess: Permissions.masterData.manage,
   searchHintKey: ProductTypesKeys.searchHint,
@@ -48,12 +50,26 @@ get productTypesListConfig => CrudListConfig(
   rowId: (item) => item.id,
   itemLabel: (item) => item.name,
   sort: CrudSortConfig<ProductTypeListQuery, ProductTypesListCubit>(
-    options: const [],
-    current: (_) => const [],
-    tableKey: (_) => null,
-    tableAscending: (_) => true,
-    apply: (_, __) {},
-    applyTable: (_, __) {},
+    maxSorts: 1,
+    options: ProductTypesFilterBar.sortOptions,
+    current: (query) => [
+      FilterBarSort(query.sortField.name, query.sortAscending),
+    ],
+    tableKey: (query) => query.sortField.name,
+    tableAscending: (query) => query.sortAscending,
+    apply: (cubit, sorts) {
+      if (sorts.isEmpty) return;
+      final field = ProductTypeSortField.tryParse(sorts.first.key);
+      if (field != null) {
+        cubit.setSort(field: field, ascending: sorts.first.ascending);
+      }
+    },
+    applyTable: (cubit, sort) {
+      final field = ProductTypeSortField.tryParse(sort.key);
+      if (field != null) {
+        cubit.setSort(field: field, ascending: sort.ascending);
+      }
+    },
   ),
   filterControls: (slot) => ProductTypesFilterBar.controls(
     slot.context,
@@ -76,7 +92,7 @@ get productTypesListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
-  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(duplicate: true, bulkSelection: true),
   providersWrapper: (child) => BlocProvider<ProductTypeStatsCubit>(
     create: (_) => sl<ProductTypeStatsCubit>()..load(),
     child: child,
@@ -96,14 +112,30 @@ get productTypesListConfig => CrudListConfig(
       ),
   flows: CrudFlowsConfig<ProductType, ProductTypesListCubit>(
     showEditor: (context, {item, duplicate = false}) =>
-        showProductTypeEditor(context, productType: item),
+        showProductTypeEditor(
+          context,
+          productType: item,
+          duplicate: duplicate,
+        ),
     onSaved: (cubit, {required isNew}) =>
         cubit.onProductTypeSaved(isNew: isNew),
     itemLabel: (item) => item.name,
+    delete: (cubit, item) => cubit.delete(item),
+    canDelete: (item) => item.canDelete,
+    deleteDisabledReasonKey: ProductTypesKeys.deleteBlocked,
+    hideDeleteWhenCannotDelete: false,
     activate: (cubit, item) => cubit.activate(item.id),
     deactivate: (cubit, item) => cubit.deactivate(item.id),
     labels: _labels,
     isActive: (item) => item.isActive,
+  ),
+  bulk: CrudBulkConfig<ProductType, ProductTypesListCubit>(
+    activateLabelKey: ProductTypesKeys.bulkActivate,
+    deactivateLabelKey: ProductTypesKeys.bulkDeactivate,
+    deactivateTitleKey: ProductTypesKeys.deactivateTitle,
+    deactivateMessageKey: ProductTypesKeys.deactivateMessage,
+    activate: (cubit, items) => cubit.bulkActivate(items),
+    deactivate: (cubit, items) => cubit.bulkDeactivate(items),
   ),
   dataSection: (data) => ProductTypesDataSection(data: data, labels: _labels),
 );

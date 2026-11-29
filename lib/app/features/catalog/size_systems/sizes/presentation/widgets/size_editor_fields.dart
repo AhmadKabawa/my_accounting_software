@@ -91,6 +91,8 @@ class SizeEditorFields extends StatelessWidget {
             ? null
             : SizeSystemsKeys.numberFormat.tr(context: context),
       ),
+      context.ui.spacing.gap(AppSpacing.xs),
+      AppText(SizeSystemsKeys.numericValueHint, type: AppTextType.bodySmall),
       context.ui.spacing.gap(AppSpacing.sm),
       AppTextField(
         controller: sortOrder,

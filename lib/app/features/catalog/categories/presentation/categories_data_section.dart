@@ -71,7 +71,18 @@ Widget buildCategoriesDataSection(
         onEdit: canManage ? () => flows.edit(context, item: node) : null,
         onAddChild: canManage ? addChild : null,
         onToggleStatus: canManage
-            ? () => flows.toggleStatus(context, node)
+            ? () {
+                if (node.category.isActive) {
+                  confirmCategoryDeactivation(
+                    context: context,
+                    node: node,
+                    tree: tree,
+                    cubit: data.cubit,
+                  );
+                } else {
+                  flows.toggleStatus(context, node);
+                }
+              }
             : null,
         onDuplicate: canManage
             ? () => flows.edit(context, item: node, duplicate: true)
@@ -148,6 +159,10 @@ Widget buildCategoriesDataSection(
                   : AppText.raw(node.category.productCount.toString()),
             ),
             DataTableColumn<CategoryNode>(
+              labelKey: CategoriesKeys.status,
+              cellBuilder: (_, node) => CategoryStatusBadge(node.category),
+            ),
+            DataTableColumn<CategoryNode>(
               labelKey: CategoriesKeys.updatedAt,
               priority: DataTableColumnPriority.secondary,
               cellBuilder: (cellContext, node) =>
@@ -169,12 +184,29 @@ Widget buildCategoriesDataSection(
                 onSaved: () {
                   flows?.onSaved(data.cubit, isNew: true);
                 },
+                onToggleStatus: () {
+                  if (node.category.isActive) {
+                    confirmCategoryDeactivation(
+                      context: actionContext,
+                      node: node,
+                      tree: data.cubit.tree,
+                      cubit: data.cubit,
+                    );
+                  } else {
+                    flows?.toggleStatus(actionContext, node);
+                  }
+                },
+                onReorder: () {
+                  final tree = data.cubit.tree;
+                  if (tree == null) return;
+                  showCategorySiblingReorderDialog(
+                    context: actionContext,
+                    node: node,
+                    tree: tree,
+                    cubit: data.cubit,
+                  );
+                },
               ),
-          statusColumn: CrudStatusColumnConfig<CategoryNode>(
-            labelKey: CategoriesKeys.status,
-            isActive: (node) => node.category.isActive,
-            badgeBuilder: (_, node) => CategoryStatusBadge(node.category),
-          ),
           cardBuilder: (_, node) => CategoryCard(
             node: node,
             onToggle: node.hasChildren
@@ -189,7 +221,7 @@ Widget buildCategoriesDataSection(
               openMobileDetails(node);
             }
           },
-          icon: AppIcons.catalog,
+          icon: AppIcons.checklist,
           emptyTitleKey: CategoriesKeys.empty,
           emptyDescriptionKey: CategoriesKeys.emptyDescription,
           noResultsTitleKey: CategoriesKeys.noResults,
