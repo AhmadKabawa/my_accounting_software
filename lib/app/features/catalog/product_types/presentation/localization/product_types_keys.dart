@@ -29,6 +29,9 @@ enum ProductTypesKeys implements AppKey {
   optionSets(ar: 'مجموعات الخيارات', en: 'Option sets'),
   optionSetsCount(ar: '{count} مجموعة', en: '{count} option sets'),
   careInstructions(ar: 'تعليمات العناية', en: 'Care instructions'),
+  careInstructionsCount(ar: '{count} تعليمات', en: '{count} instructions'),
+  basics(ar: 'البيانات الأساسية', en: 'Basic information'),
+  editBasics(ar: 'تعديل البيانات', en: 'Edit details'),
   updatedAt(ar: 'آخر تحديث', en: 'Last updated'),
   empty(ar: 'لا توجد أنواع منتجات بعد', en: 'No product types yet'),
   emptyDescription(
@@ -115,8 +118,8 @@ enum ProductTypesKeys implements AppKey {
     en: 'Only the link row will be removed; existing products will not change. Continue?',
   ),
   publishedProductsWarning(
-    ar: 'توجد منتجات منشورة مرتبطة بهذا النوع. قد يمنع التحقق من النشر بعض التغييرات على روابطه.',
-    en: 'Published products use this type. The publish guard may reject changes to its linked settings.',
+    ar: 'توجد {count} منتجات منشورة مرتبطة بهذا النوع. حذف ربط خاصية إلزامية لا يحذف قيم المنتجات المنشورة تلقائياً؛ ويُعاد التحقق عند تغيير نوع المنتج أو إعادة نشره.',
+    en: '{count} published products use this type. Removing a required-attribute link does not automatically delete existing product values; validation runs again when a product type is changed or a product is published again.',
   ),
   busy(ar: 'جارٍ المعالجة', en: 'Processing'),
   retry(ar: 'إعادة المحاولة', en: 'Retry');
