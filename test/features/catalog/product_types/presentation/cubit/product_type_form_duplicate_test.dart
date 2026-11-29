@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/catalog/care_instructions/domain/entity/care_instruction.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
+import 'package:accounting_software/app/features/catalog/attributes/domain/entity/catalog_attribute.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_draft.dart';
