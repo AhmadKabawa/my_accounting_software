@@ -108,7 +108,7 @@ class CrudFlowsConfig<T, C> {
     final cubit = context.read<C>();
     return CrudConfirmations.delete(
       context,
-      titleKey: CommonKeys.deleteItemQuestion,
+      titleKey: labels.deleteConfirmationTitle!,
       messageKey: message,
       messageArgs: _messageArgsFor(item),
       targetName: itemLabel(item),
