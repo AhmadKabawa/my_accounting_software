@@ -310,7 +310,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
     );
     if (isDialog) {
       return Column(
-        mainAxisSize: MainAxisSize.max,
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
