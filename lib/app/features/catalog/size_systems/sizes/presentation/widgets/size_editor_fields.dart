@@ -49,7 +49,7 @@ class SizeEditorFields extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppText(SizeSystemsKeys.identity, type: AppTextType.titleSmall),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: name,
         labelKey: SizeSystemsKeys.nameField,
@@ -64,7 +64,7 @@ class SizeEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: code,
         labelKey: SizeSystemsKeys.code,
@@ -80,7 +80,7 @@ class SizeEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: numericValue,
         labelKey: SizeSystemsKeys.numericValue,
@@ -93,7 +93,7 @@ class SizeEditorFields extends StatelessWidget {
       ),
       context.ui.spacing.gap(AppSpacing.xs),
       AppText(SizeSystemsKeys.numericValueHint, type: AppTextType.bodySmall),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: sortOrder,
         labelKey: SizeSystemsKeys.sortOrder,
@@ -108,7 +108,7 @@ class SizeEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppSwitch(
         value: active,
         labelKey: SizeSystemsKeys.active,
