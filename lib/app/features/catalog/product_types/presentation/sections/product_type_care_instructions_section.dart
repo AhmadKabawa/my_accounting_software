@@ -31,7 +31,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
           const AppEmptyState(
             icon: AppIcons.careInstructions,
             titleKey: ProductTypesKeys.noCareInstructions,
-            descriptionKey: ProductTypesKeys.noCareInstructions,
+            descriptionKey: ProductTypesKeys.noCareInstructionsDescription,
             compact: true,
           )
         else
