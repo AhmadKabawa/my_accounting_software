@@ -58,6 +58,9 @@ class SizeGroupEditorFields extends StatelessWidget {
           labelKey: SizeSystemsKeys.nameField,
           onChanged: onChanged,
           textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.name],
+        inputFormatters: [LengthLimitingTextInputFormatter(nameMax)],
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.name],
           inputFormatters: [LengthLimitingTextInputFormatter(nameMax)],
@@ -72,7 +75,7 @@ class SizeGroupEditorFields extends StatelessWidget {
             return null;
           },
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: code,
           labelKey: SizeSystemsKeys.code,
@@ -91,7 +94,7 @@ class SizeGroupEditorFields extends StatelessWidget {
             return null;
           },
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         SearchableDropdown<GenderOption>(
           options: options,
           labelKey: SizeSystemsKeys.gender,
@@ -101,7 +104,7 @@ class SizeGroupEditorFields extends StatelessWidget {
           mode: SearchableDropdownMode.panel,
           onChanged: (gender) => onGenderChanged?.call(gender?.id),
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: description,
           labelKey: SizeSystemsKeys.description,
@@ -109,7 +112,7 @@ class SizeGroupEditorFields extends StatelessWidget {
           maxLines: 3,
           textInputAction: TextInputAction.done,
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
+        context.ui.spacing.gap(AppSpacing.md),
         AppSwitch(
           value: active,
           labelKey: SizeSystemsKeys.active,

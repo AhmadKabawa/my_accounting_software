@@ -55,6 +55,9 @@ class SizeEditorFields extends StatelessWidget {
         controller: name,
         labelKey: SizeSystemsKeys.nameField,
         onChanged: onChanged,
+        textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.name],
+        inputFormatters: [LengthLimitingTextInputFormatter(nameMax)],
         validator: (value) {
           final text = value?.trim() ?? '';
           if (text.isEmpty)
@@ -71,6 +74,8 @@ class SizeEditorFields extends StatelessWidget {
         labelKey: SizeSystemsKeys.code,
         onChanged: onChanged,
         textDirection: TextDirection.ltr,
+        textInputAction: TextInputAction.next,
+        inputFormatters: [LengthLimitingTextInputFormatter(codeMax)],
         validator: (value) {
           final text = value?.trim() ?? '';
           if (text.isEmpty)
@@ -81,11 +86,12 @@ class SizeEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: numericValue,
         labelKey: SizeSystemsKeys.numericValue,
         onChanged: onChanged,
+        textInputAction: TextInputAction.next,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textDirection: TextDirection.ltr,
         validator: (value) => isValidNumeric(value ?? '')
@@ -94,11 +100,13 @@ class SizeEditorFields extends StatelessWidget {
       ),
       context.ui.spacing.gap(AppSpacing.xs),
       AppText(SizeSystemsKeys.numericValueHint, type: AppTextType.bodySmall),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: sortOrder,
         labelKey: SizeSystemsKeys.sortOrder,
         onChanged: onChanged,
+        textInputAction: TextInputAction.done,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         keyboardType: TextInputType.number,
         textDirection: TextDirection.ltr,
         validator: (value) {
@@ -109,7 +117,9 @@ class SizeEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.xs),
+      AppText(SizeSystemsKeys.sortOrderHint, type: AppTextType.bodySmall),
+      context.ui.spacing.gap(AppSpacing.md),
       AppSwitch(
         value: active,
         labelKey: SizeSystemsKeys.active,

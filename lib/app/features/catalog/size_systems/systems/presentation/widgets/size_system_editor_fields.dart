@@ -39,6 +39,9 @@ class SizeSystemEditorFields extends StatelessWidget {
         labelKey: SizeSystemsKeys.nameField,
         onChanged: onChanged,
         textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        autofillHints: const [AutofillHints.name],
+        inputFormatters: [LengthLimitingTextInputFormatter(nameMax)],
         validator: (value) {
           final text = value?.trim() ?? '';
           if (text.isEmpty)
@@ -55,6 +58,8 @@ class SizeSystemEditorFields extends StatelessWidget {
         labelKey: SizeSystemsKeys.code,
         onChanged: onChanged,
         textDirection: TextDirection.ltr,
+        textInputAction: TextInputAction.next,
+        inputFormatters: [LengthLimitingTextInputFormatter(codeMax)],
         validator: (value) {
           final text = value?.trim() ?? '';
           if (text.isEmpty)
@@ -65,13 +70,15 @@ class SizeSystemEditorFields extends StatelessWidget {
           return null;
         },
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppTextField(
         controller: description,
         labelKey: SizeSystemsKeys.description,
         onChanged: onChanged,
+        maxLines: 3,
+        textInputAction: TextInputAction.done,
       ),
-      context.ui.spacing.gap(AppSpacing.sm),
+      context.ui.spacing.gap(AppSpacing.md),
       AppSwitch(
         value: active,
         labelKey: SizeSystemsKeys.active,
