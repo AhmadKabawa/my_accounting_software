@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/genders_list_config.dart';
+import 'package:accounting_software/app/features/catalog/genders/domain/entity/gender_list_query.dart';
 import 'package:accounting_software/app/features/catalog/genders/domain/entity/gender.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/localization/genders_keys.dart';
 
