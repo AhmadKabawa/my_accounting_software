@@ -9,11 +9,11 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import '../../../helpers/localized_app.dart';
 
-void main() {
+class _TestCubit extends Cubit<int> {\n  _TestCubit() : super(0);\n}\n\nvoid main() {
   setUp(() => useTranslations(const Locale('en')));
 
   testWidgets('delete flow uses the entity confirmation title', (tester) async {
-    final flows = CrudFlowsConfig<String, Cubit<int>>(
+    final flows = CrudFlowsConfig<String, _TestCubit>(
       showEditor: (_, {item, duplicate = false}) async => false,
       onSaved: (_, {required isNew}) async {},
       itemLabel: (item) => item,
@@ -29,7 +29,7 @@ void main() {
     await tester.pumpWidget(
       buildTestApp(
         home: BlocProvider<Cubit<int>>(
-          create: (_) => Cubit<int>(0),
+          create: (_) => _TestCubit(),
           child: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
