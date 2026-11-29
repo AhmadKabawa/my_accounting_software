@@ -46,6 +46,15 @@ class SizeSystemsRepositoryImpl
   });
 
   @override
+  Future<Either<Failure, String?>> getNameById(int id) => execute(() async {
+    final result = await _remote.getNameById(id);
+    return switch (result) {
+      ApiSuccess<String?>(:final data) => Right(data),
+      ApiFailure<String?>(:final exception) => Left(ExceptionMapper.map(exception)),
+    };
+  });
+
+  @override
   Future<Either<Failure, SizeSystemStats>> getStats() => execute(() async {
     final result = await _remote.getStats();
     return switch (result) {

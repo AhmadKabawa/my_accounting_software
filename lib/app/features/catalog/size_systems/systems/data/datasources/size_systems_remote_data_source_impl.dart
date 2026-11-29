@@ -72,6 +72,24 @@ class SizeSystemsRemoteDataSourceImpl implements SizeSystemsRemoteDataSource {
   }
 
   @override
+  Future<ApiResult<String?>> getNameById(int id) async {
+    final result = await _apiClient.getPaginated<String>(
+      SizeSystemsEndpoint.collection,
+      fromJson: (json) => json['name'] as String,
+      page: 1,
+      limit: 1,
+      parser: PaginatedParserPresets.supabase,
+      queryParameters: {'select': 'name', 'id': 'eq.$id'},
+    );
+    return switch (result) {
+      ApiSuccess<PaginatedResult<String>>(:final data) =>
+        ApiSuccess(data.items.isEmpty ? null : data.items.first),
+      ApiFailure<PaginatedResult<String>>(:final exception) =>
+        ApiFailure<String?>(exception),
+    };
+  }
+
+  @override
   Future<ApiResult<SizeSystemStats>> getStats() async {
     final total = await _count(const {});
     if (total case ApiFailure<int>(:final exception)) {

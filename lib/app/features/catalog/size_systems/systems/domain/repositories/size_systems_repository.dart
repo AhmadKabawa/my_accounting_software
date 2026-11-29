@@ -10,6 +10,7 @@ abstract class SizeSystemsRepository {
   Future<Either<Failure, PaginatedResult<SizeSystem>>> getSizeSystems(
     SizeSystemListQuery query,
   );
+  Future<Either<Failure, String?>> getNameById(int id);
   Future<Either<Failure, SizeSystemStats>> getStats();
   Future<Either<Failure, SizeSystem>> createSizeSystem(SizeSystemDraft draft);
   Future<Either<Failure, SizeSystem>> updateSizeSystem({

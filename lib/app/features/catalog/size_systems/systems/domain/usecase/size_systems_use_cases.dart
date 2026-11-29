@@ -20,6 +20,15 @@ class GetSizeSystemsUseCase
   ) => _repository.getSizeSystems(params);
 }
 
+class GetSizeSystemNameUseCase extends UseCase<String?, int> {
+  GetSizeSystemNameUseCase(this._repository);
+  final SizeSystemsRepository _repository;
+
+  @override
+  Future<Either<Failure, String?>> call(int params) =>
+      _repository.getNameById(params);
+}
+
 class GetSizeSystemStatsUseCase extends UseCase<SizeSystemStats, NoParams> {
   GetSizeSystemStatsUseCase(this._repository);
   final SizeSystemsRepository _repository;

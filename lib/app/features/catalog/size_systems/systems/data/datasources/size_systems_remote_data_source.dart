@@ -10,6 +10,7 @@ abstract class SizeSystemsRemoteDataSource {
   Future<ApiResult<PaginatedResult<SizeSystemModel>>> getSizeSystems(
     SizeSystemListQuery query,
   );
+  Future<ApiResult<String?>> getNameById(int id);
   Future<ApiResult<SizeSystemStats>> getStats();
   Future<ApiResult<SizeSystemModel>> createSizeSystem(SizeSystemDraft draft);
   Future<ApiResult<SizeSystemModel>> updateSizeSystem({
