@@ -7,10 +7,9 @@ class ProductTypesScreen extends StatelessWidget {
   const ProductTypesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      CatalogViewModeMigration(
-        oldScreenId: 'catalog.productTypes',
-        newScreenId: 'catalog.product_types',
-        child: CrudListScreen(config: productTypesListConfig),
-      );
+  Widget build(BuildContext context) => CatalogViewModeMigration(
+    oldScreenId: 'catalog.productTypes',
+    newScreenId: 'catalog.product_types',
+    child: CrudListScreen(config: productTypesListConfig),
+  );
 }

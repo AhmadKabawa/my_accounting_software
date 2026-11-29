@@ -248,16 +248,16 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
     final term = _searchController.text.trim().toLowerCase();
     final visibleGroups = [
       for (final group in groups)
-        _CatalogGroup(
-          group.title,
-          [
-            for (final area in group.areas)
-              if (term.isEmpty ||
-                  area.title.tr(context: context).toLowerCase().contains(term) ||
-                  area.description.tr(context: context).toLowerCase().contains(term))
-                area,
-          ],
-        ),
+        _CatalogGroup(group.title, [
+          for (final area in group.areas)
+            if (term.isEmpty ||
+                area.title.tr(context: context).toLowerCase().contains(term) ||
+                area.description
+                    .tr(context: context)
+                    .toLowerCase()
+                    .contains(term))
+              area,
+        ]),
     ].where((group) => group.areas.isNotEmpty).toList(growable: false);
     // [catalogD:end]
     return AppPageBody(
@@ -291,27 +291,27 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
             )
           else
             for (final group in visibleGroups) ...[
-            AppText(group.title, type: AppTextType.titleLarge),
-            context.ui.spacing.gap(AppSpacing.sm),
-            Wrap(
-              spacing: context.ui.spacing.md,
-              runSpacing: context.ui.spacing.md,
-              children: [
-                for (final area in group.areas)
-                  CatalogAreaCard(
-                    key: ValueKey(area.title.key),
-                    icon: area.icon,
-                    titleKey: area.title,
-                    descriptionKey: area.description,
-                    onOpen: area.open,
-                    // [catalogD:begin]
-                    loadStats: area.loadStats,
-                    // [catalogD:end]
-                  ),
-              ],
-            ),
-            context.ui.spacing.gap(AppSpacing.lg),
-          ],
+              AppText(group.title, type: AppTextType.titleLarge),
+              context.ui.spacing.gap(AppSpacing.sm),
+              Wrap(
+                spacing: context.ui.spacing.md,
+                runSpacing: context.ui.spacing.md,
+                children: [
+                  for (final area in group.areas)
+                    CatalogAreaCard(
+                      key: ValueKey(area.title.key),
+                      icon: area.icon,
+                      titleKey: area.title,
+                      descriptionKey: area.description,
+                      onOpen: area.open,
+                      // [catalogD:begin]
+                      loadStats: area.loadStats,
+                      // [catalogD:end]
+                    ),
+                ],
+              ),
+              context.ui.spacing.gap(AppSpacing.lg),
+            ],
         ],
       ),
     );
@@ -358,4 +358,5 @@ Future<CatalogAreaStats?> _loadStats<T>(
     return null;
   }
 }
+
 // [catalogD:end]

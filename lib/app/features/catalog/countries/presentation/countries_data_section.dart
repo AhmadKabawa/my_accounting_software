@@ -71,10 +71,7 @@ Widget buildCountriesDataSection(
   gridBuilder: (_, country) => AppCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppText.raw(country.name),
-        AppText.raw(country.code),
-      ],
+      children: [AppText.raw(country.name), AppText.raw(country.code)],
     ),
   ),
   icon: AppIcons.countries,

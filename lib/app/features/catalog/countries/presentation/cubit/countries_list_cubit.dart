@@ -27,9 +27,8 @@ class CountriesListCubit
   final CountriesRepository _repository;
 
   @override
-  Future<Either<Failure, PagedResult<Country>>> fetch(
-    CountryListQuery query,
-  ) => _repository.getCountries(query);
+  Future<Either<Failure, PagedResult<Country>>> fetch(CountryListQuery query) =>
+      _repository.getCountries(query);
 
   @override
   Future<Either<Failure, Unit>> deleteItem(Country item) =>
@@ -61,14 +60,12 @@ class CountriesListCubit
     rowId: id,
   );
 
-  Future<BulkResult<Country>> bulkActivate(Iterable<Country> items) =>
-      runBulk(
-        items: items,
-        action: (item) =>
-            _repository.setCountryActive(id: item.id, isActive: true),
-        kind: PagedMutationKind.statusChanged,
-        successMessage: CountriesKeys.statusUpdated,
-      );
+  Future<BulkResult<Country>> bulkActivate(Iterable<Country> items) => runBulk(
+    items: items,
+    action: (item) => _repository.setCountryActive(id: item.id, isActive: true),
+    kind: PagedMutationKind.statusChanged,
+    successMessage: CountriesKeys.statusUpdated,
+  );
 
   Future<BulkResult<Country>> bulkDeactivate(Iterable<Country> items) =>
       runBulk(
