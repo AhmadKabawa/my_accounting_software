@@ -224,9 +224,9 @@ class ProductTypeLinksRemoteDataSourceImpl
       ),
     ]);
     for (final result in results) {
-      if (result case ApiFailure<Unit>()) return result;
+      if (result is ApiFailure<Unit>) return result;
     }
-    return const ApiSuccess<Unit>(unit);
+    return ApiSuccess<Unit>(unit);
   }
 
   @override
