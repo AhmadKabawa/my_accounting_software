@@ -6,7 +6,7 @@ enum CountriesKeys implements AppKey {
   add(ar: 'إضافة دولة', en: 'Add country'),
   addTitle(ar: 'إضافة دولة', en: 'Add country'),
   edit(ar: 'تعديل الدولة', en: 'Edit country'),
-  name(ar: 'اسم الدولة', en: 'Country name'),
+  countryName(ar: 'اسم الدولة', en: 'Country name'),
   code(ar: 'رمز الدولة', en: 'Country code'),
   status(ar: 'الحالة', en: 'Status'),
   active(ar: 'فعّالة', en: 'Active'),
