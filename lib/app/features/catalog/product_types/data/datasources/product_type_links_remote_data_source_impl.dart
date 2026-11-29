@@ -190,6 +190,46 @@ class ProductTypeLinksRemoteDataSourceImpl
   );
 
   @override
+  Future<ApiResult<Unit>> createCareInstructionLink(
+    Map<String, dynamic> body,
+  ) => _write(
+    ProductTypeLinksEndpoints.careInstructionLinks,
+    body: body,
+    method: _WriteMethod.post,
+  );
+
+  @override
+  Future<ApiResult<Unit>> deleteAllProductTypeLinks(int productTypeId) async {
+    final query = {'product_type_id': 'eq.$productTypeId'};
+    final results = await Future.wait([
+      _write(
+        ProductTypeLinksEndpoints.sizeGroupLinks,
+        query: query,
+        method: _WriteMethod.delete,
+      ),
+      _write(
+        ProductTypeLinksEndpoints.attributeLinks,
+        query: query,
+        method: _WriteMethod.delete,
+      ),
+      _write(
+        ProductTypeLinksEndpoints.optionSetLinks,
+        query: query,
+        method: _WriteMethod.delete,
+      ),
+      _write(
+        ProductTypeLinksEndpoints.careInstructionLinks,
+        query: query,
+        method: _WriteMethod.delete,
+      ),
+    ]);
+    for (final result in results) {
+      if (result case ApiFailure<Unit>()) return result;
+    }
+    return const ApiSuccess<Unit>(unit);
+  }
+
+  @override
   Future<ApiResult<Unit>> createOptionSetLink(Map<String, dynamic> body) =>
       _write(
         ProductTypeLinksEndpoints.optionSetLinks,
