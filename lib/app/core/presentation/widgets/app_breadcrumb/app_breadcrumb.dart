@@ -4,10 +4,21 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 
 class AppBreadcrumbItem {
-  const AppBreadcrumbItem({required this.label, this.onTap});
+  const AppBreadcrumbItem({required AppKey label, this.onTap})
+    : label = label,
+      textLabel = null;
 
-  final AppKey label;
+  /// Creates a breadcrumb item whose label comes from runtime data.
+  const AppBreadcrumbItem.text({required String label, this.onTap})
+    : label = null,
+      textLabel = label;
+
+  final AppKey? label;
+  final String? textLabel;
   final VoidCallback? onTap;
+
+  String resolveLabel(BuildContext context) =>
+      textLabel ?? label!.tr(context: context);
 }
 
 /// Direction-aware breadcrumb trail; the final item is the current location.
@@ -34,19 +45,29 @@ class AppBreadcrumb extends StatelessWidget {
           if (i > 0) AppText.raw(separator, color: muted),
           if (i == items.length - 1)
             Semantics(
-              label: items[i].label.tr(context: context),
+              label: items[i].resolveLabel(context),
               selected: true,
               child: ExcludeSemantics(
-                child: AppText(items[i].label, type: AppTextType.labelSmall),
+                child: AppText.raw(
+                  items[i].resolveLabel(context),
+                  type: AppTextType.labelSmall,
+                ),
               ),
             )
           else if (items[i].onTap == null)
-            AppText(items[i].label, type: AppTextType.labelSmall, color: muted)
+            AppText.raw(
+              items[i].resolveLabel(context),
+              type: AppTextType.labelSmall,
+              color: muted,
+            )
           else
             TextButton(
               style: TextButton.styleFrom(minimumSize: Size(hitArea, hitArea)),
               onPressed: items[i].onTap,
-              child: AppText(items[i].label, type: AppTextType.labelSmall),
+              child: AppText.raw(
+                items[i].resolveLabel(context),
+                type: AppTextType.labelSmall,
+              ),
             ),
         ],
       ],
