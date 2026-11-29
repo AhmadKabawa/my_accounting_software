@@ -90,7 +90,7 @@ class ProductTypesDataSection extends StatelessWidget {
         ),
         cardBuilder: (_, item) => ProductTypeCard(item),
         gridBuilder: (_, item) => ProductTypeCard(item),
-        icon: AppIcons.catalog,
+        icon: AppIcons.productTypes,
         emptyTitleKey: ProductTypesKeys.empty,
         emptyDescriptionKey: ProductTypesKeys.emptyDescription,
         noResultsTitleKey: ProductTypesKeys.noResults,
