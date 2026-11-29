@@ -62,6 +62,11 @@ class AttributesListCubit
   AttributesListEffect buildMutationEffect(PagedMutationKind kind) =>
       AttributesMutatedEffect.fromPaged(kind);
 
+  Future<void> setSort({
+    required AttributeSortField field,
+    required bool ascending,
+  }) => _apply(state.query.withSort(field: field, ascending: ascending));
+
   Future<void> setStatus(AttributeStatusFilter status) =>
       _apply(state.query.copyWith(status: status, page: 1));
 
