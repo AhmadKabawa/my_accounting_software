@@ -189,3 +189,13 @@
 ## Date-only picker tests (2026-11-28)
 - `date_only_test`: `yyyy-MM-dd` conversion, month/year boundaries, leap years and invalid dates.
 - `app_date_picker_field_test`: opening, selecting, clearing, disabled state, date bounds and narrow layout. These tests are present but have not been executed in this environment.
+
+## Core UI polish — this branch
+
+- `catalog_app_icons_test.dart`: outlined catalog icon mappings and the category icon.
+- `app_form_dialog_test.dart`: add-mode autofocus on phone/desktop and header actions remaining unfocused; mobile title/actions alignment, ellipsis, and stacked fallback when too narrow.
+- `app_row_actions_test.dart` and `crud_data_section_test.dart`: row-specific disabled-delete reason, tooltip/semantics data, and optional grid builder.
+- `app_bulk_action_bar_test.dart`: delete summary and expandable reasons without changing `BulkResult`.
+- `app_toast_host_test.dart` and `message_view_widgets_test.dart`: three-visible-message limit, action dismissal for errors, and duplicate suppression while visible (including distinct record identities).
+- `app_image_test.dart`: image error fallback uses theme colors in light and dark modes. `app_color_swatch/app_color_swatch_test.dart` verifies selectable swatches require an accessible label.
+- **Run status:** these additions/updates were not executed locally because Flutter is unavailable. The PR CI result is recorded in `docs/reports/fix-ui-core-polish-2.md`; test presence alone is not a pass.

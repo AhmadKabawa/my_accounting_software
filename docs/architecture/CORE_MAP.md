@@ -104,12 +104,15 @@
 
 ### CRUD list and editor
 - `CrudFlowsConfig.deactivateMessage` (في `presentation/widgets/crud_list/crud_flows_config.dart`) إضافة اختيارية تعيد رسالة التأكيد الخاصة بكل عنصر على هيئة `{key, args}`. تُستخدم عندما يحتاج إيقاف سجل أبوي إلى ذكر عدد أبنائه النشطين؛ إذا أعادت `null` يبقى نص التأكيد الافتراضي. الإضافة لا تغيّر السلوك الافتراضي للمستهلكين الحاليين.
+- `CrudFlowsConfig.deleteDisabledReason` و`deleteDisabledReasonArgs` يقدّمان سبباً مترجماً لكل صف عند تعطيل الحذف، ولهما الأولوية على `deleteDisabledReasonKey` الثابت. مفاتيح الاستخدام المانع والتحقق غير المتاح في `CommonKeys`.
+- `CrudDataSection.gridBuilder` اختياري؛ و`AppDataView` لا يدعم عرض grid عندما يكون غائباً. قائمة أوضاع الشريط في `CrudListConfig.viewModes` إعداد مستقل، لذا يجب أن تستبعد الشاشة وضع grid منه عند غياب builder.
+- `BulkResultDialog` يعرض أعداد الحذف/التخطي، ويعرض ملخص «لأنها مستخدمة» فقط عندما يكون سبب كل فشل معروفاً كذلك؛ وتبقى تفاصيل الأسباب قابلة للفتح.
 
 ### Responsive وDesign System
 - `ScreenEngine`: مصدر واحد لتحديد نوع الشاشة والأبعاد وحدود الشاشات (Breakpoints). افتحه لمعرفة القيم الحالية ولا تنسخها.
 - `ScaleEngine`: حساب القياس والاستيفاء بين tokens وقياس الخط مع TextScaler.
 - `ResponsiveMode`: أنماط القياس (`fixed` و`scaleOnly` و`adaptiveOnly` و`adaptiveScale`).
-- Tokens/enums: `AppSpacing` و`AppRadius` و`AppFontSize` و`AppIconSize` و`AppElevation` و`AppBorderWidth` و`AppComponentSize` و`AppAspectRatio` و`AppBaseWidth` و`ResponsiveToken` و`ScreenType` و`AppOrientation`، والجديدة: `AppGrid` (أعمدة/هامش/فاصل لكل فئة جهاز) و`AppDensity` (comfortable/compact لارتفاع الصف والرأس والحقل) و`AppDensityScope` (نطاق كثافة لشجرة فرعية؛ `AppDensityScope.of(context)`، الافتراضي comfortable). تقع في `responsive/engine/app_enums/`.
+- Tokens/enums: `AppSpacing` و`AppRadius` و`AppFontSize` و`AppIconSize` و`AppElevation` و`AppBorderWidth` و`AppComponentSize` و`AppAspectRatio` و`AppBaseWidth` و`ResponsiveToken` و`ScreenType` و`AppOrientation`، والجديدة: `AppGrid` (أعمدة/هامش/فاصل لكل فئة جهاز) و`AppDensity` (comfortable/compact لارتفاع الصف والرأس والحقل) و`AppDensityScope` (نطاق كثافة لشجرة فرعية؛ `AppDensityScope.of(context)`، الافتراضي comfortable). تتضمن أحجام المكونات أيضاً قياسات اللوحة الجانبية والمحتوى المضغوط وبديل الصور. تقع في `responsive/engine/app_enums/`.
 - `design_system/tokens/` (مستقلة عن Responsive): `AppMotion`/`AppMotionDuration` (مدد ومنحنيات الحركة، وتصير المدة صفراً عند «تقليل الحركة») و`AppLayer` (z-index للطبقات).
 - `Rh` (اسم مستعار لـ `ResponsiveHelper` في `responsive_helper.dart`): API ساكنة للقياس واختيار الـ builders.
 - `context.ui` من `UIContextExtension`: **المدخل العام الموحد** إلى `padding` و`size` و`text` و`spacing` و`radius` و`icon` و`shadow` و`grid` و`screen` و`theme` و`dir`. تم حذف `ResponsiveContextExtension` (اختصارات `context.spacing()`/`pad()`/...)؛ لا تستخدمها ولا تعد إنشاءها.
@@ -144,7 +147,7 @@
 - `AppEmptyState` (`widgets/app_empty_state/app_empty_state.dart`, C08): حالة فارغة بأيقونة `AppIcon` وعنوان ووصف من `AppKey` وslot اختياري للإجراء؛ يدعم عرضاً مضغوطاً للحاويات المضمّنة. **قيد المراجعة** حتى استعماله في AUTH-04 وCAT-07.
 - `AppButton`: زر موحد، بـ `AppKey` أو `AppButton.raw`، مع variants/sizes/loading. التصميم في `AppButtonStyle`.
 - `AppImageUploadField` (`widgets/app_image_upload/app_image_upload_field.dart`): معاينة `AppLogoThumb` مع اختيار/استبدال/إزالة، `ImagePolicy` وuploader يمررهما المستهلك، ورسائل `InlineBanner`، ودعم drop اختياري، و`onBusyChanged` لربط الرفع بـ `CrudEditorDialog.extraBusy`.
-- `AppIcon` و`AppImage`: عرض الأيقونات والصور؛ اقرأ الـ API قبل إعادة التنفيذ.
+- `AppIcon` و`AppImage`: عرض الأيقونات والصور؛ خريطة الرموز الدلالية في `AppIcons`، وتستخدم بدائل الصور ألوان الثيم وأحجامه. اقرأ الـ API قبل إعادة التنفيذ.
 - `AppNavigationBar` و`AppNavigationRail` و`AppSidebar` وأنماطها: عناصر التنقل حسب حجم الشاشة.
 - `MessageViewWidgets` و`MessageType` (`widgets/app_message/message_view_widgets.dart`): نظام الرسائل الموحد (SnackBar/Dialog/Loading). يقبل `messageKey` (AppKey، المفضل) أو `message` (String للتوافق)، ويبني على `AppText`/`AppButton`، وألوانه من `colors.error` و`semanticColors`. أنواع الرسالة: error وsuccess وwarning وinfo وloading. لا يوجد استهلاك فعّال حالياً (شاشات auth التي ستستخدمه معلّقة). `hideMessage` يُخفي أعلى نافذة رسالة فقط (يتعرف عليها باسم المسار على الـ root navigator) ولا يغلق صفحة، ولا أثر له إن لم توجد رسالة. `failureBanner(Failure)` يبني `InlineBanner` للخطأ: عنوان «يرجى مراجعة البيانات» لـ `ValidationFailure`، و«تعذّر إكمال العملية» لأعطال الشبكة والخادم والتخزين وغير المتوقع، وبلا عنوان للجلسة والصلاحية وغير الموجود؛ والنص دائماً `failure.messageKey` المترجم (لا نص خادم). مسار `message:` النصي لا يُستعمل لنص الخادم.
 - `InlineBanner` و`InlineBannerVariant` (`widgets/app_inline_banner/inline_banner.dart`، C38): رسالة داخل الشاشة (success/error/warning/info) بعنوان اختياري وأيقونة وزر إغلاق عند تمرير `onDismiss`. النص `AppKey` فقط (لا `String`). ألوانه `xContainer` للخلفية و`x` للنص والأيقونة والحد من `semanticColors` (والخطأ من `ColorScheme`)، فيعمل في Light وDark دون فرع. منطقة حية (`liveRegion`) باسم نوعها لقارئ الشاشة، والنص قابل للتحديد (`selectable`). يتبع `AppDensityScope`: في الوضع المضغوط على شاشة أكبر من الهاتف تضيق المسافة الرأسية ويضيق زر الإغلاق (عبر `AppIconButton`)، ولا يتغير على الهاتف. نصوصه في `MessageKeys` (قسم `message`).
@@ -275,7 +278,7 @@
 ## إضافات Core من ميزة الألوان (CAT-07)
 
 - `core/foundation/validation/hex_color.dart`: `HexColor` (`isValid`، `toArgb`، `normalize`) نقي بلا Flutter، يطابق قيد `colors_hex_code_check` (`#RRGGBB` أو `#RRGGBBAA`).
-- `widgets/app_color_swatch/`: `AppColorSwatch` (C26) عيّنة لون دائرية بإطار `scheme.outline`. للعرض فقط تكون مخفية عن قارئات الشاشة (الاسم بجانبها)؛ مع `onTap` تصبح زراً باسم `semanticLabel`، و`selected` يرسم حلقة أسمك بلون primary (الحالة ليست باللون وحده).
+- `widgets/app_color_swatch/`: `AppColorSwatch` (C26) عيّنة لون دائرية بإطار `scheme.outline`. للعرض فقط تكون مخفية عن قارئات الشاشة (الاسم بجانبها)؛ مع `onTap` تصبح زراً يتطلب `semanticLabel`، و`selected` يرسم حلقة أسمك بلون primary (الحالة ليست باللون وحده).
 - `AppTextField`: معاملات جديدة اختيارية `inputFormatters`، `textDirection` (لقيم LTR دائماً كالرموز وHEX)، `textCapitalization`.
 - `core/network/postgrest_helpers.dart`: `PostgrestValue.escapeFilter` / `nullableTrim` / `single` لمصادر البيانات المشتركة. Brands ما زال يملك نسخه المحلية ويمكن نقله لاحقاً.
 

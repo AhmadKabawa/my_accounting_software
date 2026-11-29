@@ -548,7 +548,7 @@ BlocEffectListener<AuthFlowEffect, AuthFlowCubit>(
 
 ## اختيار اللون وتسميات الألوان ونغمات الأيقونات
 
-- `AppColorPicker` لتعديل قيمة HEX مع null؛ استخدم `onInputChanged` إذا احتاج النموذج التحقق من النص الخام غير المكتمل، و`onChanged` للقيمة الصالحة. يحافظ على alpha الحالي عند تعديل RGB يدوياً أو اختيار preset، ويستبدله عند إدخال RGBA صريح؛ `AppColorSwatch` للعرض فقط.
+- `AppColorPicker` لتعديل قيمة HEX مع null؛ استخدم `onInputChanged` إذا احتاج النموذج التحقق من النص الخام غير المكتمل، و`onChanged` للقيمة الصالحة. يحافظ على alpha الحالي عند تعديل RGB يدوياً أو اختيار preset، ويستبدله عند إدخال RGBA صريح؛ `AppColorSwatch` للعرض فقط. عند استخدام `onTap` في swatch قابل للاختيار، مرّر `semanticLabel` غير فارغ.
 - `ColorNameResolver` اقتراح محلي تقريبي للاسم، وليس بديلاً عن قيمة HEX ولا مصدراً للبيانات.
 - `AppIconTone`: `danger` للحذف/التعطيل/الخطر، `success` للتفعيل/النجاح، `warning` للتحذير، `info` للمعلومة، `primary` للإضافة، و`neutral` للتعديل/العرض/الثانوي. لا تمرر `color:` إلى AppIcon داخل Features.
 - `SearchableDropdown`: استخدم `mode: SearchableDropdownMode.panel` لحقل يعرض القيمة الحالية ويفتح لوحة بحث مستقلة؛ يظهر خيار «الكل» (null) افتراضياً أولاً على desktop والهاتف، ويمكن تخصيص تسميته عبر `allOptionLabel`. تظهر علامة ✓ للقيمة المختارة، ويغلق الاختيار اللوحة فوراً. البحث يبدأ فارغاً عند كل فتح، والأسهم/Enter/Esc تعمل داخل اللوحة. أبقِ `SearchableDropdownMode.autocomplete` الافتراضي للحقول ذات البحث البعيد أو التي تعتمد عقد RawAutocomplete الحالي؛ `filterLocally: false` و`onQueryChanged` يبقيان مملوكين لمصدر البيانات. لا تضع debounce للفلترة داخل FilterBar؛ مالك البيانات/Cubit يتولى debounce. FilterBar يرسل البحث مباشرة (والـ debounce مسؤولية Cubit).
@@ -631,6 +631,14 @@ CrudSelectionScope<Brand>(
 CrudBulkActions owns the single result-dialog call. Complete success shows only the success flash; partial or complete failure is reported by the result dialog only. Bulk requests are sequential, not a transaction. Keep selection limited to the current page; recommend at most 50 records per batch (100 is the configured page-size ceiling and should be reserved for light operations).
 
 CrudConfirmations.delete uses the shared critical delete confirmation; CrudConfirmations.status activates immediately and confirms deactivation. Feature Cubits own all mutations and failure mapping.
+
+### Per-row delete explanations and optional grids
+
+`CrudFlowsConfig<T, C>` can provide a row-specific `deleteDisabledReason` (`AppKey? Function(T)`) and optional interpolation args (`Map<String, String>? Function(T)`). A non-null row-specific key takes precedence over the fixed `deleteDisabledReasonKey`; use `CommonKeys.deleteBlockedInUse` for a confirmed usage block and `CommonKeys.deleteBlockedUsageUnknown` when the check could not be completed. The disabled icon action carries the explanation in its tooltip and semantics.
+
+For bulk delete, `BulkResultDialog` preserves the `BulkResult` contract and shows success/skipped counts with expandable per-item reasons. It uses the “because in use” summary only if every failure carries `CommonKeys.deleteBlockedInUse`; mixed or unknown failures use the general failure summary rather than asserting an unverified cause.
+
+`CrudDataSection.gridBuilder` is nullable. Without a builder, `AppDataView` omits grid from its supported modes and falls back to a supported display. `CrudListConfig.viewModes` separately controls the toolbar switcher; if a screen has no grid builder, its config must omit `AppViewMode.grid` there as well.
 
 
 ## Date-only values and picker (2026-11-28)
