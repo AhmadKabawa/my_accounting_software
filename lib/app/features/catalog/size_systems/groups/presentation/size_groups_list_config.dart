@@ -30,7 +30,6 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_breadcrumbs.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_list_cells.dart';
 
 const _labels = CrudLabels(
   edit: SizeSystemsKeys.edit,
@@ -183,8 +182,12 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
           return null;
         },
       ),
-      dataSection: (data) =>
-          CrudDataSection<SizeGroup, SizeGroupListQuery, SizeGroupsListCubit>(
+      dataSection: (data) => BlocBuilder<GenderOptionsCubit, GenderOptionsState>(
+        builder: (context, genderState) {
+          final genderNames = <int, String>{
+            for (final gender in genderState.genders) gender.id: gender.name,
+          };
+          return CrudDataSection<SizeGroup, SizeGroupListQuery, SizeGroupsListCubit>(
             data: data,
             onRowTap: (group) =>
                 _openSizes(data.context, systemId, group, labels),
@@ -217,7 +220,7 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
                 labelKey: SizeSystemsKeys.gender,
                 priority: DataTableColumnPriority.secondary,
                 cellBuilder: (context, group) => ValueOrDash(
-                  value: context.read<GenderOptionsCubit>().state.nameOf(group.genderId),
+                  value: genderNames[group.genderId],
                 ),
               ),
               DataTableColumn(
@@ -243,16 +246,17 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
                 inactiveLabel: SizeSystemsKeys.inactive,
               ),
             ),
-            cardBuilder: _card,
+            cardBuilder: (context, group) => _card(context, group, genderNames),
             icon: AppIcons.sizeSystems,
             emptyTitleKey: SizeSystemsKeys.emptyGroups,
             emptyDescriptionKey: SizeSystemsKeys.emptyGroupsDescription,
             noResultsTitleKey: SizeSystemsKeys.noResults,
             noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
-          ),
-    );
+          );
+        },
+      );
 
-Widget _card(BuildContext context, SizeGroup group) => CrudCard(
+Widget _card(BuildContext context, SizeGroup group, Map<int, String> genderNames) => CrudCard(
   title: group.name,
   subtitle: group.code,
   status: AppStatusBadge(
@@ -263,7 +267,7 @@ Widget _card(BuildContext context, SizeGroup group) => CrudCard(
   info: [
     CrudCardInfo(
       label: SizeSystemsKeys.gender,
-      value: context.read<GenderOptionsCubit>().state.nameOf(group.genderId) ?? CommonKeys.noValue.tr(context: context),
+      value: genderNames[group.genderId] ?? CommonKeys.noValue.tr(context: context),
     ),
     CrudCardInfo(
       label: SizeSystemsKeys.sizeCount,
