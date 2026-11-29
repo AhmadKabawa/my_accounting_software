@@ -18,37 +18,8 @@ Widget systemsBreadcrumb(BuildContext context) => AppBreadcrumb(
   ],
 );
 
-/// Catalog > Size systems > Groups.
+/// Catalog > Size systems > <system name> > Groups.
 Widget groupsBreadcrumb(BuildContext context, {SizeRouteContext? labels}) =>
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppBreadcrumb(
-          items: [
-            AppBreadcrumbItem(
-              label: NavKeys.catalog,
-              onTap: () => context.go(CatalogRoutes.hub.path),
-            ),
-            AppBreadcrumbItem(
-              label: SizeSystemsKeys.systemsTitle,
-              onTap: () => context.go(SizeSystemsRoutes.sizeSystems.path),
-            ),
-            const AppBreadcrumbItem(label: SizeSystemsKeys.groupsTitle),
-          ],
-        ),
-        if (labels?.systemName != null)
-          AppText.raw(labels!.systemName!, type: AppTextType.labelSmall),
-      ],
-    );
-
-/// Catalog > Size systems > Groups > Sizes.
-Widget sizesBreadcrumb(
-  BuildContext context, {
-  required int systemId,
-  SizeRouteContext? labels,
-}) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
     AppBreadcrumb(
       items: [
         AppBreadcrumbItem(
@@ -59,35 +30,40 @@ Widget sizesBreadcrumb(
           label: SizeSystemsKeys.systemsTitle,
           onTap: () => context.go(SizeSystemsRoutes.sizeSystems.path),
         ),
-        AppBreadcrumbItem(
-          label: SizeSystemsKeys.groupsTitle,
-          onTap: () => context.go(
-            SizeSystemsRoutes.groups(systemId),
-            extra: labels == null
-                ? null
-                : SizeRouteContext(systemName: labels.systemName),
-          ),
-        ),
-        const AppBreadcrumbItem(label: SizeSystemsKeys.sizesTitle),
+        if (labels?.systemName != null)
+          AppBreadcrumbItem.text(label: labels!.systemName!),
+        const AppBreadcrumbItem(label: SizeSystemsKeys.groupsTitle),
       ],
+    );
+
+/// Catalog > Size systems > <system name> > <group name> > Sizes.
+Widget sizesBreadcrumb(
+  BuildContext context, {
+  required int systemId,
+  SizeRouteContext? labels,
+}) => AppBreadcrumb(
+  items: [
+    AppBreadcrumbItem(
+      label: NavKeys.catalog,
+      onTap: () => context.go(CatalogRoutes.hub.path),
     ),
-    if (labels?.systemName != null || labels?.groupName != null)
-      AppText.raw(
-        [
-          if (labels?.systemName != null) labels!.systemName!,
-          if (labels?.groupName != null) labels!.groupName!,
-        ].join('  ›  '),
-        type: AppTextType.labelSmall,
+    AppBreadcrumbItem(
+      label: SizeSystemsKeys.systemsTitle,
+      onTap: () => context.go(SizeSystemsRoutes.sizeSystems.path),
+    ),
+    if (labels?.systemName != null)
+      AppBreadcrumbItem.text(
+        label: labels!.systemName!,
+        onTap: () => context.go(
+          SizeSystemsRoutes.groups(systemId),
+          extra: SizeRouteContext(systemName: labels.systemName),
+        ),
       ),
+    if (labels?.groupName != null)
+      AppBreadcrumbItem.text(label: labels!.groupName!),
+    const AppBreadcrumbItem(label: SizeSystemsKeys.sizesTitle),
   ],
 );
 
-/// The parent names (system, group) shown above a child list when known.
-List<Widget> parentHeader(SizeRouteContext? labels) {
-  final names = [
-    if (labels?.systemName != null) labels!.systemName!,
-    if (labels?.groupName != null) labels!.groupName!,
-  ];
-  if (names.isEmpty) return const [];
-  return [AppText.raw(names.join('  ›  '), type: AppTextType.titleSmall)];
-}
+/// Optional header content outside the breadcrumb; names now live in the trail.
+List<Widget> parentHeader(SizeRouteContext? labels) => const [];
