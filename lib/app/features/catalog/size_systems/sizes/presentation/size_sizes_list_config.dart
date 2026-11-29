@@ -13,6 +13,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/value
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -32,10 +34,10 @@ const _labels = CrudLabels(
   delete: SizeSystemsKeys.delete,
   activate: SizeSystemsKeys.activate,
   deactivate: SizeSystemsKeys.deactivate,
-  deleteConfirmationTitle: SizeSystemsKeys.deleteTitle,
-  deleteConfirmationMessage: SizeSystemsKeys.deleteMessage,
-  deactivateConfirmationTitle: SizeSystemsKeys.deactivateTitle,
-  deactivateConfirmationMessage: SizeSystemsKeys.deactivateMessage,
+  deleteConfirmationTitle: SizeSystemsKeys.sizeDeleteTitle,
+  deleteConfirmationMessage: SizeSystemsKeys.sizeDeleteMessage,
+  deactivateConfirmationTitle: SizeSystemsKeys.sizeDeactivateTitle,
+  deactivateConfirmationMessage: SizeSystemsKeys.sizeDeactivateMessage,
 );
 
 /// The sizes of one group, loaded only when the group is opened (D-SZ-2).
@@ -110,9 +112,21 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
       capabilities: const CrudCapabilities(
         showCount: true,
         duplicate: false,
-        bulkSelection: false,
+        bulkSelection: true,
       ),
       isMutationEffect: (effect) => effect is SizesMutatedEffect,
+      bulk: CrudBulkConfig<CatalogSize, SizesListCubit>(
+        activateLabelKey: SizeSystemsKeys.bulkActivateLabel,
+        deactivateLabelKey: SizeSystemsKeys.bulkDeactivateLabel,
+        deleteLabelKey: SizeSystemsKeys.bulkDeleteLabel,
+        deactivateTitleKey: SizeSystemsKeys.bulkDeactivateTitle,
+        deactivateMessageKey: SizeSystemsKeys.bulkDeactivateMessage,
+        deleteTitleKey: SizeSystemsKeys.bulkDeleteTitle,
+        deleteMessageKey: SizeSystemsKeys.bulkDeleteMessage,
+        activate: (cubit, items) => cubit.activateBulk(items),
+        deactivate: (cubit, items) => cubit.deactivateBulk(items),
+        delete: (cubit, items) => cubit.deleteBulk(items),
+      ),
       flows: CrudFlowsConfig<CatalogSize, SizesListCubit>(
         showEditor: (context, {item, duplicate = false}) =>
             showSizeEditor(context, sizeGroupId: groupId, size: item),
@@ -124,11 +138,7 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
         labels: _labels,
         isActive: (size) => size.isActive,
         canDelete: (size) => size.canDelete,
-        deleteDisabledReason: (size) => size.productCount == null
-            ? CommonKeys.deleteBlockedUsageUnknown
-            : size.productCount! > 0
-            ? CommonKeys.deleteBlockedInUse
-            : null,
+        deleteDisabledReason: catalogSizeDeleteDisabledReason,
       ),
       dataSection: (data) =>
           CrudDataSection<CatalogSize, CatalogSizeListQuery, SizesListCubit>(

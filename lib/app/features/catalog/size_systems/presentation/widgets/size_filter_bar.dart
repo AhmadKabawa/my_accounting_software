@@ -1,12 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/status_filter_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
 
 /// Filter controls shared by the three size lists.
 abstract final class SizeFilterBar {
+  static StatusFilterValue toStatusFilterValue(SizeStatusFilter value) => switch (value) {
+    SizeStatusFilter.all => StatusFilterValue.all,
+    SizeStatusFilter.active => StatusFilterValue.active,
+    SizeStatusFilter.inactive => StatusFilterValue.inactive,
+  };
+
+  static SizeStatusFilter fromStatusFilterValue(StatusFilterValue value) => switch (value) {
+    StatusFilterValue.all => SizeStatusFilter.all,
+    StatusFilterValue.active => SizeStatusFilter.active,
+    StatusFilterValue.inactive => SizeStatusFilter.inactive,
+  };
+
   static AppKey statusLabel(SizeStatusFilter value) => switch (value) {
     SizeStatusFilter.all => SizeSystemsKeys.allStatuses,
     SizeStatusFilter.active => SizeSystemsKeys.active,
@@ -32,14 +44,13 @@ abstract final class SizeFilterBar {
     BuildContext context,
     SizeStatusFilter current,
     ValueChanged<SizeStatusFilter> onChanged,
-  ) => SearchableDropdown<SizeStatusFilter>(
-    options: const [SizeStatusFilter.active, SizeStatusFilter.inactive],
+  ) => StatusFilterDropdown(
+    value: toStatusFilterValue(current),
     labelKey: SizeSystemsKeys.status,
-    optionLabel: (value) => statusLabel(value).tr(context: context),
-    value: current == SizeStatusFilter.all ? null : current,
-    allOptionLabel: SizeSystemsKeys.allStatuses,
-    mode: SearchableDropdownMode.panel,
-    onChanged: (value) => onChanged(value ?? SizeStatusFilter.all),
+    allStatusesKey: SizeSystemsKeys.allStatuses,
+    activeKey: SizeSystemsKeys.active,
+    inactiveKey: SizeSystemsKeys.inactive,
+    onChanged: (value) => onChanged(fromStatusFilterValue(value)),
   );
 
   static List<FilterBarFilter> activeFilters(

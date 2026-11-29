@@ -16,6 +16,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_row_action
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -36,10 +38,10 @@ const _labels = CrudLabels(
   delete: SizeSystemsKeys.delete,
   activate: SizeSystemsKeys.activate,
   deactivate: SizeSystemsKeys.deactivate,
-  deleteConfirmationTitle: SizeSystemsKeys.deleteTitle,
-  deleteConfirmationMessage: SizeSystemsKeys.deleteMessage,
-  deactivateConfirmationTitle: SizeSystemsKeys.deactivateTitle,
-  deactivateConfirmationMessage: SizeSystemsKeys.deactivateMessage,
+  deleteConfirmationTitle: SizeSystemsKeys.groupDeleteTitle,
+  deleteConfirmationMessage: SizeSystemsKeys.groupDeleteMessage,
+  deactivateConfirmationTitle: SizeSystemsKeys.groupDeactivateTitle,
+  deactivateConfirmationMessage: SizeSystemsKeys.groupDeactivateMessage,
 );
 
 void _openSizes(
@@ -145,13 +147,25 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
       capabilities: const CrudCapabilities(
         showCount: true,
         duplicate: false,
-        bulkSelection: false,
+        bulkSelection: true,
       ),
       providersWrapper: (child) => BlocProvider<GenderOptionsCubit>(
         create: (_) => sl<GenderOptionsCubit>()..load(),
         child: child,
       ),
       isMutationEffect: (effect) => effect is SizeGroupsMutatedEffect,
+      bulk: CrudBulkConfig<SizeGroup, SizeGroupsListCubit>(
+        activateLabelKey: SizeSystemsKeys.bulkActivateLabel,
+        deactivateLabelKey: SizeSystemsKeys.bulkDeactivateLabel,
+        deleteLabelKey: SizeSystemsKeys.bulkDeleteLabel,
+        deactivateTitleKey: SizeSystemsKeys.bulkDeactivateTitle,
+        deactivateMessageKey: SizeSystemsKeys.bulkDeactivateMessage,
+        deleteTitleKey: SizeSystemsKeys.bulkDeleteTitle,
+        deleteMessageKey: SizeSystemsKeys.bulkDeleteMessage,
+        activate: (cubit, items) => cubit.activateBulk(items),
+        deactivate: (cubit, items) => cubit.deactivateBulk(items),
+        delete: (cubit, items) => cubit.deleteBulk(items),
+      ),
       flows: CrudFlowsConfig<SizeGroup, SizeGroupsListCubit>(
         showEditor: (context, {item, duplicate = false}) => showSizeGroupEditor(
           context,
@@ -167,26 +181,15 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
         labels: _labels,
         isActive: (group) => group.isActive,
         canDelete: (group) => group.canDelete,
-        deleteDisabledReason: (group) {
-          final counts = [
-            group.sizeCount,
-            group.productTypeCount,
-            group.productUsageCount,
-          ];
-          if (counts.any((count) => count != null && count > 0)) {
-            return CommonKeys.deleteBlockedInUse;
-          }
-          if (counts.any((count) => count == null)) {
-            return CommonKeys.deleteBlockedUsageUnknown;
-          }
-          return null;
-        },
+        deleteDisabledReason: sizeGroupDeleteDisabledReason,
+        deactivateMessage: (group) => (
+          key: SizeSystemsKeys.groupDeactivateMessage,
+          args: {'name': group.name, 'count': group.sizeCount?.toString() ?? '—'},
+        ),
       ),
       dataSection: (data) => BlocBuilder<GenderOptionsCubit, GenderOptionsState>(
         builder: (context, genderState) {
-          final genderNames = <int, String>{
-            for (final gender in genderState.genders) gender.id: gender.name,
-          };
+          final genderNames = genderNamesById(genderState.genders);
           return CrudDataSection<SizeGroup, SizeGroupListQuery, SizeGroupsListCubit>(
             data: data,
             onRowTap: (group) =>

@@ -16,6 +16,8 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -37,10 +39,10 @@ const _labels = CrudLabels(
   delete: SizeSystemsKeys.delete,
   activate: SizeSystemsKeys.activate,
   deactivate: SizeSystemsKeys.deactivate,
-  deleteConfirmationTitle: SizeSystemsKeys.deleteTitle,
-  deleteConfirmationMessage: SizeSystemsKeys.deleteMessage,
-  deactivateConfirmationTitle: SizeSystemsKeys.deactivateTitle,
-  deactivateConfirmationMessage: SizeSystemsKeys.deactivateMessage,
+  deleteConfirmationTitle: SizeSystemsKeys.systemDeleteTitle,
+  deleteConfirmationMessage: SizeSystemsKeys.systemDeleteMessage,
+  deactivateConfirmationTitle: SizeSystemsKeys.systemDeactivateTitle,
+  deactivateConfirmationMessage: SizeSystemsKeys.systemDeactivateMessage,
 );
 
 void _openGroups(BuildContext? context, SizeSystem system) {
@@ -103,7 +105,7 @@ get sizeSystemsListConfig => CrudListConfig(
   capabilities: const CrudCapabilities(
     showCount: true,
     duplicate: false,
-    bulkSelection: false,
+    bulkSelection: true,
   ),
   providersWrapper: (child) => BlocProvider<SizeSystemStatsCubit>(
     create: (_) => sl<SizeSystemStatsCubit>()..load(),
@@ -122,6 +124,18 @@ get sizeSystemsListConfig => CrudListConfig(
           onSelected: slot.cubit.setStatus,
         ),
       ),
+  bulk: CrudBulkConfig<SizeSystem, SizeSystemsListCubit>(
+    activateLabelKey: SizeSystemsKeys.bulkActivateLabel,
+    deactivateLabelKey: SizeSystemsKeys.bulkDeactivateLabel,
+    deleteLabelKey: SizeSystemsKeys.bulkDeleteLabel,
+    deactivateTitleKey: SizeSystemsKeys.bulkDeactivateTitle,
+    deactivateMessageKey: SizeSystemsKeys.bulkDeactivateMessage,
+    deleteTitleKey: SizeSystemsKeys.bulkDeleteTitle,
+    deleteMessageKey: SizeSystemsKeys.bulkDeleteMessage,
+    activate: (cubit, items) => cubit.activateBulk(items),
+    deactivate: (cubit, items) => cubit.deactivateBulk(items),
+    delete: (cubit, items) => cubit.deleteBulk(items),
+  ),
   flows: CrudFlowsConfig<SizeSystem, SizeSystemsListCubit>(
     showEditor: (context, {item, duplicate = false}) =>
         showSizeSystemEditor(context, system: item),
@@ -133,11 +147,11 @@ get sizeSystemsListConfig => CrudListConfig(
     labels: _labels,
     isActive: (system) => system.isActive,
     canDelete: (system) => system.canDelete,
-    deleteDisabledReason: (system) => system.groupCount == null
-        ? CommonKeys.deleteBlockedUsageUnknown
-        : system.groupCount! > 0
-        ? CommonKeys.deleteBlockedInUse
-        : null,
+    deleteDisabledReason: sizeSystemDeleteDisabledReason,
+    deactivateMessage: (system) => (
+      key: SizeSystemsKeys.systemDeactivateMessage,
+      args: {'name': system.name, 'count': system.groupCount?.toString() ?? '—'},
+    ),
   ),
   dataSection: (data) =>
       CrudDataSection<SizeSystem, SizeSystemListQuery, SizeSystemsListCubit>(
