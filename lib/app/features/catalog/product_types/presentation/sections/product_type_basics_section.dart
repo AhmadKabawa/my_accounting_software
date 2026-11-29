@@ -12,11 +12,11 @@ class ProductTypeBasicsSection extends StatelessWidget {
   const ProductTypeBasicsSection({
     super.key,
     required this.productType,
-    required this.onEdit,
+    this.onEdit,
   });
 
   final ProductType productType;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -31,12 +31,13 @@ class ProductTypeBasicsSection extends StatelessWidget {
                 type: AppTextType.titleMedium,
               ),
             ),
-            AppButton(
-              ProductTypesKeys.editBasics,
-              variant: AppButtonVariant.outlined,
-              size: AppButtonSize.small,
-              onPressed: onEdit,
-            ),
+            if (onEdit != null)
+              AppButton(
+                ProductTypesKeys.editBasics,
+                variant: AppButtonVariant.outlined,
+                size: AppButtonSize.small,
+                onPressed: onEdit,
+              ),
           ],
         ),
         context.ui.spacing.gap(AppSpacing.md),
