@@ -388,7 +388,7 @@ void main() {
         return true;
       },
     );
-    await tester.tap(find.byTooltip('Branch').hitTestable().first.first);
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first.first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();
@@ -415,7 +415,7 @@ void main() {
       onDiscard: () => discarded++,
       beforeBranchChange: (_) async => true,
     );
-    await tester.tap(find.byTooltip('Branch').hitTestable().first);
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();
@@ -440,7 +440,7 @@ void main() {
       beforeBranchChange: (_) async => true,
     );
 
-    await tester.tap(find.byTooltip('Branch').hitTestable().first);
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();
@@ -473,7 +473,7 @@ void main() {
       onDiscard: () => discarded++,
       beforeBranchChange: (_) async => false,
     );
-    await tester.tap(find.byTooltip('Branch').hitTestable().first);
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();

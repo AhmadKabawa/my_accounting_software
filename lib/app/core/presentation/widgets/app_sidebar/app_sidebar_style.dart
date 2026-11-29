@@ -62,7 +62,7 @@ class AppSidebarStyle {
   Color get ancestorForeground => _scheme.primary;
 
   /// The tree line joining a parent to its children.
-  Color get line => Color.lerp(background, _scheme.onSurface, 0.40)!;
+  Color get line => Color.lerp(background, _scheme.onSurface, 0.60)!;
   double get lineWidth => AppBorderWidth.thin.of(context);
 
   Color itemBackground({required bool selected, bool ancestor = false}) =>
