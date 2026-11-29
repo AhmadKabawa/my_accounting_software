@@ -200,6 +200,7 @@ void main() {
     expect(find.text('Saved'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
 
     expect(find.text('Saved'), findsNothing);
