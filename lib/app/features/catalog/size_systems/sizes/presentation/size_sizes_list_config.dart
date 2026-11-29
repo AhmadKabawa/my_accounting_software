@@ -157,10 +157,7 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
                 sortKey: 'value',
                 numeric: true,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, size) => AppText.raw(
-                  size.numericValue?.toString() ??
-                      CommonKeys.noValue.tr(context: context),
-                ),
+                cellBuilder: (_, size) => ValueOrDash(value: size.numericValue?.toString()),
               ),
               DataTableColumn(
                 labelKey: SizeSystemsKeys.sortOrder,
@@ -174,7 +171,7 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
                 labelKey: SizeSystemsKeys.productCount,
                 numeric: true,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (_, size) => SizeCountText(size.productCount),
+                cellBuilder: (_, size) => ValueOrDash(value: size.productCount?.toString()),
               ),
             ],
             labels: _labels,
