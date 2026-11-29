@@ -8,6 +8,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
@@ -19,7 +23,6 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_breadcrumbs.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_list_cells.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_list_query.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/cubit/size_system_stats/size_system_stats_cubit.dart';
@@ -142,7 +145,7 @@ get sizeSystemsListConfig => CrudListConfig(
         onRowTap: (system) => _openGroups(data.context, system),
         extraRowActions: (context, system) => [
           AppRowAction(
-            icon: AppIcons.sizeSystems,
+            icon: AppIcons.chevronEnd,
             labelKey: SizeSystemsKeys.openGroups,
             onPressed: () => _openGroups(context, system),
           ),
@@ -160,45 +163,56 @@ get sizeSystemsListConfig => CrudListConfig(
             sortKey: 'code',
             priority: DataTableColumnPriority.secondary,
             flex: 2,
-            cellBuilder: (_, system) => SizeCodeText(system.code),
+            cellBuilder: (_, system) => Directionality(
+              textDirection: TextDirection.ltr,
+              child: ValueOrDash(value: system.code),
+            ),
           ),
           DataTableColumn(
             labelKey: SizeSystemsKeys.groupCount,
             numeric: true,
             priority: DataTableColumnPriority.secondary,
-            cellBuilder: (_, system) => SizeCountText(system.groupCount),
+            cellBuilder: (_, system) => ValueOrDash(value: system.groupCount?.toString()),
           ),
           DataTableColumn(
             labelKey: SizeSystemsKeys.updatedAt,
             sortKey: 'updated',
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (_, system) =>
-                AppText.raw(formatSizeDate(system.updatedAt)),
+                AppDateText(value: system.updatedAt, dateOnly: true),
           ),
         ],
         labels: _labels,
         statusColumn: CrudStatusColumnConfig<SizeSystem>(
           labelKey: SizeSystemsKeys.status,
           isActive: (system) => system.isActive,
-          badgeBuilder: (_, system) =>
-              SizeStatusBadge(isActive: system.isActive),
+          badgeBuilder: (_, system) => AppStatusBadge(
+            isActive: system.isActive,
+            activeLabel: SizeSystemsKeys.active,
+            inactiveLabel: SizeSystemsKeys.inactive,
+          ),
         ),
         cardBuilder: _card,
-        gridBuilder: _card,
         icon: AppIcons.sizeSystems,
         emptyTitleKey: SizeSystemsKeys.emptySystems,
-        emptyDescriptionKey: SizeSystemsKeys.addSystem,
+        emptyDescriptionKey: SizeSystemsKeys.emptySystemsDescription,
         noResultsTitleKey: SizeSystemsKeys.noResults,
-        noResultsDescriptionKey: SizeSystemsKeys.noResults,
+        noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
       ),
 );
 
-Widget _card(BuildContext context, SizeSystem system) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    AppText.raw(system.name, type: AppTextType.titleMedium),
-    SizeCodeText(system.code),
-    SizeCountText(system.groupCount),
-    SizeStatusBadge(isActive: system.isActive),
+Widget _card(BuildContext context, SizeSystem system) => CrudCard(
+  title: system.name,
+  subtitle: system.code,
+  status: AppStatusBadge(
+    isActive: system.isActive,
+    activeLabel: SizeSystemsKeys.active,
+    inactiveLabel: SizeSystemsKeys.inactive,
+  ),
+  info: [
+    CrudCardInfo(
+      label: SizeSystemsKeys.groupCount,
+      value: system.groupCount?.toString() ?? CommonKeys.noValue.tr(context: context),
+    ),
   ],
 );
