@@ -40,6 +40,7 @@ void initProductTypesDI() {
   sl.registerFactory(
     () => ProductTypeFormCubit(
       repository: sl<ProductTypesRepository>(),
+      linksRepository: sl<ProductTypeLinksRepository>(),
       flashMessages: sl<FlashMessages>(),
     ),
   );
