@@ -163,7 +163,6 @@ get optionSetsListConfig => CrudListConfig(
               children: [
                 ValueOrDash(value: set.optionCount?.toString()),
                 context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                AppText(OptionSetsKeys.optionsLabel),
                 AppIcon(AppIcons.chevronEnd),
               ],
             ),
