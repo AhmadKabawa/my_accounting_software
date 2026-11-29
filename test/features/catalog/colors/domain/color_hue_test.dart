@@ -23,7 +23,7 @@ void main() {
       expect(classifyFamily('#FF8800'), ColorFamily.orange);
       expect(classifyFamily('#006600'), ColorFamily.green);
       expect(classifyFamily('#663300'), ColorFamily.brown);
-      expect(classifyFamily('#00FFFF'), ColorFamily.cyan);
+      expect(classifyFamily('#00BFFF'), ColorFamily.cyan);
       expect(classifyFamily('#0000FF'), ColorFamily.blue);
     });
 
