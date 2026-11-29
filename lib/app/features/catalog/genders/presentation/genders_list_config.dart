@@ -92,7 +92,11 @@ get gendersListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
-  capabilities: const CrudCapabilities(showCount: true, bulkSelection: true),
+  capabilities: const CrudCapabilities(
+    showCount: true,
+    duplicate: false,
+    bulkSelection: true,
+  ),
   providersWrapper: (child) => BlocProvider<GenderStatsCubit>(
     create: (_) => sl<GenderStatsCubit>()..load(),
     child: child,

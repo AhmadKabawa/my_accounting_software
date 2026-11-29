@@ -76,8 +76,8 @@ enum GendersKeys implements AppKey {
     en: '{count} records will be deleted',
   ),
   inUse(
-    ar: 'لا يمكن حذف الجنس لارتباطه بمجموعات مقاسات. أوقفه بدلاً من ذلك.',
-    en: 'This gender is used by size groups. Deactivate it instead.',
+    ar: 'لا يمكن حذف الجنس إذا كان مستخدماً أو تعذّر التحقق من استخدامه. أوقفه بدلاً من ذلك.',
+    en: 'A gender cannot be deleted when it is in use or usage cannot be verified; deactivate it instead.',
   ),
   usageUnknown(
     ar: 'تعذر التحقق من الاستخدام؛ تم منع الحذف حفاظاً على البيانات.',

@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
@@ -26,7 +27,6 @@ import 'package:accounting_software/app/features/catalog/sports/presentation/dia
 import 'package:accounting_software/app/features/catalog/sports/presentation/localization/sports_keys.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/sections/sport_stats_section.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sport_identity.dart';
-import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sport_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/widgets/sports_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -183,7 +183,11 @@ get sportsListConfig => CrudListConfig(
         statusColumn: CrudStatusColumnConfig<Sport>(
           labelKey: SportsKeys.status,
           isActive: (sport) => sport.isActive,
-          badgeBuilder: (_, sport) => SportStatusBadge(sport),
+          badgeBuilder: (_, sport) => AppStatusBadge(
+            isActive: sport.isActive,
+            activeLabel: SportsKeys.active,
+            inactiveLabel: SportsKeys.inactive,
+          ),
         ),
         cardBuilder: (_, sport) => CrudCard(
           title: sport.name,
@@ -193,14 +197,18 @@ get sportsListConfig => CrudListConfig(
             if (sport.description?.trim().isNotEmpty ?? false)
               CrudCardInfo(
                 label: SportsKeys.description,
-                value: sport.description!.trim(),
+                value: sport.description?.trim() ?? '',
               ),
             CrudCardInfo(
               label: SportsKeys.sortOrder,
               value: sport.sortOrder.toString(),
             ),
           ],
-          status: SportStatusBadge(sport),
+          status: AppStatusBadge(
+            isActive: sport.isActive,
+            activeLabel: SportsKeys.active,
+            inactiveLabel: SportsKeys.inactive,
+          ),
         ),
         gridBuilder: (_, sport) => CrudCard(
           title: sport.name,
@@ -210,14 +218,18 @@ get sportsListConfig => CrudListConfig(
             if (sport.description?.trim().isNotEmpty ?? false)
               CrudCardInfo(
                 label: SportsKeys.description,
-                value: sport.description!.trim(),
+                value: sport.description?.trim() ?? '',
               ),
             CrudCardInfo(
               label: SportsKeys.sortOrder,
               value: sport.sortOrder.toString(),
             ),
           ],
-          status: SportStatusBadge(sport),
+          status: AppStatusBadge(
+            isActive: sport.isActive,
+            activeLabel: SportsKeys.active,
+            inactiveLabel: SportsKeys.inactive,
+          ),
         ),
         icon: AppIcons.sports,
         emptyTitleKey: SportsKeys.empty,

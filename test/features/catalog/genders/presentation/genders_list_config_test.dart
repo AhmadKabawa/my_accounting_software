@@ -13,6 +13,7 @@ void main() {
       expect(config.manageAccess, Permissions.masterData.manage);
       expect(config.viewModes, [AppViewMode.table, AppViewMode.cards]);
       expect(config.capabilities.showCount, isTrue);
+      expect(config.capabilities.duplicate, isFalse);
       expect(config.capabilities.bulkSelection, isTrue);
     });
 

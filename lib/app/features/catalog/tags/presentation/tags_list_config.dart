@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
@@ -25,7 +26,6 @@ import 'package:accounting_software/app/features/catalog/tags/presentation/dialo
 import 'package:accounting_software/app/features/catalog/tags/presentation/localization/tags_keys.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/sections/tag_stats_section.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tag_identity.dart';
-import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tag_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/widgets/tags_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -169,19 +169,31 @@ get tagsListConfig => CrudListConfig(
         statusColumn: CrudStatusColumnConfig<CatalogTag>(
           labelKey: TagsKeys.status,
           isActive: (tag) => tag.isActive,
-          badgeBuilder: (_, tag) => TagStatusBadge(tag),
+          badgeBuilder: (_, tag) => AppStatusBadge(
+            isActive: tag.isActive,
+            activeLabel: TagsKeys.active,
+            inactiveLabel: TagsKeys.inactive,
+          ),
         ),
         cardBuilder: (_, tag) => CrudCard(
           title: tag.name,
           subtitle: tag.slug,
           image: const AppIcon(AppIcons.tags),
-          status: TagStatusBadge(tag),
+          status: AppStatusBadge(
+            isActive: tag.isActive,
+            activeLabel: TagsKeys.active,
+            inactiveLabel: TagsKeys.inactive,
+          ),
         ),
         gridBuilder: (_, tag) => CrudCard(
           title: tag.name,
           subtitle: tag.slug,
           image: const AppIcon(AppIcons.tags),
-          status: TagStatusBadge(tag),
+          status: AppStatusBadge(
+            isActive: tag.isActive,
+            activeLabel: TagsKeys.active,
+            inactiveLabel: TagsKeys.inactive,
+          ),
         ),
         icon: AppIcons.tags,
         emptyTitleKey: TagsKeys.empty,

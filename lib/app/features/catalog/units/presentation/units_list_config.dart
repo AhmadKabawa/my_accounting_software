@@ -7,7 +7,9 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -90,7 +92,7 @@ get unitsListConfig => CrudListConfig(
     ],
   ),
   viewModes: const [AppViewMode.table, AppViewMode.cards],
-  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
+  capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   providersWrapper: (child) => BlocProvider<UnitStatsCubit>(
     create: (_) => sl<UnitStatsCubit>()..load(),
     child: child,
@@ -121,6 +123,18 @@ get unitsListConfig => CrudListConfig(
     isActive: (unit) => unit.isActive,
     canDelete: (unit) => unit.usageCount == 0,
     deleteDisabledReasonKey: UnitsKeys.deleteBlocked,
+  ),
+  bulk: CrudBulkConfig<CatalogUnit, UnitsListCubit>(
+    activateLabelKey: UnitsKeys.bulkActivate,
+    deactivateLabelKey: UnitsKeys.bulkDeactivate,
+    deleteLabelKey: UnitsKeys.bulkDelete,
+    deactivateTitleKey: UnitsKeys.bulkDeactivateTitle,
+    deactivateMessageKey: UnitsKeys.bulkDeactivateMessage,
+    deleteTitleKey: UnitsKeys.bulkDeleteTitle,
+    deleteMessageKey: UnitsKeys.bulkDeleteMessage,
+    activate: (cubit, items) => cubit.bulkActivate(items),
+    deactivate: (cubit, items) => cubit.bulkDeactivate(items),
+    delete: (cubit, items) => cubit.bulkDelete(items),
   ),
   dataSection: (data) =>
       CrudDataSection<CatalogUnit, UnitListQuery, UnitsListCubit>(
@@ -162,8 +176,11 @@ get unitsListConfig => CrudListConfig(
         statusColumn: CrudStatusColumnConfig<CatalogUnit>(
           labelKey: UnitsKeys.status,
           isActive: (unit) => unit.isActive,
-          badgeBuilder: (context, unit) =>
-              AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
+          badgeBuilder: (_, unit) => AppStatusBadge(
+            isActive: unit.isActive,
+            activeLabel: UnitsKeys.active,
+            inactiveLabel: UnitsKeys.inactive,
+          ),
         ),
         cardBuilder: (context, unit) => CrudCard(
           title: unit.name,
@@ -172,7 +189,11 @@ get unitsListConfig => CrudListConfig(
             CrudCardInfo(label: UnitsKeys.type, value: _unitTypeLabel(context, unit.type)),
             CrudCardInfo(label: UnitsKeys.usage, value: unit.usageCount?.toString() ?? UnitsKeys.unknownUsage.tr(context: context)),
           ],
-          status: AppText(unit.isActive ? UnitsKeys.active : UnitsKeys.inactive),
+          status: AppStatusBadge(
+            isActive: unit.isActive,
+            activeLabel: UnitsKeys.active,
+            inactiveLabel: UnitsKeys.inactive,
+          ),
         ),
         gridBuilder: (context, unit) => CrudCard(
           title: unit.name,
