@@ -11,6 +11,7 @@ enum CatalogHubKeys implements AppKey {
   search(ar: 'بحث في الكتالوج', en: 'Search catalog'),
   searchHint(ar: 'ابحث عن قسم أو وظيفة', en: 'Search catalog areas'),
   noSearchResults(ar: 'لا توجد أقسام مطابقة', en: 'No matching catalog areas'),
+  countsSummary(ar: '{active} نشطة، {inactive} موقوفة', en: '{active} active, {inactive} inactive'),
   subtitle(
     ar: 'نظّم بيانات المنتجات الأساسية من مكان واحد.',
     en: 'Organize your core product data from one place.',
