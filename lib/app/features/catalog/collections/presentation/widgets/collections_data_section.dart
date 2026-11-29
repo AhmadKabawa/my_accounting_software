@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_logo_thumb/app_logo_thumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
