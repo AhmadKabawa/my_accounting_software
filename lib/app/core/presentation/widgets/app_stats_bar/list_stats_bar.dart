@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_stat_card/app_stat_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stats_bar/stat_item.dart';
 
-const double _minCardWidth = AppComponentSize.compactContentMinWidth.mobile;
+const _minCardWidth = AppComponentSize.compactContentMinWidth;
 const AppSpacing _cardGap = AppSpacing.sm;
 
 /// Responsive, wrapping statistics for CRUD list pages.
@@ -33,7 +33,7 @@ class ListStatsBar<F> extends StatelessWidget {
             ? constraints.maxWidth
             : context.ui.screen.width();
         final gap = _cardGap.of(context);
-        final fit = ((availableWidth + gap) / (_minCardWidth + gap)).floor();
+        final fit = ((availableWidth + gap) / (_minCardWidth.of(context) + gap)).floor();
         final columns = math.max(2, math.min(items.length, fit)).toInt();
         final cardWidth = (availableWidth - gap * (columns - 1)) / columns;
 
