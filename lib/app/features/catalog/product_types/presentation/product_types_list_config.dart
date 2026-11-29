@@ -59,17 +59,13 @@ get productTypesListConfig => CrudListConfig(
     tableAscending: (query) => query.sortAscending,
     apply: (cubit, sorts) {
       if (sorts.isEmpty) return;
-      final field = ProductTypeSortField.values
-          .where((value) => value.name == sorts.first.key)
-          .firstOrNull;
+      final field = ProductTypeSortField.tryParse(sorts.first.key);
       if (field != null) {
         cubit.setSort(field: field, ascending: sorts.first.ascending);
       }
     },
     applyTable: (cubit, sort) {
-      final field = ProductTypeSortField.values
-          .where((value) => value.name == sort.key)
-          .firstOrNull;
+      final field = ProductTypeSortField.tryParse(sort.key);
       if (field != null) {
         cubit.setSort(field: field, ascending: sort.ascending);
       }
