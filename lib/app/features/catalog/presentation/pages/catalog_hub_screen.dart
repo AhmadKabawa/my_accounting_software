@@ -71,7 +71,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
           () => context.go(BrandsRoutes.brands.path),
         ),
         _CatalogArea(
-          AppIcons.catalog,
+          AppIcons.checklist,
           CategoriesKeys.title,
           CatalogHubKeys.categoriesDescription,
           () => context.go(CategoriesRoutes.categories.path),
