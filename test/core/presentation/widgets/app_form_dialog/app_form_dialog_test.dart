@@ -33,6 +33,7 @@ Future<void> _open(
   bool isEditing = false,
   VoidCallback? Function()? onClearAll,
   VoidCallback? Function()? onRestoreOriginal,
+  Widget child = const SizedBox(height: 160),
 }) async {
   _result = null;
   setScreenSize(tester, size);
@@ -54,7 +55,7 @@ Future<void> _open(
                   onClearAll: onClearAll,
                   onRestoreOriginal: onRestoreOriginal,
                   onSave: () async {},
-                  child: const SizedBox(height: 160),
+                  child: child,
                 ),
               );
             },
@@ -150,6 +151,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_result, isFalse);
+  });
+
+  testWidgets('add form focuses its first field on desktop, not header actions', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      size: _desktop,
+      dirty: true,
+      onClearAll: () => () {},
+      onRestoreOriginal: () => () {},
+      child: const TextField(),
+    );
+
+    final firstField = tester.widget<EditableText>(find.byType(EditableText));
+    expect(firstField.focusNode.hasFocus, isTrue);
+    expect(find.byTooltip(TemplateKeys.clearAllFields.en), findsOneWidget);
+    expect(find.byTooltip(TemplateKeys.restoreOriginalValues.en), findsOneWidget);
+    expect(find.byTooltip(TemplateKeys.closeForm.en), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, firstField.focusNode);
+  });
+
+  testWidgets('add form focuses its first field on phone, not header actions', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      size: _mobile,
+      dirty: true,
+      onClearAll: () => () {},
+      onRestoreOriginal: () => () {},
+      child: const TextField(),
+    );
+
+    final firstField = tester.widget<EditableText>(find.byType(EditableText));
+    expect(firstField.focusNode.hasFocus, isTrue);
+    expect(find.byTooltip(TemplateKeys.clearAllFields.en), findsOneWidget);
+    expect(find.byTooltip(TemplateKeys.restoreOriginalValues.en), findsOneWidget);
+    expect(find.byTooltip(TemplateKeys.closeForm.en), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, firstField.focusNode);
   });
 
   testWidgets('save is disabled for an unchanged edit form', (tester) async {
