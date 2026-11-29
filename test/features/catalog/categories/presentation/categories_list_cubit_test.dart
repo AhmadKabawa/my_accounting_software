@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/categories/domain/failu
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/delete_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/get_categories_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/set_category_active_use_case.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/usecase/update_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/categories_list/categories_list_cubit.dart';
 
 import '../support/fake_categories_repository.dart';
@@ -31,6 +32,7 @@ CategoriesListCubit _cubit(FakeCategoriesRepository repository) =>
       getCategories: GetCategoriesUseCase(repository),
       setCategoryActive: SetCategoryActiveUseCase(repository),
       deleteCategory: DeleteCategoryUseCase(repository),
+      updateCategory: UpdateCategoryUseCase(repository),
       flashMessages: FlashMessages(),
     );
 
@@ -199,6 +201,31 @@ void main() {
     expect(result.successCount, 0);
     expect(result.failureCount, 3);
     expect(repository.statusUpdates, [(3, false), (2, false)]);
+    await cubit.close();
+  });
+
+  test('reorder siblings persists consecutive sort orders', () async {
+    final repository = FakeCategoriesRepository(
+      categories: [
+        _category(1),
+        _category(2),
+        _category(3),
+        _category(4, parentId: 1),
+      ],
+    );
+    final cubit = _cubit(repository);
+    await cubit.load();
+
+    final result = await cubit.reorderSiblings(
+      parentId: null,
+      orderedIds: [3, 1, 2],
+    );
+
+    expect(result.successCount, 3);
+    expect(result.failureCount, 0);
+    expect(repository.updateCalls, 3);
+    expect(repository.lastUpdatedDraft?.sortOrder, 2);
+    expect(repository.getAllCalls, 2);
     await cubit.close();
   });
 
