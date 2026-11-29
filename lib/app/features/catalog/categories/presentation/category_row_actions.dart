@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_result_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
@@ -85,8 +86,15 @@ Future<void> confirmCategoryDeactivation({
     ),
   );
   if (includeChildren == null || !context.mounted) return;
-  await cubit.deactivateWithChildren(
+  final result = await cubit.deactivateWithChildren(
     node,
     includeChildren: includeChildren,
   );
+  if (context.mounted) {
+    await BulkResultDialog.show(
+      context,
+      result,
+      itemLabel: (item) => item.category.name,
+    );
+  }
 }
