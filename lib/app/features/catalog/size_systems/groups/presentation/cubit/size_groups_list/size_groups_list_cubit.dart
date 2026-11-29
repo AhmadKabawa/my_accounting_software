@@ -1,4 +1,8 @@
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart' show UnexpectedFailure;
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -74,6 +78,44 @@ class SizeGroupsListCubit
   Future<Either<Failure, Unit>> activate(int id) => _toggle(id, true);
 
   Future<Either<Failure, Unit>> deactivate(int id) => _toggle(id, false);
+
+  Future<BulkResult<SizeGroup>> activateBulk(List<SizeGroup> items) => runBulk(
+    items: items,
+    action: (item) => _setActive(item.id, true),
+    kind: PagedMutationKind.statusChanged,
+    successMessage: SizeSystemsKeys.statusUpdated,
+  );
+
+  Future<BulkResult<SizeGroup>> deactivateBulk(List<SizeGroup> items) => runBulk(
+    items: items,
+    action: (item) => _setActive(item.id, false),
+    kind: PagedMutationKind.statusChanged,
+    successMessage: SizeSystemsKeys.statusUpdated,
+  );
+
+  Future<BulkResult<SizeGroup>> deleteBulk(List<SizeGroup> items) async {
+    final blocked = <BulkFailure<SizeGroup>>[
+      for (final item in items)
+        if (!(item) => item.canDelete(item))
+          BulkFailure<SizeGroup>(
+            item: item,
+            reason: (item) => item.sizeCount == null || item.productTypeCount == null || item.productUsageCount == null(item)
+                ? const UnexpectedFailure(messageKey: CommonKeys.deleteBlockedUsageUnknown)
+                : const SizeGroupInUseFailure(),
+          ),
+    ];
+    final deletable = items.where((item) => item.canDelete).toList(growable: false);
+    final result = await runBulk(
+      items: deletable,
+      action: (item) => _delete(item),
+      kind: PagedMutationKind.deleted,
+      successMessage: deletedMessageKey,
+    );
+    return BulkResult<SizeGroup>(
+      successCount: result.successCount,
+      failures: [...blocked, ...result.failures],
+    );
+  }
 
   Future<Either<Failure, Unit>> _toggle(int id, bool isActive) => runMutation(
     () => _setActive(SetSizeGroupActiveParams(id: id, isActive: isActive)),
