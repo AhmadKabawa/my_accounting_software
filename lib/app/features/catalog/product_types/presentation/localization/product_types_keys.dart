@@ -35,6 +35,7 @@ enum ProductTypesKeys implements AppKey {
   noCareInstructions(ar: 'لا توجد تعليمات عناية مرتبطة بهذا النوع', en: 'No care instructions linked to this type'),
   careInstructionsReadOnly(ar: 'تُدار سجلات تعليمات العناية من قسم تعليمات العناية.', en: 'Care instruction records are managed in the Care Instructions section.'),
   basics(ar: 'البيانات الأساسية', en: 'Basic information'),
+  noDescription(ar: 'لا يوجد وصف', en: 'No description'),
   editBasics(ar: 'تعديل البيانات', en: 'Edit details'),
   updatedAt(ar: 'آخر تحديث', en: 'Last updated'),
   empty(ar: 'لا توجد أنواع منتجات بعد', en: 'No product types yet'),
