@@ -131,7 +131,6 @@ get careInstructionsListConfig => CrudListConfig(
     activate: (cubit, item) => cubit.activate(item.id),
     deactivate: (cubit, item) => cubit.deactivate(item.id),
     labels: careInstructionsCrudLabels,
-    messageArgs: (item) => {'name': item.name},
     isActive: (item) => item.isActive,
     canDelete: (item) => !item.isUsed,
     deleteDisabledReasonKey: CareInstructionsKeys.inUse,

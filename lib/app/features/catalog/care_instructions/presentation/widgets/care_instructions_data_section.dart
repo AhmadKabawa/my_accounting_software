@@ -81,21 +81,6 @@ Widget buildCareInstructionsDataSection(
           inactiveLabel: CareInstructionsKeys.inactive,
         ),
       ),
-      gridBuilder: (context, item) => CrudCard(
-        title: item.name,
-        subtitle: item.code,
-        info: [
-          CrudCardInfo(
-            label: CareInstructionsKeys.careType,
-            value: careTypeLabel(item.careType).tr(context: context),
-          ),
-        ],
-        status: AppStatusBadge(
-          isActive: item.isActive,
-          activeLabel: CareInstructionsKeys.active,
-          inactiveLabel: CareInstructionsKeys.inactive,
-        ),
-      ),
       statusColumn: CrudStatusColumnConfig<CareInstruction>(
         labelKey: CareInstructionsKeys.status,
         isActive: (item) => item.isActive,
@@ -105,7 +90,7 @@ Widget buildCareInstructionsDataSection(
           inactiveLabel: CareInstructionsKeys.inactive,
         ),
       ),
-      icon: AppIcons.catalog,
+      icon: AppIcons.careInstructions,
       emptyTitleKey: CareInstructionsKeys.empty,
       emptyDescriptionKey: CareInstructionsKeys.emptyDescription,
       noResultsTitleKey: CareInstructionsKeys.noResults,
