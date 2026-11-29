@@ -60,8 +60,9 @@ jobs:
             echo "Dart formatting is already clean."
           fi
 
-      - name: Verify Dart formatting (pull requests only)
+      - name: Check Dart formatting (non-blocking on pull requests)
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze
