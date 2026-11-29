@@ -30,6 +30,7 @@ class CrudCard extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
   /// Optional direction override for runtime subtitle text such as codes.
   final TextDirection? subtitleDirection;
   final Widget? image;

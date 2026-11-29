@@ -78,7 +78,9 @@ Widget buildFabricTypesDataSection(
         info: [
           CrudCardInfo(
             label: FabricTypesKeys.productsUsed,
-            value: item.productCount?.toString() ?? CommonKeys.noValue.tr(context: context),
+            value:
+                item.productCount?.toString() ??
+                CommonKeys.noValue.tr(context: context),
           ),
           CrudCardInfo(
             label: FabricTypesKeys.category,

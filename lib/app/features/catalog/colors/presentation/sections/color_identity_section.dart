@@ -35,7 +35,9 @@ class ColorIdentitySection extends StatelessWidget {
         labelKey: ColorsKeys.colorName,
         autofillHints: const [AutofillHints.name],
         textInputAction: TextInputAction.next,
-        inputFormatters: [LengthLimitingTextInputFormatter(ColorFieldValidators.maxName)],
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(ColorFieldValidators.maxName),
+        ],
         autofocus: true,
         validator: ColorFieldValidators.name,
         onChanged: (_) {

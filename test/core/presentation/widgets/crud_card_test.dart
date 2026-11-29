@@ -9,7 +9,9 @@ const _label = TestKey('test.crudCard.sku');
 void main() {
   setUp(() => useTranslations(const Locale('en')));
 
-  testWidgets('applies an explicit subtitle direction in RTL layouts', (tester) async {
+  testWidgets('applies an explicit subtitle direction in RTL layouts', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       buildTestApp(
         direction: TextDirection.rtl,
@@ -26,9 +28,13 @@ void main() {
     final subtitle = find.text('EU-42');
     expect(subtitle, findsOneWidget);
     expect(
-      tester.widget<Directionality>(
-        find.ancestor(of: subtitle, matching: find.byType(Directionality)).first,
-      ).textDirection,
+      tester
+          .widget<Directionality>(
+            find
+                .ancestor(of: subtitle, matching: find.byType(Directionality))
+                .first,
+          )
+          .textDirection,
       TextDirection.ltr,
     );
   });

@@ -92,10 +92,7 @@ Widget buildCollectionsDataSection(
           priority: DataTableColumnPriority.secondary,
           cellBuilder: (_, item) {
             final schedule = item.scheduleAt(DateTime.now());
-            return AppBadge(
-              label: schedule.labelKey,
-              tone: schedule.badgeTone,
-            );
+            return AppBadge(label: schedule.labelKey, tone: schedule.badgeTone);
           },
         ),
         DataTableColumn(
@@ -160,7 +157,8 @@ CrudCard _buildCollectionCard(BuildContext context, CatalogCollection item) {
       ),
       CrudCardInfo(
         label: CollectionsKeys.productCount,
-        value: item.productCount?.toString() ??
+        value:
+            item.productCount?.toString() ??
             CommonKeys.noValue.tr(context: context),
       ),
     ],

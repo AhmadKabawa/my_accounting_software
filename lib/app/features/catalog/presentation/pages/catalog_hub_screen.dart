@@ -25,6 +25,7 @@ class _CatalogHubScreenState extends State<CatalogHubScreen> {
     _searchController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final groups = buildCatalogHubGroups(context);

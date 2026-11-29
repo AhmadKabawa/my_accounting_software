@@ -67,29 +67,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('catalog hub searches descriptions and uses the categories icon', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      buildTestApp(home: const Scaffold(body: CatalogHubScreen())),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'catalog hub searches descriptions and uses the categories icon',
+    (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(home: const Scaffold(body: CatalogHubScreen())),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is AppIcon && widget.icon == AppIcons.categories,
-      ),
-      findsOneWidget,
-    );
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is AppIcon && widget.icon == AppIcons.categories,
+        ),
+        findsOneWidget,
+      );
 
-    await tester.enterText(find.byType(TextFormField), 'logos');
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'logos');
+      await tester.pumpAndSettle();
 
-    expect(find.text(BrandsKeys.title.en), findsOneWidget);
-    expect(find.text(CategoriesKeys.title.en), findsNothing);
-    expect(find.byType(AppCard), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text(BrandsKeys.title.en), findsOneWidget);
+      expect(find.text(CategoriesKeys.title.en), findsNothing);
+      expect(find.byType(AppCard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('countries catalog area opens its configured route', (
     tester,

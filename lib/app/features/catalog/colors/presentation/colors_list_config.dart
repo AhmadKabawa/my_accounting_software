@@ -188,12 +188,11 @@ get colorsListConfig => CrudListConfig(
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             flex: 2,
-            cellBuilder: (_, color) =>
-                ValueOrDash(
-                  value: color.productCount == null || color.componentCount == null
-                      ? null
-                      : '${color.productCount} / ${color.componentCount}',
-                ),
+            cellBuilder: (_, color) => ValueOrDash(
+              value: color.productCount == null || color.componentCount == null
+                  ? null
+                  : '${color.productCount} / ${color.componentCount}',
+            ),
           ),
         ],
         labels: _crudLabels,
