@@ -83,7 +83,9 @@ class AppImage extends StatelessWidget {
     this.semanticsLabel,
     this.errorWidget,
     this.loadingWidget,
-  }) : _defaultBorderRadius = AppRadius.lg,
+  }) : _defaultWidth = null,
+       _defaultHeight = null,
+       _defaultBorderRadius = AppRadius.lg,
        isNetwork = false;
 
   /// صورة من network
@@ -100,7 +102,9 @@ class AppImage extends StatelessWidget {
     this.semanticsLabel,
     this.errorWidget,
     this.loadingWidget,
-  }) : _defaultBorderRadius = AppRadius.lg,
+  }) : _defaultWidth = null,
+       _defaultHeight = null,
+       _defaultBorderRadius = AppRadius.lg,
        isNetwork = true;
 
   /// avatar دائري — shortcut شائع
@@ -135,7 +139,8 @@ class AppImage extends StatelessWidget {
     this.errorWidget,
     this.loadingWidget,
     this.isNetwork = true,
-  }) : _defaultHeight = AppComponentSize.cardHeight,
+  }) : _defaultWidth = null,
+       _defaultHeight = AppComponentSize.cardHeight,
        _defaultBorderRadius = AppRadius.xl,
        shape = AppImageShape.rounded,
        borderRadius = null;
@@ -156,6 +161,8 @@ class AppImage extends StatelessWidget {
     this.isNetwork = true,
   }) : width = size,
        height = size,
+       _defaultWidth = null,
+       _defaultHeight = null,
        _defaultBorderRadius = AppRadius.lg;
 
   // ───────────────────────────────────────────────────────────────
