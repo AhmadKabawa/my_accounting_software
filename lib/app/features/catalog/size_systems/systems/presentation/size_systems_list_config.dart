@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -129,7 +130,11 @@ get sizeSystemsListConfig => CrudListConfig(
     labels: _labels,
     isActive: (system) => system.isActive,
     canDelete: (system) => system.canDelete,
-    hideDeleteWhenCannotDelete: true,
+    deleteDisabledReason: (system) => system.groupCount == null
+        ? CommonKeys.deleteBlockedUsageUnknown
+        : system.groupCount! > 0
+        ? CommonKeys.deleteBlockedInUse
+        : null,
   ),
   dataSection: (data) =>
       CrudDataSection<SizeSystem, SizeSystemListQuery, SizeSystemsListCubit>(
