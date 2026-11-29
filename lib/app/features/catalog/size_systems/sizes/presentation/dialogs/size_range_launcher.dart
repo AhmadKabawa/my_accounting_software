@@ -32,7 +32,7 @@ Future<bool?> showSizeRangeDialog(
   final codes = {for (final size in sizes) size.code};
   var nextOrder = 0;
   for (final size in sizes) {
-    if (size.sortOrder >= nextOrder) nextOrder = size.sortOrder + 1;
+    if (size.sortOrder >= nextOrder) nextOrder = size.sortOrder + 10;
   }
   if (!context.mounted) return null;
   return showAppFormDialog<bool>(

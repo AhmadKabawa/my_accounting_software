@@ -38,7 +38,7 @@ void main() {
 
     test('sort order follows generation order from the first value', () {
       final plan = _plan(_spec('36', '38', '1'), firstSortOrder: 10);
-      expect(plan.rows.map((r) => r.sortOrder), [10, 11, 12]);
+      expect(plan.rows.map((r) => r.sortOrder), [10, 20, 30]);
     });
 
     test('CAT07-SZ-AC4: a reversed range is rejected', () {

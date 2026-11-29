@@ -89,8 +89,10 @@ abstract final class SizeRangeGenerator {
           code: code,
           name: text,
           numericValue: value,
-          sortOrder: sortOrder++,
+          sortOrder: sortOrder,
         ),
+      );
+      sortOrder += 10;
       );
     }
     return Right(SizeRangePlan(rows: rows, skippedCodes: skipped));
