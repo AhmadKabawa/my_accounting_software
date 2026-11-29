@@ -145,7 +145,6 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
         ],
       ),
       breadcrumb: (context) => groupsBreadcrumb(context, labels: labels),
-      headerExtras: (slot) => parentHeader(labels),
       viewModes: const [AppViewMode.table, AppViewMode.cards],
       capabilities: const CrudCapabilities(
         showCount: true,
