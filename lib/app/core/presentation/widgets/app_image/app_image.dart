@@ -54,7 +54,8 @@ class AppImage extends StatelessWidget {
   final double? width; // العرض (يمكن أن null ويتكيف)
   final double? height; // الارتفاع (يمكن أن null ويتكيف)
   final AppImageShape shape;
-  final double? borderRadius; // Explicit override; otherwise resolved from the responsive token.
+  final double?
+  borderRadius; // Explicit override; otherwise resolved from the responsive token.
   final AppComponentSize? _defaultWidth;
   final AppComponentSize? _defaultHeight;
   final AppRadius? _defaultBorderRadius;
@@ -173,7 +174,10 @@ class AppImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = width ?? _defaultWidth?.of(context);
     final h = height ?? _defaultHeight?.of(context);
-    final radius = borderRadius ?? _defaultBorderRadius?.of(context) ?? AppRadius.lg.of(context);
+    final radius =
+        borderRadius ??
+        _defaultBorderRadius?.of(context) ??
+        AppRadius.lg.of(context);
 
     if (w == null && h == null) {
       // إذا كان العرض والارتفاع null، نستخدم SizedBox.expand
@@ -236,26 +240,27 @@ class AppImage extends StatelessWidget {
   // SHAPE CLIPPING
   // ───────────────────────────────────────────────────────────────
 
-  Widget _applyShape(Widget child, double? w, double? h, double radius) => switch (shape) {
-    AppImageShape.rectangle => SizedBox(
-      width: w == double.infinity ? null : w,
-      height: h,
-      child: child,
-    ),
+  Widget _applyShape(Widget child, double? w, double? h, double radius) =>
+      switch (shape) {
+        AppImageShape.rectangle => SizedBox(
+          width: w == double.infinity ? null : w,
+          height: h,
+          child: child,
+        ),
 
-    AppImageShape.rounded => ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: SizedBox(
-        width: w == double.infinity ? null : w,
-        height: h,
-        child: child,
-      ),
-    ),
+        AppImageShape.rounded => ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: SizedBox(
+            width: w == double.infinity ? null : w,
+            height: h,
+            child: child,
+          ),
+        ),
 
-    AppImageShape.circle => ClipOval(
-      child: SizedBox(width: w, height: h, child: child),
-    ),
-  };
+        AppImageShape.circle => ClipOval(
+          child: SizedBox(width: w, height: h, child: child),
+        ),
+      };
 
   // ───────────────────────────────────────────────────────────────
   // PLACEHOLDER / ERROR
@@ -268,7 +273,9 @@ class AppImage extends StatelessWidget {
     final borderRadiusValue = shape == AppImageShape.circle
         ? (width ?? height) / 2
         : shape == AppImageShape.rounded
-        ? (borderRadius ?? _defaultBorderRadius?.of(context) ?? AppRadius.lg.of(context))
+        ? (borderRadius ??
+              _defaultBorderRadius?.of(context) ??
+              AppRadius.lg.of(context))
         : AppRadius.none.of(context);
 
     return _ShimmerBox(

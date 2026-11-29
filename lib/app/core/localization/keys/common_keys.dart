@@ -27,10 +27,7 @@ enum CommonKeys implements AppKey {
     ar: 'تم التراجع عن تغيير حالة {name}',
     en: 'Undid the status change for {name}',
   ),
-  deleteBlockedInUse(
-    ar: 'مستخدم في سجلات أخرى',
-    en: 'Used in other records',
-  ),
+  deleteBlockedInUse(ar: 'مستخدم في سجلات أخرى', en: 'Used in other records'),
   deleteBlockedUsageUnknown(
     ar: 'تعذّر التحقق من الاستخدام الآن',
     en: 'Could not verify usage right now',
@@ -43,10 +40,7 @@ enum CommonKeys implements AppKey {
     ar: 'حُذف {done}، وتعذّر حذف {skipped} سجلاً.',
     en: 'Deleted {done}; could not delete {skipped} records.',
   ),
-  bulkSkippedReasons(
-    ar: 'أسباب تخطي السجلات',
-    en: 'Skipped record reasons',
-  );
+  bulkSkippedReasons(ar: 'أسباب تخطي السجلات', en: 'Skipped record reasons');
 
   const CommonKeys({required this.ar, required this.en});
 

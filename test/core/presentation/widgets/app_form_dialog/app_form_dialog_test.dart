@@ -170,9 +170,7 @@ void main() {
         child: const TextField(),
       );
 
-      final firstField = tester.widget<EditableText>(
-        find.byType(EditableText),
-      );
+      final firstField = tester.widget<EditableText>(find.byType(EditableText));
       expect(firstField.focusNode.hasFocus, isTrue);
       expect(find.byTooltip(TemplateKeys.clearAllFields.en), findsOneWidget);
       expect(
@@ -184,31 +182,28 @@ void main() {
     },
   );
 
-  testWidgets(
-    'add form focuses its first field on phone, not header actions',
-    (tester) async {
-      await _open(
-        tester,
-        size: _mobile,
-        dirty: true,
-        onClearAll: () => () {},
-        onRestoreOriginal: () => () {},
-        child: const TextField(),
-      );
+  testWidgets('add form focuses its first field on phone, not header actions', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      size: _mobile,
+      dirty: true,
+      onClearAll: () => () {},
+      onRestoreOriginal: () => () {},
+      child: const TextField(),
+    );
 
-      final firstField = tester.widget<EditableText>(
-        find.byType(EditableText),
-      );
-      expect(firstField.focusNode.hasFocus, isTrue);
-      expect(find.byTooltip(TemplateKeys.clearAllFields.en), findsOneWidget);
-      expect(
-        find.byTooltip(TemplateKeys.restoreOriginalValues.en),
-        findsOneWidget,
-      );
-      expect(find.byTooltip(TemplateKeys.closeForm.en), findsOneWidget);
-      expect(FocusManager.instance.primaryFocus, firstField.focusNode);
-    },
-  );
+    final firstField = tester.widget<EditableText>(find.byType(EditableText));
+    expect(firstField.focusNode.hasFocus, isTrue);
+    expect(find.byTooltip(TemplateKeys.clearAllFields.en), findsOneWidget);
+    expect(
+      find.byTooltip(TemplateKeys.restoreOriginalValues.en),
+      findsOneWidget,
+    );
+    expect(find.byTooltip(TemplateKeys.closeForm.en), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus, firstField.focusNode);
+  });
 
   testWidgets('save is disabled for an unchanged edit form', (tester) async {
     await _open(tester, isEditing: true, dirty: false);
@@ -305,26 +300,23 @@ void main() {
     },
   );
 
-  testWidgets(
-    'mobile header keeps stacked actions when the title cannot fit',
-    (tester) async {
-      await _open(
-        tester,
-        size: const Size(200, 800),
-        titleKey: _longTitle,
-        dirty: true,
-        onClearAll: () => () {},
-        onRestoreOriginal: () => () {},
-      );
+  testWidgets('mobile header keeps stacked actions when the title cannot fit', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      size: const Size(200, 800),
+      titleKey: _longTitle,
+      dirty: true,
+      onClearAll: () => () {},
+      onRestoreOriginal: () => () {},
+    );
 
-      final titleRect = tester.getRect(find.text(_longTitle.en));
-      final closeRect = tester.getRect(
-        find.byTooltip(TemplateKeys.closeForm.en),
-      );
-      expect(titleRect.bottom, lessThan(closeRect.top));
-      expect(tester.takeException(), isNull);
-    },
-  );
+    final titleRect = tester.getRect(find.text(_longTitle.en));
+    final closeRect = tester.getRect(find.byTooltip(TemplateKeys.closeForm.en));
+    expect(titleRect.bottom, lessThan(closeRect.top));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('clean Escape closes the form', (tester) async {
     await _open(tester);

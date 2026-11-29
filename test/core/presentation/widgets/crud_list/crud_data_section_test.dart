@@ -164,9 +164,7 @@ CrudDataSection<_Row, _Query, Object> _section({
           )
         : null,
     cardBuilder: (_, row) => Text('card ${row.id}'),
-    gridBuilder: withGridBuilder
-        ? (_, row) => Text('grid ${row.id}')
-        : null,
+    gridBuilder: withGridBuilder ? (_, row) => Text('grid ${row.id}') : null,
     icon: AppIcons.brands,
     emptyTitleKey: _empty,
     emptyDescriptionKey: _emptyDescription,
@@ -234,9 +232,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(
-        _section(mode: AppViewMode.grid, withGridBuilder: false),
-      ),
+      _app(_section(mode: AppViewMode.grid, withGridBuilder: false)),
     );
     await tester.pumpAndSettle();
 

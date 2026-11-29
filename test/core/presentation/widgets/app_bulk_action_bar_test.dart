@@ -136,19 +136,14 @@ void main() {
       context,
       BulkResult<String>(
         successCount: 1,
-        failures: [
-          BulkFailure(item: 'Hat', reason: const NetworkFailure()),
-        ],
+        failures: [BulkFailure(item: 'Hat', reason: const NetworkFailure())],
       ),
       itemLabel: (item) => item,
       isDelete: true,
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Deleted 1; could not delete 1 records.'),
-      findsOneWidget,
-    );
+    expect(find.text('Deleted 1; could not delete 1 records.'), findsOneWidget);
     await tester.tap(find.text(CatalogUiKeys.done.en));
     await tester.pumpAndSettle();
     await dialog;

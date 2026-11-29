@@ -30,7 +30,8 @@ class AppDetailsPanel extends StatelessWidget {
     child: Focus(
       autofocus: true,
       child: Container(
-        width: width ?? context.ui.size.width(AppComponentSize.detailsPanelWidth),
+        width:
+            width ?? context.ui.size.width(AppComponentSize.detailsPanelWidth),
         padding: context.ui.padding.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: context.ui.theme.colors.surface,
