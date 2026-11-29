@@ -32,7 +32,8 @@ class CountriesRemoteDataSourceImpl implements CountriesRemoteDataSource {
         if (term.isNotEmpty)
           'or': '(name.ilike."*$term*",code.ilike."*$term*")',
         if (query.status == CountryStatusFilter.active) 'is_active': 'eq.true',
-        if (query.status == CountryStatusFilter.inactive) 'is_active': 'eq.false',
+        if (query.status == CountryStatusFilter.inactive)
+          'is_active': 'eq.false',
       },
     );
   }
@@ -80,10 +81,11 @@ class CountriesRemoteDataSourceImpl implements CountriesRemoteDataSource {
   CountryModel _single(List<dynamic> rows) =>
       PostgrestValue.single(rows, CountryModel.fromJson, what: 'country');
 
-  Map<String, Object?> _draftJson(CountryDraft draft, {bool create = false}) => {
-    'name': draft.name.trim(),
-    'code': draft.code.trim().toUpperCase(),
-    if (create) 'is_active': draft.isActive ?? true,
-    if (!create && draft.isActive != null) 'is_active': draft.isActive,
-  };
+  Map<String, Object?> _draftJson(CountryDraft draft, {bool create = false}) =>
+      {
+        'name': draft.name.trim(),
+        'code': draft.code.trim().toUpperCase(),
+        if (create) 'is_active': draft.isActive ?? true,
+        if (!create && draft.isActive != null) 'is_active': draft.isActive,
+      };
 }

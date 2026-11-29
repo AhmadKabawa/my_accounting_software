@@ -43,7 +43,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('catalog hub search filters areas by translated name', (tester) async {
+  testWidgets('catalog hub search filters areas by translated name', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       buildTestApp(home: const Scaffold(body: CatalogHubScreen())),
     );
@@ -63,14 +65,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('countries catalog area opens its configured route', (tester) async {
+  testWidgets('countries catalog area opens its configured route', (
+    tester,
+  ) async {
     final router = GoRouter(
       initialLocation: '/',
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) =>
-              const Scaffold(body: CatalogHubScreen()),
+          builder: (context, state) => const Scaffold(body: CatalogHubScreen()),
         ),
         GoRoute(
           path: CountriesRoutes.countries.path,
@@ -98,8 +101,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) =>
-              const Scaffold(body: CatalogHubScreen()),
+          builder: (context, state) => const Scaffold(body: CatalogHubScreen()),
         ),
         GoRoute(
           path: BrandsRoutes.brands.path,

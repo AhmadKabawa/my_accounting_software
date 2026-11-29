@@ -31,11 +31,7 @@ AppKey _typeLabel(BuildContext context, AttributeDataType type) =>
 Widget buildAttributesDataSection(
   CrudDataContext<CatalogAttribute, AttributeListQuery, AttributesListCubit>
   data,
-) => CrudDataSection<
-  CatalogAttribute,
-  AttributeListQuery,
-  AttributesListCubit
->(
+) => CrudDataSection<CatalogAttribute, AttributeListQuery, AttributesListCubit>(
   data: data,
   columns: [
     DataTableColumn(
@@ -81,8 +77,7 @@ Widget buildAttributesDataSection(
       priority: DataTableColumnPriority.secondary,
       cellBuilder: (context, item) => AppText.raw(
         item.dataType == AttributeDataType.option
-            ? item.optionSetName ??
-                  AttributesKeys.unknown.tr(context: context)
+            ? item.optionSetName ?? AttributesKeys.unknown.tr(context: context)
             : item.unitName ?? AttributesKeys.unknown.tr(context: context),
       ),
     ),

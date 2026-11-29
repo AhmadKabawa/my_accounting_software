@@ -31,7 +31,8 @@ class _TypesRepository implements ProductTypesRepository {
   }
 
   @override
-  Future<Either<Failure, ProductType>> getById(int id) async => Right(_type(id));
+  Future<Either<Failure, ProductType>> getById(int id) async =>
+      Right(_type(id));
 
   @override
   Future<Either<Failure, PaginatedResult<ProductType>>> getPage(
@@ -135,20 +136,20 @@ class _LinksRepository implements ProductTypeLinksRepository {
   ]);
 
   @override
-  Future<Either<Failure, List<ProductTypeLinkOption>>> getSizeGroupOptions() async =>
-      const Right([]);
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getSizeGroupOptions() async => const Right([]);
 
   @override
-  Future<Either<Failure, List<ProductTypeLinkOption>>> getAttributeOptions() async =>
-      const Right([]);
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getAttributeOptions() async => const Right([]);
 
   @override
-  Future<Either<Failure, List<ProductTypeLinkOption>>> getOptionSetOptions() async =>
-      const Right([]);
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getOptionSetOptions() async => const Right([]);
 
   @override
-  Future<Either<Failure, List<ProductTypeLinkOption>>> getGenderOptions() async =>
-      const Right([]);
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getGenderOptions() async => const Right([]);
 
   @override
   Future<Either<Failure, Unit>> createSizeGroupLink(
@@ -229,69 +230,76 @@ class _LinksRepository implements ProductTypeLinksRepository {
   }
 
   @override
-  Future<Either<Failure, int>> getPublishedProductCount(int productTypeId) async =>
-      const Right(0);
+  Future<Either<Failure, int>> getPublishedProductCount(
+    int productTypeId,
+  ) async => const Right(0);
 }
 
 void main() {
-  test('duplicates every product type relationship and preserves flags/order', () async {
-    final types = _TypesRepository();
-    final links = _LinksRepository();
-    final cubit = ProductTypeFormCubit(
-      repository: types,
-      linksRepository: links,
-      flashMessages: FlashMessages(),
-    );
+  test(
+    'duplicates every product type relationship and preserves flags/order',
+    () async {
+      final types = _TypesRepository();
+      final links = _LinksRepository();
+      final cubit = ProductTypeFormCubit(
+        repository: types,
+        linksRepository: links,
+        flashMessages: FlashMessages(),
+      );
 
-    await cubit.save(
-      copyFromProductTypeId: 9,
-      draft: const ProductTypeDraft(
-        name: 'Shoes copy',
-        code: 'SHOE_COPY',
-        sortOrder: 4,
-        isActive: true,
-      ),
-    );
+      await cubit.save(
+        copyFromProductTypeId: 9,
+        draft: const ProductTypeDraft(
+          name: 'Shoes copy',
+          code: 'SHOE_COPY',
+          sortOrder: 4,
+          isActive: true,
+        ),
+      );
 
-    expect(links.sizeGroupWrites.single, {
-      'product_type_id': 10,
-      'size_group_id': 20,
-      'gender_id': 4,
-      'is_default': true,
-      'sort_order': 3,
-    });
-    expect(links.attributeWrites.single['is_required'], isTrue);
-    expect(links.attributeWrites.single['sort_order'], 2);
-    expect(links.optionSetWrites.single['is_required'], isFalse);
-    expect(links.optionSetWrites.single['sort_order'], 5);
-    expect(links.careWrites.single['care_instruction_id'], 50);
-    expect(links.careWrites.single['is_required'], isTrue);
-    expect(links.careWrites.single['sort_order'], 6);
-    expect(types.deleteCalls, 0);
-    await cubit.close();
-  });
+      expect(links.sizeGroupWrites.single, {
+        'product_type_id': 10,
+        'size_group_id': 20,
+        'gender_id': 4,
+        'is_default': true,
+        'sort_order': 3,
+      });
+      expect(links.attributeWrites.single['is_required'], isTrue);
+      expect(links.attributeWrites.single['sort_order'], 2);
+      expect(links.optionSetWrites.single['is_required'], isFalse);
+      expect(links.optionSetWrites.single['sort_order'], 5);
+      expect(links.careWrites.single['care_instruction_id'], 50);
+      expect(links.careWrites.single['is_required'], isTrue);
+      expect(links.careWrites.single['sort_order'], 6);
+      expect(types.deleteCalls, 0);
+      await cubit.close();
+    },
+  );
 
-  test('rolls back the new type and all links when one relationship fails', () async {
-    final types = _TypesRepository();
-    final links = _LinksRepository()..failOptionSetWrite = true;
-    final cubit = ProductTypeFormCubit(
-      repository: types,
-      linksRepository: links,
-      flashMessages: FlashMessages(),
-    );
+  test(
+    'rolls back the new type and all links when one relationship fails',
+    () async {
+      final types = _TypesRepository();
+      final links = _LinksRepository()..failOptionSetWrite = true;
+      final cubit = ProductTypeFormCubit(
+        repository: types,
+        linksRepository: links,
+        flashMessages: FlashMessages(),
+      );
 
-    await cubit.save(
-      copyFromProductTypeId: 9,
-      draft: const ProductTypeDraft(
-        name: 'Shoes copy',
-        code: 'SHOE_COPY',
-        sortOrder: 4,
-        isActive: true,
-      ),
-    );
+      await cubit.save(
+        copyFromProductTypeId: 9,
+        draft: const ProductTypeDraft(
+          name: 'Shoes copy',
+          code: 'SHOE_COPY',
+          sortOrder: 4,
+          isActive: true,
+        ),
+      );
 
-    expect(links.cleanupCalls, 1);
-    expect(types.deleteCalls, 1);
-    await cubit.close();
-  });
+      expect(links.cleanupCalls, 1);
+      expect(types.deleteCalls, 1);
+      await cubit.close();
+    },
+  );
 }
