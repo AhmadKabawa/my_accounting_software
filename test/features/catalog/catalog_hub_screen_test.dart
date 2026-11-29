@@ -76,6 +76,8 @@ void main() {
 
     await tester.pumpWidget(buildTestApp(router: router));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(CountriesKeys.title.en));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(CountriesKeys.title.en));
     await tester.pumpAndSettle();
 
@@ -103,6 +105,8 @@ void main() {
     await tester.pumpWidget(buildTestApp(router: router));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text(BrandsKeys.title.en).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text(BrandsKeys.title.en).last);
     await tester.pumpAndSettle();
 
