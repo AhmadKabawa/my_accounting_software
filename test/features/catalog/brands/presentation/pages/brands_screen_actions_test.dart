@@ -94,6 +94,7 @@ List<Brand> _brands() => const [
     slug: 'can-delete',
     isActive: true,
     productCount: 0,
+    discountTargetCount: 0,
   ),
   Brand(
     id: 2,
