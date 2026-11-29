@@ -48,6 +48,7 @@ enum AttributesKeys implements AppKey {
   filterableCount(ar: 'القابلة للتصفية', en: 'Filterable'),
   status(ar: 'الحالة', en: 'Status'),
   linkedProductTypes(ar: 'أنواع المنتجات المرتبطة', en: 'Linked product types'),
+  valueCount(ar: 'القيم المسندة', en: 'Assigned values'),
   unknown(ar: 'غير معروف', en: 'Unknown'),
   empty(ar: 'لا توجد خصائص', en: 'No attributes'),
   emptyDescription(
