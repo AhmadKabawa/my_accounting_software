@@ -230,10 +230,12 @@ void main() {
 
     await tester.tap(find.byTooltip(TemplateKeys.clearAllFields.en));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(value, isEmpty);
     await tester.tap(find.text(CommonKeys.undo.en));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(value, 'entered value');
   });
@@ -255,10 +257,12 @@ void main() {
 
     await tester.tap(find.byTooltip(TemplateKeys.restoreOriginalValues.en));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(value, 'original value');
     await tester.tap(find.text(CommonKeys.undo.en));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(value, 'changed value');
   });
