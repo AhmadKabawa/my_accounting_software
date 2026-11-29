@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/groups/dom
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
 
 abstract class SizeGroupsRemoteDataSource {
+  Future<ApiResult<String?>> getNameById(int id);
   Future<ApiResult<PaginatedResult<SizeGroupModel>>> getSizeGroups(
     SizeGroupListQuery query,
   );

@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/groups/dom
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/size_group_list_query.dart';
 
 abstract class SizeGroupsRepository {
+  Future<Either<Failure, String?>> getNameById(int id);
   Future<Either<Failure, PaginatedResult<SizeGroup>>> getSizeGroups(
     SizeGroupListQuery query,
   );

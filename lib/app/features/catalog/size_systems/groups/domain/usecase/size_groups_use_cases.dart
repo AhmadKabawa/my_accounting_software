@@ -20,6 +20,15 @@ class GetSizeGroupsUseCase
   ) => _repository.getSizeGroups(params);
 }
 
+class GetSizeGroupNameUseCase extends UseCase<String?, int> {
+  GetSizeGroupNameUseCase(this._repository);
+  final SizeGroupsRepository _repository;
+
+  @override
+  Future<Either<Failure, String?>> call(int params) =>
+      _repository.getNameById(params);
+}
+
 class GetGenderOptionsUseCase extends UseCase<List<GenderOption>, NoParams> {
   GetGenderOptionsUseCase(this._repository);
   final SizeGroupsRepository _repository;
