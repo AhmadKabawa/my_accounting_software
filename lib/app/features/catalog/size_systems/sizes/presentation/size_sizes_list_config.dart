@@ -204,7 +204,7 @@ Widget _card(BuildContext context, CatalogSize size) => CrudCard(
     CrudCardInfo(
       label: SizeSystemsKeys.productCount,
       value: size.productCount?.toString() ??
-          CommonKeys.unknown.tr(context: context),
+          CommonKeys.noValue.tr(context: context),
     ),
   ],
 );
