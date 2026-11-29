@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 // [catalogD:begin]
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' show Either;
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
