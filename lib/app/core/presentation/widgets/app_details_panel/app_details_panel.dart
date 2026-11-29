@@ -15,14 +15,14 @@ class AppDetailsPanel extends StatelessWidget {
     required this.closeLabelKey,
     required this.onClose,
     required this.child,
-    this.width = AppComponentSize.detailsPanelWidth.mobile,
+    this.width,
   });
 
   final AppKey titleKey;
   final AppKey closeLabelKey;
   final VoidCallback onClose;
   final Widget child;
-  final double width;
+  final double? width;
 
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
@@ -30,7 +30,7 @@ class AppDetailsPanel extends StatelessWidget {
     child: Focus(
       autofocus: true,
       child: Container(
-        width: width,
+        width: width ?? context.ui.size.width(AppComponentSize.detailsPanelWidth),
         padding: context.ui.padding.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: context.ui.theme.colors.surface,
