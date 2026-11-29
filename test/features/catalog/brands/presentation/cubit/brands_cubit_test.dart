@@ -485,6 +485,7 @@ void main() {
         slug: 'inactive',
         isActive: false,
         productCount: 0,
+        discountTargetCount: 0,
       );
       const active = Brand(
         id: 32,
