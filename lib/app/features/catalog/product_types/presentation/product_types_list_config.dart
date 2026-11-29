@@ -118,11 +118,7 @@ get productTypesListConfig => CrudListConfig(
         cubit.onProductTypeSaved(isNew: isNew),
     itemLabel: (item) => item.name,
     canDelete: (item) => item.canDelete,
-    deleteDisabledReason: (item) => !item.usageKnown
-        ? ProductTypeFailureKeys.usageUnknown
-        : item.hasUsage
-        ? ProductTypeFailureKeys.inUse
-        : null,
+    deleteDisabledReason: productTypeDeleteDisabledReason,
     activate: (cubit, item) => cubit.activate(item.id),
     deactivate: (cubit, item) => cubit.deactivate(item.id),
     labels: _labels,
@@ -138,3 +134,9 @@ get productTypesListConfig => CrudListConfig(
   ),
   dataSection: (data) => ProductTypesDataSection(data: data, labels: _labels),
 );
+
+ProductTypeFailureKeys? productTypeDeleteDisabledReason(ProductType item) {
+  if (!item.usageKnown) return ProductTypeFailureKeys.usageUnknown;
+  if (item.hasUsage) return ProductTypeFailureKeys.inUse;
+  return null;
+}
