@@ -199,6 +199,8 @@ class CrudListConfig<
     this.onMutated,
     this.isMutationEffect,
     this.providersWrapper,
+    this.onQueryChanged,
+    this.onPageSizeChanged,
     this.statsBuilder,
     this.headerExtras,
     this.extraToolbarActions,
