@@ -209,7 +209,8 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
         activePath: widget.activePath,
         closedGroups: _closed,
         style: panelStyle,
-        onOverview: widget.onOverviewSelected ??
+        onOverview:
+            widget.onOverviewSelected ??
             () => widget.onIndexChanged(widget.activeIndex),
         onChild: (path) => widget.onChildSelected?.call(path),
         onToggleGroup: _toggleGroup,
