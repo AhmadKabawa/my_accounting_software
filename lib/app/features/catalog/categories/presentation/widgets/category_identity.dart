@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_tree.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 
 class CategoryIdentity extends StatelessWidget {
@@ -29,8 +30,8 @@ class CategoryIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final category = node.category;
-    final showPath = node.flat || showFullPath || (showPathForDeep && node.depth > 4);
-    final parentPath = node.ancestors.length <= 3
+    final showPath = node.flat || showFullPath || (showPathForDeep && node.depth > CategoryTree.maxIndentDepth);
+    final parentPath = node.ancestors.length <= CategoryTree.maxVisiblePathSegments
         ? node.ancestors.join(' › ')
         : '${node.ancestors.first} › … › ${node.ancestors.last}';
     final childCountBadge = AppBadge(
@@ -53,7 +54,7 @@ class CategoryIdentity extends StatelessWidget {
                 context.ui.size.width(AppComponentSize.tableColumnPrimaryMin);
         final indent = showPath
             ? 0.0
-            : context.ui.spacing.lg * node.depth.clamp(0, 4).toDouble();
+            : context.ui.spacing.lg * node.depth.clamp(0, CategoryTree.maxIndentDepth).toDouble();
 
         return Padding(
           padding: EdgeInsetsDirectional.only(start: indent),
