@@ -75,16 +75,6 @@ class ProductTypesDataSection extends StatelessWidget {
                     ),
                   ),
           ),
-          DataTableColumn(
-            labelKey: ProductTypesKeys.descriptionLabel,
-            priority: DataTableColumnPriority.secondary,
-            flex: 2,
-            cellBuilder: (context, item) => AppText.raw(
-              item.description?.trim() ?? '',
-              color: context.ui.theme.colors.onSurfaceVariant,
-              maxLines: 2,
-            ),
-          ),
         ],
         labels: labels,
         extraRowActions: (context, item) => [
