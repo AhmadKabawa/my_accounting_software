@@ -19,11 +19,13 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 class CrudCapabilities {
   const CrudCapabilities({
     this.showCount = true,
+    this.showAddAction = true,
     this.duplicate = true,
     this.bulkSelection = true,
   });
 
   final bool showCount;
+  final bool showAddAction;
   final bool duplicate;
   final bool bulkSelection;
 }
@@ -117,6 +119,7 @@ class CrudDataContext<T, Q extends PagedQuery<Q>, C> {
     required this.itemLabel,
     this.flows,
     this.canDuplicate = true,
+    this.showAddAction = true,
   });
 
   final BuildContext? context;
@@ -142,6 +145,7 @@ class CrudDataContext<T, Q extends PagedQuery<Q>, C> {
   final String Function(T row) itemLabel;
   final CrudFlowsConfig<T, C>? flows;
   final bool canDuplicate;
+  final bool showAddAction;
 }
 
 /// Complete feature configuration for the reusable CRUD list frame.

@@ -143,7 +143,7 @@ class _CrudListBody<
                 : null,
             extraActions: config.extraToolbarActions?.call(slot) ?? const [],
           ),
-          addAction: addAction,
+          addAction: config.capabilities.showAddAction ? addAction : null,
           loadingViewMode: mode,
           state: loading
               ? AppPageState.loading
@@ -192,6 +192,7 @@ class _CrudListBody<
                     itemLabel: config.itemLabel,
                     flows: config.flows,
                     canDuplicate: config.capabilities.duplicate,
+                    showAddAction: config.capabilities.showAddAction,
                   ),
                 ),
           ),

@@ -9,6 +9,7 @@ void main() {
       const capabilities = CrudCapabilities();
 
       expect(capabilities.showCount, isTrue);
+      expect(capabilities.showAddAction, isTrue);
       expect(capabilities.duplicate, isTrue);
       expect(capabilities.bulkSelection, isTrue);
     });
@@ -16,11 +17,13 @@ void main() {
     test('allows features to opt out independently', () {
       const capabilities = CrudCapabilities(
         showCount: false,
+        showAddAction: false,
         duplicate: false,
         bulkSelection: false,
       );
 
       expect(capabilities.showCount, isFalse);
+      expect(capabilities.showAddAction, isFalse);
       expect(capabilities.duplicate, isFalse);
       expect(capabilities.bulkSelection, isFalse);
     });

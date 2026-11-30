@@ -114,7 +114,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
             ? CatalogUiKeys.emptyDescription
             : noResultsDescriptionKey,
         hasActiveFilters: data.query.hasActiveFilters,
-        addAction: data.addAction,
+        addAction: data.showAddAction ? data.addAction : null,
       ),
       sortKey: data.sortKey,
       sortAscending: data.sortAscending,
