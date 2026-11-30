@@ -30,7 +30,9 @@ class CategoryIdentity extends StatelessWidget {
   Widget build(BuildContext context) {
     final category = node.category;
     final showPath = node.flat || showFullPath || (showPathForDeep && node.depth > 4);
-    final parentPath = node.ancestors.join(' › ');
+    final parentPath = node.ancestors.length <= 3
+        ? node.ancestors.join(' › ')
+        : '${node.ancestors.first} › … › ${node.ancestors.last}';
     final childCountBadge = AppBadge(
       label: CategoriesKeys.childrenCount,
       labelArgs: {'count': node.childCount.toString()},
@@ -38,8 +40,8 @@ class CategoryIdentity extends StatelessWidget {
       tone: AppBadgeTone.neutral,
     );
     final levelBadge = AppBadge(
-      label: node.depth == 0 ? CategoriesKeys.topLevel : CategoriesKeys.childLevel,
-      labelArgs: node.depth == 0 ? null : {'level': (node.depth + 1).toString()},
+      label: node.level == 1 ? CategoriesKeys.topLevel : CategoriesKeys.childLevel,
+      labelArgs: node.level == 1 ? null : {'level': node.level.toString()},
       size: AppBadgeSize.small,
       tone: AppBadgeTone.neutral,
     );
@@ -58,7 +60,7 @@ class CategoryIdentity extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (node.hasChildren)
+              if (node.hasChildren && onEnter != null)
                 Semantics(
                   button: true,
                   label: CategoriesKeys.enterCategory.tr(context: context),
