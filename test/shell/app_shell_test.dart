@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -274,6 +275,7 @@ void main() {
         env.router.go('/branch-0/details');
         await tester.pumpAndSettle();
         await tester.tap(find.byIcon(Icons.work_outline));
+        await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 1));
         await tester.pumpAndSettle();
 
         expect(_location(env.router), '/branch-0/details');
