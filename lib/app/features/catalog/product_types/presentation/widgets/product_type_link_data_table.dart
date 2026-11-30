@@ -130,7 +130,7 @@ class _ProductTypeLinkDataTableState<T>
             ],
           ),
         ],
-        const SizedBox(height: 8),
+        context.ui.spacing.gap(AppSpacing.sm),
         AppDataTable<T>(
           columns: widget.columns,
           rows: pageRows,
@@ -156,7 +156,7 @@ class _ProductTypeLinkDataTableState<T>
           }),
           rowActionsBuilder: widget.rowActionsBuilder,
         ),
-        const SizedBox(height: 8),
+        context.ui.spacing.gap(AppSpacing.sm),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
