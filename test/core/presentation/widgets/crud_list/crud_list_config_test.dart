@@ -10,6 +10,7 @@ void main() {
 
       expect(capabilities.showCount, isTrue);
       expect(capabilities.showAddAction, isTrue);
+      expect(capabilities.showRowActions, isTrue);
       expect(capabilities.duplicate, isTrue);
       expect(capabilities.bulkSelection, isTrue);
     });
@@ -18,12 +19,14 @@ void main() {
       const capabilities = CrudCapabilities(
         showCount: false,
         showAddAction: false,
+        showRowActions: false,
         duplicate: false,
         bulkSelection: false,
       );
 
       expect(capabilities.showCount, isFalse);
       expect(capabilities.showAddAction, isFalse);
+      expect(capabilities.showRowActions, isFalse);
       expect(capabilities.duplicate, isFalse);
       expect(capabilities.bulkSelection, isFalse);
     });

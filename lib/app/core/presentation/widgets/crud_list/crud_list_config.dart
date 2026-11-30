@@ -20,12 +20,14 @@ class CrudCapabilities {
   const CrudCapabilities({
     this.showCount = true,
     this.showAddAction = true,
+    this.showRowActions = true,
     this.duplicate = true,
     this.bulkSelection = true,
   });
 
   final bool showCount;
   final bool showAddAction;
+  final bool showRowActions;
   final bool duplicate;
   final bool bulkSelection;
 }
@@ -120,6 +122,7 @@ class CrudDataContext<T, Q extends PagedQuery<Q>, C> {
     this.flows,
     this.canDuplicate = true,
     this.showAddAction = true,
+    this.showRowActions = true,
   });
 
   final BuildContext? context;
@@ -146,6 +149,7 @@ class CrudDataContext<T, Q extends PagedQuery<Q>, C> {
   final CrudFlowsConfig<T, C>? flows;
   final bool canDuplicate;
   final bool showAddAction;
+  final bool showRowActions;
 }
 
 /// Complete feature configuration for the reusable CRUD list frame.

@@ -193,6 +193,7 @@ class _CrudListBody<
                     flows: config.flows,
                     canDuplicate: config.capabilities.duplicate,
                     showAddAction: config.capabilities.showAddAction,
+                    showRowActions: config.capabilities.showRowActions,
                   ),
                 ),
           ),

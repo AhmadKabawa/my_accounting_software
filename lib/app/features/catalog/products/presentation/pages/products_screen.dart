@@ -124,6 +124,7 @@ class ProductsScreen extends StatelessWidget {
     ),
     capabilities: const CrudCapabilities(
       showAddAction: false,
+      showRowActions: false,
       duplicate: false,
       bulkSelection: false,
     ),
