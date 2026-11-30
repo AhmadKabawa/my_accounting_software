@@ -84,14 +84,16 @@ Suggested query parameters:
 - Search continues across `name`, `code`, and `hex_code`.
 - The `unspecified` family must be selectable if the product requires filtering records without HEX.
 
-When the user selects the Hue sort criterion, expand that single criterion server-side to:
+The Flutter query builder expands the Hue criterion in-place into PostgREST order terms:
 
-1. `color_family_order` in the selected direction,
-2. `hue` in the selected direction,
-3. `relative_luminance DESC` within the same family/hue (light to dark),
-4. `id ASC` as a stable final tie-breaker.
+1. `color_family_order.{asc|desc}.nullslast` in the selected direction,
+2. `hue.{asc|desc}.nullslast` in the selected direction,
+3. `relative_luminance.desc.nullslast` within the same family/hue (light to dark),
+4. `id.asc.nullslast` as a stable final tie-breaker.
 
-When Hue is one criterion among multiple user criteria, preserve its exact priority position and direction relative to every other criterion. Do not append hidden `sort_order` or overwrite user priorities. Keep P-18 semantics: all selected criteria, independent directions, unique fields, and deterministic order. Explicitly document how a descending Hue criterion behaves.
+Backend must expose these generated columns and accept their order terms. The proposed `color_family_order` sequence follows the hue bands, inserts brown after orange, places neutral families after chromatic families, and puts unspecified last; confirm the final neutral ordering with the product owner before migration.
+
+When Hue is one criterion among multiple user criteria, the client preserves its exact priority position and direction relative to every other criterion. Do not append hidden `sort_order` or overwrite user priorities. Keep P-18 semantics: all selected criteria, independent directions, unique fields, and deterministic order. A descending Hue criterion reverses family and hue order, while relative luminance remains descending inside each family/hue so colors stay light-to-dark.
 
 All nullable derived fields must use NULLS LAST in both directions. Records without HEX remain at the end of the result set and in the `unspecified` family.
 
