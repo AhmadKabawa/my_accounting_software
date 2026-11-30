@@ -271,7 +271,6 @@ class AppShell extends StatelessWidget {
         ],
         activePath: _activePath(context),
         onChildSelected: (path) => context.go(path),
-        onOverviewSelected: () => _select(context, visible, current),
       ),
     );
 
@@ -390,7 +389,6 @@ class _PersistedDoubleSidebar extends StatefulWidget {
     this.settingsManager,
     this.activePath,
     this.onChildSelected,
-    this.onOverviewSelected,
   });
 
   final List<NavBarItem> items;
@@ -411,7 +409,6 @@ class _PersistedDoubleSidebar extends StatefulWidget {
   final String? activePath;
 
   final ValueChanged<String>? onChildSelected;
-  final VoidCallback? onOverviewSelected;
 
   @override
   State<_PersistedDoubleSidebar> createState() =>
