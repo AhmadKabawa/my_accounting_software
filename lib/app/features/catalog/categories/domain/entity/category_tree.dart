@@ -103,6 +103,11 @@ class CategoryTree {
 
   Category? byId(int id) => _byId[id];
 
+  CategoryNode? nodeById(int id) {
+    final category = _byId[id];
+    return category == null ? null : _node(category, expanded: false);
+  }
+
   /// Direct children of [id]; the roots when [id] is null.
   List<Category> childrenOf(int? id) =>
       id == null ? _roots : (_children[id] ?? const []);
