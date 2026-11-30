@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -13,7 +14,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
@@ -33,6 +33,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/systems/pr
 import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/cubit/size_systems_list/size_systems_list_effect.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/dialogs/size_system_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/widgets/size_system_stats_bar.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/widgets/size_system_card.dart';
 
 const _labels = CrudLabels(
   edit: SizeSystemsKeys.edit,
@@ -222,30 +223,11 @@ get sizeSystemsListConfig => CrudListConfig(
             inactiveLabel: SizeSystemsKeys.inactive,
           ),
         ),
-        cardBuilder: _card,
+        cardBuilder: buildSizeSystemCard,
         icon: AppIcons.sizeSystems,
         emptyTitleKey: SizeSystemsKeys.emptySystems,
         emptyDescriptionKey: SizeSystemsKeys.emptySystemsDescription,
         noResultsTitleKey: SizeSystemsKeys.noResults,
         noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
       ),
-);
-
-Widget _card(BuildContext context, SizeSystem system) => CrudCard(
-  title: system.name,
-  subtitle: system.code,
-  subtitleDirection: TextDirection.ltr,
-  status: AppStatusBadge(
-    isActive: system.isActive,
-    activeLabel: SizeSystemsKeys.active,
-    inactiveLabel: SizeSystemsKeys.inactive,
-  ),
-  info: [
-    CrudCardInfo(
-      label: SizeSystemsKeys.groupCount,
-      value:
-          system.groupCount?.toString() ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-  ],
 );

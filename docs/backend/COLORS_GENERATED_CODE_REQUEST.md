@@ -10,6 +10,19 @@ Status: proposal for backend implementation; **no Supabase schema, trigger, RPC 
 - This current algorithm is not injective: many distinct HEX values can share the same RGB-channel sum and nearest-name prefix. It therefore cannot prevent duplicates that represent different colors, nor can it make a code reliably identify the HEX.
 - `colors.code` already has a UNIQUE constraint, while there is no canonical HEX uniqueness guarantee documented in the current model.
 
+## Read-only live Supabase audit
+
+The connected active project was inspected without changing schema or data:
+
+- `public.colors.code`: `varchar(50) NOT NULL`, unique constraint/index `colors_code_key`.
+- `public.colors.hex_code`: nullable `varchar(9)`; check constraint accepts `#RRGGBB` or `#RRGGBBAA`. There is no canonical HEX unique constraint/index.
+- `public.colors.name`: `varchar(100) NOT NULL`.
+- The only non-internal trigger on `public.colors` is `trg_set_updated_at`; no server-side code generator exists.
+- A read-only snapshot returned 3 color rows, all with HEX, 3 distinct canonical HEX values, and no duplicate canonical HEX. This does not replace a database uniqueness constraint or protect against concurrent inserts.
+- The client currently computes `ABC-NNN` from the nearest localized name prefix and the sum of RGB channels in `ColorNameAutofill`. `ColorIdentitySection` renders the code as an editable `AppTextField`, and `ColorsRemoteDataSourceImpl._draftJson` sends `code` on both create and update.
+
+The live evidence confirms that making the code read-only or omitting it from the client payload before a backend trigger is deployed would break the current required-column contract. No DB changes were made.
+
 ## Recommended contract
 
 Make `code` server-generated and immutable to the client. Keep `name` user-editable. The code should be deterministic from canonical HEX and its hue family:

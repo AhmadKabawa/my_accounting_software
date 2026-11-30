@@ -103,6 +103,18 @@
 - **D-COLOR-01 (معتمد):** لا فرز/فلتر Hue محلياً لقائمة server-pagination؛ ينتظر دعم الخادم. HSL helper مرجعي فقط حتى اكتمال العقد.
 - **D-COLOR-02 (مقترح للخادم):** generated hue/saturation/lightness/color_family وindexes وتصفية/فرز server-side؛ راجع docs/backend/COLORS_HUE_FAMILY_REQUEST.md.
 
+
+## قرارات استكمال الدمج — integration/shell-sidebar-countries-colors-catalog-sort-ux
+
+- **D-INT-SB-01 (إصلاح منفذ؛ CI غير متحقق):** على الهاتف، عند مسار جذر القسم، يكون صف «نظرة عامة» هو العنصر المحدد؛ يبقى صف القسم مسؤولاً عن Accordion فقط. لا يتغير سلوك الشريط المطوي. اختبار Regression يغطي Semantics المحددة.
+- **D-INT-SB-02 (تنفيذ منقول؛ تحقق بصري/CI معلق):** قواعد Light/Dark للـ Sidebar تعتمد Design Tokens المحددة ولا تغير palette العامة؛ يبقى اعتماد WCAG/Golden مشروطاً بتشغيل الاختبارات والتحقق البصري.
+- **D-INT-COLOR-01 (منفذ محلياً؛ يحتاج تشغيل):** تطابق استعلام HEX المختصر ذي 3 خانات مع قيمة HEX الكاملة المكافئة، وتوجد دالة Relative Luminance مرجعية. لا فرز أو فلترة محلية لقائمة server-pagination.
+- **D-INT-COLOR-02 (Backend مطلوب):** `ColorsCapabilities.serverHue` يظل false حتى تنفيذ عقد الخادم الكامل للعائلة وHue وRelative Luminance. راجع `docs/backend/COLORS_HUE_FAMILY_REQUEST.md`.
+- **D-INT-COLOR-03 (Backend مطلوب):** الرمز الحالي `colors.code` موجود وفريد لكنه يولّد من الواجهة بخوارزمية غير فريدة منطقياً وقابل للتعديل. لا نحوله إلى رمز HEX ثابت ولا نجعل الحقل للقراءة فقط قبل trigger/قيود الخادم. راجع `docs/backend/COLORS_GENERATED_CODE_REQUEST.md`.
+- **D-INT-SORT-01 (محفوظ):** واجهات `SortCriteria` و`CrudSortConfig` و`SortPanel` من P1 تبقى المرجع الوحيد للفرز المتعدد. لا نسخة خاصة بالألوان ولا تفعيل Hue قبل قدرة Backend.
+- **D-INT-DOC-01 (حُسم):** المسار الرسمي الموجود هو `docs/backend/DATA_MODEL.md`؛ أما `docs/architecture/DATA_MODEL.md` المذكور في تعليمات المهمة فغير موجود على `vscode` أو فروع الإصلاح. تمت قراءة وثيقة Backend ومقارنتها بالمخطط الحي؛ لا يلزم إنشاء نسخة مكررة في `architecture/`.
+
+
 ## 5. قرارات توحيد فرز الكتالوج (fix/catalog-core-sort-ux)
 
 | المعرّف | الحالة | القرار / المتابعة |

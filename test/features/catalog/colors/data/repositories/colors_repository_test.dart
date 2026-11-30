@@ -79,6 +79,23 @@ void main() {
     expect(api.lastLimit, 10);
   });
 
+  test('expands Hue sort in place with light-to-dark tie-breaker', () async {
+    await repository.getColors(
+      const ColorListQuery().withSorts([
+        ColorSort(ColorSortField.name, false),
+        ColorSort(ColorSortField.hue, true),
+        ColorSort(ColorSortField.code, false),
+      ]),
+    );
+
+    expect(
+      api.lastQueryParameters['order'],
+      'name.desc.nullslast,color_family_order.asc.nullslast,'
+      'hue.asc.nullslast,relative_luminance.desc.nullslast,'
+      'code.desc.nullslast,id.asc.nullslast',
+    );
+  });
+
   test('create normalizes hex and requests the representation', () async {
     final result = await repository.createColor(
       const CatalogColorDraft(

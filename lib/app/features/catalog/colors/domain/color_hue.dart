@@ -30,6 +30,29 @@ ColorHsl? hexToHsl(String? hex) {
   return ColorHsl(h, s, l);
 }
 
+/// WCAG relative luminance of an RGB HEX color, in the range 0..1.
+///
+/// This is the lightness tie-breaker for colors within one family. It is a
+/// pure reference calculation only; paginated catalog results must be sorted
+/// by the backend, never by applying this value to the current page.
+double? relativeLuminance(String? hex) {
+  final normalized = _normalizeHex(hex);
+  if (normalized == null) return null;
+
+  final value = normalized.substring(0, 6);
+  double linearChannel(String channel) {
+    final srgb = int.parse(channel, radix: 16) / 255;
+    return srgb <= 0.04045
+        ? srgb / 12.92
+        : math.pow((srgb + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  final red = linearChannel(value.substring(0, 2));
+  final green = linearChannel(value.substring(2, 4));
+  final blue = linearChannel(value.substring(4, 6));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
 enum ColorFamily {
   red,
   orange,
@@ -76,17 +99,26 @@ ColorFamily classifyFamily(String? hex) {
 }
 
 bool matchesHexQuery(String? hex, String query) {
-  final value = _normalizeHex(hex),
-      needle = query.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
-  return value != null && needle.isNotEmpty && value.startsWith(needle);
+  final value = _normalizeHex(hex);
+  var needle = query.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
+  if (needle.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(needle)) {
+    needle = needle.split('').map((channel) => '$channel$channel').join();
+  }
+  if (needle.isEmpty || !RegExp(r'^[0-9A-F]+$').hasMatch(needle)) {
+    return false;
+  }
+  return value != null && value.startsWith(needle);
 }
 
 String? _normalizeHex(String? hex) {
   if (hex == null) return null;
-  final v = hex.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
-  if (v.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(v))
-    return v.split('').map((c) => '$c$c').join();
-  if ((v.length == 6 || v.length == 8) && RegExp(r'^[0-9A-F]+$').hasMatch(v))
-    return v;
+  final value = hex.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
+  if (value.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(value)) {
+    return value.split('').map((channel) => '$channel$channel').join();
+  }
+  if ((value.length == 6 || value.length == 8) &&
+      RegExp(r'^[0-9A-F]+$').hasMatch(value)) {
+    return value;
+  }
   return null;
 }

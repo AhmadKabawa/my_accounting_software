@@ -251,12 +251,15 @@ class _AppSidebarState extends State<AppSidebar> {
     final item = widget.items[index];
     final children = item.children;
     final isCurrent = index == widget.activeIndex;
-    final activeChild = isCurrent || children.isNotEmpty
-        ? children.any((c) => AppSidebar.isChildActive(c, widget.activePath))
-        : false;
-    // The item is "selected" (filled) only when no child of it is active.
-    final selected = isCurrent && !activeChild;
+    final activeChild = children.any(
+      (child) => AppSidebar.isChildActive(child, widget.activePath),
+    );
+    // A section's own destination is represented by its Overview row. Keep
+    // the parent row neutral on that route; only a real child makes it an
+    // active ancestor.
+    final selected = children.isEmpty && isCurrent;
     final ancestor = activeChild;
+    final overviewSelected = children.isNotEmpty && isCurrent && !activeChild;
     final open = _open.contains(AppSidebar.sectionId(item));
 
     final row = _SidebarItem(
@@ -341,7 +344,7 @@ class _AppSidebarState extends State<AppSidebar> {
                               icon: item.icon,
                               path: '',
                             ),
-                            selected: false,
+                            selected: overviewSelected,
                             style: style,
                             onTap: () {
                               _interacted = true;
