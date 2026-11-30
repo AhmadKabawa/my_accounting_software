@@ -76,18 +76,21 @@ class ProductTypeBasicsSection extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              if (onEdit != null) ...[
-                const SizedBox(width: 8),
-                AppButton(
-                  ProductTypesKeys.editBasics,
-                  variant: AppButtonVariant.outlined,
-                  size: AppButtonSize.small,
-                  onPressed: onEdit,
-                ),
               ],
             ],
           ),
+          if (onEdit != null) ...[
+            context.ui.spacing.gap(AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                ProductTypesKeys.editBasics,
+                variant: AppButtonVariant.outlined,
+                size: AppButtonSize.small,
+                onPressed: onEdit,
+              ),
+            ),
+          ],
           context.ui.spacing.gap(AppSpacing.md),
           AppText.raw(
             description?.isNotEmpty == true
