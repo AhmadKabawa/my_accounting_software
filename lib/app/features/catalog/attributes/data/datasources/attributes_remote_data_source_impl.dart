@@ -51,8 +51,6 @@ class AttributesRemoteDataSourceImpl implements AttributesRemoteDataSource {
     return switch (query.sortField) {
       AttributeSortField.name => 'name.$direction,id.asc',
       AttributeSortField.type => 'data_type.$direction,name.asc,id.asc',
-      AttributeSortField.usage =>
-        'product_attribute_values.count.$direction,name.asc,id.asc',
     };
   }
 
