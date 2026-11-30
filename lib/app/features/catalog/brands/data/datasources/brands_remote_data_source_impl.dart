@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/core/network/storage/storage_image_uploader.dart';
 import 'package:accounting_software/app/core/network/storage/storage_target.dart';
 import 'package:accounting_software/app/features/catalog/brands/data/brands_endpoint.dart';
@@ -22,7 +23,7 @@ class BrandsRemoteDataSourceImpl implements BrandsRemoteDataSource {
   Future<ApiResult<PaginatedResult<BrandModel>>> getBrands(
     BrandListQuery query,
   ) {
-    final searchTerm = _escapeFilterValue(query.search.trim());
+    final searchTerm = PostgrestValue.escapeLike(query.search.trim());
     return _apiClient.getPaginated<BrandModel>(
       BrandsEndpoint.collection,
       fromJson: BrandModel.fromJson,
@@ -122,6 +123,4 @@ class BrandsRemoteDataSourceImpl implements BrandsRemoteDataSource {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  String _escapeFilterValue(String value) =>
-      value.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
 }
