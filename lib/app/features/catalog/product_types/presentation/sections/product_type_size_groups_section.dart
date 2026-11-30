@@ -192,7 +192,8 @@ class _ProductTypeSizeGroupsSectionState
           if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null)
             InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
           if (widget.state.sizeGroups.isEmpty &&
-              !(optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty))
+              optionState.status == ProductTypeSectionStatus.loaded &&
+              options.isNotEmpty)
             const AppEmptyState(
               icon: AppIcons.catalog,
               titleKey: ProductTypesKeys.noSizeGroups,
