@@ -2,7 +2,7 @@
 
 **التاريخ:** 2026-11-30  
 **فرع العمل:** `integration/shell-sidebar-countries-colors-catalog-sort-ux`  
-**الحالة:** استكمال الإصلاحات الممكنة في Flutter؛ تغييرات Backend ونتيجة آخر تشغيل كامل للاختبارات ما زالت معلقة.
+**الحالة:** إصلاحات Flutter مكتملة ضمن النطاق؛ Push وPR CI ناجحان على SHA 56944cd122df7c993df104f95fc6a59c8906cec6 (1854 اختباراً ناجحاً). التحقق البصري وطلبات Backend ما زالت خارج التنفيذ.
 
 ## 1. التحقق من Git والدمج
 
@@ -108,60 +108,60 @@
 
 ## 5. CI والاختبارات
 
-لم يتم تشغيل Flutter محلياً؛ التحقق يتم حصراً عبر GitHub Actions على Flutter 3.38.1. لا يُعد وجود اختبار Regression دليلاً على نجاحه حتى يكتمل CI.
+لم يتم تشغيل Flutter محلياً؛ كل النتائج أدناه من GitHub Actions على Flutter 3.38.1.
 
 ### خط الأساس قبل إصلاحات Hardening
 
-- Run `46337925744`: Analyze والتنسيق ناجحان، والاختبارات فاشلة.
+- Run 46337925744: Analyze والتنسيق ناجحان، والاختبارات فاشلة.
 - نتيجة الاختبارات: 1847 ناجحاً واختباران فاشلان.
-- سببا الفشل اللذان ظهرا في السجل:
-  1. تجاوز `product_type_size_groups_section.dart` حد 250 سطراً.
-  2. اختبار `AppTabs` اعتمد على نصوص ترجمة غير موجودة في شجرة الاختبار.
+- سببا الفشل: تجاوز product_type_size_groups_section.dart حد 250 سطراً، واعتماد اختبار AppTabs على نصوص ترجمة غير موجودة في شجرة الاختبار.
 - لم يكن خط الأساس أخضر؛ لا يوجد رقم تشغيل أخضر سابق يمكن تسجيله قبل التعديلات.
 
-### تشغيل ما قبل إصلاح fake Brands
+### إصلاحات ما قبل التحقق النهائي
 
-- Push Run `46339579770` وPR Run `46339585833` على SHA `682def144bda0883bae530fd1f9aebdcb1f6f129` فشلا في Analyze، لذلك تم تخطي الاختبارات.
-- سبب الفشل: معاملات `parser` و`page` و`limit` في `_BrandsApiClient.getPaginated` كانت اختيارية وغير nullable بلا قيم افتراضية.
-- أصلح ذلك في commit `2aab8654a405aaa062f6f9b4d896707d115f6fa9` بإضافة القيم الافتراضية المطابقة للتنفيذ الفعلي: `PaginatedParserPresets.supabase` و`1` و`20`، مع إبقاء المعاملات اختيارية.
-- راجعت كذلك اختبار تهريب LIKE وتأكدت من توقع عدد الشرطات العكسية الناتج عن طبقتي escaping.
+- Run 46339579770 وRun 46339585833 على SHA 682def144bda0883bae530fd1f9aebdcb1f6f129 فشلا في Analyze بسبب معاملات fake Brands الاختيارية غير nullable بلا قيم افتراضية.
+- عولج ذلك في commit 2aab8654a405aaa062f6f9b4d896707d115f6fa9 بإضافة defaults المطابقة للتنفيذ الفعلي: PaginatedParserPresets.supabase وpage = 1 وlimit = 20.
+- بعد تنسيق CI، اختُصر ملف product_type_size_groups_section.dart باستخدام متغير section مشترك؛ حجمه النهائي 248 سطراً، ضمن حد 250.
+- أُبقيت الاختبارات كاملة ولم تُعطّل أي assertions أو قواعد معمارية.
 
-### التحقق النهائي
+### التحقق النهائي على كود الفرع
 
-- أحدث HEAD وقت تحرير هذا القسم: `6b9806a78b603bc4abe6f89f61491144259ff3f0` (تحديث التقرير والفهرس بعد إصلاح الكود).
-- نتيجة CI على هذا الـ HEAD لم تُسجل بعد؛ لا يُعلن نجاح Analyze أو Tests قبل اكتمال Push Run وPR Run على هذا التغيير.
-- بعد التشغيل النهائي يجب إدراج رقمي Push وPR ونتيجة كل خطوة هنا. عند ظهور فشل، تُقرأ سجلات الوظيفة ويُصلح السبب قبل اعتماد النتيجة.
+- SHA الكود الذي اجتاز التحقق: 56944cd122df7c993df104f95fc6a59c8906cec6.
+- Push Run [46340551595](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340551595): **نجاح** التنسيق والتحليل وجميع الاختبارات؛ 1854 tests passed.
+- PR Run [46340558523](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340558523): **نجاح** فحص التنسيق والتحليل وجميع الاختبارات؛ 1854 tests passed.
+- فحوص Sidebar Overview Regression وWCAG Light/Dark واختبار العمارة لحد الأسطر اجتازت ضمن الاختبارات النهائية.
+- تم تحديث هذا التقرير بعد نجاح التشغيلين لتسجيل النتائج؛ تحديث التقرير توثيقي فقط ولا يغيّر كود SHA الذي اختُبر.
 
 ## 6. جدول حالة التسليم
 
 | المجال | المنفذ | التحقق الحالي | الحالة |
 |---|---|---|---|
-| Git merge | التحقق من ancestry وMerge Commits للفرعين | GitHub compare + PR #39/#41 | متحقق |
-| P1 SortPanel | الحفاظ على ملفات P1 دون استبدال | تطابق Blob SHA ومراجعة الكود | متحقق بقراءة الكود |
-| Sidebar Overview | إصلاح active state وإضافة Regression للـ Semantics | الاختبار موجود؛ CI النهائي لم يكتمل | بقراءة الكود؛ يحتاج CI |
-| Sidebar groups / RTL / motion | مراجعة مجموعات الهاتف وAppDoubleSidebar وSemantics | مراجعة الكود؛ التفاعل البصري غير منفذ | بقراءة الكود؛ التحقق البصري يحتاج متصفح |
-| Sidebar Light/Dark | توكنز وحدود WCAG وفحوص التباين | الاختبارات موجودة؛ CI النهائي لم يكتمل | بقراءة الكود؛ يحتاج CI ومتصفح |
-| Sidebar D-INT-SB-03 | إزالة خطوط الشجرة وشرائط المؤشر وحصر التعبئة | القرار مسجل في OPEN_DECISIONS وDESIGN_SYSTEM | متحقق بقراءة الكود |
-| Countries | Sidebar + Hub + route parity + permission config | مراجعة الكود والاختبارات الموجودة | متحقق بقراءة الكود؛ CI يحتاج إكمال |
-| Colors HEX/HSL | shorthand search وHSL وRelative Luminance | مراجعة الكود واختبارات الوحدة | متحقق بقراءة الكود؛ CI يحتاج إكمال |
-| Colors Hue | composite multi-sort gated by backend capability | `serverHue=false`؛ Backend لا يوفّر الأعمدة | جزئي؛ التعطيل مقصود |
-| Color Code | فحص الحقل والمخطط وكتابة طلب Backend | Supabase read-only + مراجعة الكود | Backend مطلوب |
-| CRUD P1 imports | إصلاح أربعة imports | Analyze سابق على HEAD أقدم نجح | متحقق بقراءة الكود؛ CI النهائي مطلوب |
-| Size Systems line limit | استخراج البطاقة | ملف القائمة 235 سطراً؛ اختبار العمارة مطلوب | متحقق بقراءة الكود؛ CI النهائي مطلوب |
-| Product Type Size Groups line limit | استخراج تأكيد الحذف إلى helper مشترك | ملف القسم عند 250 سطراً | متحقق بقراءة الكود؛ CI النهائي مطلوب |
-| AppTabs regression | selectors ثابتة بدل نص الترجمة | إصلاح موجود؛ CI النهائي مطلوب | متحقق بقراءة الكود؛ CI النهائي مطلوب |
-| Brands LIKE escaping | helper مشترك واختبارات لمدخل المستخدم | تحليل الكود وتوقعات الاختبار | متحقق بقراءة الكود؛ CI النهائي مطلوب |
-| AppFormDialog mobile | إصلاح حساب العرض واختبار Regression | اختبار موجود؛ CI سابق لم يثبت نجاحه على أحدث HEAD | يحتاج CI النهائي |
-| Supabase | فحص schema فقط | استعلامات قراءة فقط؛ لا Migration أو كتابة | متحقق بقراءة الكود/فحص سابق |
-| Documentation | تحديث التقارير والقرارات وطلبات Backend وفهرس README | الملفات موجودة ومفهرسة | متحقق بقراءة الكود |
-| Visual QA | Chrome 360/600/900/1200 وRTL/LTR وLight/Dark | لم ينفذ في هذه البيئة | غير مُتحقّق (يحتاج متصفح) |
+| Git merge | التحقق من ancestry وMerge Commits للفرعين | GitHub compare + PR #39/#41 | مُتحقَّق بـ CI / GitHub |
+| P1 SortPanel | الحفاظ على ملفات P1 دون استبدال | تطابق Blob SHA ومراجعة الكود | بقراءة الكود |
+| Sidebar Overview | إصلاح active state وRegression للـ Semantics | Run 46340551595 و46340558523 | مُتحقَّق بـ CI |
+| Sidebar groups / RTL / motion | مجموعات الهاتف وAppDoubleSidebar وSemantics | الاختبارات النهائية نجحت؛ العرض الفعلي غير مفحوص | مُتحقَّق بـ CI؛ الفحص البصري يحتاج متصفح |
+| Sidebar Light/Dark | توكنز وحدود WCAG وفحوص التباين | اختبارات Light/Dark نجحت في التشغيلين | مُتحقَّق بـ CI |
+| Sidebar D-INT-SB-03 | لا خطوط شجرية ولا شرائط مؤشر؛ تعبئة واحدة وحد outlineVariant | OPEN_DECISIONS وDESIGN_SYSTEM واختبارات Sidebar | بقراءة الكود + مُتحقَّق بـ CI |
+| Countries | Sidebar + Hub + route parity + permission config | مراجعة الكود واختبارات المشروع | مُتحقَّق بـ CI |
+| Colors HEX/HSL | shorthand search وHSL وRelative Luminance | اختبارات الوحدة النهائية | مُتحقَّق بـ CI |
+| Colors Hue | composite multi-sort خلف قدرة Backend | serverHue=false؛ Backend لا يوفّر الأعمدة | جزئي؛ التعطيل مقصود |
+| Color Code | فحص الحقل والمخطط وطلب Backend | Supabase read-only + مراجعة الكود | غير مُتحقَّق (يحتاج Supabase/Backend) |
+| CRUD P1 imports | إصلاح أربعة imports | Analyze النهائي ناجح | مُتحقَّق بـ CI |
+| Size Systems line limit | استخراج البطاقة | ملف القائمة 235 سطراً واختبار العمارة ناجح | مُتحقَّق بـ CI |
+| Product Type Size Groups line limit | استخراج تأكيد الحذف واختصار حالة القسم | 248 سطراً واختبار العمارة ناجح | مُتحقَّق بـ CI |
+| AppTabs regression | selectors ثابتة بدل نص الترجمة | اختبار AppTabs ضمن التشغيل النهائي | مُتحقَّق بـ CI |
+| Brands LIKE escaping | helper مشترك واختبارات مدخل المستخدم | Analyze واختبارات نهائية ناجحة | مُتحقَّق بـ CI |
+| AppFormDialog mobile | إصلاح حساب العرض واختبار Regression | اختبار Regression ضمن التشغيل النهائي | مُتحقَّق بـ CI |
+| Supabase | فحص schema فقط | فحص قراءة فقط؛ لا Migration أو كتابة | بقراءة الكود/فحص سابق؛ لا تغييرات قاعدة |
+| Documentation | التقارير والقرارات وطلبات Backend والفهرس | مراجعة الملفات وتحديث النتائج النهائية | بقراءة الكود |
+| Visual QA | Chrome 360/600/900/1200 وRTL/LTR وLight/Dark | لم ينفذ في هذه البيئة | غير مُتحقَّق (يحتاج متصفح) |
 
 ## 7. ما لم ينفذ والمخاطر
 
 1. **Backend Hue:** يلزم نشر الأعمدة والدوال والفهارس وعقد تعدد الفرز قبل تفعيل `ColorsCapabilities.serverHue`.
 2. **Generated Color Code:** يلزم اعتماد Backend لتوليد الرمز من HEX مع قيد تفرد canonical HEX ومعالجة التزامن والبيانات القديمة. لم تُجرَ أي تغييرات قاعدة بيانات.
 3. **Unique HEX:** عدم وجود قيد تفرد حالي يعني أن عدم وجود تكرار في السجلات الثلاثة لا يضمن سلامة الإدخالات المستقبلية.
-4. **CI:** لا يعتبر نجاح الاختبارات مؤكداً حتى يكتمل Run #46330331544 أو Run #46330334154؛ يجب إدخال النتيجة النهائية هنا.
+4. **CI:** تحقق النجاح النهائي على Push Run 46340551595 وPR Run 46340558523 (1854 اختباراً ناجحاً في كل منهما). المتبقي هو الفحص البصري اليدوي على Chrome والتحقق من طلبات Backend.
 5. **PR:** PR #42 يبقى Draft للمراجعة وتشغيل CI فقط؛ لا تدمجه إلى `vscode` ضمن هذه المهمة.
 
 **لم يتم دفع أي تغيير مباشرة إلى `vscode`، ولم يتم دمج فرع Integration إليه.**
