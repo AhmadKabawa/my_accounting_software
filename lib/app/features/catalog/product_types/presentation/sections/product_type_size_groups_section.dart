@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_searchable
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_size_group_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_size_group_link.dart';
@@ -202,38 +203,15 @@ class _ProductTypeSizeGroupsSectionState
             context.ui.grid.widget(
               mobile: (context) => ProductTypeLinkCards<ProductTypeSizeGroupLink>(
                 rows: widget.state.sizeGroups,
-                itemBuilder: (context, item) => AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppText.raw(item.sizeGroupName, type: AppTextType.titleSmall),
-                      AppText.raw(item.sizeGroupCode, type: AppTextType.labelSmall),
-                      if (item.sizeSystemName != null) AppText.raw(item.sizeSystemName!)
-                      else const AppText(CommonKeys.noValue),
-                      if (item.genderName != null) AppText.raw(item.genderName!)
-                      else const AppText(CommonKeys.noValue),
-                      AppSwitch(
-                        value: item.isDefault,
-                        labelKey: ProductTypesKeys.isDefault,
-                        onChanged: !widget.canManage || widget.state.processing.contains('size-group-${item.id}')
-                            ? null
-                            : (value) => cubit.updateSizeGroup(link: item, isDefault: value),
-                        loading: widget.state.processing.contains('size-group-${item.id}'),
-                      ),
-                      AppText.raw(item.sortOrder.toString(), type: AppTextType.bodySmall),
-                      if (widget.canManage)
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: AppIconButton(
-                            AppIcons.close,
-                            tooltipKey: ProductTypesKeys.removeLink,
-                            onPressed: widget.state.processing.contains('size-group-${item.id}')
-                                ? null
-                                : () => _confirmRemoveSizeGroup(context, item, cubit),
-                          ),
-                        ),
-                    ],
+                itemBuilder: (context, item) => ProductTypeSizeGroupCard(
+                  link: item,
+                  canManage: widget.canManage,
+                  processing: widget.state.processing.contains('size-group-${item.id}'),
+                  onDefaultChanged: (value) => cubit.updateSizeGroup(
+                    link: item,
+                    isDefault: value,
                   ),
+                  onRemove: () => _confirmRemoveSizeGroup(context, item, cubit),
                 ),
               ),
               tablet: (_) => tableWidget,
