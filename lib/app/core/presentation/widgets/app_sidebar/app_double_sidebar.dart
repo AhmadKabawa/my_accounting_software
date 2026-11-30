@@ -466,31 +466,33 @@ class _RailItem extends StatelessWidget {
         child: Center(
           child: Tooltip(
             message: label,
-            child: GestureDetector(
-              onDoubleTap: onDoubleTap,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(style.itemMinHeight),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      circle,
-                      if (showLabel)
-                        Padding(
-                          padding: EdgeInsets.only(top: style.itemGap),
-                          child: AppText(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            type: AppTextType.labelSmall,
-                            color: style.railLabelForeground(selected: selected),
-                          ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                // Keep single- and double-tap recognition in the same
+                // gesture detector. A parent GestureDetector with only
+                // onDoubleTap can win the arena against this InkWell and
+                // suppress the single-tap callback.
+                onTap: onTap,
+                onDoubleTap: onDoubleTap,
+                borderRadius: BorderRadius.circular(style.itemMinHeight),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    circle,
+                    if (showLabel)
+                      Padding(
+                        padding: EdgeInsets.only(top: style.itemGap),
+                        child: AppText(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          type: AppTextType.labelSmall,
+                          color: style.railLabelForeground(selected: selected),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
             ),
