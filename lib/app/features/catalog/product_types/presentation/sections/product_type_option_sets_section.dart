@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -38,10 +39,11 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
     final cubit = context.read<ProductTypeDetailsCubit>();
     final optionState = state.optionState(ProductTypeDetailsSection.optionSets);
     final sectionState = state.section(ProductTypeDetailsSection.optionSets);
-    final tableWidget = AppDataTable<ProductTypeOptionSetLink>(
+    final tableWidget = ProductTypeLinkDataTable<ProductTypeOptionSetLink>(
       columns: [
         DataTableColumn(
           labelKey: ProductTypesKeys.optionSets,
+          sortKey: 'name',
           priority: DataTableColumnPriority.primary,
           flex: 2,
           cellBuilder: (_, item) => Column(
@@ -82,10 +84,14 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.sortOrder,
+          sortKey: 'order',
           cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
         ),
       ],
       rows: state.optionSets,
+      searchText: (item) => '${item.name} ${item.code}',
+      compare: (a, b, key) => switch (key) { 'name' => a.name.compareTo(b.name), 'order' => a.sortOrder.compareTo(b.sortOrder), _ => 0 },
+      onBulkRemove: canManage ? (ids) => cubit.removeOptionSets(ids.cast<int>().toSet()) : null,
       rowId: (item) => item.optionSetId,
       rowActionsBuilder: canManage
           ? (context, item) => AppIconButton(
@@ -163,69 +169,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
             )
           else
             context.ui.grid.widget(
-              mobile: (context) =>
-                  ProductTypeLinkCards<ProductTypeOptionSetLink>(
-                    rows: state.optionSets,
-                    itemBuilder: (context, item) => AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppText.raw(item.name, type: AppTextType.titleSmall),
-                          AppText.raw(item.code, type: AppTextType.labelSmall),
-                          if (canManage)
-                            AppSwitch(
-                              value: item.isRequired,
-                              labelKey: ProductTypesKeys.isRequired,
-                              onChanged:
-                                  state.processing.contains(
-                                    'option-set-${item.optionSetId}',
-                                  )
-                                  ? null
-                                  : (value) => cubit.updateOptionSet(
-                                      item,
-                                      isRequired: value,
-                                    ),
-                              loading: state.processing.contains(
-                                'option-set-${item.optionSetId}',
-                              ),
-                            )
-                          else if (item.isRequired)
-                            const AppBadge(
-                              label: ProductTypesKeys.isRequired,
-                              tone: AppBadgeTone.warning,
-                              size: AppBadgeSize.small,
-                            )
-                          else
-                            const AppText(ProductTypesKeys.optional),
-                          AppText(
-                            ProductTypesKeys.sortOrder,
-                            type: AppTextType.labelSmall,
-                          ),
-                          AppText.raw(
-                            item.sortOrder.toString(),
-                            type: AppTextType.bodySmall,
-                          ),
-                          if (canManage)
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: AppIconButton(
-                                AppIcons.close,
-                                tooltipKey: ProductTypesKeys.removeLink,
-                                onPressed:
-                                    state.processing.contains(
-                                      'option-set-${item.optionSetId}',
-                                    )
-                                    ? null
-                                    : () => confirmProductTypeLinkRemoval(
-                                        context,
-                                        () => cubit.removeOptionSet(item),
-                                      ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
+              mobile: (_) => tableWidget,
               tablet: (_) => tableWidget,
               desktop: (_) => tableWidget,
             ),
