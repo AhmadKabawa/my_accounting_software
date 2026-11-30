@@ -102,3 +102,14 @@
 - **D-SB-02 (تنفيذ جزئي على الفرع):** Sidebar Light يستخدم surfaceContainerLow وprimaryContainer/onPrimaryContainer ومؤشر primary وحدود outlineVariant، دون تغيير palette العامة. يلزم اختبار WCAG/golden قبل الإغلاق.
 - **D-COLOR-01 (معتمد):** لا فرز/فلتر Hue محلياً لقائمة server-pagination؛ ينتظر دعم الخادم. HSL helper مرجعي فقط حتى اكتمال العقد.
 - **D-COLOR-02 (مقترح للخادم):** generated hue/saturation/lightness/color_family وindexes وتصفية/فرز server-side؛ راجع docs/backend/COLORS_HUE_FAMILY_REQUEST.md.
+
+## 5. قرارات توحيد فرز الكتالوج (fix/catalog-core-sort-ux)
+
+| المعرّف | الحالة | القرار / المتابعة |
+|---|---|---|
+| D-SORT-01 | محسوم | تخزن استعلامات قوائم الكتالوج ترتيباً متعدد المعايير عبر `SortCriteria` واحدة؛ اتجاه كل معيار محفوظ وترتيبها مهم. |
+| D-SORT-02 | محسوم | الحد الافتراضي يساوي كل الحقول المتاحة (`maxSorts = 0`)، ويُعطّل الحقل المستخدم بدلاً من السماح بالتكرار. |
+| D-SORT-03 | محسوم | النقر على رأس الجدول يبدّل الأول أو يرقّي/يدرج الحقل مع إبقاء بقية المعايير؛ تغيّر البحث والفلتر يحفظ الترتيب ويعيد الصفحة إلى الأولى. الخادم يضيف `id` أخيراً و`nullslast`. |
+| D-SORT-04 | محسوم | `sort_order` فرز عادي ظاهر، وليس معياراً خفياً. إعادة الترتيب اليدوي، إن وجدت، عملية مستقلة (P-19). |
+| D-SORT-05 | متابعة Backend | فرز استخدام أنواع المنتجات بعدد سجلات `products` غير مثبت بصيغة PostgREST الرسمية لعلاقة one-to-many. يبقى معيار الاستخدام معطلاً عند fallback؛ راجع [طلب backend](backend/PRODUCT_TYPES_USAGE_SORT_REQUEST.md). |
+| D-SORT-06 | محسوم | لا تُضاف إحصاءات جديدة في هذه المهمة لعدم وجود مسار عدّ موثق يحقق شرط `head:true`/view مع فلتر مقابل؛ تبقى اللوحة الحالية غير حاجبة للقائمة. |
