@@ -83,6 +83,7 @@ class CategoryListQuery extends Equatable
   CategoryListQuery cleared() => CategoryListQuery(
     sortCriteria: sortCriteria,
     expandedIds: expandedIds,
+    parentId: parentId,
     flatPageSize: flatPageSize,
   );
 
@@ -151,6 +152,7 @@ class CategoryListQuery extends Equatable
     sortCriteria:
         sortCriteria ?? _updatedSortCriteria(sortField, sortAscending),
     expandedIds: expandedIds,
+    parentId: parentId,
     page: page ?? 1,
     flatPageSize: flatPageSize,
   );
