@@ -98,8 +98,10 @@ class AppPaginationBar extends StatelessWidget {
       runSpacing: context.ui.spacing.sm,
       children: [
         summary,
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: context.ui.spacing.xs,
+          runSpacing: context.ui.spacing.xs,
           children: [
             if (onPageSizeChanged != null)
               SizedBox(
