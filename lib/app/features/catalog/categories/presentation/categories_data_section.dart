@@ -18,7 +18,6 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_flat_results_note.dart';
-import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_tree_toolbar.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_card.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_identity.dart';
@@ -262,12 +261,6 @@ Widget buildCategoriesDataSection(
                     : '${CategoriesRoutes.categories.path}?parent=$nextParent');
               },
             ),
-          ),
-        if (data.query.parentId == null)
-          CategoriesTreeToolbar(
-            enabled: data.cubit.tree != null,
-            onExpandAll: data.cubit.expandAll,
-            onCollapseAll: data.cubit.collapseAll,
           ),
         if (data.query.hasActiveFilters) const CategoriesFlatResultsNote(),
         section,
