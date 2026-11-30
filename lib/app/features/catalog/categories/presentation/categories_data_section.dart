@@ -129,6 +129,7 @@ Widget buildCategoriesDataSection(
     void enterCategory(CategoryNode node) {
       if (data.query.hasActiveFilters || !node.hasChildren) return;
       data.cubit.selectDetails(null);
+      data.cubit.setParentId(node.id);
       context.go('${CategoriesRoutes.categories.path}?parent=${node.id}');
     }
 
@@ -255,6 +256,7 @@ Widget buildCategoriesDataSection(
               onPressed: () {
                 final parent = data.cubit.tree?.byId(data.query.parentId!);
                 final nextParent = parent?.parentId;
+                data.cubit.setParentId(nextParent);
                 context.go(nextParent == null
                     ? CategoriesRoutes.categories.path
                     : '${CategoriesRoutes.categories.path}?parent=$nextParent');
