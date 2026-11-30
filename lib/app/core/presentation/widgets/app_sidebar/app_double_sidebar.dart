@@ -531,9 +531,12 @@ class _Panel extends StatelessWidget {
                       style: style,
                       onTap: onOverview,
                     ),
-                    for (final group in item.groups)
+                    for (var groupIndex = 0;
+                        groupIndex < item.groups.length;
+                        groupIndex++)
                       _Group(
-                        group: group,
+                        group: item.groups[groupIndex],
+                        topGap: groupIndex == 0 ? 0 : style.groupGap,
                         activeChild: activeChild,
                         activeRowKey: activeRowKey,
                         open: !closedGroups.contains(
@@ -562,6 +565,7 @@ class _Panel extends StatelessWidget {
 class _Group extends StatelessWidget {
   const _Group({
     required this.group,
+    required this.topGap,
     required this.activeChild,
     required this.activeRowKey,
     required this.open,
@@ -572,6 +576,7 @@ class _Group extends StatelessWidget {
   });
 
   final NavBarGroup group;
+  final double topGap;
   final NavBarChild? activeChild;
   final GlobalKey activeRowKey;
   final bool open;
@@ -585,7 +590,7 @@ class _Group extends StatelessWidget {
     final title = group.title;
     final showChildren = title == null || open;
     return Padding(
-      padding: EdgeInsets.only(top: style.groupGap),
+      padding: EdgeInsets.only(top: topGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -593,6 +598,9 @@ class _Group extends StatelessWidget {
             _GroupHeading(
               title: title,
               open: open,
+              active: group.children.any(
+                (child) => AppSidebar.isChildActive(child, activePath),
+              ),
               style: style,
               onTap: onToggle,
             ),
@@ -634,12 +642,14 @@ class _GroupHeading extends StatelessWidget {
   const _GroupHeading({
     required this.title,
     required this.open,
+    required this.active,
     required this.style,
     required this.onTap,
   });
 
   final AppKey title;
   final bool open;
+  final bool active;
   final AppSidebarStyle style;
   final VoidCallback onTap;
 
@@ -673,6 +683,19 @@ class _GroupHeading extends StatelessWidget {
                       color: color,
                     ),
                   ),
+                  if (active && !open) ...[
+                    SizedBox(
+                      width: style.markSize,
+                      height: style.markSize,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: style.groupActiveDot,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: style.itemGap),
+                  ],
                   AppIcon.fixed(
                     open ? AppIcons.collapse : AppIcons.expand,
                     pixelSize: style.chevronSize,
