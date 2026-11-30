@@ -45,6 +45,7 @@ Future<void> _pump(
   bool overlay = false,
   VoidCallback? onToggle,
   ValueChanged<int>? onIndex,
+  ValueChanged<int>? onDoubleTap,
   ValueChanged<String>? onChild,
   Set<String> closed = const {},
   ValueChanged<Set<String>>? onClosed,
@@ -63,6 +64,7 @@ Future<void> _pump(
           items: items,
           activeIndex: activeIndex,
           onIndexChanged: onIndex ?? (_) {},
+          onDoubleTap: onDoubleTap,
           activePath: activePath,
           onChildSelected: onChild,
           collapsed: collapsed,
@@ -120,6 +122,17 @@ void main() {
     await _pump(tester, onIndex: taps.add);
     await tester.tap(find.byTooltip('home'));
     expect(taps, [0]);
+  });
+
+  testWidgets('double-tapping a module invokes its Overview action', (
+    tester,
+  ) async {
+    final doubleTaps = <int>[];
+    await _pump(tester, onDoubleTap: doubleTaps.add);
+
+    await tester.doubleTap(find.byTooltip('Catalog'));
+
+    expect(doubleTaps, [1]);
   });
 
   testWidgets('the Overview row reports the active module', (tester) async {
