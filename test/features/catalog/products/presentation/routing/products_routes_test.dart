@@ -3,8 +3,8 @@ import 'package:accounting_software/app/features/catalog/products/presentation/r
 import 'package:accounting_software/app/routing/route_registry.dart';
 
 void main() {
-  test('products list route is part of the registered protected destinations', () {
+  test('products list route is part of the registered destinations', () {
     expect(ProductsRoutes.products.path, '/catalog/products');
-    expect(buildRegisteredRouteRegistry().map((route) => route.path), contains('/catalog/products'));
+    expect(buildRouteRegistry().map((route) => route.path), contains('/catalog/products'));
   });
 }
