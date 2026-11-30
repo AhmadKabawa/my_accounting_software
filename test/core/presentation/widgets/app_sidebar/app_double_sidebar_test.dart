@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -134,6 +135,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(taps, [1]);
+  });
+
+  testWidgets('single tap resolves after the double-tap window', (
+    tester,
+  ) async {
+    final taps = <int>[];
+    final doubleTaps = <int>[];
+    await _pump(tester, onIndex: taps.add, onDoubleTap: doubleTaps.add);
+
+    await tester.tap(find.byTooltip('Catalog'));
+    // The recognizer must keep the first tap pending in case a second tap
+    // arrives. pumpAndSettle alone does not advance this timer.
+    expect(taps, isEmpty);
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 1));
+
+    expect(taps, [1]);
+    expect(doubleTaps, isEmpty);
   });
 
   testWidgets('double-tapping a module invokes its Overview action', (
