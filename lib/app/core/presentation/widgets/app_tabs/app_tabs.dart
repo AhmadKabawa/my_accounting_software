@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 
 class AppTab {
   const AppTab({required this.label, required this.child, this.count});
@@ -94,13 +93,10 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(tab.label.tr(context: context)),
+                    AppText(tab.label, type: AppTextType.bodyMedium),
                     if (tab.count case final count?) ...[
                       SizedBox(width: context.ui.spacing.xs),
-                      Text(
-                        count.toString(),
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
+                      AppText.raw(count.toString(), type: AppTextType.bodySmall),
                     ],
                   ],
                 ),
@@ -111,8 +107,12 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
           index: _index,
           alignment: AlignmentDirectional.topStart,
           children: [
-            for (final tab in widget.tabs)
-              _KeepAliveTab(child: tab.child),
+            for (var index = 0; index < widget.tabs.length; index++)
+              _KeepAliveTab(
+                key: ValueKey(index),
+                active: index == _index,
+                child: widget.tabs[index].child,
+              ),
           ],
         ),
       ],
@@ -121,9 +121,10 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
 }
 
 class _KeepAliveTab extends StatefulWidget {
-  const _KeepAliveTab({required this.child});
+  const _KeepAliveTab({super.key, required this.child, required this.active});
 
   final Widget child;
+  final bool active;
 
   @override
   State<_KeepAliveTab> createState() => _KeepAliveTabState();
@@ -134,9 +135,18 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
   @override
   bool get wantKeepAlive => true;
 
+  bool _initialized = false;
+
+  @override
+  void didUpdateWidget(covariant _KeepAliveTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active) _initialized = true;
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return widget.child;
+    if (widget.active) _initialized = true;
+    return _initialized ? widget.child : const SizedBox.shrink();
   }
 }
