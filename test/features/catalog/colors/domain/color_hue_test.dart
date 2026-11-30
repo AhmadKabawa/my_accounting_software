@@ -17,6 +17,24 @@ void main() {
     });
   });
 
+  group('relativeLuminance', () {
+    test('orders lightness using WCAG relative luminance', () {
+      expect(relativeLuminance('#FFFFFF'), closeTo(1, 0.0001));
+      expect(relativeLuminance('#000000'), closeTo(0, 0.0001));
+      expect(relativeLuminance('#FF0000'), closeTo(0.2126, 0.0001));
+      expect(relativeLuminance('#fff'), closeTo(1, 0.0001));
+    });
+
+    test('ignores alpha and rejects missing or invalid HEX', () {
+      expect(
+        relativeLuminance('#FFFFFF80'),
+        closeTo(relativeLuminance('#FFFFFF')!, 0.0001),
+      );
+      expect(relativeLuminance(null), isNull);
+      expect(relativeLuminance('invalid'), isNull);
+    });
+  });
+
   group('classifyFamily', () {
     test('classifies chromatic and warm brown colors', () {
       expect(classifyFamily('#FF0000'), ColorFamily.red);
