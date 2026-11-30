@@ -85,7 +85,6 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
         TabBar(
           controller: _controller,
           isScrollable: true,
-          tabAlignment: TabAlignment.start,
           labelPadding: context.ui.padding.symmetric(
             horizontal: compact ? AppSpacing.sm : AppSpacing.md,
           ),
