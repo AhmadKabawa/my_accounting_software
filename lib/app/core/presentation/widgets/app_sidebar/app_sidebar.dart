@@ -16,8 +16,8 @@ import 'package:flutter/rendering.dart';
 /// * Each item with [NavBarItem.children] is a section: it opens and closes on
 ///   its own with a chevron; the others are not touched. The chevron only
 ///   toggles; tapping the row also opens its destination.
-/// * Children are indented under a connecting line, gathered under their
-///   headings ([NavBarItem.groups]). The first row of an open list,
+/// * Children are indented and gathered under their headings
+///   ([NavBarItem.groups]). The first row of an open list,
 ///   "Overview", opens the parent's own page. The active child gets the
 ///   filled pill and its parent only the brand color (the selected item and
 ///   its ancestor are both visible, never two fills).
