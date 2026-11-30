@@ -98,18 +98,11 @@ class CategoryIdentity extends StatelessWidget {
                         maxLines: 1,
                         useEllipsis: true,
                       ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppText.raw(
-                            category.name,
-                            type: AppTextType.titleSmall,
-                            maxLines: 1,
-                            useEllipsis: true,
-                          ),
-                        ),
-                        levelBadge,
-                      ],
+                    AppText.raw(
+                      category.name,
+                      type: AppTextType.titleSmall,
+                      maxLines: 1,
+                      useEllipsis: true,
                     ),
                     if (!showPath)
                       Directionality(
@@ -121,22 +114,23 @@ class CategoryIdentity extends StatelessWidget {
                           maxLines: 1,
                         ),
                       ),
-                    if (compact && node.underInactiveAncestor)
-                      AppBadge(
-                        label: CategoriesKeys.underInactiveParent,
-                        size: AppBadgeSize.small,
-                        tone: AppBadgeTone.neutral,
-                      ),
+                    Wrap(
+                      spacing: context.ui.spacing.xs,
+                      runSpacing: context.ui.spacing.xs,
+                      children: [
+                        levelBadge,
+                        if (node.childCount > 0) childCountBadge,
+                        if (node.underInactiveAncestor)
+                          AppBadge(
+                            label: CategoriesKeys.underInactiveParent,
+                            size: AppBadgeSize.small,
+                            tone: AppBadgeTone.neutral,
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              if (!compact && node.underInactiveAncestor)
-                AppBadge(
-                  label: CategoriesKeys.underInactiveParent,
-                  size: AppBadgeSize.small,
-                  tone: AppBadgeTone.neutral,
-                ),
-              if (node.childCount > 0) childCountBadge,
             ],
           ),
         );
