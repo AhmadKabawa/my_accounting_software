@@ -136,7 +136,7 @@ class CategoryIdentity extends StatelessWidget {
                   size: AppBadgeSize.small,
                   tone: AppBadgeTone.neutral,
                 ),
-              if (!compact && node.childCount > 0) childCountBadge,
+              if ((!compact || showFullPath) && node.childCount > 0) childCountBadge,
             ],
           ),
         );
