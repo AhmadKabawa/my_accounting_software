@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -136,7 +135,7 @@ get categoriesListConfig => CrudListConfig(
     isActive: (node) => node.category.isActive,
     canDelete: (node) => node.canDelete,
     hideDeleteWhenCannotDelete: true,
-    deactivateMessage: (node) => node.activeChildCount == 0
+    deactivateMessage: (_, node) => node.activeChildCount == 0
         ? null
         : (
             key: CategoriesKeys.deactivateWithChildrenMessage,
