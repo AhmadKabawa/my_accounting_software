@@ -540,12 +540,18 @@ class _Panel extends StatelessWidget {
                         activeChild: activeChild,
                         activeRowKey: activeRowKey,
                         open: !closedGroups.contains(
-                          AppDoubleSidebar.groupId(item, group),
+                          AppDoubleSidebar.groupId(
+                            item,
+                            item.groups[groupIndex],
+                          ),
                         ),
                         activePath: activePath,
                         style: style,
                         onToggle: () => onToggleGroup(
-                          AppDoubleSidebar.groupId(item, group),
+                          AppDoubleSidebar.groupId(
+                            item,
+                            item.groups[groupIndex],
+                          ),
                         ),
                         onChild: onChild,
                       ),
