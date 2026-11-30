@@ -49,9 +49,6 @@ class CategoryIdentity extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.hasBoundedWidth &&
-            constraints.maxWidth <=
-                context.ui.size.width(AppComponentSize.tableColumnPrimaryMin);
         final indent = showPath
             ? 0.0
             : context.ui.spacing.lg * node.depth.clamp(0, CategoryTree.maxIndentDepth).toDouble();
