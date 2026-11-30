@@ -260,12 +260,6 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteAttributeLinks(
-    int productTypeId,
-    List<int> attributeIds,
-  ) async => const Right(unit);
-
-  @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
     Map<String, dynamic> body,
   ) async => const Right(unit);
