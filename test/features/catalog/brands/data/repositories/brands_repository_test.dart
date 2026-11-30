@@ -42,9 +42,7 @@ void main() {
           status: BrandStatusFilter.active,
           page: 2,
           pageSize: 50,
-        )
-            .withSorts([BrandSort(BrandSortField.name, false)])
-            .withPage(2),
+        ).withSorts([BrandSort(BrandSortField.name, false)]).withPage(2),
       );
 
       expect(api.lastPath, '/rest/v1/brands');

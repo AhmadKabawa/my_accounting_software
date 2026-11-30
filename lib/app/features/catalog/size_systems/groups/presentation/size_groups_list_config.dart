@@ -222,11 +222,11 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
           key: SizeSystemsKeys.groupDeactivateMessage,
           args: {
             'name': group.name,
-            'count': group.sizeCount?.toString() ??
+            'count':
+                group.sizeCount?.toString() ??
                 CommonKeys.noValue.tr(context: context),
           },
         ),
       ),
-      dataSection: (data) =>
-          _sizeGroupsDataSection(data, systemId, labels),
+      dataSection: (data) => _sizeGroupsDataSection(data, systemId, labels),
     );
