@@ -344,7 +344,7 @@ final int? createdId = await launcher.launch(QuickCreateKind.brand);
 
 ### قائمة قراءة فقط بلا مسار إنشاء
 
-مرّر `CrudCapabilities(showAddAction: false, duplicate: false, bulkSelection: false)` إلى `CrudListConfig` عندما تكون القائمة للاستعراض فقط. يخفي القالب زر الإضافة وكذلك إجراء الإضافة في حالة الفراغ، مع بقاء صلاحية الكتابة محددة مستقلة.
+مرّر `CrudCapabilities(showAddAction: false, showRowActions: false, duplicate: false, bulkSelection: false)` إلى `CrudListConfig` عندما تكون القائمة للاستعراض فقط. يخفي القالب زر الإضافة وكذلك إجراء الإضافة في حالة الفراغ، مع بقاء صلاحية الكتابة محددة مستقلة.
 
 ## 11. DI
 

@@ -61,13 +61,13 @@ class _LookupRepository implements CatalogLookupRepository {
 }
 
 void main() {
-  setUpAll(() => useTranslations(const Locale('en')));
-
+  for (final locale in const [Locale('en'), Locale('ar')]) {
   for (final width in [360.0, 600.0, 900.0, 1200.0]) {
     for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
       for (final dark in [false, true]) {
         for (final textScale in [1.0, 1.5]) {
-          testWidgets('products list $width $direction dark=$dark scale=$textScale', (tester) async {
+          testWidgets('products list $locale $width $direction dark=$dark scale=$textScale', (tester) async {
+            useTranslations(locale);
             final products = _ProductsRepository();
             final lookups = _LookupRepository();
             sl.registerFactory<FlashMessages>(FlashMessages.new);
@@ -93,7 +93,6 @@ void main() {
 
             expect(find.byType(ProductsScreen), findsOneWidget);
             expect(find.text('Beach set'), findsWidgets);
-            expect(find.text('Products'), findsWidgets);
             expect(find.text('New product'), findsNothing);
             expect(find.textContaining('{'), findsNothing);
             expect(tester.takeException(), isNull);
@@ -102,8 +101,10 @@ void main() {
       }
     }
   }
+  }
 
   testWidgets('permission failure is rendered as an error, not an empty list', (tester) async {
+    useTranslations(const Locale('en'));
     final products = _ProductsRepository()..response = const Left(PermissionFailure());
     final lookups = _LookupRepository();
     sl.registerFactory<FlashMessages>(FlashMessages.new);

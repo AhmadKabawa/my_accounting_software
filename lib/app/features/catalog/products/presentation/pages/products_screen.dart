@@ -16,7 +16,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_card.dart';
@@ -81,7 +80,7 @@ class ProductsScreen extends StatelessWidget {
           sortKey: 'name',
           priority: DataTableColumnPriority.primary,
           flex: 3,
-          cellBuilder: (_, item) => Column(
+          cellBuilder: (context, item) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [ProductPrimaryImage(item.primaryImagePath), context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
