@@ -137,7 +137,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
           if (optionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
           if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null) InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
           context.ui.spacing.gap(AppSpacing.sm),
-          if (state.attributes.isEmpty && !(optionState.status == ProductTypeSectionStatus.loaded && state.attributeOptions.isEmpty))
+          if (state.attributes.isEmpty && optionState.status == ProductTypeSectionStatus.loaded && state.attributeOptions.isNotEmpty)
             const AppEmptyState(
               icon: AppIcons.catalog,
               titleKey: ProductTypesKeys.noAttributes,
