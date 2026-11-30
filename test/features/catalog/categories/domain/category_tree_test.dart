@@ -110,6 +110,36 @@ void main() {
     expect(inactive.map((row) => row.id), [4]);
   });
 
+  test('drill-in returns only direct children with their true depth', () {
+    final tree = CategoryTree([
+      _category(1),
+      _category(2, parentId: 1),
+      _category(3, parentId: 2),
+      _category(4, parentId: 1),
+    ]);
+
+    final rows = tree.visibleChildren(1);
+    expect(rows.map((row) => row.id), [2, 4]);
+    expect(rows.map((row) => row.depth), [1, 1]);
+    expect(rows.map((row) => row.level), [2, 2]);
+    expect(tree.visibleChildren(2).single.id, 3);
+  });
+
+  test('enforces six hierarchy levels for create and move', () {
+    final chain = [
+      for (var id = 1; id <= 6; id++)
+        _category(id, parentId: id == 1 ? null : id - 1),
+      _category(7),
+      _category(8, parentId: 7),
+    ];
+    final tree = CategoryTree(chain);
+
+    expect(tree.canCreateUnder(5), isTrue);
+    expect(tree.canCreateUnder(6), isFalse);
+    expect(tree.canPlaceCategory(8, 6), isFalse);
+    expect(tree.canPlaceCategory(8, 7), isTrue);
+  });
+
   test('promotes orphan rows and repairs cycles without losing categories', () {
     final tree = CategoryTree([
       _category(1, parentId: 2),
