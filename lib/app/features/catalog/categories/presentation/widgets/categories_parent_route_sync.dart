@@ -15,13 +15,24 @@ class CategoriesParentRouteSync extends StatefulWidget {
 }
 
 class _CategoriesParentRouteSyncState extends State<CategoriesParentRouteSync> {
+  GoRouter? _router;
   bool _initialized = false;
   int? _lastParentId;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final uri = GoRouter.maybeOf(context)?.routeInformationProvider.value.uri;
+    final router = GoRouter.maybeOf(context);
+    if (!identical(router, _router)) {
+      _router?.routeInformationProvider.removeListener(_syncFromRoute);
+      _router = router;
+      _router?.routeInformationProvider.addListener(_syncFromRoute);
+    }
+    _syncFromRoute();
+  }
+
+  void _syncFromRoute() {
+    final uri = _router?.routeInformationProvider.value.uri;
     final parentId = int.tryParse(uri?.queryParameters['parent'] ?? '');
     if (_initialized && parentId == _lastParentId) return;
 
@@ -34,6 +45,12 @@ class _CategoriesParentRouteSyncState extends State<CategoriesParentRouteSync> {
         cubit.setParentId(parentId);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _router?.routeInformationProvider.removeListener(_syncFromRoute);
+    super.dispose();
   }
 
   @override
