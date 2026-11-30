@@ -453,6 +453,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         )),
         (_) {},
       );
+      await reloadSection(section);
       return;
     }
     emit(latest.copyWith(processing: nextProcessing, sections: nextSections));
@@ -469,7 +470,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     final nextOrder = sortOrder ??
         ((current.careInstructions
                     .map((item) => item.sortOrder)
-                    .fold<int>(-10, (value, item) => item > value ? item : value)) +
+                     .fold<int>(0, (value, item) => item > value ? item : value)) +
                 10);
     await _mutate(
       'care-instruction-$careInstructionId',
