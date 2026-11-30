@@ -147,6 +147,10 @@ enum ProductTypesKeys implements AppKey {
     ar: 'لا توجد خيارات نشطة متاحة للربط',
     en: 'No active options are available to link',
   ),
+  allOptionsAlreadyLinked(
+    ar: 'تم ربط جميع الخيارات المتاحة بهذا النوع بالفعل.',
+    en: 'All available options are already linked to this type.',
+  ),
   removeLinkConfirmation(
     ar: 'سيُحذف صف الربط فقط ولن تتأثر المنتجات الموجودة. هل تريد المتابعة؟',
     en: 'Only the link row will be removed; existing products will not change. Continue?',
