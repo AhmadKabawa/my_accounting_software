@@ -51,12 +51,12 @@ void main() {
     expect(find.text('Care content'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text(ProductTypesKeys.attributes.en));
+    await tester.tap(find.byType(Tab).at(1));
     await tester.pumpAndSettle();
 
     expect(selected, 1);
     expect(find.text('Attribute content'), findsOneWidget);
-    await tester.tap(find.text(ProductTypesKeys.sizeGroups.en));
+    await tester.tap(find.byType(Tab).at(0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Increment'));
     await tester.pumpAndSettle();
