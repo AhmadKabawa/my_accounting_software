@@ -118,6 +118,21 @@ void main() {
     },
   );
 
+  test('forced lookup refresh bypasses the cached options', () async {
+    await cubit.load(9);
+
+    await cubit.loadOptions(ProductTypeDetailsSection.careInstructions);
+    await cubit.loadOptions(
+      ProductTypeDetailsSection.careInstructions,
+      force: true,
+    );
+
+    expect(
+      links.calls.where((call) => call == 'get-care-options'),
+      hasLength(2),
+    );
+  });
+
   test('care instruction CRUD methods target only the care section', () async {
     await cubit.load(9);
     final emitted = <ProductTypeDetailsState>[];
