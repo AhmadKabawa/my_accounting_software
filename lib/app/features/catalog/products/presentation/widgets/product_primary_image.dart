@@ -21,7 +21,7 @@ class ProductPrimaryImage extends StatelessWidget {
     final radius = AppRadius.lg.of(context);
     final fallback = SizedBox.square(
       dimension: size,
-      child: Center(child: AppIcon(AppIcons.brokenImage, size: AppIconSize.lg)),
+      child: Center(child: AppIcon(AppIcons.brands, size: AppIconSize.lg)),
     );
     final image = hasPublicUrl
         ? AppImage.square(

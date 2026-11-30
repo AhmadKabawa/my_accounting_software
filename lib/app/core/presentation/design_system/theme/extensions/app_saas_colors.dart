@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ex
 /// - [canvas] خلفية الصفحة، و[surface] البطاقة الرئيسية التي تضم الأدوات
 ///   والفلاتر والبيانات (تساوي `ColorScheme.surface`، وتُعاد هنا لتُقرأ من
 ///   مكان واحد مع بقية التوكنات).
+/// - [imageSurface] خلفية بيضاء ثابتة للصور الشفافة في الفاتح والداكن.
 /// - [tableHeaderBand] و[onTableHeader] شريط رأس الجدول ونصه.
 /// - [tableZebra] و[tableRowHover] تظليل الصفوف.
 /// - [selected] و[onSelected] عنصر التنقل النشط (لون العلامة).

@@ -206,3 +206,6 @@
 
 
 `app_saas_colors_test.dart` verifies the always-white `imageSurface` role in both light and dark themes; product image widgets consume that token with `outlineVariant`.
+
+
+The CRUD list pagination path forwards the page-size selection through `CrudDataContext.onPageSizeChanged` to the optional feature callback; products Cubit tests cover page reset and reload.

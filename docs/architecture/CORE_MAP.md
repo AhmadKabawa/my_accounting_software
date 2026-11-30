@@ -365,3 +365,6 @@
 
 
 `AppSaasColors.imageSurface` is the always-white image backing token used for transparent product/catalog images in both themes; use it with `ColorScheme.outlineVariant` for a visible frame.
+
+
+`CrudListConfig.onPageSizeChanged` forwards the shared pagination size selector to the feature Cubit; the default remains unset for screens that do not support changing page size.
