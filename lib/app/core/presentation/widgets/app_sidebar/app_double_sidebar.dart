@@ -14,7 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 /// ([body]):
 ///
 /// * the **rail** (always there): one icon per module (a [NavBarItem]);
-/// * the **panel** (beside the rail): the pages of the active module, under
+/// * the **panel** (beside the rail): the pages of the selected module, under
 ///   their headings ([NavBarItem.groups]). Each heading folds on its own; the
 ///   open/folded headings are reported through [onClosedGroupsChanged] and
 ///   restored from [initialClosedGroups]. The first row of the panel,
@@ -354,8 +354,7 @@ class _Rail extends StatelessWidget {
                     return _RailItem(
                       item: items[index],
                       selected: selected,
-                      // Only the module you are on and that has a panel
-                      // folds it by a second tap.
+                      // The selected module with a panel exposes the fold hint.
                       hint: selected && hasPanel
                           ? (panelVisible
                                 ? ShellKeys.foldMenuHint
