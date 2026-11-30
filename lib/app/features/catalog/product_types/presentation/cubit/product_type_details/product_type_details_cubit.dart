@@ -245,7 +245,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     await _mutate(
       'size-group-add',
       section: ProductTypeDetailsSection.sizeGroups,
-      () => _repository.createSizeGroupLink({
+      request: () => _repository.createSizeGroupLink({
         'product_type_id': current.productTypeId,
         'size_group_id': sizeGroupId,
         'gender_id': genderId,
@@ -279,7 +279,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     await _mutate(
       'size-group-${link.id}',
       section: ProductTypeDetailsSection.sizeGroups,
-      () => _repository.patchSizeGroupLink(link.id, {
+      request: () => _repository.patchSizeGroupLink(link.id, {
         if (isDefault != null) 'is_default': isDefault,
         if (sortOrder != null) 'sort_order': sortOrder,
       }),
@@ -289,7 +289,8 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   Future<void> removeSizeGroup(ProductTypeSizeGroupLink link) async {
     await _mutate(
       'size-group-${link.id}',
-      () => _repository.deleteSizeGroupLink(link.id),
+      section: ProductTypeDetailsSection.sizeGroups,
+      request: () => _repository.deleteSizeGroupLink(link.id),
     );
   }
 
@@ -303,7 +304,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     await _mutate(
       'attribute-add',
       section: ProductTypeDetailsSection.attributes,
-      () => _repository.createAttributeLink({
+      request: () => _repository.createAttributeLink({
         'product_type_id': current.productTypeId,
         'attribute_id': attributeId,
         'is_required': isRequired,
@@ -323,7 +324,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     await _mutate(
       'attribute-${link.attributeId}',
       section: ProductTypeDetailsSection.attributes,
-      () => _repository
+      request: () => _repository
           .patchAttributeLink(current.productTypeId, link.attributeId, {
             if (isRequired != null) 'is_required': isRequired,
             if (sortOrder != null) 'sort_order': sortOrder,
@@ -337,7 +338,8 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'attribute-${link.attributeId}',
-      () => _repository.deleteAttributeLink(
+      section: ProductTypeDetailsSection.attributes,
+      request: () => _repository.deleteAttributeLink(
         current.productTypeId,
         link.attributeId,
       ),
@@ -354,7 +356,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     await _mutate(
       'option-set-add',
       section: ProductTypeDetailsSection.optionSets,
-      () => _repository.createOptionSetLink({
+      request: () => _repository.createOptionSetLink({
         'product_type_id': current.productTypeId,
         'option_set_id': optionSetId,
         'is_required': isRequired,
@@ -374,7 +376,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     await _mutate(
       'option-set-${link.optionSetId}',
       section: ProductTypeDetailsSection.optionSets,
-      () => _repository
+      request: () => _repository
           .patchOptionSetLink(current.productTypeId, link.optionSetId, {
             if (isRequired != null) 'is_required': isRequired,
             if (sortOrder != null) 'sort_order': sortOrder,
@@ -388,7 +390,8 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'option-set-${link.optionSetId}',
-      () => _repository.deleteOptionSetLink(
+      section: ProductTypeDetailsSection.optionSets,
+      request: () => _repository.deleteOptionSetLink(
         current.productTypeId,
         link.optionSetId,
       ),
@@ -400,9 +403,9 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       : null;
 
   Future<void> _mutate(
-    String key,
-    Future<Either<Failure, Unit>> Function() request, {
+    String key, {
     required ProductTypeDetailsSection section,
+    required Future<Either<Failure, Unit>> Function() request,
     bool checkPublishedProducts = false,
   }) async {
     final current = _loaded;
@@ -466,7 +469,8 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
                 10);
     await _mutate(
       'care-instruction-$careInstructionId',
-      () => _repository.createCareInstructionLink({
+      section: ProductTypeDetailsSection.careInstructions,
+      request: () => _repository.createCareInstructionLink({
         'product_type_id': current.productTypeId,
         'care_instruction_id': careInstructionId,
         'is_required': isRequired,
@@ -485,7 +489,8 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'care-instruction-${link.careInstruction.id}',
-      () => _repository.patchCareInstructionLink(
+      section: ProductTypeDetailsSection.careInstructions,
+      request: () => _repository.patchCareInstructionLink(
         current.productTypeId,
         link.careInstruction.id,
         {
@@ -532,7 +537,8 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     final second = ordered[adjacent];
     await _mutate(
       'care-order-${first.careInstruction.id}-${second.careInstruction.id}',
-      () async {
+      section: ProductTypeDetailsSection.careInstructions,
+      request: () async {
         final firstResult = await _repository.patchCareInstructionLink(
           current.productTypeId,
           first.careInstruction.id,
