@@ -15,8 +15,8 @@ class ProductsListCubit extends PagedListCubit<Product, ProductListQuery, PagedM
   @override Future<Either<Failure, Unit>> deleteItem(Product item) async => const Right(unit);
   @override AppKey get deletedMessageKey => ProductsKeys.deleted;
   @override PagedMutationKind buildMutationEffect(PagedMutationKind kind) => kind;
-  Future<void> setStatus(ProductStatusFilter status) => applyQueryAndLoad(state.query.copyWith(status: status));
-  Future<void> setProductType(int? id) => applyQueryAndLoad(state.query.copyWith(productTypeId: id, clearProductType: id == null));
-  Future<void> setBrand(int? id) => applyQueryAndLoad(state.query.copyWith(brandId: id, clearBrand: id == null));
-  Future<void> setSort(ProductSortField field, bool ascending) => applyQueryAndLoad(state.query.copyWith(sortField: field, sortAscending: ascending));
+  Future<void> setStatus(ProductStatusFilter status) => applyQueryAndLoad(state.query.copyWith(status: status, page: 1));
+  Future<void> setProductType(int? id) => applyQueryAndLoad(state.query.copyWith(productTypeId: id, clearProductType: id == null, page: 1));
+  Future<void> setBrand(int? id) => applyQueryAndLoad(state.query.copyWith(brandId: id, clearBrand: id == null, page: 1));
+  Future<void> setSort(ProductSortField field, bool ascending) => applyQueryAndLoad(state.query.copyWith(sortField: field, sortAscending: ascending, page: 1));
 }
