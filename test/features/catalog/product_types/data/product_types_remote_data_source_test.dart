@@ -53,7 +53,7 @@ void main() {
     },
   );
 
-  test('count failure disables usage ordering before fallback', () async {
+  test('unsupported usage sorting is omitted from remote order', () async {
     api.failFirstListWith400 = true;
 
     final query = const ProductTypeListQuery().withSort(
@@ -67,7 +67,7 @@ void main() {
     expect(api.listQueries.first['select'], contains('products(count)'));
     expect(
       api.listQueries.first['order'],
-      'products(count).desc.nullslast,sort_order.asc.nullslast,id.asc.nullslast',
+      'sort_order.asc.nullslast,id.asc.nullslast',
     );
     expect(api.lastQuery?['select'], isNot(contains('products(count)')));
     expect(
