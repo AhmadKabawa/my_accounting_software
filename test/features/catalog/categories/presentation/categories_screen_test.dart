@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -685,6 +686,28 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('tablet detail overlay does not shrink the category table', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(600, 900));
+    _register(FakeCategoriesRepository(categories: _sampleCategories()));
+    await tester.pumpWidget(
+      buildTestApp(home: _home(), direction: TextDirection.ltr),
+    );
+    await tester.pumpAndSettle();
+
+    final table = find.byWidgetPredicate(
+      (widget) => widget is AppDataTable<CategoryNode>,
+    );
+    final before = tester.getSize(table).width;
+    await tester.tap(find.text('Root').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text(CategoriesKeys.details.en), findsOneWidget);
+    expect(tester.getSize(table).width, before);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('mobile card opens details bottom sheet without overflow', (
     tester,
