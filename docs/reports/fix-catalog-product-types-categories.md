@@ -31,7 +31,7 @@
 
 ### D — التصنيفات
 - التصفح أصبح Drill-in: الجذور أولاً، ثم الأبناء المباشرون، مع دخول/رجوع وBreadcrumb قابل للنقر.
-- الموضع يُقرأ من `?parent=<id>` ويُعاد إسقاطه محلياً؛ البحث والفلاتر يعرضان النتائج المسطحة العالمية مع مسار أب مختصر من الوسط.
+- الموضع يُقرأ من `?parent=<id>` ويُعاد إسقاطه محلياً؛ تتم مزامنة تغيرات GoRouter/browser history؛ البحث والفلاتر يعرضان النتائج المسطحة العالمية مع مسار أب مختصر من الوسط.
 - أضيفت شارة مستوى «رئيسي/فرعي L2…»، ومسار الأب فوق الاسم في البطاقات، وعدد الأبناء وإجراء الدخول.
 - حد العمق ستة مستويات في خيارات الأب والتحقق عند الإنشاء/النقل.
 - لوحة التفاصيل جانبية فقط إذا بقي عرض القائمة على الأقل token `AppComponentSize.cardWidth`؛ وإلا تظهر عائمة على tablet/desktop. الهاتف يبقى Bottom Sheet.
@@ -45,7 +45,7 @@
 - **D-CAT-09:** لوحة عائمة عندما لا يتوفر عرض أدنى للقائمة.
 - **D-CAT-10:** شارة مستوى ومسار أب وعدد أبناء، لا إزاحة فقط.
 
-سُجلت القرارات في `docs/OPEN_DECISIONS.md`، وحُدثت مواصفات CAT-07.
+سُجلت القرارات في `docs/OPEN_DECISIONS.md`، وحُدثت مواصفات CAT-07. تمت مراجعة `DATA_MODEL.md` ولم يحتج تعديلاً؛ فهو يحتوي بالفعل على أعمدة وجدول الربط وTrigger منع الدورات.
 
 ## 3. مطابقة Supabase الحية
 
@@ -83,7 +83,7 @@
 - Product Types: Cubit/state، تفاصيل الصفحة، أقسام الروابط، Repository/Data، مفاتيح localization، وبطاقات الهاتف.
 - Categories: query/tree/node، Cubit/form، page/config/data section، الهوية والبطاقات ومفاتيح localization.
 - Tests: AppTabs، ProductTypeDetailsCubit، Repository care links، CategoryTree/Query/Form/Cubit/Screen.
-- Docs: مواصفتي CAT-07، `DATA_MODEL.md`، `OPEN_DECISIONS.md`، وطلب Trigger العمق.
+- Docs: مواصفتي CAT-07، `OPEN_DECISIONS.md`، تقرير المهمة، وطلب Trigger العمق؛ `DATA_MODEL.md` تمت مراجعته وبقي دون تعديل.
 
 ## 6. ما لم يُنفّذ وطلبات الباك إند
 - Trigger اختياري لفرض ستة مستويات في الكتابات المباشرة على قاعدة البيانات؛ موثق مع متطلبات منع السباق وعدم إضعاف `categories_no_cycle`.
