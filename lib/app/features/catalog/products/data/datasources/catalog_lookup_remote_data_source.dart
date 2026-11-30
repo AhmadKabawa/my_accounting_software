@@ -8,7 +8,7 @@ abstract interface class CatalogLookupRemoteDataSource {
 class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource {
   const CatalogLookupRemoteDataSourceImpl(this._apiClient);
   final IApiClient _apiClient;
-  @override Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind) => _apiClient.get<List<CatalogLookup>>(AppEndpoint('/rest/v1/' + kind.table), queryParameters: {'select': 'id,name', 'order': 'name.asc', 'is_active': 'eq.true'}, fromJsonList: (rows) => rows.map((row) {
+  @override Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind) => _apiClient.get<List<CatalogLookup>>(AppEndpoint('/rest/v1/${kind.table}'), queryParameters: {'select': 'id,name', 'order': 'name.asc', 'is_active': 'eq.true'}, fromJsonList: (rows) => rows.map((row) {
     if (row is! Map<String, dynamic>) throw const FormatException('Invalid catalog lookup row');
     final rawId = row['id'];
     final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');

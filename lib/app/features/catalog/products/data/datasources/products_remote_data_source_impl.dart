@@ -17,11 +17,11 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
     final barcodeIds = term.isEmpty ? const <int>[] : await _findProductIdsByBarcode(term);
     return _apiClient.getPaginated<ProductModel>(ProductsEndpoint.products, fromJson: ProductModel.fromJson, page: query.page, limit: query.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
       'select': ProductsEndpoint.select,
-      'order': query.sortField.column + '.' + (query.sortAscending ? 'asc' : 'desc') + ',id.asc',
+      'order': '${query.sortField.column}.${query.sortAscending ? 'asc' : 'desc'},id.asc',
       if (term.isNotEmpty) 'or': _searchExpression(term, barcodeIds),
-      if (query.productTypeId != null) 'product_type_id': 'eq.' + query.productTypeId.toString(),
-      if (query.brandId != null) 'brand_id': 'eq.' + query.brandId.toString(),
-      if (query.status != ProductStatusFilter.all) 'status': 'eq.' + query.status.name,
+      if (query.productTypeId != null) 'product_type_id': 'eq.${query.productTypeId}',
+      if (query.brandId != null) 'brand_id': 'eq.${query.brandId}',
+      if (query.status != ProductStatusFilter.all) 'status': 'eq.${query.status.name}',
       'product_categories.is_primary': 'eq.true',
       'product_images.is_primary': 'eq.true',
     });
@@ -32,7 +32,7 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
       AppEndpoint('/rest/v1/barcodes'),
       queryParameters: {
         'select': 'product_variants!inner(product_id)',
-        'barcode': 'ilike."*' + term + '*"',
+        'barcode': 'ilike."*${term}*"',
         'is_active': 'eq.true',
       },
       fromJsonList: (rows) => rows.map((row) {
@@ -55,10 +55,10 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
 
   String _searchExpression(String term, List<int> barcodeIds) {
     final parts = <String>[
-      'name.ilike."*' + term + '*"',
-      'model_code.ilike."*' + term + '*"',
-      if (barcodeIds.isNotEmpty) 'id.in.(' + barcodeIds.join(',') + ')',
+      'name.ilike."*${term}*"',
+      'model_code.ilike."*${term}*"',
+      if (barcodeIds.isNotEmpty) 'id.in.(${barcodeIds.join(',')})',
     ];
-    return '(' + parts.join(',') + ')';
+    return '(${parts.join(',')})';
   }
 }

@@ -9,7 +9,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 class ProductsListCubit extends PagedListCubit<Product, ProductListQuery, PagedMutationKind> {
-  ProductsListCubit({required GetProductsUseCase getProducts, required FlashMessages flashMessages}) : _getProducts = getProducts, super(initialQuery: const ProductListQuery(), flashMessages: flashMessages);
+  ProductsListCubit({required GetProductsUseCase getProducts, required super.flashMessages}) : _getProducts = getProducts, super(initialQuery: const ProductListQuery());
   final GetProductsUseCase _getProducts;
   @override Future<Either<Failure, PagedResult<Product>>> fetch(ProductListQuery query) async => (await _getProducts(query)).map((page) => page);
   @override Future<Either<Failure, Unit>> deleteItem(Product item) async => const Left(PermissionFailure());

@@ -10,6 +10,6 @@ class ProductModel {
   }
   static Map<String, dynamic>? _firstMap(Object? value) { if (value is Map<String, dynamic>) return value; if (value is List && value.isNotEmpty && value.first is Map<String, dynamic>) return value.first as Map<String, dynamic>; return null; }
   static int? _integer(Object? value) => value is num ? value.toInt() : int.tryParse(value?.toString() ?? '');
-  static ProductStatus _status(String? value) => switch (value) { 'draft' => ProductStatus.draft, 'published' => ProductStatus.published, 'archived' => ProductStatus.archived, _ => throw FormatException('Unknown product status: ' + (value ?? 'null')) };
+  static ProductStatus _status(String? value) => switch (value) { 'draft' => ProductStatus.draft, 'published' => ProductStatus.published, 'archived' => ProductStatus.archived, _ => throw FormatException('Unknown product status: $value') };
   Product toEntity() => Product(id: id, name: name, modelCode: modelCode, status: status, brandName: brandName, productTypeName: productTypeName, primaryCategoryName: primaryCategoryName, variantCount: variantCount, primaryImagePath: primaryImagePath);
 }

@@ -6,5 +6,5 @@ enum ProductsKeys implements AppKey {
   const ProductsKeys({required this.ar, required this.en});
   @override final String ar;
   @override final String en;
-  @override String get key => 'products.' + name;
+  @override String get key => 'products.$name';
 }

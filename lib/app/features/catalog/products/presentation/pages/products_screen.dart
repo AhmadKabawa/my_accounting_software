@@ -10,7 +10,6 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar_sort.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -66,7 +65,7 @@ class ProductsScreen extends StatelessWidget {
         FilterBarFilter(
           id: 'status',
           label: ProductsKeys.status,
-          value: _filterStatusKey(slot.state.query.status).tr(context: slot.context),
+          value: _productFilterStatusKey(slot.state.query.status).tr(context: slot.context),
           onRemove: () => slot.cubit.setStatus(ProductStatusFilter.all),
         ),
     ],
@@ -137,3 +136,10 @@ class ProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CrudListScreen(config: _config);
 }
+
+ProductsKeys _productFilterStatusKey(ProductStatusFilter status) => switch (status) {
+  ProductStatusFilter.all => ProductsKeys.allStatuses,
+  ProductStatusFilter.draft => ProductsKeys.draft,
+  ProductStatusFilter.published => ProductsKeys.published,
+  ProductStatusFilter.archived => ProductsKeys.archived,
+};
