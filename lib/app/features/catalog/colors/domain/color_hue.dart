@@ -102,32 +102,10 @@ ColorFamily classifyFamily(String? hex) {
 bool matchesHexQuery(String? hex, String query) {
   final value = _normalizeHex(hex);
   var needle = query.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
-  if (needle.length == 3 && RegExp(r'^[0-9A-F]{3}
-
-String? _normalizeHex(String? hex) {
-  if (hex == null) return null;
-  final v = hex.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
-  if (v.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(v))
-    return v.split('').map((c) => '$c$c').join();
-  if ((v.length == 6 || v.length == 8) && RegExp(r'^[0-9A-F]+$').hasMatch(v))
-    return v;
-  return null;
-}
-).hasMatch(needle)) {
+  if (needle.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(needle)) {
     needle = needle.split('').map((channel) => '$channel$channel').join();
   }
-  if (needle.isEmpty || !RegExp(r'^[0-9A-F]+
-
-String? _normalizeHex(String? hex) {
-  if (hex == null) return null;
-  final v = hex.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
-  if (v.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(v))
-    return v.split('').map((c) => '$c$c').join();
-  if ((v.length == 6 || v.length == 8) && RegExp(r'^[0-9A-F]+$').hasMatch(v))
-    return v;
-  return null;
-}
-).hasMatch(needle)) {
+  if (needle.isEmpty || !RegExp(r'^[0-9A-F]+$').hasMatch(needle)) {
     return false;
   }
   return value != null && value.startsWith(needle);
@@ -135,10 +113,13 @@ String? _normalizeHex(String? hex) {
 
 String? _normalizeHex(String? hex) {
   if (hex == null) return null;
-  final v = hex.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
-  if (v.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(v))
-    return v.split('').map((c) => '$c$c').join();
-  if ((v.length == 6 || v.length == 8) && RegExp(r'^[0-9A-F]+$').hasMatch(v))
-    return v;
+  final value = hex.trim().replaceFirst(RegExp(r'^#'), '').toUpperCase();
+  if (value.length == 3 && RegExp(r'^[0-9A-F]{3}$').hasMatch(value)) {
+    return value.split('').map((channel) => '$channel$channel').join();
+  }
+  if ((value.length == 6 || value.length == 8) &&
+      RegExp(r'^[0-9A-F]+$').hasMatch(value)) {
+    return value;
+  }
   return null;
 }
