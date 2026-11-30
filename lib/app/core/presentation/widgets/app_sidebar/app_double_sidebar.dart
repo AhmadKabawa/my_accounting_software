@@ -470,26 +470,27 @@ class _RailItem extends StatelessWidget {
         child: Center(
           child: Tooltip(
             message: label,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  onDoubleTap: onDoubleTap,
-                  child: circle,
-                ),
-                if (showLabel)
-                  Padding(
-                    padding: EdgeInsets.only(top: style.itemGap),
-                    child: AppText(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      type: AppTextType.labelSmall,
-                      color: style.railLabelForeground(selected: selected),
+            child: GestureDetector(
+              onTap: onTap,
+              onDoubleTap: onDoubleTap,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  circle,
+                  if (showLabel)
+                    Padding(
+                      padding: EdgeInsets.only(top: style.itemGap),
+                      child: AppText(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        type: AppTextType.labelSmall,
+                        color: style.railLabelForeground(selected: selected),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
