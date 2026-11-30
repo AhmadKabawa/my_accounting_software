@@ -74,6 +74,7 @@ void main() {
     await subscription.cancel();
 
     expect(links.calls, contains('create-care-instruction'));
+    expect(links.calls, contains('published-count'));
     expect(links.calls.where((call) => call == 'get-care-instructions'), hasLength(2));
     expect(links.calls.where((call) => call == 'get-size-groups'), hasLength(1));
     expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
