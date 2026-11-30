@@ -30,14 +30,10 @@ class AppSidebarStyle {
   double get chevronSize => Rh.iconSize(context, AppIconSize.sm);
   double get childIndent => Rh.spacing(context, AppSpacing.lg);
 
-  /// Gap between the tree line and the child pill.
-  double get childLineGap => Rh.spacing(context, AppSpacing.sm);
   double get itemGap => Rh.spacing(context, AppSpacing.xs);
   double get iconLabelGap => Rh.spacing(context, AppSpacing.smMd);
   double get itemMinHeight => Rh.width(context, AppComponentSize.large);
   double get groupHeadingMinHeight => Rh.width(context, AppComponentSize.large);
-  double get leadingIndicatorWidth => Rh.spacing(context, AppSpacing.xs);
-  double get leadingIndicatorHeight => Rh.iconSize(context, AppIconSize.md);
 
   EdgeInsetsDirectional get itemPadding => EdgeInsetsDirectional.symmetric(
     horizontal: Rh.spacing(
@@ -51,26 +47,16 @@ class AppSidebarStyle {
   BorderRadius get itemRadius => AppSurfaceShape.pill.circular(context);
 
   Color get background => _scheme.surfaceContainerLow;
-  Color get groupActiveBackground =>
-      _scheme.primaryContainer.withValues(alpha: 0.24);
-  Color get groupActiveIndicator => _scheme.primary;
   Color get selectedBackground => _scheme.primaryContainer;
   Color get selectedForeground => _scheme.onPrimaryContainer;
-  Color get selectedIndicator => _scheme.primary;
   Color get foreground => _scheme.onSurfaceVariant;
 
   /// The parent of the active child: no fill, the brand color on the label.
   Color get ancestorForeground => _scheme.primary;
 
-  /// The tree line joining a parent to its children.
-  Color get line => Color.lerp(background, _scheme.onSurface, 0.60)!;
-  double get lineWidth => AppBorderWidth.thin.of(context);
-
   Color itemBackground({required bool selected, bool ancestor = false}) =>
       selected
       ? selectedBackground
-      : ancestor
-      ? _scheme.primary.withValues(alpha: 0.06)
       : Colors.transparent;
 
   WidgetStateProperty<Color?> get interactionOverlay =>
@@ -101,6 +87,9 @@ class AppSidebarStyle {
 
   /// The dot on a module icon whose branch holds unsaved changes.
   Color get markColor => _scheme.tertiary;
+
+  /// The dot marks a folded group that contains the active page.
+  Color get groupActiveDot => _scheme.primary;
   double get markSize => Rh.spacing(context, AppSpacing.xs);
 
   /// A short name under a rail icon (optional).
@@ -125,6 +114,10 @@ class AppSidebarStyle {
   /// Space above a group heading, to set the groups apart.
   double get groupGap => Rh.spacing(context, AppSpacing.sm);
 
-  BorderDirectional get border =>
-      BorderDirectional(end: BorderSide(color: line));
+  BorderDirectional get border => BorderDirectional(
+    end: BorderSide(
+      color: _scheme.outlineVariant,
+      width: AppBorderWidth.thin.of(context),
+    ),
+  );
 }
