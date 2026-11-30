@@ -400,7 +400,8 @@ void main() {
 
       await tester.tap(railIcon(1));
       await tester.pump(const Duration(milliseconds: 100));
-      await tapSingle(tester, railIcon(1));
+      await tester.tap(railIcon(1));
+      await settle(tester);
 
       expect(find.text('Second'), findsOneWidget);
       expect(find.text('First'), findsNothing);
