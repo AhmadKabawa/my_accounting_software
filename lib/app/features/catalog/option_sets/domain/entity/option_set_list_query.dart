@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart
 enum OptionSetStatusFilter { all, active, inactive }
 
 enum OptionSetSortField {
-  name('name');
+  name;
 
   const OptionSetSortField();
   String get column => 'name';
