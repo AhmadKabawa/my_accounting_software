@@ -49,7 +49,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       ProductTypeDetailsSection.careInstructions,
     );
 
-    final tableWidget = ProductTypeLinkDataTable<ProductTypeCareInstructionLink>(
+    final tableWidget =
+        ProductTypeLinkDataTable<ProductTypeCareInstructionLink>(
       columns: [
         DataTableColumn(
           labelKey: ProductTypesKeys.careInstructions,
@@ -112,12 +113,13 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       rows: links,
       rowId: (item) => item.careInstruction.id,
       searchText: (item) =>
-          '${item.careInstruction.name} ${item.careInstruction.code} ${careTypeLabel(item.careInstruction.careType)}',
+          '${item.careInstruction.name} ${item.careInstruction.code} '
+          '${careTypeLabel(item.careInstruction.careType)}',
       compare: (a, b, key) => switch (key) {
         'name' => a.careInstruction.name.compareTo(b.careInstruction.name),
-        'careType' => careTypeLabel(a.careInstruction.careType).compareTo(
-            careTypeLabel(b.careInstruction.careType),
-          ),
+        'careType' => careTypeLabel(
+          a.careInstruction.careType,
+        ).compareTo(careTypeLabel(b.careInstruction.careType)),
         'required' => a.isRequired == b.isRequired
             ? 0
             : a.isRequired
@@ -173,7 +175,10 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ProductTypeSectionTitle(ProductTypesKeys.careInstructions, links.length),
+          ProductTypeSectionTitle(
+            ProductTypesKeys.careInstructions,
+            links.length,
+          ),
           if (section.status == ProductTypeSectionStatus.loading ||
               section.processingKeys.isNotEmpty)
             const LinearProgressIndicator(),
@@ -215,7 +220,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noCareInstructionOptions,
-              descriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
+              descriptionKey:
+                  ProductTypesKeys.noCareInstructionOptionsDescription,
               compact: true,
             ),
           if (links.isEmpty &&
