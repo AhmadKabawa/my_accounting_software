@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
@@ -172,24 +173,28 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
           (state, data) => state.copyWith(sizeGroups: data),
           version,
         );
+        break;
       case ProductTypeDetailsSection.attributes:
         await _reloadSectionData<ProductTypeAttributeLink>(
           section, _repository.getAttributeLinks,
           (state, data) => state.copyWith(attributes: data),
           version,
         );
+        break;
       case ProductTypeDetailsSection.optionSets:
         await _reloadSectionData<ProductTypeOptionSetLink>(
           section, _repository.getOptionSetLinks,
           (state, data) => state.copyWith(optionSets: data),
           version,
         );
+        break;
       case ProductTypeDetailsSection.careInstructions:
         await _reloadSectionData<ProductTypeCareInstructionLink>(
           section, _repository.getCareInstructionLinks,
           (state, data) => state.copyWith(careInstructions: data),
           version,
         );
+        break;
     }
   }
 
