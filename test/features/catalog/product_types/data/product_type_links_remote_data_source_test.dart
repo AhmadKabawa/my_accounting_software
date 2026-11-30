@@ -18,7 +18,7 @@ void main() {
   test('bulk size-group deletion is scoped to link row ids and product type', () async {
     await remote.deleteSizeGroupLinks(12, [3, 4]);
     expect(api.deleteCalls, 1);
-    expect(api.lastPath, contains('product_type_size_groups'));
+    expect(api.lastPath!.path, contains('product_type_size_groups'));
     expect(api.lastQuery, {
       'product_type_id': 'eq.12',
       'id': 'in.(3,4)',
@@ -28,7 +28,7 @@ void main() {
   test('bulk attribute deletion targets attribute links only', () async {
     await remote.deleteAttributeLinks(12, [7, 8]);
     expect(api.deleteCalls, 1);
-    expect(api.lastPath, contains('product_type_attributes'));
+    expect(api.lastPath!.path, contains('product_type_attributes'));
     expect(api.lastQuery, {
       'product_type_id': 'eq.12',
       'attribute_id': 'in.(7,8)',
@@ -38,7 +38,7 @@ void main() {
   test('bulk option-set deletion targets option-set links only', () async {
     await remote.deleteOptionSetLinks(12, [9, 10]);
     expect(api.deleteCalls, 1);
-    expect(api.lastPath, contains('product_type_option_sets'));
+    expect(api.lastPath!.path, contains('product_type_option_sets'));
     expect(api.lastQuery, {
       'product_type_id': 'eq.12',
       'option_set_id': 'in.(9,10)',
