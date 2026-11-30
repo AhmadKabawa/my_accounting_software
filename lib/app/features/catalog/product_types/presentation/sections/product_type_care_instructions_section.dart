@@ -18,6 +18,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_care_instruction_card.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
 
 class ProductTypeCareInstructionsSection extends StatelessWidget {
@@ -198,43 +199,24 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
                 rows: links,
                 itemBuilder: (context, item) {
                   final index = links.indexOf(item);
-                  final busy = section.processingKeys.contains('care-instruction-${item.careInstruction.id}');
-                  return AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppText.raw(item.careInstruction.name, type: AppTextType.titleSmall),
-                        AppText.raw(item.careInstruction.code, type: AppTextType.labelSmall),
-                        AppText(careTypeLabel(item.careInstruction.careType)),
-                        AppSwitch(
-                          value: item.isRequired,
-                          labelKey: ProductTypesKeys.isRequired,
-                          onChanged: !canManage || busy ? null : (value) => cubit.updateCareInstruction(item, isRequired: value),
-                          loading: busy,
-                        ),
-                        AppText.raw(item.sortOrder.toString(), type: AppTextType.bodySmall),
-                        if (canManage)
-                          Wrap(
-                            alignment: WrapAlignment.end,
-                            children: [
-                              AppIconButton(
-                                AppIcons.moveSortUp,
-                                tooltipKey: ProductTypesKeys.moveCareInstructionUp,
-                                onPressed: busy || index == 0 ? null : () => cubit.moveCareInstruction(item, moveUp: true),
-                              ),
-                              AppIconButton(
-                                AppIcons.sortDescending,
-                                tooltipKey: ProductTypesKeys.moveCareInstructionDown,
-                                onPressed: busy || index == links.length - 1 ? null : () => cubit.moveCareInstruction(item, moveUp: false),
-                              ),
-                              AppIconButton(
-                                AppIcons.close,
-                                tooltipKey: ProductTypesKeys.removeLink,
-                                onPressed: busy ? null : () => confirmProductTypeLinkRemoval(context, () => cubit.removeCareInstruction(item)),
-                              ),
-                            ],
-                          ),
-                      ],
+                  final busy = section.processingKeys.contains(
+                    'care-instruction-${item.careInstruction.id}',
+                  );
+                  return ProductTypeCareInstructionCard(
+                    link: item,
+                    canManage: canManage,
+                    processing: busy,
+                    canMoveUp: index > 0,
+                    canMoveDown: index < links.length - 1,
+                    onRequiredChanged: (value) =>
+                        cubit.updateCareInstruction(item, isRequired: value),
+                    onMoveUp: () =>
+                        cubit.moveCareInstruction(item, moveUp: true),
+                    onMoveDown: () =>
+                        cubit.moveCareInstruction(item, moveUp: false),
+                    onRemove: () => confirmProductTypeLinkRemoval(
+                      context,
+                      () => cubit.removeCareInstruction(item),
                     ),
                   );
                 },
