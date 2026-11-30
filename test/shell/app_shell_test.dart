@@ -15,6 +15,7 @@ import 'package:accounting_software/app/core/localization/keys/shell_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/scope_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scope_selector/scope_selector.dart';
@@ -75,13 +76,13 @@ AppDestination _dest(IconData icon, int branch, {Permission? permission}) =>
     );
 
 AppDestination _destWithChild(int branch) => AppDestination(
-  item: NavBarItem.icons(
+  item: NavBarItem(
     icon: Icons.work_outline,
     label: NavKeys.catalog,
     children: [
       NavBarChild(
         label: ShellKeys.overview,
-        icon: Icons.info_outline,
+        icon: MaterialIconData(Icons.info_outline),
         path: '/branch-$branch/details',
       ),
     ],
