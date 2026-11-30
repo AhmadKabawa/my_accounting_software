@@ -60,11 +60,11 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
               clearable: false,
               enabled: !state.processing.contains('option-set-add'),
             )
-          else if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.optionSets.isEmpty)
+          else if (optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.optionSets.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noOptionSetOptions,
-              descriptionKey: ProductTypesKeys.noOptionSetOptions,
+              descriptionKey: ProductTypesKeys.noOptionSetOptionsDescription,
               compact: true,
             ),
           if (optionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
