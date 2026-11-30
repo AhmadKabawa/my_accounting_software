@@ -321,20 +321,7 @@ class _AppSidebarState extends State<AppSidebar> {
                     top: style.itemGap,
                     start: style.childIndent,
                   ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: BorderDirectional(
-                        start: BorderSide(
-                          color: style.line,
-                          width: style.lineWidth,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: style.childLineGap,
-                      ),
-                      child: Column(
+                  child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           // The parent's own page as a visible row.
@@ -355,10 +342,14 @@ class _AppSidebarState extends State<AppSidebar> {
                             },
                           ),
                           SizedBox(height: style.itemGap),
-                          for (final group in item.groups) ...[
+                          for (final (groupIndex, group) in item.groups.indexed) ...[
                             if (group.title != null)
-                              _SidebarGroupTitle(
-                                title: group.title!,
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  top: groupIndex == 0 ? 0 : style.groupGap,
+                                ),
+                                child: _SidebarGroupTitle(
+                                  title: group.title!,
                                 style: style,
                                 open: _openGroups.contains(
                                   '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
@@ -369,9 +360,10 @@ class _AppSidebarState extends State<AppSidebar> {
                                     widget.activePath,
                                   ),
                                 ),
-                                onTap: () => _togglePhoneGroup(
-                                  '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
-                                  AppSidebar.sectionId(item),
+                                  onTap: () => _togglePhoneGroup(
+                                    '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
+                                    AppSidebar.sectionId(item),
+                                  ),
                                 ),
                               ),
                             if (group.title == null ||
@@ -399,8 +391,6 @@ class _AppSidebarState extends State<AppSidebar> {
                               ],
                           ],
                         ],
-                      ),
-                    ),
                   ),
                 )
               : const SizedBox(width: double.infinity),
@@ -495,17 +485,6 @@ class _SidebarItem extends StatelessWidget {
                 padding: style.itemPadding,
                 child: Row(
                   children: [
-                    if (highlighted)
-                      Container(
-                        width: style.leadingIndicatorWidth,
-                        height: style.leadingIndicatorHeight,
-                        color: selected
-                            ? style.selectedIndicator
-                            : style.ancestorForeground,
-                      )
-                    else
-                      SizedBox(width: style.leadingIndicatorWidth),
-                    SizedBox(width: style.itemGap),
                     icon,
                     SizedBox(width: style.iconLabelGap),
                     Expanded(
@@ -719,9 +698,7 @@ class _SidebarGroupTitle extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
         child: Material(
-          color: active && !open
-              ? style.groupActiveBackground
-              : Colors.transparent,
+          color: Colors.transparent,
           borderRadius: style.itemRadius,
           child: InkWell(
             borderRadius: style.itemRadius,
@@ -735,15 +712,6 @@ class _SidebarGroupTitle extends StatelessWidget {
                 padding: style.groupHeadingPadding,
                 child: Row(
                   children: [
-                    if (active)
-                      Container(
-                        width: style.leadingIndicatorWidth,
-                        height: style.leadingIndicatorHeight,
-                        color: style.groupActiveIndicator,
-                      )
-                    else
-                      SizedBox(width: style.leadingIndicatorWidth),
-                    SizedBox(width: style.iconLabelGap),
                     Expanded(
                       child: AppText(
                         title,
@@ -753,6 +721,19 @@ class _SidebarGroupTitle extends StatelessWidget {
                         color: style.groupHeadingForeground,
                       ),
                     ),
+                    if (active && !open) ...[
+                      SizedBox(
+                        width: style.markSize,
+                        height: style.markSize,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: style.groupActiveDot,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: style.itemGap),
+                    ],
                     AppIcon.fixed(
                       open ? AppIcons.collapse : AppIcons.expand,
                       pixelSize: style.chevronSize,
