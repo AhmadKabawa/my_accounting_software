@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_link_data_table.dart';
 
 class ProductTypeSizeGroupsSection extends StatefulWidget {
   const ProductTypeSizeGroupsSection({
@@ -91,6 +92,7 @@ class _ProductTypeSizeGroupsSectionState
                 SearchableDropdown<ProductTypeLinkOption>(
                   options: widget.state.genderOptions,
                   labelKey: ProductTypesKeys.gender,
+                  sortKey: 'gender',
                   optionLabel: (item) => item.name,
                   value: widget.state.genderOptions
                           .where((item) => item.id == _genderId)
@@ -117,10 +119,22 @@ class _ProductTypeSizeGroupsSectionState
               compact: true,
             )
           else
-            AppDataTable<ProductTypeSizeGroupLink>(
+            ProductTypeLinkDataTable<ProductTypeSizeGroupLink>(
+              canManage: widget.canManage,
+              searchText: (item) => [item.sizeGroupName, item.sizeGroupCode, item.sizeSystemName ?? '', item.genderName ?? '', item.sortOrder.toString()].join(' '),
+              compareRows: (a, b, key) => switch (key) {
+                    'name' => a.sizeGroupName.toLowerCase().compareTo(b.sizeGroupName.toLowerCase()),
+                    'system' => (a.sizeSystemName ?? '').toLowerCase().compareTo((b.sizeSystemName ?? '').toLowerCase()),
+                    'gender' => (a.genderName ?? '').toLowerCase().compareTo((b.genderName ?? '').toLowerCase()),
+                    'sortOrder' => a.sortOrder.compareTo(b.sortOrder),
+                    _ => 0,
+                  },
+              onRemove: (item) => cubit.removeSizeGroup(item),
+              onRemoveSelected: (items) => cubit.removeSizeGroups(items),
               columns: [
                 DataTableColumn(
                   labelKey: ProductTypesKeys.sizeGroups,
+                  sortKey: 'name',
                   priority: DataTableColumnPriority.primary,
                   flex: 2,
                   cellBuilder: (_, item) => Column(
@@ -139,6 +153,7 @@ class _ProductTypeSizeGroupsSectionState
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.sizeSystem,
+                  sortKey: 'system',
                   cellBuilder: (_, item) => item.sizeSystemName == null
                       ? const AppText(CommonKeys.noValue)
                       : AppText.raw(item.sizeSystemName!),
@@ -171,6 +186,7 @@ class _ProductTypeSizeGroupsSectionState
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.sortOrder,
+                  sortKey: 'sortOrder',
                   cellBuilder: (_, item) =>
                       AppText.raw(item.sortOrder.toString()),
                 ),
