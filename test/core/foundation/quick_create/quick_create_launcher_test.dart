@@ -16,5 +16,12 @@ void main() {
     final id = await launcher.launch(QuickCreateKind.brand);
     expect(id, 42);
     expect(launcher.lastKind, QuickCreateKind.brand);
+    expect(QuickCreateKind.values, containsAll([
+      QuickCreateKind.category,
+      QuickCreateKind.color,
+      QuickCreateKind.country,
+      QuickCreateKind.gender,
+      QuickCreateKind.productType,
+    ]));
   });
 }

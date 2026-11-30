@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
@@ -34,6 +35,7 @@ class ProductsScreen extends StatelessWidget {
     manageAccess: const Permission('catalog.manage'),
     searchHintKey: ProductsKeys.searchHint,
     addLabelKey: ProductsKeys.add,
+    viewModes: [AppViewMode.table, AppViewMode.cards],
     createCubit: () => sl<ProductsListCubit>(),
     rowId: (product) => product.id,
     itemLabel: (product) => product.name,
@@ -85,7 +87,10 @@ class ProductsScreen extends StatelessWidget {
             children: [
               Row(children: [ProductPrimaryImage(item.primaryImagePath), context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
               if (item.modelCode != null)
-                AppText.raw(item.modelCode!, type: AppTextType.labelSmall),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: AppText.raw(item.modelCode!, type: AppTextType.labelSmall),
+                ),
             ],
           ),
         ),
