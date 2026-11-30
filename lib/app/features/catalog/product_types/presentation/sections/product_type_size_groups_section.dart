@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -85,23 +86,29 @@ class _ProductTypeSizeGroupsSectionState
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.isDefault,
-                  cellBuilder: (_, item) => AppSwitch(
-                    value: item.isDefault,
-                    labelKey: ProductTypesKeys.isDefault,
-                    onChanged:
-                        !widget.canManage ||
-                            widget.state.processing.contains(
-                              'size-group-${item.id}',
-                            )
-                        ? null
-                        : (value) => cubit.updateSizeGroup(
-                            link: item,
-                            isDefault: value,
+                  cellBuilder: (_, item) => widget.canManage
+                      ? AppSwitch(
+                          value: item.isDefault,
+                          labelKey: ProductTypesKeys.isDefault,
+                          onChanged: widget.state.processing.contains(
+                            'size-group-${item.id}',
+                          )
+                              ? null
+                              : (value) => cubit.updateSizeGroup(
+                                  link: item,
+                                  isDefault: value,
+                                ),
+                          loading: widget.state.processing.contains(
+                            'size-group-${item.id}',
                           ),
-                    loading: widget.state.processing.contains(
-                      'size-group-${item.id}',
-                    ),
-                  ),
+                        )
+                      : item.isDefault
+                          ? const AppBadge(
+                              label: ProductTypesKeys.isDefault,
+                              tone: AppBadgeTone.neutral,
+                              size: AppBadgeSize.small,
+                            )
+                          : const AppText(ProductTypesKeys.notDefault),
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.sortOrder,
