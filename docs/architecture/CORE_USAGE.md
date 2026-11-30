@@ -26,6 +26,7 @@
 | مبلغاً مالياً أو تنسيقه | `Money` + `AmountFormatter` | `foundation/money/` |
 | تخزيناً | `PrefsStorageService` / `SecureStorageService` / Hive | `storage/` |
 | تنقلاً | `<Feature>Routes` + GoRouter | `features/<f>/presentation/routing/` |
+| إنشاء قيمة مرجعية سريعاً من ميزة أخرى | `QuickCreateLauncher` بعقد Core | `core/foundation/quick_create/`؛ التنفيذ في Composition Root، ولا تستورد شاشة/ Cubit ميزة أخرى |
 | صلاحية | `AccessCubit` (لقطة الخادم) + `PermissionGate` / `context.can` | `access/` |
 
 افتراضياً الاستيراد الأساسي للواجهات:
@@ -330,6 +331,16 @@ class ExampleCubit extends BaseCubit<ExampleState, ExampleEffect> {
 
 - الـ Effect للأحداث أحادية الاستخدام؛ البيانات الدائمة في State. `replayable: true` فقط لما يبقى عرضه صحيحاً لمستمع لاحق (راجع `replayWindow`).
 - في الـ Effects مرّر `AppKey` لا نصاً مترجماً.
+
+### Quick Create
+
+```dart
+import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
+
+final int? createdId = await launcher.launch(QuickCreateKind.brand);
+```
+
+العقد لا ينفذ تنقلاً أو عرض Dialog بنفسه؛ يجب تسجيل Adapter من جذر التطبيق. لا تستورد الميزة المستهلكة صفحة الماركات أو Cubit أو Repository.
 
 ## 11. DI
 
