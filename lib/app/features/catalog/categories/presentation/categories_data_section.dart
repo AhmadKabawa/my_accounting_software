@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_flat_results_note.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_parent_route_sync.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_card.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_identity.dart';
@@ -36,8 +37,9 @@ const categoriesCrudLabels = CrudLabels(
 
 Widget buildCategoriesDataSection(
   CrudDataContext<CategoryNode, CategoryListQuery, CategoriesListCubit> data,
-) => Builder(
-  builder: (context) {
+) => CategoriesParentRouteSync(
+  child: Builder(
+    builder: (context) {
     final flows = data.flows;
     final canManage = context.can(data.permission) && flows != null;
 
@@ -310,4 +312,4 @@ Widget buildCategoriesDataSection(
       },
     );
   },
-);
+));
