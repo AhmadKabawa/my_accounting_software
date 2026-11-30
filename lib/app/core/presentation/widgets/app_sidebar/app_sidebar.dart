@@ -213,24 +213,30 @@ class _AppSidebarState extends State<AppSidebar> {
           width: style.width,
           child: Column(
             children: [
-              if (widget.onToggle != null)
-                Padding(
-                  padding: style.togglePadding,
-                  child: Align(
-                    alignment: widget.collapsed
-                        ? AlignmentDirectional.center
-                        : AlignmentDirectional.centerEnd,
-                    child: AppIconButton(
-                      widget.collapsed
-                          ? AppIcons.sidebarExpand
-                          : AppIcons.sidebarCollapse,
-                      tooltipKey: widget.collapsed
-                          ? ShellKeys.expandSidebar
-                          : ShellKeys.collapseSidebar,
-                      onPressed: widget.onToggle,
-                    ),
-                  ),
-                ),
+              // Reserve a stable header slot so the list never jumps when
+              // the toggle is unavailable in the current layout.
+              SizedBox(
+                height: style.itemMinHeight + style.togglePadding.vertical,
+                child: widget.onToggle == null
+                    ? null
+                    : Padding(
+                        padding: style.togglePadding,
+                        child: Align(
+                          alignment: widget.collapsed
+                              ? AlignmentDirectional.center
+                              : AlignmentDirectional.centerEnd,
+                          child: AppIconButton(
+                            widget.collapsed
+                                ? AppIcons.sidebarExpand
+                                : AppIcons.sidebarCollapse,
+                            tooltipKey: widget.collapsed
+                                ? ShellKeys.expandSidebar
+                                : ShellKeys.collapseSidebar,
+                            onPressed: widget.onToggle,
+                          ),
+                        ),
+                      ),
+              ),
               Expanded(
                 child: ListView.separated(
                   padding: style.padding,
