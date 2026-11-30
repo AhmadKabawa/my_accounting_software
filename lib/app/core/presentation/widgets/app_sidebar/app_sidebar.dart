@@ -322,75 +322,73 @@ class _AppSidebarState extends State<AppSidebar> {
                     start: style.childIndent,
                   ),
                   child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // The parent's own page as a visible row.
-                          _SidebarChild(
-                            child: NavBarChild(
-                              label: ShellKeys.overview,
-                              icon: item.icon,
-                              path: '',
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // The parent's own page as a visible row.
+                      _SidebarChild(
+                        child: NavBarChild(
+                          label: ShellKeys.overview,
+                          icon: item.icon,
+                          path: '',
+                        ),
+                        selected: overviewSelected,
+                        style: style,
+                        onTap: () {
+                          _interacted = true;
+                          setState(() => _setOpen(AppSidebar.sectionId(item)));
+                          widget.onIndexChanged(index);
+                        },
+                      ),
+                      SizedBox(height: style.itemGap),
+                      for (final (groupIndex, group)
+                          in item.groups.indexed) ...[
+                        if (group.title != null)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: groupIndex == 0 ? 0 : style.groupGap,
                             ),
-                            selected: overviewSelected,
-                            style: style,
-                            onTap: () {
-                              _interacted = true;
-                              setState(
-                                () => _setOpen(AppSidebar.sectionId(item)),
-                              );
-                              widget.onIndexChanged(index);
-                            },
-                          ),
-                          SizedBox(height: style.itemGap),
-                          for (final (groupIndex, group) in item.groups.indexed) ...[
-                            if (group.title != null)
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  top: groupIndex == 0 ? 0 : style.groupGap,
-                                ),
-                                child: _SidebarGroupTitle(
-                                  title: group.title!,
-                                style: style,
-                                open: _openGroups.contains(
-                                  '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
-                                ),
-                                active: group.children.any(
-                                  (child) => AppSidebar.isChildActive(
-                                    child,
-                                    widget.activePath,
-                                  ),
-                                ),
-                                  onTap: () => _togglePhoneGroup(
-                                    '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
-                                    AppSidebar.sectionId(item),
-                                  ),
+                            child: _SidebarGroupTitle(
+                              title: group.title!,
+                              style: style,
+                              open: _openGroups.contains(
+                                '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
+                              ),
+                              active: group.children.any(
+                                (child) => AppSidebar.isChildActive(
+                                  child,
+                                  widget.activePath,
                                 ),
                               ),
-                            if (group.title == null ||
-                                _openGroups.contains(
-                                  '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
-                                ))
-                              for (final child in group.children) ...[
-                                _SidebarChild(
-                                  child: child,
-                                  selected: AppSidebar.isChildActive(
-                                    child,
-                                    widget.activePath,
-                                  ),
-                                  style: style,
-                                  onTap: () {
-                                    _interacted = true;
-                                    setState(
-                                      () =>
-                                          _setOpen(AppSidebar.sectionId(item)),
-                                    );
-                                    widget.onChildSelected?.call(child.path);
-                                  },
-                                ),
-                                SizedBox(height: style.itemGap),
-                              ],
+                              onTap: () => _togglePhoneGroup(
+                                '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
+                                AppSidebar.sectionId(item),
+                              ),
+                            ),
+                          ),
+                        if (group.title == null ||
+                            _openGroups.contains(
+                              '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
+                            ))
+                          for (final child in group.children) ...[
+                            _SidebarChild(
+                              child: child,
+                              selected: AppSidebar.isChildActive(
+                                child,
+                                widget.activePath,
+                              ),
+                              style: style,
+                              onTap: () {
+                                _interacted = true;
+                                setState(
+                                  () => _setOpen(AppSidebar.sectionId(item)),
+                                );
+                                widget.onChildSelected?.call(child.path);
+                              },
+                            ),
+                            SizedBox(height: style.itemGap),
                           ],
-                        ],
+                      ],
+                    ],
                   ),
                 )
               : const SizedBox(width: double.infinity),

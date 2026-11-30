@@ -531,9 +531,11 @@ class _Panel extends StatelessWidget {
                       style: style,
                       onTap: onOverview,
                     ),
-                    for (var groupIndex = 0;
-                        groupIndex < item.groups.length;
-                        groupIndex++)
+                    for (
+                      var groupIndex = 0;
+                      groupIndex < item.groups.length;
+                      groupIndex++
+                    )
                       _Group(
                         group: item.groups[groupIndex],
                         topGap: groupIndex == 0 ? 0 : style.groupGap,

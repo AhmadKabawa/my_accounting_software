@@ -235,7 +235,11 @@ class _ProductTypeSizeGroupsSectionState
                       ),
                       onDefaultChanged: (value) =>
                           cubit.updateSizeGroup(link: item, isDefault: value),
-                      onRemove: () => confirmProductTypeSizeGroupRemoval(context, item, cubit),
+                      onRemove: () => confirmProductTypeSizeGroupRemoval(
+                        context,
+                        item,
+                        cubit,
+                      ),
                     ),
                   ),
               tablet: (_) => tableWidget,

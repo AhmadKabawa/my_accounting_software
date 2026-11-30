@@ -216,8 +216,7 @@ void main() {
       await _pump(tester, activeIndex: 1, activePath: '/catalog/brands');
 
       final treeLines = find.byWidgetPredicate((widget) {
-        if (widget is! DecoratedBox ||
-            widget.decoration is! BoxDecoration) {
+        if (widget is! DecoratedBox || widget.decoration is! BoxDecoration) {
           return false;
         }
         final border = (widget.decoration as BoxDecoration).border;
@@ -230,7 +229,8 @@ void main() {
       ).colorScheme;
       expect(
         find.byWidgetPredicate(
-          (widget) => widget is Material && widget.color == scheme.primaryContainer,
+          (widget) =>
+              widget is Material && widget.color == scheme.primaryContainer,
         ),
         findsOneWidget,
       );
