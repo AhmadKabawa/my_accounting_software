@@ -55,9 +55,7 @@ class AppSidebarStyle {
   Color get ancestorForeground => _scheme.primary;
 
   Color itemBackground({required bool selected, bool ancestor = false}) =>
-      selected
-      ? selectedBackground
-      : Colors.transparent;
+      selected ? selectedBackground : Colors.transparent;
 
   WidgetStateProperty<Color?> get interactionOverlay =>
       WidgetStateProperty.resolveWith((states) {
