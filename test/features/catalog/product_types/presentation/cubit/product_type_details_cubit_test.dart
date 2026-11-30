@@ -53,6 +53,15 @@ void main() {
   });
 
 
+  test('lookup options load only on first tab visit and are cached', () async {
+    await cubit.load(9);
+
+    await cubit.loadOptions(ProductTypeDetailsSection.careInstructions);
+    await cubit.loadOptions(ProductTypeDetailsSection.careInstructions);
+
+    expect(links.calls.where((call) => call == 'get-care-options'), hasLength(1));
+  });
+
   test('a successful link mutation reloads only its section without global loading', () async {
     await cubit.load(9);
     final emitted = <ProductTypeDetailsState>[];
@@ -367,7 +376,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
-  getCareInstructionOptions() async => const Right([]);
+  getCareInstructionOptions() async { calls.add('get-care-options'); return const Right([]); }
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
