@@ -124,6 +124,18 @@ void main() {
     expect(taps, [0]);
   });
 
+  testWidgets('a single tap on a module with a panel reports its index', (
+    tester,
+  ) async {
+    final taps = <int>[];
+    await _pump(tester, onIndex: taps.add);
+
+    await tester.tap(find.byTooltip('Catalog'));
+    await tester.pumpAndSettle();
+
+    expect(taps, [1]);
+  });
+
   testWidgets('double-tapping a module invokes its Overview action', (
     tester,
   ) async {
