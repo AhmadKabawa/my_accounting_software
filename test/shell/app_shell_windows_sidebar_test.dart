@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart' hide State;
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -380,7 +380,12 @@ void main() {
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
-      await _pump(tester, settings, initialLocation: '/first', secondHasChild: true);
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/first',
+        secondHasChild: true,
+      );
 
       await tapSingle(tester, railIcon(1));
       expect(find.text('First'), findsOneWidget);
