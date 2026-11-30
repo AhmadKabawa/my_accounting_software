@@ -1,0 +1,104 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/pages/products_screen.dart';
+import '../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/memory_storage.dart';
+import '../../../../../helpers/screen_matrix.dart';
+
+class _AccessRepository implements AccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => const Right(
+    AccessSnapshot(
+      userId: 'test-user',
+      username: 'test',
+      email: null,
+      isSuperAdmin: false,
+      roles: [],
+      permissions: {},
+      branches: [],
+      warehouses: [],
+      posTerminals: [],
+    ),
+  );
+}
+
+class _ProductsRepository implements ProductsRepository {
+  @override
+  Future<Either<Failure, PaginatedResult<Product>>> getProducts(query) async =>
+      const Right(PaginatedResult<Product>(
+        items: [Product(id: 1, name: 'Beach set', modelCode: 'BEACH-01', status: ProductStatus.draft, brandName: 'VAUDE', productTypeName: 'Swimwear', variantCount: 3)],
+        totalCount: 1,
+        currentPage: 1,
+        totalPages: 1,
+      ));
+}
+
+class _LookupRepository implements CatalogLookupRepository {
+  @override
+  Future<Either<Failure, List<CatalogLookup>>> getLookup(CatalogLookupKind kind) async =>
+      Right(kind == CatalogLookupKind.brands
+          ? const [CatalogLookup(id: 2, name: 'VAUDE')]
+          : const [CatalogLookup(id: 3, name: 'Swimwear')]);
+}
+
+void main() {
+  setUpAll(() => useTranslations(const Locale('en')));
+
+  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+      for (final dark in [false, true]) {
+        for (final textScale in [1.0, 1.5]) {
+          testWidgets('products list $width $direction dark=$dark scale=$textScale', (tester) async {
+            final products = _ProductsRepository();
+            final lookups = _LookupRepository();
+            sl.registerFactory<FlashMessages>(FlashMessages.new);
+            sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
+            sl.registerFactory<ProductsListCubit>(() => ProductsListCubit(
+              getProducts: GetProductsUseCase(products),
+              flashMessages: sl<FlashMessages>(),
+            ));
+            sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
+            addTearDown(() async => sl.reset());
+
+            await pumpScreenMatrix(
+              tester,
+              width: width,
+              direction: direction,
+              dark: dark,
+              textScale: textScale,
+              home: BlocProvider<AccessCubit>(
+                create: (_) => AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))..load(),
+                child: const Scaffold(body: ProductsScreen()),
+              ),
+            );
+
+            expect(find.byType(ProductsScreen), findsOneWidget);
+            expect(find.text('Beach set'), findsWidgets);
+            expect(find.text('Products'), findsWidgets);
+            expect(find.text('New product'), findsNothing);
+            expect(find.textContaining('{'), findsNothing);
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+  }
+}
