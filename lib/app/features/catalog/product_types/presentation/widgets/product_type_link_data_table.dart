@@ -93,7 +93,7 @@ class _ProductTypeLinkDataTableState<T>
     );
     if (!confirmed || !mounted) return;
     await remove(ids);
-    if (mounted) setState(() => _selectedIds.removeAll(ids));
+    if (mounted) setState(() {});
   }
 
   @override
