@@ -10,7 +10,6 @@ class AttributesFilterBar {
   static const sortOptions = [
     FilterBarSortOption(key: 'name', label: AttributesKeys.sortByName),
     FilterBarSortOption(key: 'type', label: AttributesKeys.sortByType),
-    FilterBarSortOption(key: 'usage', label: AttributesKeys.sortByUsage),
   ];
   static AppKey statusLabel(AttributeStatusFilter value) => switch (value) {
     AttributeStatusFilter.all => AttributesKeys.all,

@@ -147,6 +147,29 @@ enum ProductTypesKeys implements AppKey {
     ar: 'لا توجد خيارات نشطة متاحة للربط',
     en: 'No active options are available to link',
   ),
+  allOptionsAlreadyLinked(
+    ar: 'تم ربط جميع الخيارات المتاحة بهذا النوع بالفعل.',
+    en: 'All available options are already linked to this type.',
+  ),
+  searchLinkedItems(ar: 'ابحث ضمن العناصر المرتبطة', en: 'Search linked items'),
+  removeSelectedLinks(
+    ar: 'إزالة المحدد',
+    en: 'Remove selected',
+  ),
+  removeSelectedLinksWithCount(
+    ar: 'إزالة المحدد ({count})',
+    en: 'Remove selected ({count})',
+  ),
+  removeSelectedLinksConfirmation(
+    ar: 'سيتم إزالة ارتباط العناصر المحددة فقط، دون حذف سجلاتها الأصلية أو التأثير على المنتجات الموجودة. هل تريد المتابعة؟',
+    en: 'Only the selected links will be removed. Their source records and existing products will not be deleted. Continue?',
+  ),
+  linkedPageIndicator(
+    ar: 'الصفحة {page} من {pages} · {count} نتيجة',
+    en: 'Page {page} of {pages} · {count} results',
+  ),
+  previousPage(ar: 'الصفحة السابقة', en: 'Previous page'),
+  nextPage(ar: 'الصفحة التالية', en: 'Next page'),
   removeLinkConfirmation(
     ar: 'سيُحذف صف الربط فقط ولن تتأثر المنتجات الموجودة. هل تريد المتابعة؟',
     en: 'Only the link row will be removed; existing products will not change. Continue?',

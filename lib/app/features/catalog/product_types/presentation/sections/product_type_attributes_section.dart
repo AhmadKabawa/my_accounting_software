@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_link_data_table.dart';
 
 class ProductTypeAttributesSection extends StatelessWidget {
   const ProductTypeAttributesSection({
@@ -41,7 +42,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
             ProductTypesKeys.attributes,
             state.attributes.length,
           ),
-          if (canManage && options.isNotEmpty)
+          if (canManage) ...[
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addAttribute,
@@ -53,15 +54,19 @@ class ProductTypeAttributesSection extends StatelessWidget {
               },
               mode: SearchableDropdownMode.panel,
               clearable: false,
-              enabled: !state.processing.contains('attribute-add'),
-            )
-          else if (canManage)
-            const AppEmptyState(
-              icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noAvailableOptions,
-              descriptionKey: ProductTypesKeys.noAvailableOptions,
-              compact: true,
+              enabled: options.isNotEmpty &&
+                  !state.processing.contains('attribute-add'),
             ),
+            if (options.isEmpty) ...[
+              context.ui.spacing.gap(AppSpacing.xs),
+              AppText(
+                state.attributeOptions.isEmpty
+                    ? ProductTypesKeys.noAvailableOptions
+                    : ProductTypesKeys.allOptionsAlreadyLinked,
+                type: AppTextType.bodySmall,
+              ),
+            ],
+          ],
           context.ui.spacing.gap(AppSpacing.sm),
           if (state.attributes.isEmpty)
             const AppEmptyState(
@@ -71,10 +76,20 @@ class ProductTypeAttributesSection extends StatelessWidget {
               compact: true,
             )
           else
-            AppDataTable<ProductTypeAttributeLink>(
+            ProductTypeLinkDataTable<ProductTypeAttributeLink>(
+              canManage: canManage,
+              searchText: (item) => [item.name, item.code, item.dataType, item.sortOrder.toString()].join(' '),
+              compareRows: (a, b, key) => switch (key) {
+                    'name' => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                    'dataType' => a.dataType.toLowerCase().compareTo(b.dataType.toLowerCase()),
+                    'sortOrder' => a.sortOrder.compareTo(b.sortOrder),
+                    _ => 0,
+                  },
+              onRemoveSelected: (items) => cubit.removeAttributes(items),
               columns: [
                 DataTableColumn(
                   labelKey: ProductTypesKeys.attributes,
+                  sortKey: 'name',
                   priority: DataTableColumnPriority.primary,
                   flex: 2,
                   cellBuilder: (_, item) => Column(
@@ -93,6 +108,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.dataType,
+                  sortKey: 'dataType',
                   cellBuilder: (_, item) => AppText.raw(item.dataType),
                 ),
                 DataTableColumn(
@@ -115,6 +131,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.sortOrder,
+                  sortKey: 'sortOrder',
                   cellBuilder: (_, item) =>
                       AppText.raw(item.sortOrder.toString()),
                 ),

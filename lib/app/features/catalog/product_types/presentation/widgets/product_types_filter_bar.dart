@@ -9,7 +9,6 @@ abstract final class ProductTypesFilterBar {
   static const sortOptions = [
     FilterBarSortOption(key: 'name', label: ProductTypesKeys.sortByName),
     FilterBarSortOption(key: 'sortOrder', label: ProductTypesKeys.sortByOrder),
-    FilterBarSortOption(key: 'usage', label: ProductTypesKeys.sortByUsage),
   ];
 
   static AppKey statusLabel(ProductTypeStatusFilter value) => switch (value) {

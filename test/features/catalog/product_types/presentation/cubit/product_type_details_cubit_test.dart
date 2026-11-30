@@ -46,6 +46,34 @@ void main() {
     expect(state.careInstructions, isEmpty);
   });
 
+  test('bulk attribute removal uses one repository operation', () async {
+    links.attributes = [
+      const ProductTypeAttributeLink(
+        attributeId: 41,
+        name: 'Width',
+        code: 'WIDTH',
+        dataType: 'number',
+        isRequired: false,
+        sortOrder: 1,
+      ),
+      const ProductTypeAttributeLink(
+        attributeId: 42,
+        name: 'Length',
+        code: 'LENGTH',
+        dataType: 'number',
+        isRequired: false,
+        sortOrder: 2,
+      ),
+    ];
+    await cubit.load(9);
+    final loaded = cubit.state as ProductTypeDetailsLoaded;
+
+    await cubit.removeAttributes(loaded.attributes);
+
+    expect(links.bulkDeletedAttributeIds, [41, 42]);
+    expect((cubit.state as ProductTypeDetailsLoaded).attributes, isEmpty);
+  });
+
   test('rejects a second default size group for the null gender', () async {
     links.sizeGroups = [_sizeGroup(id: 1, genderId: null, isDefault: true)];
     await cubit.load(9);
@@ -138,6 +166,8 @@ class _FakeTypesRepository implements ProductTypesRepository {
 
 class _FakeLinksRepository implements ProductTypeLinksRepository {
   List<ProductTypeSizeGroupLink> sizeGroups = [];
+  List<ProductTypeAttributeLink> attributes = [];
+  final List<int> bulkDeletedAttributeIds = [];
   final List<String> calls = [];
   int createSizeGroupCalls = 0;
 
@@ -149,7 +179,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, List<ProductTypeAttributeLink>>> getAttributeLinks(
     int id,
-  ) async => const Right([]);
+  ) async => Right(attributes);
 
   @override
   Future<Either<Failure, List<ProductTypeOptionSetLink>>> getOptionSetLinks(
@@ -195,6 +225,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
       const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> deleteSizeGroupLinks(List<int> ids) async =>
+      const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> createAttributeLink(
     Map<String, dynamic> body,
   ) async {
@@ -214,6 +248,16 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int productTypeId,
     int attributeId,
   ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteAttributeLinks(
+    int productTypeId,
+    List<int> attributeIds,
+  ) async {
+    bulkDeletedAttributeIds.addAll(attributeIds);
+    attributes.removeWhere((item) => attributeIds.contains(item.attributeId));
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
@@ -241,6 +285,12 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   Future<Either<Failure, Unit>> deleteOptionSetLink(
     int productTypeId,
     int optionSetId,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteOptionSetLinks(
+    int productTypeId,
+    List<int> optionSetIds,
   ) async => const Right(unit);
 
   @override

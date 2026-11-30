@@ -4,8 +4,7 @@ import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 enum OptionSetStatusFilter { all, active, inactive }
 
 enum OptionSetSortField {
-  name('name'),
-  optionCount('options.count');
+  name('name');
 
   const OptionSetSortField(this.column);
   final String column;

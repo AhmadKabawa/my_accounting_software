@@ -63,8 +63,21 @@ class ProductTypesDataSection extends StatelessWidget {
             ),
           ),
           DataTableColumn(
+            labelKey: ProductTypesKeys.descriptionLabel,
+            priority: DataTableColumnPriority.secondary,
+            flex: 3,
+            cellBuilder: (context, item) => AppText.raw(
+              item.description?.trim().isNotEmpty == true
+                  ? item.description!.trim()
+                  : ProductTypesKeys.noDescription.tr(context: context),
+              type: AppTextType.bodySmall,
+              color: context.ui.theme.colors.onSurfaceVariant,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          DataTableColumn(
             labelKey: ProductTypesKeys.products,
-            sortKey: 'usage',
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (context, item) => item.productCount == null
@@ -75,16 +88,6 @@ class ProductTypesDataSection extends StatelessWidget {
                       namedArgs: {'count': item.productCount.toString()},
                     ),
                   ),
-          ),
-          DataTableColumn(
-            labelKey: ProductTypesKeys.descriptionLabel,
-            priority: DataTableColumnPriority.secondary,
-            flex: 2,
-            cellBuilder: (context, item) => AppText.raw(
-              item.description?.trim() ?? '',
-              color: context.ui.theme.colors.onSurfaceVariant,
-              maxLines: 2,
-            ),
           ),
         ],
         labels: labels,

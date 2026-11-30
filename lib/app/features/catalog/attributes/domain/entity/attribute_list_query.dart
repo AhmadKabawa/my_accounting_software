@@ -8,8 +8,7 @@ enum AttributeFilterableFilter { all, filterable, notFilterable }
 
 enum AttributeSortField {
   name,
-  type,
-  usage;
+  type;
 
   static AttributeSortField? tryParse(String? value) {
     for (final field in values) {

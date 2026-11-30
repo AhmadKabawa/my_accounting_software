@@ -151,6 +151,15 @@ class ProductTypeLinksRemoteDataSourceImpl
   );
 
   @override
+  Future<ApiResult<Unit>> deleteSizeGroupLinks(List<int> ids) => ids.isEmpty
+      ? Future.value(ApiSuccess<Unit>(unit))
+      : _write(
+          ProductTypeLinksEndpoints.sizeGroupLinks,
+          query: {'id': 'in.(${ids.join(',')})'},
+          method: _WriteMethod.delete,
+        );
+
+  @override
   Future<ApiResult<Unit>> createAttributeLink(Map<String, dynamic> body) =>
       _write(
         ProductTypeLinksEndpoints.attributeLinks,
@@ -185,6 +194,21 @@ class ProductTypeLinksRemoteDataSourceImpl
     },
     method: _WriteMethod.delete,
   );
+
+  @override
+  Future<ApiResult<Unit>> deleteAttributeLinks(
+    int productTypeId,
+    List<int> attributeIds,
+  ) => attributeIds.isEmpty
+      ? Future.value(ApiSuccess<Unit>(unit))
+      : _write(
+          ProductTypeLinksEndpoints.attributeLinks,
+          query: {
+            'product_type_id': 'eq.$productTypeId',
+            'attribute_id': 'in.(${attributeIds.join(',')})',
+          },
+          method: _WriteMethod.delete,
+        );
 
   @override
   Future<ApiResult<Unit>> createCareInstructionLink(
@@ -261,6 +285,21 @@ class ProductTypeLinksRemoteDataSourceImpl
     },
     method: _WriteMethod.delete,
   );
+
+  @override
+  Future<ApiResult<Unit>> deleteOptionSetLinks(
+    int productTypeId,
+    List<int> optionSetIds,
+  ) => optionSetIds.isEmpty
+      ? Future.value(ApiSuccess<Unit>(unit))
+      : _write(
+          ProductTypeLinksEndpoints.optionSetLinks,
+          query: {
+            'product_type_id': 'eq.$productTypeId',
+            'option_set_id': 'in.(${optionSetIds.join(',')})',
+          },
+          method: _WriteMethod.delete,
+        );
 
   Future<ApiResult<Unit>> _write(
     AppEndpoint endpoint, {
