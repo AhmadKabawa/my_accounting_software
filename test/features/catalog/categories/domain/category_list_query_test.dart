@@ -17,6 +17,16 @@ void main() {
     expect(query.withSearch('shoes').hasActiveFilters, isTrue);
   });
 
+  test('parent navigation survives filters and clear', () {
+    final query = const CategoryListQuery(parentId: 12)
+        .withSearch('running')
+        .withStatus(CategoryStatusFilter.active);
+    expect(query.hasActiveFilters, isTrue);
+    expect(query.parentId, 12);
+    expect(query.cleared().parentId, 12);
+    expect(query.withParent(null).parentId, isNull);
+  });
+
   test('sort alone does not turn the tree into flat results', () {
     const query = CategoryListQuery();
     final sorted = query.withSort(
