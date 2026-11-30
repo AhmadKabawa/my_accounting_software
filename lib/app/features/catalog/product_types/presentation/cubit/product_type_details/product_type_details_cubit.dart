@@ -102,13 +102,18 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         ),
       );
 
-  Future<void> loadOptions(ProductTypeDetailsSection section) async {
+  Future<void> loadOptions(
+    ProductTypeDetailsSection section, {
+    bool force = false,
+  }) async {
     final current = _loaded;
     if (current == null) return;
     final previous = current.optionState(section);
-    if (previous.status == ProductTypeSectionStatus.loaded ||
-        previous.status == ProductTypeSectionStatus.loading)
+    if (!force &&
+        (previous.status == ProductTypeSectionStatus.loaded ||
+            previous.status == ProductTypeSectionStatus.loading)) {
       return;
+    }
     final version = (_optionVersions[section] ?? 0) + 1;
     _optionVersions[section] = version;
     final states = {...current.optionStates};
