@@ -42,11 +42,11 @@
 
 لم يتم تشغيل Flutter محلياً؛ النتائج التالية من GitHub Actions على Flutter 3.38.1:
 
-- خط الأساس السابق لم يكن أخضر: Run \`46337925744\` نجح فيه Analyze والتنسيق، وفشلت الاختبارات بسبب حد الأسطر واختبار AppTabs. عولج السببان دون تعطيل الاختبارات.
-- Push Run [\`46340551595\`](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340551595) على SHA \`56944cd122df7c993df104f95fc6a59c8906cec6\`: **نجاح** التنسيق والتحليل وجميع الاختبارات؛ \`1854 tests passed\`.
-- PR Run [\`46340558523\`](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340558523) على SHA نفسه: **نجاح** فحص التنسيق والتحليل وجميع الاختبارات؛ \`1854 tests passed\`.
-- عولج فشل Analyze السابق في fake Brands بإضافة القيم الافتراضية المطابقة لتنفيذ \`IApiClient.getPaginated\` الفعلي في commit \`2aab8654a405aaa062f6f9b4d896707d115f6fa9\`.
-- بعد تنسيق CI، ملف \`product_type_size_groups_section.dart\` أصبح 248 سطراً؛ واختبار العمارة اجتاز ضمن الاختبارات الـ1854.
+- خط الأساس السابق لم يكن أخضر: Run `46337925744` نجح فيه Analyze والتنسيق، وفشلت الاختبارات بسبب حد الأسطر واختبار AppTabs. عولج السببان دون تعطيل الاختبارات.
+- Push Run [`46340551595`](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340551595) على SHA `56944cd122df7c993df104f95fc6a59c8906cec6`: **نجاح** التنسيق والتحليل وجميع الاختبارات؛ `1854 tests passed`.
+- PR Run [`46340558523`](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340558523) على SHA نفسه: **نجاح** فحص التنسيق والتحليل وجميع الاختبارات؛ `1854 tests passed`.
+- عولج فشل Analyze السابق في fake Brands بإضافة القيم الافتراضية المطابقة لتنفيذ `IApiClient.getPaginated` الفعلي في commit `2aab8654a405aaa062f6f9b4d896707d115f6fa9`.
+- بعد تنسيق CI، ملف `product_type_size_groups_section.dart` أصبح 248 سطراً؛ واختبار العمارة اجتاز ضمن الاختبارات الـ1854.
 - اختبار Sidebar Light/Dark وفحوص WCAG وRegression الخاصة بـ Overview اجتازت ضمن التشغيلين النهائيين.
 
 ## تصنيف التحقق
