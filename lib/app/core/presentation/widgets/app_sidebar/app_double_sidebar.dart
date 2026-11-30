@@ -311,19 +311,25 @@ class _Rail extends StatelessWidget {
           width: style.width,
           child: Column(
             children: [
-              if (onToggle != null)
-                Padding(
-                  padding: style.togglePadding,
-                  child: AppIconButton(
-                    panelVisible
-                        ? AppIcons.sidebarCollapse
-                        : AppIcons.sidebarExpand,
-                    tooltipKey: panelVisible
-                        ? ShellKeys.collapseSidebar
-                        : ShellKeys.expandSidebar,
-                    onPressed: onToggle,
-                  ),
-                ),
+              // Keep the rail header slot even when the active module has
+              // no child panel. Hiding the button must never shift the icons.
+              SizedBox(
+                height: style.itemMinHeight + style.togglePadding.vertical,
+                child: onToggle == null
+                    ? null
+                    : Padding(
+                        padding: style.togglePadding,
+                        child: AppIconButton(
+                          panelVisible
+                              ? AppIcons.sidebarCollapse
+                              : AppIcons.sidebarExpand,
+                          tooltipKey: panelVisible
+                              ? ShellKeys.collapseSidebar
+                              : ShellKeys.expandSidebar,
+                          onPressed: onToggle,
+                        ),
+                      ),
+              ),
               Expanded(
                 child: ListView.separated(
                   padding: style.padding,
