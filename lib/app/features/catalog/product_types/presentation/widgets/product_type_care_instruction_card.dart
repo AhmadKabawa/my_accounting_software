@@ -56,6 +56,7 @@ class ProductTypeCareInstructionCard extends StatelessWidget {
           )
         else
           const AppText(ProductTypesKeys.optional),
+        AppText(ProductTypesKeys.sortOrder, type: AppTextType.labelSmall),
         AppText.raw(link.sortOrder.toString(), type: AppTextType.bodySmall),
         if (canManage)
           Wrap(
