@@ -129,7 +129,6 @@ class _ProductTypeSizeGroupsSectionState
                     'sortOrder' => a.sortOrder.compareTo(b.sortOrder),
                     _ => 0,
                   },
-              onRemove: (item) => cubit.removeSizeGroup(item),
               onRemoveSelected: (items) => cubit.removeSizeGroups(items),
               columns: [
                 DataTableColumn(
