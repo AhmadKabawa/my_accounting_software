@@ -711,7 +711,7 @@ void main() {
     expect(cubit.state.query.parentId, 1);
     expect(cubit.state.result!.items.map((row) => row.id), [2]);
 
-    await router.go('$path?parent=2');
+    router.go('$path?parent=2');
     await tester.pumpAndSettle();
 
     expect(cubit.state.query.parentId, 2);
