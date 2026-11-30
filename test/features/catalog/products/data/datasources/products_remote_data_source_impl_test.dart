@@ -46,6 +46,8 @@ void main() {
     expect(api.requests.first.query['is_active'], 'eq.true');
     expect(api.requests.first.query['select'], 'product_variants!inner(product_id)');
     expect(api.requests.last.path, '/rest/v1/products');
+    expect(api.requests.last.page, 1);
+    expect(api.requests.last.limit, 25);
     expect(api.requests.last.query['or'], contains('id.in.(7)'));
     expect(api.requests.last.query['or'], contains('name.ilike.'));
     expect(api.requests.last.query['or'], contains('model_code.ilike.'));
