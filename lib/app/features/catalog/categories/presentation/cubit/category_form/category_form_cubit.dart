@@ -96,7 +96,10 @@ class CategoryFormCubit
         .where(
           (node) =>
               !excluded.contains(node.id) &&
-              (node.category.isActive || node.id == state.parentId),
+              (node.category.isActive || node.id == state.parentId) &&
+              (_category == null
+                  ? tree.canCreateUnder(node.id)
+                  : tree.canPlaceCategory(_category.id, node.id)),
         )
         .toList(growable: false);
   }
@@ -170,6 +173,7 @@ class CategoryFormCubit
         ValidationRule.pattern: CategoriesKeys.slugFormat,
       },
     ),
+    'parent': _validateParent(value.parentId),
     'image': _validateImage(value.image),
     'sortOrder': value.sortOrder.trim().isEmpty
         ? null
@@ -182,6 +186,15 @@ class CategoryFormCubit
             },
           ),
   };
+
+  String? _validateParent(int? parentId) {
+    final tree = _tree;
+    if (tree == null || parentId == null) return null;
+    final valid = _category == null
+        ? tree.canCreateUnder(parentId)
+        : tree.canPlaceCategory(_category.id, parentId);
+    return valid ? null : CategoriesKeys.maxDepthExceeded.tr();
+  }
 
   String? _validateImage(String value) {
     if (value.isEmpty) return null;
