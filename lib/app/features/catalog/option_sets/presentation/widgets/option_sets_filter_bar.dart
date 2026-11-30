@@ -13,10 +13,6 @@ class OptionSetsFilterBar {
   };
   static const sortOptions = [
     FilterBarSortOption(key: 'name', label: OptionSetsKeys.sortByName),
-    FilterBarSortOption(
-      key: 'optionCount',
-      label: OptionSetsKeys.sortByOptionCount,
-    ),
   ];
   static List<FilterBarFilter> activeFilters(
     BuildContext context,
