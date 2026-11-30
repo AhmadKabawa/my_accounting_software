@@ -88,6 +88,13 @@ enum CategoriesKeys implements AppKey {
     en: 'Search and filter results are shown flat, with the category path.',
   ),
   childrenCount(ar: '{count} فرعي', en: '{count} sub'),
+  enterCategory(ar: 'دخول إلى التصنيفات الفرعية', en: 'Open subcategories'),
+  childLevel(ar: 'فرعي L{level}', en: 'Child L{level}'),
+  maxDepthExceeded(
+    ar: 'لا يمكن إضافة هذا التصنيف أو نقله: الحد الأقصى للهرمية 6 مستويات.',
+    en: 'This category cannot be added or moved: the hierarchy is limited to 6 levels.',
+  ),
+  backToParent(ar: 'رجوع إلى الأب', en: 'Back to parent'),
   productsCount(ar: '{count} منتج', en: '{count} products'),
   slugLabel(ar: 'الرابط: {slug}', en: 'Slug: {slug}'),
   topLevel(ar: 'رئيسي', en: 'Top level'),
