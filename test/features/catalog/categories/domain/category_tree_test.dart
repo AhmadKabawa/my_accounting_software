@@ -140,6 +140,20 @@ void main() {
     expect(tree.canPlaceCategory(8, 7), isTrue);
   });
 
+  test('handles a seven-level legacy tree and many direct children', () {
+    final categories = [
+      for (var id = 1; id <= 7; id++)
+        _category(id, parentId: id == 1 ? null : id - 1),
+      for (var id = 100; id < 200; id++) _category(id, parentId: 1),
+    ];
+    final tree = CategoryTree(categories);
+
+    expect(tree.depthOf(7), 6);
+    expect(tree.visibleChildren(1), hasLength(101));
+    expect(tree.visibleChildren(1).every((node) => node.depth == 1), isTrue);
+    expect(tree.canCreateUnder(6), isFalse);
+  });
+
   test('promotes orphan rows and repairs cycles without losing categories', () {
     final tree = CategoryTree([
       _category(1, parentId: 2),
