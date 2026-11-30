@@ -8,6 +8,7 @@ abstract final class ProductTypeLinksEndpoints {
   static const careInstructionLinks = AppEndpoint(
     '/rest/v1/product_type_care_instructions',
   );
+  static const careInstructions = AppEndpoint('/rest/v1/care_instructions');
   static const optionSetLinks = AppEndpoint(
     '/rest/v1/product_type_option_sets',
   );
