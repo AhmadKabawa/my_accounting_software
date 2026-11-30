@@ -237,6 +237,7 @@ void main() {
       await tester.tap(find.text(ShellKeys.overview.en));
       await settle(tester);
       expect(find.text('Second'), findsOneWidget);
+      expect(find.text('Child'), findsNothing);
     });
 
     testWidgets('a heading folds on its own and the choice is saved', (

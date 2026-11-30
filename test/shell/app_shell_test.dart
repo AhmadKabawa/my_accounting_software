@@ -262,7 +262,7 @@ void main() {
 
   group('sidebar rail interactions', () {
     testWidgets(
-      'reselecting the active module on a detail route preserves that route',
+      'reselecting the active module on a configured child route returns to its root',
       (tester) async {
         final env = await _pump(
           tester,
@@ -276,7 +276,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.work_outline));
         await tester.pumpAndSettle();
 
-        expect(_location(env.router), '/branch-0/details');
+        expect(_location(env.router), '/branch-0');
       },
     );
 

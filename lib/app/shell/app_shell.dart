@@ -271,6 +271,7 @@ class AppShell extends StatelessWidget {
         ],
         activePath: _activePath(context),
         onChildSelected: (path) => context.go(path),
+        onOverviewSelected: () => _select(context, visible, current),
       ),
     );
 
@@ -389,6 +390,7 @@ class _PersistedDoubleSidebar extends StatefulWidget {
     this.settingsManager,
     this.activePath,
     this.onChildSelected,
+    this.onOverviewSelected,
   });
 
   final List<NavBarItem> items;
@@ -409,6 +411,7 @@ class _PersistedDoubleSidebar extends StatefulWidget {
   final String? activePath;
 
   final ValueChanged<String>? onChildSelected;
+  final VoidCallback? onOverviewSelected;
 
   @override
   State<_PersistedDoubleSidebar> createState() =>
@@ -505,8 +508,19 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     // command. In particular, never reset a sub-page/detail to the module
     // overview just because its rail icon was tapped.
     if (index == widget.activeIndex) {
-      if (_restored && widget.collapsible && _hasPanel(index)) {
-        _toggle();
+      final hasActiveChild = widget.items[index].children.any(
+        (child) => AppSidebar.isChildActive(child, widget.activePath),
+      );
+      if (hasActiveChild) {
+        // From a sub-page, the module icon is the shortcut back to its root.
+        widget.onIndexChanged(index);
+      } else if (_hasPanel(index)) {
+        // At the module root, the icon controls the panel only.
+        if (_restored && widget.collapsible) _toggle();
+      } else {
+        // A destination without sub-pages is itself the page. Reselecting it
+        // resets to its branch root and runs the unsaved-changes guard.
+        widget.onIndexChanged(index);
       }
       return;
     }
@@ -547,6 +561,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     items: widget.items,
     activeIndex: widget.activeIndex,
     onIndexChanged: _onItem,
+    onOverviewSelected: widget.onOverviewSelected,
     body: widget.body,
     collapsed: _collapsed,
     overlay: widget.overlay,
