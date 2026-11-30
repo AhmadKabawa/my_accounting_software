@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
@@ -114,12 +115,14 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       rowId: (item) => item.careInstruction.id,
       searchText: (item) =>
           '${item.careInstruction.name} ${item.careInstruction.code} '
-          '${careTypeLabel(item.careInstruction.careType)}',
+          '${careTypeLabel(item.careInstruction.careType).tr(context: context)}',
       compare: (a, b, key) => switch (key) {
         'name' => a.careInstruction.name.compareTo(b.careInstruction.name),
         'careType' => careTypeLabel(
           a.careInstruction.careType,
-        ).compareTo(careTypeLabel(b.careInstruction.careType)),
+        ).tr(context: context).compareTo(
+          careTypeLabel(b.careInstruction.careType).tr(context: context),
+        ),
         'required' => a.isRequired == b.isRequired
             ? 0
             : a.isRequired
