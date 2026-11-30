@@ -514,7 +514,6 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         current.productTypeId,
         link.careInstruction.id,
       ),
-      section: ProductTypeDetailsSection.careInstructions,
     );
   }
 
@@ -565,9 +564,5 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       },
     );
   }
-
-  ProductTypeDetailsLoaded? get _loaded => state is ProductTypeDetailsLoaded
-      ? state as ProductTypeDetailsLoaded
-      : null;
 
 }
