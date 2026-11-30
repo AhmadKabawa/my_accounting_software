@@ -21,7 +21,6 @@ abstract interface class ProductTypeLinksRemoteDataSource {
   Future<ApiResult<Unit>> patchSizeGroupLink(int id, Map<String, dynamic> body);
   Future<ApiResult<Unit>> deleteSizeGroupLink(int id);
   Future<ApiResult<Unit>> deleteSizeGroupLinks(int productTypeId, List<int> linkIds);
-  Future<ApiResult<Unit>> deleteSizeGroupLinks(int productTypeId, List<int> linkIds);
   Future<ApiResult<Unit>> createAttributeLink(Map<String, dynamic> body);
   Future<ApiResult<Unit>> patchAttributeLink(
     int productTypeId,
