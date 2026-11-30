@@ -130,11 +130,14 @@ class CategoryTree {
 
   bool canCreateUnder(int? parentId) {
     if (parentId == null) return true;
+    if (!_byId.containsKey(parentId)) return false;
     return depthOf(parentId) + 2 <= maxDepth;
   }
 
   bool canPlaceCategory(int categoryId, int? parentId) {
+    if (!_byId.containsKey(categoryId)) return false;
     if (parentId == null) return subtreeHeight(categoryId) + 1 <= maxDepth;
+    if (!_byId.containsKey(parentId)) return false;
     if (parentId == categoryId || descendantIds(categoryId).contains(parentId)) {
       return false;
     }
@@ -201,7 +204,7 @@ class CategoryTree {
       if (entry.value.isNotEmpty) entry.key,
   };
 
-  /// Roots start open, so the first two levels show.
+  /// Default for legacy tree projections; the main category list uses drill-in.
   Set<int> get defaultExpandedIds => {
     for (final root in _roots)
       if (childrenOf(root.id).isNotEmpty) root.id,
