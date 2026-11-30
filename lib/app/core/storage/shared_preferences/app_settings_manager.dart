@@ -83,7 +83,7 @@ class AppSettingsManager {
     return raw.split(',').where((id) => id.isNotEmpty).toSet();
   }
 
-  /// Sidebar headings the user folded; every heading is open by default.
+  /// Sidebar headings the user folded; the first titled group opens by default.
   Future<void> setSidebarClosedGroups(Set<String> ids) async {
     await storage.write<String>(
       StorageKeys.sidebarClosedGroups,
