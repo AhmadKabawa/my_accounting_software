@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/extensions/access_extension.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -271,7 +271,7 @@ Widget buildCategoriesDataSection(
       valueListenable: data.cubit.selectedId,
       builder: (context, selectedId, _) {
         final tree = data.cubit.tree;
-        final selectedNode = selectedId == null ? null : tree?.byId(selectedId);
+        final selectedNode = selectedId == null ? null : tree?.nodeById(selectedId);
         final selectedVisible = data.rows.any((row) => row.id == selectedId);
         if (selectedNode == null ||
             tree == null ||
