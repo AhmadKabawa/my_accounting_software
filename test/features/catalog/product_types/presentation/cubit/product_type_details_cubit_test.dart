@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -80,6 +82,58 @@ void main() {
     expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
   });
 
+  test('initial header and four link requests are started in parallel', () async {
+    final gate = Completer<void>();
+    types.gate = gate;
+    links.gate = gate;
+
+    final loading = cubit.load(9);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(types.calls, ['get-type']);
+    expect(links.calls, containsAll([
+      'get-size-groups',
+      'get-attributes',
+      'get-option-sets',
+      'get-care-instructions',
+    ]));
+    gate.complete();
+    await loading;
+    expect(cubit.state, isA<ProductTypeDetailsLoaded>());
+  });
+
+  test('a failed relationship section does not fail the details page', () async {
+    links.attributeFailure = const ProductTypeDefaultSizeGroupConflictFailure();
+
+    await cubit.load(9);
+
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(state.section(ProductTypeDetailsSection.attributes).status,
+        ProductTypeSectionStatus.failed);
+    expect(state.section(ProductTypeDetailsSection.attributes).failure,
+        isA<ProductTypeDefaultSizeGroupConflictFailure>());
+    expect(state.section(ProductTypeDetailsSection.sizeGroups).status,
+        ProductTypeSectionStatus.loaded);
+  });
+
+  test('an older section response cannot replace a newer response', () async {
+    await cubit.load(9);
+    final oldRequest = Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>();
+    final newRequest = Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>();
+    links.sizeGroupRequests.add(oldRequest);
+    links.sizeGroupRequests.add(newRequest);
+
+    final older = cubit.reloadSection(ProductTypeDetailsSection.sizeGroups);
+    final newer = cubit.reloadSection(ProductTypeDetailsSection.sizeGroups);
+    newRequest.complete(Right([_sizeGroup(id: 22, genderId: null, isDefault: false)]));
+    await newer;
+    oldRequest.complete(Right([_sizeGroup(id: 11, genderId: null, isDefault: false)]));
+    await older;
+
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(state.sizeGroups.single.id, 22);
+  });
+
   test('rejects a second default size group for the null gender', () async {
     links.sizeGroups = [_sizeGroup(id: 1, genderId: null, isDefault: true)];
     await cubit.load(9);
@@ -140,11 +194,18 @@ ProductTypeSizeGroupLink _sizeGroup({
 );
 
 class _FakeTypesRepository implements ProductTypesRepository {
+  Completer<void>? gate;
+  final List<String> calls = [];
+
   @override
   bool get usageCountsAvailable => true;
 
   @override
-  Future<Either<Failure, ProductType>> getById(int id) async => Right(_type());
+  Future<Either<Failure, ProductType>> getById(int id) async {
+    calls.add('get-type');
+    await gate?.future;
+    return Right(_type());
+  }
 
   @override
   Future<Either<Failure, PaginatedResult<ProductType>>> getPage(
@@ -176,26 +237,39 @@ class _FakeTypesRepository implements ProductTypesRepository {
 class _FakeLinksRepository implements ProductTypeLinksRepository {
   List<ProductTypeSizeGroupLink> sizeGroups = [];
   final List<String> calls = [];
+  Completer<void>? gate;
+  Failure? attributeFailure;
+  final List<Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>> sizeGroupRequests = [];
   int createSizeGroupCalls = 0;
 
   @override
   Future<Either<Failure, List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(
     int id,
-  ) async { calls.add('get-size-groups'); return Right(sizeGroups); }
+  ) async {
+    calls.add('get-size-groups');
+    await gate?.future;
+    if (sizeGroupRequests.isNotEmpty) return sizeGroupRequests.removeAt(0).future;
+    return Right(sizeGroups);
+  }
 
   @override
   Future<Either<Failure, List<ProductTypeAttributeLink>>> getAttributeLinks(
     int id,
-  ) async { calls.add('get-attributes'); return const Right([]); }
+  ) async {
+    calls.add('get-attributes');
+    await gate?.future;
+    final failure = attributeFailure;
+    return failure == null ? const Right([]) : Left(failure);
+  }
 
   @override
   Future<Either<Failure, List<ProductTypeOptionSetLink>>> getOptionSetLinks(
     int id,
-  ) async { calls.add('get-option-sets'); return const Right([]); }
+  ) async { calls.add('get-option-sets'); await gate?.future; return const Right([]); }
 
   @override
   Future<Either<Failure, List<ProductTypeCareInstructionLink>>>
-  getCareInstructionLinks(int id) async { calls.add('get-care-instructions'); return const Right([]); }
+  getCareInstructionLinks(int id) async { calls.add('get-care-instructions'); await gate?.future; return const Right([]); }
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
