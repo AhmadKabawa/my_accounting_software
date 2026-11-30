@@ -5,11 +5,11 @@ void main() {
   test('attribute sort field and direction are query state', () {
     const query = AttributeListQuery();
     final sorted = query.withSort(
-      field: AttributeSortField.usage,
+      field: AttributeSortField.type,
       ascending: false,
     );
 
-    expect(sorted.sortField, AttributeSortField.usage);
+    expect(sorted.sortField, AttributeSortField.type);
     expect(sorted.sortAscending, isFalse);
     expect(sorted.page, 1);
     expect(AttributeSortField.tryParse('type'), AttributeSortField.type);
