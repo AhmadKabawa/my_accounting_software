@@ -285,7 +285,7 @@ void main() {
   });
 
   group('tapping the page already shown (desktop)', () {
-    testWidgets('the module icon at its root folds and unfolds the panel', (
+    testWidgets('a single tap on the selected module folds and unfolds its panel', (
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
