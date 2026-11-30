@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/entity/color_list_query.dart';
+import 'package:accounting_software/app/features/catalog/colors/domain/colors_capabilities.dart';
 import 'package:accounting_software/app/features/catalog/colors/presentation/localization/colors_keys.dart';
 
 class ColorsFilterBar extends StatelessWidget {
@@ -27,11 +28,13 @@ class ColorsFilterBar extends StatelessWidget {
     ColorStatusFilter.inactive => ColorsKeys.inactive,
   };
 
-  static const sortOptions = [
+  static final sortOptions = [
     FilterBarSortOption(key: 'order', label: ColorsKeys.sortByOrder),
     FilterBarSortOption(key: 'name', label: ColorsKeys.sortByName),
     FilterBarSortOption(key: 'newest', label: ColorsKeys.sortByNewest),
     FilterBarSortOption(key: 'code', label: ColorsKeys.sortByCode),
+    if (ColorsCapabilities.serverHue)
+      const FilterBarSortOption(key: 'hue', label: ColorsKeys.sortByHue),
   ];
 
   static List<FilterBarFilter> activeFilters(
