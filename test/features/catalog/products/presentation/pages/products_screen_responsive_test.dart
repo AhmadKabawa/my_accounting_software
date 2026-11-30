@@ -39,19 +39,146 @@ class _AccessRepository implements AccessRepository {
       posTerminals: [],
     ),
   );
-  testWidgets('shows a dedicated no-results state for an active search', (tester) async {
-    useTranslations(const Locale('en'));
-    final products = _ProductsRepository()
-      ..response = const Right(PaginatedResult<Product>(items: [], totalCount: 0, currentPage: 1, totalPages: 0));
-    final lookups = _LookupRepository();
-    sl.registerFactory<FlashMessages>(FlashMessages.new);
-    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-    sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>((query, _) => ProductsListCubit(
+}
+
+class _ProductsRepository implements ProductsRepository {
+  Either<Failure, PaginatedResult<Product>> response = const Right(
+    PaginatedResult<Product>(
+      items: [
+        Product(
+          id: 1,
+          name: 'Beach set',
+          modelCode: 'BEACH-01',
+          status: ProductStatus.draft,
+          brandName: 'VAUDE',
+          productTypeName: 'Swimwear',
+          variantCount: 3,
+        ),
+      ],
+      totalCount: 1,
+      currentPage: 1,
+      totalPages: 1,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, PaginatedResult<Product>>> getProducts(
+    ProductListQuery query,
+  ) async => response;
+}
+
+class _LookupRepository implements CatalogLookupRepository {
+  @override
+  Future<Either<Failure, List<CatalogLookup>>> getLookup(
+    CatalogLookupKind kind,
+  ) async => Right(
+    kind == CatalogLookupKind.brands
+        ? const [CatalogLookup(id: 2, name: 'VAUDE')]
+        : const [CatalogLookup(id: 3, name: 'Swimwear')],
+  );
+}
+
+void _registerDependencies(
+  _ProductsRepository products,
+  _LookupRepository lookups,
+) {
+  sl.registerFactory<FlashMessages>(FlashMessages.new);
+  sl.registerSingleton<AppSettingsManager>(
+    AppSettingsManager(storage: MemoryStorage()),
+  );
+  sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>(
+    (query, _) => ProductsListCubit(
       getProducts: GetProductsUseCase(products),
       flashMessages: sl<FlashMessages>(),
       initialQuery: query,
-    ));
-    sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
+    ),
+  );
+  sl.registerFactory<GetCatalogLookupUseCase>(
+    () => GetCatalogLookupUseCase(lookups),
+  );
+}
+
+Widget _screen() => BlocProvider<AccessCubit>(
+  create: (_) =>
+      AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))
+        ..load(),
+  child: const Scaffold(body: ProductsScreen()),
+);
+
+void main() {
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+      for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+        for (final dark in [false, true]) {
+          for (final textScale in [1.0, 1.5]) {
+            testWidgets(
+              'products list $locale $width $direction dark=$dark scale=$textScale',
+              (tester) async {
+                useTranslations(locale);
+                _registerDependencies(
+                  _ProductsRepository(),
+                  _LookupRepository(),
+                );
+                addTearDown(() async => sl.reset());
+
+                await pumpScreenMatrix(
+                  tester,
+                  width: width,
+                  direction: direction,
+                  dark: dark,
+                  textScale: textScale,
+                  home: _screen(),
+                );
+
+                expect(find.byType(ProductsScreen), findsOneWidget);
+                expect(find.text('Beach set'), findsWidgets);
+                expect(find.text('New product'), findsNothing);
+                expect(find.textContaining('{'), findsNothing);
+                expect(tester.takeException(), isNull);
+              },
+            );
+          }
+        }
+      }
+    }
+  }
+
+  testWidgets('permission failure is rendered as an error, not an empty list', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    final products = _ProductsRepository()
+      ..response = const Left(PermissionFailure());
+    _registerDependencies(products, _LookupRepository());
+    addTearDown(() async => sl.reset());
+
+    await pumpScreenMatrix(
+      tester,
+      width: 1200,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: _screen(),
+    );
+
+    expect(find.text('No products'), findsNothing);
+    expect(find.text('No matching products'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows a dedicated no-results state for an active search', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    final products = _ProductsRepository()
+      ..response = const Right(
+        PaginatedResult<Product>(
+          items: [],
+          totalCount: 0,
+          currentPage: 1,
+          totalPages: 0,
+        ),
+      );
+    _registerDependencies(products, _LookupRepository());
     addTearDown(() async => sl.reset());
 
     await pumpScreenMatrix(
@@ -60,33 +187,65 @@ class _AccessRepository implements AccessRepository {
       direction: TextDirection.ltr,
       dark: false,
       home: BlocProvider<AccessCubit>(
-        create: (_) => AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))..load(),
-        child: const Scaffold(body: ProductsScreen(initialQuery: ProductListQuery(search: 'missing'))),
+        create: (_) =>
+            AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))
+              ..load(),
+        child: const Scaffold(
+          body: ProductsScreen(
+            initialQuery: ProductListQuery(search: 'missing'),
+          ),
+        ),
       ),
     );
+
     expect(find.text('No matching products'), findsOneWidget);
     expect(find.text('No products'), findsNothing);
   });
 
-  testWidgets('long product names remain safe on compact RTL screens', (tester) async {
+  testWidgets('shows the empty state when the catalog has no products', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    final products = _ProductsRepository()
+      ..response = const Right(
+        PaginatedResult<Product>(
+          items: [],
+          totalCount: 0,
+          currentPage: 1,
+          totalPages: 0,
+        ),
+      );
+    _registerDependencies(products, _LookupRepository());
+    addTearDown(() async => sl.reset());
+
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: _screen(),
+    );
+
+    expect(find.text('No products'), findsOneWidget);
+  });
+
+  testWidgets('long product names remain safe on compact RTL screens', (
+    tester,
+  ) async {
     useTranslations(const Locale('ar'));
     final longName = List.filled(40, 'منتج رياضي').join(' ');
     final products = _ProductsRepository()
-      ..response = Right(PaginatedResult<Product>(
-        items: [Product(id: 8, name: longName, status: ProductStatus.published)],
-        totalCount: 1,
-        currentPage: 1,
-        totalPages: 1,
-      ));
-    final lookups = _LookupRepository();
-    sl.registerFactory<FlashMessages>(FlashMessages.new);
-    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-    sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>((query, _) => ProductsListCubit(
-      getProducts: GetProductsUseCase(products),
-      flashMessages: sl<FlashMessages>(),
-      initialQuery: query,
-    ));
-    sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
+      ..response = Right(
+        PaginatedResult<Product>(
+          items: [
+            Product(id: 8, name: longName, status: ProductStatus.published),
+          ],
+          totalCount: 1,
+          currentPage: 1,
+          totalPages: 1,
+        ),
+      );
+    _registerDependencies(products, _LookupRepository());
     addTearDown(() async => sl.reset());
 
     await pumpScreenMatrix(
@@ -95,106 +254,9 @@ class _AccessRepository implements AccessRepository {
       direction: TextDirection.rtl,
       dark: true,
       textScale: 1.5,
-      home: BlocProvider<AccessCubit>(
-        create: (_) => AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))..load(),
-        child: const Scaffold(body: ProductsScreen()),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-  });
-}
-
-class _ProductsRepository implements ProductsRepository {
-  Either<Failure, PaginatedResult<Product>> response = const Right(PaginatedResult<Product>(
-    items: [Product(id: 1, name: 'Beach set', modelCode: 'BEACH-01', status: ProductStatus.draft, brandName: 'VAUDE', productTypeName: 'Swimwear', variantCount: 3)],
-    totalCount: 1,
-    currentPage: 1,
-    totalPages: 1,
-  ));
-  @override
-  Future<Either<Failure, PaginatedResult<Product>>> getProducts(ProductListQuery query) async => response;
-}
-
-class _LookupRepository implements CatalogLookupRepository {
-  @override
-  Future<Either<Failure, List<CatalogLookup>>> getLookup(CatalogLookupKind kind) async =>
-      Right(kind == CatalogLookupKind.brands
-          ? const [CatalogLookup(id: 2, name: 'VAUDE')]
-          : const [CatalogLookup(id: 3, name: 'Swimwear')]);
-}
-
-void main() {
-  for (final locale in const [Locale('en'), Locale('ar')]) {
-  for (final width in [360.0, 600.0, 900.0, 1200.0]) {
-    for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
-      for (final dark in [false, true]) {
-        for (final textScale in [1.0, 1.5]) {
-          testWidgets('products list $locale $width $direction dark=$dark scale=$textScale', (tester) async {
-            useTranslations(locale);
-            final products = _ProductsRepository();
-            final lookups = _LookupRepository();
-            sl.registerFactory<FlashMessages>(FlashMessages.new);
-            sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-            sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>((query, _) => ProductsListCubit(
-              getProducts: GetProductsUseCase(products),
-              flashMessages: sl<FlashMessages>(),
-              initialQuery: query,
-            ));
-            sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
-            addTearDown(() async => sl.reset());
-
-            await pumpScreenMatrix(
-              tester,
-              width: width,
-              direction: direction,
-              dark: dark,
-              textScale: textScale,
-              home: BlocProvider<AccessCubit>(
-                create: (_) => AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))..load(),
-                child: const Scaffold(body: ProductsScreen()),
-              ),
-            );
-
-            expect(find.byType(ProductsScreen), findsOneWidget);
-            expect(find.text('Beach set'), findsWidgets);
-            expect(find.text('New product'), findsNothing);
-            expect(find.textContaining('{'), findsNothing);
-            expect(tester.takeException(), isNull);
-          });
-        }
-      }
-    }
-  }
-  }
-
-  testWidgets('permission failure is rendered as an error, not an empty list', (tester) async {
-    useTranslations(const Locale('en'));
-    final products = _ProductsRepository()..response = const Left(PermissionFailure());
-    final lookups = _LookupRepository();
-    sl.registerFactory<FlashMessages>(FlashMessages.new);
-    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-    sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>((query, _) => ProductsListCubit(
-      getProducts: GetProductsUseCase(products),
-      flashMessages: sl<FlashMessages>(),
-      initialQuery: query,
-    ));
-    sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
-    addTearDown(() async => sl.reset());
-
-    await pumpScreenMatrix(
-      tester,
-      width: 1200,
-      direction: TextDirection.ltr,
-      dark: false,
-      home: BlocProvider<AccessCubit>(
-        create: (_) => AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))..load(),
-        child: const Scaffold(body: ProductsScreen()),
-      ),
+      home: _screen(),
     );
 
-    expect(find.text('No products'), findsNothing);
-    expect(find.text('No matching products'), findsNothing);
     expect(tester.takeException(), isNull);
   });
-
 }
