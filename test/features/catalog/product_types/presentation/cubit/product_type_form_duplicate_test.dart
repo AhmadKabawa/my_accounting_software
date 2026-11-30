@@ -225,6 +225,23 @@ class _LinksRepository implements ProductTypeLinksRepository {
   }
 
   @override
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getCareInstructionOptions() async => const Right([]);
+
+  @override
+  Future<Either<Failure, Unit>> patchCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+    Map<String, dynamic> body,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+  ) async => const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(
     int productTypeId,
   ) async {
