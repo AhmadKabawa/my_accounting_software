@@ -6,7 +6,7 @@ enum ProductTypeStatusFilter { all, active, inactive }
 enum ProductTypeSortField {
   name,
   sortOrder,
-  usage;
+  ;
 
   static ProductTypeSortField? tryParse(String? value) {
     for (final field in values) {
