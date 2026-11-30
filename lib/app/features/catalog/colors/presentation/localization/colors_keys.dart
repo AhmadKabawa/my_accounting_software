@@ -128,6 +128,7 @@ enum ColorsKeys implements AppKey {
   sortByName(ar: 'الاسم', en: 'Name'),
   sortByNewest(ar: 'الأحدث', en: 'Newest'),
   sortByCode(ar: 'الاختصار', en: 'Abbreviation'),
+  sortByHue(ar: 'درجة اللون', en: 'Hue'),
   duplicate(ar: 'مضاعفة', en: 'Duplicate'),
   duplicateTitle(ar: 'مضاعفة لون', en: 'Duplicate color'),
   duplicateSuffix(ar: '(نسخة)', en: '(Copy)'),
