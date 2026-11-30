@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -33,6 +34,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
         .where((item) => !linkedIds.contains(item.id))
         .toList(growable: false);
     final cubit = context.read<ProductTypeDetailsCubit>();
+    final optionState = state.optionState(ProductTypeDetailsSection.attributes);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -41,7 +43,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
             ProductTypesKeys.attributes,
             state.attributes.length,
           ),
-          if (canManage && options.isNotEmpty)
+          if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty)
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addAttribute,
@@ -55,15 +57,17 @@ class ProductTypeAttributesSection extends StatelessWidget {
               clearable: false,
               enabled: !state.processing.contains('attribute-add'),
             )
-          else if (canManage)
+          else if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.attributes.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noAvailableOptions,
-              descriptionKey: ProductTypesKeys.noAvailableOptions,
+              titleKey: ProductTypesKeys.noAttributesDefined,
+              descriptionKey: ProductTypesKeys.noAttributesDefined,
               compact: true,
             ),
+          if (optionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
+          if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null) InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
           context.ui.spacing.gap(AppSpacing.sm),
-          if (state.attributes.isEmpty)
+          if (state.attributes.isEmpty && !(optionState.status == ProductTypeSectionStatus.loaded && state.attributeOptions.isEmpty))
             const AppEmptyState(
               icon: AppIcons.catalog,
               titleKey: ProductTypesKeys.noAttributes,
