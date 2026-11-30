@@ -18,6 +18,8 @@ class SortFieldButton extends StatelessWidget {
     required this.onSelect,
     required this.onDirection,
     required this.onMoveUp,
+    required this.onMoveDown,
+    required this.showMoveControls,
     required this.expandField,
   });
 
@@ -27,6 +29,8 @@ class SortFieldButton extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback? onDirection;
   final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+  final bool showMoveControls;
   final bool expandField;
 
   @override
@@ -83,11 +87,11 @@ class SortFieldButton extends StatelessWidget {
             label: option.label,
             selected: option.key == current?.key,
             closeOnActivate: false,
-            onPressed: isUsedElsewhere(option.key)
+            onPressed: !option.enabled || isUsedElsewhere(option.key)
                 ? null
                 : () => onSelect(option.key),
           ),
-        if (onMoveUp != null) ...[
+        if (showMoveControls) ...[
           Divider(
             color: colors.outlineVariant,
             height: AppSpacing.sm.of(context),
@@ -98,6 +102,12 @@ class SortFieldButton extends StatelessWidget {
             icon: AppIcons.moveSortUp,
             closeOnActivate: false,
             onPressed: onMoveUp,
+          ),
+          AppDropdownItem(
+            label: CatalogUiKeys.moveSortDown,
+            icon: AppIcons.expand,
+            closeOnActivate: false,
+            onPressed: onMoveDown,
           ),
         ],
       ],

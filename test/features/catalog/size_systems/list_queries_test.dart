@@ -72,17 +72,14 @@ void main() {
   });
 
   group('CatalogSizeListQuery and ordering', () {
-    test(
-      'is scoped to its group and sorts by the natural order by default',
-      () {
-        const query = CatalogSizeListQuery(sizeGroupId: 4);
-        expect(query.sizeGroupId, 4);
-        expect(
-          SizesRemoteDataSourceImpl.order(query),
-          'sort_order.asc,numeric_value.asc.nullslast,id.asc',
-        );
-      },
-    );
+    test('is scoped to its group and orders only by the chosen field', () {
+      const query = CatalogSizeListQuery(sizeGroupId: 4);
+      expect(query.sizeGroupId, 4);
+      expect(
+        SizesRemoteDataSourceImpl.order(query),
+        'sort_order.asc.nullslast,id.asc.nullslast',
+      );
+    });
 
     test('other sorts keep id as the tie-breaker', () {
       const query = CatalogSizeListQuery(sizeGroupId: 4);
@@ -90,13 +87,13 @@ void main() {
         SizesRemoteDataSourceImpl.order(
           query.withSort(CatalogSizeSortField.name, false),
         ),
-        'name.desc,id.asc',
+        'name.desc.nullslast,sort_order.asc.nullslast,id.asc.nullslast',
       );
       expect(
         SizesRemoteDataSourceImpl.order(
           query.withSort(CatalogSizeSortField.value, true),
         ),
-        'numeric_value.asc.nullslast,id.asc',
+        'numeric_value.asc.nullslast,sort_order.asc.nullslast,id.asc.nullslast',
       );
     });
   });

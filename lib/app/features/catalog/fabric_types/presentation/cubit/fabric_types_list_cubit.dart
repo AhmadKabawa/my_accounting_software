@@ -58,7 +58,7 @@ class FabricTypesListCubit
   Future<void> setStatus(FabricTypeStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setSort(FabricTypeSortField field, bool ascending) =>
-      setSorts([FabricTypeSort(field, ascending)]);
+      applyQueryAndLoad(state.query.withSort(field, ascending));
   Future<void> setSorts(List<FabricTypeSort> sorts) =>
       applyQueryAndLoad(state.query.withSorts(sorts));
   Future<void> setCategory(FabricCategory? value) => applyQueryAndLoad(

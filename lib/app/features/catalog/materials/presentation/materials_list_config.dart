@@ -53,7 +53,7 @@ get materialsListConfig => CrudListConfig(
     ]),
     applyTable: (c, s) {
       final field = MaterialSortField.tryParse(s.key);
-      if (field != null) c.setSorts([MaterialSort(field, s.ascending)]);
+      if (field != null) c.setSort(field, s.ascending);
     },
   ),
   filterControls: (slot) => [

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 enum GenderStatusFilter { all, active, inactive }
 
@@ -31,9 +32,7 @@ class GenderListQuery extends Equatable implements PagedQuery<GenderListQuery> {
   const GenderListQuery({
     this.search = '',
     this.status = GenderStatusFilter.all,
-    this.sortField = GenderSortField.order,
-    this.sortAscending = true,
-    this.thenSorts = const [],
+    this.sortCriteria = const SortCriteria.single(GenderSortField.order),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -41,17 +40,17 @@ class GenderListQuery extends Equatable implements PagedQuery<GenderListQuery> {
   @override
   final String search;
   final GenderStatusFilter status;
-  final GenderSortField sortField;
-  final bool sortAscending;
-  final List<GenderSort> thenSorts;
+  final SortCriteria<GenderSortField> sortCriteria;
+  GenderSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
   final int pageSize;
 
   List<GenderSort> get sorts => [
-    GenderSort(sortField, sortAscending),
-    ...thenSorts,
+    for (final criterion in sortCriteria.criteria)
+      GenderSort(criterion.field, criterion.ascending),
   ];
   @override
   bool get hasActiveFilters =>
@@ -68,46 +67,41 @@ class GenderListQuery extends Equatable implements PagedQuery<GenderListQuery> {
   GenderListQuery withSorts(List<GenderSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
     return copyWith(
-      sortField: values.first.field,
-      sortAscending: values.first.ascending,
-      thenSorts: values.skip(1).toList(),
+      sortCriteria: SortCriteria.of([
+        for (final value in values)
+          SortCriterion(
+            value.field,
+            value.ascending
+                ? SortDirection.ascending
+                : SortDirection.descending,
+          ),
+      ]),
       page: 1,
     );
   }
 
+  GenderListQuery withSort(GenderSortField field, bool ascending) => withSorts([
+    GenderSort(field, ascending),
+    for (final criterion in sorts)
+      if (criterion.field != field) criterion,
+  ]);
+
   bool hasSameSorts(List<GenderSort> values) =>
-      values.isNotEmpty &&
-      sortField == values.first.field &&
-      sortAscending == values.first.ascending &&
-      thenSorts.length == values.skip(1).length &&
-      thenSorts.asMap().entries.every(
-        (entry) => entry.value == values.skip(1).elementAt(entry.key),
-      );
+      values.length == sorts.length &&
+      values.asMap().entries.every((entry) => entry.value == sorts[entry.key]);
   GenderListQuery copyWith({
     String? search,
     GenderStatusFilter? status,
-    GenderSortField? sortField,
-    bool? sortAscending,
-    List<GenderSort>? thenSorts,
+    SortCriteria<GenderSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => GenderListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
   @override
-  List<Object?> get props => [
-    search,
-    status,
-    sortField,
-    sortAscending,
-    thenSorts,
-    page,
-    pageSize,
-  ];
+  List<Object?> get props => [search, status, sortCriteria, page, pageSize];
 }

@@ -2,16 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
 
 void main() {
-  test('withSort equals withSorts for every field and direction', () {
-    const base = BrandListQuery(
-      page: 4,
-      thenSorts: [BrandSort(BrandSortField.updated, false)],
-    );
+  test('withSort updates the primary field and direction', () {
+    const base = BrandListQuery(page: 4);
     for (final field in BrandSortField.values) {
       for (final ascending in [true, false]) {
-        final expected = base.withSort(field: field, ascending: ascending);
-        final actual = base.withSorts([BrandSort(field, ascending)]);
-        expect(actual, expected, reason: '${field.name}, ascending=$ascending');
+        final actual = base.withSort(field: field, ascending: ascending);
+        expect(actual.sortField, field);
+        expect(actual.sortAscending, ascending);
+        expect(
+          actual.sorts.skip(1),
+          field == BrandSortField.name
+              ? isEmpty
+              : [const BrandSort(BrandSortField.name, true)],
+        );
       }
     }
   });
@@ -26,4 +29,22 @@ void main() {
     final query = const BrandListQuery().withSorts(expected);
     expect(query.sorts, expected);
   });
+
+  test(
+    'withSort promotes a criterion without discarding the remaining ones',
+    () {
+      final base = const BrandListQuery().withSorts([
+        const BrandSort(BrandSortField.status, false),
+        const BrandSort(BrandSortField.updated, true),
+      ]);
+
+      expect(
+        base.withSort(field: BrandSortField.updated, ascending: false).sorts,
+        [
+          const BrandSort(BrandSortField.updated, false),
+          const BrandSort(BrandSortField.status, false),
+        ],
+      );
+    },
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 enum CategoryStatusFilter {
   all,
@@ -38,8 +39,7 @@ class CategoryListQuery extends Equatable
     this.status = CategoryStatusFilter.all,
     this.level = CategoryLevelFilter.all,
     this.usage = CategoryUsageFilter.all,
-    this.sortField = CategorySortField.sortOrder,
-    this.sortAscending = true,
+    this.sortCriteria = const SortCriteria.single(CategorySortField.sortOrder),
     this.expandedIds,
     this.page = 1,
     this.flatPageSize = 25,
@@ -52,8 +52,9 @@ class CategoryListQuery extends Equatable
   final CategoryStatusFilter status;
   final CategoryLevelFilter level;
   final CategoryUsageFilter usage;
-  final CategorySortField sortField;
-  final bool sortAscending;
+  final SortCriteria<CategorySortField> sortCriteria;
+  CategorySortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   final Set<int>? expandedIds;
   @override
   final int page;
@@ -77,8 +78,11 @@ class CategoryListQuery extends Equatable
       value == page ? this : _copy(page: value);
 
   @override
-  CategoryListQuery cleared() =>
-      CategoryListQuery(expandedIds: expandedIds, flatPageSize: flatPageSize);
+  CategoryListQuery cleared() => CategoryListQuery(
+    sortCriteria: sortCriteria,
+    expandedIds: expandedIds,
+    flatPageSize: flatPageSize,
+  );
 
   CategoryListQuery withStatus(CategoryStatusFilter value) =>
       status == value ? this : _copy(status: value);
@@ -92,17 +96,23 @@ class CategoryListQuery extends Equatable
   CategoryListQuery withSort({
     required CategorySortField field,
     required bool ascending,
-  }) => sortField == field && sortAscending == ascending
-      ? this
-      : _copy(sortField: field, sortAscending: ascending);
+  }) => withSortCriteria(
+    sortCriteria.promote(
+      field,
+      ascending ? SortDirection.ascending : SortDirection.descending,
+      maxSorts: CategorySortField.values.length,
+    ),
+  );
+
+  CategoryListQuery withSortCriteria(SortCriteria<CategorySortField> value) =>
+      value == sortCriteria ? this : _copy(sortCriteria: value);
 
   CategoryListQuery withExpanded(Set<int>? ids) => CategoryListQuery(
     search: search,
     status: status,
     level: level,
     usage: usage,
-    sortField: sortField,
-    sortAscending: sortAscending,
+    sortCriteria: sortCriteria,
     expandedIds: ids,
     page: page,
     flatPageSize: flatPageSize,
@@ -115,18 +125,33 @@ class CategoryListQuery extends Equatable
     CategoryUsageFilter? usage,
     CategorySortField? sortField,
     bool? sortAscending,
+    SortCriteria<CategorySortField>? sortCriteria,
     int? page,
   }) => CategoryListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
     level: level ?? this.level,
     usage: usage ?? this.usage,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
+    sortCriteria:
+        sortCriteria ?? _updatedSortCriteria(sortField, sortAscending),
     expandedIds: expandedIds,
     page: page ?? 1,
     flatPageSize: flatPageSize,
   );
+
+  SortCriteria<CategorySortField> _updatedSortCriteria(
+    CategorySortField? field,
+    bool? ascending,
+  ) {
+    if (field == null && ascending == null) return sortCriteria;
+    return sortCriteria.promote(
+      field ?? sortField,
+      (ascending ?? sortAscending)
+          ? SortDirection.ascending
+          : SortDirection.descending,
+      maxSorts: CategorySortField.values.length,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -134,8 +159,7 @@ class CategoryListQuery extends Equatable
     status,
     level,
     usage,
-    sortField,
-    sortAscending,
+    sortCriteria,
     expandedIds,
     page,
     flatPageSize,

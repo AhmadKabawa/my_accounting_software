@@ -57,7 +57,7 @@ class MaterialsListCubit
   Future<void> setStatus(MaterialStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setSort(MaterialSortField field, bool ascending) =>
-      setSorts([MaterialSort(field, ascending)]);
+      applyQueryAndLoad(state.query.withSort(field, ascending));
   Future<void> setSorts(List<MaterialSort> sorts) =>
       applyQueryAndLoad(state.query.withSorts(sorts));
   Future<Either<Failure, Unit>> activate(int id) => runMutation(

@@ -26,7 +26,10 @@ void main() {
     final result = await repository.getColors(const ColorListQuery());
 
     expect(api.lastPath, '/rest/v1/colors');
-    expect(api.lastQueryParameters['order'], 'sort_order.asc,name.asc,id.asc');
+    expect(
+      api.lastQueryParameters['order'],
+      'sort_order.asc.nullslast,id.asc.nullslast',
+    );
     expect(api.lastQueryParameters.containsKey('or'), isFalse);
     expect(api.lastQueryParameters.containsKey('is_active'), isFalse);
     expect(api.usageQuery, {
@@ -59,14 +62,15 @@ void main() {
       const ColorListQuery(
         search: 'Na"vy',
         status: ColorStatusFilter.inactive,
-        sortField: ColorSortField.code,
-        sortAscending: false,
         page: 3,
         pageSize: 10,
-      ),
+      ).withSort(ColorSortField.code, false).withPage(3),
     );
 
-    expect(api.lastQueryParameters['order'], 'code.desc,name.asc,id.asc');
+    expect(
+      api.lastQueryParameters['order'],
+      'code.desc.nullslast,sort_order.asc.nullslast,id.asc.nullslast',
+    );
     expect(api.lastQueryParameters['is_active'], 'eq.false');
     expect(api.lastQueryParameters['or'], contains(r'Na\"vy'));
     expect(api.lastQueryParameters['or'], contains('code.ilike'));

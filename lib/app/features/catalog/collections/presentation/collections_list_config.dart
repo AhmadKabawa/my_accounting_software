@@ -55,7 +55,7 @@ get collectionsListConfig => CrudListConfig(
     ]),
     applyTable: (c, s) {
       final field = CollectionSortField.tryParse(s.key);
-      if (field != null) c.setSorts([CollectionSort(field, s.ascending)]);
+      if (field != null) c.setSort(field, s.ascending);
     },
   ),
   filterControls: (slot) => [

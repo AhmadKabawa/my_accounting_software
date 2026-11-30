@@ -1,8 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/features/catalog/units/domain/entity/catalog_unit.dart';
 
 enum UnitStatusFilter { all, active, inactive }
+
+enum UnitSortField { name }
 
 class UnitListQuery extends Equatable implements PagedQuery<UnitListQuery> {
   const UnitListQuery({
@@ -11,7 +14,7 @@ class UnitListQuery extends Equatable implements PagedQuery<UnitListQuery> {
     this.type,
     this.page = 1,
     this.pageSize = 25,
-    this.sortAscending = true,
+    this.sortCriteria = const SortCriteria.single(UnitSortField.name),
   });
   @override
   final String search;
@@ -21,7 +24,8 @@ class UnitListQuery extends Equatable implements PagedQuery<UnitListQuery> {
   final int page;
   @override
   final int pageSize;
-  final bool sortAscending;
+  final SortCriteria<UnitSortField> sortCriteria;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   bool get hasActiveFilters =>
       search.isNotEmpty || status != UnitStatusFilter.all || type != null;
@@ -30,7 +34,8 @@ class UnitListQuery extends Equatable implements PagedQuery<UnitListQuery> {
   @override
   UnitListQuery withPage(int value) => copyWith(page: value);
   @override
-  UnitListQuery cleared() => UnitListQuery(pageSize: pageSize);
+  UnitListQuery cleared() =>
+      UnitListQuery(pageSize: pageSize, sortCriteria: sortCriteria);
   UnitListQuery copyWith({
     String? search,
     UnitStatusFilter? status,
@@ -39,13 +44,23 @@ class UnitListQuery extends Equatable implements PagedQuery<UnitListQuery> {
     int? page,
     int? pageSize,
     bool? sortAscending,
+    SortCriteria<UnitSortField>? sortCriteria,
   }) => UnitListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
     type: clearType ? null : type ?? this.type,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
-    sortAscending: sortAscending ?? this.sortAscending,
+    sortCriteria:
+        sortCriteria ??
+        (sortAscending == null
+            ? this.sortCriteria
+            : this.sortCriteria.withDirection(
+                0,
+                sortAscending
+                    ? SortDirection.ascending
+                    : SortDirection.descending,
+              )),
   );
   UnitListQuery withSort(bool ascending) =>
       copyWith(sortAscending: ascending, page: 1);
@@ -56,6 +71,6 @@ class UnitListQuery extends Equatable implements PagedQuery<UnitListQuery> {
     type,
     page,
     pageSize,
-    sortAscending,
+    sortCriteria,
   ];
 }

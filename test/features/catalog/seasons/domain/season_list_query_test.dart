@@ -39,13 +39,12 @@ void main() {
       expect(next.hasActiveFilters, isTrue);
     });
     test('cleared resets filters and preserves approved ordering', () {
-      const query = SeasonListQuery(
+      final query = const SeasonListQuery(
         search: 'winter',
         status: SeasonStatusFilter.inactive,
         type: SeasonType.winter,
-        sortAscending: false,
         page: 4,
-      );
+      ).withSort(SeasonSortField.startDate, false);
       final cleared = query.cleared();
       expect(cleared.search, isEmpty);
       expect(cleared.status, SeasonStatusFilter.all);

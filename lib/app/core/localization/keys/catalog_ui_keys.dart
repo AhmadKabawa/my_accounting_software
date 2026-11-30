@@ -32,6 +32,7 @@ enum CatalogUiKeys implements AppKey {
   removeFilter(ar: 'إزالة الفلتر', en: 'Remove filter'),
   removeSort(ar: 'إزالة معيار الفرز', en: 'Remove sort criterion'),
   moveSortUp(ar: 'رفع أولوية الفرز', en: 'Move sort up'),
+  moveSortDown(ar: 'خفض أولوية الفرز', en: 'Move sort down'),
   clearAll(ar: 'مسح الكل', en: 'Clear all'),
   apply(ar: 'تطبيق', en: 'Apply'),
   previousPage(ar: 'السابق', en: 'Previous'),
@@ -40,6 +41,11 @@ enum CatalogUiKeys implements AppKey {
   rowsPerPage(ar: 'عدد الصفوف', en: 'Rows per page'),
   sortBy(ar: 'ترتيب حسب', en: 'Sort by'),
   thenBy(ar: 'ثم حسب', en: 'Then by'),
+  addSecondSortCriterion(
+    ar: 'أضف معيار ترتيب ثانٍ',
+    en: 'Add a second sort criterion',
+  ),
+  restoreDefaultSort(ar: 'استعادة الفرز الافتراضي', en: 'Restore default sort'),
   none(ar: 'بلا', en: 'None'),
   sortFieldAlreadySelected(
     ar: 'لا يمكن اختيار الحقل نفسه في معياري الفرز.',

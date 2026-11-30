@@ -11,9 +11,9 @@ void main() {
     expect(BrandSortField.tryParse('productCount'), isNull);
   });
 
-  test('the query keeps its sort field in equality and copyWith', () {
+  test('the query keeps its sort criteria in equality and updates', () {
     const base = BrandListQuery();
-    final next = base.copyWith(sortField: BrandSortField.status);
+    final next = base.withSort(field: BrandSortField.status, ascending: true);
     expect(next.sortField, BrandSortField.status);
     expect(next, isNot(base));
     expect(next.copyWith(page: 2).sortField, BrandSortField.status);

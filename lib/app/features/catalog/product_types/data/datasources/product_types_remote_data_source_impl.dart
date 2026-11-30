@@ -19,11 +19,14 @@ class ProductTypesRemoteDataSourceImpl implements ProductTypesRemoteDataSource {
   bool _includeUsageCounts = true;
 
   @override
+  bool get usageCountsAvailable => _includeUsageCounts;
+
+  @override
   Future<ApiResult<ProductTypeModel>> getById(int id) =>
       _apiClient.get<ProductTypeModel>(
         ProductTypeEndpoints.collection,
         queryParameters: {
-          'select': ProductTypeEndpoints.selectWithoutUsageCounts,
+          'select': ProductTypeEndpoints.selectWithoutCounts,
           'id': 'eq.$id',
         },
         fromJsonList: _single,
@@ -37,9 +40,7 @@ class ProductTypesRemoteDataSourceImpl implements ProductTypesRemoteDataSource {
     final preferred = await _getPage(
       query,
       search,
-      _includeUsageCounts
-          ? ProductTypeEndpoints.select
-          : ProductTypeEndpoints.selectWithoutUsageCounts,
+      ProductTypesQueryPlan(query: query, withCounts: _includeUsageCounts),
     );
     if (preferred case ApiFailure<PaginatedResult<ProductTypeModel>>(
       exception: final exception,
@@ -51,7 +52,7 @@ class ProductTypesRemoteDataSourceImpl implements ProductTypesRemoteDataSource {
         return _getPage(
           query,
           search,
-          ProductTypeEndpoints.selectWithoutUsageCounts,
+          ProductTypesQueryPlan(query: query, withCounts: false),
         );
       }
     }
@@ -61,7 +62,7 @@ class ProductTypesRemoteDataSourceImpl implements ProductTypesRemoteDataSource {
   Future<ApiResult<PaginatedResult<ProductTypeModel>>> _getPage(
     ProductTypeListQuery query,
     String search,
-    String select,
+    ProductTypesQueryPlan plan,
   ) => _apiClient.getPaginated<ProductTypeModel>(
     ProductTypeEndpoints.collection,
     fromJson: ProductTypeModel.fromJson,
@@ -69,8 +70,8 @@ class ProductTypesRemoteDataSourceImpl implements ProductTypesRemoteDataSource {
     limit: query.pageSize,
     parser: PaginatedParserPresets.supabase,
     queryParameters: {
-      'select': select,
-      'order': ProductTypeEndpoints.orderFor(query),
+      'select': plan.select,
+      'order': plan.order,
       if (search.isNotEmpty)
         'or': '(name.ilike."*$search*",code.ilike."*$search*")',
       if (query.status == ProductTypeStatusFilter.active)

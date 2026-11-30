@@ -65,6 +65,11 @@ class TagsListCubit
     await applyQueryAndLoad(query);
   }
 
+  Future<void> setSort(TagSortField field, bool ascending) async {
+    final query = state.query.withSort(field, ascending);
+    if (query != state.query) await applyQueryAndLoad(query);
+  }
+
   Future<Either<Failure, Unit>> activate(int id) => runMutation(
     () => _setTagActive(SetTagActiveParams(id: id, isActive: true)),
     kind: PagedMutationKind.statusChanged,

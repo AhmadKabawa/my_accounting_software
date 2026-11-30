@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'care_instruction.dart';
 
 enum CareInstructionStatusFilter { all, active, inactive }
@@ -33,9 +34,9 @@ class CareInstructionListQuery extends Equatable
     this.search = '',
     this.status = CareInstructionStatusFilter.all,
     this.careType,
-    this.sortField = CareInstructionSortField.name,
-    this.sortAscending = true,
-    this.thenSorts = const [],
+    this.sortCriteria = const SortCriteria.single(
+      CareInstructionSortField.name,
+    ),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -43,16 +44,16 @@ class CareInstructionListQuery extends Equatable
   final String search;
   final CareInstructionStatusFilter status;
   final CareType? careType;
-  final CareInstructionSortField sortField;
-  final bool sortAscending;
-  final List<CareInstructionSort> thenSorts;
+  final SortCriteria<CareInstructionSortField> sortCriteria;
+  CareInstructionSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
   final int pageSize;
   List<CareInstructionSort> get sorts => [
-    CareInstructionSort(sortField, sortAscending),
-    ...thenSorts,
+    for (final criterion in sortCriteria.criteria)
+      CareInstructionSort(criterion.field, criterion.ascending),
   ];
   @override
   bool get hasActiveFilters =>
@@ -75,12 +76,27 @@ class CareInstructionListQuery extends Equatable
   CareInstructionListQuery withSorts(List<CareInstructionSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
     return copyWith(
-      sortField: values.first.field,
-      sortAscending: values.first.ascending,
-      thenSorts: values.skip(1).toList(),
+      sortCriteria: SortCriteria.of([
+        for (final value in values)
+          SortCriterion(
+            value.field,
+            value.ascending
+                ? SortDirection.ascending
+                : SortDirection.descending,
+          ),
+      ]),
       page: 1,
     );
   }
+
+  CareInstructionListQuery withSort(
+    CareInstructionSortField field,
+    bool ascending,
+  ) => withSorts([
+    CareInstructionSort(field, ascending),
+    for (final criterion in sorts)
+      if (criterion.field != field) criterion,
+  ]);
 
   bool hasSameSorts(List<CareInstructionSort> values) =>
       values.length == sorts.length &&
@@ -90,18 +106,14 @@ class CareInstructionListQuery extends Equatable
     CareInstructionStatusFilter? status,
     CareType? careType,
     bool clearCareType = false,
-    CareInstructionSortField? sortField,
-    bool? sortAscending,
-    List<CareInstructionSort>? thenSorts,
+    SortCriteria<CareInstructionSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => CareInstructionListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
     careType: clearCareType ? null : careType ?? this.careType,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
@@ -110,9 +122,7 @@ class CareInstructionListQuery extends Equatable
     search,
     status,
     careType,
-    sortField,
-    sortAscending,
-    thenSorts,
+    sortCriteria,
     page,
     pageSize,
   ];

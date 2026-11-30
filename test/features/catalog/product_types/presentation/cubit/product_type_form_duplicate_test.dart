@@ -18,6 +18,9 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/re
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_form/product_type_form_cubit.dart';
 
 class _TypesRepository implements ProductTypesRepository {
+  @override
+  bool get usageCountsAvailable => true;
+
   int deleteCalls = 0;
 
   @override

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -65,13 +66,26 @@ get optionSetsListConfig => CrudListConfig(
   itemLabel: (set) => set.name,
   sort: CrudSortConfig<OptionSetListQuery, OptionSetsListCubit>(
     options: OptionSetsFilterBar.sortOptions,
-    current: (q) => [FilterBarSort(q.sortField.name, q.sortAscending)],
-    tableKey: (q) => q.sortField.name,
-    tableAscending: (q) => q.sortAscending,
+    current: (q) => [
+      for (final criterion in q.sortCriteria.criteria)
+        FilterBarSort(criterion.field.name, criterion.ascending),
+    ],
+    tableKey: (q) => q.sortCriteria.criteria.first.field.name,
+    tableAscending: (q) => q.sortCriteria.criteria.first.ascending,
     apply: (c, sorts) {
       if (sorts.isEmpty) return;
-      final field = OptionSetSortField.tryParse(sorts.first.key);
-      if (field != null) c.setSort(field, sorts.first.ascending);
+      c.setSortCriteria(
+        SortCriteria.of([
+          for (final sort in sorts)
+            if (OptionSetSortField.tryParse(sort.key) case final field?)
+              SortCriterion(
+                field,
+                sort.ascending
+                    ? SortDirection.ascending
+                    : SortDirection.descending,
+              ),
+        ]),
+      );
     },
     applyTable: (c, sort) {
       final field = OptionSetSortField.tryParse(sort.key);

@@ -54,15 +54,14 @@ void main() {
         type: UnitType.piece,
         page: 2,
         pageSize: 10,
-        sortAscending: false,
-      ),
+      ).withSort(false).withPage(2),
     );
 
     expect(result.isRight(), isTrue);
     final request = api.lastRequest;
     expect(request.path, UnitsEndpoint.collection.toStringPath());
     expect(request.query['select'], UnitsEndpoint.select);
-    expect(request.query['order'], 'name.desc,id.asc');
+    expect(request.query['order'], 'name.desc.nullslast,id.asc.nullslast');
     expect(request.query['is_active'], 'eq.true');
     expect(request.query['unit_type'], 'eq.piece');
     expect(request.query['or'], contains('pc'));

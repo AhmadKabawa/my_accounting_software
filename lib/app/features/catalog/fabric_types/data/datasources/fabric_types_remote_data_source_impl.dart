@@ -76,12 +76,9 @@ class FabricTypesRemoteDataSourceImpl implements FabricTypesRemoteDataSource {
   String _order(FabricTypeListQuery q) {
     final terms = [
       for (final sort in q.sorts)
-        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
+        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
     ];
-    final hasName = q.sorts.any(
-      (sort) => sort.field == FabricTypeSortField.name,
-    );
-    return [...terms, if (!hasName) 'name.asc', 'id.asc'].join(',');
+    return [...terms, 'id.asc.nullslast'].join(',');
   }
 
   FabricTypeModel _single(List<dynamic> rows) => PostgrestValue.single(

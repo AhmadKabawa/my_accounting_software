@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/widgets/attribute_editor_lookup_fields.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -167,7 +166,6 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
                       },
                     ),
                   ),
-                  context.ui.spacing.gap(AppSpacing.sm),
                   AppTextField(
                     controller: _code,
                     labelKey: AttributesKeys.code,
@@ -182,7 +180,6 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
                       },
                     ),
                   ),
-                  context.ui.spacing.gap(AppSpacing.sm),
                   SearchableDropdown<AttributeDataType>(
                     options: AttributeDataType.values,
                     labelKey: AttributesKeys.dataType,
@@ -206,12 +203,8 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
                       });
                     },
                   ),
-                  if (_locked) ...[
-                    context.ui.spacing.gap(AppSpacing.xs),
-                    AppText(AttributesKeys.locked),
-                  ],
+                  if (_locked) ...[AppText(AttributesKeys.locked)],
                   if (_type == AttributeDataType.number) ...[
-                    context.ui.spacing.gap(AppSpacing.sm),
                     AttributeUnitPicker(
                       attribute: widget.attribute,
                       keepCurrentInactive: !widget.duplicate,
@@ -221,7 +214,6 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
                     ),
                   ],
                   if (_type == AttributeDataType.option) ...[
-                    context.ui.spacing.gap(AppSpacing.sm),
                     AttributeOptionSetPicker(
                       attribute: widget.attribute,
                       keepCurrentInactive: !widget.duplicate,
@@ -231,7 +223,6 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
                       onChanged: (id) => setState(() => _optionSetId = id),
                     ),
                   ],
-                  context.ui.spacing.gap(AppSpacing.sm),
                   AppSwitch(
                     value: _filterable,
                     labelKey: AttributesKeys.filterable,

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
@@ -66,6 +67,9 @@ class AttributesListCubit
     required AttributeSortField field,
     required bool ascending,
   }) => _apply(state.query.withSort(field: field, ascending: ascending));
+
+  Future<void> setSortCriteria(SortCriteria<AttributeSortField> criteria) =>
+      _apply(state.query.withSortCriteria(criteria));
 
   Future<void> setStatus(AttributeStatusFilter status) =>
       _apply(state.query.copyWith(status: status, page: 1));

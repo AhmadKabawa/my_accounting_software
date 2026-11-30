@@ -33,7 +33,10 @@ void main() {
       );
 
       expect(result, isA<ApiSuccess<PaginatedResult>>());
-      expect(api.lastQuery?['order'], 'sort_order.asc,name.asc,id.asc');
+      expect(
+        api.lastQuery?['order'],
+        'sort_order.asc.nullslast,id.asc.nullslast',
+      );
       expect(api.lastQuery?['is_active'], 'eq.true');
       expect(api.lastQuery?['or'], '(name.ilike."*shoe*",code.ilike."*shoe*")');
       expect(api.lastQuery?['select'], contains('products(count)'));
@@ -50,21 +53,32 @@ void main() {
     },
   );
 
-  test(
-    '400 on embedded counts retries without counts and leaves usage unknown',
-    () async {
-      api.failFirstListWith400 = true;
+  test('count failure disables usage ordering before fallback', () async {
+    api.failFirstListWith400 = true;
 
-      final result = await remote.getPage(const ProductTypeListQuery());
+    final query = const ProductTypeListQuery().withSort(
+      field: ProductTypeSortField.usage,
+      ascending: false,
+    );
+    final result = await remote.getPage(query);
 
-      expect(result, isA<ApiSuccess<PaginatedResult>>());
-      expect(api.listCalls, 2);
-      expect(api.lastQuery?['select'], isNot(contains('products(count)')));
-      final page = (result as ApiSuccess<PaginatedResult>).data;
-      expect(page.items.single.productCount, isNull);
-      expect(page.items.single.sizeGroupCount, isNull);
-    },
-  );
+    expect(result, isA<ApiSuccess<PaginatedResult>>());
+    expect(api.listCalls, 2);
+    expect(api.listQueries.first['select'], contains('products(count)'));
+    expect(
+      api.listQueries.first['order'],
+      'products(count).desc.nullslast,sort_order.asc.nullslast,id.asc.nullslast',
+    );
+    expect(api.lastQuery?['select'], isNot(contains('products(count)')));
+    expect(
+      api.lastQuery?['order'],
+      'sort_order.asc.nullslast,id.asc.nullslast',
+    );
+    expect(remote.usageCountsAvailable, isFalse);
+    final page = (result as ApiSuccess<PaginatedResult>).data;
+    expect(page.items.single.productCount, isNull);
+    expect(page.items.single.sizeGroupCount, isNull);
+  });
 
   test('create trims fields and sends active status explicitly', () async {
     await remote.create(
@@ -133,6 +147,7 @@ class _FakeApiClient implements IApiClient {
   dynamic lastBody;
   Options? lastOptions;
   int listCalls = 0;
+  final List<Map<String, dynamic>> listQueries = [];
   bool failFirstListWith400 = false;
   ApiException? nextWriteFailure;
   ApiException? nextDeleteFailure;
@@ -178,6 +193,7 @@ class _FakeApiClient implements IApiClient {
   }) async {
     listCalls++;
     lastQuery = queryParameters;
+    listQueries.add(Map.of(queryParameters ?? const {}));
     if (failFirstListWith400 && listCalls == 1) {
       return ApiFailure(ApiException.badRequest());
     }

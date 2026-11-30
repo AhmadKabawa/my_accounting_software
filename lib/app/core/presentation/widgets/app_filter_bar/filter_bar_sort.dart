@@ -1,9 +1,17 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 class FilterBarSortOption {
-  const FilterBarSortOption({required this.key, required this.label});
+  const FilterBarSortOption({
+    required this.key,
+    required this.label,
+    this.enabled = true,
+    this.disabledReasonKey,
+  });
+
   final String key;
   final AppKey label;
+  final bool enabled;
+  final AppKey? disabledReasonKey;
 }
 
 class FilterBarSort {

@@ -15,7 +15,9 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/catalog/categories/di/categories_di.dart';
@@ -945,6 +947,15 @@ void main() {
 
     await tester.tap(find.text(CategoriesKeys.add.en).first);
     await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: find.byType(AppFormDialog),
+      matching: find.byType(AppTextField),
+    );
+    final fieldContext = tester.element(fields.first);
+    final gap =
+        tester.getTopLeft(fields.at(1)).dy -
+        tester.getBottomLeft(fields.first).dy;
+    expect(gap, greaterThanOrEqualTo(fieldContext.ui.spacing.md - 0.1));
 
     final parent = tester.getTopLeft(find.text(CategoriesKeys.parent.en).first);
     final name = tester.getTopLeft(

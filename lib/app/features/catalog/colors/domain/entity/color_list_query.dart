@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 enum ColorStatusFilter { all, active, inactive }
 
@@ -33,9 +34,7 @@ class ColorListQuery extends Equatable implements PagedQuery<ColorListQuery> {
   const ColorListQuery({
     this.search = '',
     this.status = ColorStatusFilter.all,
-    this.sortField = ColorSortField.order,
-    this.sortAscending = true,
-    this.thenSorts = const [],
+    this.sortCriteria = const SortCriteria.single(ColorSortField.order),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -43,17 +42,17 @@ class ColorListQuery extends Equatable implements PagedQuery<ColorListQuery> {
   @override
   final String search;
   final ColorStatusFilter status;
-  final ColorSortField sortField;
-  final bool sortAscending;
-  final List<ColorSort> thenSorts;
+  final SortCriteria<ColorSortField> sortCriteria;
+  ColorSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
   final int pageSize;
 
   List<ColorSort> get sorts => [
-    ColorSort(sortField, sortAscending),
-    ...thenSorts,
+    for (final criterion in sortCriteria.criteria)
+      ColorSort(criterion.field, criterion.ascending),
   ];
 
   bool get isFiltered => hasActiveFilters;
@@ -76,53 +75,48 @@ class ColorListQuery extends Equatable implements PagedQuery<ColorListQuery> {
 
   ColorListQuery withSorts(List<ColorSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
-    final primary = values.first;
     return copyWith(
-      sortField: primary.field,
-      sortAscending: primary.ascending,
-      thenSorts: values.skip(1).toList(),
+      sortCriteria: SortCriteria.of([
+        for (final value in values)
+          SortCriterion(
+            value.field,
+            value.ascending
+                ? SortDirection.ascending
+                : SortDirection.descending,
+          ),
+      ]),
       page: 1,
     );
   }
 
+  ColorListQuery withSort(ColorSortField field, bool ascending) => withSorts([
+    ColorSort(field, ascending),
+    for (final criterion in sorts)
+      if (criterion.field != field) criterion,
+  ]);
+
   bool hasSameSorts(List<ColorSort> values) {
     if (values.isEmpty) return false;
-    final primary = values.first;
-    final secondary = values.skip(1).toList();
-    return sortField == primary.field &&
-        sortAscending == primary.ascending &&
-        thenSorts.length == secondary.length &&
-        thenSorts.asMap().entries.every(
-          (entry) => entry.value == secondary[entry.key],
+    return values.length == sorts.length &&
+        values.asMap().entries.every(
+          (entry) => entry.value == sorts[entry.key],
         );
   }
 
   ColorListQuery copyWith({
     String? search,
     ColorStatusFilter? status,
-    ColorSortField? sortField,
-    bool? sortAscending,
-    List<ColorSort>? thenSorts,
+    SortCriteria<ColorSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => ColorListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
 
   @override
-  List<Object?> get props => [
-    search,
-    status,
-    sortField,
-    sortAscending,
-    thenSorts,
-    page,
-    pageSize,
-  ];
+  List<Object?> get props => [search, status, sortCriteria, page, pageSize];
 }

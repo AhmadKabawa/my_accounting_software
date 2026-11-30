@@ -146,7 +146,6 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           ],
           validator: (value) => _number(context, value),
         ),
-        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: _to,
           labelKey: SizeSystemsKeys.rangeTo,
@@ -160,7 +159,6 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           validator: (value) =>
               _number(context, value) ?? _rangeError(context, _plan().error),
         ),
-        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: _step,
           labelKey: SizeSystemsKeys.rangeStep,
@@ -180,7 +178,6 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
                 : null;
           },
         ),
-        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: _prefix,
           labelKey: SizeSystemsKeys.rangePrefix,
@@ -189,7 +186,6 @@ class _SizeRangeDialogState extends State<SizeRangeDialog> {
           textInputAction: TextInputAction.done,
           inputFormatters: [LengthLimitingTextInputFormatter(_prefixMaxLength)],
         ),
-        context.ui.spacing.gap(AppSpacing.lg),
         ListenableBuilder(
           listenable: Listenable.merge([_from, _to, _step, _prefix]),
           builder: (context, _) => _RangePreview(result: _plan()),

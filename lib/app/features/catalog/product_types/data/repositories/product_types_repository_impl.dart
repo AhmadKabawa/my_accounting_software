@@ -22,6 +22,9 @@ class ProductTypesRepositoryImpl
   final ProductTypesRemoteDataSource _remote;
 
   @override
+  bool get usageCountsAvailable => _remote.usageCountsAvailable;
+
+  @override
   Future<Either<Failure, ProductType>> getById(int id) => execute(() async {
     final result = await _remote.getById(id);
     return switch (result) {

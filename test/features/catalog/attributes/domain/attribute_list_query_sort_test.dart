@@ -16,14 +16,14 @@ void main() {
     expect(AttributeSortField.tryParse('unknown'), isNull);
   });
 
-  test('clear resets attribute sort to name ascending', () {
+  test('clear preserves attribute sort', () {
     final query = const AttributeListQuery().withSort(
       field: AttributeSortField.type,
       ascending: false,
     );
 
     final cleared = query.cleared();
-    expect(cleared.sortField, AttributeSortField.name);
-    expect(cleared.sortAscending, isTrue);
+    expect(cleared.sortField, AttributeSortField.type);
+    expect(cleared.sortAscending, isFalse);
   });
 }

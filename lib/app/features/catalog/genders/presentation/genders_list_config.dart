@@ -79,7 +79,7 @@ get gendersListConfig => CrudListConfig(
     ),
     applyTable: (cubit, sort) {
       final field = GenderSortField.tryParse(sort.key);
-      if (field != null) cubit.setSorts([GenderSort(field, sort.ascending)]);
+      if (field != null) cubit.setSort(field, sort.ascending);
     },
   ),
   filterControls: (slot) => GendersFilterBar.controls(

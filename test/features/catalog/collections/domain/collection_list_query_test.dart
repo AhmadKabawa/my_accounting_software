@@ -35,12 +35,11 @@ void main() {
       expect(next.hasActiveFilters, isTrue);
     });
     test('cleared removes schedule filter and preserves sort direction', () {
-      const query = CollectionListQuery(
+      final query = const CollectionListQuery(
         search: 'capsule',
         schedule: CollectionScheduleFilter.ended,
-        sortAscending: false,
         page: 4,
-      );
+      ).withSort(CollectionSortField.name, false);
       final cleared = query.cleared();
       expect(cleared.search, isEmpty);
       expect(cleared.schedule, CollectionScheduleFilter.all);

@@ -54,7 +54,11 @@ class UnitsRemoteDataSourceImpl implements UnitsRemoteDataSource {
       parser: PaginatedParserPresets.supabase,
       queryParameters: {
         'select': select,
-        'order': "name.${query.sortAscending ? 'asc' : 'desc'},id.asc",
+        'order': [
+          for (final criterion in query.sortCriteria.criteria)
+            '${criterion.field.name}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
+          'id.asc.nullslast',
+        ].join(','),
         if (term.isNotEmpty)
           'or': '(name.ilike."*$term*",symbol.ilike."*$term*")',
         if (query.status == UnitStatusFilter.active) 'is_active': 'eq.true',

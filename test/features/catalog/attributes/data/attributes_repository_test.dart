@@ -61,7 +61,7 @@ void main() {
       expect(result.isRight(), isTrue);
       final request = api.lastRequest;
       expect(request.path, AttributesEndpoint.collection.toStringPath());
-      expect(request.query['order'], 'name.asc,id.asc');
+      expect(request.query['order'], 'name.asc.nullslast,id.asc.nullslast');
       expect(request.query['is_active'], 'eq.true');
       expect(request.query['data_type'], 'eq.text');
       expect(request.query['is_filterable'], 'eq.true');

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 enum ProductTypeStatusFilter { all, active, inactive }
 
@@ -21,8 +22,9 @@ class ProductTypeListQuery extends Equatable
   const ProductTypeListQuery({
     this.search = '',
     this.status = ProductTypeStatusFilter.all,
-    this.sortField = ProductTypeSortField.sortOrder,
-    this.sortAscending = true,
+    this.sortCriteria = const SortCriteria<ProductTypeSortField>.single(
+      ProductTypeSortField.sortOrder,
+    ),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -30,8 +32,7 @@ class ProductTypeListQuery extends Equatable
   @override
   final String search;
   final ProductTypeStatusFilter status;
-  final ProductTypeSortField sortField;
-  final bool sortAscending;
+  final SortCriteria<ProductTypeSortField> sortCriteria;
   @override
   final int page;
   @override
@@ -49,13 +50,8 @@ class ProductTypeListQuery extends Equatable
   ProductTypeListQuery withPage(int value) => copyWith(page: value);
 
   @override
-  ProductTypeListQuery cleared() => copyWith(
-    search: '',
-    status: ProductTypeStatusFilter.all,
-    sortField: ProductTypeSortField.sortOrder,
-    sortAscending: true,
-    page: 1,
-  );
+  ProductTypeListQuery cleared() =>
+      copyWith(search: '', status: ProductTypeStatusFilter.all, page: 1);
 
   ProductTypeListQuery withStatus(ProductTypeStatusFilter value) =>
       status == value ? this : copyWith(status: value, page: 1);
@@ -63,31 +59,32 @@ class ProductTypeListQuery extends Equatable
   ProductTypeListQuery withSort({
     required ProductTypeSortField field,
     required bool ascending,
-  }) => copyWith(sortField: field, sortAscending: ascending, page: 1);
+  }) => copyWith(
+    sortCriteria: sortCriteria.promote(
+      field,
+      ascending ? SortDirection.ascending : SortDirection.descending,
+    ),
+    page: 1,
+  );
+
+  ProductTypeListQuery withSortCriteria(
+    SortCriteria<ProductTypeSortField> value,
+  ) => sortCriteria == value ? this : copyWith(sortCriteria: value, page: 1);
 
   ProductTypeListQuery copyWith({
     String? search,
     ProductTypeStatusFilter? status,
-    ProductTypeSortField? sortField,
-    bool? sortAscending,
+    SortCriteria<ProductTypeSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => ProductTypeListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
 
   @override
-  List<Object?> get props => [
-    search,
-    status,
-    sortField,
-    sortAscending,
-    page,
-    pageSize,
-  ];
+  List<Object?> get props => [search, status, sortCriteria, page, pageSize];
 }

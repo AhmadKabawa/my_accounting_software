@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/features/catalog/attributes/domain/entity/catalog_attribute.dart';
 
 enum AttributeStatusFilter { all, active, inactive }
@@ -26,8 +27,7 @@ class AttributeListQuery extends Equatable
     this.status = AttributeStatusFilter.all,
     this.dataType,
     this.filterable = AttributeFilterableFilter.all,
-    this.sortField = AttributeSortField.name,
-    this.sortAscending = true,
+    this.sortCriteria = const SortCriteria.single(AttributeSortField.name),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -36,8 +36,9 @@ class AttributeListQuery extends Equatable
   final AttributeStatusFilter status;
   final AttributeDataType? dataType;
   final AttributeFilterableFilter filterable;
-  final AttributeSortField sortField;
-  final bool sortAscending;
+  final SortCriteria<AttributeSortField> sortCriteria;
+  AttributeSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
@@ -54,11 +55,21 @@ class AttributeListQuery extends Equatable
   @override
   AttributeListQuery withPage(int value) => copyWith(page: value);
   @override
-  AttributeListQuery cleared() => AttributeListQuery(pageSize: pageSize);
+  AttributeListQuery cleared() =>
+      AttributeListQuery(pageSize: pageSize, sortCriteria: sortCriteria);
   AttributeListQuery withSort({
     required AttributeSortField field,
     required bool ascending,
-  }) => copyWith(sortField: field, sortAscending: ascending, page: 1);
+  }) => withSortCriteria(
+    sortCriteria.promote(
+      field,
+      ascending ? SortDirection.ascending : SortDirection.descending,
+      maxSorts: AttributeSortField.values.length,
+    ),
+  );
+
+  AttributeListQuery withSortCriteria(SortCriteria<AttributeSortField> value) =>
+      value == sortCriteria ? this : copyWith(sortCriteria: value, page: 1);
 
   AttributeListQuery copyWith({
     String? search,
@@ -68,6 +79,7 @@ class AttributeListQuery extends Equatable
     AttributeFilterableFilter? filterable,
     AttributeSortField? sortField,
     bool? sortAscending,
+    SortCriteria<AttributeSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => AttributeListQuery(
@@ -75,19 +87,33 @@ class AttributeListQuery extends Equatable
     status: status ?? this.status,
     dataType: clearDataType ? null : dataType ?? this.dataType,
     filterable: filterable ?? this.filterable,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
+    sortCriteria:
+        sortCriteria ?? _updatedSortCriteria(sortField, sortAscending),
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
+
+  SortCriteria<AttributeSortField> _updatedSortCriteria(
+    AttributeSortField? field,
+    bool? ascending,
+  ) {
+    if (field == null && ascending == null) return sortCriteria;
+    return sortCriteria.promote(
+      field ?? sortField,
+      (ascending ?? sortAscending)
+          ? SortDirection.ascending
+          : SortDirection.descending,
+      maxSorts: AttributeSortField.values.length,
+    );
+  }
+
   @override
   List<Object?> get props => [
     search,
     status,
     dataType,
     filterable,
-    sortField,
-    sortAscending,
+    sortCriteria,
     page,
     pageSize,
   ];

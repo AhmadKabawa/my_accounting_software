@@ -50,9 +50,9 @@ class CategoryEditorFields extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.ui.spacing.md,
       children: [
         AppText(CategoriesKeys.placementSection, type: AppTextType.titleSmall),
-        context.ui.spacing.gap(AppSpacing.sm),
         SearchableDropdown<CategoryNode>(
           options: parentOptions,
           labelKey: CategoriesKeys.parent,
@@ -69,15 +69,12 @@ class CategoryEditorFields extends StatelessWidget {
             scope.changed();
           },
         ),
-        context.ui.spacing.gap(AppSpacing.xs),
         AppText(
           CategoriesKeys.parentHint,
           type: AppTextType.bodySmall,
           color: context.ui.theme.colors.onSurfaceVariant,
         ),
-        context.ui.spacing.gap(AppSpacing.lg),
         AppText(CategoriesKeys.identitySection, type: AppTextType.titleSmall),
-        context.ui.spacing.gap(AppSpacing.sm),
         AppTextField(
           controller: scope.fields['name'],
           labelKey: CategoriesKeys.categoryName,
@@ -102,7 +99,6 @@ class CategoryEditorFields extends StatelessWidget {
             size: AppBadgeSize.small,
             tone: AppBadgeTone.warning,
           ),
-        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: scope.fields['slug'],
           labelKey: CategoriesKeys.slug,
@@ -132,7 +128,6 @@ class CategoryEditorFields extends StatelessWidget {
           state.errorFor('slug'),
           state.name.trim().isNotEmpty || state.slug.trim().isNotEmpty,
         ),
-        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: scope.fields['description'],
           labelKey: CategoriesKeys.description,
@@ -143,7 +138,6 @@ class CategoryEditorFields extends StatelessWidget {
             scope.clearFailure();
           },
         ),
-        context.ui.spacing.gap(AppSpacing.md),
         CategoryImageSection(
           image: scope.fields['image'],
           categoryName: scope.fields['name'],
@@ -163,7 +157,6 @@ class CategoryEditorFields extends StatelessWidget {
           state.errorFor('image'),
           state.image.trim().isNotEmpty,
         ),
-        context.ui.spacing.gap(AppSpacing.md),
         AppTextField(
           controller: scope.fields['sortOrder'],
           labelKey: CategoriesKeys.sortOrder,
@@ -182,7 +175,6 @@ class CategoryEditorFields extends StatelessWidget {
           state.errorFor('sortOrder'),
           state.sortOrder.trim().isNotEmpty,
         ),
-        context.ui.spacing.gap(AppSpacing.md),
         AppSwitch(
           value: state.isActive,
           labelKey: cubit.isNew
@@ -190,9 +182,6 @@ class CategoryEditorFields extends StatelessWidget {
               : CategoriesKeys.active,
           onChanged: scope.busy ? null : cubit.setActive,
         ),
-        context.ui.spacing.gap(AppSpacing.md),
-
-        context.ui.spacing.gap(AppSpacing.lg),
       ],
     );
   }

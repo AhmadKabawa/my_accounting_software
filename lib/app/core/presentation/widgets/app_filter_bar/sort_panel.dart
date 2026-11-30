@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/compact_content_breakpoint.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -16,6 +17,7 @@ class SortPanel extends StatelessWidget {
     super.key,
     required this.options,
     required this.sorts,
+    this.defaultSorts = const [],
     required this.onChanged,
     this.maxSorts = 0,
     this.width,
@@ -23,6 +25,7 @@ class SortPanel extends StatelessWidget {
 
   final List<FilterBarSortOption> options;
   final List<FilterBarSort> sorts;
+  final List<FilterBarSort> defaultSorts;
   final ValueChanged<List<FilterBarSort>> onChanged;
   final int maxSorts;
   final double? width;
@@ -34,7 +37,10 @@ class SortPanel extends StatelessWidget {
       sorts.indexed.any((entry) => entry.$1 != index && entry.$2.key == key);
 
   void _selectField(int index, String key) {
-    if (_usedElsewhere(key, index)) return;
+    if (_usedElsewhere(key, index) ||
+        options.any((option) => option.key == key && !option.enabled)) {
+      return;
+    }
     final next = sorts.toList();
     if (index < next.length) {
       next[index] = FilterBarSort(key, next[index].ascending);
@@ -47,7 +53,11 @@ class SortPanel extends StatelessWidget {
   }
 
   void _addField(String key) {
-    if (sorts.length >= _limit || sorts.any((sort) => sort.key == key)) return;
+    if (sorts.length >= _limit ||
+        sorts.any((sort) => sort.key == key) ||
+        !options.any((option) => option.key == key && option.enabled)) {
+      return;
+    }
     onChanged([...sorts, FilterBarSort(key, true)]);
   }
 
@@ -69,6 +79,15 @@ class SortPanel extends StatelessWidget {
     final previous = next[index - 1];
     next[index - 1] = next[index];
     next[index] = previous;
+    onChanged(next);
+  }
+
+  void _moveFieldDown(int index) {
+    if (index < 0 || index >= sorts.length - 1) return;
+    final next = sorts.toList();
+    final following = next[index + 1];
+    next[index + 1] = next[index];
+    next[index] = following;
     onChanged(next);
   }
 
@@ -104,22 +123,38 @@ class SortPanel extends StatelessWidget {
                   current: index < sorts.length ? sorts[index] : null,
                   isUsedElsewhere: (key) => _usedElsewhere(key, index),
                   onSelect: (key) => _selectField(index, key),
-                  onDirection: index < sorts.length
+                  onDirection:
+                      index < sorts.length &&
+                          !options.any(
+                            (option) =>
+                                option.key == sorts[index].key &&
+                                !option.enabled,
+                          )
                       ? () => _toggleDirection(index)
                       : null,
                   expandField: true,
                   onMoveUp: index > 0 ? () => _moveFieldUp(index) : null,
+                  onMoveDown: index < sorts.length - 1
+                      ? () => _moveFieldDown(index)
+                      : null,
                   reserveRemoveSlot: sorts.length > 1 && index == 0,
                   onRemove: index > 0 ? () => _removeField(index) : null,
                 ),
               ],
-              if (sorts.isNotEmpty &&
-                  sorts.length < _limit &&
-                  options.any(
-                    (option) => !sorts.any((sort) => sort.key == option.key),
-                  )) ...[
+              if (options.isNotEmpty) ...[
                 context.ui.spacing.gap(AppSpacing.sm),
                 _addCriterionMenu(),
+              ],
+              if (defaultSorts.isNotEmpty) ...[
+                context.ui.spacing.gap(AppSpacing.xs),
+                AppButton(
+                  CatalogUiKeys.restoreDefaultSort,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  onPressed: listEquals(sorts, defaultSorts)
+                      ? null
+                      : () => onChanged(defaultSorts),
+                ),
               ],
               if (hasDuplicate || limitExceeded) ...[
                 context.ui.spacing.gap(AppSpacing.xs),
@@ -140,15 +175,26 @@ class SortPanel extends StatelessWidget {
 
   Widget _addCriterionMenu() {
     final available = options
-        .where((option) => !sorts.any((sort) => sort.key == option.key))
+        .where(
+          (option) =>
+              option.enabled && !sorts.any((sort) => sort.key == option.key),
+        )
         .toList(growable: false);
+    final canAdd = sorts.length < _limit && available.isNotEmpty;
     return AppDropdownMenu(
       minWidth: AppComponentSize.none,
       anchorBuilder: (context, toggle, open) => AppIconButton(
         AppIcons.add,
-        tooltipKey: CatalogUiKeys.thenBy,
+        tooltipKey: sorts.length >= _limit || available.isEmpty
+            ? CatalogUiKeys.sortLimitExceeded
+            : sorts.length == 1
+            ? CatalogUiKeys.addSecondSortCriterion
+            : CatalogUiKeys.thenBy,
         size: AppButtonSize.small,
-        onPressed: toggle,
+        variant: sorts.length == 1
+            ? AppButtonVariant.secondary
+            : AppButtonVariant.text,
+        onPressed: canAdd ? toggle : null,
       ),
       children: [
         for (final option in available)

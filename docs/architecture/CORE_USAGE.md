@@ -582,7 +582,9 @@ See [List page template](../ui/list_page_template.md) for the preferred-slot tab
 
 ## Paged CRUD list cubit
 
-Use `PagedListCubit<T, Q, E>` when a list needs the shared request lifecycle, search debounce, pagination, refresh retention, and delete-page recovery. Implement the domain query with `PagedQuery<Q>` from `core/foundation/types/paged_query.dart`; it requires search, page, pageSize, hasActiveFilters, withSearch, withPage, and cleared. Keep this contract in Foundation so Domain does not depend on Presentation.
+Use `PagedListCubit<T, Q, E>` when a list needs the shared request lifecycle, search debounce, pagination, refresh retention, and delete-page recovery. Implement the domain query with `PagedQuery<Q>` from `core/foundation/types/paged_query.dart`; it requires search, page, pageSize, hasActiveFilters, withSearch, withPage, and cleared. The cubit also retains its immutable `initialQuery`; use it only for restoring original presentation defaults, not as mutable list state. Keep this contract in Foundation so Domain does not depend on Presentation.
+
+For list ordering, store criteria in `SortCriteria<Field>` from `core/foundation/types/sort_criteria.dart`, rather than separate primary-field/direction state. Use `SortCriteria.of([...])` to build an ordered unique list; `replaceField` preserves direction, `promote` preserves remaining criteria, and filter/search query copies should leave the criteria unchanged. Map the full list to server order terms and append a stable unique key such as `id` last.
 
 `paged_list/paged_result.dart` exposes `PagedResult<T>` as an alias of the existing `core/foundation/types/paginated_result.dart` `PaginatedResult<T>`. Reuse that result type; do not create a parallel page model.
 

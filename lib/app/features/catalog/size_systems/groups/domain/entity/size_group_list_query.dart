@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
 
 enum SizeGroupSortField {
@@ -25,8 +26,7 @@ class SizeGroupListQuery extends Equatable
     this.search = '',
     this.status = SizeStatusFilter.all,
     this.genderId,
-    this.sortField = SizeGroupSortField.name,
-    this.sortAscending = true,
+    this.sortCriteria = const SortCriteria.single(SizeGroupSortField.name),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -39,8 +39,9 @@ class SizeGroupListQuery extends Equatable
 
   /// Null means "any gender".
   final int? genderId;
-  final SizeGroupSortField sortField;
-  final bool sortAscending;
+  final SortCriteria<SizeGroupSortField> sortCriteria;
+  SizeGroupSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
@@ -60,8 +61,7 @@ class SizeGroupListQuery extends Equatable
   @override
   SizeGroupListQuery cleared() => SizeGroupListQuery(
     sizeSystemId: sizeSystemId,
-    sortField: sortField,
-    sortAscending: sortAscending,
+    sortCriteria: sortCriteria,
     pageSize: pageSize,
   );
 
@@ -75,21 +75,28 @@ class SizeGroupListQuery extends Equatable
           search: search,
           status: status,
           genderId: value,
-          sortField: sortField,
-          sortAscending: sortAscending,
+          sortCriteria: sortCriteria,
           pageSize: pageSize,
         );
 
   SizeGroupListQuery withSort(SizeGroupSortField field, bool ascending) =>
-      sortField == field && sortAscending == ascending
-      ? this
-      : copyWith(sortField: field, sortAscending: ascending, page: 1);
+      withSortCriteria(
+        sortCriteria.promote(
+          field,
+          ascending ? SortDirection.ascending : SortDirection.descending,
+          maxSorts: SizeGroupSortField.values.length,
+        ),
+      );
+
+  SizeGroupListQuery withSortCriteria(SortCriteria<SizeGroupSortField> value) =>
+      value == sortCriteria ? this : copyWith(sortCriteria: value, page: 1);
 
   SizeGroupListQuery copyWith({
     String? search,
     SizeStatusFilter? status,
     SizeGroupSortField? sortField,
     bool? sortAscending,
+    SortCriteria<SizeGroupSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => SizeGroupListQuery(
@@ -97,11 +104,25 @@ class SizeGroupListQuery extends Equatable
     search: search ?? this.search,
     status: status ?? this.status,
     genderId: genderId,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
+    sortCriteria:
+        sortCriteria ?? _updatedSortCriteria(sortField, sortAscending),
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
+
+  SortCriteria<SizeGroupSortField> _updatedSortCriteria(
+    SizeGroupSortField? field,
+    bool? ascending,
+  ) {
+    if (field == null && ascending == null) return sortCriteria;
+    return sortCriteria.promote(
+      field ?? sortField,
+      (ascending ?? sortAscending)
+          ? SortDirection.ascending
+          : SortDirection.descending,
+      maxSorts: SizeGroupSortField.values.length,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -109,8 +130,7 @@ class SizeGroupListQuery extends Equatable
     search,
     status,
     genderId,
-    sortField,
-    sortAscending,
+    sortCriteria,
     page,
     pageSize,
   ];

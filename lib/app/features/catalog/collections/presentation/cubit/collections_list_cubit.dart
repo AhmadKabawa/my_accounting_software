@@ -58,7 +58,7 @@ class CollectionsListCubit
   Future<void> setSchedule(CollectionScheduleFilter value) =>
       applyQueryAndLoad(state.query.copyWith(schedule: value, page: 1));
   Future<void> setSort(CollectionSortField field, bool ascending) =>
-      setSorts([CollectionSort(field, ascending)]);
+      applyQueryAndLoad(state.query.withSort(field, ascending));
   Future<void> setSorts(List<CollectionSort> sorts) =>
       applyQueryAndLoad(state.query.withSorts(sorts));
   Future<Either<Failure, Unit>> activate(int id) => runMutation(

@@ -66,6 +66,7 @@ class CrudSortConfig<Q, C> {
   const CrudSortConfig({
     this.options = const [],
     this.optionsForQuery,
+    this.optionsForState,
     this.maxSorts = 0,
     required this.current,
     required this.tableKey,
@@ -76,10 +77,13 @@ class CrudSortConfig<Q, C> {
 
   final List<FilterBarSortOption> options;
   final List<FilterBarSortOption> Function(Q query)? optionsForQuery;
+  final List<FilterBarSortOption> Function(Q query, C cubit)? optionsForState;
   final int maxSorts;
 
-  List<FilterBarSortOption> optionsFor(Q query) =>
-      optionsForQuery?.call(query) ?? options;
+  List<FilterBarSortOption> optionsFor(Q query, C cubit) =>
+      optionsForState?.call(query, cubit) ??
+      optionsForQuery?.call(query) ??
+      options;
   final List<FilterBarSort> Function(Q query) current;
   final String? Function(Q query) tableKey;
   final bool Function(Q query) tableAscending;

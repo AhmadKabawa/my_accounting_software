@@ -81,15 +81,9 @@ class GendersRemoteDataSourceImpl implements GendersRemoteDataSource {
   String _order(GenderListQuery query) {
     final terms = [
       for (final sort in query.sorts)
-        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
+        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
     ];
-    if (!query.sorts.any((sort) => sort.field == GenderSortField.name)) {
-      terms.add('name.asc');
-    }
-    if (!query.sorts.any((sort) => sort.field == GenderSortField.order)) {
-      terms.add('sort_order.asc');
-    }
-    terms.add('id.asc');
+    terms.add('id.asc.nullslast');
     return terms.join(',');
   }
 

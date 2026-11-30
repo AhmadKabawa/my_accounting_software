@@ -55,7 +55,7 @@ class SeasonsListCubit
   Future<void> setStatus(SeasonStatusFilter value) =>
       applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setSort(SeasonSortField field, bool ascending) =>
-      setSorts([SeasonSort(field, ascending)]);
+      applyQueryAndLoad(state.query.withSort(field, ascending));
   Future<void> setSorts(List<SeasonSort> sorts) =>
       applyQueryAndLoad(state.query.withSorts(sorts));
   Future<void> setType(SeasonType? value) => applyQueryAndLoad(

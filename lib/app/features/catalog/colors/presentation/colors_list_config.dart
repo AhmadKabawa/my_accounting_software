@@ -75,7 +75,7 @@ get colorsListConfig => CrudListConfig(
     applyTable: (cubit, sort) {
       final field = ColorSortField.tryParse(sort.key);
       if (field != null) {
-        cubit.setSorts([ColorSort(field, sort.ascending)]);
+        cubit.setSort(field, sort.ascending);
       }
     },
   ),

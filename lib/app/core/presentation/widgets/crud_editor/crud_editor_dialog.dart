@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_gap.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/bloc_effect_listener.dart';
@@ -211,9 +213,31 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
           dirty: widget.fields.dirty || widget.extraDirty,
           errorKey: _failure,
           onSave: _save,
-          child: Form(key: _formKey, child: widget.builder(context, scope)),
+          child: Form(
+            key: _formKey,
+            child: _spacedFields(context, widget.builder(context, scope)),
+          ),
         ),
       );
     },
   );
+
+  Widget _spacedFields(BuildContext context, Widget fields) {
+    if (fields is! Column) return fields;
+    return Column(
+      key: fields.key,
+      mainAxisAlignment: fields.mainAxisAlignment,
+      mainAxisSize: fields.mainAxisSize,
+      crossAxisAlignment: fields.crossAxisAlignment,
+      textDirection: fields.textDirection,
+      verticalDirection: fields.verticalDirection,
+      textBaseline: fields.textBaseline,
+      spacing: context.ui.spacing.md,
+      children: [
+        for (final child in fields.children)
+          if (child is! Gap || child.expand || child.axis == Axis.horizontal)
+            child,
+      ],
+    );
+  }
 }

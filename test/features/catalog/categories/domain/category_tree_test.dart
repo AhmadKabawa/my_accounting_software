@@ -143,13 +143,13 @@ void main() {
     ]);
 
     expect(tree.filtered(level: CategoryLevelFilter.roots).map((n) => n.id), [
-      4,
       1,
+      4,
     ]);
     expect(tree.filtered(level: CategoryLevelFilter.leaves).map((n) => n.id), [
-      4,
       2,
       3,
+      4,
     ]);
     expect(
       tree.filtered(usage: CategoryUsageFilter.withProducts).map((n) => n.id),
@@ -159,7 +159,7 @@ void main() {
       tree
           .filtered(usage: CategoryUsageFilter.withoutProducts)
           .map((n) => n.id),
-      [4, 2],
+      [2, 4],
     );
     expect(tree.withoutProductsCount, isNull);
     expect(tree.length, 4);

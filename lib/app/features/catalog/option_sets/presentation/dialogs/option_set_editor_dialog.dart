@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -107,7 +106,6 @@ class _OptionSetEditorDialogState extends State<OptionSetEditorDialog> {
                   ? OptionSetsKeys.required.tr(context: context)
                   : null,
             ),
-            context.ui.spacing.gap(AppSpacing.sm),
             AppTextField(
               controller: _code,
               labelKey: OptionSetsKeys.code,
@@ -117,7 +115,6 @@ class _OptionSetEditorDialogState extends State<OptionSetEditorDialog> {
                   ? OptionSetsKeys.required.tr(context: context)
                   : null,
             ),
-            context.ui.spacing.gap(AppSpacing.sm),
             SearchableDropdown<OptionSelectionType>(
               options: OptionSelectionType.values,
               labelKey: OptionSetsKeys.selectionType,
@@ -138,7 +135,6 @@ class _OptionSetEditorDialogState extends State<OptionSetEditorDialog> {
                 padding: const EdgeInsets.only(top: 8),
                 child: AppText(OptionSetsKeys.locked),
               ),
-            context.ui.spacing.gap(AppSpacing.sm),
             AppSwitch(
               value: _active,
               labelKey: widget.optionSet == null

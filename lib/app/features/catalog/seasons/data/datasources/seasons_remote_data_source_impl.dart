@@ -82,12 +82,9 @@ class SeasonsRemoteDataSourceImpl implements SeasonsRemoteDataSource {
   String _order(SeasonListQuery query) {
     final terms = [
       for (final sort in query.sorts)
-        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}',
+        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
     ];
-    final hasName = query.sorts.any(
-      (sort) => sort.field == SeasonSortField.name,
-    );
-    return [...terms, if (!hasName) 'name.asc', 'id.asc'].join(',');
+    return [...terms, 'id.asc.nullslast'].join(',');
   }
 
   SeasonModel _single(List<dynamic> rows) =>

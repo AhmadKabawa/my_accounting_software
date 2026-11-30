@@ -55,15 +55,17 @@ void main() {
         status: OptionSetStatusFilter.active,
         page: 2,
         pageSize: 10,
-        sortAscending: false,
-      ),
+      ).withSort(OptionSetSortField.name, false).withPage(2),
     );
     expect(result.isRight(), isTrue);
     expect(
       api.lastRequest.query['select'],
       contains('options!options_option_set_id_fkey(count)'),
     );
-    expect(api.lastRequest.query['order'], 'name.desc,id.asc');
+    expect(
+      api.lastRequest.query['order'],
+      'name.desc.nullslast,id.asc.nullslast',
+    );
     expect(api.lastRequest.query['is_active'], 'eq.true');
     expect(api.lastRequest.query['or'], contains('col'));
     expect(api.lastRequest.page, 2);

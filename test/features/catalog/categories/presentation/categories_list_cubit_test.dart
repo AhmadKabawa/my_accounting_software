@@ -79,8 +79,8 @@ void main() {
     expect(cubit.state.query.hasActiveFilters, isFalse);
     expect(cubit.state.result!.items.map((row) => row.id), [3, 2, 1]);
     await cubit.clearFilters();
-    expect(cubit.state.query.sortField, CategorySortField.sortOrder);
-    expect(cubit.state.query.sortAscending, isTrue);
+    expect(cubit.state.query.sortField, CategorySortField.name);
+    expect(cubit.state.query.sortAscending, isFalse);
     await cubit.close();
   });
 

@@ -60,6 +60,7 @@
 ### Foundation
 - `ApiResult<T>`: نتيجة طبقة البيانات (`ApiSuccess` و`ApiFailure`) مع `toEither()` و`toEitherAsync()`.
 - `PaginatedResult` و`PaginatedParser`: نتائج وتحليل الصفحات.
+- `SortCriteria<F>` و`SortCriterion<F>` (`foundation/types/sort_criteria.dart`): قائمة فرز غير قابلة للتعديل ومرتبة، بحقل فريد واتجاه مستقل لكل معيار؛ توفر الإضافة والحذف وتغيير الحقل والاتجاه والتحريك والترقية من رأس الجدول.
 - `EnvConfig` (`foundation/config/env_config.dart`): يقرأ متغيرات البيئة عبر `String.fromEnvironment` (ثوابت وقت البناء) ويتحقق منها (`validate` للاختبارات). يتوقع `--dart-define-from-file`؛ المثال في `config/dart_defines.example.json`. يُستهلك من `AppConfig` فقط. لا تضع أسرار الخادم أو service_role في التطبيق.
 - `AppConfig` (`foundation/config/app_config.dart`): **المدخل الوحيد لإعدادات التطبيق**، وكل قيمه ثابتة بعد التهيئة. يمرر قيم البيئة (`baseUrl` و`supabaseAnonKey` و`googleClientId` و`ensureConfigured()`) ويحمل الثوابت العامة (مهلات، إعادة المحاولة، لغات، حجم الصفحة (`defaultPageSize` = 25 و`pageSizeOptions` = 10/25/50/100 و`resolvePageSize`)، صيغ تواريخ…). الميزات لا تستورد `EnvConfig`. `appName` قيمة مؤقتة بانتظار الاسم الرسمي. افحصه قبل إضافة ثوابت ولا تنسخ قيمه إلى التوثيق.
 - `Logger`: سجل موحد؛ لا تسجل Tokens أو كلمات مرور أو بيانات مالية حساسة.
@@ -316,7 +317,7 @@
 ### Paged CRUD list state
 - `core/presentation/state_management/paged_list/` contains `PagedListCubit<T,Q,E>`, `PagedListState<T,Q>`, and the presentation exports for the query/result contracts.
 - The query contract lives in `core/foundation/types/` so Domain query models do not import Presentation. `paged_list/paged_result.dart` aliases the existing Foundation `PaginatedResult<T>`; no parallel result model is introduced.
-- `PagedListCubit` owns request-version protection, search debounce, paging, refresh/failure retention, deletion page recovery, mutation flashes/effects, and timer cleanup.
+- `PagedListCubit` owns request-version protection, search debounce, paging, refresh/failure retention, deletion page recovery, mutation flashes/effects, and timer cleanup. Its immutable `initialQuery` is retained for presentation controls that must restore the list's original query defaults.
 - Feature cubits provide `fetch`, `deleteItem`, optional `beforeDelete`, `deletedMessageKey`, and `buildMutationEffect`. Feature-specific filters and sorting remain in the feature.
 
 ### Shared CRUD list behavior — 2026-11-22

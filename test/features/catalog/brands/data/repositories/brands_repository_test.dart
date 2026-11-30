@@ -40,15 +40,19 @@ void main() {
         const BrandListQuery(
           search: 'North "Wind"',
           status: BrandStatusFilter.active,
-          sortAscending: false,
           page: 2,
           pageSize: 50,
-        ),
+        )
+            .withSorts([BrandSort(BrandSortField.name, false)])
+            .withPage(2),
       );
 
       expect(api.lastPath, '/rest/v1/brands');
       expect(api.lastQueryParameters['select'], contains('products(count)'));
-      expect(api.lastQueryParameters['order'], 'name.desc,id.asc');
+      expect(
+        api.lastQueryParameters['order'],
+        'name.desc.nullslast,id.asc.nullslast',
+      );
       expect(api.lastQueryParameters['is_active'], 'eq.true');
       expect(api.lastQueryParameters['or'], contains(r'North \"Wind\"'));
       expect(api.lastQueryParameters['or'], contains('description.ilike'));
@@ -64,20 +68,24 @@ void main() {
 
   test('sort criteria go to the database in order with a stable tie', () async {
     await repository.getBrands(
-      const BrandListQuery(
-        sortField: BrandSortField.updated,
-        sortAscending: false,
-        thenSorts: [BrandSort(BrandSortField.name, true)],
-      ),
+      const BrandListQuery().withSorts([
+        BrandSort(BrandSortField.updated, false),
+        BrandSort(BrandSortField.name, true),
+      ]),
     );
-    expect(api.lastQueryParameters['order'], 'updated_at.desc,name.asc,id.asc');
+    expect(
+      api.lastQueryParameters['order'],
+      'updated_at.desc.nullslast,name.asc.nullslast,id.asc.nullslast',
+    );
     await repository.getBrands(
-      const BrandListQuery(
-        sortField: BrandSortField.newest,
-        sortAscending: false,
-      ),
+      const BrandListQuery().withSorts([
+        BrandSort(BrandSortField.newest, false),
+      ]),
     );
-    expect(api.lastQueryParameters['order'], 'created_at.desc,id.asc');
+    expect(
+      api.lastQueryParameters['order'],
+      'created_at.desc.nullslast,id.asc.nullslast',
+    );
   });
 
   test('gets brand aggregates through the database RPC', () async {

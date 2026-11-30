@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 
 enum TagStatusFilter { all, active, inactive }
 
@@ -31,9 +32,7 @@ class TagListQuery extends Equatable implements PagedQuery<TagListQuery> {
   const TagListQuery({
     this.search = '',
     this.status = TagStatusFilter.all,
-    this.sortField = TagSortField.name,
-    this.sortAscending = true,
-    this.thenSorts = const [],
+    this.sortCriteria = const SortCriteria.single(TagSortField.name),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -41,15 +40,18 @@ class TagListQuery extends Equatable implements PagedQuery<TagListQuery> {
   @override
   final String search;
   final TagStatusFilter status;
-  final TagSortField sortField;
-  final bool sortAscending;
-  final List<TagSort> thenSorts;
+  final SortCriteria<TagSortField> sortCriteria;
+  TagSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
   final int pageSize;
 
-  List<TagSort> get sorts => [TagSort(sortField, sortAscending), ...thenSorts];
+  List<TagSort> get sorts => [
+    for (final criterion in sortCriteria.criteria)
+      TagSort(criterion.field, criterion.ascending),
+  ];
 
   bool get isFiltered => hasActiveFilters;
   @override
@@ -71,53 +73,48 @@ class TagListQuery extends Equatable implements PagedQuery<TagListQuery> {
 
   TagListQuery withSorts(List<TagSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
-    final primary = values.first;
     return copyWith(
-      sortField: primary.field,
-      sortAscending: primary.ascending,
-      thenSorts: values.skip(1).toList(),
+      sortCriteria: SortCriteria.of([
+        for (final value in values)
+          SortCriterion(
+            value.field,
+            value.ascending
+                ? SortDirection.ascending
+                : SortDirection.descending,
+          ),
+      ]),
       page: 1,
     );
   }
 
+  TagListQuery withSort(TagSortField field, bool ascending) => withSorts([
+    TagSort(field, ascending),
+    for (final criterion in sorts)
+      if (criterion.field != field) criterion,
+  ]);
+
   bool hasSameSorts(List<TagSort> values) {
     if (values.isEmpty) return false;
-    final primary = values.first;
-    final secondary = values.skip(1).toList();
-    return sortField == primary.field &&
-        sortAscending == primary.ascending &&
-        thenSorts.length == secondary.length &&
-        thenSorts.asMap().entries.every(
-          (entry) => entry.value == secondary[entry.key],
+    return values.length == sorts.length &&
+        values.asMap().entries.every(
+          (entry) => entry.value == sorts[entry.key],
         );
   }
 
   TagListQuery copyWith({
     String? search,
     TagStatusFilter? status,
-    TagSortField? sortField,
-    bool? sortAscending,
-    List<TagSort>? thenSorts,
+    SortCriteria<TagSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => TagListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
 
   @override
-  List<Object?> get props => [
-    search,
-    status,
-    sortField,
-    sortAscending,
-    thenSorts,
-    page,
-    pageSize,
-  ];
+  List<Object?> get props => [search, status, sortCriteria, page, pageSize];
 }

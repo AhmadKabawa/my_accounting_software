@@ -57,6 +57,9 @@ ProductType _type(int id, {int? products}) => ProductType(
 );
 
 class _StatsRepository implements ProductTypesRepository {
+  @override
+  bool get usageCountsAvailable => true;
+
   _StatsRepository(this.pages, {required this.totalPages});
   final Map<int, List<ProductType>> pages;
   final int totalPages;

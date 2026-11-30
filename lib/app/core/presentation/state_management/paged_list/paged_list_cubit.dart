@@ -23,9 +23,11 @@ abstract class PagedListCubit<T, Q extends PagedQuery<Q>, E>
   PagedListCubit({
     required Q initialQuery,
     required FlashMessages flashMessages,
-  }) : _flashMessages = flashMessages,
+  }) : initialQuery = initialQuery,
+       _flashMessages = flashMessages,
        super(PagedListState<T, Q>(query: initialQuery));
 
+  final Q initialQuery;
   final FlashMessages _flashMessages;
   final ListSelectionCubit<Object> selection = ListSelectionCubit<Object>();
 

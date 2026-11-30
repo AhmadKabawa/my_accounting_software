@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
 
 /// PostgREST query fragments shared by the size data sources.
@@ -16,7 +17,13 @@ abstract final class SizeQueryHelpers {
     SizeStatusFilter.inactive => 'eq.false',
   };
 
-  /// Primary sort plus an `id` tie-breaker so page boundaries stay stable.
-  static String order(String column, bool ascending) =>
-      '$column.${ascending ? 'asc' : 'desc'},id.asc';
+  /// Ordered criteria plus an `id` tie-breaker so page boundaries stay stable.
+  static String order<T extends Object>(
+    SortCriteria<T> criteria,
+    String Function(T field) column,
+  ) => [
+    for (final criterion in criteria.criteria)
+      '${column(criterion.field)}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
+    'id.asc.nullslast',
+  ].join(',');
 }

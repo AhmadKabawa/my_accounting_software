@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
@@ -132,7 +131,6 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
               onChanged: (_) => scope.clearFailure(),
               textCapitalization: TextCapitalization.words,
             ),
-            context.ui.spacing.gap(AppSpacing.md),
             AppTextField(
               controller: _code,
               labelKey: ProductTypesKeys.codeLabel,
@@ -152,14 +150,12 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
               textCapitalization: TextCapitalization.characters,
               inputFormatters: [LengthLimitingTextInputFormatter(50)],
             ),
-            context.ui.spacing.gap(AppSpacing.md),
             AppTextField(
               controller: _description,
               labelKey: ProductTypesKeys.descriptionLabel,
               maxLines: 3,
               onChanged: (_) => scope.clearFailure(),
             ),
-            context.ui.spacing.gap(AppSpacing.md),
             AppTextField(
               controller: _sortOrder,
               labelKey: ProductTypesKeys.sortOrderLabel,
@@ -174,7 +170,6 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
               ),
               onChanged: (_) => scope.clearFailure(),
             ),
-            context.ui.spacing.gap(AppSpacing.md),
             AppSwitch(
               value: _active,
               labelKey: widget.productType == null

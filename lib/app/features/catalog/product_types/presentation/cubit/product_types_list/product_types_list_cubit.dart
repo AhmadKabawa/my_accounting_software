@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/bulk_result.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
@@ -25,6 +26,8 @@ class ProductTypesListCubit
        super(initialQuery: const ProductTypeListQuery());
 
   final ProductTypesRepository _repository;
+
+  bool get usageCountsAvailable => _repository.usageCountsAvailable;
 
   @override
   Future<Either<Failure, PagedResult<ProductType>>> fetch(
@@ -85,6 +88,13 @@ class ProductTypesListCubit
     required bool ascending,
   }) async {
     final query = state.query.withSort(field: field, ascending: ascending);
+    if (query != state.query) await applyQueryAndLoad(query);
+  }
+
+  Future<void> setSortCriteria(
+    SortCriteria<ProductTypeSortField> criteria,
+  ) async {
+    final query = state.query.withSortCriteria(criteria);
     if (query != state.query) await applyQueryAndLoad(query);
   }
 

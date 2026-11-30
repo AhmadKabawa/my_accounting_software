@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
+import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'season.dart';
 
 enum SeasonStatusFilter { all, active, inactive }
@@ -32,9 +33,7 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
     this.search = '',
     this.status = SeasonStatusFilter.all,
     this.type,
-    this.sortField = SeasonSortField.startDate,
-    this.sortAscending = true,
-    this.thenSorts = const [],
+    this.sortCriteria = const SortCriteria.single(SeasonSortField.startDate),
     this.page = 1,
     this.pageSize = 25,
   });
@@ -43,17 +42,17 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
   final String search;
   final SeasonStatusFilter status;
   final SeasonType? type;
-  final SeasonSortField sortField;
-  final bool sortAscending;
-  final List<SeasonSort> thenSorts;
+  final SortCriteria<SeasonSortField> sortCriteria;
+  SeasonSortField get sortField => sortCriteria.criteria.first.field;
+  bool get sortAscending => sortCriteria.criteria.first.ascending;
   @override
   final int page;
   @override
   final int pageSize;
 
   List<SeasonSort> get sorts => [
-    SeasonSort(sortField, sortAscending),
-    ...thenSorts,
+    for (final criterion in sortCriteria.criteria)
+      SeasonSort(criterion.field, criterion.ascending),
   ];
 
   @override
@@ -74,14 +73,25 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
 
   SeasonListQuery withSorts(List<SeasonSort> values) {
     if (values.isEmpty || hasSameSorts(values)) return this;
-    final primary = values.first;
     return copyWith(
-      sortField: primary.field,
-      sortAscending: primary.ascending,
-      thenSorts: values.skip(1).toList(),
+      sortCriteria: SortCriteria.of([
+        for (final value in values)
+          SortCriterion(
+            value.field,
+            value.ascending
+                ? SortDirection.ascending
+                : SortDirection.descending,
+          ),
+      ]),
       page: 1,
     );
   }
+
+  SeasonListQuery withSort(SeasonSortField field, bool ascending) => withSorts([
+    SeasonSort(field, ascending),
+    for (final criterion in sorts)
+      if (criterion.field != field) criterion,
+  ]);
 
   bool hasSameSorts(List<SeasonSort> values) =>
       values.length == sorts.length &&
@@ -92,18 +102,14 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
     SeasonStatusFilter? status,
     SeasonType? type,
     bool clearType = false,
-    SeasonSortField? sortField,
-    bool? sortAscending,
-    List<SeasonSort>? thenSorts,
+    SortCriteria<SeasonSortField>? sortCriteria,
     int? page,
     int? pageSize,
   }) => SeasonListQuery(
     search: search ?? this.search,
     status: status ?? this.status,
     type: clearType ? null : type ?? this.type,
-    sortField: sortField ?? this.sortField,
-    sortAscending: sortAscending ?? this.sortAscending,
-    thenSorts: thenSorts ?? this.thenSorts,
+    sortCriteria: sortCriteria ?? this.sortCriteria,
     page: page ?? this.page,
     pageSize: pageSize ?? this.pageSize,
   );
@@ -113,9 +119,7 @@ class SeasonListQuery extends Equatable implements PagedQuery<SeasonListQuery> {
     search,
     status,
     type,
-    sortField,
-    sortAscending,
-    thenSorts,
+    sortCriteria,
     page,
     pageSize,
   ];
