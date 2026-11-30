@@ -89,8 +89,14 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
       ],
       rows: state.optionSets,
       searchText: (item) => '${item.name} ${item.code}',
-      compare: (a, b, key) => switch (key) { 'name' => a.name.compareTo(b.name), 'order' => a.sortOrder.compareTo(b.sortOrder), _ => 0 },
-      onBulkRemove: canManage ? (ids) => cubit.removeOptionSets(ids.cast<int>().toSet()) : null,
+      compare: (a, b, key) => switch (key) {
+        'name' => a.name.compareTo(b.name),
+        'order' => a.sortOrder.compareTo(b.sortOrder),
+        _ => 0,
+      },
+      onBulkRemove: canManage
+          ? (ids) => cubit.removeOptionSets(ids.cast<int>().toSet())
+          : null,
       rowId: (item) => item.optionSetId,
       rowActionsBuilder: canManage
           ? (context, item) => AppIconButton(

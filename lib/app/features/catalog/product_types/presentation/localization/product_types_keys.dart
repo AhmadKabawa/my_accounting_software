@@ -167,7 +167,10 @@ enum ProductTypesKeys implements AppKey {
   searchLinks(ar: 'ابحث في الروابط', en: 'Search linked records'),
   deleteSelectedLinks(ar: 'حذف المحدد', en: 'Remove selected'),
   bulkRemoveTitle(ar: 'إزالة الروابط المحددة', en: 'Remove selected links'),
-  bulkRemoveMessage(ar: 'سيتم إزالة {count} من سجلات الربط فقط، ولن تُحذف مجموعات المقاسات أو الخصائص أو مجموعات الخيارات الأصلية. هل تريد المتابعة؟', en: 'This removes {count} link records only. The original size groups, attributes, and option sets will not be deleted. Continue?'),
+  bulkRemoveMessage(
+    ar: 'سيتم إزالة {count} من سجلات الربط فقط، ولن تُحذف مجموعات المقاسات أو الخصائص أو مجموعات الخيارات الأصلية. هل تريد المتابعة؟',
+    en: 'This removes {count} link records only. The original size groups, attributes, and option sets will not be deleted. Continue?',
+  ),
   pageOf(ar: 'صفحة {page} من {pages}', en: 'Page {page} of {pages}'),
   previousPage(ar: 'الصفحة السابقة', en: 'Previous page'),
   nextPage(ar: 'الصفحة التالية', en: 'Next page'),

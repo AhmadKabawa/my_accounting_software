@@ -92,8 +92,15 @@ class ProductTypeAttributesSection extends StatelessWidget {
       ],
       rows: state.attributes,
       searchText: (item) => '${item.name} ${item.code} ${item.dataType}',
-      compare: (a, b, key) => switch (key) { 'name' => a.name.compareTo(b.name), 'type' => a.dataType.compareTo(b.dataType), 'order' => a.sortOrder.compareTo(b.sortOrder), _ => 0 },
-      onBulkRemove: canManage ? (ids) => cubit.removeAttributes(ids.cast<int>().toSet()) : null,
+      compare: (a, b, key) => switch (key) {
+        'name' => a.name.compareTo(b.name),
+        'type' => a.dataType.compareTo(b.dataType),
+        'order' => a.sortOrder.compareTo(b.sortOrder),
+        _ => 0,
+      },
+      onBulkRemove: canManage
+          ? (ids) => cubit.removeAttributes(ids.cast<int>().toSet())
+          : null,
       rowId: (item) => item.attributeId,
       rowActionsBuilder: canManage
           ? (context, item) => AppIconButton(

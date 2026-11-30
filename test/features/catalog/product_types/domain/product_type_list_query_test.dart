@@ -10,10 +10,7 @@ void main() {
       ascending: false,
     );
 
-    expect(
-      sorted.sortCriteria.criteria.first.field,
-      ProductTypeSortField.name,
-    );
+    expect(sorted.sortCriteria.criteria.first.field, ProductTypeSortField.name);
     expect(sorted.sortCriteria.criteria.first.ascending, isFalse);
     expect(sorted.page, 1);
     expect(sorted, isNot(query));

@@ -115,9 +115,18 @@ class _ProductTypeSizeGroupsSectionState
         ),
       ],
       rows: widget.state.sizeGroups,
-      searchText: (item) => '${item.sizeGroupName} ${item.sizeGroupCode} ${item.sizeSystemName ?? ''} ${item.genderName ?? ''}',
-      compare: (a, b, key) => switch (key) { 'name' => a.sizeGroupName.compareTo(b.sizeGroupName), 'system' => (a.sizeSystemName ?? '').compareTo(b.sizeSystemName ?? ''), 'gender' => (a.genderName ?? '').compareTo(b.genderName ?? ''), 'order' => a.sortOrder.compareTo(b.sortOrder), _ => 0 },
-      onBulkRemove: widget.canManage ? (ids) => cubit.removeSizeGroups(ids.cast<int>().toSet()) : null,
+      searchText: (item) =>
+          '${item.sizeGroupName} ${item.sizeGroupCode} ${item.sizeSystemName ?? ''} ${item.genderName ?? ''}',
+      compare: (a, b, key) => switch (key) {
+        'name' => a.sizeGroupName.compareTo(b.sizeGroupName),
+        'system' => (a.sizeSystemName ?? '').compareTo(b.sizeSystemName ?? ''),
+        'gender' => (a.genderName ?? '').compareTo(b.genderName ?? ''),
+        'order' => a.sortOrder.compareTo(b.sortOrder),
+        _ => 0,
+      },
+      onBulkRemove: widget.canManage
+          ? (ids) => cubit.removeSizeGroups(ids.cast<int>().toSet())
+          : null,
       rowId: (item) => item.id,
       rowActionsBuilder: widget.canManage
           ? (context, item) => AppIconButton(

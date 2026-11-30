@@ -102,18 +102,21 @@ void main() {
     },
   );
 
-  test('bulk size-group removal calls one repository operation and reloads section', () async {
-    links.sizeGroups = [
-      _sizeGroup(id: 1, genderId: null, isDefault: false),
-      _sizeGroup(id: 2, genderId: null, isDefault: false),
-    ];
-    await cubit.load(9);
+  test(
+    'bulk size-group removal calls one repository operation and reloads section',
+    () async {
+      links.sizeGroups = [
+        _sizeGroup(id: 1, genderId: null, isDefault: false),
+        _sizeGroup(id: 2, genderId: null, isDefault: false),
+      ];
+      await cubit.load(9);
 
-    await cubit.removeSizeGroups({1, 2});
+      await cubit.removeSizeGroups({1, 2});
 
-    expect(links.calls, contains('delete-size-groups-bulk'));
-    expect((cubit.state as ProductTypeDetailsLoaded).sizeGroups, isEmpty);
-  });
+      expect(links.calls, contains('delete-size-groups-bulk'));
+      expect((cubit.state as ProductTypeDetailsLoaded).sizeGroups, isEmpty);
+    },
+  );
 
   test('care instruction CRUD methods target only the care section', () async {
     await cubit.load(9);
@@ -492,7 +495,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
       const Right(unit);
 
   @override
-  Future<Either<Failure, Unit>> deleteSizeGroupLinks(int productTypeId, List<int> linkIds) async {
+  Future<Either<Failure, Unit>> deleteSizeGroupLinks(
+    int productTypeId,
+    List<int> linkIds,
+  ) async {
     calls.add('delete-size-groups-bulk');
     sizeGroups.removeWhere((item) => linkIds.contains(item.id));
     return const Right(unit);
@@ -520,7 +526,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
-  Future<Either<Failure, Unit>> deleteAttributeLinks(int productTypeId, List<int> attributeIds) async {
+  Future<Either<Failure, Unit>> deleteAttributeLinks(
+    int productTypeId,
+    List<int> attributeIds,
+  ) async {
     calls.add('delete-attributes-bulk');
     return const Right(unit);
   }
@@ -602,7 +611,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
-  Future<Either<Failure, Unit>> deleteOptionSetLinks(int productTypeId, List<int> optionSetIds) async {
+  Future<Either<Failure, Unit>> deleteOptionSetLinks(
+    int productTypeId,
+    List<int> optionSetIds,
+  ) async {
     calls.add('delete-option-sets-bulk');
     return const Right(unit);
   }

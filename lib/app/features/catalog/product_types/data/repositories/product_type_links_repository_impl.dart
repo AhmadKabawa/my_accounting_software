@@ -112,8 +112,13 @@ class ProductTypeLinksRepositoryImpl
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteSizeGroupLinks(int productTypeId, List<int> linkIds) =>
-      execute(() async => (await _remote.deleteSizeGroupLinks(productTypeId, linkIds)).toEither());
+  Future<Either<Failure, Unit>> deleteSizeGroupLinks(
+    int productTypeId,
+    List<int> linkIds,
+  ) => execute(
+    () async =>
+        (await _remote.deleteSizeGroupLinks(productTypeId, linkIds)).toEither(),
+  );
 
   @override
   Future<Either<Failure, Unit>> createAttributeLink(
@@ -146,8 +151,15 @@ class ProductTypeLinksRepositoryImpl
   );
 
   @override
-  Future<Either<Failure, Unit>> deleteAttributeLinks(int productTypeId, List<int> attributeIds) =>
-      execute(() async => (await _remote.deleteAttributeLinks(productTypeId, attributeIds)).toEither());
+  Future<Either<Failure, Unit>> deleteAttributeLinks(
+    int productTypeId,
+    List<int> attributeIds,
+  ) => execute(
+    () async => (await _remote.deleteAttributeLinks(
+      productTypeId,
+      attributeIds,
+    )).toEither(),
+  );
 
   @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
@@ -207,8 +219,15 @@ class ProductTypeLinksRepositoryImpl
   );
 
   @override
-  Future<Either<Failure, Unit>> deleteOptionSetLinks(int productTypeId, List<int> optionSetIds) =>
-      execute(() async => (await _remote.deleteOptionSetLinks(productTypeId, optionSetIds)).toEither());
+  Future<Either<Failure, Unit>> deleteOptionSetLinks(
+    int productTypeId,
+    List<int> optionSetIds,
+  ) => execute(
+    () async => (await _remote.deleteOptionSetLinks(
+      productTypeId,
+      optionSetIds,
+    )).toEither(),
+  );
 
   @override
   Future<Either<Failure, Unit>> deleteOptionSetLink(

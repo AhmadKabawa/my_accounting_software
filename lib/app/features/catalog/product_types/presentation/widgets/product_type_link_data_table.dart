@@ -69,7 +69,8 @@ class _ProductTypeLinkDataTableState<T>
   List<T> get _filteredRows {
     final query = _searchController.text.trim().toLowerCase();
     final result = widget.rows.where((row) {
-      return query.isEmpty || widget.searchText(row).toLowerCase().contains(query);
+      return query.isEmpty ||
+          widget.searchText(row).toLowerCase().contains(query);
     }).toList();
     final key = _sortKey;
     if (key != null) {
@@ -101,7 +102,10 @@ class _ProductTypeLinkDataTableState<T>
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredRows;
-    final pageCount = (filtered.length / widget.pageSize).ceil().clamp(1, 1 << 30).toInt();
+    final pageCount = (filtered.length / widget.pageSize)
+        .ceil()
+        .clamp(1, 1 << 30)
+        .toInt();
     final safePage = _page.clamp(0, pageCount - 1).toInt();
     final start = safePage * widget.pageSize;
     final pageRows = filtered.skip(start).take(widget.pageSize).toList();

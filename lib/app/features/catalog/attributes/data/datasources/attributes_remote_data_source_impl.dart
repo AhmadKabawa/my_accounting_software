@@ -51,10 +51,10 @@ class AttributesRemoteDataSourceImpl implements AttributesRemoteDataSource {
       for (final criterion in query.sortCriteria.criteria)
         if (criterion.field != AttributeSortField.usage)
           '${switch (criterion.field) {
-          AttributeSortField.name => 'name',
-          AttributeSortField.type => 'data_type',
-          AttributeSortField.usage => null,
-        }}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
+            AttributeSortField.name => 'name',
+            AttributeSortField.type => 'data_type',
+            AttributeSortField.usage => null,
+          }}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
     ];
     return [...terms, 'id.asc.nullslast'].join(',');
   }

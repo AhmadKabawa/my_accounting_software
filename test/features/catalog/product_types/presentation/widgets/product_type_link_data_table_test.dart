@@ -47,7 +47,9 @@ void main() {
     expect(find.text('Link 1'), findsNothing);
   });
 
-  testWidgets('retains row selection when moving between pages', (tester) async {
+  testWidgets('retains row selection when moving between pages', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

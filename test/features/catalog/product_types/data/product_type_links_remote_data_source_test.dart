@@ -15,15 +15,15 @@ void main() {
     remote = ProductTypeLinksRemoteDataSourceImpl(api);
   });
 
-  test('bulk size-group deletion is scoped to link row ids and product type', () async {
-    await remote.deleteSizeGroupLinks(12, [3, 4]);
-    expect(api.deleteCalls, 1);
-    expect(api.lastPath!.path, contains('product_type_size_groups'));
-    expect(api.lastQuery, {
-      'product_type_id': 'eq.12',
-      'id': 'in.(3,4)',
-    });
-  });
+  test(
+    'bulk size-group deletion is scoped to link row ids and product type',
+    () async {
+      await remote.deleteSizeGroupLinks(12, [3, 4]);
+      expect(api.deleteCalls, 1);
+      expect(api.lastPath!.path, contains('product_type_size_groups'));
+      expect(api.lastQuery, {'product_type_id': 'eq.12', 'id': 'in.(3,4)'});
+    },
+  );
 
   test('bulk attribute deletion targets attribute links only', () async {
     await remote.deleteAttributeLinks(12, [7, 8]);
