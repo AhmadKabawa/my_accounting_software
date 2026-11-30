@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
@@ -11,16 +10,16 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
-class ProductsFilterBar extends StatefulWidget {
-  const ProductsFilterBar({super.key, required this.query, required this.cubit});
+class ProductsFilterControls extends StatefulWidget {
+  const ProductsFilterControls({super.key, required this.query, required this.cubit});
   final ProductListQuery query;
   final ProductsListCubit cubit;
 
   @override
-  State<ProductsFilterBar> createState() => _ProductsFilterBarState();
+  State<ProductsFilterControls> createState() => _ProductsFilterControlsState();
 }
 
-class _ProductsFilterBarState extends State<ProductsFilterBar> {
+class _ProductsFilterControlsState extends State<ProductsFilterControls> {
   late final Future<List<Either<Failure, List<CatalogLookup>>>> _lookups =
       Future.wait([
         sl<GetCatalogLookupUseCase>()(CatalogLookupKind.productTypes),
@@ -39,19 +38,10 @@ class _ProductsFilterBarState extends State<ProductsFilterBar> {
           final brands = brandResult?.fold((_) => <CatalogLookup>[], (items) => items) ?? const <CatalogLookup>[];
           final typeError = typeResult?.fold((failure) => failure.messageKey, (_) => null);
           final brandError = brandResult?.fold((failure) => failure.messageKey, (_) => null);
-          return FilterBar(
-            searchHintKey: ProductsKeys.searchHint,
-            onSearchChanged: widget.cubit.searchChanged,
-            activeFilters: [
-              if (widget.query.productTypeId != null)
-                FilterBarFilter(id: 'productType', label: ProductsKeys.productType, value: _lookupName(types, widget.query.productTypeId) ?? '', onRemove: () => widget.cubit.setProductType(null)),
-              if (widget.query.brandId != null)
-                FilterBarFilter(id: 'brand', label: ProductsKeys.brand, value: _lookupName(brands, widget.query.brandId) ?? '', onRemove: () => widget.cubit.setBrand(null)),
-              if (widget.query.status != ProductStatusFilter.all)
-                FilterBarFilter(id: 'status', label: ProductsKeys.status, value: _filterStatusKey(widget.query.status).tr(context: context), onRemove: () => widget.cubit.setStatus(ProductStatusFilter.all)),
-            ],
-            onClearAll: widget.cubit.clearFilters,
-            filterControls: [
+          return Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
               SearchableDropdown<CatalogLookup>(
                 options: types,
                 labelKey: ProductsKeys.productType,
