@@ -122,6 +122,7 @@ class CrudDataContext<T, Q extends PagedQuery<Q>, C> {
     this.canDuplicate = true,
     this.showAddAction = true,
     this.showRowActions = true,
+    this.onPageSizeChanged,
   });
 
   final BuildContext? context;
@@ -149,6 +150,7 @@ class CrudDataContext<T, Q extends PagedQuery<Q>, C> {
   final bool canDuplicate;
   final bool showAddAction;
   final bool showRowActions;
+  final ValueChanged<int>? onPageSizeChanged;
 }
 
 /// Complete feature configuration for the reusable CRUD list frame.
@@ -230,6 +232,7 @@ class CrudListConfig<
   /// Wraps the engine with any feature-owned Bloc/Repository providers.
   final Widget Function(Widget child)? providersWrapper;
   final void Function(BuildContext context, Q query)? onQueryChanged;
+  final void Function(C cubit, int pageSize)? onPageSizeChanged;
 
   final Widget Function(CrudSlotContext<T, Q, C> slot)? statsBuilder;
   final List<Widget> Function(CrudSlotContext<T, Q, C> slot)? headerExtras;

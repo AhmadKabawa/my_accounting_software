@@ -198,6 +198,9 @@ class _CrudListBody<
                     canDuplicate: config.capabilities.duplicate,
                     showAddAction: config.capabilities.showAddAction,
                     showRowActions: config.capabilities.showRowActions,
+                    onPageSizeChanged: config.onPageSizeChanged == null
+                        ? null
+                        : (pageSize) => config.onPageSizeChanged!(cubit, pageSize),
                   ),
                 ),
           ),

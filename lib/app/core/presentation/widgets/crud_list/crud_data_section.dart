@@ -128,6 +128,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       totalCount: data.total,
       hasMore: data.query.page * data.query.pageSize < data.total,
       onPageChanged: data.onPageChanged,
+      onPageSizeChanged: data.onPageSizeChanged,
     );
   }
 

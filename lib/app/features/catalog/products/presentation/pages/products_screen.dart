@@ -40,6 +40,7 @@ class ProductsScreen extends StatelessWidget {
     addLabelKey: ProductsKeys.add,
     viewModes: [AppViewMode.table, AppViewMode.cards],
     createCubit: () => sl<ProductsListCubit>(param1: query),
+    onPageSizeChanged: (cubit, pageSize) => cubit.setPageSize(pageSize),
     onQueryChanged: (context, nextQuery) {
       final currentUri = GoRouterState.of(context).uri;
       final nextUri = currentUri.replace(queryParameters: ProductsRoutes.queryParameters(nextQuery));
