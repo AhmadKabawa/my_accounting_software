@@ -126,10 +126,21 @@ class ColorsRemoteDataSourceImpl implements ColorsRemoteDataSource {
   );
 
   String _order(ColorListQuery query) {
-    final terms = [
-      for (final sort in query.sorts)
-        '${sort.field.column}.${sort.ascending ? 'asc' : 'desc'}.nullslast',
-    ];
+    final terms = <String>[];
+    for (final sort in query.sorts) {
+      final direction = sort.ascending ? 'asc' : 'desc';
+      if (sort.field == ColorSortField.hue) {
+        // The backend capability gate keeps this criterion hidden until all
+        // generated columns exist. Expand it in-place to preserve P-18 priority.
+        terms.addAll([
+          'color_family_order.$direction.nullslast',
+          'hue.$direction.nullslast',
+          'relative_luminance.desc.nullslast',
+        ]);
+      } else {
+        terms.add('${sort.field.column}.$direction.nullslast');
+      }
+    }
     return [...terms, 'id.asc.nullslast'].join(',');
   }
 
