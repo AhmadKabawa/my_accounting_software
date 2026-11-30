@@ -480,6 +480,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         'is_required': isRequired,
         'sort_order': nextOrder,
       }),
+      checkPublishedProducts: isRequired,
     );
   }
 
@@ -501,6 +502,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
           if (sortOrder != null) 'sort_order': sortOrder,
         },
       ),
+      checkPublishedProducts: isRequired == true,
     );
   }
 
