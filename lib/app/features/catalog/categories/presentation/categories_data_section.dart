@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/access/extensions/access_extension.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -228,7 +227,7 @@ Widget buildCategoriesDataSection(
                 : null,
           ),
           onRowTap: (node) {
-            if (ScreenEngine.isDesktop(context)) {
+            if (!context.ui.screen.isMobile) {
               data.cubit.selectDetails(node.id);
             } else {
               openMobileDetails(node);
@@ -267,20 +266,16 @@ Widget buildCategoriesDataSection(
       ],
     );
 
-    if (!ScreenEngine.isDesktop(context)) return content;
+    if (context.ui.screen.isMobile) return content;
     return ValueListenableBuilder<int?>(
       valueListenable: data.cubit.selectedId,
       builder: (context, selectedId, _) {
-        CategoryNode? selectedNode;
-        for (final row in data.rows) {
-          if (row.id == selectedId) {
-            selectedNode = row;
-            break;
-          }
-        }
-        if (selectedId == null ||
-            selectedNode == null ||
-            data.cubit.tree == null) {
+        final tree = data.cubit.tree;
+        final selectedNode = selectedId == null ? null : tree?.byId(selectedId);
+        final selectedVisible = data.rows.any((row) => row.id == selectedId);
+        if (selectedNode == null ||
+            tree == null ||
+            (data.query.hasActiveFilters && !selectedVisible)) {
           return content;
         }
         return LayoutBuilder(
@@ -288,7 +283,7 @@ Widget buildCategoriesDataSection(
             final panelWidth = AppComponentSize.cardWidth.of(context);
             final minimumListWidth = AppComponentSize.cardWidth.of(context);
             final panel = buildPanel(
-              selectedNode!,
+              selectedNode,
               width: panelWidth,
               close: () => data.cubit.selectDetails(null),
               selectChild: data.cubit.selectDetails,
