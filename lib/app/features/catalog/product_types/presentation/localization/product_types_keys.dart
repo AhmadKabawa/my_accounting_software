@@ -50,6 +50,22 @@ enum ProductTypesKeys implements AppKey {
     en: 'No care instructions have been linked to this product type yet.',
   ),
   addCareInstruction(ar: 'ربط تعليمة عناية', en: 'Link care instruction'),
+  noCareInstructionOptionsDescription(
+    ar: 'أضف تعليمات العناية من شاشة تعليمات العناية أولاً، ثم ارجع لربطها بهذا النوع.',
+    en: 'Create care instructions in the Care Instructions screen first, then return to link them to this type.',
+  ),
+  noAttributesDefinedDescription(
+    ar: 'عرّف الخصائص في قسم الخصائص أولاً قبل ربطها بنوع المنتج.',
+    en: 'Define attributes in the Attributes section before linking them to this product type.',
+  ),
+  noSizeGroupOptionsDescription(
+    ar: 'لا توجد مجموعات مقاسات نشطة متاحة. أنشئ مجموعة مقاسات وفعّلها أولاً.',
+    en: 'No active size groups are available. Create and activate a size group first.',
+  ),
+  noOptionSetOptionsDescription(
+    ar: 'لا توجد مجموعات خيارات نشطة متاحة. أنشئ مجموعة خيارات وفعّلها أولاً.',
+    en: 'No active option sets are available. Create and activate an option set first.',
+  ),
   noCareInstructionOptions(
     ar: 'لا توجد تعليمات عناية نشطة غير مرتبطة. أضف تعليمات من قسم تعليمات العناية أولاً.',
     en: 'No active unlinked care instructions. Add care instructions in the Care Instructions section first.',
