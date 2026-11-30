@@ -99,7 +99,7 @@ class _ProductTypeLinkDataTableState<T>
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SizedBox(
-              width: 300,
+              width: 220,
               child: TextField(
                 controller: _searchController,
                 onChanged: (_) => setState(() => _page = 1),
@@ -117,10 +117,7 @@ class _ProductTypeLinkDataTableState<T>
               TextButton.icon(
                 onPressed: () => _removeSelected(selectedRows),
                 icon: const Icon(Icons.link_off_outlined),
-                label: Text(ProductTypesKeys.removeSelectedLinks.tr(
-                  context: context,
-                  namedArgs: {'count': selectedRows.length.toString()},
-                )),
+                label: const AppText(ProductTypesKeys.removeSelectedLinks),
               ),
           ],
         ),
@@ -188,10 +185,10 @@ class _ProductTypeLinkDataTableState<T>
   Future<void> _removeSelected(List<T> rows) async {
     final confirmed = await showConfirmDialog(
       context,
-      titleKey: ProductTypesKeys.removeSelectedLinks,
+      titleKey: ProductTypesKeys.removeLink,
       messageKey: ProductTypesKeys.removeSelectedLinksConfirmation,
       severity: ConfirmDialogSeverity.warning,
-      confirmLabelKey: ProductTypesKeys.removeSelectedLinks,
+      confirmLabelKey: ProductTypesKeys.removeLink,
     );
     if (!confirmed || !mounted) return;
     setState(_selectedIds.clear);
