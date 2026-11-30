@@ -19,71 +19,94 @@ class ProductTypeBasicsSection extends StatelessWidget {
   final VoidCallback? onEdit;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: AppText(
-                ProductTypesKeys.basics,
-                type: AppTextType.titleMedium,
-              ),
-            ),
-            if (onEdit != null)
-              AppButton(
-                ProductTypesKeys.editBasics,
-                variant: AppButtonVariant.outlined,
-                size: AppButtonSize.small,
-                onPressed: onEdit,
-              ),
-          ],
-        ),
-        context.ui.spacing.gap(AppSpacing.md),
-        Wrap(
-          spacing: context.ui.spacing.lg,
-          runSpacing: context.ui.spacing.md,
-          children: [
-            _ProductTypeDetailValue(
-              label: ProductTypesKeys.codeLabel,
-              value: productType.code,
-              ltr: true,
-            ),
-            _ProductTypeDetailValue(
-              label: ProductTypesKeys.descriptionLabel,
-              value: productType.description?.trim().isNotEmpty == true
-                  ? productType.description!
-                  : ProductTypesKeys.noDescription.tr(context: context),
-            ),
-            _ProductTypeDetailValue(
-              label: ProductTypesKeys.sortOrderLabel,
-              value: productType.sortOrder.toString(),
-              ltr: true,
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppText(
-                  ProductTypesKeys.status,
-                  type: AppTextType.labelSmall,
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final description = productType.description?.trim();
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                context.ui.spacing.gap(AppSpacing.xs),
-                AppBadge(
-                  label: productType.isActive
-                      ? ProductTypesKeys.active
-                      : ProductTypesKeys.inactive,
-                  tone: productType.isActive
-                      ? AppBadgeTone.success
-                      : AppBadgeTone.neutral,
+                child: Icon(
+                  Icons.category_outlined,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText.raw(
+                      productType.name,
+                      type: AppTextType.titleMedium,
+                    ),
+                    context.ui.spacing.gap(AppSpacing.xs),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: context.ui.spacing.sm,
+                      runSpacing: context.ui.spacing.xs,
+                      children: [
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: AppText.raw(
+                            productType.code,
+                            type: AppTextType.labelSmall,
+                          ),
+                        ),
+                        AppBadge(
+                          label: productType.isActive
+                              ? ProductTypesKeys.active
+                              : ProductTypesKeys.inactive,
+                          tone: productType.isActive
+                              ? AppBadgeTone.success
+                              : AppBadgeTone.neutral,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (onEdit != null) ...[
+                const SizedBox(width: 8),
+                AppButton(
+                  ProductTypesKeys.editBasics,
+                  variant: AppButtonVariant.outlined,
+                  size: AppButtonSize.small,
+                  onPressed: onEdit,
                 ),
               ],
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
+            ],
+          ),
+          context.ui.spacing.gap(AppSpacing.md),
+          AppText.raw(
+            description?.isNotEmpty == true
+                ? description!
+                : ProductTypesKeys.noDescription.tr(context: context),
+            type: AppTextType.bodyMedium,
+          ),
+          context.ui.spacing.gap(AppSpacing.md),
+          Divider(color: colors.outlineVariant, height: 1),
+          context.ui.spacing.gap(AppSpacing.md),
+          _ProductTypeDetailValue(
+            label: ProductTypesKeys.sortOrderLabel,
+            value: productType.sortOrder.toString(),
+            ltr: true,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ProductTypeDetailValue extends StatelessWidget {
@@ -98,20 +121,15 @@ class _ProductTypeDetailValue extends StatelessWidget {
   final bool ltr;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxWidth: context.ui.size.width(AppComponentSize.cardWidth),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AppText(label, type: AppTextType.labelSmall),
-        context.ui.spacing.gap(AppSpacing.xs),
-        Directionality(
-          textDirection: ltr ? TextDirection.ltr : Directionality.of(context),
-          child: AppText.raw(value),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppText(label, type: AppTextType.labelSmall),
+      context.ui.spacing.gap(AppSpacing.xs),
+      Directionality(
+        textDirection: ltr ? TextDirection.ltr : Directionality.of(context),
+        child: AppText.raw(value),
+      ),
+    ],
   );
 }
