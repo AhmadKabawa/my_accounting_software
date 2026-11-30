@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
@@ -11,6 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_delete_policy.dart';
@@ -31,7 +33,8 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/pres
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/usecase/sizes_use_cases.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_range_launcher.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/size_sizes_card_list_config.dart';
+
+part 'size_sizes_list_card.dart';
 
 const _labels = CrudLabels(
   edit: SizeSystemsKeys.edit,
@@ -226,7 +229,7 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
                 inactiveLabel: SizeSystemsKeys.inactive,
               ),
             ),
-            cardBuilder: sizeSizesCardListConfig,
+            cardBuilder: _card,
             icon: AppIcons.sizeSystems,
             emptyTitleKey: SizeSystemsKeys.emptySizes,
             emptyDescriptionKey: SizeSystemsKeys.emptySizesDescription,
