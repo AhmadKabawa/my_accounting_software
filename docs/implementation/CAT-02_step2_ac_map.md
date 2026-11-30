@@ -14,7 +14,7 @@ test exists and passes in GitHub Actions.
 | CAT01-AC7 | Name and created-at sorting | ProductListQuery and server order mapping | Implemented; query test pending for created-at |
 | CAT01-AC8 | Desktop table and mobile cards | AppDataView with ProductCard | Implemented; responsive matrix pending |
 | CAT01-AC9 | Loading, empty, no-results, error and permission denied | AppDataView states and Failure message keys | Partial; explicit 403 presentation test pending |
-| CAT01-AC10 | Read authenticated; write catalog.manage only | Route is behind app session redirect; CAT-01 exposes no write action | RLS/API verification pending |
+| CAT01-AC10 | Read authenticated; write catalog.manage only | Route is behind app session redirect; CAT-01 uses CrudListScreen with showAddAction=false until a real CAT-02 create route exists | RLS/API verification pending |
 | CAT01-AC11 | Arabic/English and RTL/LTR | ProductsKeys registered in key_registry | Registration done; localization and widget matrix tests pending |
 
 ## Verification boundary

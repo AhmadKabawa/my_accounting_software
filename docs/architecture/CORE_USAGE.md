@@ -342,6 +342,10 @@ final int? createdId = await launcher.launch(QuickCreateKind.brand);
 
 العقد لا ينفذ تنقلاً أو عرض Dialog بنفسه؛ يجب تسجيل Adapter من جذر التطبيق. لا تستورد الميزة المستهلكة صفحة الماركات أو Cubit أو Repository.
 
+### قائمة قراءة فقط بلا مسار إنشاء
+
+مرّر `CrudCapabilities(showAddAction: false, duplicate: false, bulkSelection: false)` إلى `CrudListConfig` عندما تكون القائمة للاستعراض فقط. يخفي القالب زر الإضافة وكذلك إجراء الإضافة في حالة الفراغ، مع بقاء صلاحية الكتابة محددة مستقلة.
+
 ## 11. DI
 
 - خدمات Core العامة في `initCoreDI()` فقط. تسجيل كل Feature (وخدماتها الخاصة مثل `GoogleSignIn` للـ Auth) في DI الخاص بها، ويُستدعى من `lib/app/app_di.dart`.

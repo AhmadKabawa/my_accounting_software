@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
@@ -39,8 +40,8 @@ class _ProductsFilterControlsState extends State<ProductsFilterControls> {
           final typeError = typeResult?.fold((failure) => failure.messageKey, (_) => null);
           final brandError = brandResult?.fold((failure) => failure.messageKey, (_) => null);
           return Wrap(
-            spacing: 12,
-            runSpacing: 8,
+            spacing: context.ui.spacing.value(AppSpacing.sm),
+            runSpacing: context.ui.spacing.value(AppSpacing.sm),
             children: [
               SearchableDropdown<CatalogLookup>(
                 options: types,
@@ -82,9 +83,6 @@ class _ProductsFilterControlsState extends State<ProductsFilterControls> {
     }
     return null;
   }
-
-  static String? _lookupName(List<CatalogLookup> values, int? id) =>
-      _lookupById(values, id)?.name;
 }
 
 ProductsKeys _filterStatusKey(ProductStatusFilter status) => switch (status) {
