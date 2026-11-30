@@ -49,10 +49,11 @@ class AttributesRemoteDataSourceImpl implements AttributesRemoteDataSource {
   String _order(AttributeListQuery query) {
     final terms = [
       for (final criterion in query.sortCriteria.criteria)
-        '${switch (criterion.field) {
+        if (criterion.field != AttributeSortField.usage)
+          '${switch (criterion.field) {
           AttributeSortField.name => 'name',
           AttributeSortField.type => 'data_type',
-          AttributeSortField.usage => 'product_attribute_values(count)',
+          AttributeSortField.usage => null,
         }}.${criterion.ascending ? 'asc' : 'desc'}.nullslast',
     ];
     return [...terms, 'id.asc.nullslast'].join(',');
