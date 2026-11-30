@@ -278,7 +278,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tree toolbar toggles expansion without clearing search', (
+  testWidgets('root view does not expand descendants automatically', (
     tester,
   ) async {
     _register(FakeCategoriesRepository(categories: _sampleCategories()));
@@ -286,16 +286,11 @@ void main() {
       buildTestApp(home: _home(), direction: TextDirection.ltr),
     );
     await tester.pumpAndSettle();
-    final cubit = _listCubit(tester);
-    cubit.searchChanged('Child');
-    await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip(CategoriesKeys.expandAll.en));
-    await tester.pumpAndSettle();
-    expect(cubit.state.query.search, 'Child');
-    await tester.tap(find.byTooltip(CategoriesKeys.collapseAll.en));
-    await tester.pumpAndSettle();
-    expect(cubit.state.query.search, 'Child');
+    final cubit = _listCubit(tester);
+    expect(cubit.state.result!.items.every((row) => row.category.parentId == null), isTrue);
+    expect(cubit.state.result!.items.map((row) => row.id), [1]);
+    expect(find.byType(CategoriesTreeToolbar), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
