@@ -95,6 +95,14 @@
 - بحث عام في الشريط العلوي: لم يُضف لعدم وجود وظيفة فعلية.
 - إضافة عمود `created_at` إلى `brands` (تغيير مخطط) لإظهار تاريخ الإنشاء وفرزه؛ حالياً «الأحدث» بـ `id` و«آخر تحديث» بـ `updated_at`.
 
+
+## Sidebar / Colors Hue — fix/shell-sidebar-countries-colors
+
+- **D-SB-01 (تنفيذ جزئي على الفرع):** مجموعات الهاتف قابلة للطي مستقلاً، مع حفظ حالة الجلسة فوق إعادة بناء Widget، وحالة Semantics ومؤشر المجموعة النشطة. يلزم نجاح اختبارات UI وCI قبل اعتماد الإغلاق.
+- **D-SB-02 (تنفيذ جزئي على الفرع):** Sidebar Light يستخدم surfaceContainerLow وprimaryContainer/onPrimaryContainer ومؤشر primary وحدود outlineVariant، دون تغيير palette العامة. يلزم اختبار WCAG/golden قبل الإغلاق.
+- **D-COLOR-01 (معتمد):** لا فرز/فلتر Hue محلياً لقائمة server-pagination؛ ينتظر دعم الخادم. HSL helper مرجعي فقط حتى اكتمال العقد.
+- **D-COLOR-02 (مقترح للخادم):** generated hue/saturation/lightness/color_family وindexes وتصفية/فرز server-side؛ راجع docs/backend/COLORS_HUE_FAMILY_REQUEST.md.
+
 ## 5. قرارات توحيد فرز الكتالوج (fix/catalog-core-sort-ux)
 
 | المعرّف | الحالة | القرار / المتابعة |
