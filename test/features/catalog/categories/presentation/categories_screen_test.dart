@@ -179,6 +179,26 @@ void main() {
 
     await pumpScreenMatrix(
       tester,
+      width: 600,
+      direction: TextDirection.rtl,
+      dark: true,
+      home: _home(),
+    );
+    expect(find.byType(CategoriesListPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: _home(),
+    );
+    expect(find.byType(CategoriesListPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await pumpScreenMatrix(
+      tester,
       width: 1200,
       direction: TextDirection.ltr,
       dark: true,
