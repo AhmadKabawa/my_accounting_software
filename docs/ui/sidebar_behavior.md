@@ -17,8 +17,9 @@ and desktop) and `app_sidebar.dart` (phone drawer). Tests:
 * **Rail**: one icon per module, always visible on tablet and desktop.
 * **Panel**: the selected module's pages, under headings (`NavBarItem.groups`).
   Every heading folds independently; its folded state is saved in
-  `StorageKeys.sidebarClosedGroups`. On first use, only the first titled
-  heading is open for each module. An explicit saved preference, including
+  `StorageKeys.sidebarClosedGroups`. On first use, the active route's titled
+  heading is open; when there is no active child, the first titled heading is
+  open. Other headings start closed. An explicit saved preference, including
   "all headings open", takes precedence.
 * The first panel row, **Overview**, opens the selected module's own page.
   A module without sub-pages has no panel.
