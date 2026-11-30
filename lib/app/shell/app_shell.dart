@@ -277,7 +277,8 @@ class AppShell extends StatelessWidget {
             activeIndex: current < 0 ? 0 : current,
             onIndexChanged: onSelect,
             settingsManager: settingsManager!,
-            collapsible: startCollapsed || supportsCollapsibleSidebar,
+            // Sidebar collapse is a shell-level preference, not a feature/tab capability.
+            collapsible: true,
             startCollapsed: startCollapsed,
             activePath: _activePath(context),
             activeIsBranchRoot: _isAtBranchRoot(context),
