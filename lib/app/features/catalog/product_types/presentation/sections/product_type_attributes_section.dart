@@ -60,11 +60,11 @@ class ProductTypeAttributesSection extends StatelessWidget {
               clearable: false,
               enabled: !state.processing.contains('attribute-add'),
             )
-          else if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.attributes.isEmpty)
+          else if (optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.attributes.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noAttributesDefined,
-              descriptionKey: ProductTypesKeys.noAttributesDefined,
+              descriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
               compact: true,
             ),
           if (optionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
