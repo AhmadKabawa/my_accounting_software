@@ -229,6 +229,7 @@ class CrudListConfig<
 
   /// Wraps the engine with any feature-owned Bloc/Repository providers.
   final Widget Function(Widget child)? providersWrapper;
+  final void Function(BuildContext context, Q query)? onQueryChanged;
 
   final Widget Function(CrudSlotContext<T, Q, C> slot)? statsBuilder;
   final List<Widget> Function(CrudSlotContext<T, Q, C> slot)? headerExtras;

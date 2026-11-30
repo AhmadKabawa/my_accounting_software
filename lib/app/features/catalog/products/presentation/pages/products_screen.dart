@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
@@ -25,9 +26,11 @@ import 'package:accounting_software/app/features/catalog/products/presentation/w
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 
 class ProductsScreen extends StatelessWidget {
-  const ProductsScreen({super.key});
+  const ProductsScreen({super.key, this.initialQuery = const ProductListQuery()});
 
-  static final CrudListConfig<Product, ProductListQuery, ProductsListCubit, PagedMutationKind> _config =
+  final ProductListQuery initialQuery;
+
+  CrudListConfig<Product, ProductListQuery, ProductsListCubit, PagedMutationKind> _config(ProductListQuery query) =>
       CrudListConfig<Product, ProductListQuery, ProductsListCubit, PagedMutationKind>(
     screenId: 'catalog_products',
     titleKey: ProductsKeys.title,
@@ -35,7 +38,12 @@ class ProductsScreen extends StatelessWidget {
     searchHintKey: ProductsKeys.searchHint,
     addLabelKey: ProductsKeys.add,
     viewModes: [AppViewMode.table, AppViewMode.cards],
-    createCubit: () => sl<ProductsListCubit>(),
+    createCubit: () => sl<ProductsListCubit>(param1: query),
+    onQueryChanged: (context, nextQuery) {
+      final currentUri = GoRouterState.of(context).uri;
+      final nextUri = currentUri.replace(queryParameters: ProductsRoutes.queryParameters(nextQuery));
+      if (nextUri != currentUri) GoRouter.of(context).replace(nextUri.toString());
+    },
     rowId: (product) => product.id,
     itemLabel: (product) => product.name,
     sort: CrudSortConfig<ProductListQuery, ProductsListCubit>(
@@ -138,7 +146,7 @@ class ProductsScreen extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => CrudListScreen(config: _config);
+  Widget build(BuildContext context) => CrudListScreen(config: _config(initialQuery));
 }
 
 ProductsKeys _productFilterStatusKey(ProductStatusFilter status) => switch (status) {
