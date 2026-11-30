@@ -217,8 +217,9 @@ class _AppFormDialogState extends State<AppFormDialog> {
         final actionsWidth =
             context.ui.size.width(AppComponentSize.large) * _headerActionCount +
             context.ui.spacing.xs * 2;
-        final minimumTitleWidth =
-            context.ui.size.width(AppComponentSize.tableColumnPrimaryMin);
+        final minimumTitleWidth = context.ui.size.width(
+          AppComponentSize.tableColumnPrimaryMin,
+        );
         final viewportWidth =
             MediaQuery.sizeOf(context).width - ui.spacing.lg * 2;
         final availableWidth = constraints.maxWidth.isFinite
