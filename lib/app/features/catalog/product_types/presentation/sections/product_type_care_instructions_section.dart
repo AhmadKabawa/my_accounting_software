@@ -164,14 +164,14 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
                             loading: busy,
                           ),
                           AppIconButton(
-                            AppIcons.arrowUp,
+                            AppIcons.moveSortUp,
                             tooltipKey: ProductTypesKeys.moveCareInstructionUp,
                             onPressed: busy || index == 0
                                 ? null
                                 : () => cubit.moveCareInstruction(item, moveUp: true),
                           ),
                           AppIconButton(
-                            AppIcons.arrowDown,
+                            AppIcons.sortDescending,
                             tooltipKey: ProductTypesKeys.moveCareInstructionDown,
                             onPressed: busy || index == links.length - 1
                                 ? null
