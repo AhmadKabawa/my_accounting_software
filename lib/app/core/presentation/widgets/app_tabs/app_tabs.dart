@@ -89,9 +89,11 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
   }
 
   void _createController({int? previousIndex}) {
-    final initial = (
-      widget.selectedIndex ?? previousIndex ?? widget.initialIndex
-    ).clamp(0, widget.tabs.length - 1);
+    final initial =
+        (widget.selectedIndex ?? previousIndex ?? widget.initialIndex).clamp(
+          0,
+          widget.tabs.length - 1,
+        );
     _controller = TabController(
       length: widget.tabs.length,
       vsync: this,
