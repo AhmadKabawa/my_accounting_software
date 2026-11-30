@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
@@ -19,6 +21,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 
 class ProductTypeSizeGroupsSection extends StatefulWidget {
   const ProductTypeSizeGroupsSection({
@@ -213,6 +216,21 @@ class _ProductTypeSizeGroupsSectionState
               titleKey: ProductTypesKeys.noSizeGroupOptions,
               descriptionKey: ProductTypesKeys.noSizeGroupOptionsDescription,
               compact: true,
+            ),
+          if (widget.canManage)
+            AppButton(
+              ProductTypesKeys.manageSizeSystems,
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.secondary,
+              onPressed: () async {
+                await context.push<void>(SizeSystemsRoutes.sizeSystems.path);
+                if (context.mounted) {
+                  await cubit.loadOptions(
+                    ProductTypeDetailsSection.sizeGroups,
+                    force: true,
+                  );
+                }
+              },
             ),
           context.ui.spacing.gap(AppSpacing.sm),
           if (optionState.status == ProductTypeSectionStatus.loading)
