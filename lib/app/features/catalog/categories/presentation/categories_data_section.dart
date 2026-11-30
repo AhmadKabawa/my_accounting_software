@@ -288,7 +288,8 @@ Widget buildCategoriesDataSection(
               close: () => data.cubit.selectDetails(null),
               selectChild: data.cubit.selectDetails,
             );
-            if (constraints.maxWidth - panelWidth >= minimumListWidth) {
+            if (context.ui.screen.isDesktop &&
+                constraints.maxWidth - panelWidth >= minimumListWidth) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [Expanded(child: content), panel],
