@@ -1,0 +1,56 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+
+class _ProductsRepository implements ProductsRepository {
+  Either<Failure, PaginatedResult<Product>> response = Right(
+    const PaginatedResult<Product>(items: [], totalCount: 0, currentPage: 1, totalPages: 1),
+  );
+  final queries = <ProductListQuery>[];
+  @override
+  Future<Either<Failure, PaginatedResult<Product>>> getProducts(ProductListQuery query) async {
+    queries.add(query);
+    return response;
+  }
+}
+
+void main() {
+  late _ProductsRepository repository;
+  late ProductsListCubit cubit;
+  setUp(() {
+    repository = _ProductsRepository();
+    cubit = ProductsListCubit(getProducts: GetProductsUseCase(repository), flashMessages: FlashMessages());
+  });
+  tearDown(() async => cubit.close());
+
+  test('loads the server page into ready state', () async {
+    repository.response = const Right(PaginatedResult<Product>(items: [Product(id: 5, name: 'Beach set', status: ProductStatus.draft)], totalCount: 13, currentPage: 1, totalPages: 2));
+    await cubit.load();
+    expect(cubit.state.status, PagedListStatus.ready);
+    expect(cubit.state.result?.totalCount, 13);
+    expect(cubit.state.result?.items.single.id, 5);
+  });
+
+  test('changing a filter resets the page and reloads from server', () async {
+    await cubit.load();
+    await cubit.setStatus(ProductStatusFilter.archived);
+    expect(cubit.state.query.status, ProductStatusFilter.archived);
+    expect(cubit.state.query.page, 1);
+    expect(repository.queries.last.status, ProductStatusFilter.archived);
+  });
+
+  test('keeps permission failures as failed state instead of empty data', () async {
+    repository.response = const Left(PermissionFailure());
+    await cubit.load();
+    expect(cubit.state.status, PagedListStatus.failed);
+    expect(cubit.state.failure, isA<PermissionFailure>());
+  });
+}
