@@ -17,7 +17,6 @@ class ProductTypeLinkDataTable<T> extends StatefulWidget {
     required this.rowId,
     required this.searchText,
     required this.compareRows,
-    required this.onRemove,
     required this.onRemoveSelected,
     required this.rowActionsBuilder,
     required this.canManage,
@@ -29,7 +28,6 @@ class ProductTypeLinkDataTable<T> extends StatefulWidget {
   final Object Function(T row) rowId;
   final String Function(T row) searchText;
   final int Function(T a, T b, String sortKey) compareRows;
-  final Future<void> Function(T row) onRemove;
   final Future<void> Function(List<T> rows) onRemoveSelected;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
   final bool canManage;
