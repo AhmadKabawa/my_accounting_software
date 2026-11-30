@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
@@ -45,6 +46,19 @@ void main() {
     expect(cubit.state.query.status, ProductStatusFilter.archived);
     expect(cubit.state.query.page, 1);
     expect(repository.queries.last.status, ProductStatusFilter.archived);
+  });
+
+  test('product type and brand filters retain their labels and reset page', () async {
+    await cubit.setProductType(const CatalogLookup(id: 3, name: 'Swimwear'));
+    expect(cubit.state.query.productTypeId, 3);
+    expect(cubit.state.query.productTypeLabel, 'Swimwear');
+    await cubit.setBrand(const CatalogLookup(id: 2, name: 'VAUDE'));
+    expect(cubit.state.query.brandId, 2);
+    expect(cubit.state.query.brandLabel, 'VAUDE');
+    expect(cubit.state.query.page, 1);
+    await cubit.setProductType(null);
+    expect(cubit.state.query.productTypeId, isNull);
+    expect(cubit.state.query.productTypeLabel, isNull);
   });
 
   test('page-size changes reset to the first page and reload', () async {
