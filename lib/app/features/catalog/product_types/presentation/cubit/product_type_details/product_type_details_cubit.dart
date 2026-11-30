@@ -544,22 +544,53 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       'care-order-${first.careInstruction.id}-${second.careInstruction.id}',
       section: ProductTypeDetailsSection.careInstructions,
       request: () async {
+        final needsNormalization = ordered.asMap().entries.any(
+          (entry) => entry.value.sortOrder != (entry.key + 1) * 10,
+        );
+        final originalOrders = {
+          for (final item in ordered)
+            item.careInstruction.id: item.sortOrder,
+        };
+        if (needsNormalization) {
+          final normalizedIds = <int>[];
+          for (var position = 0; position < ordered.length; position++) {
+            final item = ordered[position];
+            final result = await _repository.patchCareInstructionLink(
+              current.productTypeId,
+              item.careInstruction.id,
+              {'sort_order': (position + 1) * 10},
+            );
+            if (result.isLeft()) {
+              for (final id in normalizedIds.reversed) {
+                await _repository.patchCareInstructionLink(
+                  current.productTypeId,
+                  id,
+                  {'sort_order': originalOrders[id]},
+                );
+              }
+              return result;
+            }
+            normalizedIds.add(item.careInstruction.id);
+          }
+        }
+        final firstOrder = (index + 1) * 10;
+        final secondOrder = (adjacent + 1) * 10;
         final firstResult = await _repository.patchCareInstructionLink(
           current.productTypeId,
           first.careInstruction.id,
-          {'sort_order': second.sortOrder},
+          {'sort_order': secondOrder},
         );
         if (firstResult.isLeft()) return firstResult;
         final secondResult = await _repository.patchCareInstructionLink(
           current.productTypeId,
           second.careInstruction.id,
-          {'sort_order': first.sortOrder},
+          {'sort_order': firstOrder},
         );
         if (secondResult.isLeft()) {
           await _repository.patchCareInstructionLink(
             current.productTypeId,
             first.careInstruction.id,
-            {'sort_order': first.sortOrder},
+            {'sort_order': firstOrder},
           );
           return secondResult;
         }
