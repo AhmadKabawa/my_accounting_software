@@ -179,6 +179,31 @@ void main() {
     expect(ordered.map((item) => item.sortOrder), [10, 20]);
   });
 
+  test('care instruction reorder rolls back the first patch on partial failure', () async {
+    final first = ProductTypeCareInstructionLink(
+      careInstruction: _careInstruction(61),
+      isRequired: false,
+      sortOrder: 0,
+    );
+    final second = ProductTypeCareInstructionLink(
+      careInstruction: _careInstruction(62),
+      isRequired: false,
+      sortOrder: 0,
+    );
+    links.careInstructionLinks.addAll([first, second]);
+    await cubit.load(9);
+    links.failCarePatchCall = 4;
+
+    await cubit.moveCareInstruction(first, moveUp: false);
+
+    final orders = {
+      for (final item in links.careInstructionLinks)
+        item.careInstruction.id: item.sortOrder,
+    };
+    expect(orders, {61: 10, 62: 20});
+    expect((cubit.state as ProductTypeDetailsLoaded).updateFailure, isNotNull);
+  });
+
   test('rejects a second default size group for the null gender', () async {
     links.sizeGroups = [_sizeGroup(id: 1, genderId: null, isDefault: true)];
     await cubit.load(9);
@@ -292,6 +317,8 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   final List<String> calls = [];
   final List<ProductTypeCareInstructionLink> careInstructionLinks = [];
   final List<Map<String, dynamic>> carePatchBodies = [];
+  int carePatchCallCount = 0;
+  int? failCarePatchCall;
   Completer<void>? gate;
   Failure? attributeFailure;
   final List<Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>> sizeGroupRequests = [];
@@ -405,7 +432,11 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     Map<String, dynamic> body,
   ) async {
     calls.add('patch-care-instruction');
+    carePatchCallCount++;
     carePatchBodies.add(body);
+    if (carePatchCallCount == failCarePatchCall) {
+      return const Left(ProductTypeDefaultSizeGroupConflictFailure());
+    }
     final index = careInstructionLinks.indexWhere(
       (item) => item.careInstruction.id == careInstructionId,
     );
