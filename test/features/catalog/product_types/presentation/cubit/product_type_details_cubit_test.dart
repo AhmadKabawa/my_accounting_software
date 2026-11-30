@@ -479,6 +479,13 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
       const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> deleteSizeGroupLinks(int productTypeId, List<int> linkIds) async {
+    calls.add('delete-size-groups-bulk');
+    sizeGroups.removeWhere((item) => linkIds.contains(item.id));
+    return const Right(unit);
+  }
+
+  @override
   Future<Either<Failure, Unit>> createAttributeLink(
     Map<String, dynamic> body,
   ) async {
@@ -498,6 +505,12 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int productTypeId,
     int attributeId,
   ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteAttributeLinks(int productTypeId, List<int> attributeIds) async {
+    calls.add('delete-attributes-bulk');
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
@@ -574,6 +587,12 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int productTypeId,
     int optionSetId,
   ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteOptionSetLinks(int productTypeId, List<int> optionSetIds) async {
+    calls.add('delete-option-sets-bulk');
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, int>> getPublishedProductCount(
