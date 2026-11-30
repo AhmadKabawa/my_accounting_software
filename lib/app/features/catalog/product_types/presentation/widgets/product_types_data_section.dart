@@ -64,7 +64,6 @@ class ProductTypesDataSection extends StatelessWidget {
           ),
           DataTableColumn(
             labelKey: ProductTypesKeys.products,
-            sortKey: 'usage',
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (context, item) => item.productCount == null
