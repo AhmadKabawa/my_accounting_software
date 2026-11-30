@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
@@ -36,6 +37,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/categories_list_page.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_duplicate_seed.dart';
 import '../../../../helpers/localized_app.dart';
@@ -684,6 +686,38 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('restores parent from URL and follows browser navigation', (
+    tester,
+  ) async {
+    _register(
+      FakeCategoriesRepository(categories: _sampleCategories().take(3).toList()),
+    );
+    final path = CategoriesRoutes.categories.path;
+    final router = GoRouter(
+      initialLocation: '$path?parent=1',
+      routes: [
+        GoRoute(path: path, builder: (context, state) => _home()),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(router: router, direction: TextDirection.ltr),
+    );
+    await tester.pumpAndSettle();
+
+    final cubit = _listCubit(tester);
+    expect(cubit.state.query.parentId, 1);
+    expect(cubit.state.result!.items.map((row) => row.id), [2]);
+
+    await router.go('$path?parent=2');
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.query.parentId, 2);
+    expect(cubit.state.result!.items.map((row) => row.id), [3]);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('tablet detail overlay does not shrink the category table', (
     tester,
