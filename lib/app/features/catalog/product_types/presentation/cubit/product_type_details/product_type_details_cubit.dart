@@ -330,6 +330,19 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     );
   }
 
+  Future<void> removeSizeGroups(Set<int> linkIds) async {
+    final current = _loaded;
+    if (current == null || linkIds.isEmpty) return;
+    await _mutate(
+      'size-group-bulk-delete',
+      section: ProductTypeDetailsSection.sizeGroups,
+      request: () => _repository.deleteSizeGroupLinks(
+        current.productTypeId,
+        linkIds.toList(growable: false),
+      ),
+    );
+  }
+
   Future<void> addAttribute({
     required int attributeId,
     bool isRequired = false,
@@ -382,6 +395,19 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     );
   }
 
+  Future<void> removeAttributes(Set<int> attributeIds) async {
+    final current = _loaded;
+    if (current == null || attributeIds.isEmpty) return;
+    await _mutate(
+      'attribute-bulk-delete',
+      section: ProductTypeDetailsSection.attributes,
+      request: () => _repository.deleteAttributeLinks(
+        current.productTypeId,
+        attributeIds.toList(growable: false),
+      ),
+    );
+  }
+
   Future<void> addOptionSet({
     required int optionSetId,
     bool isRequired = false,
@@ -430,6 +456,19 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       request: () => _repository.deleteOptionSetLink(
         current.productTypeId,
         link.optionSetId,
+      ),
+    );
+  }
+
+  Future<void> removeOptionSets(Set<int> optionSetIds) async {
+    final current = _loaded;
+    if (current == null || optionSetIds.isEmpty) return;
+    await _mutate(
+      'option-set-bulk-delete',
+      section: ProductTypeDetailsSection.optionSets,
+      request: () => _repository.deleteOptionSetLinks(
+        current.productTypeId,
+        optionSetIds.toList(growable: false),
       ),
     );
   }
