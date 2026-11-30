@@ -12,10 +12,10 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
   const ProductsRemoteDataSourceImpl(this._apiClient);
   final IApiClient _apiClient;
   @override
-  Future<ApiResult<PaginatedResult<ProductModel>>> getProducts(ProductListQuery query) {
+  Future<ApiResult<PaginatedResult<ProductModel>>> getProducts(ProductListQuery query) async {
     final term = PostgrestValue.escapeLike(query.search.trim());
     final barcodeIds = term.isEmpty ? const <int>[] : await _findProductIdsByBarcode(term);
-    return _apiClient.getPaginated<ProductModel>(ProductsEndpoint.products, fromJson: ProductModel.fromJson, page: query.page, limit: query.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
+    return await _apiClient.getPaginated<ProductModel>(ProductsEndpoint.products, fromJson: ProductModel.fromJson, page: query.page, limit: query.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
       'select': ProductsEndpoint.select,
       'order': query.sortField.column + '.' + (query.sortAscending ? 'asc' : 'desc') + ',id.asc',
       if (term.isNotEmpty) 'or': _searchExpression(term, barcodeIds),
@@ -32,7 +32,7 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
       AppEndpoint('/rest/v1/barcodes'),
       queryParameters: {
         'select': 'product_variants!inner(product_id)',
-        'barcode': 'ilike.*' + term + '*',
+        'barcode': 'ilike."*' + term + '*"',
       },
       fromJsonList: (rows) => rows.map((row) {
         if (row is! Map<String, dynamic>) return null;
