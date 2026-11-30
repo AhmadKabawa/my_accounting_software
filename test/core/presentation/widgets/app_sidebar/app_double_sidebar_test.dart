@@ -130,7 +130,11 @@ void main() {
     final doubleTaps = <int>[];
     await _pump(tester, onDoubleTap: doubleTaps.add);
 
-    await tester.doubleTap(find.byTooltip('Catalog'));
+    final catalog = find.byTooltip('Catalog');
+    await tester.tap(catalog);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(catalog);
+    await tester.pumpAndSettle();
 
     expect(doubleTaps, [1]);
   });
