@@ -169,7 +169,6 @@ get optionSetsListConfig => CrudListConfig(
           ),
           DataTableColumn(
             labelKey: OptionSetsKeys.option,
-            sortKey: 'optionCount',
             numeric: true,
             priority: DataTableColumnPriority.secondary,
             cellBuilder: (context, set) => Row(
