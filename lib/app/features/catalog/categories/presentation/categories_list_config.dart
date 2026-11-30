@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_stats_bar.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/categories_data_section.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
@@ -26,13 +27,17 @@ CrudListConfig<
   CategoriesListCubit,
   CategoriesListEffect
 >
-get categoriesListConfig => CrudListConfig(
+categoriesListConfig({int? initialParentId}) => CrudListConfig(
   screenId: 'catalog.categories',
   titleKey: CategoriesKeys.title,
   manageAccess: Permissions.masterData.manage,
   searchHintKey: CategoriesKeys.searchHint,
   addLabelKey: CategoriesKeys.add,
-  createCubit: () => sl<CategoriesListCubit>(),
+  createCubit: () {
+    final cubit = sl<CategoriesListCubit>();
+    cubit.setParentId(initialParentId);
+    return cubit;
+  },
   rowId: (node) => node.id,
   itemLabel: (node) => node.category.name,
   sort: CrudSortConfig<CategoryListQuery, CategoriesListCubit>(
@@ -78,15 +83,36 @@ get categoriesListConfig => CrudListConfig(
     onLevelChanged: slot.cubit.setLevel,
     onUsageChanged: slot.cubit.setUsage,
   ),
-  breadcrumb: (context) => AppBreadcrumb(
-    items: [
-      AppBreadcrumbItem(
-        label: NavKeys.catalog,
-        onTap: () => context.go(CatalogRoutes.hub.path),
-      ),
-      const AppBreadcrumbItem(label: CategoriesKeys.title),
-    ],
-  ),
+  breadcrumb: (context) {
+    final cubit = context.read<CategoriesListCubit>();
+    final tree = cubit.tree;
+    final parentId = cubit.state.query.parentId;
+    final ancestorIds = parentId == null || tree == null
+        ? const <int>[]
+        : [...tree.ancestorIds(parentId), parentId];
+    return AppBreadcrumb(
+      items: [
+        AppBreadcrumbItem(
+          label: NavKeys.catalog,
+          onTap: () => context.go(CatalogRoutes.hub.path),
+        ),
+        AppBreadcrumbItem(
+          label: CategoriesKeys.title,
+          onTap: () => context.go(CategoriesRoutes.categories.path),
+        ),
+        for (final id in ancestorIds)
+          if (tree?.byId(id) case final category?)
+            AppBreadcrumbItem.text(
+              label: category.name,
+              onTap: id == parentId
+                  ? null
+                  : () => context.go(
+                      '${CategoriesRoutes.categories.path}?parent=$id',
+                    ),
+            ),
+      ],
+    );
+  },
   viewModes: const [AppViewMode.table, AppViewMode.cards],
   capabilities: const CrudCapabilities(duplicate: true, bulkSelection: true),
   statsBuilder: (slot) => CategoryStatsBar(
