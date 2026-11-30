@@ -11,15 +11,16 @@ class CategoriesListPage extends StatelessWidget {
   const CategoriesListPage({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      CrudListScreen<
+  Widget build(BuildContext context) {
+    final parent = GoRouter.maybeOf(context)
+        ?.routeInformationProvider.value.uri.queryParameters['parent'];
+    return CrudListScreen<
         CategoryNode,
         CategoryListQuery,
         CategoriesListCubit,
         CategoriesListEffect
       >(config: categoriesListConfig(
-        initialParentId: int.tryParse(
-          GoRouterState.of(context).uri.queryParameters['parent'] ?? '',
-        ),
+        initialParentId: int.tryParse(parent ?? ''),
       ));
+  }
 }
