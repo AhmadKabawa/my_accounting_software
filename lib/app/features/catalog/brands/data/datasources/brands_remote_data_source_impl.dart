@@ -122,5 +122,4 @@ class BrandsRemoteDataSourceImpl implements BrandsRemoteDataSource {
     final trimmed = value?.trim() ?? '';
     return trimmed.isEmpty ? null : trimmed;
   }
-
 }

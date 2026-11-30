@@ -39,10 +39,7 @@ class _BrandsApiClient extends Fake implements IApiClient {
 void main() {
   test('brand search removes user wildcard from ilike pattern', () async {
     final api = _BrandsApiClient();
-    final source = BrandsRemoteDataSourceImpl(
-      api,
-      StorageImageUploader(api),
-    );
+    final source = BrandsRemoteDataSourceImpl(api, StorageImageUploader(api));
 
     await source.getBrands(const BrandListQuery(search: 'a*b'));
 
