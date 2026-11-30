@@ -26,6 +26,7 @@ void main() {
         rowId: (row) => row,
         searchText: (row) => row,
         compare: (a, b, key) => a.compareTo(b),
+        onBulkRemove: (_) async {},
       ),
     ),
   );
@@ -39,7 +40,7 @@ void main() {
     expect(find.text('Link 8'), findsOneWidget);
     expect(find.text('Link 9'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.tap(find.byTooltip('Next page'));
     await tester.pumpAndSettle();
 
     expect(find.text('Link 9'), findsOneWidget);
@@ -58,7 +59,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox).at(1));
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.tap(find.byTooltip('Previous page'));
     await tester.pumpAndSettle();
 
     expect(tester.widget<Checkbox>(find.byType(Checkbox).at(1)).value, isTrue);
