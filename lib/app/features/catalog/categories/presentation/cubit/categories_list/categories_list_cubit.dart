@@ -105,6 +105,7 @@ class CategoriesListCubit
       tree = CategoryTree(response.getOrElse(() => const []));
       _tree = tree;
     }
+    query = state.query;
     if (query.parentId != null && tree.byId(query.parentId!) == null) {
       query = query.withParent(null);
       emit(state.copyWith(query: query));
