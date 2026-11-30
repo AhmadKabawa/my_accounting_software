@@ -151,24 +151,27 @@ class _AppSidebarState extends State<AppSidebar> {
           width: style.width,
           child: Column(
             children: [
-              if (widget.onToggle != null)
-                Padding(
-                  padding: style.togglePadding,
-                  child: Align(
-                    alignment: widget.collapsed
-                        ? AlignmentDirectional.center
-                        : AlignmentDirectional.centerEnd,
-                    child: AppIconButton(
-                      widget.collapsed
-                          ? AppIcons.sidebarExpand
-                          : AppIcons.sidebarCollapse,
-                      tooltipKey: widget.collapsed
-                          ? ShellKeys.expandSidebar
-                          : ShellKeys.collapseSidebar,
-                      onPressed: widget.onToggle,
-                    ),
-                  ),
+              // Keep a permanent header slot so the navigation icons never
+              // jump vertically when collapsing is unavailable on a layout.
+              Padding(
+                padding: style.togglePadding,
+                child: Align(
+                  alignment: widget.collapsed
+                      ? AlignmentDirectional.center
+                      : AlignmentDirectional.centerEnd,
+                  child: widget.onToggle == null
+                      ? SizedBox.square(dimension: style.itemMinHeight)
+                      : AppIconButton(
+                          widget.collapsed
+                              ? AppIcons.sidebarExpand
+                              : AppIcons.sidebarCollapse,
+                          tooltipKey: widget.collapsed
+                              ? ShellKeys.expandSidebar
+                              : ShellKeys.collapseSidebar,
+                          onPressed: widget.onToggle,
+                        ),
                 ),
+              ),
               Expanded(
                 child: ListView.separated(
                   padding: style.padding,
@@ -220,13 +223,9 @@ class _AppSidebarState extends State<AppSidebar> {
           _toggle(item);
         }
       },
-      onDoubleTap: children.isEmpty
-          ? null
-          : () {
-              _interacted = true;
-              setState(() => _setOpen(AppSidebar.sectionId(item)));
-              widget.onIndexChanged(index);
-            },
+      // Parent rows are disclosure controls only. Navigating to the
+      // section landing page must be explicit, never a double-tap side effect.
+      onDoubleTap: null,
       onToggle: children.isEmpty ? null : () => _toggle(item),
     );
 
