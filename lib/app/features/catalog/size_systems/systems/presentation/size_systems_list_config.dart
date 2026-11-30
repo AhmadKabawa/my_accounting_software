@@ -14,7 +14,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/value_or_dash.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
