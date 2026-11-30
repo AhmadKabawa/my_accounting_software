@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/datasources/product_type_links_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/product_type_links_endpoints.dart';
 import '../../support/fake_catalog_api_client.dart';
