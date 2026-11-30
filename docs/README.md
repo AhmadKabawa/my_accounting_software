@@ -5,7 +5,8 @@
 1. [`../AGENTS.md`](../AGENTS.md) و[`../CLAUDE.md`](../CLAUDE.md): تعليمات العمل على المستودع.
 2. [`product/V1_SCOPE.md`](product/V1_SCOPE.md): ما يُبنى في الإصدار الأول وبأي ترتيب.
 3. [`OPEN_DECISIONS.md`](OPEN_DECISIONS.md): المحسوم والمؤجل والمفتوح.
-4. [`design/README.md`](design/README.md): منهجية UI/UX وقالب مواصفات الشاشات ومواصفة CAT-07.
+4. [`product/CAT-02_product_details.md`](product/CAT-02_product_details.md): المرجع الوحيد لواجهات المنتج وخريطة تنفيذ CAT-02.
+5. [`design/README.md`](design/README.md): منهجية UI/UX وقالب مواصفات الشاشات ومواصفات CAT-07 وCAT-01.
 
 ## خريطة المرجعية (عند التعارض أيهما يغلب)
 
@@ -13,6 +14,7 @@
 |---|---|---|
 | البيانات والدوال وأكواد الأخطاء | القاعدة نفسها، ثم [`backend/DATA_MODEL.md`](backend/DATA_MODEL.md) (قرار-51) | [`backend/SUPABASE_API_INTEGRATION.md`](backend/SUPABASE_API_INTEGRATION.md) و[`backend/GET_MY_ACCESS.md`](backend/GET_MY_ACCESS.md) |
 | السلوك والسيناريوهات | [`product/scenarios/`](product/scenarios/README.md) | سجل القرارات `A4_decisions_log.md` |
+| مرجع واجهات المنتج وتنفيذ CAT-02 | [`product/CAT-02_product_details.md`](product/CAT-02_product_details.md) | قرارات D-02-01..29 في `product/scenarios/A4_decisions_log.md` |
 | الشاشات والتنقل | [`product/ERP_Screen_Navigation_Map.md`](product/ERP_Screen_Navigation_Map.md) | [`product/ERP_System_Dependency_Map.md`](product/ERP_System_Dependency_Map.md) |
 | المكوّنات (وترتيب العمل وقوالب التكليف) | [`product/Missing_UI_Components_Priority_Plan.md`](product/Missing_UI_Components_Priority_Plan.md) وترتيب العمل [`COMPONENT_WORK_ORDER.md`](product/COMPONENT_WORK_ORDER.md) | الكود في `lib/app/core/presentation` |
 | مظهر التصميم (توكنز وألوان وخطوط) | **الكود**، ثم [`architecture/DESIGN_SYSTEM.md`](architecture/DESIGN_SYSTEM.md) | ADR-0003 |
