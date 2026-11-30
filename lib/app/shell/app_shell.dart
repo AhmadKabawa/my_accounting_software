@@ -422,6 +422,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   late bool _collapsed = widget.overlay;
   bool _restored = false;
   Set<String> _closedGroups = const {};
+  late int _panelIndex = widget.activeIndex;
   Set<int> _dirtyBranches = const {};
   bool _guardSyncScheduled = false;
   bool _railLabels = false;
@@ -437,6 +438,9 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   @override
   void didUpdateWidget(_PersistedDoubleSidebar old) {
     super.didUpdateWidget(old);
+    if (old.activeIndex != widget.activeIndex) {
+      _panelIndex = widget.activeIndex;
+    }
     if (old.guard != widget.guard) {
       old.guard?.removeListener(_onGuardChanged);
       widget.guard?.addListener(_onGuardChanged);
@@ -471,9 +475,8 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       collapsed =
           await settings?.getSidebarCollapsedOrNull() ?? widget.preferFolded;
     }
-    final closed = settings == null
-        ? <String>{}
-        : await settings.getSidebarClosedGroups();
+    final savedClosed = await settings?.getSidebarClosedGroupsOrNull();
+    final closed = savedClosed ?? _defaultClosedGroups();
     final railLabels = await settings?.getSidebarRailLabels() ?? false;
     if (!mounted) return;
     setState(() {
@@ -482,6 +485,22 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       _railLabels = railLabels;
       _restored = true;
     });
+  }
+
+  Set<String> _defaultClosedGroups() {
+    final closed = <String>{};
+    for (final item in widget.items) {
+      var firstGroupSeen = false;
+      for (final group in item.groups) {
+        if (group.title == null) continue;
+        if (!firstGroupSeen) {
+          firstGroupSeen = true;
+        } else {
+          closed.add(AppDoubleSidebar.groupId(item, group));
+        }
+      }
+    }
+    return closed;
   }
 
   Future<void> _toggleRailLabels() async {
@@ -504,35 +523,32 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       widget.items[index].children.isNotEmpty;
 
   void _onItem(int index) {
-    // Selecting the current module is a panel affordance, not a navigation
-    // command. In particular, never reset a sub-page/detail to the module
-    // overview just because its rail icon was tapped.
-    if (index == widget.activeIndex) {
-      final hasActiveChild = widget.items[index].children.any(
-        (child) => AppSidebar.isChildActive(child, widget.activePath),
-      );
-      if (hasActiveChild) {
-        // From a sub-page, the module icon is the shortcut back to its root.
-        widget.onIndexChanged(index);
-      } else if (_hasPanel(index)) {
-        // At the module root, the icon controls the panel only.
-        if (_restored && widget.collapsible) _toggle();
-      } else {
-        // A destination without sub-pages is itself the page. Reselecting it
-        // resets to its branch root and runs the unsaved-changes guard.
-        widget.onIndexChanged(index);
-      }
-      return;
-    }
-
-    if (!_restored || !widget.collapsible) {
+    if (!_restored) {
       widget.onIndexChanged(index);
       return;
     }
 
-    if (_hasPanel(index) && _collapsed) {
-      _toggle(); // show the pages of the newly selected module
+    if (_hasPanel(index)) {
+      if (index != _panelIndex) {
+        setState(() => _panelIndex = index);
+        if (_collapsed && widget.collapsible) _toggle();
+        return;
+      }
+      // A single tap on the currently selected module controls only the
+      // second panel. It never navigates away from the current page.
+      if (widget.collapsible) _toggle();
+      return;
     }
+
+    setState(() => _panelIndex = index);
+    widget.onIndexChanged(index);
+  }
+
+  void _onDoubleTap(int index) {
+    if (!_hasPanel(index)) return;
+    if (_panelIndex != index) setState(() => _panelIndex = index);
+    if (_collapsed && widget.collapsible) _toggle();
+    // The explicit double-tap gesture is the shortcut to the module overview.
     widget.onIndexChanged(index);
   }
 
@@ -559,9 +575,10 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   @override
   Widget build(BuildContext context) => AppDoubleSidebar(
     items: widget.items,
-    activeIndex: widget.activeIndex,
+    activeIndex: _panelIndex,
     onIndexChanged: _onItem,
-    onOverviewSelected: widget.onOverviewSelected,
+    onDoubleTap: _onDoubleTap,
+    onOverviewSelected: () => widget.onIndexChanged(_panelIndex),
     body: widget.body,
     collapsed: _collapsed,
     overlay: widget.overlay,
