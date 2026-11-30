@@ -680,7 +680,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Root › Child'), findsOneWidget);
+    expect(find.text('Root'), findsOneWidget);
+    expect(find.text('Child'), findsNothing);
     await tester.tap(find.text('Root').first);
     await tester.pumpAndSettle();
 
