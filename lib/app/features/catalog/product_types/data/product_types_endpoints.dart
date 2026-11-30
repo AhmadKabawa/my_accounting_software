@@ -25,7 +25,7 @@ class ProductTypesQueryPlan {
   String get order {
     final orderBy = <String>[
       for (final criterion in query.sortCriteria.criteria)
-        if (criterion.field != ProductTypeSortField.usage || withCounts)
+        if (criterion.field != ProductTypeSortField.usage)
           '${_columnFor(criterion.field)}.'
               '${criterion.ascending ? 'asc' : 'desc'}.nullslast',
       'id.asc.nullslast',
@@ -36,6 +36,6 @@ class ProductTypesQueryPlan {
   String _columnFor(ProductTypeSortField field) => switch (field) {
     ProductTypeSortField.name => 'name',
     ProductTypeSortField.sortOrder => 'sort_order',
-    ProductTypeSortField.usage => 'products(count)',
+    ProductTypeSortField.usage => 'id',
   };
 }
