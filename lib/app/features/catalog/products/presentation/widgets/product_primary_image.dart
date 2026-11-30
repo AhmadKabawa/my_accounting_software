@@ -6,12 +6,12 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
 class ProductPrimaryImage extends StatelessWidget {
-  const ProductPrimaryImage(this.path, {super.key});
-  final String? path;
+  const ProductPrimaryImage(this.url, {super.key});
+  final String? url;
 
   @override
   Widget build(BuildContext context) {
-    final imagePath = path?.trim();
+    final imagePath = url?.trim();
     final uri = imagePath == null ? null : Uri.tryParse(imagePath);
     final size = AppComponentSize.large.of(context);
     if (imagePath == null || uri == null ||

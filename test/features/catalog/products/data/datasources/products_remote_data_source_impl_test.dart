@@ -55,6 +55,7 @@ void main() {
     final page = (result as ApiSuccess<PaginatedResult<ProductModel>>).data;
     expect(page.items.single, isA<ProductModel>());
     expect(page.items.single.variantCount, 4);
+    expect(page.items.single.primaryImageUrl, contains('/storage/v1/object/public/product-images/products/7/beach.jpg'));
   });
 
   test('does not make a barcode request when search is blank', () async {

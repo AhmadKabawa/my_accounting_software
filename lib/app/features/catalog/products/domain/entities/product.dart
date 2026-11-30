@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 enum ProductStatus { draft, published, archived }
 
 class Product extends Equatable {
-  const Product({required this.id, required this.name, required this.status, this.modelCode, this.brandName, this.productTypeName, this.primaryCategoryName, this.variantCount, this.primaryImagePath});
+  const Product({required this.id, required this.name, required this.status, this.modelCode, this.brandName, this.productTypeName, this.primaryCategoryName, this.variantCount, this.primaryImageUrl});
   final int id;
   final String name;
   final String? modelCode;
@@ -12,7 +12,7 @@ class Product extends Equatable {
   final String? productTypeName;
   final String? primaryCategoryName;
   final int? variantCount;
-  final String? primaryImagePath;
+  final String? primaryImageUrl;
   @override
-  List<Object?> get props => [id, name, modelCode, status, brandName, productTypeName, primaryCategoryName, variantCount, primaryImagePath];
+  List<Object?> get props => [id, name, modelCode, status, brandName, productTypeName, primaryCategoryName, variantCount, primaryImageUrl];
 }

@@ -17,7 +17,7 @@ class ProductCard extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ProductPrimaryImage(product.primaryImagePath),
+        ProductPrimaryImage(product.primaryImageUrl),
         context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
         Expanded(
           child: Column(

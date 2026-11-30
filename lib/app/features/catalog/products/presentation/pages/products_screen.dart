@@ -98,7 +98,7 @@ class ProductsScreen extends StatelessWidget {
           cellBuilder: (context, item) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [ProductPrimaryImage(item.primaryImagePath), context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
+              Row(children: [ProductPrimaryImage(item.primaryImageUrl), context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
               if (item.modelCode != null)
                 Directionality(
                   textDirection: TextDirection.ltr,

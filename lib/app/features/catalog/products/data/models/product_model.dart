@@ -1,12 +1,13 @@
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
+import 'package:accounting_software/app/features/catalog/products/data/mappers/product_image_url_resolver.dart';
 class ProductModel {
-  const ProductModel({required this.id, required this.name, required this.status, this.modelCode, this.brandName, this.productTypeName, this.primaryCategoryName, this.variantCount, this.primaryImagePath});
+  const ProductModel({required this.id, required this.name, required this.status, this.modelCode, this.brandName, this.productTypeName, this.primaryCategoryName, this.variantCount, this.primaryImageUrl});
   final int id; final String name; final String? modelCode; final ProductStatus status; final String? brandName; final String? productTypeName; final String? primaryCategoryName; final int? variantCount; final String? primaryImagePath;
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final rawId = json['id']; final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
     if (id == null) throw const FormatException('Invalid product id');
     final categories = _firstMap(json['product_categories']); final category = _firstMap(categories?['categories']); final variants = _firstMap(json['product_variants']); final image = _firstMap(json['product_images']);
-    return ProductModel(id: id, name: json['name'] as String, modelCode: json['model_code'] as String?, status: _status(json['status'] as String?), brandName: _firstMap(json['brands'])?['name'] as String?, productTypeName: _firstMap(json['product_types'])?['name'] as String?, primaryCategoryName: category?['name'] as String?, variantCount: _integer(variants?['count']), primaryImagePath: image?['image_url'] as String?);
+    return ProductModel(id: id, name: json['name'] as String, modelCode: json['model_code'] as String?, status: _status(json['status'] as String?), brandName: _firstMap(json['brands'])?['name'] as String?, productTypeName: _firstMap(json['product_types'])?['name'] as String?, primaryCategoryName: category?['name'] as String?, variantCount: _integer(variants?['count']), primaryImagePath: ProductImageUrlResolver.resolve(image?['image_url'] as String?));
   }
   static Map<String, dynamic>? _firstMap(Object? value) { if (value is Map<String, dynamic>) return value; if (value is List && value.isNotEmpty && value.first is Map<String, dynamic>) return value.first as Map<String, dynamic>; return null; }
   static int? _integer(Object? value) => value is num ? value.toInt() : int.tryParse(value?.toString() ?? '');

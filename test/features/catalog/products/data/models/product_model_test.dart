@@ -10,7 +10,7 @@ void main() {
       expect(model.productTypeName, 'Clothing');
       expect(model.variantCount, 4);
       expect(model.primaryCategoryName, isNull);
-      expect(model.primaryImagePath, isNull);
+      expect(model.primaryImageUrl, isNull);
       expect(model.status, ProductStatus.draft);
     });
     test('rejects unknown status instead of silently mapping it', () {
