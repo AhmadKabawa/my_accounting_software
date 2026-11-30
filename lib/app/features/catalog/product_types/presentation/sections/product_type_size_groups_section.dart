@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -51,10 +52,11 @@ class _ProductTypeSizeGroupsSectionState
     const section = ProductTypeDetailsSection.sizeGroups;
     final optionState = widget.state.optionState(section);
     final sectionState = widget.state.section(section);
-    final tableWidget = AppDataTable<ProductTypeSizeGroupLink>(
+    final tableWidget = ProductTypeLinkDataTable<ProductTypeSizeGroupLink>(
       columns: [
         DataTableColumn(
           labelKey: ProductTypesKeys.sizeGroups,
+          sortKey: 'name',
           priority: DataTableColumnPriority.primary,
           flex: 2,
           cellBuilder: (_, item) => Column(
@@ -73,12 +75,14 @@ class _ProductTypeSizeGroupsSectionState
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.sizeSystem,
+          sortKey: 'system',
           cellBuilder: (_, item) => item.sizeSystemName == null
               ? const AppText(CommonKeys.noValue)
               : AppText.raw(item.sizeSystemName!),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.gender,
+          sortKey: 'gender',
           cellBuilder: (_, item) => item.genderName == null
               ? const AppText(CommonKeys.noValue)
               : AppText.raw(item.genderName!),
@@ -108,10 +112,14 @@ class _ProductTypeSizeGroupsSectionState
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.sortOrder,
+          sortKey: 'order',
           cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
         ),
       ],
       rows: widget.state.sizeGroups,
+      searchText: (item) => '${item.sizeGroupName} ${item.sizeGroupCode} ${item.sizeSystemName ?? ''} ${item.genderName ?? ''}',
+      compare: (a, b, key) => switch (key) { 'name' => a.sizeGroupName.compareTo(b.sizeGroupName), 'system' => (a.sizeSystemName ?? '').compareTo(b.sizeSystemName ?? ''), 'gender' => (a.genderName ?? '').compareTo(b.genderName ?? ''), 'order' => a.sortOrder.compareTo(b.sortOrder), _ => 0 },
+      onBulkRemove: widget.canManage ? (ids) => cubit.removeSizeGroups(ids.cast<int>().toSet()) : null,
       rowId: (item) => item.id,
       rowActionsBuilder: widget.canManage
           ? (context, item) => AppIconButton(
@@ -219,24 +227,7 @@ class _ProductTypeSizeGroupsSectionState
             )
           else
             context.ui.grid.widget(
-              mobile: (context) =>
-                  ProductTypeLinkCards<ProductTypeSizeGroupLink>(
-                    rows: widget.state.sizeGroups,
-                    itemBuilder: (context, item) => ProductTypeSizeGroupCard(
-                      link: item,
-                      canManage: widget.canManage,
-                      processing: widget.state.processing.contains(
-                        'size-group-${item.id}',
-                      ),
-                      onDefaultChanged: (value) =>
-                          cubit.updateSizeGroup(link: item, isDefault: value),
-                      onRemove: () => confirmProductTypeSizeGroupRemoval(
-                        context,
-                        item,
-                        cubit,
-                      ),
-                    ),
-                  ),
+              mobile: (_) => tableWidget,
               tablet: (_) => tableWidget,
               desktop: (_) => tableWidget,
             ),
