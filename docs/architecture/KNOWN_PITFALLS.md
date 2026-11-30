@@ -41,3 +41,4 @@
 6. الاختبارات تمر محلياً (`dart format .`، `flutter analyze`، `flutter test`) ويُذكر ما لم يُشغَّل.
 | P-21 | رسالة نجاح الحذف تتأخر حتى انتهاء إعادة تحميل القائمة، فيظهر فشل التحديث أولاً | نشر Flash النجاح بعد load() بدلاً من تأكيد نجاح mutation | انشر نجاح mutation فور استجابة الخادم الناجحة، ثم أعد تحميل القائمة؛ خطأ التحديث يبقى منفصلاً عن نجاح الحذف | paged_list_cubit_test (flash قبل اكتمال refresh) |
 | P-22 | تظهر رسالة فشل جماعي مرتين | runBulk يرسل Flash error والواجهة تفتح BulkResultDialog للنتيجة نفسها | عند وجود فشل يعرض BulkResultDialog فقط؛ Flash للنجاح الكامل فقط | paged_list_bulk_test |
+| P-23 | تظهر رسالة «حدث خطأ غير متوقع» بعد نجاح POST/PATCH رغم حفظ الربط | PostgREST مع `Prefer: return=minimal` قد يعيد 201 وجسماً فارغاً كسلسلة فارغة؛ `ApiClient` كان يقبل null/204 فقط | استجابة فارغة أو مسافات تُعامل كاستجابة ناجحة عندما يكون النوع `Unit`، وتبقى خطأ للأنواع التي تتطلب بيانات | `api_client_test.dart` (empty Unit write response) |
