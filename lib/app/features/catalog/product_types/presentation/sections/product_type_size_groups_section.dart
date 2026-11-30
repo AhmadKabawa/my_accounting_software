@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -46,6 +47,7 @@ class _ProductTypeSizeGroupsSectionState
         .where((item) => !linkedIds.contains(item.id))
         .toList(growable: false);
     final cubit = context.read<ProductTypeDetailsCubit>();
+    final optionState = widget.state.optionState(ProductTypeDetailsSection.sizeGroups);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,7 +56,7 @@ class _ProductTypeSizeGroupsSectionState
             ProductTypesKeys.sizeGroups,
             widget.state.sizeGroups.length,
           ),
-          if (widget.canManage && options.isNotEmpty) ...[
+          if (widget.canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty) ...[
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addSizeGroup,
@@ -97,15 +99,22 @@ class _ProductTypeSizeGroupsSectionState
               labelKey: ProductTypesKeys.isDefault,
               onChanged: (value) => setState(() => _default = value),
             ),
-          ] else if (widget.canManage)
+          ] else if (widget.canManage &&
+              optionState.status == ProductTypeSectionStatus.loaded &&
+              options.isEmpty && widget.state.sizeGroups.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noAvailableOptions,
-              descriptionKey: ProductTypesKeys.noAvailableOptions,
+              titleKey: ProductTypesKeys.noSizeGroupOptions,
+              descriptionKey: ProductTypesKeys.noSizeGroupOptions,
               compact: true,
             ),
           context.ui.spacing.gap(AppSpacing.sm),
-          if (widget.state.sizeGroups.isEmpty)
+          if (optionState.status == ProductTypeSectionStatus.loading)
+            const LinearProgressIndicator(),
+          if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null)
+            InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
+          if (widget.state.sizeGroups.isEmpty &&
+              !(optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty))
             const AppEmptyState(
               icon: AppIcons.catalog,
               titleKey: ProductTypesKeys.noSizeGroups,
