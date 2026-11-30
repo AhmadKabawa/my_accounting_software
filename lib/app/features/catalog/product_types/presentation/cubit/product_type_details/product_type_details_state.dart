@@ -9,7 +9,7 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/en
 
 enum ProductTypeDetailsSection { sizeGroups, attributes, optionSets, careInstructions }
 
-enum ProductTypeSectionStatus { loading, loaded, failed }
+enum ProductTypeSectionStatus { unloaded, loading, loaded, failed }
 
 class ProductTypeSectionSnapshot extends Equatable {
   const ProductTypeSectionSnapshot({
@@ -100,7 +100,7 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
   ProductTypeSectionSnapshot section(ProductTypeDetailsSection value) =>
       sections[value] ?? const ProductTypeSectionSnapshot();
   ProductTypeSectionSnapshot optionState(ProductTypeDetailsSection value) =>
-      optionStates[value] ?? const ProductTypeSectionSnapshot();
+      optionStates[value] ?? const ProductTypeSectionSnapshot(status: ProductTypeSectionStatus.unloaded);
 
   ProductTypeDetailsLoaded copyWith({
     ProductType? productType,
