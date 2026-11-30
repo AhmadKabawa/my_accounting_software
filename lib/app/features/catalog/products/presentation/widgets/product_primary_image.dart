@@ -23,13 +23,16 @@ class ProductPrimaryImage extends StatelessWidget {
       dimension: size,
       child: Center(child: AppIcon(AppIcons.brands, size: AppIconSize.lg)),
     );
-    final image = hasPublicUrl
-        ? AppImage.square(
-            imageUrl,
-            size: size,
-            errorWidget: fallback,
-          )
-        : fallback;
+    final Widget image;
+    if (imageUrl != null && hasPublicUrl) {
+      image = AppImage.square(
+        imageUrl,
+        size: size,
+        errorWidget: fallback,
+      );
+    } else {
+      image = fallback;
+    }
 
     return Semantics(
       label: ProductsKeys.imageAlt.tr(context: context),

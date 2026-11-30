@@ -2,7 +2,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/data/mappers/product_image_url_resolver.dart';
 class ProductModel {
   const ProductModel({required this.id, required this.name, required this.status, this.modelCode, this.brandName, this.productTypeName, this.primaryCategoryName, this.variantCount, this.primaryImageUrl});
-  final int id; final String name; final String? modelCode; final ProductStatus status; final String? brandName; final String? productTypeName; final String? primaryCategoryName; final int? variantCount; final String? primaryImagePath;
+  final int id; final String name; final String? modelCode; final ProductStatus status; final String? brandName; final String? productTypeName; final String? primaryCategoryName; final int? variantCount; final String? primaryImageUrl;
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final rawId = json['id']; final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
     if (id == null) throw const FormatException('Invalid product id');
