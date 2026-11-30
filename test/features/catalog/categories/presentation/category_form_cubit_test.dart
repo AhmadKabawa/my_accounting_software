@@ -51,6 +51,7 @@ void main() {
         'categories.imageFormat': 'Invalid URL',
         'categories.imageTooLong': 'URL too long',
         'categories.sortOrderFormat': 'Invalid order',
+        'categories.maxDepthExceeded': 'Maximum hierarchy depth is six levels',
         'categoryfailures.slugTaken': 'Slug already used',
         'categories.saved': 'Saved',
       }),
@@ -152,6 +153,24 @@ void main() {
       await cubit.close();
     },
   );
+
+  test('parent options and validation enforce the six-level limit', () async {
+    final categories = [
+      for (var id = 1; id <= 6; id++)
+        _category(id, parentId: id == 1 ? null : id - 1),
+    ];
+    final tree = CategoryTree(categories);
+    final cubit = _cubit(
+      FakeCategoriesRepository(categories: categories),
+      tree: tree,
+    );
+
+    expect(cubit.parentOptions.map((node) => node.id), [1, 2, 3, 4, 5]);
+    cubit.setParent(6);
+    expect(cubit.state.errorFor('parent'), isNotNull);
+    expect(cubit.state.isValid, isFalse);
+    await cubit.close();
+  });
 
   test('duplicate sibling name is a non-blocking warning condition', () async {
     final categories = [
