@@ -260,7 +260,7 @@ void main() {
               home: _home(canManage: true),
             );
 
-            expect(find.textContaining('Shoes'), findsOneWidget);
+            expect(find.text('Shoes · SHOE'), findsOneWidget);
             expect(find.text(ProductTypesKeys.noSizeGroups.en), findsWidgets);
             expect(find.text(ProductTypesKeys.noAttributes.en), findsWidgets);
             expect(find.text(ProductTypesKeys.noOptionSets.en), findsWidgets);
@@ -315,7 +315,7 @@ void main() {
     // The first request fails; retrying the action restores loaded data.
     await tester.tap(find.text(ProductTypesKeys.retry.en));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Shoes'), findsOneWidget);
+    expect(find.text('Shoes · SHOE'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
