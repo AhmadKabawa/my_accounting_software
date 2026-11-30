@@ -112,7 +112,7 @@
 - **D-INT-COLOR-02 (Backend مطلوب):** `ColorsCapabilities.serverHue` يظل false حتى تنفيذ عقد الخادم الكامل للعائلة وHue وRelative Luminance. راجع `docs/backend/COLORS_HUE_FAMILY_REQUEST.md`.
 - **D-INT-COLOR-03 (Backend مطلوب):** الرمز الحالي `colors.code` موجود وفريد لكنه يولّد من الواجهة بخوارزمية غير فريدة منطقياً وقابل للتعديل. لا نحوله إلى رمز HEX ثابت ولا نجعل الحقل للقراءة فقط قبل trigger/قيود الخادم. راجع `docs/backend/COLORS_GENERATED_CODE_REQUEST.md`.
 - **D-INT-SORT-01 (محفوظ):** واجهات `SortCriteria` و`CrudSortConfig` و`SortPanel` من P1 تبقى المرجع الوحيد للفرز المتعدد. لا نسخة خاصة بالألوان ولا تفعيل Hue قبل قدرة Backend.
-- **D-INT-DOC-01 (مفتوح):** `docs/architecture/DATA_MODEL.md` غير موجود على `vscode` أو فروع الإصلاح؛ يلزم استعادة الوثيقة أو توضيح مسارها الرسمي قبل اعتبار متطلبات توثيق النموذج مكتملة.
+- **D-INT-DOC-01 (حُسم):** المسار الرسمي الموجود هو `docs/backend/DATA_MODEL.md`؛ أما `docs/architecture/DATA_MODEL.md` المذكور في تعليمات المهمة فغير موجود على `vscode` أو فروع الإصلاح. تمت قراءة وثيقة Backend ومقارنتها بالمخطط الحي؛ لا يلزم إنشاء نسخة مكررة في `architecture/`.
 
 
 ## 5. قرارات توحيد فرز الكتالوج (fix/catalog-core-sort-ux)
