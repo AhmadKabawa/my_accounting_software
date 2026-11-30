@@ -426,7 +426,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       clearUpdateFailure: true,
     ));
 
-    if (checkPublishedProducts && _publishedProductCount == null) {
+    if (checkPublishedProducts) {
       final count = await _repository.getPublishedProductCount(current.productTypeId);
       final latest = _loaded;
       if (latest == null || isClosed) return;
