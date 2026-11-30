@@ -74,15 +74,24 @@ void main() {
 
   test('classifies every documented Hue boundary into the next band', () {
     final cases = <(double, ColorFamily)>[
-      (345, ColorFamily.red),
-      (15, ColorFamily.orange),
-      (40, ColorFamily.yellow),
-      (65, ColorFamily.green),
-      (165, ColorFamily.turquoise),
-      (190, ColorFamily.cyan),
-      (210, ColorFamily.blue),
-      (255, ColorFamily.violet),
-      (290, ColorFamily.pinkPurple),
+      (344.5, ColorFamily.pinkPurple),
+      (345.5, ColorFamily.red),
+      (14.5, ColorFamily.red),
+      (15.5, ColorFamily.orange),
+      (39.5, ColorFamily.orange),
+      (40.5, ColorFamily.yellow),
+      (64.5, ColorFamily.yellow),
+      (65.5, ColorFamily.green),
+      (164.5, ColorFamily.green),
+      (165.5, ColorFamily.turquoise),
+      (189.5, ColorFamily.turquoise),
+      (190.5, ColorFamily.cyan),
+      (209.5, ColorFamily.cyan),
+      (210.5, ColorFamily.blue),
+      (254.5, ColorFamily.blue),
+      (255.5, ColorFamily.violet),
+      (289.5, ColorFamily.violet),
+      (290.5, ColorFamily.pinkPurple),
     ];
 
     for (final (hue, family) in cases) {
