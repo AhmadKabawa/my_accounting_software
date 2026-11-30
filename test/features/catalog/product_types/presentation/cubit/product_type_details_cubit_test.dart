@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
+import 'package:accounting_software/app/features/catalog/care_instructions/domain/entity/care_instruction.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_draft.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
@@ -134,6 +135,50 @@ void main() {
     expect(state.sizeGroups.single.id, 22);
   });
 
+  test('care instruction required flag and sort order update, then unlink', () async {
+    final careLink = ProductTypeCareInstructionLink(
+      careInstruction: _careInstruction(41),
+      isRequired: false,
+      sortOrder: 10,
+    );
+    links.careInstructionLinks.add(careLink);
+    await cubit.load(9);
+
+    await cubit.updateCareInstruction(
+      careLink,
+      isRequired: true,
+      sortOrder: 30,
+    );
+    expect(links.careInstructionLinks.single.isRequired, isTrue);
+    expect(links.careInstructionLinks.single.sortOrder, 30);
+
+    await cubit.removeCareInstruction(careLink);
+    expect(links.careInstructionLinks, isEmpty);
+    expect(links.calls, contains('delete-care-instruction'));
+  });
+
+  test('care instruction move swaps adjacent positions in steps of ten', () async {
+    final first = ProductTypeCareInstructionLink(
+      careInstruction: _careInstruction(51),
+      isRequired: false,
+      sortOrder: 0,
+    );
+    final second = ProductTypeCareInstructionLink(
+      careInstruction: _careInstruction(52),
+      isRequired: false,
+      sortOrder: 0,
+    );
+    links.careInstructionLinks.addAll([first, second]);
+    await cubit.load(9);
+
+    await cubit.moveCareInstruction(first, moveUp: false);
+
+    final ordered = [...links.careInstructionLinks]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    expect(ordered.map((item) => item.careInstruction.id), [52, 51]);
+    expect(ordered.map((item) => item.sortOrder), [10, 20]);
+  });
+
   test('rejects a second default size group for the null gender', () async {
     links.sizeGroups = [_sizeGroup(id: 1, genderId: null, isDefault: true)];
     await cubit.load(9);
@@ -164,6 +209,14 @@ void main() {
     },
   );
 }
+
+CareInstruction _careInstruction(int id) => CareInstruction(
+  id: id,
+  name: 'Care $id',
+  code: 'CARE-$id',
+  careType: CareType.washing,
+  isActive: true,
+);
 
 ProductType _type() => const ProductType(
   id: 9,
@@ -237,6 +290,8 @@ class _FakeTypesRepository implements ProductTypesRepository {
 class _FakeLinksRepository implements ProductTypeLinksRepository {
   List<ProductTypeSizeGroupLink> sizeGroups = [];
   final List<String> calls = [];
+  final List<ProductTypeCareInstructionLink> careInstructionLinks = [];
+  final List<Map<String, dynamic>> carePatchBodies = [];
   Completer<void>? gate;
   Failure? attributeFailure;
   final List<Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>> sizeGroupRequests = [];
@@ -269,7 +324,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
 
   @override
   Future<Either<Failure, List<ProductTypeCareInstructionLink>>>
-  getCareInstructionLinks(int id) async { calls.add('get-care-instructions'); await gate?.future; return const Right([]); }
+  getCareInstructionLinks(int id) async { calls.add('get-care-instructions'); await gate?.future; return Right(careInstructionLinks); }
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -333,20 +388,49 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
     Map<String, dynamic> body,
-  ) async { calls.add('create-care-instruction'); return const Right(unit); }
+  ) async {
+    calls.add('create-care-instruction');
+    careInstructionLinks.add(ProductTypeCareInstructionLink(
+      careInstruction: _careInstruction(body['care_instruction_id'] as int),
+      isRequired: body['is_required'] as bool,
+      sortOrder: body['sort_order'] as int,
+    ));
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> patchCareInstructionLink(
     int productTypeId,
     int careInstructionId,
     Map<String, dynamic> body,
-  ) async { calls.add('patch-care-instruction'); return const Right(unit); }
+  ) async {
+    calls.add('patch-care-instruction');
+    carePatchBodies.add(body);
+    final index = careInstructionLinks.indexWhere(
+      (item) => item.careInstruction.id == careInstructionId,
+    );
+    if (index >= 0) {
+      final current = careInstructionLinks[index];
+      careInstructionLinks[index] = ProductTypeCareInstructionLink(
+        careInstruction: current.careInstruction,
+        isRequired: body['is_required'] as bool? ?? current.isRequired,
+        sortOrder: body['sort_order'] as int? ?? current.sortOrder,
+      );
+    }
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteCareInstructionLink(
     int productTypeId,
     int careInstructionId,
-  ) async { calls.add('delete-care-instruction'); return const Right(unit); }
+  ) async {
+    calls.add('delete-care-instruction');
+    careInstructionLinks.removeWhere(
+      (item) => item.careInstruction.id == careInstructionId,
+    );
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(
