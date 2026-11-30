@@ -219,7 +219,14 @@ class _AppFormDialogState extends State<AppFormDialog> {
             context.ui.spacing.xs * 2;
         final minimumTitleWidth =
             context.ui.spacing.xl * (_headerActionCount + 1);
-        if (constraints.maxWidth >= actionsWidth + minimumTitleWidth) {
+        final viewportWidth =
+            MediaQuery.sizeOf(context).width - ui.spacing.lg * 2;
+        final availableWidth = constraints.maxWidth.isFinite
+            ? (constraints.maxWidth < viewportWidth
+                  ? constraints.maxWidth
+                  : viewportWidth)
+            : viewportWidth;
+        if (availableWidth >= actionsWidth + minimumTitleWidth) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
