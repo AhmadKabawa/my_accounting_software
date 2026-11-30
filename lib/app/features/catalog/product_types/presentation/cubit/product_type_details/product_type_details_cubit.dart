@@ -35,6 +35,10 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       _publishedProductCount = null;
     }
     final version = ++_requestVersion;
+    for (final section in ProductTypeDetailsSection.values) {
+      _sectionVersions[section] = (_sectionVersions[section] ?? 0) + 1;
+      _optionVersions[section] = (_optionVersions[section] ?? 0) + 1;
+    }
     emit(const ProductTypeDetailsLoading());
 
     // Header and all four relationship sections start together. Lookup lists
@@ -507,7 +511,8 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'care-instruction-${link.careInstruction.id}',
-      () => _repository.deleteCareInstructionLink(
+      section: ProductTypeDetailsSection.careInstructions,
+      request: () => _repository.deleteCareInstructionLink(
         current.productTypeId,
         link.careInstruction.id,
       ),
