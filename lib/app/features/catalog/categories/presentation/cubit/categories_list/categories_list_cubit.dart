@@ -83,6 +83,9 @@ class CategoriesListCubit
       return;
     }
     final next = state.query.withParent(parentId);
+    if (next.parentId != state.query.parentId && selectedId.value != null) {
+      selectedId.value = null;
+    }
     if (tree == null) {
       emit(state.copyWith(query: next));
     } else {
