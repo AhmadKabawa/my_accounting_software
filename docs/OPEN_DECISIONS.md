@@ -161,3 +161,13 @@
 | X-09 | إلغاء النشر إلى مسودة | يتطلب تحقق product_publish_guard. | عند طلب العمل | انتقالات الحالة معزولة في خدمة. |
 | X-10 | catalog.view | D-02-04 يحسم القراءة المفتوحة في v1. | عند الحاجة لحجب القراءة عن دور | فصل القراءة عن الكتابة يسمح بإضافة الصلاحية لاحقاً دون إعادة بناء. |
 | X-11 | CHECK slug وفهرس pg_trgm (B-40/B-41) | تحسينان اختياريان بعد تدقيق البيانات والأداء. | قبل الإطلاق/عند قياس البحث | إضافة constraint/index لا تغير عقد الواجهة. |
+
+
+## CAT-02 — إغلاق P1 وتسليم P2 (2026-11-30)
+
+- خطوة Core (1) مكتملة وفق الكود وCI؛ راجع docs/architecture/CORE_MAP.md.
+- يسمح بالبدء في CAT-02 step 2 (أساس المنتجات وCAT-01) وفق خريطة التنفيذ §3.
+- تبقى V1 وV10 واختبارات PostgREST/JWT الفعلية مفتوحة؛ أدوار MANAGER/AUDITOR/CASHIER موجودة ونشطة، لكن حساب Auth الفعلي الوحيد وقت الفحص هو SUPER_ADMIN.
+- لا يُستخدم الإنتاج لإنشاء حسابات أو سجلات اختبار. يُجرى التحقق المتبقي على Supabase branch/مشروع اختباري بهويات Auth حقيقية.
+- فحص Supabase Security Issues أظهر 4 critical SECURITY DEFINER cost views، و54 warning findings لدوال SECURITY DEFINER متاحة لـ authenticated، وتحذيراً لتعطيل leaked-password protection. لم تُغيّر هذه المهمة صلاحيات أو views؛ يلزم مسار معالجة أمني منفصل قبل توسيع الوصول إلى بيانات التكلفة.
+- التفاصيل والروابط والمصفوفة: docs/reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md.
