@@ -132,7 +132,7 @@ class _ProductTypeSizeGroupsSectionState
             ProductTypesKeys.sizeGroups,
             widget.state.sizeGroups.length,
           ),
-          if (sectionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
+          if (sectionState.status == ProductTypeSectionStatus.loading || sectionState.processingKeys.isNotEmpty) const LinearProgressIndicator(),
           if (sectionState.status == ProductTypeSectionStatus.failed && sectionState.failure != null)
             InlineBanner(messageKey: sectionState.failure!.messageKey, variant: InlineBannerVariant.error),
           if (widget.canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty) ...[
