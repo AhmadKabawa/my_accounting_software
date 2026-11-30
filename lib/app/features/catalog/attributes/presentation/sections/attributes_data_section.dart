@@ -92,7 +92,6 @@ Widget buildAttributesDataSection(
     ),
     DataTableColumn(
       labelKey: AttributesKeys.valueCount,
-      sortKey: 'usage',
       numeric: true,
       priority: DataTableColumnPriority.secondary,
       cellBuilder: (context, item) => AppText.raw(
