@@ -156,6 +156,10 @@ enum ProductTypesKeys implements AppKey {
     ar: 'إزالة المحدد',
     en: 'Remove selected',
   ),
+  removeSelectedLinksWithCount(
+    ar: 'إزالة المحدد ({count})',
+    en: 'Remove selected ({count})',
+  ),
   removeSelectedLinksConfirmation(
     ar: 'سيتم إزالة ارتباط العناصر المحددة فقط، دون حذف سجلاتها الأصلية أو التأثير على المنتجات الموجودة. هل تريد المتابعة؟',
     en: 'Only the selected links will be removed. Their source records and existing products will not be deleted. Continue?',
