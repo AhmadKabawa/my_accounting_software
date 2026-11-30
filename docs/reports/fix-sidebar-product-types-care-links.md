@@ -14,7 +14,7 @@
 - Double-tapping a module with sub-pages navigates to its Overview.
 - A module without sub-pages still navigates directly.
 - The Overview row and child rows remain explicit navigation actions.
-- On first use, the first titled group opens and the other groups start closed.
+- On first use, the active route's group opens; otherwise the first titled group opens. Other groups start closed.
 - Added a nullable settings read so an unset preference is distinguishable from a saved empty set (all groups open).
 - Phone drawer groups also start with the active route's group, or the first titled group when no child is active; manual group choices are retained for the app session.
 - Updated `docs/ui/sidebar_behavior.md`.
