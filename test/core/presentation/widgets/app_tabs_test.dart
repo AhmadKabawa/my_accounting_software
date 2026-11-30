@@ -6,7 +6,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import '../../../helpers/localized_app.dart';
 
 void main() {
-  testWidgets('AppTabs scrolls, exposes tab semantics and reports selection', (
+  testWidgets('AppTabs scrolls, lazily mounts tabs and retains visited state', (
     tester,
   ) async {
     var selected = -1;
@@ -22,7 +22,7 @@ void main() {
                   AppTab(
                     label: ProductTypesKeys.sizeGroups,
                     count: 3,
-                    child: const Text('Size group content'),
+                    child: const _CounterTab(),
                   ),
                   AppTab(
                     label: ProductTypesKeys.attributes,
@@ -47,7 +47,8 @@ void main() {
 
     expect(selected, 0);
     expect(find.byType(TabBar), findsOneWidget);
-    expect(find.text('Size group content'), findsOneWidget);
+    expect(find.text('Counter: 0'), findsOneWidget);
+    expect(find.text('Care content'), findsNothing);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text(ProductTypesKeys.attributes.en));
@@ -55,6 +56,38 @@ void main() {
 
     expect(selected, 1);
     expect(find.text('Attribute content'), findsOneWidget);
+    await tester.tap(find.text(ProductTypesKeys.sizeGroups.en));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Increment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ProductTypesKeys.attributes.en));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ProductTypesKeys.sizeGroups.en));
+    await tester.pumpAndSettle();
+    expect(find.text('Counter: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+
+class _CounterTab extends StatefulWidget {
+  const _CounterTab();
+
+  @override
+  State<_CounterTab> createState() => _CounterTabState();
+}
+
+class _CounterTabState extends State<_CounterTab> {
+  int _count = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text('Counter: $_count'),
+      ElevatedButton(
+        onPressed: () => setState(() => _count++),
+        child: const Text('Increment'),
+      ),
+    ],
+  );
 }
