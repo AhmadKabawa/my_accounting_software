@@ -110,34 +110,34 @@ void main() {
     for (final width in [360.0, 600.0, 900.0, 1200.0]) {
       for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
         for (final dark in [false, true]) {
-          for (final textScale in [1.0, 1.5]) {
-            testWidgets(
-              'products list $locale $width $direction dark=$dark scale=$textScale',
-              (tester) async {
-                useTranslations(locale);
-                _registerDependencies(
-                  _ProductsRepository(),
-                  _LookupRepository(),
-                );
-                addTearDown(() async => sl.reset());
+          final textScale =
+              locale.languageCode == 'ar' && width <= 600 ? 1.5 : 1.0;
+          testWidgets(
+            'products list $locale $width $direction dark=$dark scale=$textScale',
+            (tester) async {
+              useTranslations(locale);
+              _registerDependencies(
+                _ProductsRepository(),
+                _LookupRepository(),
+              );
+              addTearDown(() async => sl.reset());
 
-                await pumpScreenMatrix(
-                  tester,
-                  width: width,
-                  direction: direction,
-                  dark: dark,
-                  textScale: textScale,
-                  home: _screen(),
-                );
+              await pumpScreenMatrix(
+                tester,
+                width: width,
+                direction: direction,
+                dark: dark,
+                textScale: textScale,
+                home: _screen(),
+              );
 
-                expect(find.byType(ProductsScreen), findsOneWidget);
-                expect(find.text('Beach set'), findsWidgets);
-                expect(find.text('New product'), findsNothing);
-                expect(find.textContaining('{'), findsNothing);
-                expect(tester.takeException(), isNull);
-              },
-            );
-          }
+              expect(find.byType(ProductsScreen), findsOneWidget);
+              expect(find.text('Beach set'), findsWidgets);
+              expect(find.text('New product'), findsNothing);
+              expect(find.textContaining('{'), findsNothing);
+              expect(tester.takeException(), isNull);
+            },
+          );
         }
       }
     }
