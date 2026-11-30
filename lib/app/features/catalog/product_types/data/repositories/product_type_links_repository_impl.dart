@@ -89,6 +89,10 @@ class ProductTypeLinksRepositoryImpl
   Future<Either<Failure, Unit>> deleteSizeGroupLink(int id) =>
       execute(() async => (await _remote.deleteSizeGroupLink(id)).toEither());
 
+  @override
+  Future<Either<Failure, Unit>> deleteSizeGroupLinks(List<int> ids) =>
+      execute(() async => (await _remote.deleteSizeGroupLinks(ids)).toEither());
+
   /// The partial unique index prevents two default size groups for the same
   /// product type and gender. Map only diagnostics that identify that index;
   /// other unique violations (for example a duplicate link) keep their generic
@@ -136,6 +140,14 @@ class ProductTypeLinksRepositoryImpl
   );
 
   @override
+  Future<Either<Failure, Unit>> deleteAttributeLinks(
+    int productTypeId,
+    List<int> attributeIds,
+  ) => execute(
+    () async => (await _remote.deleteAttributeLinks(productTypeId, attributeIds)).toEither(),
+  );
+
+  @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
     Map<String, dynamic> body,
   ) => execute(
@@ -177,6 +189,14 @@ class ProductTypeLinksRepositoryImpl
       productTypeId,
       optionSetId,
     )).toEither(),
+  );
+
+  @override
+  Future<Either<Failure, Unit>> deleteOptionSetLinks(
+    int productTypeId,
+    List<int> optionSetIds,
+  ) => execute(
+    () async => (await _remote.deleteOptionSetLinks(productTypeId, optionSetIds)).toEither(),
   );
 
   @override
