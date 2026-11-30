@@ -45,6 +45,9 @@ class AppDoubleSidebar extends StatefulWidget {
   /// page).
   final ValueChanged<int> onIndexChanged;
 
+  /// A rapid second tap on a module icon opens that module's Overview page.
+  final ValueChanged<int>? onDoubleTap;
+
   /// Navigates to the active module's root when its Overview row is selected.
   final VoidCallback? onOverviewSelected;
   final Widget body;
@@ -74,6 +77,7 @@ class AppDoubleSidebar extends StatefulWidget {
     required this.items,
     required this.activeIndex,
     required this.onIndexChanged,
+    this.onDoubleTap,
     this.onOverviewSelected,
     required this.body,
     this.collapsed = false,
@@ -192,6 +196,7 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
       activeIndex: widget.activeIndex,
       style: AppSidebarStyle(context, collapsed: true),
       onIndexChanged: widget.onIndexChanged,
+      onDoubleTap: widget.onDoubleTap,
       // Nothing to fold when the module has no panel.
       onToggle: _hasPanel ? widget.onToggle : null,
       panelVisible: _panelVisible,
@@ -288,6 +293,7 @@ class _Rail extends StatelessWidget {
     required this.activeIndex,
     required this.style,
     required this.onIndexChanged,
+    required this.onDoubleTap,
     required this.onToggle,
     required this.panelVisible,
     required this.marked,
@@ -299,6 +305,7 @@ class _Rail extends StatelessWidget {
   final int activeIndex;
   final AppSidebarStyle style;
   final ValueChanged<int> onIndexChanged;
+  final ValueChanged<int>? onDoubleTap;
   final VoidCallback? onToggle;
   final bool panelVisible;
   final Set<int> marked;
@@ -358,6 +365,9 @@ class _Rail extends StatelessWidget {
                       showLabel: showLabels,
                       style: style,
                       onTap: () => onIndexChanged(index),
+                      onDoubleTap: hasPanel && onDoubleTap != null
+                          ? () => onDoubleTap!(index)
+                          : null,
                     );
                   },
                 ),
@@ -390,6 +400,7 @@ class _RailItem extends StatelessWidget {
     required this.showLabel,
     required this.style,
     required this.onTap,
+    required this.onDoubleTap,
   });
 
   final NavBarItem item;
@@ -399,6 +410,7 @@ class _RailItem extends StatelessWidget {
   final bool showLabel;
   final AppSidebarStyle style;
   final VoidCallback onTap;
+  final VoidCallback? onDoubleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -462,7 +474,10 @@ class _RailItem extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                circle,
+                GestureDetector(
+                  onDoubleTap: onDoubleTap,
+                  child: circle,
+                ),
                 if (showLabel)
                   Padding(
                     padding: EdgeInsets.only(top: style.itemGap),
