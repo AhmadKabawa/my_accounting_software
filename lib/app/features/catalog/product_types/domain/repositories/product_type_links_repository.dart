@@ -30,6 +30,7 @@ abstract interface class ProductTypeLinksRepository {
     Map<String, dynamic> body,
   );
   Future<Either<Failure, Unit>> deleteSizeGroupLink(int id);
+  Future<Either<Failure, Unit>> deleteSizeGroupLinks(int productTypeId, List<int> linkIds);
   Future<Either<Failure, Unit>> createAttributeLink(Map<String, dynamic> body);
   Future<Either<Failure, Unit>> patchAttributeLink(
     int productTypeId,
@@ -40,6 +41,7 @@ abstract interface class ProductTypeLinksRepository {
     int productTypeId,
     int attributeId,
   );
+  Future<Either<Failure, Unit>> deleteAttributeLinks(int productTypeId, List<int> attributeIds);
   Future<Either<Failure, Unit>> createCareInstructionLink(
     Map<String, dynamic> body,
   );
@@ -63,5 +65,6 @@ abstract interface class ProductTypeLinksRepository {
     int productTypeId,
     int optionSetId,
   );
+  Future<Either<Failure, Unit>> deleteOptionSetLinks(int productTypeId, List<int> optionSetIds);
   Future<Either<Failure, int>> getPublishedProductCount(int productTypeId);
 }
