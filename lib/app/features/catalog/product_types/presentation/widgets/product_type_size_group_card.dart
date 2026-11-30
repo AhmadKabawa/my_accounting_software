@@ -51,6 +51,7 @@ class ProductTypeSizeGroupCard extends StatelessWidget {
           )
         else
           const AppText(ProductTypesKeys.notDefault),
+        AppText(ProductTypesKeys.sortOrder, type: AppTextType.labelSmall),
         AppText.raw(link.sortOrder.toString(), type: AppTextType.bodySmall),
         if (canManage)
           Align(
