@@ -77,6 +77,19 @@ class CategoriesListCubit
   /// The loaded tree, for the editor's parent picker. Null before first load.
   CategoryTree? get tree => _tree;
 
+  void setParentId(int? parentId) {
+    final tree = _tree;
+    if (parentId != null && tree != null && tree.byId(parentId) == null) {
+      return;
+    }
+    final next = state.query.withParent(parentId);
+    if (tree == null) {
+      emit(state.copyWith(query: next));
+    } else {
+      _reproject(next);
+    }
+  }
+
   @override
   Future<Either<Failure, PagedResult<CategoryNode>>> fetch(
     CategoryListQuery query,
@@ -105,7 +118,9 @@ class CategoriesListCubit
         query.sortCriteria.length == 1 &&
         query.sortField == CategorySortField.sortOrder &&
         query.sortAscending) {
-      final rows = tree.visible(expandedIds: query.expandedIds);
+      final rows = query.parentId == null
+          ? tree.visible(expandedIds: query.expandedIds)
+          : tree.visibleChildren(query.parentId);
       return PagedResult(
         items: rows,
         totalCount: rows.length,
