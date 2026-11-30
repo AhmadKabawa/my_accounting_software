@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/products_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/models/product_model.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
-import '../../../../support/fake_catalog_api_client.dart';
+import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
   test('search queries barcode ids and merges them into the product name/model OR', () async {
@@ -39,7 +40,7 @@ void main() {
       ),
     );
 
-    expect(result, isA<ApiSuccess>());
+    expect(result, isA<ApiSuccess<PaginatedResult<ProductModel>>>());
     expect(api.requests, hasLength(2));
     expect(api.requests.first.path, '/rest/v1/barcodes');
     expect(api.requests.first.query['is_active'], 'eq.true');
@@ -51,7 +52,7 @@ void main() {
     expect(api.requests.last.query['product_type_id'], 'eq.3');
     expect(api.requests.last.query['brand_id'], 'eq.2');
     expect(api.requests.last.query['status'], 'eq.published');
-    final page = (result as ApiSuccess).data;
+    final page = (result as ApiSuccess<PaginatedResult<ProductModel>>).data;
     expect(page.items.single, isA<ProductModel>());
     expect(page.items.single.variantCount, 4);
   });
