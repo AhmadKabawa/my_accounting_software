@@ -78,6 +78,7 @@ class _AppSidebarState extends State<AppSidebar> {
   static final Map<String, Set<String>> _sessionGroupState = {};
   static final Set<String> _sessionManualGroupSections = {};
   final Set<String> _openGroups = {};
+
   /// At most one open section (an accordion): opening one closes the others.
   final Set<String> _open = {};
   bool _interacted = false;
@@ -87,7 +88,8 @@ class _AppSidebarState extends State<AppSidebar> {
   void initState() {
     super.initState();
     _phoneGroupsManuallyChanged = widget.items.any(
-      (item) => _sessionManualGroupSections.contains(AppSidebar.sectionId(item)),
+      (item) =>
+          _sessionManualGroupSections.contains(AppSidebar.sectionId(item)),
     );
     for (final item in widget.items) {
       final sectionId = AppSidebar.sectionId(item);
@@ -97,9 +99,11 @@ class _AppSidebarState extends State<AppSidebar> {
         continue;
       }
       final activeGroups = item.groups
-          .where((group) => group.children.any(
-                (child) => AppSidebar.isChildActive(child, widget.activePath),
-              ))
+          .where(
+            (group) => group.children.any(
+              (child) => AppSidebar.isChildActive(child, widget.activePath),
+            ),
+          )
           .map((group) => '${sectionId}/${group.title?.key ?? ''}')
           .toSet();
       _openGroups.addAll(activeGroups);
@@ -118,9 +122,11 @@ class _AppSidebarState extends State<AppSidebar> {
     for (final item in widget.items) {
       final sectionId = AppSidebar.sectionId(item);
       final activeGroups = item.groups
-          .where((group) => group.children.any(
-                (child) => AppSidebar.isChildActive(child, widget.activePath),
-              ))
+          .where(
+            (group) => group.children.any(
+              (child) => AppSidebar.isChildActive(child, widget.activePath),
+            ),
+          )
           .map((group) => '${sectionId}/${group.title?.key ?? ''}')
           .toSet();
       _openGroups.addAll(activeGroups);
@@ -351,28 +357,43 @@ class _AppSidebarState extends State<AppSidebar> {
                               _SidebarGroupTitle(
                                 title: group.title!,
                                 style: style,
-                                open: _openGroups.contains('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}'),
-                                active: group.children.any((child) => AppSidebar.isChildActive(child, widget.activePath)),
-                                onTap: () => _togglePhoneGroup('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}', AppSidebar.sectionId(item)),
-                              ),
-                            if (group.title == null || _openGroups.contains('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}')) for (final child in group.children) ...[
-                              _SidebarChild(
-                                child: child,
-                                selected: AppSidebar.isChildActive(
-                                  child,
-                                  widget.activePath,
+                                open: _openGroups.contains(
+                                  '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
                                 ),
-                                style: style,
-                                onTap: () {
-                                  _interacted = true;
-                                  setState(
-                                    () => _setOpen(AppSidebar.sectionId(item)),
-                                  );
-                                  widget.onChildSelected?.call(child.path);
-                                },
+                                active: group.children.any(
+                                  (child) => AppSidebar.isChildActive(
+                                    child,
+                                    widget.activePath,
+                                  ),
+                                ),
+                                onTap: () => _togglePhoneGroup(
+                                  '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
+                                  AppSidebar.sectionId(item),
+                                ),
                               ),
-                              SizedBox(height: style.itemGap),
-                            ],
+                            if (group.title == null ||
+                                _openGroups.contains(
+                                  '${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}',
+                                ))
+                              for (final child in group.children) ...[
+                                _SidebarChild(
+                                  child: child,
+                                  selected: AppSidebar.isChildActive(
+                                    child,
+                                    widget.activePath,
+                                  ),
+                                  style: style,
+                                  onTap: () {
+                                    _interacted = true;
+                                    setState(
+                                      () =>
+                                          _setOpen(AppSidebar.sectionId(item)),
+                                    );
+                                    widget.onChildSelected?.call(child.path);
+                                  },
+                                ),
+                                SizedBox(height: style.itemGap),
+                              ],
                           ],
                         ],
                       ),
@@ -475,7 +496,9 @@ class _SidebarItem extends StatelessWidget {
                       Container(
                         width: style.leadingIndicatorWidth,
                         height: style.leadingIndicatorHeight,
-                        color: selected ? style.selectedIndicator : style.ancestorForeground,
+                        color: selected
+                            ? style.selectedIndicator
+                            : style.ancestorForeground,
                       )
                     else
                       SizedBox(width: style.leadingIndicatorWidth),
@@ -702,7 +725,9 @@ class _SidebarGroupTitle extends StatelessWidget {
             overlayColor: style.interactionOverlay,
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: style.groupHeadingMinHeight),
+              constraints: BoxConstraints(
+                minHeight: style.groupHeadingMinHeight,
+              ),
               child: Padding(
                 padding: style.groupHeadingPadding,
                 child: Row(

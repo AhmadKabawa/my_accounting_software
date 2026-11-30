@@ -51,7 +51,8 @@ class AppSidebarStyle {
   BorderRadius get itemRadius => AppSurfaceShape.pill.circular(context);
 
   Color get background => _scheme.surfaceContainerLow;
-  Color get groupActiveBackground => _scheme.primaryContainer.withValues(alpha: 0.24);
+  Color get groupActiveBackground =>
+      _scheme.primaryContainer.withValues(alpha: 0.24);
   Color get groupActiveIndicator => _scheme.primary;
   Color get selectedBackground => _scheme.primaryContainer;
   Color get selectedForeground => _scheme.onPrimaryContainer;

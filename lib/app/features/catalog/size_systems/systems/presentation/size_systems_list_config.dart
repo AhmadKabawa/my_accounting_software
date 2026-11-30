@@ -162,8 +162,9 @@ get sizeSystemsListConfig => CrudListConfig(
       key: SizeSystemsKeys.systemDeactivateMessage,
       args: {
         'name': system.name,
-        'count': system.groupCount?.toString() ??
-          CommonKeys.noValue.tr(context: context),
+        'count':
+            system.groupCount?.toString() ??
+            CommonKeys.noValue.tr(context: context),
       },
     ),
   ),

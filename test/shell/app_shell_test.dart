@@ -625,4 +625,5 @@ void main() {
     expect(genderIndex, greaterThan(productTypesIndex));
     expect(ageGroupsIndex, genderIndex + 1);
     expect(countriesIndex, ageGroupsIndex + 1);
-  });}
+  });
+}

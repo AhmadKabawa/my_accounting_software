@@ -47,7 +47,10 @@ class CrudFlowsConfig<T, C> {
   /// A deactivation message specific to [item] (key and arguments), for records
   /// whose deactivation affects other records (a parent with active children).
   /// Null, or a null result, keeps the generic [CrudLabels] message.
-  final ({AppKey key, Map<String, String> args})? Function(BuildContext context, T item)?
+  final ({AppKey key, Map<String, String> args})? Function(
+    BuildContext context,
+    T item,
+  )?
   deactivateMessage;
 
   /// Optional localized explanation for a disabled delete action.

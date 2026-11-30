@@ -10,7 +10,9 @@ import '../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('catalog hub and sidebar expose the same feature routes', (tester) async {
+  testWidgets('catalog hub and sidebar expose the same feature routes', (
+    tester,
+  ) async {
     late Set<String> hubPaths;
     await tester.pumpWidget(
       buildTestApp(
@@ -33,9 +35,11 @@ void main() {
     expect(hubPaths, unorderedEquals(sidebarPaths));
 
     final catalogOwnedFeaturePaths = CatalogRoutes.all
-        .where((route) =>
-            route.path != CatalogRoutes.hub.path &&
-            route.path != CatalogRoutes.masterData.path)
+        .where(
+          (route) =>
+              route.path != CatalogRoutes.hub.path &&
+              route.path != CatalogRoutes.masterData.path,
+        )
         .map((route) => route.path)
         .toSet();
     expect(catalogOwnedFeaturePaths, contains(CountriesRoutes.countries.path));

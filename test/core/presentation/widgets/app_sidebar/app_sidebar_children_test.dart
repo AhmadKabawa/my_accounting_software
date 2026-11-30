@@ -49,9 +49,24 @@ const _phoneGroupsItem = NavBarItem.icons(
   icon: AppIcons.catalog,
   label: _PhoneSidebarTestKey(),
   children: [
-    NavBarChild(label: BrandsKeys.title, icon: AppIcons.brands, path: '/catalog/brands', group: CatalogHubKeys.groupProductDefinition),
-    NavBarChild(label: ColorsKeys.title, icon: AppIcons.colors, path: '/catalog/colors', group: CatalogHubKeys.groupProperties),
-    NavBarChild(label: CountriesKeys.title, icon: AppIcons.countries, path: '/catalog/countries', group: CatalogHubKeys.groupClassification),
+    NavBarChild(
+      label: BrandsKeys.title,
+      icon: AppIcons.brands,
+      path: '/catalog/brands',
+      group: CatalogHubKeys.groupProductDefinition,
+    ),
+    NavBarChild(
+      label: ColorsKeys.title,
+      icon: AppIcons.colors,
+      path: '/catalog/colors',
+      group: CatalogHubKeys.groupProperties,
+    ),
+    NavBarChild(
+      label: CountriesKeys.title,
+      icon: AppIcons.countries,
+      path: '/catalog/countries',
+      group: CatalogHubKeys.groupClassification,
+    ),
   ],
 );
 
@@ -278,50 +293,57 @@ void main() {
     expect(item.groups.first.children.map((child) => child.path), ['/a', '/c']);
   });
 
-  testWidgets('phone groups open independently and survive sidebar recreation', (tester) async {
-    await _pump(
-      tester,
-      activeIndex: 0,
-      activePath: '/catalog/brands',
-      items: const [_phoneGroupsItem],
-      height: 1200,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text(BrandsKeys.title.en), findsOneWidget);
-    expect(find.text(ColorsKeys.title.en), findsNothing);
-    expect(find.text(CountriesKeys.title.en), findsNothing);
+  testWidgets(
+    'phone groups open independently and survive sidebar recreation',
+    (tester) async {
+      await _pump(
+        tester,
+        activeIndex: 0,
+        activePath: '/catalog/brands',
+        items: const [_phoneGroupsItem],
+        height: 1200,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(BrandsKeys.title.en), findsOneWidget);
+      expect(find.text(ColorsKeys.title.en), findsNothing);
+      expect(find.text(CountriesKeys.title.en), findsNothing);
 
-    await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
-    await tester.tap(find.text(CatalogHubKeys.groupClassification.en));
-    await tester.pumpAndSettle();
-    expect(find.text(ColorsKeys.title.en), findsOneWidget);
-    expect(find.text(CountriesKeys.title.en), findsOneWidget);
+      await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
+      await tester.tap(find.text(CatalogHubKeys.groupClassification.en));
+      await tester.pumpAndSettle();
+      expect(find.text(ColorsKeys.title.en), findsOneWidget);
+      expect(find.text(CountriesKeys.title.en), findsOneWidget);
 
-    await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
-    await tester.pumpAndSettle();
-    expect(find.text(ColorsKeys.title.en), findsNothing);
-    expect(find.text(CountriesKeys.title.en), findsOneWidget);
+      await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
+      await tester.pumpAndSettle();
+      expect(find.text(ColorsKeys.title.en), findsNothing);
+      expect(find.text(CountriesKeys.title.en), findsOneWidget);
 
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: AppSidebar(
-            key: const ValueKey('recreated-phone-sidebar'),
-            items: const [_phoneGroupsItem],
-            activeIndex: 0,
-            activePath: '/catalog/brands',
-            onIndexChanged: (_) {},
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppSidebar(
+              key: const ValueKey('recreated-phone-sidebar'),
+              items: const [_phoneGroupsItem],
+              activeIndex: 0,
+              activePath: '/catalog/brands',
+              onIndexChanged: (_) {},
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text(ColorsKeys.title.en), findsNothing);
-    expect(find.text(CountriesKeys.title.en), findsOneWidget);
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(ColorsKeys.title.en), findsNothing);
+      expect(find.text(CountriesKeys.title.en), findsOneWidget);
+    },
+  );
 
   test('child active matching accepts nested routes', () {
-    const child = NavBarChild(label: BrandsKeys.title, icon: AppIcons.brands, path: '/catalog/brands');
+    const child = NavBarChild(
+      label: BrandsKeys.title,
+      icon: AppIcons.brands,
+      path: '/catalog/brands',
+    );
     expect(AppSidebar.isChildActive(child, '/catalog/brands/brand-1'), isTrue);
     expect(AppSidebar.isChildActive(child, '/catalog/categories'), isFalse);
   });

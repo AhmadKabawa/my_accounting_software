@@ -64,7 +64,10 @@ void main() {
 
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byType(SingleChildScrollView), findsOneWidget);
-      tester.state<ScrollableState>(find.byType(Scrollable).last).position.jumpTo(0);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).last)
+          .position
+          .jumpTo(0);
       await tester.pump();
       final cancel = tester.getRect(find.text('Cancel'));
       final save = tester.getRect(find.text('Save').last);
@@ -104,7 +107,10 @@ void main() {
 
       expect(find.byType(Dialog), findsOneWidget);
       expect(find.byType(SingleChildScrollView), findsOneWidget);
-      tester.state<ScrollableState>(find.byType(Scrollable).last).position.jumpTo(0);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).last)
+          .position
+          .jumpTo(0);
       await tester.pump();
       final cancel = tester.getRect(find.text('Cancel'));
       final save = tester.getRect(find.text('Save').last);

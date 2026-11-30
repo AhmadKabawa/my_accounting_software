@@ -15,11 +15,17 @@ void main() {
       expect(generateColorCode('#FF0000FF'), 'RED-FF0000');
     });
 
-    test('preserves meaningful alpha and distinguishes different HEX values', () {
-      expect(generateColorCode('#FF000080'), 'RED-FF000080');
-      expect(generateColorCode('#FF0001'), 'RED-FF0001');
-      expect(generateColorCode('#FF0000'), isNot(generateColorCode('#FF0001')));
-    });
+    test(
+      'preserves meaningful alpha and distinguishes different HEX values',
+      () {
+        expect(generateColorCode('#FF000080'), 'RED-FF000080');
+        expect(generateColorCode('#FF0001'), 'RED-FF0001');
+        expect(
+          generateColorCode('#FF0000'),
+          isNot(generateColorCode('#FF0001')),
+        );
+      },
+    );
 
     test('does not invent a client code for missing or malformed HEX', () {
       expect(generateColorCode(null), isNull);

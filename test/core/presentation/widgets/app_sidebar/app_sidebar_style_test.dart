@@ -14,7 +14,9 @@ double _contrast(Color first, Color second) {
 }
 
 void main() {
-  testWidgets('sidebar colors meet contrast targets in light and dark themes', (tester) async {
+  testWidgets('sidebar colors meet contrast targets in light and dark themes', (
+    tester,
+  ) async {
     for (final isDark in [false, true]) {
       late AppSidebarStyle style;
       await tester.pumpWidget(
@@ -29,12 +31,27 @@ void main() {
         ),
       );
 
-      expect(_contrast(style.selectedForeground, style.selectedBackground), greaterThanOrEqualTo(4.5));
-      expect(_contrast(style.foreground, style.background), greaterThanOrEqualTo(4.5));
-      expect(_contrast(style.groupHeadingForeground, style.background), greaterThanOrEqualTo(4.5));
-      expect(_contrast(style.selectedIndicator, style.selectedBackground), greaterThanOrEqualTo(3));
+      expect(
+        _contrast(style.selectedForeground, style.selectedBackground),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrast(style.foreground, style.background),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrast(style.groupHeadingForeground, style.background),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrast(style.selectedIndicator, style.selectedBackground),
+        greaterThanOrEqualTo(3),
+      );
       expect(_contrast(style.line, style.background), greaterThanOrEqualTo(3));
-      expect(_contrast(style.border.end.color, style.background), greaterThanOrEqualTo(3));
+      expect(
+        _contrast(style.border.end.color, style.background),
+        greaterThanOrEqualTo(3),
+      );
     }
   });
 }
