@@ -159,24 +159,6 @@ class AppShell extends StatelessWidget {
   String? _activePath(BuildContext context) =>
       GoRouter.maybeOf(context)?.routeInformationProvider.value.uri.path;
 
-  /// True when the shown page is the root of the active branch (the place a
-  /// reselect would go back to). Deeper pages, such as a detail, are not.
-  bool _isAtBranchRoot(BuildContext context) {
-    final path = _activePath(context);
-    final branches = navigationShell.route.branches;
-    final index = navigationShell.currentIndex;
-    if (path == null || index < 0 || index >= branches.length) return false;
-    final branch = branches[index];
-    final root =
-        branch.initialLocation ??
-        branch.routes.whereType<GoRoute>().firstOrNull?.path;
-    if (root == null) return false;
-    String trim(String value) => value.length > 1 && value.endsWith('/')
-        ? value.substring(0, value.length - 1)
-        : value;
-    return trim(path) == trim(root);
-  }
-
   @override
   Widget build(BuildContext context) {
     assert(
@@ -288,7 +270,6 @@ class AppShell extends StatelessWidget {
           for (final destination in visible) destination.branchIndex,
         ],
         activePath: _activePath(context),
-        activeIsBranchRoot: _isAtBranchRoot(context),
         onChildSelected: (path) => context.go(path),
       ),
     );
@@ -407,7 +388,6 @@ class _PersistedDoubleSidebar extends StatefulWidget {
     this.branchIndexes = const [],
     this.settingsManager,
     this.activePath,
-    this.activeIsBranchRoot = false,
     this.onChildSelected,
   });
 
@@ -428,8 +408,6 @@ class _PersistedDoubleSidebar extends StatefulWidget {
   final AppSettingsManager? settingsManager;
   final String? activePath;
 
-  /// The shown page is the root of its branch (see AppShell).
-  final bool activeIsBranchRoot;
   final ValueChanged<String>? onChildSelected;
 
   @override
