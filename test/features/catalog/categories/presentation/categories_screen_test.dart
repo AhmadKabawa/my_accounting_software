@@ -39,6 +39,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/categories_list_page.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_details_panel.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_card.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_duplicate_seed.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../../helpers/screen_matrix.dart';
@@ -729,15 +730,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final table = find.byWidgetPredicate(
-      (widget) => widget is AppDataTable<CategoryNode>,
-    );
-    final before = tester.getSize(table).width;
+    final cards = find.byType(CategoryCard);
+    expect(cards, findsWidgets);
+    final before = tester.getSize(cards.first).width;
     await tester.tap(find.text('Root').first);
     await tester.pumpAndSettle();
 
     expect(find.text(CategoriesKeys.details.en), findsOneWidget);
-    expect(tester.getSize(table).width, before);
+    expect(tester.getSize(cards.first).width, before);
     expect(tester.takeException(), isNull);
   });
 
