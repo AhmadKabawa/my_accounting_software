@@ -14,11 +14,6 @@ abstract final class ProductTypesFilterBar {
       key: 'sortOrder',
       label: ProductTypesKeys.sortByOrder,
     ),
-    FilterBarSortOption(
-      key: 'usage',
-      label: ProductTypesKeys.sortByUsage,
-      enabled: usageAvailable,
-    ),
   ];
 
   static AppKey statusLabel(ProductTypeStatusFilter value) => switch (value) {
