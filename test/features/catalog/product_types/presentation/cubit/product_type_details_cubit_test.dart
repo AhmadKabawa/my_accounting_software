@@ -102,6 +102,19 @@ void main() {
     },
   );
 
+  test('bulk size-group removal calls one repository operation and reloads section', () async {
+    links.sizeGroups = [
+      _sizeGroup(id: 1, genderId: null, isDefault: false),
+      _sizeGroup(id: 2, genderId: null, isDefault: false),
+    ];
+    await cubit.load(9);
+
+    await cubit.removeSizeGroups({1, 2});
+
+    expect(links.calls, contains('delete-size-groups-bulk'));
+    expect((cubit.state as ProductTypeDetailsLoaded).sizeGroups, isEmpty);
+  });
+
   test('care instruction CRUD methods target only the care section', () async {
     await cubit.load(9);
     final emitted = <ProductTypeDetailsState>[];
