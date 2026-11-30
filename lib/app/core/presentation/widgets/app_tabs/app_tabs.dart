@@ -55,6 +55,13 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
     super.initState();
     _createController();
     _index = _controller.index;
+    // Preserve the legacy uncontrolled callback; controlled owners already
+    // provide the selected value and must not receive an initialization event.
+    if (widget.selectedIndex == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onChanged?.call(_controller.index);
+      });
+    }
   }
 
   @override
