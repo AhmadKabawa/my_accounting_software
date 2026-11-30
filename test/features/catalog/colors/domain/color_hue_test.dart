@@ -59,6 +59,8 @@ void main() {
       expect(matchesHexQuery('#FF0000', '#FF'), isTrue);
       expect(matchesHexQuery('ff0000', 'ff00'), isTrue);
       expect(matchesHexQuery('f00', 'FF'), isTrue);
+      expect(matchesHexQuery('#FF0000', 'f00'), isTrue);
+      expect(matchesHexQuery('ff0000', '#F00'), isTrue);
       expect(matchesHexQuery('#00FF00', 'ff'), isFalse);
     });
 
