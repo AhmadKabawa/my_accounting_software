@@ -231,4 +231,3 @@ get sizeSystemsListConfig => CrudListConfig(
         noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
       ),
 );
-
