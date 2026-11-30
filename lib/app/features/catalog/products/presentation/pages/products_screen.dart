@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_state.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
+class ProductsScreen extends StatelessWidget {
+  const ProductsScreen({super.key});
+  @override Widget build(BuildContext context) => BlocProvider(create: (_) => sl<ProductsListCubit>()..load(), child: const _ProductsBody());
+}
+class _ProductsBody extends StatelessWidget {
+  const _ProductsBody();
+  @override Widget build(BuildContext context) => BlocBuilder<ProductsListCubit, PagedListState<Product, ProductListQuery>>(builder: (context, state) {
+    final cubit = context.read<ProductsListCubit>();
+    final page = state.result;
+    final rows = page?.items ?? const <Product>[];
+    return AppPageBody(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      AppPageHeader(titleKey: ProductsKeys.title, count: page?.totalCount, breadcrumb: AppBreadcrumb(items: [AppBreadcrumbItem(label: NavKeys.catalog), const AppBreadcrumbItem(label: ProductsKeys.title)])),
+      FilterBar(searchHintKey: ProductsKeys.searchHint, onSearchChanged: cubit.searchChanged, activeFilters: const [], onClearAll: cubit.clearFilters),
+      context.ui.spacing.gap(AppSpacing.md),
+      AppDataView<Product>(columns: [
+        DataTableColumn(labelKey: ProductsKeys.name, priority: DataTableColumnPriority.primary, flex: 3, cellBuilder: (_, item) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [AppText.raw(item.name, maxLines: 2), if (item.modelCode != null) AppText.raw(item.modelCode!, type: AppTextType.labelSmall)])),
+        DataTableColumn(labelKey: ProductsKeys.status, cellBuilder: (_, item) => AppBadge(label: _statusKey(item.status), tone: _statusTone(item.status))),
+        DataTableColumn(labelKey: ProductsKeys.brand, cellBuilder: (_, item) => AppText.raw(item.brandName ?? '')),
+        DataTableColumn(labelKey: ProductsKeys.productType, priority: DataTableColumnPriority.hiddenOnMobile, cellBuilder: (_, item) => AppText.raw(item.productTypeName ?? '')),
+        DataTableColumn(labelKey: ProductsKeys.category, priority: DataTableColumnPriority.hiddenOnMobile, cellBuilder: (_, item) => AppText.raw(item.primaryCategoryName ?? '')),
+        DataTableColumn(labelKey: ProductsKeys.variants, numeric: true, cellBuilder: (_, item) => AppText.raw(item.variantCount?.toString() ?? '')),
+      ], rows: rows, rowId: (item) => item.id, cardBuilder: (_, item) => _ProductCard(item), loading: state.isInitialLoading, refreshing: state.isRefreshing, errorKey: state.failure?.messageKey, onRetry: cubit.refresh, page: state.query.page, pageSize: state.query.pageSize, totalCount: page?.totalCount ?? 0, onPageChanged: cubit.setPage, hasMore: state.query.page * state.query.pageSize < (page?.totalCount ?? 0), sortKey: state.query.sortField.name, sortAscending: state.query.sortAscending, onSort: (sort) { final field = ProductSortField.values.firstWhere((field) => field.name == sort.key, orElse: () => ProductSortField.name); cubit.setSort(field, sort.ascending); }),
+    ]));
+  });
+  static ProductsKeys _statusKey(ProductStatus status) => switch (status) { ProductStatus.draft => ProductsKeys.draft, ProductStatus.published => ProductsKeys.published, ProductStatus.archived => ProductsKeys.archived };
+  static AppBadgeTone _statusTone(ProductStatus status) => switch (status) { ProductStatus.draft => AppBadgeTone.warning, ProductStatus.published => AppBadgeTone.success, ProductStatus.archived => AppBadgeTone.neutral };
+}
+class _ProductCard extends StatelessWidget {
+  const _ProductCard(this.product);
+  final Product product;
+  @override Widget build(BuildContext context) => Padding(padding: context.ui.padding.all(AppSpacing.md), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [AppText.raw(product.name, type: AppTextType.titleSmall), if (product.modelCode != null) AppText.raw(product.modelCode!), AppText.raw(product.brandName ?? ''), AppBadge(label: ProductsScreenStatus.key(product.status))]));
+}
+extension ProductsScreenStatus on ProductsScreen {
+  static ProductsKeys key(ProductStatus status) => switch (status) { ProductStatus.draft => ProductsKeys.draft, ProductStatus.published => ProductsKeys.published, ProductStatus.archived => ProductsKeys.archived };
+}

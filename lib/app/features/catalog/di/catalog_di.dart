@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/features/catalog/brands/di/brands_di.dart';
+import 'package:accounting_software/app/features/catalog/products/di/products_di.dart';
 // [catalogD:begin]
 import 'package:accounting_software/app/features/catalog/countries/di/countries_di.dart';
 // [catalogD:end]
@@ -22,6 +23,7 @@ import 'package:accounting_software/app/features/catalog/collections/di/collecti
 /// Catalog composition root delegates feature registrations.
 void initCatalogDI() {
   initBrandsDI();
+  initProductsDI();
   // [catalogD:begin]
   initCountriesDI();
   // [catalogD:end]
