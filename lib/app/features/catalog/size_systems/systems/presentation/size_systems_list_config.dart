@@ -70,16 +70,26 @@ get sizeSystemsListConfig => CrudListConfig(
   itemLabel: (system) => system.name,
   sort: CrudSortConfig<SizeSystemListQuery, SizeSystemsListCubit>(
     options: SizeFilterBar.systemSortOptions,
-    maxSorts: 1,
     current: (query) => [
-      FilterBarSort(query.sortField.name, query.sortAscending),
+      for (final criterion in query.sortCriteria.criteria)
+        FilterBarSort(criterion.field.name, criterion.ascending),
     ],
-    tableKey: (query) => query.sortField.name,
-    tableAscending: (query) => query.sortAscending,
+    tableKey: (query) => query.sortCriteria.criteria.first.field.name,
+    tableAscending: (query) => query.sortCriteria.criteria.first.ascending,
     apply: (cubit, sorts) {
       if (sorts.isEmpty) return;
-      final field = SizeSystemSortField.tryParse(sorts.first.key);
-      if (field != null) cubit.setSort(field, sorts.first.ascending);
+      cubit.setSortCriteria(
+        SortCriteria.of([
+          for (final sort in sorts)
+            if (SizeSystemSortField.tryParse(sort.key) case final field?)
+              SortCriterion(
+                field,
+                sort.ascending
+                    ? SortDirection.ascending
+                    : SortDirection.descending,
+              ),
+        ]),
+      );
     },
     applyTable: (cubit, sort) {
       final field = SizeSystemSortField.tryParse(sort.key);
