@@ -190,7 +190,7 @@
 
 | الرمز | ما يفحص | الطريقة | المتوقع/أثر الاختلاف | الخطوة | الحالة |
 |---|---|---|---|---|---|
-| V1 | ذرية POST مصفوفة 3 صفوف أحدها مكرر | POST ثم GET | رفض كامل بلا صفوف جزئية | 4/5 | لم تُنفَّذ |
+| V1 | ذرية POST مصفوفة 3 صفوف أحدها مكرر | POST ثم GET | رفض كامل بلا صفوف جزئية | 4/5 | غير متحقق عبر API؛ مطلوب JWT وبيئة اختبار معزولة |
 | V2 | product_variants بلا variant_key وهل يمر trigger | POST بلا الحقل | تثبيت NOT NULL/trigger | 5 | لم تُنفَّذ |
 | V3 | trg_check_color_components 60/40 بطلب واحد وصفاً بصف وحذف مكون | اختبارات API لكل نمط | قبول/رفض وذرية موثقان | 4ب | لم تُنفَّذ |
 | V4 | check_materials_total بالطريقة نفسها | إدخال/تعديل/حذف | تثبيت الحالة النهائية | 6 | لم تُنفَّذ |
@@ -199,7 +199,7 @@
 | V7 | product_publish_guard: published مباشرة ERP29، ناقص ERP28، archived→draft، published→draft، تغيير النوع | اختبار API | الانتقالات الفعلية | 8 | لم تُنفَّذ |
 | V8 | product_attribute_value_guard على منشور | تعديل قيمة | تثبيت المنع/السماح | 7/8 | لم تُنفَّذ |
 | V9 | kind في v_product_type_attribute_defs وproduct_missing_required وتعليمات العناية | قراءة View/RPC | تثبيت المخرجات | 7/8 | لم تُنفَّذ |
-| V10 | RLS بالحسابات الثلاثة على products/variants/barcodes/images/Storage | JWT MANAGER/AUDITOR/masterdata.manage | قراءة authenticated وكتابة catalog.manage | 2/3/9 | لم تُنفَّذ |
+| V10 | RLS بالحسابات الثلاثة على products/variants/barcodes/images/Storage | JWT MANAGER/AUDITOR/masterdata.manage | قراءة authenticated وكتابة catalog.manage | 2/3/9 | غير متحقق end-to-end؛ الأدوار معرفة ولا توجد حسابات اختبار MANAGER/AUDITOR |
 | V11 | قبول slug عربي وفرادة وعدم وجود CHECK مخفي | POST slug عربي وفحص القيود | تثبيت العقد | 3 | لم تُنفَّذ |
 | V12 | ERP16/22/27/28/29 في ErpErrorKeys | فحص الكود والترجمات | AppKey ar/en لكل رمز | 3/7/8/9 | لم تُنفَّذ |
 | V13 | FK مركب يمنع حذف product_sizes/product_colors المستخدمة | حذف صف مستخدم | 23503 بلا حذف جزئي | 4/5 | لم تُنفَّذ |
@@ -240,14 +240,27 @@
 
 
 
-### 8. الملحق 4 — ما لم يُتحقق منه
+### 8. الملحق 4 — ما لم يُتحقق منه (تحديث 2026-11-30)
 
-- لم تُفحص قاعدة Supabase الحية؛ كل ما في هذه المواصفة عن القاعدة من `DATA_MODEL.md` (مستخرَج 2026-11-27).
-- لم يُقرأ نص triggers: `trg_check_color_components` و`check_materials_total` و`trg_pv_variant_key` و`product_publish_guard` و`product_attribute_value_guard` ولا دوال `validate_image_path` و`attach_*`. أوصاف سلوكها استنتاج من أسمائها وتواريخ التنفيذ.
-- لم تُختبر ذرّية POST المصفوفي ولا مرور `variant_key` المحسوب بـ trigger بلا إرسال.
-- لم يُفحص الكود المصدري لـ `categories` (شجرة)، ولا `ErpErrorKeys` (مفاتيح ERP27–29)، ولا نص `ADR-0004`؛ ما ورد عنها [يُتحقق].
-- لم يُشغَّل أي أمر Flutter.
-- لا تثبت هذه المواصفة جودة التباين ولا الترتيب البصري.
+التحقق الحي الجزئي موثق بالتفصيل في [تقرير إغلاق P1 وتسليم P2](../reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md).
+
+**تم التحقق من قاعدة Supabase الحية:**
+- علاقات FK الأساسية لأنظمة ومجموعات ومقاسات المنتج، وروابط مجموعات النوع/الجنس وروابط المنتج/المقاس.
+- القيود الفريدة: size_systems.code وsize_groups.code و(sizes.size_group_id, sizes.code)، والمفاتيح الأساسية لجداول الربط.
+- v_color_usage وتعريفه ووجود security_invoker=true.
+- أدوار MANAGER/AUDITOR/CASHIER معرفة ونشطة؛ لكن لا توجد حسابات Auth فعلية لهذه الأدوار في المشروع الحي وقت الفحص (حساب واحد SUPER_ADMIN).
+
+**ما بقي غير متحقق:**
+- V1: ذرية POST المصفوفي عبر PostgREST وGET إثبات عدم وجود صفوف جزئية.
+- V10: مصفوفة RLS الفعلية عبر JWTs حقيقية للأدوار MANAGER/AUDITOR/CASHIER، وطلبات القراءة والكتابة على الجداول المحددة.
+- اختبارات HTTP الفعلية لـ POST/PATCH/DELETE؛ فحص المخطط والسياسات وحده لا يثبت سلوك API.
+- V2–V9 وV11–V16 من مصفوفة §5 ما زالت غير مثبتة ما لم يُذكر خلاف ذلك في التقرير. لا تُعتبر محاولات SQL السابقة نجاحاً موثقاً لأن مخرجاتها لم تكن قابلة للتدقيق في سجل هذه المراجعة.
+- لم يُقرأ في هذه المراجعة نص جميع triggers والدوال الواردة في V2–V9، ولم تُنفذ اختبارات سلوكية لها.
+- لا يُدّعى فحص بصري Responsive/RTL/Theme على أجهزة ومتصفحات فعلية.
+
+**حالة Flutter:** GitHub Actions run [46522406731](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46522406731) نجح بعد الدمج على commit 6f9305060a837c8677e7af56d3131fd5a723259b. تشغيل PR السابق وثّق 1,881 اختبار Flutter ناجحاً وAnalyze ناجحاً. لم تُشغّل أوامر Flutter محلياً.
+
+**قرار التنفيذ:** خطوة Core (1) مكتملة وفق الكود وCI. يسمح بالبدء في خطوة 2 وفق §3، مع إبقاء V1/V10 وفحوصات السلوك الحي مفتوحة وعدم الادعاء بإغلاق التحقق الحي الكامل.
 
 ---
 **اعتماد المواصفة:** الاسم / التاريخ / الملاحظات / قرار بدء الخطوة 1.
