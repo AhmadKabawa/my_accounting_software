@@ -76,7 +76,7 @@ class ProductTypeBasicsSection extends StatelessWidget {
                     ),
                   ],
                 ),
-              ],
+              ),
             ],
           ),
           if (onEdit != null) ...[
