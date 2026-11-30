@@ -11,6 +11,65 @@ import '../../../../../helpers/screen_matrix.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets('linked rows sort locally by a scalar column', (
+    tester,
+  ) async {
+    final rows = [
+      const ProductTypeAttributeLink(
+        attributeId: 1,
+        name: 'Zebra',
+        code: 'Z',
+        dataType: 'text',
+        isRequired: false,
+        sortOrder: 1,
+      ),
+      const ProductTypeAttributeLink(
+        attributeId: 2,
+        name: 'Alpha',
+        code: 'A',
+        dataType: 'text',
+        isRequired: false,
+        sortOrder: 2,
+      ),
+    ];
+
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: Scaffold(
+        body: ProductTypeLinkDataTable<ProductTypeAttributeLink>(
+          rows: rows,
+          columns: [
+            DataTableColumn(
+              labelKey: ProductTypesKeys.attributes,
+              sortKey: 'name',
+              cellBuilder: (_, item) => AppText.raw(item.name),
+            ),
+          ],
+          rowId: (item) => item.attributeId,
+          searchText: (item) => '${item.name} ${item.code}',
+          compareRows: (a, b, key) => a.name.compareTo(b.name),
+          onRemoveSelected: (_) async {},
+          rowActionsBuilder: null,
+          canManage: false,
+        ),
+      ),
+    );
+
+    expect(
+      tester.getTopLeft(find.text('Zebra')).dy,
+      lessThan(tester.getTopLeft(find.text('Alpha')).dy),
+    );
+    await tester.tap(find.text(ProductTypesKeys.attributes.en));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Alpha')).dy,
+      lessThan(tester.getTopLeft(find.text('Zebra')).dy),
+    );
+  });
+
   testWidgets('linked rows support search, paging and bulk unlink', (
     tester,
   ) async {
