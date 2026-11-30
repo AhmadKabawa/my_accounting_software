@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -17,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_card.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_primary_image.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/products_filter_bar.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
@@ -72,7 +72,7 @@ class ProductsScreen extends StatelessWidget {
           cellBuilder: (_, item) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppText.raw(item.name, maxLines: 2),
+              Row(children: [ProductPrimaryImage(item.primaryImagePath), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
               if (item.modelCode != null)
                 AppText.raw(item.modelCode!, type: AppTextType.labelSmall),
             ],
