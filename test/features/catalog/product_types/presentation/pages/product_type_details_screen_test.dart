@@ -259,6 +259,30 @@ void main() {
     }
   }
 
+  testWidgets('empty link pickers remain visible and disabled', (
+    tester,
+  ) async {
+    _register();
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: _home(canManage: true),
+    );
+
+    final pickers = tester.widgetList<SearchableDropdown<ProductTypeLinkOption>>(
+      find.byType(SearchableDropdown),
+    );
+    expect(pickers, hasLength(3));
+    expect(pickers.every((picker) => !picker.enabled), isTrue);
+    expect(
+      find.text(ProductTypesKeys.noAvailableOptions.en),
+      findsNWidgets(3),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('failed details can be retried from the inline error state', (
     tester,
   ) async {
