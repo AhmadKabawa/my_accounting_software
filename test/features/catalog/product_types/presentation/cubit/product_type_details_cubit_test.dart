@@ -32,7 +32,7 @@ void main() {
 
   tearDown(() async => cubit.close());
 
-  test('loads product type and all three link sections', () async {
+  test('loads product type and all four link sections concurrently', () async {
     links.sizeGroups = [_sizeGroup(id: 1, genderId: null, isDefault: true)];
 
     await cubit.load(9);
@@ -44,6 +44,39 @@ void main() {
     expect(state.attributes, isEmpty);
     expect(state.optionSets, isEmpty);
     expect(state.careInstructions, isEmpty);
+    expect(links.calls, containsAll(['get-size-groups', 'get-attributes', 'get-option-sets', 'get-care-instructions']));
+    expect(links.calls, isNot(contains('published-count')));
+    expect(links.calls, isNot(contains('get-care-options')));
+  });
+
+
+  test('a successful link mutation reloads only its section without global loading', () async {
+    await cubit.load(9);
+    final emitted = <ProductTypeDetailsState>[];
+    final subscription = cubit.stream.listen(emitted.add);
+
+    await cubit.addSizeGroup(sizeGroupId: 22);
+    await subscription.cancel();
+
+    expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
+    expect(links.calls.where((call) => call == 'get-size-groups'), hasLength(2));
+    expect(links.calls.where((call) => call == 'get-attributes'), hasLength(1));
+    expect(links.calls.where((call) => call == 'get-option-sets'), hasLength(1));
+    expect(links.calls.where((call) => call == 'get-care-instructions'), hasLength(1));
+  });
+
+  test('care instruction CRUD methods target only the care section', () async {
+    await cubit.load(9);
+    final emitted = <ProductTypeDetailsState>[];
+    final subscription = cubit.stream.listen(emitted.add);
+
+    await cubit.addCareInstruction(careInstructionId: 31, isRequired: true);
+    await subscription.cancel();
+
+    expect(links.calls, contains('create-care-instruction'));
+    expect(links.calls.where((call) => call == 'get-care-instructions'), hasLength(2));
+    expect(links.calls.where((call) => call == 'get-size-groups'), hasLength(1));
+    expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
   });
 
   test('rejects a second default size group for the null gender', () async {
@@ -147,21 +180,21 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(
     int id,
-  ) async => Right(sizeGroups);
+  ) async { calls.add('get-size-groups'); return Right(sizeGroups); }
 
   @override
   Future<Either<Failure, List<ProductTypeAttributeLink>>> getAttributeLinks(
     int id,
-  ) async => const Right([]);
+  ) async { calls.add('get-attributes'); return const Right([]); }
 
   @override
   Future<Either<Failure, List<ProductTypeOptionSetLink>>> getOptionSetLinks(
     int id,
-  ) async => const Right([]);
+  ) async { calls.add('get-option-sets'); return const Right([]); }
 
   @override
   Future<Either<Failure, List<ProductTypeCareInstructionLink>>>
-  getCareInstructionLinks(int id) async => const Right([]);
+  getCareInstructionLinks(int id) async { calls.add('get-care-instructions'); return const Right([]); }
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -174,6 +207,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
   getOptionSetOptions() async => const Right([]);
+
+  @override
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getCareInstructionOptions() async => const Right([]);
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -221,7 +258,20 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
     Map<String, dynamic> body,
-  ) async => const Right(unit);
+  ) async { calls.add('create-care-instruction'); return const Right(unit); }
+
+  @override
+  Future<Either<Failure, Unit>> patchCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+    Map<String, dynamic> body,
+  ) async { calls.add('patch-care-instruction'); return const Right(unit); }
+
+  @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+  ) async { calls.add('delete-care-instruction'); return const Right(unit); }
 
   @override
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(
