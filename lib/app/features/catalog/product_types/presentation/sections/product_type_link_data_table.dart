@@ -117,7 +117,10 @@ class _ProductTypeLinkDataTableState<T>
               TextButton.icon(
                 onPressed: () => _removeSelected(selectedRows),
                 icon: const Icon(Icons.link_off_outlined),
-                label: const AppText(ProductTypesKeys.removeSelectedLinks),
+                label: Text(ProductTypesKeys.removeSelectedLinksWithCount.tr(
+                  context: context,
+                  namedArgs: {'count': selectedRows.length.toString()},
+                )),
               ),
           ],
         ),
