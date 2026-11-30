@@ -267,10 +267,7 @@ void main() {
         final env = await _pump(
           tester,
           const Size(1200, 900),
-          destinations: [
-            _destWithChild(0),
-            _dest(Icons.looks_two_outlined, 1),
-          ],
+          destinations: [_destWithChild(0), _dest(Icons.looks_two_outlined, 1)],
           supportsCollapsibleSidebar: true,
         );
 
@@ -289,24 +286,21 @@ void main() {
         await _pump(
           tester,
           const Size(1200, 900),
-          destinations: [
-            _dest(Icons.looks_one_outlined, 0),
-            _destWithChild(1),
-          ],
+          destinations: [_dest(Icons.looks_one_outlined, 0), _destWithChild(1)],
           supportsCollapsibleSidebar: true,
         );
 
-        final initialTop = tester.getTopLeft(
-          find.byIcon(Icons.looks_one_outlined),
-        ).dy;
+        final initialTop = tester
+            .getTopLeft(find.byIcon(Icons.looks_one_outlined))
+            .dy;
         await tester.tap(find.byIcon(Icons.work_outline));
         await tester.pumpAndSettle();
         await tester.tap(find.byIcon(Icons.looks_one_outlined));
         await tester.pumpAndSettle();
 
-        final finalTop = tester.getTopLeft(
-          find.byIcon(Icons.looks_one_outlined),
-        ).dy;
+        final finalTop = tester
+            .getTopLeft(find.byIcon(Icons.looks_one_outlined))
+            .dy;
         expect(finalTop, closeTo(initialTop, 0.1));
       },
     );
