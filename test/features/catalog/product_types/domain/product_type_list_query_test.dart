@@ -6,13 +6,13 @@ void main() {
   test('sort field and direction are part of query identity', () {
     const query = ProductTypeListQuery();
     final sorted = query.withSort(
-      field: ProductTypeSortField.usage,
+      field: ProductTypeSortField.name,
       ascending: false,
     );
 
     expect(
       sorted.sortCriteria.criteria.first.field,
-      ProductTypeSortField.usage,
+      ProductTypeSortField.name,
     );
     expect(sorted.sortCriteria.criteria.first.ascending, isFalse);
     expect(sorted.page, 1);
