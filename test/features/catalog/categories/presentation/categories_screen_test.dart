@@ -366,9 +366,6 @@ void main() {
       buildTestApp(home: _home(), direction: TextDirection.ltr),
     );
     await tester.pumpAndSettle();
-    _listCubit(tester).collapseAll();
-    await tester.pumpAndSettle();
-
     final rootActions = find.byTooltip(CatalogUiKeys.moreActions.en).first;
     await tester.ensureVisible(rootActions);
     await tester.pumpAndSettle();
@@ -407,11 +404,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'initial page');
-    _listCubit(tester).expandAll();
+    _listCubit(tester).setParentId(2);
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull, reason: 'after expanding the tree');
+    expect(tester.takeException(), isNull, reason: 'after entering the parent');
 
-    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).at(2);
+    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).first;
     await tester.ensureVisible(leafActions);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'after scrolling to leaf');
@@ -502,10 +499,10 @@ void main() {
       buildTestApp(home: _home(), direction: TextDirection.ltr),
     );
     await tester.pumpAndSettle();
-    _listCubit(tester).expandAll();
+    _listCubit(tester).setParentId(2);
     await tester.pumpAndSettle();
 
-    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).at(2);
+    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).first;
     await tester.tap(leafActions);
     await tester.pumpAndSettle();
 
