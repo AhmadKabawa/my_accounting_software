@@ -8,8 +8,8 @@ import 'package:accounting_software/app/core/platform/platform_capabilities.dart
 import 'package:accounting_software/app/core/network/dio/interceptors/language_interceptor.dart';
 import 'package:accounting_software/app/core/network/network_info/network_info.dart';
 import 'package:accounting_software/app/core/storage/secure/token_manager.dart';
-import 'package:dio/dio.dart';
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/memory_storage.dart';
