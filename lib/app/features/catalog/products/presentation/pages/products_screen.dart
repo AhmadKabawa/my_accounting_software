@@ -111,7 +111,7 @@ class ProductsScreen extends StatelessWidget {
         DataTableColumn(
           labelKey: ProductsKeys.variants,
           numeric: true,
-          cellBuilder: (_, item) => AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': item.variantCount?.toString() ?? '—'})),
+          cellBuilder: (context, item) => AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': item.variantCount?.toString() ?? '—'})),
         ),
       ],
       labels: const CrudLabels(edit: ProductsKeys.productName),
