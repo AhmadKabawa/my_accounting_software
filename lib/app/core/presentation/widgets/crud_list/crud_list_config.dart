@@ -13,9 +13,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_bulk_actio
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 
-/// Switches shared by every CRUD list. A new capability defaults to false/null
-/// so existing screens keep their behavior; [showCount] is the one documented
-/// exception: the record count is on by default (set it false to hide it).
+/// Switches shared by every CRUD list. Defaults preserve the existing CRUD
+/// behavior; read-only lists can explicitly hide create and row-action affordances.
 class CrudCapabilities {
   const CrudCapabilities({
     this.showCount = true,
@@ -161,8 +160,8 @@ class CrudDataContext<T, Q extends PagedQuery<Q>, C> {
 ///   confirmations. [bulk]: the standard bulk activate/deactivate/delete.
 ///   Each operation is optional (an entity without `is_active` leaves status
 ///   out of both). [onAdd] is only for a list without [flows].
-/// * [capabilities]: switches shared by every list (count, duplicate, bulk
-///   selection).
+/// * [capabilities]: switches shared by every list (count, add and row actions,
+///   duplicate and bulk selection).
 /// * [providersWrapper], [statsBuilder], [onMutated]/[isMutationEffect]:
 ///   feature-owned providers, statistics and their refresh.
 /// * [headerExtras], [extraToolbarActions], [extraFilterControls],
