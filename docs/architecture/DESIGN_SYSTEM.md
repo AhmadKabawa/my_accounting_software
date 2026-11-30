@@ -103,6 +103,13 @@
 - يضيف `CrudEditorDialog` مسافة `context.ui.spacing.md` بين العناصر المباشرة في عمود الحقول؛ المحرر الذي يبني تخطيطاً مخصصاً مسؤول عن استخدام tokens دون مضاعفة فواصل يدوية.
 - لا تضاف بطاقات إحصاء إلا عند وجود رقمين مفيدين على الأقل غير إجمالي القائمة، بحساب خادمي دقيق لا يجلب جدولاً أو ينفذ N+1، وبفلتر حقيقي لكل رقم قابل للنقر. تعطل الإحصاءات لا يعطل القائمة؛ حالة الفشل تبقى داخل مساحة الإحصاءات.
 
+### Colors Hue — pagination contract
+
+- قائمة الألوان Server Pagination؛ لا تنفذ تصنيف العائلة أو الفرز حسب Hue على الصفحة الحالية.
+- `hexToHsl`, `classifyFamily`, `matchesHexQuery` و`relativeLuminance` أدوات domain نقية للاختبار/المرجعية، وليست بديلاً عن استعلام الخادم.
+- `ColorsCapabilities.serverHue` يبقى false حتى يوفّر Backend أعمدة/دوال وفهارس للعائلة وHue والإضاءة النسبية مع ترتيب متعدد المعايير وعدّ مطابق. راجع طلب Backend.
+- HSL هو العقد الحالي للتوافق مع SQL؛ OKLCH تحسين مستقبلي منفصل لا يغير النتائج الحالية ضمنياً.
+
 ## نغمات الأيقونات (AppIconTone)
 
 | tone | المعنى واستخدامه |
@@ -117,7 +124,12 @@
 هذه دلالات عامة لا تنشئ palette موازية. تمرير لون مباشر يتجاوز دلالة tone ويُمنع في Features.
 
 
-### Sidebar — تحديث تصحيحي (2026-11-29)
+### Sidebar — استكمال التكامل (2026-11-29)
 
-- يطبق `app_sidebar_style.dart` على فرع `fix/shell-sidebar-countries-colors` خلفية `surfaceContainerLow` وتحديد `primaryContainer/onPrimaryContainer` مع مؤشر `primary` وحد `outlineVariant`. هذا التنفيذ لم يُدمج بعد، ويلزم التحقق الآلي والبصري قبل اعتماده.
-- تفاصيل حالة التنفيذ والتحقق في `docs/OPEN_DECISIONS.md` ضمن D-SB-02.
+- يستخدم `AppSidebarStyle` خلفية `surfaceContainerLow`، وحداً داخلياً `outlineVariant`، وحالة محددة `primaryContainer/onPrimaryContainer`، ومؤشر `primary` بعرض 3dp على الحافة الأولية، مع مراعاة RTL. لا تتغير لوحة ألوان التطبيق العامة.
+- تمييز العنصر الأب أخف من العنصر المحدد؛ Hover وPressed من `interactionOverlay` tokens، لا ألوان ثابتة داخل عناصر Sidebar.
+- صف «نظرة عامة» هو الوجهة المحددة عند مسار جذر القسم في Sidebar الهاتف؛ صف القسم نفسه يظل مفتاح Accordion. عند اختيار صفحة فرعية، يظهر الأب كسلف نشط ولا يأخذ تعبئة العنصر المحدد.
+- مجموعات الهاتف مستقلة وتحتفظ باختيار المستخدم طوال الجلسة، وتفتح المجموعة النشطة تلقائياً قبل أول تدخل. مجموعات AppDoubleSidebar تحتفظ بحالتها عبر `initialClosedGroups/onClosedGroupsChanged`. لا يُعاد فتح المجموعة التي طواها المستخدم عند تغيير المسار.
+- عنوان المجموعة قابل للنقر بكامله، وله حد أدنى 48dp، وSemantics للـ expanded/collapsed، ومؤشر عند طي المجموعة النشطة. الحركات تستخدم `AppMotion`.
+- اختبارات التباين الآلية تغطي Light/Dark؛ لا تُعد Goldens أو فحوصات منصات فعلية منجزة إلا بعد تشغيل CI/Flutter.
+- تفاصيل التنفيذ والمتابعة في `docs/OPEN_DECISIONS.md` ضمن D-INT-SB-01 وD-INT-SB-02.
