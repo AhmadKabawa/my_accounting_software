@@ -83,12 +83,12 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               mode: SearchableDropdownMode.panel,
               clearable: false,
             ),
-          if (canManage && optionState.status == ProductTypeSectionStatus.loaded &&
+          if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty && links.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noCareInstructionOptions,
-              descriptionKey: ProductTypesKeys.noCareInstructionOptions,
+              descriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
               compact: true,
             ),
           if (links.isEmpty && optionState.status == ProductTypeSectionStatus.loaded &&
