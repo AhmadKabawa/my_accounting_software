@@ -29,7 +29,7 @@
 | `backend/` | نموذج البيانات وتكامل Supabase وعقد `get_my_access` |
 | `product/` | نطاق v1، السيناريوهات (مقسمة بالوحدة)، خريطة الشاشات والاعتماديات، خطة المكوّنات |
 | `design/` | منهجية تحليل UI/UX، قالب مواصفة الشاشة، ومواصفات الشاشات المعتمدة |
-| `reports/` | تقارير المراجعة والتحقق، ومنها [مراجعة Sidebar والكتالوج 2026-11-29](reports/SIDEBAR_CATALOG_UX_AUDIT_2026-11-29.md) |
+| `reports/` | تقارير المراجعة والتحقق، ومنها [مراجعة Sidebar والكتالوج 2026-11-29](reports/SIDEBAR_CATALOG_UX_AUDIT_2026-11-29.md)، و[Hardening وSidebar Polish](reports/fix-hardening-sidebar-polish.md)، و[تقرير تكامل Shell/Sidebar/Countries/Colors/Catalog Sort](reports/integration-shell-sidebar-countries-colors-catalog-sort-ux.md) |
 | `OPEN_DECISIONS.md` | سجل واحد للنقاط المفتوحة والمؤجلة |
 
 ## قواعد صيانة الوثائق
