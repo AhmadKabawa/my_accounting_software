@@ -3,7 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
+
+const double _linkSearchFieldWidth = 220;
 
 /// Lightweight client-side CRUD projection for the already-linked rows on a
 /// product-type details page. The detail endpoint currently loads each link
@@ -98,12 +101,12 @@ class _ProductTypeLinkDataTableState<T>
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SizedBox(
-              width: 220,
+              width: _linkSearchFieldWidth,
               child: TextField(
                 controller: _searchController,
                 onChanged: (_) => setState(() => _page = 1),
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const AppIcon(AppIcons.search),
                   hintText: ProductTypesKeys.searchLinkedItems.tr(
                     context: context,
                   ),
@@ -115,7 +118,7 @@ class _ProductTypeLinkDataTableState<T>
             if (widget.canManage && selectedRows.isNotEmpty)
               TextButton.icon(
                 onPressed: () => _removeSelected(selectedRows),
-                icon: const Icon(Icons.link_off_outlined),
+                icon: const AppIcon(AppIcons.deleteSweep),
                 label: Text(ProductTypesKeys.removeSelectedLinksWithCount.tr(
                   context: context,
                   namedArgs: {'count': selectedRows.length.toString()},
@@ -167,14 +170,14 @@ class _ProductTypeLinkDataTableState<T>
                   onPressed: _page > 1
                       ? () => setState(() => _page--)
                       : null,
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const AppIcon(AppIcons.chevronStart),
                 ),
                 IconButton(
                   tooltip: ProductTypesKeys.nextPage.tr(context: context),
                   onPressed: _page < pages
                       ? () => setState(() => _page++)
                       : null,
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const AppIcon(AppIcons.chevronEnd),
                 ),
               ],
             ),
