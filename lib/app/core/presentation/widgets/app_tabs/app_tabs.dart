@@ -2,27 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge_style.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 
 class AppTab {
-  const AppTab({required this.label, required this.child, this.count});
+  const AppTab({
+    required this.label,
+    required this.child,
+    this.count,
+    this.dirty = false,
+  });
 
   final AppKey label;
   final Widget child;
   final int? count;
+
+  /// Shows a small marker (and a screen-reader label) on a tab whose content
+  /// has unsaved changes. The state is owned by the screen, not by the tabs.
+  final bool dirty;
 }
 
 /// Scrollable, keyboard-accessible tabs. Children stay mounted when inactive.
+///
+/// [selectedIndex] lets the owner drive the selected tab (for example from a
+/// route query parameter). Changing it moves the tabs without calling
+/// [onChanged]; user taps still call [onChanged] so the owner can update its
+/// route. Leave it null for the old uncontrolled behavior.
 class AppTabs extends StatefulWidget {
   const AppTabs({
     super.key,
     required this.tabs,
     this.initialIndex = 0,
+    this.selectedIndex,
     this.onChanged,
   }) : assert(tabs.length > 0);
 
   final List<AppTab> tabs;
   final int initialIndex;
+  final int? selectedIndex;
   final ValueChanged<int>? onChanged;
 
   @override
@@ -52,6 +69,16 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
       _controller.dispose();
       _createController(previousIndex: previousIndex);
       _index = _controller.index;
+    }
+    final selected = widget.selectedIndex;
+    if (selected != null && selected != oldWidget.selectedIndex) {
+      final target = selected.clamp(0, widget.tabs.length - 1);
+      if (target != _controller.index) {
+        _controller.removeListener(_handleChanged);
+        _controller.index = target;
+        _controller.addListener(_handleChanged);
+        _index = target;
+      }
     }
   }
 
@@ -99,6 +126,10 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AppText(tab.label, type: AppTextType.bodyMedium),
+                    if (tab.dirty) ...[
+                      SizedBox(width: context.ui.spacing.xs),
+                      const _AppTabDirtyDot(),
+                    ],
                     if (tab.count case final count?) ...[
                       SizedBox(width: context.ui.spacing.xs),
                       _AppTabCountBadge(count: count),
@@ -153,6 +184,26 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
     super.build(context);
     if (widget.active) _initialized = true;
     return _initialized ? widget.child : const SizedBox.shrink();
+  }
+}
+
+class _AppTabDirtyDot extends StatelessWidget {
+  const _AppTabDirtyDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppTabsKeys.unsavedChanges.tr(context: context),
+      child: SizedBox.square(
+        dimension: context.ui.spacing.sm,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+      ),
+    );
   }
 }
 

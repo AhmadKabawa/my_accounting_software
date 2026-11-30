@@ -60,6 +60,10 @@ import 'package:accounting_software/app/features/catalog/genders/domain/failures
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/localization/age_groups_keys.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/domain/failures/age_group_failure_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_picker/app_color_picker_keys.dart';
+// [cat02:begin]
+import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs_keys.dart';
+// [cat02:end]
 
 final List<AppKey> allKeys = <AppKey>[
   ...CommonKeys.values,
@@ -121,6 +125,10 @@ final List<AppKey> allKeys = <AppKey>[
   ...SeasonFailureKeys.values,
   ...CollectionsKeys.values,
   ...CollectionFailureKeys.values,
+  // [cat02:begin]
+  ...AppStepperKeys.values,
+  ...AppTabsKeys.values,
+  // [cat02:end]
   ...HomeKeys.values,
   ...OnboardingKeys.values,
 ];
