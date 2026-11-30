@@ -103,13 +103,12 @@ class _ProductTypeSizeGroupsSectionState
               labelKey: ProductTypesKeys.isDefault,
               onChanged: (value) => setState(() => _default = value),
             ),
-          ] else if (widget.canManage &&
-              optionState.status == ProductTypeSectionStatus.loaded &&
+          ] else if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty && widget.state.sizeGroups.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noSizeGroupOptions,
-              descriptionKey: ProductTypesKeys.noSizeGroupOptions,
+              descriptionKey: ProductTypesKeys.noSizeGroupOptionsDescription,
               compact: true,
             ),
           context.ui.spacing.gap(AppSpacing.sm),
