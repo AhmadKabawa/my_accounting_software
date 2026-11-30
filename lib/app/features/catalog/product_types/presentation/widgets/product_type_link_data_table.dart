@@ -163,7 +163,7 @@ class _ProductTypeLinkDataTableState<T>
               onPressed: safePage == 0 ? null : () => setState(() => _page--),
               icon: const Icon(Icons.chevron_left),
             ),
-            AppText.raw('\${safePage + 1} / \$pageCount'),
+            AppText.raw('${safePage + 1} / $pageCount'),
             IconButton(
               tooltip: 'Next page',
               onPressed: safePage + 1 >= pageCount
