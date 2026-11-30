@@ -91,8 +91,7 @@ class _AppChipSelectState<T> extends State<AppChipSelect<T>> {
     final query = _search.text.trim().toLowerCase();
     final visible = [
       for (final option in widget.options)
-        if (query.isEmpty || option.label.toLowerCase().contains(query))
-          option,
+        if (query.isEmpty || option.label.toLowerCase().contains(query)) option,
     ];
 
     return Column(
