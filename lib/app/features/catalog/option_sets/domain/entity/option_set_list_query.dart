@@ -5,11 +5,10 @@ import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart
 enum OptionSetStatusFilter { all, active, inactive }
 
 enum OptionSetSortField {
-  name('name'),
-  optionCount('options.count');
+  name('name');
 
-  const OptionSetSortField(this.column);
-  final String column;
+  const OptionSetSortField();
+  String get column => 'name';
   static OptionSetSortField? tryParse(String? value) {
     for (final field in values) {
       if (field.name == value) return field;
