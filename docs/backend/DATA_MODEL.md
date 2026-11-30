@@ -361,6 +361,7 @@ uq (slug)
 ck: categories_check: (parent_id IS NULL) OR (parent_id <> id); categories_slug_format_check: slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
 tg: categories_no_cycle=trg_categories_no_cycle()@Bu(of parent_id), guard_discount_target_ref=trg_block_delete_discount_target_ref('category')@Bd, set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
+note: categories_no_cycle prevents cycles; no database maximum-depth trigger is currently present. Flutter enforces six levels; optional backend request: CATEGORIES_MAX_DEPTH_REQUEST.md.
 
 #### collections
 cols: id:i8*=ID, name:v(150)!, code:v(50)!, description:t, image:v(500), start_date:d, end_date:d, is_active:b!=true +std
