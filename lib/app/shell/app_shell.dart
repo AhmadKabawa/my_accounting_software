@@ -149,6 +149,18 @@ class AppShell extends StatelessWidget {
     if (isActiveBranch) unsavedChangesGuard?.discardBranch(branch);
   }
 
+  Future<void> _selectOverview(
+    BuildContext context,
+    List<AppDestination> visible,
+    int index,
+  ) async {
+    final branch = visible[index].branchIndex;
+    if (!await _canNavigateTo(context, branch) || !context.mounted) return;
+    final isActiveBranch = branch == navigationShell.currentIndex;
+    navigationShell.goBranch(branch, initialLocation: true);
+    if (isActiveBranch) unsavedChangesGuard?.discardBranch(branch);
+  }
+
   Future<bool> _confirmAllForms() async {
     final guard = unsavedChangesGuard;
     if (guard == null) return true;
@@ -271,6 +283,7 @@ class AppShell extends StatelessWidget {
         ],
         activePath: _activePath(context),
         onChildSelected: (path) => context.go(path),
+        onOverviewSelected: (index) => _selectOverview(context, visible, index),
       ),
     );
 
@@ -390,6 +403,7 @@ class _PersistedDoubleSidebar extends StatefulWidget {
     this.settingsManager,
     this.activePath,
     this.onChildSelected,
+    this.onOverviewSelected,
   });
 
   final List<NavBarItem> items;
@@ -410,6 +424,7 @@ class _PersistedDoubleSidebar extends StatefulWidget {
   final String? activePath;
 
   final ValueChanged<String>? onChildSelected;
+  final ValueChanged<int>? onOverviewSelected;
 
   @override
   State<_PersistedDoubleSidebar> createState() =>
@@ -550,12 +565,21 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     widget.onIndexChanged(index);
   }
 
+  void _onOverview(int index) {
+    final selectOverview = widget.onOverviewSelected;
+    if (selectOverview != null) {
+      selectOverview(index);
+    } else {
+      widget.onIndexChanged(index);
+    }
+  }
+
   void _onDoubleTap(int index) {
     if (!_hasPanel(index)) return;
     if (_panelIndex != index) setState(() => _panelIndex = index);
     if (_collapsed && widget.collapsible) _toggle();
     // The explicit double-tap gesture is the shortcut to the module overview.
-    widget.onIndexChanged(index);
+    _onOverview(index);
   }
 
   bool _isActivePath(String path) {
@@ -584,7 +608,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     activeIndex: _panelIndex,
     onIndexChanged: _onItem,
     onDoubleTap: _onDoubleTap,
-    onOverviewSelected: () => widget.onIndexChanged(_panelIndex),
+    onOverviewSelected: () => _onOverview(_panelIndex),
     body: widget.body,
     collapsed: _collapsed,
     overlay: widget.overlay,
