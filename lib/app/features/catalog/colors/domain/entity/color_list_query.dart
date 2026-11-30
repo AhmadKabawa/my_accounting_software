@@ -8,7 +8,8 @@ enum ColorSortField {
   order('sort_order'),
   name('name'),
   newest('created_at'),
-  code('code');
+  code('code'),
+  hue('hue');
 
   const ColorSortField(this.column);
   final String column;
