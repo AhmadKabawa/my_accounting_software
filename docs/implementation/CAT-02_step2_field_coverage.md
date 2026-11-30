@@ -45,8 +45,8 @@ DATA_MODEL source/version: `docs/backend/DATA_MODEL.md` on `vscode`; product dec
 | barcodes.is_primary | boolean | no | false | — | — | no | no | no | barcodes | Not needed for search. |
 | barcodes.is_active | boolean | no | true | — | — | no | search predicate | no | barcodes | Inactive barcodes are excluded from search. |
 | product_types.id/name/code/description/is_active/sort_order | lookup | mixed | — | — | — | name only | name sort; active lookup filter | no | product_types | The list shows name; other fields are editor/lookup metadata. |
-| brands.id/name/slug/logo/description/is_active/created_at | lookup | mixed | — | — | — | name only | name sort; active lookup filter | no | brands | The list shows name; logo/description/slug are not extra columns. |
-| categories.id/parent_id/name/slug/description/image/sort_order/is_active | lookup/tree | mixed | — | — | — | primary name only | no | no | categories | Tree hierarchy and image are not flattened into extra filters or columns. |
+| brands.id/name/slug/logo_url/description/is_active/created_at | lookup | mixed | — | — | — | name only | name sort; active lookup filter | no | brands | The list shows name; logo/description/slug are not extra columns. |
+| categories.id/parent_id/name/slug/description/image_url/sort_order/is_active | lookup/tree | mixed | — | — | — | primary name only | no | no | categories | Tree hierarchy and image are not flattened into extra filters or columns. |
 | countries.id/name/code/is_active | lookup | yes | — | — | — | no | no | no | countries | Contract exists for the product editor; not rendered in CAT-01. |
 | genders.id/name/code/is_active/sort_order | lookup | yes | — | — | — | no | no | no | genders | Contract exists for the product editor; not rendered in CAT-01. |
 

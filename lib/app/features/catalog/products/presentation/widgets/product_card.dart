@@ -26,9 +26,9 @@ class ProductCard extends StatelessWidget {
               AppText.raw(product.name, type: AppTextType.titleSmall, maxLines: 2),
               if (product.modelCode case final modelCode?)
                 Directionality(textDirection: TextDirection.ltr, child: AppText.raw(modelCode)),
-              AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': product.variantCount?.toString() ?? ProductsKeys.unavailable.tr(context: context)})),
-              AppText.raw(product.brandName ?? ProductsKeys.unavailable.tr(context: context)),
               ProductStatusBadge(product.status),
+              AppText.raw(product.brandName ?? ProductsKeys.unavailable.tr(context: context)),
+              AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': product.variantCount?.toString() ?? ProductsKeys.unavailable.tr(context: context)})),
             ],
           ),
         ),
