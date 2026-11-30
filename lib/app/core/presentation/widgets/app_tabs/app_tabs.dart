@@ -29,11 +29,13 @@ class AppTabs extends StatefulWidget {
 
 class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
   late TabController _controller;
+  late int _index;
 
   @override
   void initState() {
     super.initState();
     _createController();
+    _index = _controller.index;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.onChanged?.call(_controller.index);
     });
@@ -47,6 +49,7 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
       _controller.removeListener(_handleChanged);
       _controller.dispose();
       _createController(previousIndex: previousIndex);
+      _index = _controller.index;
     }
   }
 
@@ -61,8 +64,9 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
   }
 
   void _handleChanged() {
-    if (_controller.indexIsChanging) return;
-    widget.onChanged?.call(_controller.index);
+    if (_controller.indexIsChanging || _index == _controller.index) return;
+    setState(() => _index = _controller.index);
+    widget.onChanged?.call(_index);
   }
 
   @override
@@ -104,14 +108,13 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
               ),
           ],
         ),
-        Expanded(
-          child: TabBarView(
-            controller: _controller,
-            children: [
-              for (final tab in widget.tabs)
-                _KeepAliveTab(child: tab.child),
-            ],
-          ),
+        IndexedStack(
+          index: _index,
+          alignment: AlignmentDirectional.topStart,
+          children: [
+            for (final tab in widget.tabs)
+              _KeepAliveTab(child: tab.child),
+          ],
         ),
       ],
     );
