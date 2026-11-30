@@ -29,7 +29,7 @@ class AppStepper extends StatelessWidget {
     required this.steps,
     required this.currentIndex,
     this.onStepTap,
-  }) : assert(steps.length > 0);
+  });
 
   final List<AppStep> steps;
   final int currentIndex;
@@ -39,6 +39,7 @@ class AppStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(steps.isNotEmpty);
     final int current = currentIndex.clamp(0, steps.length - 1);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
