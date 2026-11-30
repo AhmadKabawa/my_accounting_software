@@ -61,6 +61,8 @@ A source review of the remaining catalog list-query enums and remote order build
 
 The same log window contained a small number of `PGRST303` authentication failures and one `23505` duplicate-link conflict. They were not changed as part of this sorting repair. The duplicate-link case should be treated as a data/concurrency validation path, not a sort issue.
 
+The Postgres log stream contained one ERROR in the same window, SQLSTATE `23505`; it did not show numeric/date input-conversion SQLSTATEs such as `22P02`, `22007`, or `22003`. This does not prove those cases can never occur, but no such failures were present in the available 24-hour sample.
+
 ## Database checks
 
 - Confirmed the Product Type link tables have RLS enabled.
