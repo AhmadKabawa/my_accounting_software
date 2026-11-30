@@ -18,6 +18,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
     required this.processing,
     required this.onDefaultChanged,
     required this.onRemove,
+    this.onBulkRemove,
   });
 
   final List<ProductTypeSizeGroupLink> rows;
@@ -25,6 +26,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
   final Set<String> processing;
   final ValueChanged2<ProductTypeSizeGroupLink, bool> onDefaultChanged;
   final ValueChanged<ProductTypeSizeGroupLink> onRemove;
+  final ValueChanged<Set<int>>? onBulkRemove;
 
   @override
   Widget build(BuildContext context) {
