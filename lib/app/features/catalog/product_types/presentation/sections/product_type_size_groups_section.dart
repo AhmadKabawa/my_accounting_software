@@ -125,7 +125,11 @@ class _ProductTypeSizeGroupsSectionState
               onPressed:
                   widget.state.processing.contains('size-group-${item.id}')
                   ? null
-                  : () => confirmProductTypeSizeGroupRemoval(context, item, cubit),
+                  : () => confirmProductTypeSizeGroupRemoval(
+                      context,
+                      item,
+                      cubit,
+                    ),
             )
           : null,
     );
@@ -231,8 +235,11 @@ class _ProductTypeSizeGroupsSectionState
                       ),
                       onDefaultChanged: (value) =>
                           cubit.updateSizeGroup(link: item, isDefault: value),
-                      onRemove: () =>
-                          confirmProductTypeSizeGroupRemoval(context, item, cubit),
+                      onRemove: () => confirmProductTypeSizeGroupRemoval(
+                        context,
+                        item,
+                        cubit,
+                      ),
                     ),
                   ),
               tablet: (_) => tableWidget,
@@ -242,5 +249,4 @@ class _ProductTypeSizeGroupsSectionState
       ),
     );
   }
-
 }
