@@ -137,7 +137,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
             const AppEmptyState(
               icon: AppIcons.catalog,
               titleKey: ProductTypesKeys.noOptionSets,
-              descriptionKey: ProductTypesKeys.noOptionSets,
+              descriptionKey: ProductTypesKeys.noOptionSetsDescription,
               compact: true,
             )
           else
