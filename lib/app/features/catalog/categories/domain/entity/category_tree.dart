@@ -231,6 +231,7 @@ class CategoryTree {
       expanded: expanded,
       flat: flat,
       underInactiveAncestor: _hasInactiveAncestor(category.id),
+      hierarchyDepth: depthOf(category.id),
     );
   }
 
