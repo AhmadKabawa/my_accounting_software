@@ -108,50 +108,53 @@
 
 ## 5. CI والاختبارات
 
-لم أدّع تشغيل Flutter محلياً؛ التحقق تم عبر GitHub Actions على Flutter 3.38.1.
+لم يتم تشغيل Flutter محلياً؛ التحقق يتم حصراً عبر GitHub Actions على Flutter 3.38.1. لا يُعد وجود اختبار Regression دليلاً على نجاحه حتى يكتمل CI.
 
-### التشغيل السابق المكتمل
+### خط الأساس قبل إصلاحات Hardening
 
-- Run #46329613347 (Pull Request): التنسيق والتحليل نجحا، لكن الاختبارات انتهت بـ **1827 ناجحاً و3 فاشلة**.
-- أسباب الفشل الثلاثة عولجت:
-  1. تجاوز `size_systems_list_config.dart` حد 250 سطراً — تم استخراج البطاقة.
-  2. اختبار Hue عند 345° — تم تعديل مولد HEX للاختبار ليختبر جانبي الحدود القابلين للتمثيل بدقة RGB ذات 8 بتات.
-  3. رأس AppFormDialog على الهاتف — تم تصحيح قياس عرض viewport.
+- Run \`46337925744\`: Analyze والتنسيق ناجحان، والاختبارات فاشلة.
+- نتيجة الاختبارات: 1847 ناجحاً واختباران فاشلان.
+- سببا الفشل اللذان ظهرا في السجل:
+  1. تجاوز \`product_type_size_groups_section.dart\` حد 250 سطراً.
+  2. اختبار \`AppTabs\` اعتمد على نصوص ترجمة غير موجودة في شجرة الاختبار.
+- لم يكن خط الأساس أخضر؛ لا يوجد رقم تشغيل أخضر سابق يمكن تسجيله قبل التعديلات.
 
-### التشغيل بعد الإصلاح
+### تشغيل ما قبل إصلاح fake Brands
 
-- Push Run: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46330331544
-- Pull Request Run: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46330334154
-- آخر حالة تم رصدها: Dart format و`flutter analyze` ناجحان؛ `flutter test` ما زال قيد التشغيل. يجب تحديث هذا القسم بعد اكتمال التشغيل.
+- Push Run \`46339579770\` وPR Run \`46339585833\` على SHA \`682def144bda0883bae530fd1f9aebdcb1f6f129\` فشلا في Analyze، لذلك تم تخطي الاختبارات.
+- سبب الفشل: معاملات \`parser\` و\`page\` و\`limit\` في \`_BrandsApiClient.getPaginated\` كانت اختيارية وغير nullable بلا قيم افتراضية.
+- أصلح ذلك في commit \`2aab8654a405aaa062f6f9b4d896707d115f6fa9\` بإضافة القيم الافتراضية المطابقة للتنفيذ الفعلي: \`PaginatedParserPresets.supabase\` و\`1\` و\`20\`، مع إبقاء المعاملات اختيارية.
+- راجعت كذلك اختبار تهريب LIKE وتأكدت من توقع عدد الشرطات العكسية الناتج عن طبقتي escaping.
 
-### التشغيل الأحدث في سياق PR
+### التحقق النهائي
 
-- Run #46331664053 فشل في خطوة Analyze على merge checkout `49ae74367c1b5262e566e16dcced02a5eb382799`؛ لذلك تم تخطي الاختبارات. أظهر التحليل 84 finding، بينها أخطاء مانعة بسبب مفاتيح وصف Empty State غير المعرفة (`noSizeGroupsDescription` و`noOptionSetsDescription`) وثلاثة أعضاء جديدة في `ProductTypeLinksRepository` لم تنفذها test fakes.
-- أُضيفت مفاتيح Localization الناقصة، وتم تحديث fake repositories في اختباري نسخ نوع المنتج وتفاصيله لتنفيذ `getCareInstructionOptions` و`patchCareInstructionLink` و`deleteCareInstructionLink`.
-- عُدّل قرار تخطيط رأس `AppFormDialog`: القياس يعتمد الآن قيود LayoutBuilder الفعلية مع عرض ثابت لأهداف اللمس وحد أدنى للعنوان، حتى لا يؤدي تصغير المقياس على الهاتف شديد الضيق إلى اختيار صف لا يتسع.
-- دُفعت هذه الإصلاحات إلى فرع Integration. آخر HEAD معروف وقت التحديث: `f2dcdebdac3f4fdea1ac4f373d53bf86b21e3657`. PR #42 ما زال Draft وغير مدمج.
-- لم يظهر بعد تشغيل Actions جديد أو status check على merge ref الجديد؛ لذلك لا أعتبر أخطاء Analyze أو اختبار AppFormDialog مغلقة نهائياً قبل إعادة CI.
-
-
+- أحدث HEAD وقت تحرير هذا القسم: \`6b9806a78b603bc4abe6f89f61491144259ff3f0\` (تحديث التقرير والفهرس بعد إصلاح الكود).
+- نتيجة CI على هذا الـ HEAD لم تُسجل بعد؛ لا يُعلن نجاح Analyze أو Tests قبل اكتمال Push Run وPR Run على هذا التغيير.
+- بعد التشغيل النهائي يجب إدراج رقمي Push وPR ونتيجة كل خطوة هنا. عند ظهور فشل، تُقرأ سجلات الوظيفة ويُصلح السبب قبل اعتماد النتيجة.
 
 ## 6. جدول حالة التسليم
 
 | المجال | المنفذ | التحقق الحالي | الحالة |
 |---|---|---|---|
 | Git merge | التحقق من ancestry وMerge Commits للفرعين | GitHub compare + PR #39/#41 | متحقق |
-| P1 SortPanel | الحفاظ على ملفات P1 دون استبدال | تطابق Blob SHA + اختبارات متعددة الفرز السابقة | متحقق |
-| Sidebar Overview | إصلاح active state وإضافة Regression | Analyze ناجح؛ الاختبار الكامل قيد التشغيل | يحتاج نتيجة CI النهائية |
-| Sidebar groups / RTL / motion | مراجعة التنفيذ والاختبارات الموجودة | اختبارات المشروع قيد التشغيل | يحتاج نتيجة CI النهائية |
-| Sidebar Light/Dark | tokens وفحوص WCAG موجودة | اختبارات المشروع قيد التشغيل | يحتاج نتيجة CI النهائية |
-| Countries | Sidebar + Hub + route parity + permission config | مراجعة الكود والاختبارات | متحقق بقراءة الكود؛ CI قيد التشغيل |
-| Colors HEX/HSL | shorthand search وHSL وRelative Luminance | Unit Tests ضمن التشغيل الكامل | يحتاج نتيجة CI النهائية |
-| Colors Hue | composite multi-sort gated by backend capability | اختبار ترتيب query؛ Backend غير منشور | جزئي؛ القدرة معطلة عمداً |
+| P1 SortPanel | الحفاظ على ملفات P1 دون استبدال | تطابق Blob SHA ومراجعة الكود | متحقق بقراءة الكود |
+| Sidebar Overview | إصلاح active state وإضافة Regression للـ Semantics | الاختبار موجود؛ CI النهائي لم يكتمل | بقراءة الكود؛ يحتاج CI |
+| Sidebar groups / RTL / motion | مراجعة مجموعات الهاتف وAppDoubleSidebar وSemantics | مراجعة الكود؛ التفاعل البصري غير منفذ | بقراءة الكود؛ التحقق البصري يحتاج متصفح |
+| Sidebar Light/Dark | توكنز وحدود WCAG وفحوص التباين | الاختبارات موجودة؛ CI النهائي لم يكتمل | بقراءة الكود؛ يحتاج CI ومتصفح |
+| Sidebar D-INT-SB-03 | إزالة خطوط الشجرة وشرائط المؤشر وحصر التعبئة | القرار مسجل في OPEN_DECISIONS وDESIGN_SYSTEM | متحقق بقراءة الكود |
+| Countries | Sidebar + Hub + route parity + permission config | مراجعة الكود والاختبارات الموجودة | متحقق بقراءة الكود؛ CI يحتاج إكمال |
+| Colors HEX/HSL | shorthand search وHSL وRelative Luminance | مراجعة الكود واختبارات الوحدة | متحقق بقراءة الكود؛ CI يحتاج إكمال |
+| Colors Hue | composite multi-sort gated by backend capability | \`serverHue=false\`؛ Backend لا يوفّر الأعمدة | جزئي؛ التعطيل مقصود |
 | Color Code | فحص الحقل والمخطط وكتابة طلب Backend | Supabase read-only + مراجعة الكود | Backend مطلوب |
-| CRUD P1 imports | إصلاح أربعة imports | flutter analyze ناجح | متحقق |
-| Size Systems line limit | استخراج البطاقة | 235 سطراً؛ الاختبار ضمن CI | يحتاج نتيجة CI النهائية |
-| AppFormDialog mobile | إصلاح حساب العرض | اختبار Regression ضمن CI | يحتاج نتيجة CI النهائية |
-| Supabase | فحص schema فقط | استعلامات قراءة فقط | متحقق دون تعديل |
-| Documentation | تحديث التقارير والقرارات وطلبات Backend | مراجعة الملفات | متحقق جزئياً |
+| CRUD P1 imports | إصلاح أربعة imports | Analyze سابق على HEAD أقدم نجح | متحقق بقراءة الكود؛ CI النهائي مطلوب |
+| Size Systems line limit | استخراج البطاقة | ملف القائمة 235 سطراً؛ اختبار العمارة مطلوب | متحقق بقراءة الكود؛ CI النهائي مطلوب |
+| Product Type Size Groups line limit | استخراج تأكيد الحذف إلى helper مشترك | ملف القسم عند 250 سطراً | متحقق بقراءة الكود؛ CI النهائي مطلوب |
+| AppTabs regression | selectors ثابتة بدل نص الترجمة | إصلاح موجود؛ CI النهائي مطلوب | متحقق بقراءة الكود؛ CI النهائي مطلوب |
+| Brands LIKE escaping | helper مشترك واختبارات لمدخل المستخدم | تحليل الكود وتوقعات الاختبار | متحقق بقراءة الكود؛ CI النهائي مطلوب |
+| AppFormDialog mobile | إصلاح حساب العرض واختبار Regression | اختبار موجود؛ CI سابق لم يثبت نجاحه على أحدث HEAD | يحتاج CI النهائي |
+| Supabase | فحص schema فقط | استعلامات قراءة فقط؛ لا Migration أو كتابة | متحقق بقراءة الكود/فحص سابق |
+| Documentation | تحديث التقارير والقرارات وطلبات Backend وفهرس README | الملفات موجودة ومفهرسة | متحقق بقراءة الكود |
+| Visual QA | Chrome 360/600/900/1200 وRTL/LTR وLight/Dark | لم ينفذ في هذه البيئة | غير مُتحقّق (يحتاج متصفح) |
 
 ## 7. ما لم ينفذ والمخاطر
 
