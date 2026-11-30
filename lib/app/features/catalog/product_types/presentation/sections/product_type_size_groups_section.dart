@@ -92,7 +92,6 @@ class _ProductTypeSizeGroupsSectionState
                 SearchableDropdown<ProductTypeLinkOption>(
                   options: widget.state.genderOptions,
                   labelKey: ProductTypesKeys.gender,
-                  sortKey: 'gender',
                   optionLabel: (item) => item.name,
                   value: widget.state.genderOptions
                           .where((item) => item.id == _genderId)
@@ -159,6 +158,7 @@ class _ProductTypeSizeGroupsSectionState
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.gender,
+                  sortKey: 'gender',
                   cellBuilder: (_, item) => item.genderName == null
                       ? const AppText(CommonKeys.noValue)
                       : AppText.raw(item.genderName!),
