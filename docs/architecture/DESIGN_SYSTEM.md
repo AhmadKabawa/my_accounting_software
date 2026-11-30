@@ -54,7 +54,7 @@
 - ثيمات Material: بطاقة بحدّ بلا ظل، حقل بحدّ control وحلقة تركيز 2px بـ `focusRing`، شريحة `StadiumBorder`، Bottom sheet زاوية `xl`، شريط تنقل Material بمؤشر `primaryContainer`، أزرار بارتفاع 44 وزاوية `md`.
 - `AppButton`: `small` = 36 و`medium` = 44 (hitArea).
 - `AppCard`: سطح `surface` وزاوية `lg`.
-- `AppNavigationRail`/`AppSidebar`: العنصر النشط `primaryContainer`/`onPrimaryContainer` (`nav-item-active`). حدود القائمة وخط الشجرة تستخدم `ColorScheme.outline` لتحقيق تباين حدود عناصر التحكم؛ `outlineVariant` يبقى للفواصل الأقل بروزاً.
+- `AppNavigationRail`/`AppSidebar`: العنصر المحدد وحده يستخدم `primaryContainer/onPrimaryContainer`؛ الأب النشط بلا تعبئة ونصه وأيقونته `primary`. لا خط شجرة ولا شرائط مؤشرات أمامية. حد Sidebar هو `outlineVariant`، وعنوان المجموعة `labelSmall` هادئ مع نقطة صغيرة قبل chevron عند طي مجموعة تحتوي الصفحة النشطة.
 - `AppNavigationBar`: نمطان فقط (`minimal` افتراضي، `pill`)؛ حُذف `blur` ومعامل `elevation`؛ حركته تحترم `AppMotion`.
 - AppBadge (C02): L1، نغمات neutral/success/warning/info/error وأحجام small/medium، أيقونة اختيارية ونص AppKey إلزامي. يستخدم أزواج الألوان الدلالية الموجودة وColorScheme مع تباين نص مستهدف >= 4.5؛ AppBadgeStyle يحل التوكنز. DocStatusBadge يجهز حالات DRAFT/POSTED/REVERSED/CANCELLED وUNPAID/PARTIAL/PAID فوقه؛ يُستخدم حالياً في C12 ويصل إليه C46 عبر ScopeSelector، بينما CAT-07 لم يُبنَ بعد.
 - نوافذ الرسائل (Dialog) زاوية `xl`. `AppTextField` يستخدم `focusRing`.
@@ -126,10 +126,10 @@
 
 ### Sidebar — استكمال التكامل (2026-11-29)
 
-- يستخدم `AppSidebarStyle` خلفية `surfaceContainerLow`، وحداً داخلياً `outlineVariant`، وحالة محددة `primaryContainer/onPrimaryContainer`، ومؤشر `primary` بعرض 3dp على الحافة الأولية، مع مراعاة RTL. لا تتغير لوحة ألوان التطبيق العامة.
-- تمييز العنصر الأب أخف من العنصر المحدد؛ Hover وPressed من `interactionOverlay` tokens، لا ألوان ثابتة داخل عناصر Sidebar.
-- صف «نظرة عامة» هو الوجهة المحددة عند مسار جذر القسم في Sidebar الهاتف؛ صف القسم نفسه يظل مفتاح Accordion. عند اختيار صفحة فرعية، يظهر الأب كسلف نشط ولا يأخذ تعبئة العنصر المحدد.
-- مجموعات الهاتف مستقلة وتحتفظ باختيار المستخدم طوال الجلسة، وتفتح المجموعة النشطة تلقائياً قبل أول تدخل. مجموعات AppDoubleSidebar تحتفظ بحالتها عبر `initialClosedGroups/onClosedGroupsChanged`. لا يُعاد فتح المجموعة التي طواها المستخدم عند تغيير المسار.
-- عنوان المجموعة قابل للنقر بكامله، وله حد أدنى 48dp، وSemantics للـ expanded/collapsed، ومؤشر عند طي المجموعة النشطة. الحركات تستخدم `AppMotion`.
-- اختبارات التباين الآلية تغطي Light/Dark؛ لا تُعد Goldens أو فحوصات منصات فعلية منجزة إلا بعد تشغيل CI/Flutter.
-- تفاصيل التنفيذ والمتابعة في `docs/OPEN_DECISIONS.md` ضمن D-INT-SB-01 وD-INT-SB-02.
+- يستخدم `AppSidebarStyle` خلفية `surfaceContainerLow` وحداً داخلياً `outlineVariant` في Light وDark، مع مراعاة RTL. لا تتغير لوحة ألوان التطبيق العامة.
+- لا خط شجرة ولا شرائط مؤشر أمامية. العنصر المحدد وحده في المسار يأخذ تعبئة `primaryContainer/onPrimaryContainer`؛ الأب النشط بلا تعبئة ونصه وأيقونته `primary`.
+- صف «نظرة عامة» هو الوجهة المحددة عند مسار جذر القسم في Sidebar الهاتف؛ صف القسم نفسه يظل مفتاح Accordion.
+- مجموعات الهاتف مستقلة وتحتفظ باختيار المستخدم طوال الجلسة، وتفتح المجموعة النشطة تلقائياً قبل أول تدخل. مجموعات AppDoubleSidebar تحتفظ بحالتها عبر `initialClosedGroups/onClosedGroupsChanged`.
+- عنوان المجموعة `labelSmall` هادئ، ونقطة صغيرة بلون `primary` تسبق chevron فقط عند طي مجموعة تحتوي الصفحة النشطة. يستخدم `groupGap` للفصل بين عناوين المجموعات بعد الأول.
+- تبقى Semantics للـ expanded/collapsed والحركات عبر `AppMotion`. يجب أن تبقى اختبارات Regression للصف المحدد وفحوص WCAG Light/Dark ناجحة.
+- تفاصيل التنفيذ والمتابعة في `docs/OPEN_DECISIONS.md` ضمن D-INT-SB-01 وD-INT-SB-02 وD-INT-SB-03.
