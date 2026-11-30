@@ -39,73 +39,68 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
     final optionState = state.optionState(ProductTypeDetailsSection.optionSets);
     final sectionState = state.section(ProductTypeDetailsSection.optionSets);
     final tableWidget = AppDataTable<ProductTypeOptionSetLink>(
-              columns: [
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.optionSets,
-                  priority: DataTableColumnPriority.primary,
-                  flex: 2,
-                  cellBuilder: (_, item) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText.raw(item.name),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: AppText.raw(
-                          item.code,
-                          type: AppTextType.labelSmall,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                DataTableColumn(
+      columns: [
+        DataTableColumn(
+          labelKey: ProductTypesKeys.optionSets,
+          priority: DataTableColumnPriority.primary,
+          flex: 2,
+          cellBuilder: (_, item) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText.raw(item.name),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: AppText.raw(item.code, type: AppTextType.labelSmall),
+              ),
+            ],
+          ),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.isRequired,
+          cellBuilder: (_, item) => canManage
+              ? AppSwitch(
+                  value: item.isRequired,
                   labelKey: ProductTypesKeys.isRequired,
-                  cellBuilder: (_, item) => canManage
-                      ? AppSwitch(
-                          value: item.isRequired,
-                          labelKey: ProductTypesKeys.isRequired,
-                          onChanged: state.processing.contains(
-                            'option-set-${item.optionSetId}',
-                          )
-                              ? null
-                              : (value) =>
-                                    cubit.updateOptionSet(item, isRequired: value),
-                          loading: state.processing.contains(
-                            'option-set-${item.optionSetId}',
-                          ),
-                        )
-                      : item.isRequired
-                          ? const AppBadge(
-                              label: ProductTypesKeys.isRequired,
-                              tone: AppBadgeTone.warning,
-                              size: AppBadgeSize.small,
-                            )
-                          : const AppText(ProductTypesKeys.optional),
-                ),
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.sortOrder,
-                  cellBuilder: (_, item) =>
-                      AppText.raw(item.sortOrder.toString()),
-                ),
-              ],
-              rows: state.optionSets,
-              rowId: (item) => item.optionSetId,
-              rowActionsBuilder: canManage
-                  ? (context, item) => AppIconButton(
-                      AppIcons.close,
-                      tooltipKey: ProductTypesKeys.removeLink,
-                      onPressed:
-                          state.processing.contains(
-                            'option-set-${item.optionSetId}',
-                          )
-                          ? null
-                          : () => confirmProductTypeLinkRemoval(
-                              context,
-                              () => cubit.removeOptionSet(item),
-                            ),
-                    )
-                  : null,
-            );
+                  onChanged:
+                      state.processing.contains(
+                        'option-set-${item.optionSetId}',
+                      )
+                      ? null
+                      : (value) =>
+                            cubit.updateOptionSet(item, isRequired: value),
+                  loading: state.processing.contains(
+                    'option-set-${item.optionSetId}',
+                  ),
+                )
+              : item.isRequired
+              ? const AppBadge(
+                  label: ProductTypesKeys.isRequired,
+                  tone: AppBadgeTone.warning,
+                  size: AppBadgeSize.small,
+                )
+              : const AppText(ProductTypesKeys.optional),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.sortOrder,
+          cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
+        ),
+      ],
+      rows: state.optionSets,
+      rowId: (item) => item.optionSetId,
+      rowActionsBuilder: canManage
+          ? (context, item) => AppIconButton(
+              AppIcons.close,
+              tooltipKey: ProductTypesKeys.removeLink,
+              onPressed:
+                  state.processing.contains('option-set-${item.optionSetId}')
+                  ? null
+                  : () => confirmProductTypeLinkRemoval(
+                      context,
+                      () => cubit.removeOptionSet(item),
+                    ),
+            )
+          : null,
+    );
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -114,9 +109,18 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
             ProductTypesKeys.optionSets,
             state.optionSets.length,
           ),
-          if (sectionState.status == ProductTypeSectionStatus.loading || sectionState.processingKeys.isNotEmpty) const LinearProgressIndicator(),
-          if (sectionState.status == ProductTypeSectionStatus.failed && sectionState.failure != null) InlineBanner(messageKey: sectionState.failure!.messageKey, variant: InlineBannerVariant.error),
-          if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty)
+          if (sectionState.status == ProductTypeSectionStatus.loading ||
+              sectionState.processingKeys.isNotEmpty)
+            const LinearProgressIndicator(),
+          if (sectionState.status == ProductTypeSectionStatus.failed &&
+              sectionState.failure != null)
+            InlineBanner(
+              messageKey: sectionState.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
+          if (canManage &&
+              optionState.status == ProductTypeSectionStatus.loaded &&
+              options.isNotEmpty)
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addOptionSet,
@@ -130,17 +134,27 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
               clearable: false,
               enabled: !state.processing.contains('option-set-add'),
             )
-          else if (optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.optionSets.isEmpty)
+          else if (optionState.status == ProductTypeSectionStatus.loaded &&
+              options.isEmpty &&
+              state.optionSets.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noOptionSetOptions,
               descriptionKey: ProductTypesKeys.noOptionSetOptionsDescription,
               compact: true,
             ),
-          if (optionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
-          if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null) InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
+          if (optionState.status == ProductTypeSectionStatus.loading)
+            const LinearProgressIndicator(),
+          if (optionState.status == ProductTypeSectionStatus.failed &&
+              optionState.failure != null)
+            InlineBanner(
+              messageKey: optionState.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
           context.ui.spacing.gap(AppSpacing.sm),
-          if (state.optionSets.isEmpty && optionState.status == ProductTypeSectionStatus.loaded && state.optionSetOptions.isNotEmpty)
+          if (state.optionSets.isEmpty &&
+              optionState.status == ProductTypeSectionStatus.loaded &&
+              state.optionSetOptions.isNotEmpty)
             const AppEmptyState(
               icon: AppIcons.catalog,
               titleKey: ProductTypesKeys.noOptionSets,
@@ -149,48 +163,69 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
             )
           else
             context.ui.grid.widget(
-              mobile: (context) => ProductTypeLinkCards<ProductTypeOptionSetLink>(
-                rows: state.optionSets,
-                itemBuilder: (context, item) => AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppText.raw(item.name, type: AppTextType.titleSmall),
-                      AppText.raw(item.code, type: AppTextType.labelSmall),
-                      if (canManage)
-                        AppSwitch(
-                          value: item.isRequired,
-                          labelKey: ProductTypesKeys.isRequired,
-                          onChanged: state.processing.contains('option-set-${item.optionSetId}')
-                              ? null
-                              : (value) => cubit.updateOptionSet(item, isRequired: value),
-                          loading: state.processing.contains('option-set-${item.optionSetId}'),
-                        )
-                      else if (item.isRequired)
-                        const AppBadge(
-                          label: ProductTypesKeys.isRequired,
-                          tone: AppBadgeTone.warning,
-                          size: AppBadgeSize.small,
-                        )
-                      else
-                        const AppText(ProductTypesKeys.optional),
-                      AppText(ProductTypesKeys.sortOrder, type: AppTextType.labelSmall),
-                      AppText.raw(item.sortOrder.toString(), type: AppTextType.bodySmall),
-                      if (canManage)
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: AppIconButton(
-                            AppIcons.close,
-                            tooltipKey: ProductTypesKeys.removeLink,
-                            onPressed: state.processing.contains('option-set-${item.optionSetId}')
-                                ? null
-                                : () => confirmProductTypeLinkRemoval(context, () => cubit.removeOptionSet(item)),
+              mobile: (context) =>
+                  ProductTypeLinkCards<ProductTypeOptionSetLink>(
+                    rows: state.optionSets,
+                    itemBuilder: (context, item) => AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppText.raw(item.name, type: AppTextType.titleSmall),
+                          AppText.raw(item.code, type: AppTextType.labelSmall),
+                          if (canManage)
+                            AppSwitch(
+                              value: item.isRequired,
+                              labelKey: ProductTypesKeys.isRequired,
+                              onChanged:
+                                  state.processing.contains(
+                                    'option-set-${item.optionSetId}',
+                                  )
+                                  ? null
+                                  : (value) => cubit.updateOptionSet(
+                                      item,
+                                      isRequired: value,
+                                    ),
+                              loading: state.processing.contains(
+                                'option-set-${item.optionSetId}',
+                              ),
+                            )
+                          else if (item.isRequired)
+                            const AppBadge(
+                              label: ProductTypesKeys.isRequired,
+                              tone: AppBadgeTone.warning,
+                              size: AppBadgeSize.small,
+                            )
+                          else
+                            const AppText(ProductTypesKeys.optional),
+                          AppText(
+                            ProductTypesKeys.sortOrder,
+                            type: AppTextType.labelSmall,
                           ),
-                        ),
-                    ],
+                          AppText.raw(
+                            item.sortOrder.toString(),
+                            type: AppTextType.bodySmall,
+                          ),
+                          if (canManage)
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: AppIconButton(
+                                AppIcons.close,
+                                tooltipKey: ProductTypesKeys.removeLink,
+                                onPressed:
+                                    state.processing.contains(
+                                      'option-set-${item.optionSetId}',
+                                    )
+                                    ? null
+                                    : () => confirmProductTypeLinkRemoval(
+                                        context,
+                                        () => cubit.removeOptionSet(item),
+                                      ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
               tablet: (_) => tableWidget,
               desktop: (_) => tableWidget,
             ),

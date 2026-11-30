@@ -32,10 +32,14 @@ class ProductTypeSizeGroupCard extends StatelessWidget {
       children: [
         AppText.raw(link.sizeGroupName, type: AppTextType.titleSmall),
         AppText.raw(link.sizeGroupCode, type: AppTextType.labelSmall),
-        if (link.sizeSystemName != null) AppText.raw(link.sizeSystemName!)
-        else const AppText(CommonKeys.noValue),
-        if (link.genderName != null) AppText.raw(link.genderName!)
-        else const AppText(CommonKeys.noValue),
+        if (link.sizeSystemName != null)
+          AppText.raw(link.sizeSystemName!)
+        else
+          const AppText(CommonKeys.noValue),
+        if (link.genderName != null)
+          AppText.raw(link.genderName!)
+        else
+          const AppText(CommonKeys.noValue),
         if (canManage)
           AppSwitch(
             value: link.isDefault,

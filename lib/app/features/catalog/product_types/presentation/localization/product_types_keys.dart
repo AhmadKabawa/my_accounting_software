@@ -179,7 +179,10 @@ enum ProductTypesKeys implements AppKey {
     en: 'Add an active size group to link it to this product type.',
   ),
   noAttributes(ar: 'لا خصائص لهذا النوع', en: 'No attributes for this type'),
-  noAttributesDescription(ar: 'أضف خاصية معرّفة إلى نوع المنتج من قائمة الخصائص.', en: 'Link a defined attribute to this product type from the Attributes list.'),
+  noAttributesDescription(
+    ar: 'أضف خاصية معرّفة إلى نوع المنتج من قائمة الخصائص.',
+    en: 'Link a defined attribute to this product type from the Attributes list.',
+  ),
   noOptionSets(
     ar: 'لا مجموعات خيارات لهذا النوع',
     en: 'No option sets for this type',

@@ -316,24 +316,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('published product count is not fetched during initial details load', (
-    tester,
-  ) async {
-    _register(publishedCount: 2);
-    await pumpScreenMatrix(
-      tester,
-      width: 900,
-      direction: TextDirection.rtl,
-      dark: false,
-      home: _home(canManage: true),
-    );
+  testWidgets(
+    'published product count is not fetched during initial details load',
+    (tester) async {
+      _register(publishedCount: 2);
+      await pumpScreenMatrix(
+        tester,
+        width: 900,
+        direction: TextDirection.rtl,
+        dark: false,
+        home: _home(canManage: true),
+      );
 
-    expect(
-      find.text(ProductTypesKeys.publishedProductsWarning.en),
-      findsNothing,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(
+        find.text(ProductTypesKeys.publishedProductsWarning.en),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('read-only users see sections without write controls', (
     tester,

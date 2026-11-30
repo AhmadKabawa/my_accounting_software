@@ -18,9 +18,9 @@ void main() {
   });
 
   test('parent navigation survives filters and clear', () {
-    final query = const CategoryListQuery(parentId: 12)
-        .withSearch('running')
-        .withStatus(CategoryStatusFilter.active);
+    final query = const CategoryListQuery(
+      parentId: 12,
+    ).withSearch('running').withStatus(CategoryStatusFilter.active);
     expect(query.hasActiveFilters, isTrue);
     expect(query.parentId, 12);
     expect(query.cleared().parentId, 12);

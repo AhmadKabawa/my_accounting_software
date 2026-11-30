@@ -112,7 +112,9 @@ categoriesListConfig({int? initialParentId}) => CrudListConfig(
                   ? null
                   : () {
                       cubit.setParentId(id);
-                      context.go('${CategoriesRoutes.categories.path}?parent=$id');
+                      context.go(
+                        '${CategoriesRoutes.categories.path}?parent=$id',
+                      );
                     },
             ),
       ],

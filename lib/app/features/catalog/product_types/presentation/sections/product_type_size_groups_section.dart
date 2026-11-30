@@ -50,87 +50,85 @@ class _ProductTypeSizeGroupsSectionState
         .where((item) => !linkedIds.contains(item.id))
         .toList(growable: false);
     final cubit = context.read<ProductTypeDetailsCubit>();
-    final optionState = widget.state.optionState(ProductTypeDetailsSection.sizeGroups);
-    final sectionState = widget.state.section(ProductTypeDetailsSection.sizeGroups);
+    final optionState = widget.state.optionState(
+      ProductTypeDetailsSection.sizeGroups,
+    );
+    final sectionState = widget.state.section(
+      ProductTypeDetailsSection.sizeGroups,
+    );
     final tableWidget = AppDataTable<ProductTypeSizeGroupLink>(
-              columns: [
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.sizeGroups,
-                  priority: DataTableColumnPriority.primary,
-                  flex: 2,
-                  cellBuilder: (_, item) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText.raw(item.sizeGroupName),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: AppText.raw(
-                          item.sizeGroupCode,
-                          type: AppTextType.labelSmall,
-                        ),
-                      ),
-                    ],
-                  ),
+      columns: [
+        DataTableColumn(
+          labelKey: ProductTypesKeys.sizeGroups,
+          priority: DataTableColumnPriority.primary,
+          flex: 2,
+          cellBuilder: (_, item) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText.raw(item.sizeGroupName),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: AppText.raw(
+                  item.sizeGroupCode,
+                  type: AppTextType.labelSmall,
                 ),
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.sizeSystem,
-                  cellBuilder: (_, item) => item.sizeSystemName == null
-                      ? const AppText(CommonKeys.noValue)
-                      : AppText.raw(item.sizeSystemName!),
-                ),
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.gender,
-                  cellBuilder: (_, item) => item.genderName == null
-                      ? const AppText(CommonKeys.noValue)
-                      : AppText.raw(item.genderName!),
-                ),
-                DataTableColumn(
+              ),
+            ],
+          ),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.sizeSystem,
+          cellBuilder: (_, item) => item.sizeSystemName == null
+              ? const AppText(CommonKeys.noValue)
+              : AppText.raw(item.sizeSystemName!),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.gender,
+          cellBuilder: (_, item) => item.genderName == null
+              ? const AppText(CommonKeys.noValue)
+              : AppText.raw(item.genderName!),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.isDefault,
+          cellBuilder: (_, item) => widget.canManage
+              ? AppSwitch(
+                  value: item.isDefault,
                   labelKey: ProductTypesKeys.isDefault,
-                  cellBuilder: (_, item) => widget.canManage
-                      ? AppSwitch(
-                          value: item.isDefault,
-                          labelKey: ProductTypesKeys.isDefault,
-                          onChanged: widget.state.processing.contains(
-                            'size-group-${item.id}',
-                          )
-                              ? null
-                              : (value) => cubit.updateSizeGroup(
-                                  link: item,
-                                  isDefault: value,
-                                ),
-                          loading: widget.state.processing.contains(
-                            'size-group-${item.id}',
-                          ),
-                        )
-                      : item.isDefault
-                          ? const AppBadge(
-                              label: ProductTypesKeys.isDefault,
-                              tone: AppBadgeTone.neutral,
-                              size: AppBadgeSize.small,
-                            )
-                          : const AppText(ProductTypesKeys.notDefault),
-                ),
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.sortOrder,
-                  cellBuilder: (_, item) =>
-                      AppText.raw(item.sortOrder.toString()),
-                ),
-              ],
-              rows: widget.state.sizeGroups,
-              rowId: (item) => item.id,
-              rowActionsBuilder: widget.canManage
-                  ? (context, item) => AppIconButton(
-                      AppIcons.close,
-                      tooltipKey: ProductTypesKeys.removeLink,
-                      onPressed:
-                          widget.state.processing.contains(
-                            'size-group-${item.id}',
-                          )
-                          ? null
-                          : () => _confirmRemoveSizeGroup(context, item, cubit),
-                    )
-                  : null,
-            );
+                  onChanged:
+                      widget.state.processing.contains('size-group-${item.id}')
+                      ? null
+                      : (value) =>
+                            cubit.updateSizeGroup(link: item, isDefault: value),
+                  loading: widget.state.processing.contains(
+                    'size-group-${item.id}',
+                  ),
+                )
+              : item.isDefault
+              ? const AppBadge(
+                  label: ProductTypesKeys.isDefault,
+                  tone: AppBadgeTone.neutral,
+                  size: AppBadgeSize.small,
+                )
+              : const AppText(ProductTypesKeys.notDefault),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.sortOrder,
+          cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
+        ),
+      ],
+      rows: widget.state.sizeGroups,
+      rowId: (item) => item.id,
+      rowActionsBuilder: widget.canManage
+          ? (context, item) => AppIconButton(
+              AppIcons.close,
+              tooltipKey: ProductTypesKeys.removeLink,
+              onPressed:
+                  widget.state.processing.contains('size-group-${item.id}')
+                  ? null
+                  : () => _confirmRemoveSizeGroup(context, item, cubit),
+            )
+          : null,
+    );
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,10 +137,18 @@ class _ProductTypeSizeGroupsSectionState
             ProductTypesKeys.sizeGroups,
             widget.state.sizeGroups.length,
           ),
-          if (sectionState.status == ProductTypeSectionStatus.loading || sectionState.processingKeys.isNotEmpty) const LinearProgressIndicator(),
-          if (sectionState.status == ProductTypeSectionStatus.failed && sectionState.failure != null)
-            InlineBanner(messageKey: sectionState.failure!.messageKey, variant: InlineBannerVariant.error),
-          if (widget.canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty) ...[
+          if (sectionState.status == ProductTypeSectionStatus.loading ||
+              sectionState.processingKeys.isNotEmpty)
+            const LinearProgressIndicator(),
+          if (sectionState.status == ProductTypeSectionStatus.failed &&
+              sectionState.failure != null)
+            InlineBanner(
+              messageKey: sectionState.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
+          if (widget.canManage &&
+              optionState.status == ProductTypeSectionStatus.loaded &&
+              options.isNotEmpty) ...[
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addSizeGroup,
@@ -186,7 +192,8 @@ class _ProductTypeSizeGroupsSectionState
               onChanged: (value) => setState(() => _default = value),
             ),
           ] else if (optionState.status == ProductTypeSectionStatus.loaded &&
-              options.isEmpty && widget.state.sizeGroups.isEmpty)
+              options.isEmpty &&
+              widget.state.sizeGroups.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noSizeGroupOptions,
@@ -196,8 +203,12 @@ class _ProductTypeSizeGroupsSectionState
           context.ui.spacing.gap(AppSpacing.sm),
           if (optionState.status == ProductTypeSectionStatus.loading)
             const LinearProgressIndicator(),
-          if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null)
-            InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
+          if (optionState.status == ProductTypeSectionStatus.failed &&
+              optionState.failure != null)
+            InlineBanner(
+              messageKey: optionState.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
           if (widget.state.sizeGroups.isEmpty &&
               optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty)
@@ -209,19 +220,21 @@ class _ProductTypeSizeGroupsSectionState
             )
           else
             context.ui.grid.widget(
-              mobile: (context) => ProductTypeLinkCards<ProductTypeSizeGroupLink>(
-                rows: widget.state.sizeGroups,
-                itemBuilder: (context, item) => ProductTypeSizeGroupCard(
-                  link: item,
-                  canManage: widget.canManage,
-                  processing: widget.state.processing.contains('size-group-${item.id}'),
-                  onDefaultChanged: (value) => cubit.updateSizeGroup(
-                    link: item,
-                    isDefault: value,
+              mobile: (context) =>
+                  ProductTypeLinkCards<ProductTypeSizeGroupLink>(
+                    rows: widget.state.sizeGroups,
+                    itemBuilder: (context, item) => ProductTypeSizeGroupCard(
+                      link: item,
+                      canManage: widget.canManage,
+                      processing: widget.state.processing.contains(
+                        'size-group-${item.id}',
+                      ),
+                      onDefaultChanged: (value) =>
+                          cubit.updateSizeGroup(link: item, isDefault: value),
+                      onRemove: () =>
+                          _confirmRemoveSizeGroup(context, item, cubit),
+                    ),
                   ),
-                  onRemove: () => _confirmRemoveSizeGroup(context, item, cubit),
-                ),
-              ),
               tablet: (_) => tableWidget,
               desktop: (_) => tableWidget,
             ),

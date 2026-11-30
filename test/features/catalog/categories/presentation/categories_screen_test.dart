@@ -294,12 +294,18 @@ void main() {
     cubit.setParentId(1);
     await tester.pumpAndSettle();
     expect(cubit.state.query.parentId, 1);
-    expect(cubit.state.result!.items.every((row) => row.category.parentId == 1), isTrue);
+    expect(
+      cubit.state.result!.items.every((row) => row.category.parentId == 1),
+      isTrue,
+    );
 
     cubit.setParentId(null);
     await tester.pumpAndSettle();
     expect(cubit.state.query.parentId, isNull);
-    expect(cubit.state.result!.items.every((row) => row.category.parentId == null), isTrue);
+    expect(
+      cubit.state.result!.items.every((row) => row.category.parentId == null),
+      isTrue,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -313,7 +319,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final cubit = _listCubit(tester);
-    expect(cubit.state.result!.items.every((row) => row.category.parentId == null), isTrue);
+    expect(
+      cubit.state.result!.items.every((row) => row.category.parentId == null),
+      isTrue,
+    );
     expect(cubit.state.result!.items.map((row) => row.id), [1, 4]);
     expect(tester.takeException(), isNull);
   });
@@ -692,14 +701,14 @@ void main() {
     tester,
   ) async {
     _register(
-      FakeCategoriesRepository(categories: _sampleCategories().take(3).toList()),
+      FakeCategoriesRepository(
+        categories: _sampleCategories().take(3).toList(),
+      ),
     );
     final path = CategoriesRoutes.categories.path;
     final router = GoRouter(
       initialLocation: '$path?parent=1',
-      routes: [
-        GoRoute(path: path, builder: (context, state) => _home()),
-      ],
+      routes: [GoRoute(path: path, builder: (context, state) => _home())],
     );
     addTearDown(router.dispose);
 

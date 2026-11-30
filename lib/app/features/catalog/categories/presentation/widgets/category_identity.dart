@@ -30,8 +30,12 @@ class CategoryIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final category = node.category;
-    final showPath = node.flat || showFullPath || (showPathForDeep && node.depth > CategoryTree.maxIndentDepth);
-    final parentPath = node.ancestors.length <= CategoryTree.maxVisiblePathSegments
+    final showPath =
+        node.flat ||
+        showFullPath ||
+        (showPathForDeep && node.depth > CategoryTree.maxIndentDepth);
+    final parentPath =
+        node.ancestors.length <= CategoryTree.maxVisiblePathSegments
         ? node.ancestors.join(' › ')
         : '${node.ancestors.first} › … › ${node.ancestors.last}';
     final childCountBadge = AppBadge(
@@ -41,7 +45,9 @@ class CategoryIdentity extends StatelessWidget {
       tone: AppBadgeTone.neutral,
     );
     final levelBadge = AppBadge(
-      label: node.level == 1 ? CategoriesKeys.topLevel : CategoriesKeys.childLevel,
+      label: node.level == 1
+          ? CategoriesKeys.topLevel
+          : CategoriesKeys.childLevel,
       labelArgs: node.level == 1 ? null : {'level': node.level.toString()},
       size: AppBadgeSize.small,
       tone: AppBadgeTone.neutral,
@@ -51,7 +57,8 @@ class CategoryIdentity extends StatelessWidget {
       builder: (context, constraints) {
         final indent = showPath
             ? 0.0
-            : context.ui.spacing.lg * node.depth.clamp(0, CategoryTree.maxIndentDepth).toDouble();
+            : context.ui.spacing.lg *
+                  node.depth.clamp(0, CategoryTree.maxIndentDepth).toDouble();
 
         return Padding(
           padding: EdgeInsetsDirectional.only(start: indent),

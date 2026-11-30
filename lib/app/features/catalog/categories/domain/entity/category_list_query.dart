@@ -110,18 +110,19 @@ class CategoryListQuery extends Equatable
   CategoryListQuery withSortCriteria(SortCriteria<CategorySortField> value) =>
       value == sortCriteria ? this : _copy(sortCriteria: value);
 
-  CategoryListQuery withParent(int? value) =>
-      value == parentId ? this : CategoryListQuery(
-        search: search,
-        status: status,
-        level: level,
-        usage: usage,
-        sortCriteria: sortCriteria,
-        expandedIds: expandedIds,
-        parentId: value,
-        page: 1,
-        flatPageSize: flatPageSize,
-      );
+  CategoryListQuery withParent(int? value) => value == parentId
+      ? this
+      : CategoryListQuery(
+          search: search,
+          status: status,
+          level: level,
+          usage: usage,
+          sortCriteria: sortCriteria,
+          expandedIds: expandedIds,
+          parentId: value,
+          page: 1,
+          flatPageSize: flatPageSize,
+        );
 
   CategoryListQuery withExpanded(Set<int>? ids) => CategoryListQuery(
     search: search,

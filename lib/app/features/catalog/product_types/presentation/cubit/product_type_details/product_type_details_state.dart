@@ -7,7 +7,12 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/en
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_option_set_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_size_group_link.dart';
 
-enum ProductTypeDetailsSection { sizeGroups, attributes, optionSets, careInstructions }
+enum ProductTypeDetailsSection {
+  sizeGroups,
+  attributes,
+  optionSets,
+  careInstructions,
+}
 
 enum ProductTypeSectionStatus { unloaded, loading, loaded, failed }
 
@@ -100,7 +105,10 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
   ProductTypeSectionSnapshot section(ProductTypeDetailsSection value) =>
       sections[value] ?? const ProductTypeSectionSnapshot();
   ProductTypeSectionSnapshot optionState(ProductTypeDetailsSection value) =>
-      optionStates[value] ?? const ProductTypeSectionSnapshot(status: ProductTypeSectionStatus.unloaded);
+      optionStates[value] ??
+      const ProductTypeSectionSnapshot(
+        status: ProductTypeSectionStatus.unloaded,
+      );
 
   ProductTypeDetailsLoaded copyWith({
     ProductType? productType,
@@ -131,11 +139,14 @@ final class ProductTypeDetailsLoaded extends ProductTypeDetailsState {
     attributeOptions: attributeOptions ?? this.attributeOptions,
     optionSetOptions: optionSetOptions ?? this.optionSetOptions,
     genderOptions: genderOptions ?? this.genderOptions,
-    careInstructionOptions: careInstructionOptions ?? this.careInstructionOptions,
+    careInstructionOptions:
+        careInstructionOptions ?? this.careInstructionOptions,
     sections: sections ?? this.sections,
     optionStates: optionStates ?? this.optionStates,
     processing: processing ?? this.processing,
-    updateFailure: clearUpdateFailure ? null : updateFailure ?? this.updateFailure,
+    updateFailure: clearUpdateFailure
+        ? null
+        : updateFailure ?? this.updateFailure,
     publishedProductCount: clearPublishedProductCount
         ? null
         : publishedProductCount ?? this.publishedProductCount,

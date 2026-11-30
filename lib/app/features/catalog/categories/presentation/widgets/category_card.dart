@@ -9,7 +9,12 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_status_badge.dart';
 
 class CategoryCard extends StatelessWidget {
-  const CategoryCard({super.key, required this.node, this.onToggle, this.onEnter});
+  const CategoryCard({
+    super.key,
+    required this.node,
+    this.onToggle,
+    this.onEnter,
+  });
 
   final CategoryNode node;
   final VoidCallback? onToggle;

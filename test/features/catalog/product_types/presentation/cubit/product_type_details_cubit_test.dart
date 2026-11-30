@@ -47,11 +47,18 @@ void main() {
     expect(state.attributes, isEmpty);
     expect(state.optionSets, isEmpty);
     expect(state.careInstructions, isEmpty);
-    expect(links.calls, containsAll(['get-size-groups', 'get-attributes', 'get-option-sets', 'get-care-instructions']));
+    expect(
+      links.calls,
+      containsAll([
+        'get-size-groups',
+        'get-attributes',
+        'get-option-sets',
+        'get-care-instructions',
+      ]),
+    );
     expect(links.calls, isNot(contains('published-count')));
     expect(links.calls, isNot(contains('get-care-options')));
   });
-
 
   test('lookup options load only on first tab visit and are cached', () async {
     await cubit.load(9);
@@ -59,23 +66,41 @@ void main() {
     await cubit.loadOptions(ProductTypeDetailsSection.careInstructions);
     await cubit.loadOptions(ProductTypeDetailsSection.careInstructions);
 
-    expect(links.calls.where((call) => call == 'get-care-options'), hasLength(1));
+    expect(
+      links.calls.where((call) => call == 'get-care-options'),
+      hasLength(1),
+    );
   });
 
-  test('a successful link mutation reloads only its section without global loading', () async {
-    await cubit.load(9);
-    final emitted = <ProductTypeDetailsState>[];
-    final subscription = cubit.stream.listen(emitted.add);
+  test(
+    'a successful link mutation reloads only its section without global loading',
+    () async {
+      await cubit.load(9);
+      final emitted = <ProductTypeDetailsState>[];
+      final subscription = cubit.stream.listen(emitted.add);
 
-    await cubit.addSizeGroup(sizeGroupId: 22);
-    await subscription.cancel();
+      await cubit.addSizeGroup(sizeGroupId: 22);
+      await subscription.cancel();
 
-    expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
-    expect(links.calls.where((call) => call == 'get-size-groups'), hasLength(2));
-    expect(links.calls.where((call) => call == 'get-attributes'), hasLength(1));
-    expect(links.calls.where((call) => call == 'get-option-sets'), hasLength(1));
-    expect(links.calls.where((call) => call == 'get-care-instructions'), hasLength(1));
-  });
+      expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
+      expect(
+        links.calls.where((call) => call == 'get-size-groups'),
+        hasLength(2),
+      );
+      expect(
+        links.calls.where((call) => call == 'get-attributes'),
+        hasLength(1),
+      );
+      expect(
+        links.calls.where((call) => call == 'get-option-sets'),
+        hasLength(1),
+      );
+      expect(
+        links.calls.where((call) => call == 'get-care-instructions'),
+        hasLength(1),
+      );
+    },
+  );
 
   test('care instruction CRUD methods target only the care section', () async {
     await cubit.load(9);
@@ -87,131 +112,171 @@ void main() {
 
     expect(links.calls, contains('create-care-instruction'));
     expect(links.calls, contains('published-count'));
-    expect(links.calls.where((call) => call == 'get-care-instructions'), hasLength(2));
-    expect(links.calls.where((call) => call == 'get-size-groups'), hasLength(1));
+    expect(
+      links.calls.where((call) => call == 'get-care-instructions'),
+      hasLength(2),
+    );
+    expect(
+      links.calls.where((call) => call == 'get-size-groups'),
+      hasLength(1),
+    );
     expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
   });
 
-  test('initial header and four link requests are started in parallel', () async {
-    final gate = Completer<void>();
-    types.gate = gate;
-    links.gate = gate;
+  test(
+    'initial header and four link requests are started in parallel',
+    () async {
+      final gate = Completer<void>();
+      types.gate = gate;
+      links.gate = gate;
 
-    final loading = cubit.load(9);
-    await Future<void>.delayed(Duration.zero);
+      final loading = cubit.load(9);
+      await Future<void>.delayed(Duration.zero);
 
-    expect(types.calls, ['get-type']);
-    expect(links.calls, containsAll([
-      'get-size-groups',
-      'get-attributes',
-      'get-option-sets',
-      'get-care-instructions',
-    ]));
-    gate.complete();
-    await loading;
-    expect(cubit.state, isA<ProductTypeDetailsLoaded>());
-  });
+      expect(types.calls, ['get-type']);
+      expect(
+        links.calls,
+        containsAll([
+          'get-size-groups',
+          'get-attributes',
+          'get-option-sets',
+          'get-care-instructions',
+        ]),
+      );
+      gate.complete();
+      await loading;
+      expect(cubit.state, isA<ProductTypeDetailsLoaded>());
+    },
+  );
 
-  test('a failed relationship section does not fail the details page', () async {
-    links.attributeFailure = const ProductTypeDefaultSizeGroupConflictFailure();
+  test(
+    'a failed relationship section does not fail the details page',
+    () async {
+      links.attributeFailure =
+          const ProductTypeDefaultSizeGroupConflictFailure();
 
-    await cubit.load(9);
+      await cubit.load(9);
 
-    final state = cubit.state as ProductTypeDetailsLoaded;
-    expect(state.section(ProductTypeDetailsSection.attributes).status,
-        ProductTypeSectionStatus.failed);
-    expect(state.section(ProductTypeDetailsSection.attributes).failure,
-        isA<ProductTypeDefaultSizeGroupConflictFailure>());
-    expect(state.section(ProductTypeDetailsSection.sizeGroups).status,
-        ProductTypeSectionStatus.loaded);
-  });
+      final state = cubit.state as ProductTypeDetailsLoaded;
+      expect(
+        state.section(ProductTypeDetailsSection.attributes).status,
+        ProductTypeSectionStatus.failed,
+      );
+      expect(
+        state.section(ProductTypeDetailsSection.attributes).failure,
+        isA<ProductTypeDefaultSizeGroupConflictFailure>(),
+      );
+      expect(
+        state.section(ProductTypeDetailsSection.sizeGroups).status,
+        ProductTypeSectionStatus.loaded,
+      );
+    },
+  );
 
   test('an older section response cannot replace a newer response', () async {
     await cubit.load(9);
-    final oldRequest = Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>();
-    final newRequest = Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>();
+    final oldRequest =
+        Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>();
+    final newRequest =
+        Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>();
     links.sizeGroupRequests.add(oldRequest);
     links.sizeGroupRequests.add(newRequest);
 
     final older = cubit.reloadSection(ProductTypeDetailsSection.sizeGroups);
     final newer = cubit.reloadSection(ProductTypeDetailsSection.sizeGroups);
-    newRequest.complete(Right([_sizeGroup(id: 22, genderId: null, isDefault: false)]));
+    newRequest.complete(
+      Right([_sizeGroup(id: 22, genderId: null, isDefault: false)]),
+    );
     await newer;
-    oldRequest.complete(Right([_sizeGroup(id: 11, genderId: null, isDefault: false)]));
+    oldRequest.complete(
+      Right([_sizeGroup(id: 11, genderId: null, isDefault: false)]),
+    );
     await older;
 
     final state = cubit.state as ProductTypeDetailsLoaded;
     expect(state.sizeGroups.single.id, 22);
   });
 
-  test('care instruction required flag and sort order update, then unlink', () async {
-    final careLink = ProductTypeCareInstructionLink(
-      careInstruction: _careInstruction(41),
-      isRequired: false,
-      sortOrder: 10,
-    );
-    links.careInstructionLinks.add(careLink);
-    await cubit.load(9);
+  test(
+    'care instruction required flag and sort order update, then unlink',
+    () async {
+      final careLink = ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(41),
+        isRequired: false,
+        sortOrder: 10,
+      );
+      links.careInstructionLinks.add(careLink);
+      await cubit.load(9);
 
-    await cubit.updateCareInstruction(
-      careLink,
-      isRequired: true,
-      sortOrder: 30,
-    );
-    expect(links.careInstructionLinks.single.isRequired, isTrue);
-    expect(links.careInstructionLinks.single.sortOrder, 30);
+      await cubit.updateCareInstruction(
+        careLink,
+        isRequired: true,
+        sortOrder: 30,
+      );
+      expect(links.careInstructionLinks.single.isRequired, isTrue);
+      expect(links.careInstructionLinks.single.sortOrder, 30);
 
-    await cubit.removeCareInstruction(careLink);
-    expect(links.careInstructionLinks, isEmpty);
-    expect(links.calls, contains('delete-care-instruction'));
-  });
+      await cubit.removeCareInstruction(careLink);
+      expect(links.careInstructionLinks, isEmpty);
+      expect(links.calls, contains('delete-care-instruction'));
+    },
+  );
 
-  test('care instruction move swaps adjacent positions in steps of ten', () async {
-    final first = ProductTypeCareInstructionLink(
-      careInstruction: _careInstruction(51),
-      isRequired: false,
-      sortOrder: 0,
-    );
-    final second = ProductTypeCareInstructionLink(
-      careInstruction: _careInstruction(52),
-      isRequired: false,
-      sortOrder: 0,
-    );
-    links.careInstructionLinks.addAll([first, second]);
-    await cubit.load(9);
+  test(
+    'care instruction move swaps adjacent positions in steps of ten',
+    () async {
+      final first = ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(51),
+        isRequired: false,
+        sortOrder: 0,
+      );
+      final second = ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(52),
+        isRequired: false,
+        sortOrder: 0,
+      );
+      links.careInstructionLinks.addAll([first, second]);
+      await cubit.load(9);
 
-    await cubit.moveCareInstruction(first, moveUp: false);
+      await cubit.moveCareInstruction(first, moveUp: false);
 
-    final ordered = [...links.careInstructionLinks]
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    expect(ordered.map((item) => item.careInstruction.id), [52, 51]);
-    expect(ordered.map((item) => item.sortOrder), [10, 20]);
-  });
+      final ordered = [...links.careInstructionLinks]
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+      expect(ordered.map((item) => item.careInstruction.id), [52, 51]);
+      expect(ordered.map((item) => item.sortOrder), [10, 20]);
+    },
+  );
 
-  test('care instruction reorder rolls back the first patch on partial failure', () async {
-    final first = ProductTypeCareInstructionLink(
-      careInstruction: _careInstruction(61),
-      isRequired: false,
-      sortOrder: 0,
-    );
-    final second = ProductTypeCareInstructionLink(
-      careInstruction: _careInstruction(62),
-      isRequired: false,
-      sortOrder: 0,
-    );
-    links.careInstructionLinks.addAll([first, second]);
-    await cubit.load(9);
-    links.failCarePatchCall = 4;
+  test(
+    'care instruction reorder rolls back the first patch on partial failure',
+    () async {
+      final first = ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(61),
+        isRequired: false,
+        sortOrder: 0,
+      );
+      final second = ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(62),
+        isRequired: false,
+        sortOrder: 0,
+      );
+      links.careInstructionLinks.addAll([first, second]);
+      await cubit.load(9);
+      links.failCarePatchCall = 4;
 
-    await cubit.moveCareInstruction(first, moveUp: false);
+      await cubit.moveCareInstruction(first, moveUp: false);
 
-    final orders = {
-      for (final item in links.careInstructionLinks)
-        item.careInstruction.id: item.sortOrder,
-    };
-    expect(orders, {61: 10, 62: 20});
-    expect((cubit.state as ProductTypeDetailsLoaded).updateFailure, isNotNull);
-  });
+      final orders = {
+        for (final item in links.careInstructionLinks)
+          item.careInstruction.id: item.sortOrder,
+      };
+      expect(orders, {61: 10, 62: 20});
+      expect(
+        (cubit.state as ProductTypeDetailsLoaded).updateFailure,
+        isNotNull,
+      );
+    },
+  );
 
   test('rejects a second default size group for the null gender', () async {
     links.sizeGroups = [_sizeGroup(id: 1, genderId: null, isDefault: true)];
@@ -330,7 +395,8 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   int? failCarePatchCall;
   Completer<void>? gate;
   Failure? attributeFailure;
-  final List<Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>> sizeGroupRequests = [];
+  final List<Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>>
+  sizeGroupRequests = [];
   int createSizeGroupCalls = 0;
 
   @override
@@ -339,7 +405,8 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async {
     calls.add('get-size-groups');
     await gate?.future;
-    if (sizeGroupRequests.isNotEmpty) return sizeGroupRequests.removeAt(0).future;
+    if (sizeGroupRequests.isNotEmpty)
+      return sizeGroupRequests.removeAt(0).future;
     return Right(sizeGroups);
   }
 
@@ -356,11 +423,19 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, List<ProductTypeOptionSetLink>>> getOptionSetLinks(
     int id,
-  ) async { calls.add('get-option-sets'); await gate?.future; return const Right([]); }
+  ) async {
+    calls.add('get-option-sets');
+    await gate?.future;
+    return const Right([]);
+  }
 
   @override
   Future<Either<Failure, List<ProductTypeCareInstructionLink>>>
-  getCareInstructionLinks(int id) async { calls.add('get-care-instructions'); await gate?.future; return Right(careInstructionLinks); }
+  getCareInstructionLinks(int id) async {
+    calls.add('get-care-instructions');
+    await gate?.future;
+    return Right(careInstructionLinks);
+  }
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -376,7 +451,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
-  getCareInstructionOptions() async { calls.add('get-care-options'); return const Right([]); }
+  getCareInstructionOptions() async {
+    calls.add('get-care-options');
+    return const Right([]);
+  }
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -426,11 +504,13 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     Map<String, dynamic> body,
   ) async {
     calls.add('create-care-instruction');
-    careInstructionLinks.add(ProductTypeCareInstructionLink(
-      careInstruction: _careInstruction(body['care_instruction_id'] as int),
-      isRequired: body['is_required'] as bool,
-      sortOrder: body['sort_order'] as int,
-    ));
+    careInstructionLinks.add(
+      ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(body['care_instruction_id'] as int),
+        isRequired: body['is_required'] as bool,
+        sortOrder: body['sort_order'] as int,
+      ),
+    );
     return const Right(unit);
   }
 

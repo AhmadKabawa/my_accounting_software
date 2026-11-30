@@ -46,109 +46,115 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         .where((item) => !linkedIds.contains(item.id))
         .toList(growable: false);
     final section = state.section(ProductTypeDetailsSection.careInstructions);
-    final optionState = state.optionState(ProductTypeDetailsSection.careInstructions);
+    final optionState = state.optionState(
+      ProductTypeDetailsSection.careInstructions,
+    );
 
     final tableWidget = AppDataTable<ProductTypeCareInstructionLink>(
-              columns: [
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.careInstructions,
-                  priority: DataTableColumnPriority.primary,
-                  flex: 2,
-                  cellBuilder: (_, item) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText.raw(item.careInstruction.name),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: AppText.raw(
-                          item.careInstruction.code,
-                          type: AppTextType.labelSmall,
-                        ),
-                      ),
-                    ],
+      columns: [
+        DataTableColumn(
+          labelKey: ProductTypesKeys.careInstructions,
+          priority: DataTableColumnPriority.primary,
+          flex: 2,
+          cellBuilder: (_, item) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText.raw(item.careInstruction.name),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: AppText.raw(
+                  item.careInstruction.code,
+                  type: AppTextType.labelSmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.careType,
+          cellBuilder: (_, item) =>
+              AppText(careTypeLabel(item.careInstruction.careType)),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.isRequired,
+          cellBuilder: (_, item) => item.isRequired
+              ? const AppBadge(
+                  label: ProductTypesKeys.isRequired,
+                  tone: AppBadgeTone.warning,
+                  size: AppBadgeSize.small,
+                )
+              : const AppText(ProductTypesKeys.optional),
+        ),
+        DataTableColumn(
+          labelKey: ProductTypesKeys.sortOrder,
+          cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
+        ),
+      ],
+      rows: links,
+      rowId: (item) => item.careInstruction.id,
+      rowActionsBuilder: canManage
+          ? (rowContext, item) {
+              final itemId = item.careInstruction.id;
+              final busy = section.processingKeys.any(
+                (key) =>
+                    key == 'care-instruction-$itemId' ||
+                    key.startsWith('care-order-$itemId-') ||
+                    key.endsWith('-$itemId'),
+              );
+              final index = links.indexOf(item);
+              return Wrap(
+                spacing: context.ui.spacing.xs,
+                children: [
+                  AppSwitch(
+                    value: item.isRequired,
+                    labelKey: ProductTypesKeys.isRequired,
+                    onChanged: busy
+                        ? null
+                        : (value) => cubit.updateCareInstruction(
+                            item,
+                            isRequired: value,
+                          ),
+                    loading: busy,
                   ),
-                ),
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.careType,
-                  cellBuilder: (_, item) =>
-                      AppText(careTypeLabel(item.careInstruction.careType)),
-                ),
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.isRequired,
-                  cellBuilder: (_, item) => item.isRequired
-                      ? const AppBadge(
-                          label: ProductTypesKeys.isRequired,
-                          tone: AppBadgeTone.warning,
-                          size: AppBadgeSize.small,
-                        )
-                      : const AppText(ProductTypesKeys.optional),
-                ),
-                DataTableColumn(
-                  labelKey: ProductTypesKeys.sortOrder,
-                  cellBuilder: (_, item) =>
-                      AppText.raw(item.sortOrder.toString()),
-                ),
-              ],
-              rows: links,
-              rowId: (item) => item.careInstruction.id,
-              rowActionsBuilder: canManage
-                  ? (rowContext, item) {
-                      final itemId = item.careInstruction.id;
-                      final busy = section.processingKeys.any(
-                        (key) => key == 'care-instruction-$itemId' ||
-                            key.startsWith('care-order-$itemId-') ||
-                            key.endsWith('-$itemId'),
-                      );
-                      final index = links.indexOf(item);
-                      return Wrap(
-                        spacing: context.ui.spacing.xs,
-                        children: [
-                          AppSwitch(
-                            value: item.isRequired,
-                            labelKey: ProductTypesKeys.isRequired,
-                            onChanged: busy
-                                ? null
-                                : (value) => cubit.updateCareInstruction(
-                                      item,
-                                      isRequired: value,
-                                    ),
-                            loading: busy,
+                  AppIconButton(
+                    AppIcons.moveSortUp,
+                    tooltipKey: ProductTypesKeys.moveCareInstructionUp,
+                    onPressed: busy || index == 0
+                        ? null
+                        : () => cubit.moveCareInstruction(item, moveUp: true),
+                  ),
+                  AppIconButton(
+                    AppIcons.sortDescending,
+                    tooltipKey: ProductTypesKeys.moveCareInstructionDown,
+                    onPressed: busy || index == links.length - 1
+                        ? null
+                        : () => cubit.moveCareInstruction(item, moveUp: false),
+                  ),
+                  AppIconButton(
+                    AppIcons.close,
+                    tooltipKey: ProductTypesKeys.removeLink,
+                    onPressed: busy
+                        ? null
+                        : () => confirmProductTypeLinkRemoval(
+                            rowContext,
+                            () => cubit.removeCareInstruction(item),
                           ),
-                          AppIconButton(
-                            AppIcons.moveSortUp,
-                            tooltipKey: ProductTypesKeys.moveCareInstructionUp,
-                            onPressed: busy || index == 0
-                                ? null
-                                : () => cubit.moveCareInstruction(item, moveUp: true),
-                          ),
-                          AppIconButton(
-                            AppIcons.sortDescending,
-                            tooltipKey: ProductTypesKeys.moveCareInstructionDown,
-                            onPressed: busy || index == links.length - 1
-                                ? null
-                                : () => cubit.moveCareInstruction(item, moveUp: false),
-                          ),
-                          AppIconButton(
-                            AppIcons.close,
-                            tooltipKey: ProductTypesKeys.removeLink,
-                            onPressed: busy
-                                ? null
-                                : () => confirmProductTypeLinkRemoval(
-                                      rowContext,
-                                      () => cubit.removeCareInstruction(item),
-                                    ),
-                          ),
-                        ],
-                      );
-                    }
-                  : null,
-            );
+                  ),
+                ],
+              );
+            }
+          : null,
+    );
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ProductTypeSectionTitle(ProductTypesKeys.careInstructions, links.length),
-          if (section.status == ProductTypeSectionStatus.loading || section.processingKeys.isNotEmpty)
+          ProductTypeSectionTitle(
+            ProductTypesKeys.careInstructions,
+            links.length,
+          ),
+          if (section.status == ProductTypeSectionStatus.loading ||
+              section.processingKeys.isNotEmpty)
             const LinearProgressIndicator(),
           if (section.status == ProductTypeSectionStatus.failed &&
               section.failure != null)
@@ -164,7 +170,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               messageKey: optionState.failure!.messageKey,
               variant: InlineBannerVariant.error,
             ),
-          if (canManage && optionState.status == ProductTypeSectionStatus.loaded &&
+          if (canManage &&
+              optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty)
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
@@ -174,22 +181,24 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               optionSubtitle: (item) => item.code,
               value: null,
               onChanged: (item) {
-                if (item != null) cubit.addCareInstruction(
-                  careInstructionId: item.id,
-                );
+                if (item != null)
+                  cubit.addCareInstruction(careInstructionId: item.id);
               },
               mode: SearchableDropdownMode.panel,
               clearable: false,
             ),
           if (optionState.status == ProductTypeSectionStatus.loaded &&
-              options.isEmpty && links.isEmpty)
+              options.isEmpty &&
+              links.isEmpty)
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noCareInstructionOptions,
-              descriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
+              descriptionKey:
+                  ProductTypesKeys.noCareInstructionOptionsDescription,
               compact: true,
             ),
-          if (links.isEmpty && optionState.status == ProductTypeSectionStatus.loaded &&
+          if (links.isEmpty &&
+              optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty)
             const AppEmptyState(
               icon: AppIcons.careInstructions,
@@ -199,35 +208,37 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
             ),
           if (links.isNotEmpty)
             context.ui.grid.widget(
-              mobile: (context) => ProductTypeLinkCards<ProductTypeCareInstructionLink>(
-                rows: links,
-                itemBuilder: (context, item) {
-                  final index = links.indexOf(item);
-                  final itemId = item.careInstruction.id;
-                  final busy = section.processingKeys.any(
-                    (key) => key == 'care-instruction-$itemId' ||
-                        key.startsWith('care-order-$itemId-') ||
-                        key.endsWith('-$itemId'),
-                  );
-                  return ProductTypeCareInstructionCard(
-                    link: item,
-                    canManage: canManage,
-                    processing: busy,
-                    canMoveUp: index > 0,
-                    canMoveDown: index < links.length - 1,
-                    onRequiredChanged: (value) =>
-                        cubit.updateCareInstruction(item, isRequired: value),
-                    onMoveUp: () =>
-                        cubit.moveCareInstruction(item, moveUp: true),
-                    onMoveDown: () =>
-                        cubit.moveCareInstruction(item, moveUp: false),
-                    onRemove: () => confirmProductTypeLinkRemoval(
-                      context,
-                      () => cubit.removeCareInstruction(item),
-                    ),
-                  );
-                },
-              ),
+              mobile: (context) =>
+                  ProductTypeLinkCards<ProductTypeCareInstructionLink>(
+                    rows: links,
+                    itemBuilder: (context, item) {
+                      final index = links.indexOf(item);
+                      final itemId = item.careInstruction.id;
+                      final busy = section.processingKeys.any(
+                        (key) =>
+                            key == 'care-instruction-$itemId' ||
+                            key.startsWith('care-order-$itemId-') ||
+                            key.endsWith('-$itemId'),
+                      );
+                      return ProductTypeCareInstructionCard(
+                        link: item,
+                        canManage: canManage,
+                        processing: busy,
+                        canMoveUp: index > 0,
+                        canMoveDown: index < links.length - 1,
+                        onRequiredChanged: (value) => cubit
+                            .updateCareInstruction(item, isRequired: value),
+                        onMoveUp: () =>
+                            cubit.moveCareInstruction(item, moveUp: true),
+                        onMoveDown: () =>
+                            cubit.moveCareInstruction(item, moveUp: false),
+                        onRemove: () => confirmProductTypeLinkRemoval(
+                          context,
+                          () => cubit.removeCareInstruction(item),
+                        ),
+                      );
+                    },
+                  ),
               tablet: (_) => tableWidget,
               desktop: (_) => tableWidget,
             ),

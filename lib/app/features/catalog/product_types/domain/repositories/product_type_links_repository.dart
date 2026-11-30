@@ -21,7 +21,8 @@ abstract interface class ProductTypeLinksRepository {
   Future<Either<Failure, List<ProductTypeLinkOption>>> getSizeGroupOptions();
   Future<Either<Failure, List<ProductTypeLinkOption>>> getAttributeOptions();
   Future<Either<Failure, List<ProductTypeLinkOption>>> getOptionSetOptions();
-  Future<Either<Failure, List<ProductTypeLinkOption>>> getCareInstructionOptions();
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getCareInstructionOptions();
   Future<Either<Failure, List<ProductTypeLinkOption>>> getGenderOptions();
   Future<Either<Failure, Unit>> createSizeGroupLink(Map<String, dynamic> body);
   Future<Either<Failure, Unit>> patchSizeGroupLink(

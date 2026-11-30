@@ -143,7 +143,8 @@ class CategoryTree {
     if (!_byId.containsKey(categoryId)) return false;
     if (parentId == null) return subtreeHeight(categoryId) + 1 <= maxDepth;
     if (!_byId.containsKey(parentId)) return false;
-    if (parentId == categoryId || descendantIds(categoryId).contains(parentId)) {
+    if (parentId == categoryId ||
+        descendantIds(categoryId).contains(parentId)) {
       return false;
     }
     return depthOf(parentId) + 2 + subtreeHeight(categoryId) <= maxDepth;

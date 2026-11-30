@@ -56,8 +56,10 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
   }
 
   void _createController({int? previousIndex}) {
-    final initial = (previousIndex ?? widget.initialIndex)
-        .clamp(0, widget.tabs.length - 1);
+    final initial = (previousIndex ?? widget.initialIndex).clamp(
+      0,
+      widget.tabs.length - 1,
+    );
     _controller = TabController(
       length: widget.tabs.length,
       vsync: this,
@@ -153,7 +155,6 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
     return _initialized ? widget.child : const SizedBox.shrink();
   }
 }
-
 
 class _AppTabCountBadge extends StatelessWidget {
   const _AppTabCountBadge({required this.count});

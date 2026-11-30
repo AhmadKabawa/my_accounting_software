@@ -57,15 +57,21 @@ void main() {
     repository = ProductTypeLinksRepositoryImpl(remote);
   });
 
-  test('care instruction link can be patched and deleted by its composite key', () async {
-    final patched = await repository.patchCareInstructionLink(7, 11, {'is_required': true, 'sort_order': 20});
-    final deleted = await repository.deleteCareInstructionLink(7, 11);
+  test(
+    'care instruction link can be patched and deleted by its composite key',
+    () async {
+      final patched = await repository.patchCareInstructionLink(7, 11, {
+        'is_required': true,
+        'sort_order': 20,
+      });
+      final deleted = await repository.deleteCareInstructionLink(7, 11);
 
-    expect(patched.isRight(), isTrue);
-    expect(deleted.isRight(), isTrue);
-    expect(remote.patchCareCalls, 1);
-    expect(remote.deleteCareCalls, 1);
-  });
+      expect(patched.isRight(), isTrue);
+      expect(deleted.isRight(), isTrue);
+      expect(remote.patchCareCalls, 1);
+      expect(remote.deleteCareCalls, 1);
+    },
+  );
 
   test('maps the default size-group unique index conflict', () async {
     remote.writeFailure = ApiException.conflict(
