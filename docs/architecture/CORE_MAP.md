@@ -174,7 +174,7 @@
 - `AppTabs`: أُضيف `AppTab.dirty` (نقطة واسم دلالي `AppTabsKeys.unsavedChanges`، والحالة تملكها الشاشة) و`selectedIndex` اختياري للتحكم بالتبويب من المسار؛ تغييره لا يستدعي `onChanged`، ونقر المستخدم يستدعيه لتحدّث الشاشة المسار. الاستخدام القديم دون تغيير.
 - `AppColorSwatch.split`: عيّنة لون مركّب بشرائح متساوية تبدأ من الأعلى بترتيب القائمة؛ تُترك شريحة القيمة الفارغة أو غير الصالحة فارغة. تتبع القواعد نفسها للعيّنة المفردة (للعرض مخفية عن قارئ الشاشة، وللاختيار تتطلب `semanticLabel`).
 - لم يُعدَّل `StorageImageUploader` في هذه الدفعة. لا مستهلك لهذه المكوّنات بعد (يأتي مع شاشات CAT-02).
-- حالة التحقق: الاختبارات في `test/core/presentation/widgets/` (`app_stepper_test` و`app_chip_select_test` و`app_tabs_controlled_test` و`app_color_swatch_split_test`) **لم تُشغَّل**، ولم يُشغَّل `dart format` ولا `flutter analyze`.
+- حالة التحقق: نجح GitHub Actions CI على commit `bc7150b2733bf7657769fe71df9e8f3141860299`: فحص التنسيق، و`flutter analyze`، وجميع اختبارات Flutter.
 
 ## 3. تغطية الاختبارات
 

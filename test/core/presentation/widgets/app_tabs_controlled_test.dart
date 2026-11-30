@@ -28,6 +28,18 @@ void main() {
     );
   }
 
+  testWidgets('initial selectedIndex is honored without onChanged', (
+    tester,
+  ) async {
+    final changes = <int>[];
+    await tester.pumpWidget(host(selectedIndex: 1, on: changes.add));
+    await tester.pumpAndSettle();
+
+    expect(find.text('second'), findsOneWidget);
+    expect(find.text('first'), findsNothing);
+    expect(changes, isEmpty);
+  });
+
   testWidgets('selectedIndex moves the tabs without onChanged', (tester) async {
     final changes = <int>[];
     await tester.pumpWidget(host(selectedIndex: 0, on: changes.add));

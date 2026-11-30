@@ -55,9 +55,13 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
     super.initState();
     _createController();
     _index = _controller.index;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onChanged?.call(_controller.index);
-    });
+    // Preserve the legacy uncontrolled callback; controlled owners already
+    // provide the selected value and must not receive an initialization event.
+    if (widget.selectedIndex == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onChanged?.call(_controller.index);
+      });
+    }
   }
 
   @override
@@ -71,7 +75,9 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
       _index = _controller.index;
     }
     final selected = widget.selectedIndex;
-    if (selected != null && selected != oldWidget.selectedIndex) {
+    if (selected != null &&
+        (selected != oldWidget.selectedIndex ||
+            oldWidget.tabs.length != widget.tabs.length)) {
       final target = selected.clamp(0, widget.tabs.length - 1);
       if (target != _controller.index) {
         _controller.removeListener(_handleChanged);
@@ -83,10 +89,9 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
   }
 
   void _createController({int? previousIndex}) {
-    final initial = (previousIndex ?? widget.initialIndex).clamp(
-      0,
-      widget.tabs.length - 1,
-    );
+    final initial = (
+      widget.selectedIndex ?? previousIndex ?? widget.initialIndex
+    ).clamp(0, widget.tabs.length - 1);
     _controller = TabController(
       length: widget.tabs.length,
       vsync: this,
