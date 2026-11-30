@@ -14,17 +14,13 @@ void main() {
     expect(cleared.status, OptionSetStatusFilter.all);
     expect(cleared.page, 1);
   });
-  test('supports sorting by name and option count', () {
+  test('supports sorting by name only', () {
     const query = OptionSetListQuery();
-    final sorted = query.withSort(OptionSetSortField.optionCount, false);
-    expect(sorted.sortField, OptionSetSortField.optionCount);
+    final sorted = query.withSort(OptionSetSortField.name, false);
+    expect(sorted.sortField, OptionSetSortField.name);
     expect(sorted.sortAscending, isFalse);
     expect(sorted.page, 1);
     expect(OptionSetSortField.tryParse('name'), OptionSetSortField.name);
-    expect(
-      OptionSetSortField.tryParse('optionCount'),
-      OptionSetSortField.optionCount,
-    );
     expect(OptionSetSortField.tryParse('unknown'), isNull);
   });
 }
