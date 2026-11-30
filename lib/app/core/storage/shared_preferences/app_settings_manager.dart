@@ -91,11 +91,15 @@ class AppSettingsManager {
     );
   }
 
-  Future<Set<String>> getSidebarClosedGroups() async {
+  Future<Set<String>?> getSidebarClosedGroupsOrNull() async {
     final raw = await storage.read<String>(StorageKeys.sidebarClosedGroups);
-    if (raw == null || raw.isEmpty) return <String>{};
+    if (raw == null) return null;
+    if (raw.isEmpty) return <String>{};
     return raw.split(',').where((id) => id.isNotEmpty).toSet();
   }
+
+  Future<Set<String>> getSidebarClosedGroups() async =>
+      await getSidebarClosedGroupsOrNull() ?? <String>{};
 
   Future<void> setSidebarRailLabels(bool show) async {
     await storage.write<bool>(StorageKeys.sidebarRailLabels, show);
