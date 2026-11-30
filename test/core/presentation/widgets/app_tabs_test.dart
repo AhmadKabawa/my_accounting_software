@@ -66,9 +66,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Increment'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ProductTypesKeys.attributes.en));
+    final attributesTabAgain = find.byType(Tab).at(1);
+    await tester.ensureVisible(attributesTabAgain);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ProductTypesKeys.sizeGroups.en));
+    await tester.tap(attributesTabAgain);
+    await tester.pumpAndSettle();
+    final sizeGroupsTabAgain = find.byType(Tab).at(0);
+    await tester.ensureVisible(sizeGroupsTabAgain);
+    await tester.pumpAndSettle();
+    await tester.tap(sizeGroupsTabAgain);
     await tester.pumpAndSettle();
     expect(find.text('Counter: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
