@@ -28,7 +28,7 @@ The Product Types sort menu exposed a Usage option. Its query builder emitted `o
 
 PostgREST documents top-level ordering through embedded relationships for to-one relationships; embedded to-many ordering affects the embedded rows, not the parent rows. Aggregate ordering is also not generally available for an embedded to-many count in this form. Therefore this option can produce a server query error; it is not caused by a malformed value entered by the user.
 
-**Change:** Removed the unsupported Usage sort from the selectable sort fields until the backend provides a supported sortable projection (for example, a view or RPC exposing a stable product count column). Kept the supported name and display-order sorts with deterministic ID tie-breakers. No database/schema changes were made.
+**Change:** Removed the unsupported Usage sort from the selectable sort fields and from the product-count table header until the backend provides a supported sortable projection (for example, a view or RPC exposing a stable product count column). Kept the supported name and display-order sorts with deterministic ID tie-breakers. No database/schema changes were made.
 
 ## Tests added or updated
 
