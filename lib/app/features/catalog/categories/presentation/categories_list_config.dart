@@ -98,7 +98,10 @@ categoriesListConfig({int? initialParentId}) => CrudListConfig(
         ),
         AppBreadcrumbItem(
           label: CategoriesKeys.title,
-          onTap: () => context.go(CategoriesRoutes.categories.path),
+          onTap: () {
+            cubit.setParentId(null);
+            context.go(CategoriesRoutes.categories.path);
+          },
         ),
         for (final id in ancestorIds)
           if (tree?.byId(id) case final category?)
@@ -106,9 +109,10 @@ categoriesListConfig({int? initialParentId}) => CrudListConfig(
               label: category.name,
               onTap: id == parentId
                   ? null
-                  : () => context.go(
-                      '${CategoriesRoutes.categories.path}?parent=$id',
-                    ),
+                  : () {
+                      cubit.setParentId(id);
+                      context.go('${CategoriesRoutes.categories.path}?parent=$id');
+                    },
             ),
       ],
     );
