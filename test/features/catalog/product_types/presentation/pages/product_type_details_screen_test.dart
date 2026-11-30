@@ -163,6 +163,9 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
       const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> deleteSizeGroupLinks(int productTypeId, List<int> linkIds) async => const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> createAttributeLink(
     Map<String, dynamic> body,
   ) async => const Right(unit);
@@ -179,6 +182,9 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int productTypeId,
     int attributeId,
   ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteAttributeLinks(int productTypeId, List<int> attributeIds) async => const Right(unit);
 
   @override
   Future<Either<Failure, Unit>> createCareInstructionLink(
@@ -220,6 +226,9 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int productTypeId,
     int optionSetId,
   ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteOptionSetLinks(int productTypeId, List<int> optionSetIds) async => const Right(unit);
 
   @override
   Future<Either<Failure, int>> getPublishedProductCount(
