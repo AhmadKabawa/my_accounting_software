@@ -154,14 +154,14 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
             ),
           if (canManage && optionState.status == ProductTypeSectionStatus.loading)
             const LinearProgressIndicator(),
-          if (canManage && optionState.status == ProductTypeSectionStatus.failed &&
+          if (optionState.status == ProductTypeSectionStatus.failed &&
               optionState.failure != null)
             InlineBanner(
               messageKey: optionState.failure!.messageKey,
               variant: InlineBannerVariant.error,
             ),
           if (canManage && optionState.status == ProductTypeSectionStatus.loaded &&
-              (options.isNotEmpty || links.isNotEmpty))
+              options.isNotEmpty)
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addCareInstruction,
