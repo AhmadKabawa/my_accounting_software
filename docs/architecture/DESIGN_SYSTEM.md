@@ -54,9 +54,9 @@
 - ثيمات Material: بطاقة بحدّ بلا ظل، حقل بحدّ control وحلقة تركيز 2px بـ `focusRing`، شريحة `StadiumBorder`، Bottom sheet زاوية `xl`، شريط تنقل Material بمؤشر `primaryContainer`، أزرار بارتفاع 44 وزاوية `md`.
 - `AppButton`: `small` = 36 و`medium` = 44 (hitArea).
 - `AppCard`: سطح `surface` وزاوية `lg`.
-- `AppNavigationRail`/`AppSidebar`: العنصر النشط `primaryContainer`/`onPrimaryContainer` (`nav-item-active`).
+- `AppNavigationRail`/`AppSidebar`: العنصر النشط `primaryContainer`/`onPrimaryContainer` (`nav-item-active`). حدود القائمة وخط الشجرة تستخدم `ColorScheme.outline` لتحقيق تباين حدود عناصر التحكم؛ `outlineVariant` يبقى للفواصل الأقل بروزاً.
 - `AppNavigationBar`: نمطان فقط (`minimal` افتراضي، `pill`)؛ حُذف `blur` ومعامل `elevation`؛ حركته تحترم `AppMotion`.
-- AppBadge (C02): L1، نغمات neutral/success/warning/info/error وأحجام small/medium، أيقونة اختيارية ونص AppKey إلزامي. يستخدم أزواج الألوان الدلالية الموجودة وColorScheme مع تباين نص مستهدف >= 4.5؛ AppBadgeStyle يحل التوكنز. DocStatusBadge يجهز حالات DRAFT/POSTED/REVERSED/CANCELLED وUNPAID/PARTIAL/PAID فوقه؛ يُستخدم حالياً في C12 ويصل إليه C46 عبر ScopeSelector. شاشات CAT-07 موجودة في `lib/app/features/catalog/`، والتحقق البصري الشامل منها ما زال مطلوباً.
+- AppBadge (C02): L1، نغمات neutral/success/warning/info/error وأحجام small/medium، أيقونة اختيارية ونص AppKey إلزامي. يستخدم أزواج الألوان الدلالية الموجودة وColorScheme مع تباين نص مستهدف >= 4.5؛ AppBadgeStyle يحل التوكنز. DocStatusBadge يجهز حالات DRAFT/POSTED/REVERSED/CANCELLED وUNPAID/PARTIAL/PAID فوقه؛ يُستخدم حالياً في C12 ويصل إليه C46 عبر ScopeSelector، بينما CAT-07 لم يُبنَ بعد.
 - نوافذ الرسائل (Dialog) زاوية `xl`. `AppTextField` يستخدم `focusRing`.
 - `home_overview_section`: لم تعد تستعمل `secondary/tertiary/error` لأرقام الملخص بل ألوان الرسوم.
 
@@ -71,7 +71,7 @@
 1. **ملفات الخط:** لم يُضمَّن `IBM Plex Sans Arabic` ولا `IBM Plex Mono` (لا شبكة في بيئة التنفيذ). نزّل الملفات (ترخيص OFL) إلى `assets/fonts/` وصرّح بها في `pubspec.yaml` بأوزان 400/500/600/700 (والـ Mono 400). حتى ذلك يستخدم التطبيق خط النظام. تصريح الخط دون الملفات يكسر البناء، لذلك لم يُضف.
 2. **التحقق الآلي:** يُتحقق بـ CI في `flutter-ci.yml` بالأوامر: `pub get`, `dart format --set-exit-if-changed .`, `analyze --no-fatal-infos`, `test`. بقي التحقق البصري اليدوي على Chrome عند 360 و1200، بالعربية والإنجليزية، والفاتح والداكن.
 3. **تباين قيم radius لـ tablet/desktop:** نص التصميم يذكر «xs 4/6/8 · sm 8/10/12 · md 12/14/16 …» وهذا يتعارض مع قيم الهاتف (sm=6, md=8). طُبّقت قيم الهاتف المنصوص عليها وقيم التابلت/المكتب بزيادة تدريجية (xs 4/6/8، sm 6/8/10، md 8/10/12، lg 12/14/16، xl 16/20/24). **يحتاج اعتماد صاحب التصميم.**
-4. **مكوّنات ذات أولوية لم تُبنَ:** جدول بيانات (3 تمثيلات)، حقل مبلغ مع عملة، قائمة منسدلة مع بحث، منتقي تاريخ/فترة، بطاقة KPI، نافذة تأكيد، شريط فلاتر، شاشة POS، اختيار فرع/مستودع/عملة. بُني AppBadge وDocStatusBadge (C02) ويُستخدمان في C12/C46؛ شاشات CAT-07 موجودة لكن اعتمادها البصري الشامل ما زال مطلوباً وفق R12. نُفِّذ AppSkeleton (C09) وAppEmptyState (C08) في core/presentation/widgets/، لكنهما لم يُستخدما في شاشة طيّارة بعد. التوكنز اللازمة للبقية جاهزة (status*، amount*، AppDensity، AppGrid).
+4. **مكوّنات ذات أولوية لم تُبنَ:** جدول بيانات (3 تمثيلات)، حقل مبلغ مع عملة، قائمة منسدلة مع بحث، منتقي تاريخ/فترة، بطاقة KPI، نافذة تأكيد، شريط فلاتر، شاشة POS، اختيار فرع/مستودع/عملة. بُني AppBadge وDocStatusBadge (C02) ويُستخدمان في C12/C46؛ CAT-07 لم يُبنَ بعد، لذلك يظل C02 «مراجعة» وفق R12. نُفِّذ AppSkeleton (C09) وAppEmptyState (C08) في core/presentation/widgets/، لكنهما لم يُستخدما في شاشة طيّارة بعد. التوكنز اللازمة للبقية جاهزة (status*، amount*، AppDensity، AppGrid).
 5. **حالات الاتصال والمزامنة** (غير متصل، بانتظار المزامنة، فشل، تعارض…): غير منفذة.
 6. **تنسيق المبالغ:** نُفِّذ (`AmountFormatter` في `core/foundation/money/`، انظر «تنسيق المبالغ» في §2). المتبقي: استعماله في شاشة طيّار (CAT-03) والتحقق البصري من موضع `−` داخل نص عربي؛ اجتازت اختبارات الوحدة الآلية في CI.
 7. **الأيقونات:** Material Symbols Outlined (وزن 400) وانعكاس الاتجاهية وأيقونات مخصصة (مستودع، جلسة صندوق…): غير منفذة. ما زالت أيقونات Material الحالية.
@@ -94,6 +94,7 @@
 
 - C01 يستعمل AppCard لسطح بطاقات الهاتف؛ لا يُعاد تعريف radius أو border أو surface colors داخل DataTable.
 
+
 ### عقد الفرز والمحررات والإحصاءات في الكتالوج
 
 - حالة الفرز في الاستعلام هي `SortCriteria` غير قابلة للتعديل ومرتبة حسب الأولوية؛ لكل حقل اتجاه مستقل، ولا يتكرر الحقل. `maxSorts = 0` يعني إتاحة جميع الحقول المعرّفة للوحدة.
@@ -101,7 +102,6 @@
 - ترتّب الطلبات الخادمية بكل المعايير ثم `id` معياراً ثابتاً أخيراً، وتحدد `nullslast` صراحة. تحويل الحقول غير المباشرة خاص بالوحدة. `sort_order` حقل ظاهر عادي؛ لا يضاف معياراً خفياً، وإعادة الترتيب اليدوي منفصلة (P-19).
 - يضيف `CrudEditorDialog` مسافة `context.ui.spacing.md` بين العناصر المباشرة في عمود الحقول؛ المحرر الذي يبني تخطيطاً مخصصاً مسؤول عن استخدام tokens دون مضاعفة فواصل يدوية.
 - لا تضاف بطاقات إحصاء إلا عند وجود رقمين مفيدين على الأقل غير إجمالي القائمة، بحساب خادمي دقيق لا يجلب جدولاً أو ينفذ N+1، وبفلتر حقيقي لكل رقم قابل للنقر. تعطل الإحصاءات لا يعطل القائمة؛ حالة الفشل تبقى داخل مساحة الإحصاءات.
-
 
 ## نغمات الأيقونات (AppIconTone)
 
@@ -115,3 +115,9 @@
 | neutral | تعديل/عرض/ثانوي؛ من `ColorScheme.onSurface` |
 
 هذه دلالات عامة لا تنشئ palette موازية. تمرير لون مباشر يتجاوز دلالة tone ويُمنع في Features.
+
+
+### Sidebar — تحديث تصحيحي (2026-11-29)
+
+- يطبق `app_sidebar_style.dart` على فرع `fix/shell-sidebar-countries-colors` خلفية `surfaceContainerLow` وتحديد `primaryContainer/onPrimaryContainer` مع مؤشر `primary` وحد `outlineVariant`. هذا التنفيذ لم يُدمج بعد، ويلزم التحقق الآلي والبصري قبل اعتماده.
+- تفاصيل حالة التنفيذ والتحقق في `docs/OPEN_DECISIONS.md` ضمن D-SB-02.
