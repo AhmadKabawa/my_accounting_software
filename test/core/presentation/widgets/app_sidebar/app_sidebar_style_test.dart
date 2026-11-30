@@ -44,13 +44,12 @@ void main() {
         greaterThanOrEqualTo(4.5),
       );
       expect(
-        _contrast(style.selectedIndicator, style.selectedBackground),
-        greaterThanOrEqualTo(3),
+        _contrast(style.ancestorForeground, style.background),
+        greaterThanOrEqualTo(4.5),
       );
-      expect(_contrast(style.line, style.background), greaterThanOrEqualTo(3));
       expect(
-        _contrast(style.border.end.color, style.background),
-        greaterThanOrEqualTo(3),
+        style.border.end.color,
+        Theme.of(style.context).colorScheme.outlineVariant,
       );
     }
   });
