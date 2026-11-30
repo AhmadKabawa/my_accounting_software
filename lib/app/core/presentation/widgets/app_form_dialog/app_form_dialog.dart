@@ -214,19 +214,19 @@ class _AppFormDialogState extends State<AppFormDialog> {
     );
     final mobileHeader = LayoutBuilder(
       builder: (context, constraints) {
+        // Header constraints already account for horizontal padding. Keep
+        // the touch-target estimate fixed so it cannot shrink along with a
+        // narrow viewport and incorrectly select the inline layout.
+        final actionExtent = context.ui.size.width(
+          AppComponentSize.large,
+          mode: ResponsiveMode.fixed,
+        );
         final actionsWidth =
-            context.ui.size.width(AppComponentSize.large) * _headerActionCount +
-            context.ui.spacing.xs * 2;
-        final minimumTitleWidth =
-            context.ui.size.width(AppComponentSize.large) * _headerActionCount;
-        final viewportWidth =
-            MediaQuery.sizeOf(context).width - ui.spacing.lg * 2;
-        final availableWidth = constraints.maxWidth.isFinite
-            ? (constraints.maxWidth < viewportWidth
-                  ? constraints.maxWidth
-                  : viewportWidth)
-            : viewportWidth;
-        if (availableWidth >= actionsWidth + minimumTitleWidth) {
+            actionExtent * _headerActionCount + context.ui.spacing.xs * 2;
+        const minimumTitleWidth = 120.0;
+        final availableWidth = constraints.maxWidth;
+        if (availableWidth.isFinite &&
+            availableWidth >= actionsWidth + minimumTitleWidth) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
