@@ -33,6 +33,7 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
       queryParameters: {
         'select': 'product_variants!inner(product_id)',
         'barcode': 'ilike."*' + term + '*"',
+        'is_active': 'eq.true',
       },
       fromJsonList: (rows) => rows.map((row) {
         if (row is! Map<String, dynamic>) return null;
