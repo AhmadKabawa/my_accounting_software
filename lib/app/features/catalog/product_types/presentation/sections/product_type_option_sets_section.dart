@@ -41,7 +41,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
             ProductTypesKeys.optionSets,
             state.optionSets.length,
           ),
-          if (canManage && options.isNotEmpty)
+          if (canManage) ...[
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addOptionSet,
@@ -53,15 +53,19 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
               },
               mode: SearchableDropdownMode.panel,
               clearable: false,
-              enabled: !state.processing.contains('option-set-add'),
-            )
-          else if (canManage)
-            const AppEmptyState(
-              icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noAvailableOptions,
-              descriptionKey: ProductTypesKeys.noAvailableOptions,
-              compact: true,
+              enabled: options.isNotEmpty &&
+                  !state.processing.contains('option-set-add'),
             ),
+            if (options.isEmpty) ...[
+              context.ui.spacing.gap(AppSpacing.xs),
+              AppText(
+                state.optionSetOptions.isEmpty
+                    ? ProductTypesKeys.noAvailableOptions
+                    : ProductTypesKeys.allOptionsAlreadyLinked,
+                type: AppTextType.bodySmall,
+              ),
+            ],
+          ],
           context.ui.spacing.gap(AppSpacing.sm),
           if (state.optionSets.isEmpty)
             const AppEmptyState(
