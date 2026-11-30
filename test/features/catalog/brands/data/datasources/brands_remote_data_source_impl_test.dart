@@ -20,9 +20,9 @@ class _BrandsApiClient extends Fake implements IApiClient {
     Options? options,
     CancelToken? cancelToken,
     bool requiresAuth = true,
-    PaginatedParser parser,
-    int page,
-    int limit,
+    PaginatedParser parser = PaginatedParserPresets.supabase,
+    int page = 1,
+    int limit = 20,
   }) async {
     requestedQuery = queryParameters;
     return ApiSuccess(
