@@ -5,9 +5,9 @@ import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart
 
 /// The category hierarchy built from the flat table rows. Pure Dart.
 ///
-/// The database only forbids a category being its own parent; longer cycles
-/// and parents that are missing are possible, so the tree repairs them
-/// (promotes the category to a root) instead of letting rows disappear.
+/// Supabase protects category parent changes with categories_no_cycle. The
+/// client still repairs orphaned or cyclic legacy rows defensively so a stale
+/// or inconsistent response cannot make categories disappear.
 class CategoryTree {
   static const maxDepth = 6;
   CategoryTree._(
