@@ -153,8 +153,8 @@ enum ProductTypesKeys implements AppKey {
   ),
   searchLinkedItems(ar: 'ابحث ضمن العناصر المرتبطة', en: 'Search linked items'),
   removeSelectedLinks(
-    ar: 'إزالة المحدد ({count})',
-    en: 'Remove selected ({count})',
+    ar: 'إزالة المحدد',
+    en: 'Remove selected',
   ),
   removeSelectedLinksConfirmation(
     ar: 'سيتم إزالة ارتباط العناصر المحددة فقط، دون حذف سجلاتها الأصلية أو التأثير على المنتجات الموجودة. هل تريد المتابعة؟',
