@@ -425,15 +425,11 @@ class _RailItem extends StatelessWidget {
           Material(
             color: style.itemBackground(selected: selected),
             shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onTap,
-              child: Center(
-                child: AppIcon.fixed(
-                  selected ? (item.activeIcon ?? item.icon) : item.icon,
-                  pixelSize: style.iconSize,
-                  color: color,
-                ),
+            child: Center(
+              child: AppIcon.fixed(
+                selected ? (item.activeIcon ?? item.icon) : item.icon,
+                pixelSize: style.iconSize,
+                color: color,
               ),
             ),
           ),
@@ -471,25 +467,31 @@ class _RailItem extends StatelessWidget {
           child: Tooltip(
             message: label,
             child: GestureDetector(
-              onTap: onTap,
               onDoubleTap: onDoubleTap,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  circle,
-                  if (showLabel)
-                    Padding(
-                      padding: EdgeInsets.only(top: style.itemGap),
-                      child: AppText(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        type: AppTextType.labelSmall,
-                        color: style.railLabelForeground(selected: selected),
-                      ),
-                    ),
-                ],
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(style.itemMinHeight),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      circle,
+                      if (showLabel)
+                        Padding(
+                          padding: EdgeInsets.only(top: style.itemGap),
+                          child: AppText(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            type: AppTextType.labelSmall,
+                            color: style.railLabelForeground(selected: selected),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
