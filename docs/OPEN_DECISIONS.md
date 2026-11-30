@@ -108,6 +108,7 @@
 
 - **D-INT-SB-01 (إصلاح منفذ؛ CI غير متحقق):** على الهاتف، عند مسار جذر القسم، يكون صف «نظرة عامة» هو العنصر المحدد؛ يبقى صف القسم مسؤولاً عن Accordion فقط. لا يتغير سلوك الشريط المطوي. اختبار Regression يغطي Semantics المحددة.
 - **D-INT-SB-02 (تنفيذ منقول؛ تحقق بصري/CI معلق):** قواعد Light/Dark للـ Sidebar تعتمد Design Tokens المحددة ولا تغير palette العامة؛ يبقى اعتماد WCAG/Golden مشروطاً بتشغيل الاختبارات والتحقق البصري.
+- **D-INT-SB-03 (تنفيذ):** لا خط شجرة، لا شرائط مؤشر؛ عنصر مملوء واحد فقط في المسار؛ حد الـ Sidebar هو `outlineVariant`.
 - **D-INT-COLOR-01 (منفذ محلياً؛ يحتاج تشغيل):** تطابق استعلام HEX المختصر ذي 3 خانات مع قيمة HEX الكاملة المكافئة، وتوجد دالة Relative Luminance مرجعية. لا فرز أو فلترة محلية لقائمة server-pagination.
 - **D-INT-COLOR-02 (Backend مطلوب):** `ColorsCapabilities.serverHue` يظل false حتى تنفيذ عقد الخادم الكامل للعائلة وHue وRelative Luminance. راجع `docs/backend/COLORS_HUE_FAMILY_REQUEST.md`.
 - **D-INT-COLOR-03 (Backend مطلوب):** الرمز الحالي `colors.code` موجود وفريد لكنه يولّد من الواجهة بخوارزمية غير فريدة منطقياً وقابل للتعديل. لا نحوله إلى رمز HEX ثابت ولا نجعل الحقل للقراءة فقط قبل trigger/قيود الخادم. راجع `docs/backend/COLORS_GENERATED_CODE_REQUEST.md`.
