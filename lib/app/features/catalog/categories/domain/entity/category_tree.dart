@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart
 /// and parents that are missing are possible, so the tree repairs them
 /// (promotes the category to a root) instead of letting rows disappear.
 class CategoryTree {
+  static const maxDepth = 6;
   CategoryTree._(
     this._byId,
     this._children,
@@ -103,6 +104,40 @@ class CategoryTree {
   /// Direct children of [id]; the roots when [id] is null.
   List<Category> childrenOf(int? id) =>
       id == null ? _roots : (_children[id] ?? const []);
+
+  /// Direct children as visible rows for drill-in browsing.
+  List<CategoryNode> visibleChildren(int? parentId) => [
+    for (final category in childrenOf(parentId))
+      _node(category, expanded: false),
+  ];
+
+  int subtreeHeight(int id) {
+    var height = 0;
+    final stack = <(int, int)>[
+      for (final child in childrenOf(id)) (child.id, 1),
+    ];
+    while (stack.isNotEmpty) {
+      final (currentId, depth) = stack.removeLast();
+      if (depth > height) height = depth;
+      for (final child in childrenOf(currentId)) {
+        stack.add((child.id, depth + 1));
+      }
+    }
+    return height;
+  }
+
+  bool canCreateUnder(int? parentId) {
+    if (parentId == null) return true;
+    return depthOf(parentId) + 2 <= maxDepth;
+  }
+
+  bool canPlaceCategory(int categoryId, int? parentId) {
+    if (parentId == null) return subtreeHeight(categoryId) + 1 <= maxDepth;
+    if (parentId == categoryId || descendantIds(categoryId).contains(parentId)) {
+      return false;
+    }
+    return depthOf(parentId) + 2 + subtreeHeight(categoryId) <= maxDepth;
+  }
 
   int depthOf(int id) => _depthOf[id] ?? 0;
 
