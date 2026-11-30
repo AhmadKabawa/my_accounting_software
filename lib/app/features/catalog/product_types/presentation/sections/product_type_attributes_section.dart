@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -38,10 +39,11 @@ class ProductTypeAttributesSection extends StatelessWidget {
     final cubit = context.read<ProductTypeDetailsCubit>();
     final optionState = state.optionState(ProductTypeDetailsSection.attributes);
     final sectionState = state.section(ProductTypeDetailsSection.attributes);
-    final tableWidget = AppDataTable<ProductTypeAttributeLink>(
+    final tableWidget = ProductTypeLinkDataTable<ProductTypeAttributeLink>(
       columns: [
         DataTableColumn(
           labelKey: ProductTypesKeys.attributes,
+          sortKey: 'name',
           priority: DataTableColumnPriority.primary,
           flex: 2,
           cellBuilder: (_, item) => Column(
@@ -57,6 +59,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.dataType,
+          sortKey: 'type',
           cellBuilder: (_, item) => AppText.raw(item.dataType),
         ),
         DataTableColumn(
@@ -84,10 +87,14 @@ class ProductTypeAttributesSection extends StatelessWidget {
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.sortOrder,
+          sortKey: 'order',
           cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
         ),
       ],
       rows: state.attributes,
+      searchText: (item) => '${item.name} ${item.code} ${item.dataType}',
+      compare: (a, b, key) => switch (key) { 'name' => a.name.compareTo(b.name), 'type' => a.dataType.compareTo(b.dataType), 'order' => a.sortOrder.compareTo(b.sortOrder), _ => 0 },
+      onBulkRemove: canManage ? (ids) => cubit.removeAttributes(ids.cast<int>().toSet()) : null,
       rowId: (item) => item.attributeId,
       rowActionsBuilder: canManage
           ? (context, item) => AppIconButton(
@@ -165,73 +172,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
             )
           else
             context.ui.grid.widget(
-              mobile: (context) =>
-                  ProductTypeLinkCards<ProductTypeAttributeLink>(
-                    rows: state.attributes,
-                    itemBuilder: (context, item) => AppCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppText.raw(item.name, type: AppTextType.titleSmall),
-                          AppText.raw(item.code, type: AppTextType.labelSmall),
-                          AppText.raw(
-                            item.dataType,
-                            type: AppTextType.bodySmall,
-                          ),
-                          if (canManage)
-                            AppSwitch(
-                              value: item.isRequired,
-                              labelKey: ProductTypesKeys.isRequired,
-                              onChanged:
-                                  state.processing.contains(
-                                    'attribute-${item.attributeId}',
-                                  )
-                                  ? null
-                                  : (value) => cubit.updateAttribute(
-                                      item,
-                                      isRequired: value,
-                                    ),
-                              loading: state.processing.contains(
-                                'attribute-${item.attributeId}',
-                              ),
-                            )
-                          else if (item.isRequired)
-                            const AppBadge(
-                              label: ProductTypesKeys.isRequired,
-                              tone: AppBadgeTone.warning,
-                              size: AppBadgeSize.small,
-                            )
-                          else
-                            const AppText(ProductTypesKeys.optional),
-                          AppText(
-                            ProductTypesKeys.sortOrder,
-                            type: AppTextType.labelSmall,
-                          ),
-                          AppText.raw(
-                            item.sortOrder.toString(),
-                            type: AppTextType.bodySmall,
-                          ),
-                          if (canManage)
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: AppIconButton(
-                                AppIcons.close,
-                                tooltipKey: ProductTypesKeys.removeLink,
-                                onPressed:
-                                    state.processing.contains(
-                                      'attribute-${item.attributeId}',
-                                    )
-                                    ? null
-                                    : () => confirmProductTypeLinkRemoval(
-                                        context,
-                                        () => cubit.removeAttribute(item),
-                                      ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
+              mobile: (_) => tableWidget,
               tablet: (_) => tableWidget,
               desktop: (_) => tableWidget,
             ),
