@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -114,7 +116,7 @@ class _ProductTypeLinkDataTableState<T>
           onChanged: (_) => setState(() => _page = 0),
         ),
         if (widget.onBulkRemove != null && _selectedIds.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          context.ui.spacing.gap(AppSpacing.sm),
           Row(
             children: [
               Expanded(child: AppText.raw(_selectedIds.length.toString())),
@@ -158,18 +160,18 @@ class _ProductTypeLinkDataTableState<T>
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            IconButton(
-              tooltip: 'Previous page',
+            AppIconButton(
+              AppIcons.chevronStart,
+              tooltipKey: ProductTypesKeys.previousPage,
               onPressed: safePage == 0 ? null : () => setState(() => _page--),
-              icon: const Icon(Icons.chevron_left),
             ),
             AppText.raw('${safePage + 1} / $pageCount'),
-            IconButton(
-              tooltip: 'Next page',
+            AppIconButton(
+              AppIcons.chevronEnd,
+              tooltipKey: ProductTypesKeys.nextPage,
               onPressed: safePage + 1 >= pageCount
                   ? null
                   : () => setState(() => _page++),
-              icon: const Icon(Icons.chevron_right),
             ),
           ],
         ),
