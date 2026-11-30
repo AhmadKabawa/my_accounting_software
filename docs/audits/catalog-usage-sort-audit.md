@@ -20,6 +20,7 @@ The repository already contains core widgets `AppDataTable`, `CrudDataSection`, 
 
 ## Verification
 
-- Source audit and targeted test updates completed.
-- CI is requested through a Draft PR; results must be reviewed before calling this change verified.
+- Source audit and targeted query-test updates completed.
+- The first Draft-PR CI run failed during `flutter analyze` because the existing `AppStepper` const constructor evaluated `steps.length` in a constant expression. The assertion was moved to the widget build path in a follow-up commit; the rerun is pending.
+- The selected-link table wrapper and per-section bulk-delete flow are not implemented in this branch yet; this audit must not be read as claiming that part is complete.
 - No database or migration files were changed.
