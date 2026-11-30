@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -35,12 +36,21 @@ class ProductTypeSizeGroupCard extends StatelessWidget {
         else const AppText(CommonKeys.noValue),
         if (link.genderName != null) AppText.raw(link.genderName!)
         else const AppText(CommonKeys.noValue),
-        AppSwitch(
-          value: link.isDefault,
-          labelKey: ProductTypesKeys.isDefault,
-          onChanged: canManage && !processing ? onDefaultChanged : null,
-          loading: processing,
-        ),
+        if (canManage)
+          AppSwitch(
+            value: link.isDefault,
+            labelKey: ProductTypesKeys.isDefault,
+            onChanged: !processing ? onDefaultChanged : null,
+            loading: processing,
+          )
+        else if (link.isDefault)
+          const AppBadge(
+            label: ProductTypesKeys.isDefault,
+            tone: AppBadgeTone.neutral,
+            size: AppBadgeSize.small,
+          )
+        else
+          const AppText(ProductTypesKeys.notDefault),
         AppText.raw(link.sortOrder.toString(), type: AppTextType.bodySmall),
         if (canManage)
           Align(
