@@ -432,8 +432,10 @@ class _PersistedDoubleSidebar extends StatefulWidget {
 }
 
 class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
-  late bool _collapsed = widget.overlay;
+  late bool _collapsed =
+      widget.overlay || (widget.collapsible && widget.preferFolded);
   bool _restored = false;
+  bool _sidebarInteracted = false;
   Set<String> _closedGroups = const {};
   late int _panelIndex = widget.activeIndex;
   Set<int> _dirtyBranches = const {};
@@ -493,7 +495,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     final railLabels = await settings?.getSidebarRailLabels() ?? false;
     if (!mounted) return;
     setState(() {
-      _collapsed = collapsed;
+      if (!_sidebarInteracted) _collapsed = collapsed;
       _closedGroups = closed;
       _railLabels = railLabels;
       _restored = true;
@@ -531,6 +533,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   }
 
   Future<void> _toggle() async {
+    _sidebarInteracted = true;
     final collapsed = !_collapsed;
     setState(() => _collapsed = collapsed);
     if (!widget.overlay) {
@@ -544,12 +547,10 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       widget.items[index].children.isNotEmpty;
 
   void _onItem(int index) {
-    if (!_restored) {
-      widget.onIndexChanged(index);
-      return;
-    }
-
     if (_hasPanel(index)) {
+      // Preferences are restored asynchronously. Keep module selection and
+      // panel visibility semantics intact even if the user taps immediately.
+      _sidebarInteracted = true;
       if (index != _panelIndex) {
         setState(() => _panelIndex = index);
         if (_collapsed && widget.collapsible) _toggle();
@@ -576,6 +577,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
 
   void _onDoubleTap(int index) {
     if (!_hasPanel(index)) return;
+    _sidebarInteracted = true;
     if (_panelIndex != index) setState(() => _panelIndex = index);
     if (_collapsed && widget.collapsible) _toggle();
     // The explicit double-tap gesture is the shortcut to the module overview.
