@@ -17,6 +17,7 @@ void main() {
     expect(ProductTypeSortField.tryParse('name'), ProductTypeSortField.name);
     expect(ProductTypeSortField.tryParse('missing'), isNull);
     expect(ProductTypeSortField.tryParse('usage'), isNull);
+    expect(ProductTypeSortField.values, hasLength(2));
     expect(
       ProductTypeEndpoints.orderFor(const ProductTypeListQuery()),
       'sort_order.asc,name.asc,id.asc',
