@@ -210,6 +210,33 @@ void main() {
     );
   });
 
+  testWidgets(
+    'active child has one fill and no tree line or parent indicator',
+    (tester) async {
+      await _pump(tester, activeIndex: 1, activePath: '/catalog/brands');
+
+      final treeLines = find.byWidgetPredicate((widget) {
+        if (widget is! DecoratedBox ||
+            widget.decoration is! BoxDecoration) {
+          return false;
+        }
+        final border = (widget.decoration as BoxDecoration).border;
+        return border is BorderDirectional && border.start != BorderSide.none;
+      });
+      expect(treeLines, findsNothing);
+
+      final scheme = Theme.of(
+        tester.element(find.byType(AppSidebar)),
+      ).colorScheme;
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Material && widget.color == scheme.primaryContainer,
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('only one list is open: choosing another page closes it', (
     tester,
   ) async {
