@@ -16,11 +16,13 @@ Audit limited to existing catalog modules. No database schema, migrations, or da
 
 ## Existing reusable UI
 
-The repository already contains core widgets `AppDataTable`, `CrudDataSection`, and the generic `CrudListConfig`/CRUD flow system. The product-type relationship panels are detail sub-sections rather than standalone CRUD list screens, so a separate `product_type_link_data_table.dart` has not yet been added or wired in this change. The existing `AppDataTable` is the appropriate core table primitive to compose if those panels are extended with local search, page-size-8 pagination, cross-page selection, and bulk-delete confirmation.
+The repository already contains core widgets `AppDataTable`, `CrudDataSection`, and the generic `CrudListConfig`/CRUD flow system. `AppDataTable` is the core table primitive and is now composed by `product_type_link_data_table.dart`, a reusable local relationship-table wrapper used by the size-group, attribute, and option-set panels. It provides local search, local column sorting, eight-row pagination, selection retained across pages, and a confirmed bulk-remove action. The existing CRUD entities remain unchanged.
 
 ## Verification
 
 - Source audit and targeted query-test updates completed.
 - The first Draft-PR CI run failed during `flutter analyze` because the existing `AppStepper` const constructor evaluated `steps.length` in a constant expression. The assertion was moved to the widget build path in a follow-up commit; the rerun is pending.
-- The selected-link table wrapper and per-section bulk-delete flow are not implemented in this branch yet; this audit must not be read as claiming that part is complete.
+- Bulk removal is wired through Cubit, repository, and remote data source. Each PostgREST DELETE is constrained by `product_type_id` and an `in.(...)` filter on the relevant link-row key (`id`, `attribute_id`, or `option_set_id`); it targets only the three relationship tables and never the linked master entities.
+- Added remote data-source tests asserting endpoint scope, filter keys, ID lists, and the empty-list no-op.
+- CI verification remains pending; do not treat this report as evidence of a passing run.
 - No database or migration files were changed.
