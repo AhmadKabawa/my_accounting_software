@@ -1,6 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/colors/domain/color_hue.dart';
 
+String _hexAtHue(double hue, {double saturation = 1, double lightness = .5}) {
+  final chroma = (1 - (2 * lightness - 1).abs()) * saturation;
+  final section = hue / 60;
+  final x = chroma * (1 - (section % 2 - 1).abs());
+  final (red, green, blue) = switch (section.floor()) {
+    0 => (chroma, x, 0.0),
+    1 => (x, chroma, 0.0),
+    2 => (0.0, chroma, x),
+    3 => (0.0, x, chroma),
+    4 => (x, 0.0, chroma),
+    _ => (chroma, 0.0, x),
+  };
+  final match = lightness - chroma / 2;
+  String channel(double value) =>
+      ((value + match) * 255).round().toRadixString(16).padLeft(2, '0');
+  return '#${channel(red)}${channel(green)}${channel(blue)}'.toUpperCase();
+}
+
 void main() {
   group('hexToHsl', () {
     test('normalizes six and three digit HEX values', () {
@@ -52,6 +70,33 @@ void main() {
       expect(classifyFamily(null), ColorFamily.unspecified);
       expect(classifyFamily('not-hex'), ColorFamily.unspecified);
     });
+  });
+
+  test('classifies every documented Hue boundary into the next band', () {
+    final cases = <(double, ColorFamily)>[
+      (345, ColorFamily.red),
+      (15, ColorFamily.orange),
+      (40, ColorFamily.yellow),
+      (65, ColorFamily.green),
+      (165, ColorFamily.turquoise),
+      (190, ColorFamily.cyan),
+      (210, ColorFamily.blue),
+      (255, ColorFamily.violet),
+      (290, ColorFamily.pinkPurple),
+    ];
+
+    for (final (hue, family) in cases) {
+      expect(classifyFamily(_hexAtHue(hue)), family, reason: 'Hue $hue');
+    }
+  });
+
+  test('uses neutral thresholds before chromatic Hue bands', () {
+    expect(
+      classifyFamily(_hexAtHue(120, saturation: .09)),
+      ColorFamily.gray,
+    );
+    expect(classifyFamily('#141414'), ColorFamily.black);
+    expect(classifyFamily('#F7F7F7'), ColorFamily.white);
   });
 
   group('matchesHexQuery', () {
