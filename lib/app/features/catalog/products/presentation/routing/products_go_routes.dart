@@ -8,7 +8,9 @@ List<RouteBase> buildProductsGoRoutes() => [
     name: ProductsRoutes.products.name,
     pageBuilder: (context, state) => NoTransitionPage(
       child: ProductsScreen(
-        initialQuery: ProductsRoutes.fromQueryParameters(state.uri.queryParameters),
+        initialQuery: ProductsRoutes.fromQueryParameters(
+          state.uri.queryParameters,
+        ),
       ),
     ),
   ),

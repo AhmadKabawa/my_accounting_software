@@ -26,9 +26,7 @@ class ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     final rawId = json['id'];
-    final id = rawId is int
-        ? rawId
-        : int.tryParse(rawId?.toString() ?? '');
+    final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
     final name = _string(json['name']);
     if (id == null) throw const FormatException('Invalid product id');
     if (name == null || name.trim().isEmpty) {

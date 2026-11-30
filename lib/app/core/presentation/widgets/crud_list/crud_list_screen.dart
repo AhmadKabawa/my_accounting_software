@@ -46,14 +46,15 @@ class CrudListScreen<
       ],
       child: BlocListener<C, PagedListState<T, Q>>(
         listenWhen: (previous, current) => previous.query != current.query,
-        listener: (context, state) => config.onQueryChanged?.call(context, state.query),
+        listener: (context, state) =>
+            config.onQueryChanged?.call(context, state.query),
         child: BlocEffectListener<E, C>(
-        onEffect: (context, effect) {
-          if (config.isMutationEffect?.call(effect) ?? true) {
-            config.onMutated?.call(context);
-          }
-        },
-        child: _CrudListBody<T, Q, C, E>(config: config),
+          onEffect: (context, effect) {
+            if (config.isMutationEffect?.call(effect) ?? true) {
+              config.onMutated?.call(context);
+            }
+          },
+          child: _CrudListBody<T, Q, C, E>(config: config),
         ),
       ),
     );
@@ -200,7 +201,8 @@ class _CrudListBody<
                     showRowActions: config.capabilities.showRowActions,
                     onPageSizeChanged: config.onPageSizeChanged == null
                         ? null
-                        : (pageSize) => config.onPageSizeChanged!(cubit, pageSize),
+                        : (pageSize) =>
+                              config.onPageSizeChanged!(cubit, pageSize),
                   ),
                 ),
           ),

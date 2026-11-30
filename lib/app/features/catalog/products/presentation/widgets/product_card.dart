@@ -23,12 +23,31 @@ class ProductCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppText.raw(product.name, type: AppTextType.titleSmall, maxLines: 2),
+              AppText.raw(
+                product.name,
+                type: AppTextType.titleSmall,
+                maxLines: 2,
+              ),
               if (product.modelCode case final modelCode?)
-                Directionality(textDirection: TextDirection.ltr, child: AppText.raw(modelCode)),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: AppText.raw(modelCode),
+                ),
               ProductStatusBadge(product.status),
-              AppText.raw(product.brandName ?? ProductsKeys.unavailable.tr(context: context)),
-              AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': product.variantCount?.toString() ?? ProductsKeys.unavailable.tr(context: context)})),
+              AppText.raw(
+                product.brandName ??
+                    ProductsKeys.unavailable.tr(context: context),
+              ),
+              AppText.raw(
+                ProductsKeys.variantCountLabel.tr(
+                  context: context,
+                  namedArgs: {
+                    'count':
+                        product.variantCount?.toString() ??
+                        ProductsKeys.unavailable.tr(context: context),
+                  },
+                ),
+              ),
             ],
           ),
         ),

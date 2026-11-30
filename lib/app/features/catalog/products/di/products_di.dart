@@ -11,12 +11,29 @@ import 'package:accounting_software/app/features/catalog/products/domain/reposit
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+
 void initProductsDI() {
-  sl.registerLazySingleton<CatalogLookupRemoteDataSource>(() => CatalogLookupRemoteDataSourceImpl(sl<IApiClient>()));
-  sl.registerLazySingleton<CatalogLookupRepository>(() => CatalogLookupRepositoryImpl(sl<CatalogLookupRemoteDataSource>()));
-  sl.registerLazySingleton(() => GetCatalogLookupUseCase(sl<CatalogLookupRepository>()));
-  sl.registerLazySingleton<ProductsRemoteDataSource>(() => ProductsRemoteDataSourceImpl(sl<IApiClient>()));
-  sl.registerLazySingleton<ProductsRepository>(() => ProductsRepositoryImpl(sl<ProductsRemoteDataSource>()));
+  sl.registerLazySingleton<CatalogLookupRemoteDataSource>(
+    () => CatalogLookupRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<CatalogLookupRepository>(
+    () => CatalogLookupRepositoryImpl(sl<CatalogLookupRemoteDataSource>()),
+  );
+  sl.registerLazySingleton(
+    () => GetCatalogLookupUseCase(sl<CatalogLookupRepository>()),
+  );
+  sl.registerLazySingleton<ProductsRemoteDataSource>(
+    () => ProductsRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<ProductsRepository>(
+    () => ProductsRepositoryImpl(sl<ProductsRemoteDataSource>()),
+  );
   sl.registerLazySingleton(() => GetProductsUseCase(sl<ProductsRepository>()));
-  sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>((query, _) => ProductsListCubit(getProducts: sl<GetProductsUseCase>(), flashMessages: sl(), initialQuery: query));
+  sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>(
+    (query, _) => ProductsListCubit(
+      getProducts: sl<GetProductsUseCase>(),
+      flashMessages: sl(),
+      initialQuery: query,
+    ),
+  );
 }

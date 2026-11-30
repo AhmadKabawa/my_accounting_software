@@ -100,8 +100,7 @@ void _registerDependencies(
 
 Widget _screen() => BlocProvider<AccessCubit>(
   create: (_) =>
-      AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))
-        ..load(),
+      AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))..load(),
   child: const Scaffold(body: ProductsScreen()),
 );
 
@@ -110,16 +109,14 @@ void main() {
     for (final width in [360.0, 600.0, 900.0, 1200.0]) {
       for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
         for (final dark in [false, true]) {
-          final textScale =
-              locale.languageCode == 'ar' && width <= 600 ? 1.5 : 1.0;
+          final textScale = locale.languageCode == 'ar' && width <= 600
+              ? 1.5
+              : 1.0;
           testWidgets(
             'products list $locale $width $direction dark=$dark scale=$textScale',
             (tester) async {
               useTranslations(locale);
-              _registerDependencies(
-                _ProductsRepository(),
-                _LookupRepository(),
-              );
+              _registerDependencies(_ProductsRepository(), _LookupRepository());
               addTearDown(() async => sl.reset());
 
               await pumpScreenMatrix(

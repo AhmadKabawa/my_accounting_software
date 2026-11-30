@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
+
 void main() {
   group('ProductListQuery', () {
     test('search resets pagination and marks filters active', () {
@@ -10,7 +11,13 @@ void main() {
       expect(next.hasActiveFilters, isTrue);
     });
     test('cleared query restores filters and keeps sort choice', () {
-      const query = ProductListQuery(productTypeId: 7, brandId: 3, status: ProductStatusFilter.archived, sortField: ProductSortField.createdAt, sortAscending: false);
+      const query = ProductListQuery(
+        productTypeId: 7,
+        brandId: 3,
+        status: ProductStatusFilter.archived,
+        sortField: ProductSortField.createdAt,
+        sortAscending: false,
+      );
       final cleared = query.cleared();
       expect(cleared.hasActiveFilters, isFalse);
       expect(cleared.sortField, ProductSortField.createdAt);

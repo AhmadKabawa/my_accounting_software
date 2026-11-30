@@ -13,7 +13,11 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
 class ProductsFilterControls extends StatefulWidget {
-  const ProductsFilterControls({super.key, required this.query, required this.cubit});
+  const ProductsFilterControls({
+    super.key,
+    required this.query,
+    required this.cubit,
+  });
   final ProductListQuery query;
   final ProductsListCubit cubit;
 
@@ -36,10 +40,20 @@ class _ProductsFilterControlsState extends State<ProductsFilterControls> {
           final results = snapshot.data;
           final typeResult = results == null ? null : results[0];
           final brandResult = results == null ? null : results[1];
-          final types = typeResult?.fold((_) => <CatalogLookup>[], (items) => items) ?? const <CatalogLookup>[];
-          final brands = brandResult?.fold((_) => <CatalogLookup>[], (items) => items) ?? const <CatalogLookup>[];
-          final typeError = typeResult?.fold((failure) => failure.messageKey, (_) => null);
-          final brandError = brandResult?.fold((failure) => failure.messageKey, (_) => null);
+          final types =
+              typeResult?.fold((_) => <CatalogLookup>[], (items) => items) ??
+              const <CatalogLookup>[];
+          final brands =
+              brandResult?.fold((_) => <CatalogLookup>[], (items) => items) ??
+              const <CatalogLookup>[];
+          final typeError = typeResult?.fold(
+            (failure) => failure.messageKey,
+            (_) => null,
+          );
+          final brandError = brandResult?.fold(
+            (failure) => failure.messageKey,
+            (_) => null,
+          );
           return Wrap(
             spacing: context.ui.spacing.value(AppSpacing.sm),
             runSpacing: context.ui.spacing.value(AppSpacing.sm),
@@ -50,7 +64,9 @@ class _ProductsFilterControlsState extends State<ProductsFilterControls> {
                 optionLabel: (option) => option.name,
                 value: _lookupById(types, widget.query.productTypeId),
                 loading: snapshot.connectionState != ConnectionState.done,
-                errorKey: typeError ?? (snapshot.hasError ? ProductsKeys.lookupError : null),
+                errorKey:
+                    typeError ??
+                    (snapshot.hasError ? ProductsKeys.lookupError : null),
                 allOptionLabel: CatalogUiKeys.allOptions,
                 onChanged: widget.cubit.setProductType,
               ),
@@ -60,17 +76,27 @@ class _ProductsFilterControlsState extends State<ProductsFilterControls> {
                 optionLabel: (option) => option.name,
                 value: _lookupById(brands, widget.query.brandId),
                 loading: snapshot.connectionState != ConnectionState.done,
-                errorKey: brandError ?? (snapshot.hasError ? ProductsKeys.lookupError : null),
+                errorKey:
+                    brandError ??
+                    (snapshot.hasError ? ProductsKeys.lookupError : null),
                 allOptionLabel: CatalogUiKeys.allOptions,
                 onChanged: widget.cubit.setBrand,
               ),
               SearchableDropdown<ProductStatusFilter>(
-                options: const [ProductStatusFilter.draft, ProductStatusFilter.published, ProductStatusFilter.archived],
+                options: const [
+                  ProductStatusFilter.draft,
+                  ProductStatusFilter.published,
+                  ProductStatusFilter.archived,
+                ],
                 labelKey: ProductsKeys.status,
-                optionLabel: (value) => _filterStatusKey(value).tr(context: context),
-                value: widget.query.status == ProductStatusFilter.all ? null : widget.query.status,
+                optionLabel: (value) =>
+                    _filterStatusKey(value).tr(context: context),
+                value: widget.query.status == ProductStatusFilter.all
+                    ? null
+                    : widget.query.status,
                 allOptionLabel: CatalogUiKeys.allOptions,
-                onChanged: (value) => widget.cubit.setStatus(value ?? ProductStatusFilter.all),
+                onChanged: (value) =>
+                    widget.cubit.setStatus(value ?? ProductStatusFilter.all),
               ),
             ],
           );

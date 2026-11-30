@@ -7,7 +7,8 @@ abstract final class ProductsRoutes {
   static const List<RouteItem> all = [products];
 
   static ProductListQuery fromQueryParameters(Map<String, String> parameters) {
-    final page = int.tryParse(parameters['page'] ?? '') ?? AppConfig.defaultPage;
+    final page =
+        int.tryParse(parameters['page'] ?? '') ?? AppConfig.defaultPage;
     final requestedPageSize = int.tryParse(parameters['pageSize'] ?? '');
     final pageSize = AppConfig.resolvePageSize(requestedPageSize);
     return ProductListQuery(

@@ -37,6 +37,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
 
   final Color canvas;
   final Color surface;
+
   /// Always-white backing for transparent catalog/product imagery.
   final Color imageSurface;
   final Color tableHeaderBand;

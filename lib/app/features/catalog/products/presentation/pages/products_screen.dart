@@ -27,132 +27,207 @@ import 'package:accounting_software/app/features/catalog/products/presentation/r
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 
 class ProductsScreen extends StatelessWidget {
-  const ProductsScreen({super.key, this.initialQuery = const ProductListQuery()});
+  const ProductsScreen({
+    super.key,
+    this.initialQuery = const ProductListQuery(),
+  });
 
   final ProductListQuery initialQuery;
 
-  CrudListConfig<Product, ProductListQuery, ProductsListCubit, PagedMutationKind> _config(ProductListQuery query) =>
-      CrudListConfig<Product, ProductListQuery, ProductsListCubit, PagedMutationKind>(
-    screenId: 'catalog_products',
-    titleKey: ProductsKeys.title,
-    manageAccess: const Permission('catalog.manage'),
-    searchHintKey: ProductsKeys.searchHint,
-    addLabelKey: ProductsKeys.add,
-    viewModes: [AppViewMode.table, AppViewMode.cards],
-    createCubit: () => sl<ProductsListCubit>(param1: query),
-    onPageSizeChanged: (cubit, pageSize) => cubit.setPageSize(pageSize),
-    onQueryChanged: (context, nextQuery) {
-      final currentUri = GoRouterState.of(context).uri;
-      final nextUri = currentUri.replace(queryParameters: ProductsRoutes.queryParameters(nextQuery));
-      if (nextUri != currentUri) GoRouter.of(context).replace(nextUri.toString());
-    },
-    rowId: (product) => product.id,
-    itemLabel: (product) => product.name,
-    sort: CrudSortConfig<ProductListQuery, ProductsListCubit>(
-      options: const [
-        FilterBarSortOption(key: 'name', label: ProductsKeys.productName),
-        FilterBarSortOption(key: 'createdAt', label: ProductsKeys.sortByCreated),
-      ],
-      current: (query) => [FilterBarSort(query.sortField.name, query.sortAscending)],
-      tableKey: (query) => query.sortField == ProductSortField.name ? 'name' : null,
-      tableAscending: (query) => query.sortAscending,
-      apply: (cubit, sorts) {
-        if (sorts.isEmpty) return;
-        final sort = sorts.first;
-        final field = ProductSortField.values.firstWhere(
-          (value) => value.name == sort.key,
-          orElse: () => ProductSortField.name,
-        );
-        cubit.setSort(field, sort.ascending);
-      },
-      applyTable: (cubit, sort) => cubit.setSort(ProductSortField.name, sort.ascending),
-    ),
-    filterControls: (slot) => [
-      ProductsFilterControls(query: slot.state.query, cubit: slot.cubit),
-    ],
-    activeFilters: (slot) => [
-      if (slot.state.query.productTypeId != null)
-        FilterBarFilter(id: 'productType', label: ProductsKeys.productType, value: slot.state.query.productTypeLabel ?? ProductsKeys.unavailable.tr(context: slot.context), onRemove: () => slot.cubit.setProductType(null)),
-      if (slot.state.query.brandId != null)
-        FilterBarFilter(id: 'brand', label: ProductsKeys.brand, value: slot.state.query.brandLabel ?? ProductsKeys.unavailable.tr(context: slot.context), onRemove: () => slot.cubit.setBrand(null)),
-      if (slot.state.query.status != ProductStatusFilter.all)
-        FilterBarFilter(
-          id: 'status',
-          label: ProductsKeys.status,
-          value: _productFilterStatusKey(slot.state.query.status).tr(context: slot.context),
-          onRemove: () => slot.cubit.setStatus(ProductStatusFilter.all),
+  CrudListConfig<
+    Product,
+    ProductListQuery,
+    ProductsListCubit,
+    PagedMutationKind
+  >
+  _config(ProductListQuery query) =>
+      CrudListConfig<
+        Product,
+        ProductListQuery,
+        ProductsListCubit,
+        PagedMutationKind
+      >(
+        screenId: 'catalog_products',
+        titleKey: ProductsKeys.title,
+        manageAccess: const Permission('catalog.manage'),
+        searchHintKey: ProductsKeys.searchHint,
+        addLabelKey: ProductsKeys.add,
+        viewModes: [AppViewMode.table, AppViewMode.cards],
+        createCubit: () => sl<ProductsListCubit>(param1: query),
+        onPageSizeChanged: (cubit, pageSize) => cubit.setPageSize(pageSize),
+        onQueryChanged: (context, nextQuery) {
+          final currentUri = GoRouterState.of(context).uri;
+          final nextUri = currentUri.replace(
+            queryParameters: ProductsRoutes.queryParameters(nextQuery),
+          );
+          if (nextUri != currentUri)
+            GoRouter.of(context).replace(nextUri.toString());
+        },
+        rowId: (product) => product.id,
+        itemLabel: (product) => product.name,
+        sort: CrudSortConfig<ProductListQuery, ProductsListCubit>(
+          options: const [
+            FilterBarSortOption(key: 'name', label: ProductsKeys.productName),
+            FilterBarSortOption(
+              key: 'createdAt',
+              label: ProductsKeys.sortByCreated,
+            ),
+          ],
+          current: (query) => [
+            FilterBarSort(query.sortField.name, query.sortAscending),
+          ],
+          tableKey: (query) =>
+              query.sortField == ProductSortField.name ? 'name' : null,
+          tableAscending: (query) => query.sortAscending,
+          apply: (cubit, sorts) {
+            if (sorts.isEmpty) return;
+            final sort = sorts.first;
+            final field = ProductSortField.values.firstWhere(
+              (value) => value.name == sort.key,
+              orElse: () => ProductSortField.name,
+            );
+            cubit.setSort(field, sort.ascending);
+          },
+          applyTable: (cubit, sort) =>
+              cubit.setSort(ProductSortField.name, sort.ascending),
         ),
-    ],
-    breadcrumb: (_) => AppBreadcrumb(items: [
-      AppBreadcrumbItem(label: NavKeys.catalog),
-      const AppBreadcrumbItem(label: ProductsKeys.title),
-    ]),
-    dataSection: (data) => CrudDataSection<Product, ProductListQuery, ProductsListCubit>(
-      data: data,
-      columns: [
-        DataTableColumn(
-          labelKey: ProductsKeys.productName,
-          sortKey: 'name',
-          priority: DataTableColumnPriority.primary,
-          cellBuilder: (context, item) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [ProductPrimaryImage(item.primaryImageUrl), context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
-              if (item.modelCode case final modelCode?)
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: AppText.raw(modelCode, type: AppTextType.labelSmall),
+        filterControls: (slot) => [
+          ProductsFilterControls(query: slot.state.query, cubit: slot.cubit),
+        ],
+        activeFilters: (slot) => [
+          if (slot.state.query.productTypeId != null)
+            FilterBarFilter(
+              id: 'productType',
+              label: ProductsKeys.productType,
+              value:
+                  slot.state.query.productTypeLabel ??
+                  ProductsKeys.unavailable.tr(context: slot.context),
+              onRemove: () => slot.cubit.setProductType(null),
+            ),
+          if (slot.state.query.brandId != null)
+            FilterBarFilter(
+              id: 'brand',
+              label: ProductsKeys.brand,
+              value:
+                  slot.state.query.brandLabel ??
+                  ProductsKeys.unavailable.tr(context: slot.context),
+              onRemove: () => slot.cubit.setBrand(null),
+            ),
+          if (slot.state.query.status != ProductStatusFilter.all)
+            FilterBarFilter(
+              id: 'status',
+              label: ProductsKeys.status,
+              value: _productFilterStatusKey(
+                slot.state.query.status,
+              ).tr(context: slot.context),
+              onRemove: () => slot.cubit.setStatus(ProductStatusFilter.all),
+            ),
+        ],
+        breadcrumb: (_) => AppBreadcrumb(
+          items: [
+            AppBreadcrumbItem(label: NavKeys.catalog),
+            const AppBreadcrumbItem(label: ProductsKeys.title),
+          ],
+        ),
+        dataSection: (data) =>
+            CrudDataSection<Product, ProductListQuery, ProductsListCubit>(
+              data: data,
+              columns: [
+                DataTableColumn(
+                  labelKey: ProductsKeys.productName,
+                  sortKey: 'name',
+                  priority: DataTableColumnPriority.primary,
+                  cellBuilder: (context, item) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          ProductPrimaryImage(item.primaryImageUrl),
+                          context.ui.spacing.gap(
+                            AppSpacing.sm,
+                            axis: Axis.horizontal,
+                          ),
+                          Expanded(child: AppText.raw(item.name, maxLines: 2)),
+                        ],
+                      ),
+                      if (item.modelCode case final modelCode?)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: AppText.raw(
+                            modelCode,
+                            type: AppTextType.labelSmall,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
+                DataTableColumn(
+                  labelKey: ProductsKeys.status,
+                  cellBuilder: (_, item) => ProductStatusBadge(item.status),
+                ),
+                DataTableColumn(
+                  labelKey: ProductsKeys.brand,
+                  cellBuilder: (context, item) => AppText.raw(
+                    item.brandName ??
+                        ProductsKeys.unavailable.tr(context: context),
+                  ),
+                ),
+                DataTableColumn(
+                  labelKey: ProductsKeys.productType,
+                  priority: DataTableColumnPriority.hiddenOnMobile,
+                  cellBuilder: (context, item) => AppText.raw(
+                    item.productTypeName ??
+                        ProductsKeys.unavailable.tr(context: context),
+                  ),
+                ),
+                DataTableColumn(
+                  labelKey: ProductsKeys.category,
+                  priority: DataTableColumnPriority.hiddenOnMobile,
+                  cellBuilder: (context, item) => AppText.raw(
+                    item.primaryCategoryName ??
+                        ProductsKeys.unavailable.tr(context: context),
+                  ),
+                ),
+                DataTableColumn(
+                  labelKey: ProductsKeys.variants,
+                  numeric: true,
+                  cellBuilder: (context, item) => AppText.raw(
+                    ProductsKeys.variantCountLabel.tr(
+                      context: context,
+                      namedArgs: {
+                        'count':
+                            item.variantCount?.toString() ??
+                            ProductsKeys.unavailable.tr(context: context),
+                      },
+                    ),
+                  ),
+                ),
+              ],
+              labels: const CrudLabels(edit: ProductsKeys.productName),
+              cardBuilder: (_, item) => ProductCard(item),
+              icon: AppIcons.brands,
+              emptyTitleKey: ProductsKeys.empty,
+              emptyDescriptionKey: ProductsKeys.emptyDescription,
+              noResultsTitleKey: ProductsKeys.noResults,
+              noResultsDescriptionKey: ProductsKeys.noResultsDescription,
+            ),
+        capabilities: const CrudCapabilities(
+          showAddAction: false,
+          showRowActions: false,
+          duplicate: false,
+          bulkSelection: false,
         ),
-        DataTableColumn(
-          labelKey: ProductsKeys.status,
-          cellBuilder: (_, item) => ProductStatusBadge(item.status),
-        ),
-        DataTableColumn(
-          labelKey: ProductsKeys.brand,
-          cellBuilder: (context, item) => AppText.raw(item.brandName ?? ProductsKeys.unavailable.tr(context: context)),
-        ),
-        DataTableColumn(
-          labelKey: ProductsKeys.productType,
-          priority: DataTableColumnPriority.hiddenOnMobile,
-          cellBuilder: (context, item) => AppText.raw(item.productTypeName ?? ProductsKeys.unavailable.tr(context: context)),
-        ),
-        DataTableColumn(
-          labelKey: ProductsKeys.category,
-          priority: DataTableColumnPriority.hiddenOnMobile,
-          cellBuilder: (context, item) => AppText.raw(item.primaryCategoryName ?? ProductsKeys.unavailable.tr(context: context)),
-        ),
-        DataTableColumn(
-          labelKey: ProductsKeys.variants,
-          numeric: true,
-          cellBuilder: (context, item) => AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': item.variantCount?.toString() ?? ProductsKeys.unavailable.tr(context: context)})),
-        ),
-      ],
-      labels: const CrudLabels(edit: ProductsKeys.productName),
-      cardBuilder: (_, item) => ProductCard(item),
-      icon: AppIcons.brands,
-      emptyTitleKey: ProductsKeys.empty,
-      emptyDescriptionKey: ProductsKeys.emptyDescription,
-      noResultsTitleKey: ProductsKeys.noResults,
-      noResultsDescriptionKey: ProductsKeys.noResultsDescription,
-    ),
-    capabilities: const CrudCapabilities(
-      showAddAction: false,
-      showRowActions: false,
-      duplicate: false,
-      bulkSelection: false,
-    ),
-  );
+      );
 
   @override
-  Widget build(BuildContext context) => CrudListScreen(config: _config(initialQuery));
+  Widget build(BuildContext context) =>
+      CrudListScreen(config: _config(initialQuery));
 }
 
-ProductsKeys _productFilterStatusKey(ProductStatusFilter status) => switch (status) {
-  ProductStatusFilter.all => ProductsKeys.allStatuses,
-  ProductStatusFilter.draft => ProductsKeys.draft,
-  ProductStatusFilter.published => ProductsKeys.published,
-  ProductStatusFilter.archived => ProductsKeys.archived,
-};
+ProductsKeys _productFilterStatusKey(ProductStatusFilter status) =>
+    switch (status) {
+      ProductStatusFilter.all => ProductsKeys.allStatuses,
+      ProductStatusFilter.draft => ProductsKeys.draft,
+      ProductStatusFilter.published => ProductsKeys.published,
+      ProductStatusFilter.archived => ProductsKeys.archived,
+    };

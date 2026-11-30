@@ -9,15 +9,30 @@ import 'package:accounting_software/app/features/catalog/products/data/models/pr
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
-class ProductsRepositoryImpl with RepositoryExecutor implements ProductsRepository {
+
+class ProductsRepositoryImpl
+    with RepositoryExecutor
+    implements ProductsRepository {
   const ProductsRepositoryImpl(this._remote);
   final ProductsRemoteDataSource _remote;
   @override
-  Future<Either<Failure, PaginatedResult<Product>>> getProducts(ProductListQuery query) => execute(() async {
+  Future<Either<Failure, PaginatedResult<Product>>> getProducts(
+    ProductListQuery query,
+  ) => execute(() async {
     final result = await _remote.getProducts(query);
     return switch (result) {
-      ApiSuccess<PaginatedResult<ProductModel>>(:final data) => Right(PaginatedResult<Product>(items: data.items.map((item) => item.toEntity()).toList(), totalCount: data.totalCount, currentPage: data.currentPage, totalPages: data.totalPages, isFromCache: data.isFromCache)),
-      ApiFailure<PaginatedResult<ProductModel>>(:final exception) => Left(ExceptionMapper.map(exception)),
+      ApiSuccess<PaginatedResult<ProductModel>>(:final data) => Right(
+        PaginatedResult<Product>(
+          items: data.items.map((item) => item.toEntity()).toList(),
+          totalCount: data.totalCount,
+          currentPage: data.currentPage,
+          totalPages: data.totalPages,
+          isFromCache: data.isFromCache,
+        ),
+      ),
+      ApiFailure<PaginatedResult<ProductModel>>(:final exception) => Left(
+        ExceptionMapper.map(exception),
+      ),
     };
   });
 }

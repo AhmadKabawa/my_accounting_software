@@ -14,7 +14,8 @@ class ProductPrimaryImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageUrl = url?.trim();
     final uri = imageUrl == null ? null : Uri.tryParse(imageUrl);
-    final hasPublicUrl = uri != null &&
+    final hasPublicUrl =
+        uri != null &&
         (uri.scheme == 'https' || uri.scheme == 'http') &&
         uri.hasAuthority;
     final size = AppComponentSize.large.of(context);
@@ -25,11 +26,7 @@ class ProductPrimaryImage extends StatelessWidget {
     );
     final Widget image;
     if (imageUrl != null && hasPublicUrl) {
-      image = AppImage.square(
-        imageUrl,
-        size: size,
-        errorWidget: fallback,
-      );
+      image = AppImage.square(imageUrl, size: size, errorWidget: fallback);
     } else {
       image = fallback;
     }
@@ -41,7 +38,9 @@ class ProductPrimaryImage extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: Theme.of(context).extension<AppSaasColors>()?.imageSurface ?? context.ui.theme.colors.surface,
+          color:
+              Theme.of(context).extension<AppSaasColors>()?.imageSurface ??
+              context.ui.theme.colors.surface,
           border: Border.all(color: context.ui.theme.colors.outlineVariant),
           borderRadius: BorderRadius.circular(radius),
         ),

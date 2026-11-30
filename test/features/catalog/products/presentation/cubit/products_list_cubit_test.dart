@@ -13,11 +13,18 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 
 class _ProductsRepository implements ProductsRepository {
   Either<Failure, PaginatedResult<Product>> response = Right(
-    const PaginatedResult<Product>(items: [], totalCount: 0, currentPage: 1, totalPages: 1),
+    const PaginatedResult<Product>(
+      items: [],
+      totalCount: 0,
+      currentPage: 1,
+      totalPages: 1,
+    ),
   );
   final queries = <ProductListQuery>[];
   @override
-  Future<Either<Failure, PaginatedResult<Product>>> getProducts(ProductListQuery query) async {
+  Future<Either<Failure, PaginatedResult<Product>>> getProducts(
+    ProductListQuery query,
+  ) async {
     queries.add(query);
     return response;
   }
@@ -28,12 +35,23 @@ void main() {
   late ProductsListCubit cubit;
   setUp(() {
     repository = _ProductsRepository();
-    cubit = ProductsListCubit(getProducts: GetProductsUseCase(repository), flashMessages: FlashMessages(), initialQuery: const ProductListQuery());
+    cubit = ProductsListCubit(
+      getProducts: GetProductsUseCase(repository),
+      flashMessages: FlashMessages(),
+      initialQuery: const ProductListQuery(),
+    );
   });
   tearDown(() async => cubit.close());
 
   test('loads the server page into ready state', () async {
-    repository.response = const Right(PaginatedResult<Product>(items: [Product(id: 5, name: 'Beach set', status: ProductStatus.draft)], totalCount: 13, currentPage: 1, totalPages: 2));
+    repository.response = const Right(
+      PaginatedResult<Product>(
+        items: [Product(id: 5, name: 'Beach set', status: ProductStatus.draft)],
+        totalCount: 13,
+        currentPage: 1,
+        totalPages: 2,
+      ),
+    );
     await cubit.load();
     expect(cubit.state.status, PagedListStatus.ready);
     expect(cubit.state.result?.totalCount, 13);
@@ -48,18 +66,21 @@ void main() {
     expect(repository.queries.last.status, ProductStatusFilter.archived);
   });
 
-  test('product type and brand filters retain their labels and reset page', () async {
-    await cubit.setProductType(const CatalogLookup(id: 3, name: 'Swimwear'));
-    expect(cubit.state.query.productTypeId, 3);
-    expect(cubit.state.query.productTypeLabel, 'Swimwear');
-    await cubit.setBrand(const CatalogLookup(id: 2, name: 'VAUDE'));
-    expect(cubit.state.query.brandId, 2);
-    expect(cubit.state.query.brandLabel, 'VAUDE');
-    expect(cubit.state.query.page, 1);
-    await cubit.setProductType(null);
-    expect(cubit.state.query.productTypeId, isNull);
-    expect(cubit.state.query.productTypeLabel, isNull);
-  });
+  test(
+    'product type and brand filters retain their labels and reset page',
+    () async {
+      await cubit.setProductType(const CatalogLookup(id: 3, name: 'Swimwear'));
+      expect(cubit.state.query.productTypeId, 3);
+      expect(cubit.state.query.productTypeLabel, 'Swimwear');
+      await cubit.setBrand(const CatalogLookup(id: 2, name: 'VAUDE'));
+      expect(cubit.state.query.brandId, 2);
+      expect(cubit.state.query.brandLabel, 'VAUDE');
+      expect(cubit.state.query.page, 1);
+      await cubit.setProductType(null);
+      expect(cubit.state.query.productTypeId, isNull);
+      expect(cubit.state.query.productTypeLabel, isNull);
+    },
+  );
 
   test('page-size changes reset to the first page and reload', () async {
     await cubit.load();
@@ -70,14 +91,19 @@ void main() {
   });
 
   test('does not report a delete success from the read-only list', () async {
-    final result = await cubit.deleteItem(const Product(id: 1, name: 'Test', status: ProductStatus.draft));
+    final result = await cubit.deleteItem(
+      const Product(id: 1, name: 'Test', status: ProductStatus.draft),
+    );
     expect(result.isLeft(), isTrue);
   });
 
-  test('keeps permission failures as failed state instead of empty data', () async {
-    repository.response = const Left(PermissionFailure());
-    await cubit.load();
-    expect(cubit.state.status, PagedListStatus.failed);
-    expect(cubit.state.failure, isA<PermissionFailure>());
-  });
+  test(
+    'keeps permission failures as failed state instead of empty data',
+    () async {
+      repository.response = const Left(PermissionFailure());
+      await cubit.load();
+      expect(cubit.state.status, PagedListStatus.failed);
+      expect(cubit.state.failure, isA<PermissionFailure>());
+    },
+  );
 }
