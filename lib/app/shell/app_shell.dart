@@ -385,10 +385,8 @@ class AppShell extends StatelessWidget {
 ///
 /// What a tap does (VS Code activity bar as the precedent):
 ///
-/// * the module you are on, at its root page: folds / unfolds its panel, no
-///   navigation (a module without sub-pages has nothing to fold: no-op);
-/// * the module you are on, deeper (a sub-page or a detail): goes back to the
-///   module's page and shows the panel;
+/// * the module you are on: preserves the current route; when the panel is
+///   collapsible, the icon toggles it without resetting the page;
 /// * another module: goes there and shows its panel if it has one;
 /// * the active page in the panel: folds the panel (focus mode); another page
 ///   navigates, and on a tablet the floating panel closes after the choice.
@@ -525,22 +523,24 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       widget.items[index].children.isNotEmpty;
 
   void _onItem(int index) {
+    // Selecting the current module is a panel affordance, not a navigation
+    // command. In particular, never reset a sub-page/detail to the module
+    // overview just because its rail icon was tapped.
+    if (index == widget.activeIndex) {
+      if (_restored && widget.collapsible && _hasPanel(index)) {
+        _toggle();
+      }
+      return;
+    }
+
     if (!_restored || !widget.collapsible) {
       widget.onIndexChanged(index);
       return;
     }
-    final hasPanel = _hasPanel(index);
-    if (index == widget.activeIndex && widget.activeIsBranchRoot) {
-      // The page already shown: fold or unfold its panel; never navigate (a
-      // reselect would reset the page).
-      if (hasPanel) {
-        _toggle();
-      } else {
-        widget.onIndexChanged(index);
-      }
-      return;
+
+    if (_hasPanel(index) && _collapsed) {
+      _toggle(); // show the pages of the newly selected module
     }
-    if (hasPanel && _collapsed) _toggle(); // show the pages of that module
     widget.onIndexChanged(index);
   }
 
