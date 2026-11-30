@@ -349,3 +349,12 @@
 ## Date-only picker integration (2026-11-28)
 - `foundation/date/date_only.dart`: Date-only parsing/formatting helpers for PostgreSQL `date` values.
 - `presentation/widgets/app_date_picker_field/`: shared `AppDatePickerField` component; feature screens should reuse it instead of invoking `showDatePicker` directly.
+
+
+## CAT-02 step 1 close-out — 2026-11-30
+
+- حالة مكونات Core المطلوبة في خطوة 1 مثبتة في الكود واختباراتها، ولا تُنشأ نسخ منها داخل Feature.
+- CI بعد الدمج أخضر: [run 46522406731](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46522406731) على merge commit 6f9305060a837c8677e7af56d3131fd5a723259b. فحوصات PR السابقة تضمنت 1,881 اختبار Flutter ناجحاً وAnalyze ناجحاً.
+- لا يوجد مستهلك CAT-02 لهذه المكونات بعد؛ سيأتي الاستهلاك في الخطوات 3–4. لم توسّع StorageImageUploader في هذه الخطوة، وفق النطاق المحدد.
+- نجاح CI يثبت حالة الاختبارات على commit المشغّل، ولا يثبت سلوك PostgREST/RLS الحي أو الاختبار البصري اليدوي.
+- تحقق P1 الحي الجزئي وتسليم P2 موثقان في [تقرير إغلاق P1 وتسليم P2](../reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md). لا تعتبر V1/V10 مغلقتين؛ اختبار POST المصفوفي وRLS عبر JWT حقيقيين ما زالا مطلوبين.
