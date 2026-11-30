@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -118,10 +119,10 @@ class _ProductTypeLinkDataTableState<T>
               TextButton.icon(
                 onPressed: () => _removeSelected(selectedRows),
                 icon: const Icon(Icons.link_off_outlined),
-                label: AppText(
-                  ProductTypesKeys.removeSelectedLinks,
+                label: Text(ProductTypesKeys.removeSelectedLinks.tr(
+                  context: context,
                   namedArgs: {'count': selectedRows.length.toString()},
-                ),
+                )),
               ),
           ],
         ),
@@ -151,14 +152,15 @@ class _ProductTypeLinkDataTableState<T>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            AppText(
-              ProductTypesKeys.linkedPageIndicator,
-              namedArgs: {
-                'page': _page.toString(),
-                'pages': pages.toString(),
-                'count': filtered.length.toString(),
-              },
-              type: AppTextType.bodySmall,
+            Text(
+              ProductTypesKeys.linkedPageIndicator.tr(
+                context: context,
+                namedArgs: {
+                  'page': _page.toString(),
+                  'pages': pages.toString(),
+                  'count': filtered.length.toString(),
+                },
+              ),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
