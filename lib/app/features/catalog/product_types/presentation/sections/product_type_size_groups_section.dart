@@ -51,8 +51,9 @@ class _ProductTypeSizeGroupsSectionState
     final optionState = widget.state.optionState(
       ProductTypeDetailsSection.sizeGroups,
     );
-    final sectionState =
-        widget.state.section(ProductTypeDetailsSection.sizeGroups);
+    final sectionState = widget.state.section(
+      ProductTypeDetailsSection.sizeGroups,
+    );
     final tableWidget = AppDataTable<ProductTypeSizeGroupLink>(
       columns: [
         DataTableColumn(
