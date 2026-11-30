@@ -10,8 +10,12 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar_sort.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
@@ -56,7 +60,15 @@ class ProductsScreen extends StatelessWidget {
     filterControls: (slot) => [
       ProductsFilterControls(query: slot.state.query, cubit: slot.cubit),
     ],
-    activeFilters: (_) => const [],
+    activeFilters: (slot) => [
+      if (slot.state.query.status != ProductStatusFilter.all)
+        FilterBarFilter(
+          id: 'status',
+          label: ProductsKeys.status,
+          value: _filterStatusKey(slot.state.query.status).tr(context: slot.context),
+          onRemove: () => slot.cubit.setStatus(ProductStatusFilter.all),
+        ),
+    ],
     breadcrumb: (_) => AppBreadcrumb(items: [
       AppBreadcrumbItem(label: NavKeys.catalog),
       const AppBreadcrumbItem(label: ProductsKeys.title),
@@ -72,7 +84,7 @@ class ProductsScreen extends StatelessWidget {
           cellBuilder: (_, item) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [ProductPrimaryImage(item.primaryImagePath), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
+              Row(children: [ProductPrimaryImage(item.primaryImagePath), context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
               if (item.modelCode != null)
                 AppText.raw(item.modelCode!, type: AppTextType.labelSmall),
             ],

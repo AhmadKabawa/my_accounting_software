@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
@@ -42,7 +43,7 @@ class _AccessRepository implements AccessRepository {
 
 class _ProductsRepository implements ProductsRepository {
   @override
-  Future<Either<Failure, PaginatedResult<Product>>> getProducts(query) async =>
+  Future<Either<Failure, PaginatedResult<Product>>> getProducts(ProductListQuery query) async =>
       const Right(PaginatedResult<Product>(
         items: [Product(id: 1, name: 'Beach set', modelCode: 'BEACH-01', status: ProductStatus.draft, brandName: 'VAUDE', productTypeName: 'Swimwear', variantCount: 3)],
         totalCount: 1,

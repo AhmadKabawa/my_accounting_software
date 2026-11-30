@@ -22,7 +22,9 @@ class ProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppText.raw(product.name, type: AppTextType.titleSmall, maxLines: 2),
-              if (product.modelCode != null) AppText.raw(product.modelCode!),
+              if (product.modelCode != null)
+                Directionality(textDirection: TextDirection.ltr, child: AppText.raw(product.modelCode!)),
+              AppText.raw(product.variantCount?.toString() ?? ''),
               AppText.raw(product.brandName ?? ''),
               ProductStatusBadge(product.status),
             ],
