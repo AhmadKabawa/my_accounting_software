@@ -156,7 +156,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               messageKey: section.failure!.messageKey,
               variant: InlineBannerVariant.error,
             ),
-          if (canManage && optionState.status == ProductTypeSectionStatus.loading)
+          if (optionState.status == ProductTypeSectionStatus.loading)
             const LinearProgressIndicator(),
           if (optionState.status == ProductTypeSectionStatus.failed &&
               optionState.failure != null)
@@ -203,8 +203,11 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
                 rows: links,
                 itemBuilder: (context, item) {
                   final index = links.indexOf(item);
-                  final busy = section.processingKeys.contains(
-                    'care-instruction-${item.careInstruction.id}',
+                  final itemId = item.careInstruction.id;
+                  final busy = section.processingKeys.any(
+                    (key) => key == 'care-instruction-$itemId' ||
+                        key.startsWith('care-order-$itemId-') ||
+                        key.endsWith('-$itemId'),
                   );
                   return ProductTypeCareInstructionCard(
                     link: item,
@@ -227,13 +230,6 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               ),
               tablet: (_) => tableWidget,
               desktop: (_) => tableWidget,
-            ),
-          if (!canManage && links.isEmpty)
-            const AppEmptyState(
-              icon: AppIcons.careInstructions,
-              titleKey: ProductTypesKeys.noCareInstructions,
-              descriptionKey: ProductTypesKeys.noCareInstructionsDescription,
-              compact: true,
             ),
         ],
       ),
