@@ -115,9 +115,7 @@ class CategoriesListCubit
     CategoryListQuery query,
   ) {
     if (!query.hasActiveFilters) {
-      final rows = query.parentId == null
-          ? tree.visible(expandedIds: query.expandedIds)
-          : tree.visibleChildren(query.parentId);
+      final rows = tree.visibleChildren(query.parentId);
       rows.sort(_compareVisibleRows(query));
       return PagedResult(
         items: rows,
