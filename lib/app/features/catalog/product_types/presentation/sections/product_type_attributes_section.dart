@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
@@ -18,6 +20,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
 
 class ProductTypeAttributesSection extends StatelessWidget {
   const ProductTypeAttributesSection({
@@ -157,6 +160,21 @@ class ProductTypeAttributesSection extends StatelessWidget {
               titleKey: ProductTypesKeys.noAttributesDefined,
               descriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
               compact: true,
+            ),
+          if (canManage)
+            AppButton(
+              ProductTypesKeys.manageAttributes,
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.secondary,
+              onPressed: () async {
+                await context.push<void>(AttributesRoutes.attributes.path);
+                if (context.mounted) {
+                  await cubit.loadOptions(
+                    ProductTypeDetailsSection.attributes,
+                    force: true,
+                  );
+                }
+              },
             ),
           if (optionState.status == ProductTypeSectionStatus.loading)
             const LinearProgressIndicator(),
