@@ -265,13 +265,30 @@ void main() {
             );
 
             expect(find.textContaining('Shoes'), findsOneWidget);
-            expect(find.text(ProductTypesKeys.noSizeGroups.en), findsWidgets);
-            expect(find.text(ProductTypesKeys.noAttributes.en), findsWidgets);
-            expect(find.text(ProductTypesKeys.noOptionSets.en), findsWidgets);
             expect(
-              find.text(ProductTypesKeys.noCareInstructions.en),
-              findsWidgets,
+              find.text(ProductTypesKeys.noSizeGroupOptions.en),
+              findsOneWidget,
             );
+            for (final tab in [
+              ProductTypesKeys.attributes,
+              ProductTypesKeys.optionSets,
+              ProductTypesKeys.careInstructions,
+            ]) {
+              final tabFinder = find.text(tab.en);
+              await tester.ensureVisible(tabFinder);
+              await tester.tap(tabFinder);
+              await tester.pumpAndSettle();
+              final emptyKey = switch (tab) {
+                ProductTypesKeys.attributes =>
+                  ProductTypesKeys.noAttributesDefined,
+                ProductTypesKeys.optionSets =>
+                  ProductTypesKeys.noOptionSetOptions,
+                ProductTypesKeys.careInstructions =>
+                  ProductTypesKeys.noCareInstructionOptions,
+                _ => ProductTypesKeys.noCareInstructions,
+              };
+              expect(find.text(emptyKey.en), findsOneWidget);
+            }
             expect(tester.takeException(), isNull);
           },
         );
@@ -299,7 +316,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('published products are shown in a warning banner', (
+  testWidgets('published product count is not fetched during initial details load', (
     tester,
   ) async {
     _register(publishedCount: 2);
@@ -313,7 +330,7 @@ void main() {
 
     expect(
       find.text(ProductTypesKeys.publishedProductsWarning.en),
-      findsOneWidget,
+      findsNothing,
     );
     expect(tester.takeException(), isNull);
   });
