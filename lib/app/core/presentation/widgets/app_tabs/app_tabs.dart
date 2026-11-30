@@ -97,8 +97,10 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AppText(tab.label, type: AppTextType.bodyMedium),
-                    if (tab.count case final count?)
+                    if (tab.count case final count?) ...[
+                      SizedBox(width: context.ui.spacing.xs),
                       _AppTabCountBadge(count: count),
+                    ],
                   ],
                 ),
               ),
