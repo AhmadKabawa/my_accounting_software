@@ -48,6 +48,7 @@ class _ProductTypeSizeGroupsSectionState
         .toList(growable: false);
     final cubit = context.read<ProductTypeDetailsCubit>();
     final optionState = widget.state.optionState(ProductTypeDetailsSection.sizeGroups);
+    final sectionState = widget.state.section(ProductTypeDetailsSection.sizeGroups);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,6 +57,9 @@ class _ProductTypeSizeGroupsSectionState
             ProductTypesKeys.sizeGroups,
             widget.state.sizeGroups.length,
           ),
+          if (sectionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
+          if (sectionState.status == ProductTypeSectionStatus.failed && sectionState.failure != null)
+            InlineBanner(messageKey: sectionState.failure!.messageKey, variant: InlineBannerVariant.error),
           if (widget.canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty) ...[
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
