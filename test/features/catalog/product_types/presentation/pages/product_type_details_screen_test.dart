@@ -8,7 +8,6 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
@@ -358,7 +357,7 @@ void main() {
     );
 
     expect(find.byType(SearchableDropdown), findsNothing);
-    expect(find.byType(AppIconButton), findsNothing);
+    expect(find.byTooltip(ProductTypesKeys.removeLink.en), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
