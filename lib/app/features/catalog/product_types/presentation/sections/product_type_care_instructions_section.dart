@@ -93,8 +93,11 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               rowId: (item) => item.careInstruction.id,
               rowActionsBuilder: canManage
                   ? (rowContext, item) {
-                      final busy = section.processingKeys.contains(
-                        'care-instruction-${item.careInstruction.id}',
+                      final itemId = item.careInstruction.id;
+                      final busy = section.processingKeys.any(
+                        (key) => key == 'care-instruction-$itemId' ||
+                            key.startsWith('care-order-$itemId-') ||
+                            key.endsWith('-$itemId'),
                       );
                       final index = links.indexOf(item);
                       return Wrap(
@@ -145,7 +148,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ProductTypeSectionTitle(ProductTypesKeys.careInstructions, links.length),
-          if (section.status == ProductTypeSectionStatus.loading)
+          if (section.status == ProductTypeSectionStatus.loading || section.processingKeys.isNotEmpty)
             const LinearProgressIndicator(),
           if (section.status == ProductTypeSectionStatus.failed &&
               section.failure != null)
@@ -165,6 +168,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               options.isNotEmpty)
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
+              enabled: section.processingKeys.isEmpty,
               labelKey: ProductTypesKeys.addCareInstruction,
               optionLabel: (item) => item.name,
               optionSubtitle: (item) => item.code,
