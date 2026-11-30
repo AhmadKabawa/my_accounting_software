@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../helpers/localized_app.dart';
 
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_navigation_bar/app_navigation_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
@@ -14,9 +15,12 @@ import 'package:accounting_software/app/features/catalog/option_sets/presentatio
 import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 import 'package:accounting_software/app/features/catalog/colors/presentation/routing/colors_routes.dart';
+import 'package:accounting_software/app/features/catalog/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/routing/genders_routes.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/routing/age_groups_routes.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/routing/sports_routes.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/routing/tags_routes.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/routing/product_types_routes.dart';
@@ -29,6 +33,27 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/catalog/collections/presentation/routing/collections_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/shell/destinations.dart';
+
+class _PhoneSidebarTestKey implements AppKey {
+  const _PhoneSidebarTestKey();
+
+  @override
+  String get key => 'test_phone_sidebar_catalog';
+  @override
+  String get ar => 'الكتالوج';
+  @override
+  String get en => 'Catalog';
+}
+
+const _phoneGroupsItem = NavBarItem.icons(
+  icon: AppIcons.catalog,
+  label: _PhoneSidebarTestKey(),
+  children: [
+    NavBarChild(label: BrandsKeys.title, icon: AppIcons.brands, path: '/catalog/brands', group: CatalogHubKeys.groupProductDefinition),
+    NavBarChild(label: ColorsKeys.title, icon: AppIcons.colors, path: '/catalog/colors', group: CatalogHubKeys.groupProperties),
+    NavBarChild(label: CountriesKeys.title, icon: AppIcons.countries, path: '/catalog/countries', group: CatalogHubKeys.groupClassification),
+  ],
+);
 
 final _items = [
   const NavBarItem.icons(icon: AppIcons.home, label: NavKeys.home),
@@ -94,6 +119,9 @@ void main() {
       items: [for (final destination in appDestinations) destination.item],
       height: 2000,
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
+    await tester.tap(find.text(CatalogHubKeys.groupClassification.en));
     await tester.pumpAndSettle();
     expect(find.text(CatalogHubKeys.materialsTitle.en), findsOneWidget);
     expect(find.text(CatalogHubKeys.fabricTypesTitle.en), findsOneWidget);
@@ -206,6 +234,7 @@ void main() {
       SportsRoutes.sports.path,
       GendersRoutes.genders.path,
       AgeGroupsRoutes.ageGroups.path,
+      CountriesRoutes.countries.path,
     ]);
   });
 
@@ -216,7 +245,7 @@ void main() {
       CatalogHubKeys.groupProperties,
       CatalogHubKeys.groupClassification,
     ]);
-    expect(groups.map((group) => group.children.length), [4, 6, 7]);
+    expect(groups.map((group) => group.children.length), [4, 6, 8]);
     expect(
       groups.expand((group) => group.children).length,
       appDestinations[1].item.children.length,
@@ -247,6 +276,54 @@ void main() {
       CatalogHubKeys.groupClassification,
     ]);
     expect(item.groups.first.children.map((child) => child.path), ['/a', '/c']);
+  });
+
+  testWidgets('phone groups open independently and survive sidebar recreation', (tester) async {
+    await _pump(
+      tester,
+      activeIndex: 0,
+      activePath: '/catalog/brands',
+      items: const [_phoneGroupsItem],
+      height: 1200,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(BrandsKeys.title.en), findsOneWidget);
+    expect(find.text(ColorsKeys.title.en), findsNothing);
+    expect(find.text(CountriesKeys.title.en), findsNothing);
+
+    await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
+    await tester.tap(find.text(CatalogHubKeys.groupClassification.en));
+    await tester.pumpAndSettle();
+    expect(find.text(ColorsKeys.title.en), findsOneWidget);
+    expect(find.text(CountriesKeys.title.en), findsOneWidget);
+
+    await tester.tap(find.text(CatalogHubKeys.groupProperties.en));
+    await tester.pumpAndSettle();
+    expect(find.text(ColorsKeys.title.en), findsNothing);
+    expect(find.text(CountriesKeys.title.en), findsOneWidget);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppSidebar(
+            key: const ValueKey('recreated-phone-sidebar'),
+            items: const [_phoneGroupsItem],
+            activeIndex: 0,
+            activePath: '/catalog/brands',
+            onIndexChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(ColorsKeys.title.en), findsNothing);
+    expect(find.text(CountriesKeys.title.en), findsOneWidget);
+  });
+
+  test('child active matching accepts nested routes', () {
+    const child = NavBarChild(label: BrandsKeys.title, icon: AppIcons.brands, path: '/catalog/brands');
+    expect(AppSidebar.isChildActive(child, '/catalog/brands/brand-1'), isTrue);
+    expect(AppSidebar.isChildActive(child, '/catalog/categories'), isFalse);
   });
 
   testWidgets('the open list shows the headings of the groups', (tester) async {

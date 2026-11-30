@@ -161,6 +161,11 @@ _pump(
     ],
   );
   addTearDown(router.dispose);
+  // Unmount forms before disposing the notifier they unregister from.
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
 
   await tester.pumpWidget(
     BlocProvider.value(
@@ -383,7 +388,7 @@ void main() {
         return true;
       },
     );
-    await tester.tap(find.byTooltip('Branch'));
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first.first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();
@@ -410,7 +415,7 @@ void main() {
       onDiscard: () => discarded++,
       beforeBranchChange: (_) async => true,
     );
-    await tester.tap(find.byTooltip('Branch'));
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();
@@ -435,7 +440,7 @@ void main() {
       beforeBranchChange: (_) async => true,
     );
 
-    await tester.tap(find.byTooltip('Branch'));
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();
@@ -468,7 +473,7 @@ void main() {
       onDiscard: () => discarded++,
       beforeBranchChange: (_) async => false,
     );
-    await tester.tap(find.byTooltip('Branch'));
+    await tester.tap(find.byType(PopupMenuButton<ScopeOption>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Second branch'));
     await tester.pumpAndSettle();

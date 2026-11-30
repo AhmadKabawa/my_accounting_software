@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/units/presentation/loca
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/localization/option_sets_keys.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/localization/genders_keys.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/localization/age_groups_keys.dart';
+import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
@@ -164,6 +165,12 @@ const appDestinations = [
           label: AgeGroupsKeys.title,
           icon: AppIcons.ageGroups,
           path: '/catalog/age-groups',
+        ),
+        NavBarChild(
+          group: CatalogHubKeys.groupClassification,
+          label: CountriesKeys.title,
+          icon: AppIcons.countries,
+          path: '/catalog/countries',
         ),
       ],
     ),

@@ -148,11 +148,12 @@ get sizeSystemsListConfig => CrudListConfig(
     isActive: (system) => system.isActive,
     canDelete: (system) => system.canDelete,
     deleteDisabledReason: sizeSystemDeleteDisabledReason,
-    deactivateMessage: (system) => (
+    deactivateMessage: (context, system) => (
       key: SizeSystemsKeys.systemDeactivateMessage,
       args: {
         'name': system.name,
-        'count': system.groupCount?.toString() ?? '—',
+        'count': system.groupCount?.toString() ??
+          CommonKeys.noValue.tr(context: context),
       },
     ),
   ),

@@ -533,7 +533,11 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     if (index == widget.activeIndex && widget.activeIsBranchRoot) {
       // The page already shown: fold or unfold its panel; never navigate (a
       // reselect would reset the page).
-      if (hasPanel) _toggle();
+      if (hasPanel) {
+        _toggle();
+      } else {
+        widget.onIndexChanged(index);
+      }
       return;
     }
     if (hasPanel && _collapsed) _toggle(); // show the pages of that module

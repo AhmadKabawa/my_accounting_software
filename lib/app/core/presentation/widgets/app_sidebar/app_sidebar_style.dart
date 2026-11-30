@@ -1,13 +1,11 @@
-import 'package:accounting_software/app/core/presentation/design_system/theme/extensions/app_saas_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/helper/responsive_helper.dart';
 
 /// Every visual value of `AppSidebar`, resolved for the current context.
 ///
-/// The look comes from tokens: the active pill is `AppSaasColors.selected`
-/// (the brand color), the pill shape is `AppSurfaceShape.pill`, and the
-/// surface is the card surface; change those and the sidebar follows.
+/// The look is resolved from the active theme's ColorScheme and responsive
+/// design tokens; the same component therefore follows light and dark themes.
 class AppSidebarStyle {
   final BuildContext context;
   final bool collapsed;
@@ -18,7 +16,6 @@ class AppSidebarStyle {
   static const _scrimOpacity = 0.32;
 
   ColorScheme get _scheme => Theme.of(context).colorScheme;
-  AppSaasColors get _saas => context.ui.theme.saasColors;
 
   double get width => Rh.width(
     context,
@@ -38,6 +35,9 @@ class AppSidebarStyle {
   double get itemGap => Rh.spacing(context, AppSpacing.xs);
   double get iconLabelGap => Rh.spacing(context, AppSpacing.smMd);
   double get itemMinHeight => Rh.width(context, AppComponentSize.large);
+  double get groupHeadingMinHeight => Rh.width(context, AppComponentSize.large);
+  double get leadingIndicatorWidth => Rh.spacing(context, AppSpacing.xs);
+  double get leadingIndicatorHeight => Rh.iconSize(context, AppIconSize.md);
 
   EdgeInsetsDirectional get itemPadding => EdgeInsetsDirectional.symmetric(
     horizontal: Rh.spacing(
@@ -50,20 +50,41 @@ class AppSidebarStyle {
   EdgeInsets get togglePadding => Rh.allPadding(context, AppSpacing.xs);
   BorderRadius get itemRadius => AppSurfaceShape.pill.circular(context);
 
-  Color get background => _scheme.surface;
-  Color get selectedBackground => _saas.selected;
-  Color get selectedForeground => _saas.onSelected;
+  Color get background => _scheme.surfaceContainerLow;
+  Color get groupActiveBackground => _scheme.primaryContainer.withValues(alpha: 0.24);
+  Color get groupActiveIndicator => _scheme.primary;
+  Color get selectedBackground => _scheme.primaryContainer;
+  Color get selectedForeground => _scheme.onPrimaryContainer;
+  Color get selectedIndicator => _scheme.primary;
   Color get foreground => _scheme.onSurfaceVariant;
 
   /// The parent of the active child: no fill, the brand color on the label.
-  Color get ancestorForeground => _saas.selected;
+  Color get ancestorForeground => _scheme.primary;
 
   /// The tree line joining a parent to its children.
-  Color get line => _scheme.outlineVariant;
+  Color get line => Color.lerp(background, _scheme.onSurface, 0.60)!;
   double get lineWidth => AppBorderWidth.thin.of(context);
 
-  Color itemBackground({required bool selected}) =>
-      selected ? selectedBackground : Colors.transparent;
+  Color itemBackground({required bool selected, bool ancestor = false}) =>
+      selected
+      ? selectedBackground
+      : ancestor
+      ? _scheme.primary.withValues(alpha: 0.06)
+      : Colors.transparent;
+
+  WidgetStateProperty<Color?> get interactionOverlay =>
+      WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.pressed)) {
+          return _scheme.onSurface.withValues(alpha: 0.10);
+        }
+        if (states.contains(WidgetState.hovered)) {
+          return _scheme.onSurface.withValues(alpha: 0.06);
+        }
+        if (states.contains(WidgetState.focused)) {
+          return _scheme.onSurface.withValues(alpha: 0.10);
+        }
+        return null;
+      });
 
   Color itemForeground({required bool selected, bool ancestor = false}) =>
       selected
@@ -104,5 +125,5 @@ class AppSidebarStyle {
   double get groupGap => Rh.spacing(context, AppSpacing.sm);
 
   BorderDirectional get border =>
-      BorderDirectional(end: BorderSide(color: _scheme.outlineVariant));
+      BorderDirectional(end: BorderSide(color: line));
 }

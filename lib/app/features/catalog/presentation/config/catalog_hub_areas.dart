@@ -61,6 +61,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         BrandsKeys.title,
         CatalogHubKeys.brandsDescription,
         () => context.go(BrandsRoutes.brands.path),
+        routePath: BrandsRoutes.brands.path,
         loadStats: () => _loadStats(
           () => sl<GetBrandStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -72,29 +73,26 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         CategoriesKeys.title,
         CatalogHubKeys.categoriesDescription,
         () => context.go(CategoriesRoutes.categories.path),
+        routePath: CategoriesRoutes.categories.path,
       ),
       CatalogHubArea(
         AppIcons.productTypes,
         ProductTypesKeys.title,
         ProductTypesKeys.hubDescription,
         () => context.go(ProductTypesRoutes.productTypes.path),
+        routePath: ProductTypesRoutes.productTypes.path,
       ),
       CatalogHubArea(
         AppIcons.units,
         UnitsKeys.title,
         CatalogHubKeys.unitsDescription,
         () => context.go(UnitsRoutes.units.path),
+        routePath: UnitsRoutes.units.path,
         loadStats: () => _loadStats(
           () => sl<GetUnitStatsUseCase>()(NoParams()),
           (stats) => stats.active,
           (stats) => stats.inactive,
         ),
-      ),
-      CatalogHubArea(
-        AppIcons.countries,
-        CountriesKeys.title,
-        CatalogHubKeys.countriesDescription,
-        () => context.go(CountriesRoutes.countries.path),
       ),
     ]),
     CatalogHubGroup(CatalogHubKeys.groupProperties, [
@@ -103,6 +101,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         AttributesKeys.title,
         CatalogHubKeys.attributesDescription,
         () => context.go(AttributesRoutes.attributes.path),
+        routePath: AttributesRoutes.attributes.path,
         loadStats: () => _loadStats(
           () => sl<GetAttributeStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -114,6 +113,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         SizeSystemsKeys.systemsTitle,
         SizeSystemsKeys.hubDescription,
         () => context.go(SizeSystemsRoutes.sizeSystems.path),
+        routePath: SizeSystemsRoutes.sizeSystems.path,
         loadStats: () => _loadStats(
           () => sl<GetSizeSystemStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -125,6 +125,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         OptionSetsKeys.title,
         CatalogHubKeys.optionSetsDescription,
         () => context.go(OptionSetsRoutes.optionSets.path),
+        routePath: OptionSetsRoutes.optionSets.path,
         loadStats: () => _loadStats(
           () => sl<GetOptionSetStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -136,6 +137,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         ColorsKeys.title,
         CatalogHubKeys.colorsDescription,
         () => context.go(ColorsRoutes.colors.path),
+        routePath: ColorsRoutes.colors.path,
         loadStats: () => _loadStats(
           () => sl<GetColorStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -147,12 +149,14 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         CatalogHubKeys.materialsTitle,
         CatalogHubKeys.materialsDescription,
         () => context.go(MaterialsRoutes.materials.path),
+        routePath: MaterialsRoutes.materials.path,
       ),
       CatalogHubArea(
         AppIcons.fabricTypes,
         CatalogHubKeys.fabricTypesTitle,
         CatalogHubKeys.fabricTypesDescription,
         () => context.go(FabricTypesRoutes.fabricTypes.path),
+        routePath: FabricTypesRoutes.fabricTypes.path,
       ),
     ]),
     CatalogHubGroup(CatalogHubKeys.groupClassification, [
@@ -161,6 +165,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         TagsKeys.title,
         CatalogHubKeys.tagsDescription,
         () => context.go(TagsRoutes.tags.path),
+        routePath: TagsRoutes.tags.path,
         loadStats: () => _loadStats(
           () => sl<GetTagStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -172,24 +177,28 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         CareInstructionsKeys.title,
         CatalogHubKeys.careInstructionsDescription,
         () => context.go(CareInstructionsRoutes.careInstructions.path),
+        routePath: CareInstructionsRoutes.careInstructions.path,
       ),
       CatalogHubArea(
         AppIcons.seasons,
         SeasonsKeys.title,
         CatalogHubKeys.seasonsDescription,
         () => context.go(SeasonsRoutes.seasons.path),
+        routePath: SeasonsRoutes.seasons.path,
       ),
       CatalogHubArea(
         AppIcons.collections,
         CollectionsKeys.title,
         CatalogHubKeys.collectionsDescription,
         () => context.go(CollectionsRoutes.collections.path),
+        routePath: CollectionsRoutes.collections.path,
       ),
       CatalogHubArea(
         AppIcons.sports,
         SportsKeys.title,
         CatalogHubKeys.sportsDescription,
         () => context.go(SportsRoutes.sports.path),
+        routePath: SportsRoutes.sports.path,
         loadStats: () => _loadStats(
           () => sl<GetSportStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -201,6 +210,7 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         GendersKeys.title,
         CatalogHubKeys.gendersDescription,
         () => context.go(GendersRoutes.genders.path),
+        routePath: GendersRoutes.genders.path,
         loadStats: () => _loadStats(
           () => sl<GetGenderStatsUseCase>()(NoParams()),
           (stats) => stats.active,
@@ -212,6 +222,14 @@ List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
         AgeGroupsKeys.title,
         CatalogHubKeys.ageGroupsDescription,
         () => context.go(AgeGroupsRoutes.ageGroups.path),
+        routePath: AgeGroupsRoutes.ageGroups.path,
+      ),
+      CatalogHubArea(
+        AppIcons.countries,
+        CountriesKeys.title,
+        CatalogHubKeys.countriesDescription,
+        () => context.go(CountriesRoutes.countries.path),
+        routePath: CountriesRoutes.countries.path,
       ),
     ]),
   ];
@@ -230,12 +248,14 @@ class CatalogHubArea {
     this.description,
     this.open, {
     this.loadStats,
+    this.routePath,
   });
   final AppIconData icon;
   final AppKey title;
   final AppKey description;
   final VoidCallback open;
   final Future<CatalogAreaStats?> Function()? loadStats;
+  final String? routePath;
 }
 
 Future<CatalogAreaStats?> _loadStats<T>(

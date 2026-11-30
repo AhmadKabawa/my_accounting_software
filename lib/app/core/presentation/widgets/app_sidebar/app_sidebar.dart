@@ -75,17 +75,68 @@ class AppSidebar extends StatefulWidget {
 }
 
 class _AppSidebarState extends State<AppSidebar> {
+  static final Map<String, Set<String>> _sessionGroupState = {};
+  static final Set<String> _sessionManualGroupSections = {};
+  final Set<String> _openGroups = {};
   /// At most one open section (an accordion): opening one closes the others.
   final Set<String> _open = {};
   bool _interacted = false;
+  bool _phoneGroupsManuallyChanged = false;
 
   @override
   void initState() {
     super.initState();
+    _phoneGroupsManuallyChanged = widget.items.any(
+      (item) => _sessionManualGroupSections.contains(AppSidebar.sectionId(item)),
+    );
+    for (final item in widget.items) {
+      final sectionId = AppSidebar.sectionId(item);
+      final savedGroups = _sessionGroupState[sectionId];
+      if (savedGroups != null) {
+        _openGroups.addAll(savedGroups);
+        continue;
+      }
+      final activeGroups = item.groups
+          .where((group) => group.children.any(
+                (child) => AppSidebar.isChildActive(child, widget.activePath),
+              ))
+          .map((group) => '${sectionId}/${group.title?.key ?? ''}')
+          .toSet();
+      _openGroups.addAll(activeGroups);
+      if (activeGroups.isNotEmpty) {
+        _sessionGroupState[sectionId] = activeGroups;
+      }
+    }
     _syncToRoute(notify: false);
     if (_open.isEmpty && widget.initialOpenSections.isNotEmpty) {
       _open.add(widget.initialOpenSections.first);
     }
+  }
+
+  void _syncPhoneGroupsToRoute() {
+    _openGroups.clear();
+    for (final item in widget.items) {
+      final sectionId = AppSidebar.sectionId(item);
+      final activeGroups = item.groups
+          .where((group) => group.children.any(
+                (child) => AppSidebar.isChildActive(child, widget.activePath),
+              ))
+          .map((group) => '${sectionId}/${group.title?.key ?? ''}')
+          .toSet();
+      _openGroups.addAll(activeGroups);
+      _sessionGroupState[sectionId] = activeGroups;
+    }
+  }
+
+  void _togglePhoneGroup(String id, String section) {
+    _phoneGroupsManuallyChanged = true;
+    _sessionManualGroupSections.add(section);
+    setState(() {
+      if (!_openGroups.remove(id)) _openGroups.add(id);
+      _sessionGroupState[section] = {
+        ..._openGroups.where((value) => value.startsWith('$section/')),
+      };
+    });
   }
 
   @override
@@ -93,8 +144,10 @@ class _AppSidebarState extends State<AppSidebar> {
     super.didUpdateWidget(old);
     if (old.activeIndex != widget.activeIndex ||
         old.activePath != widget.activePath) {
-      // Going to another page: its section opens, every other one closes
-      // (a page without sub-items closes them all).
+      // Before the user customizes group folding, follow the active route.
+      // Once they interact with a group, route changes never override that
+      // session choice (including when a child is selected).
+      if (!_phoneGroupsManuallyChanged) _syncPhoneGroupsToRoute();
       _syncToRoute();
     } else if (old.initialOpenSections != widget.initialOpenSections &&
         !_interacted &&
@@ -298,8 +351,11 @@ class _AppSidebarState extends State<AppSidebar> {
                               _SidebarGroupTitle(
                                 title: group.title!,
                                 style: style,
+                                open: _openGroups.contains('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}'),
+                                active: group.children.any((child) => AppSidebar.isChildActive(child, widget.activePath)),
+                                onTap: () => _togglePhoneGroup('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}', AppSidebar.sectionId(item)),
                               ),
-                            for (final child in group.children) ...[
+                            if (group.title == null || _openGroups.contains('${AppSidebar.sectionId(item)}/${group.title?.key ?? ''}')) for (final child in group.children) ...[
                               _SidebarChild(
                                 child: child,
                                 selected: AppSidebar.isChildActive(
@@ -403,10 +459,11 @@ class _SidebarItem extends StatelessWidget {
       onTap: onTap,
       child: ExcludeSemantics(
         child: Material(
-          color: style.itemBackground(selected: selected),
+          color: style.itemBackground(selected: selected, ancestor: ancestor),
           borderRadius: style.itemRadius,
           child: InkWell(
             borderRadius: style.itemRadius,
+            overlayColor: style.interactionOverlay,
             onTap: onTap,
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: style.itemMinHeight),
@@ -414,6 +471,15 @@ class _SidebarItem extends StatelessWidget {
                 padding: style.itemPadding,
                 child: Row(
                   children: [
+                    if (highlighted)
+                      Container(
+                        width: style.leadingIndicatorWidth,
+                        height: style.leadingIndicatorHeight,
+                        color: selected ? style.selectedIndicator : style.ancestorForeground,
+                      )
+                    else
+                      SizedBox(width: style.leadingIndicatorWidth),
+                    SizedBox(width: style.itemGap),
                     icon,
                     SizedBox(width: style.iconLabelGap),
                     Expanded(
@@ -570,6 +636,7 @@ class _SidebarChild extends StatelessWidget {
           borderRadius: style.itemRadius,
           child: InkWell(
             borderRadius: style.itemRadius,
+            overlayColor: style.interactionOverlay,
             onTap: onTap,
             child: Padding(
               padding: style.itemPadding,
@@ -600,26 +667,76 @@ class _SidebarChild extends StatelessWidget {
   }
 }
 
-/// A heading between groups of children (not tappable; the groups of the
-/// double sidebar fold, here the drawer list is short enough not to).
+/// A foldable heading for one independently remembered phone-drawer group.
 class _SidebarGroupTitle extends StatelessWidget {
-  const _SidebarGroupTitle({required this.title, required this.style});
+  const _SidebarGroupTitle({
+    required this.title,
+    required this.style,
+    required this.open,
+    required this.active,
+    required this.onTap,
+  });
 
   final AppKey title;
   final AppSidebarStyle style;
+  final bool open;
+  final bool active;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Padding(
-      padding: style.groupHeadingPadding,
-      child: AppText(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        type: AppTextType.labelSmall,
-        color: style.groupHeadingForeground,
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      button: true,
+      expanded: open,
+      label: title.tr(context: context),
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: active && !open
+              ? style.groupActiveBackground
+              : Colors.transparent,
+          borderRadius: style.itemRadius,
+          child: InkWell(
+            borderRadius: style.itemRadius,
+            overlayColor: style.interactionOverlay,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: style.groupHeadingMinHeight),
+              child: Padding(
+                padding: style.groupHeadingPadding,
+                child: Row(
+                  children: [
+                    if (active)
+                      Container(
+                        width: style.leadingIndicatorWidth,
+                        height: style.leadingIndicatorHeight,
+                        color: style.groupActiveIndicator,
+                      )
+                    else
+                      SizedBox(width: style.leadingIndicatorWidth),
+                    SizedBox(width: style.iconLabelGap),
+                    Expanded(
+                      child: AppText(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        type: AppTextType.labelSmall,
+                        color: style.groupHeadingForeground,
+                      ),
+                    ),
+                    AppIcon.fixed(
+                      open ? AppIcons.collapse : AppIcons.expand,
+                      pixelSize: style.chevronSize,
+                      color: style.groupHeadingForeground,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

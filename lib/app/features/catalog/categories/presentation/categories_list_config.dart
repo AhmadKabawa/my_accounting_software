@@ -125,7 +125,7 @@ get categoriesListConfig => CrudListConfig(
     isActive: (node) => node.category.isActive,
     canDelete: (node) => node.canDelete,
     hideDeleteWhenCannotDelete: true,
-    deactivateMessage: (node) => node.activeChildCount == 0
+    deactivateMessage: (_, node) => node.activeChildCount == 0
         ? null
         : (
             key: CategoriesKeys.deactivateWithChildrenMessage,

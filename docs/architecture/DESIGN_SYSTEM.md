@@ -54,7 +54,7 @@
 - ثيمات Material: بطاقة بحدّ بلا ظل، حقل بحدّ control وحلقة تركيز 2px بـ `focusRing`، شريحة `StadiumBorder`، Bottom sheet زاوية `xl`، شريط تنقل Material بمؤشر `primaryContainer`، أزرار بارتفاع 44 وزاوية `md`.
 - `AppButton`: `small` = 36 و`medium` = 44 (hitArea).
 - `AppCard`: سطح `surface` وزاوية `lg`.
-- `AppNavigationRail`/`AppSidebar`: العنصر النشط `primaryContainer`/`onPrimaryContainer` (`nav-item-active`).
+- `AppNavigationRail`/`AppSidebar`: العنصر النشط `primaryContainer`/`onPrimaryContainer` (`nav-item-active`). حدود القائمة وخط الشجرة تستخدم `ColorScheme.outline` لتحقيق تباين حدود عناصر التحكم؛ `outlineVariant` يبقى للفواصل الأقل بروزاً.
 - `AppNavigationBar`: نمطان فقط (`minimal` افتراضي، `pill`)؛ حُذف `blur` ومعامل `elevation`؛ حركته تحترم `AppMotion`.
 - AppBadge (C02): L1، نغمات neutral/success/warning/info/error وأحجام small/medium، أيقونة اختيارية ونص AppKey إلزامي. يستخدم أزواج الألوان الدلالية الموجودة وColorScheme مع تباين نص مستهدف >= 4.5؛ AppBadgeStyle يحل التوكنز. DocStatusBadge يجهز حالات DRAFT/POSTED/REVERSED/CANCELLED وUNPAID/PARTIAL/PAID فوقه؛ يُستخدم حالياً في C12 ويصل إليه C46 عبر ScopeSelector، بينما CAT-07 لم يُبنَ بعد.
 - نوافذ الرسائل (Dialog) زاوية `xl`. `AppTextField` يستخدم `focusRing`.
@@ -107,3 +107,9 @@
 | neutral | تعديل/عرض/ثانوي؛ من `ColorScheme.onSurface` |
 
 هذه دلالات عامة لا تنشئ palette موازية. تمرير لون مباشر يتجاوز دلالة tone ويُمنع في Features.
+
+
+### Sidebar — تحديث تصحيحي (2026-11-29)
+
+- يطبق `app_sidebar_style.dart` على فرع `fix/shell-sidebar-countries-colors` خلفية `surfaceContainerLow` وتحديد `primaryContainer/onPrimaryContainer` مع مؤشر `primary` وحد `outlineVariant`. هذا التنفيذ لم يُدمج بعد، ويلزم التحقق الآلي والبصري قبل اعتماده.
+- تفاصيل حالة التنفيذ والتحقق في `docs/OPEN_DECISIONS.md` ضمن D-SB-02.

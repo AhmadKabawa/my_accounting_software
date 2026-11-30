@@ -34,6 +34,8 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/doma
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_range_launcher.dart';
 
+part 'size_sizes_list_card.dart';
+
 const _labels = CrudLabels(
   edit: SizeSystemsKeys.edit,
   delete: SizeSystemsKeys.delete,
@@ -225,32 +227,3 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
             noResultsDescriptionKey: SizeSystemsKeys.noResultsDescription,
           ),
     );
-
-Widget _card(BuildContext context, CatalogSize size) => CrudCard(
-  title: size.name,
-  subtitle: size.code,
-  subtitleDirection: TextDirection.ltr,
-  status: AppStatusBadge(
-    isActive: size.isActive,
-    activeLabel: SizeSystemsKeys.active,
-    inactiveLabel: SizeSystemsKeys.inactive,
-  ),
-  info: [
-    CrudCardInfo(
-      label: SizeSystemsKeys.numericValue,
-      value:
-          size.numericValue?.toString() ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-    CrudCardInfo(
-      label: SizeSystemsKeys.sortOrder,
-      value: size.sortOrder.toString(),
-    ),
-    CrudCardInfo(
-      label: SizeSystemsKeys.productCount,
-      value:
-          size.productCount?.toString() ??
-          CommonKeys.noValue.tr(context: context),
-    ),
-  ],
-);

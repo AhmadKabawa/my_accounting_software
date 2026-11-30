@@ -108,16 +108,18 @@ void main() {
     },
   };
 
-  test('catalog sidebar exposes Units immediately after Brands', () {
+  test('catalog sidebar keeps product-definition entries grouped', () {
     final children = appDestinations[1].item.children;
-    final brandIndex = children.indexWhere(
-      (item) => item.path == '/catalog/brands',
-    );
-    final unitsIndex = children.indexWhere(
-      (item) => item.path == '/catalog/units',
-    );
-    expect(unitsIndex, isNonNegative);
-    expect(unitsIndex, brandIndex + 1);
+    final productDefinition = children
+        .where((item) => item.group?.key == 'cataloghub.groupProductDefinition')
+        .map((item) => item.path)
+        .toList();
+    expect(productDefinition, [
+      '/catalog/brands',
+      '/catalog/categories',
+      '/catalog/product-types',
+      '/catalog/units',
+    ]);
   });
 
   test('catalog sidebar exposes Attributes route', () {

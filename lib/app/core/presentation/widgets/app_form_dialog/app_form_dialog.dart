@@ -217,7 +217,8 @@ class _AppFormDialogState extends State<AppFormDialog> {
         final actionsWidth =
             context.ui.size.width(AppComponentSize.large) * _headerActionCount +
             context.ui.spacing.xs * 2;
-        final minimumTitleWidth = context.ui.spacing.xxl * 4;
+        final minimumTitleWidth =
+            context.ui.spacing.xl * (_headerActionCount + 1);
         if (constraints.maxWidth >= actionsWidth + minimumTitleWidth) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
