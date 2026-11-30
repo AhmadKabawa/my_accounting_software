@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_link_data_table.dart';
 
 class ProductTypeOptionSetsSection extends StatelessWidget {
   const ProductTypeOptionSetsSection({
@@ -75,10 +76,20 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
               compact: true,
             )
           else
-            AppDataTable<ProductTypeOptionSetLink>(
+            ProductTypeLinkDataTable<ProductTypeOptionSetLink>(
+              canManage: canManage,
+              searchText: (item) => [item.name, item.code, item.sortOrder.toString()].join(' '),
+              compareRows: (a, b, key) => switch (key) {
+                    'name' => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                    'sortOrder' => a.sortOrder.compareTo(b.sortOrder),
+                    _ => 0,
+                  },
+              onRemove: (item) => cubit.removeOptionSet(item),
+              onRemoveSelected: (items) => cubit.removeOptionSets(items),
               columns: [
                 DataTableColumn(
                   labelKey: ProductTypesKeys.optionSets,
+                  sortKey: 'name',
                   priority: DataTableColumnPriority.primary,
                   flex: 2,
                   cellBuilder: (_, item) => Column(
@@ -115,6 +126,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.sortOrder,
+                  sortKey: 'sortOrder',
                   cellBuilder: (_, item) =>
                       AppText.raw(item.sortOrder.toString()),
                 ),
