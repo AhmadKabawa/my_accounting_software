@@ -52,7 +52,7 @@ class _ProductsFilterControlsState extends State<ProductsFilterControls> {
                 loading: snapshot.connectionState != ConnectionState.done,
                 errorKey: typeError ?? (snapshot.hasError ? ProductsKeys.lookupError : null),
                 allOptionLabel: CatalogUiKeys.allOptions,
-                onChanged: (value) => widget.cubit.setProductType(value?.id),
+                onChanged: widget.cubit.setProductType,
               ),
               SearchableDropdown<CatalogLookup>(
                 options: brands,
@@ -62,7 +62,7 @@ class _ProductsFilterControlsState extends State<ProductsFilterControls> {
                 loading: snapshot.connectionState != ConnectionState.done,
                 errorKey: brandError ?? (snapshot.hasError ? ProductsKeys.lookupError : null),
                 allOptionLabel: CatalogUiKeys.allOptions,
-                onChanged: (value) => widget.cubit.setBrand(value?.id),
+                onChanged: widget.cubit.setBrand,
               ),
               SearchableDropdown<ProductStatusFilter>(
                 options: const [ProductStatusFilter.draft, ProductStatusFilter.published, ProductStatusFilter.archived],

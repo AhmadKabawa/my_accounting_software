@@ -61,6 +61,10 @@ class ProductsScreen extends StatelessWidget {
       ProductsFilterControls(query: slot.state.query, cubit: slot.cubit),
     ],
     activeFilters: (slot) => [
+      if (slot.state.query.productTypeId != null)
+        FilterBarFilter(id: 'productType', label: ProductsKeys.productType, value: slot.state.query.productTypeLabel ?? ProductsKeys.unavailable.tr(context: slot.context), onRemove: () => slot.cubit.setProductType(null)),
+      if (slot.state.query.brandId != null)
+        FilterBarFilter(id: 'brand', label: ProductsKeys.brand, value: slot.state.query.brandLabel ?? ProductsKeys.unavailable.tr(context: slot.context), onRemove: () => slot.cubit.setBrand(null)),
       if (slot.state.query.status != ProductStatusFilter.all)
         FilterBarFilter(
           id: 'status',
@@ -99,22 +103,22 @@ class ProductsScreen extends StatelessWidget {
         ),
         DataTableColumn(
           labelKey: ProductsKeys.brand,
-          cellBuilder: (_, item) => AppText.raw(item.brandName ?? '—'),
+          cellBuilder: (context, item) => AppText.raw(item.brandName ?? ProductsKeys.unavailable.tr(context: context)),
         ),
         DataTableColumn(
           labelKey: ProductsKeys.productType,
           priority: DataTableColumnPriority.hiddenOnMobile,
-          cellBuilder: (_, item) => AppText.raw(item.productTypeName ?? '—'),
+          cellBuilder: (context, item) => AppText.raw(item.productTypeName ?? ProductsKeys.unavailable.tr(context: context)),
         ),
         DataTableColumn(
           labelKey: ProductsKeys.category,
           priority: DataTableColumnPriority.hiddenOnMobile,
-          cellBuilder: (_, item) => AppText.raw(item.primaryCategoryName ?? '—'),
+          cellBuilder: (context, item) => AppText.raw(item.primaryCategoryName ?? ProductsKeys.unavailable.tr(context: context)),
         ),
         DataTableColumn(
           labelKey: ProductsKeys.variants,
           numeric: true,
-          cellBuilder: (context, item) => AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': item.variantCount?.toString() ?? '—'})),
+          cellBuilder: (context, item) => AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': item.variantCount?.toString() ?? ProductsKeys.unavailable.tr(context: context)})),
         ),
       ],
       labels: const CrudLabels(edit: ProductsKeys.productName),
