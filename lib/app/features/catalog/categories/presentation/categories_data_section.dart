@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
@@ -15,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/category_row_actions.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_flat_results_note.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_tree_toolbar.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_card.dart';
@@ -124,6 +126,12 @@ Widget buildCategoriesDataSection(
       );
     }
 
+    void enterCategory(CategoryNode node) {
+      if (data.query.hasActiveFilters || !node.hasChildren) return;
+      data.cubit.selectDetails(null);
+      context.go('${CategoriesRoutes.categories.path}?parent=${node.id}');
+    }
+
     final section =
         CrudDataSection<CategoryNode, CategoryListQuery, CategoriesListCubit>(
           data: data,
@@ -138,6 +146,9 @@ Widget buildCategoriesDataSection(
                     ? () => data.cubit.toggleExpanded(node.id)
                     : null,
                 showPathForDeep: true,
+                onEnter: !data.query.hasActiveFilters && node.hasChildren
+                    ? () => enterCategory(node)
+                    : null,
               ),
             ),
             DataTableColumn<CategoryNode>(
@@ -212,6 +223,9 @@ Widget buildCategoriesDataSection(
             onToggle: node.hasChildren
                 ? () => data.cubit.toggleExpanded(node.id)
                 : null,
+            onEnter: !data.query.hasActiveFilters && node.hasChildren
+                ? () => enterCategory(node)
+                : null,
           ),
           onRowTap: (node) {
             if (ScreenEngine.isDesktop(context)) {
@@ -231,11 +245,28 @@ Widget buildCategoriesDataSection(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CategoriesTreeToolbar(
-          enabled: data.cubit.tree != null,
-          onExpandAll: data.cubit.expandAll,
-          onCollapseAll: data.cubit.collapseAll,
-        ),
+        if (data.query.parentId != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              CategoriesKeys.backToParent,
+              variant: AppButtonVariant.text,
+              icon: AppIcons.chevronStart,
+              onPressed: () {
+                final parent = data.cubit.tree?.byId(data.query.parentId!);
+                final nextParent = parent?.parentId;
+                context.go(nextParent == null
+                    ? CategoriesRoutes.categories.path
+                    : '${CategoriesRoutes.categories.path}?parent=$nextParent');
+              },
+            ),
+          ),
+        if (data.query.parentId == null)
+          CategoriesTreeToolbar(
+            enabled: data.cubit.tree != null,
+            onExpandAll: data.cubit.expandAll,
+            onCollapseAll: data.cubit.collapseAll,
+          ),
         if (data.query.hasActiveFilters) const CategoriesFlatResultsNote(),
         section,
       ],
@@ -257,17 +288,33 @@ Widget buildCategoriesDataSection(
             data.cubit.tree == null) {
           return content;
         }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: content),
-            buildPanel(
-              selectedNode,
-              width: AppComponentSize.cardWidth.of(context),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final panelWidth = AppComponentSize.cardWidth.of(context);
+            final minimumListWidth = AppComponentSize.cardWidth.of(context);
+            final panel = buildPanel(
+              selectedNode!,
+              width: panelWidth,
               close: () => data.cubit.selectDetails(null),
               selectChild: data.cubit.selectDetails,
-            ),
-          ],
+            );
+            if (constraints.maxWidth - panelWidth >= minimumListWidth) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: content), panel],
+              );
+            }
+            return Stack(
+              alignment: AlignmentDirectional.topEnd,
+              children: [
+                content,
+                Material(
+                  color: context.ui.theme.colors.surface,
+                  child: panel,
+                ),
+              ],
+            );
+          },
         );
       },
     );
