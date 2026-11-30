@@ -85,7 +85,6 @@ class ProductTypeAttributesSection extends StatelessWidget {
                     'sortOrder' => a.sortOrder.compareTo(b.sortOrder),
                     _ => 0,
                   },
-              onRemove: (item) => cubit.removeAttribute(item),
               onRemoveSelected: (items) => cubit.removeAttributes(items),
               columns: [
                 DataTableColumn(
