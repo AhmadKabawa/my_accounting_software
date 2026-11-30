@@ -55,6 +55,12 @@ class ProductTypeLinksRepositoryImpl
       execute(() async => (await _remote.getOptionSetOptions()).toEither());
 
   @override
+  Future<Either<Failure, List<ProductTypeLinkOption>>>
+  getCareInstructionOptions() => execute(
+    () async => (await _remote.getCareInstructionOptions()).toEither(),
+  );
+
+  @override
   Future<Either<Failure, List<ProductTypeLinkOption>>> getGenderOptions() =>
       execute(() async => (await _remote.getGenderOptions()).toEither());
 
@@ -140,6 +146,30 @@ class ProductTypeLinksRepositoryImpl
     Map<String, dynamic> body,
   ) => execute(
     () async => (await _remote.createCareInstructionLink(body)).toEither(),
+  );
+
+  @override
+  Future<Either<Failure, Unit>> patchCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+    Map<String, dynamic> body,
+  ) => execute(
+    () async => (await _remote.patchCareInstructionLink(
+      productTypeId,
+      careInstructionId,
+      body,
+    )).toEither(),
+  );
+
+  @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+  ) => execute(
+    () async => (await _remote.deleteCareInstructionLink(
+      productTypeId,
+      careInstructionId,
+    )).toEither(),
   );
 
   @override
