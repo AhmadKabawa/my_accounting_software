@@ -54,7 +54,7 @@ class _ProductTypeSizeGroupsSectionState
             ProductTypesKeys.sizeGroups,
             widget.state.sizeGroups.length,
           ),
-          if (widget.canManage && options.isNotEmpty) ...[
+          if (widget.canManage) ...[
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
               labelKey: ProductTypesKeys.addSizeGroup,
@@ -72,38 +72,42 @@ class _ProductTypeSizeGroupsSectionState
               },
               mode: SearchableDropdownMode.panel,
               clearable: false,
-              enabled: !widget.state.processing.contains('size-group-add'),
+              enabled: options.isNotEmpty &&
+                  !widget.state.processing.contains('size-group-add'),
             ),
-            context.ui.spacing.gap(AppSpacing.sm),
-            if (widget.state.genderOptions.isNotEmpty)
-              SearchableDropdown<ProductTypeLinkOption>(
-                options: widget.state.genderOptions,
-                labelKey: ProductTypesKeys.gender,
-                optionLabel: (item) => item.name,
-                value:
-                    widget.state.genderOptions
-                        .where((item) => item.id == _genderId)
-                        .toList(growable: false)
-                        .isEmpty
-                    ? null
-                    : widget.state.genderOptions
+            if (options.isEmpty)
+              Padding(
+                padding: context.ui.padding.only(top: AppSpacing.xs),
+                child: AppText(
+                  widget.state.sizeGroupOptions.isEmpty
+                      ? ProductTypesKeys.noAvailableOptions
+                      : ProductTypesKeys.allOptionsAlreadyLinked,
+                  type: AppTextType.bodySmall,
+                ),
+              )
+            else ...[
+              context.ui.spacing.gap(AppSpacing.sm),
+              if (widget.state.genderOptions.isNotEmpty)
+                SearchableDropdown<ProductTypeLinkOption>(
+                  options: widget.state.genderOptions,
+                  labelKey: ProductTypesKeys.gender,
+                  optionLabel: (item) => item.name,
+                  value: widget.state.genderOptions
                           .where((item) => item.id == _genderId)
-                          .first,
-                onChanged: (item) => setState(() => _genderId = item?.id),
-                mode: SearchableDropdownMode.panel,
+                          .isEmpty
+                      ? null
+                      : widget.state.genderOptions
+                          .firstWhere((item) => item.id == _genderId),
+                  onChanged: (item) => setState(() => _genderId = item?.id),
+                  mode: SearchableDropdownMode.panel,
+                ),
+              AppSwitch(
+                value: _default,
+                labelKey: ProductTypesKeys.isDefault,
+                onChanged: (value) => setState(() => _default = value),
               ),
-            AppSwitch(
-              value: _default,
-              labelKey: ProductTypesKeys.isDefault,
-              onChanged: (value) => setState(() => _default = value),
-            ),
-          ] else if (widget.canManage)
-            const AppEmptyState(
-              icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noAvailableOptions,
-              descriptionKey: ProductTypesKeys.noAvailableOptions,
-              compact: true,
-            ),
+            ],
+          ],
           context.ui.spacing.gap(AppSpacing.sm),
           if (widget.state.sizeGroups.isEmpty)
             const AppEmptyState(
