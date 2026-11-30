@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/en
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
 
 class ProductTypeCareInstructionsSection extends StatelessWidget {
@@ -46,61 +47,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
     final section = state.section(ProductTypeDetailsSection.careInstructions);
     final optionState = state.optionState(ProductTypeDetailsSection.careInstructions);
 
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProductTypeSectionTitle(ProductTypesKeys.careInstructions, links.length),
-          if (section.status == ProductTypeSectionStatus.loading)
-            const LinearProgressIndicator(),
-          if (section.status == ProductTypeSectionStatus.failed &&
-              section.failure != null)
-            InlineBanner(
-              messageKey: section.failure!.messageKey,
-              variant: InlineBannerVariant.error,
-            ),
-          if (canManage && optionState.status == ProductTypeSectionStatus.loading)
-            const LinearProgressIndicator(),
-          if (canManage && optionState.status == ProductTypeSectionStatus.failed &&
-              optionState.failure != null)
-            InlineBanner(
-              messageKey: optionState.failure!.messageKey,
-              variant: InlineBannerVariant.error,
-            ),
-          if (canManage && optionState.status == ProductTypeSectionStatus.loaded &&
-              (options.isNotEmpty || links.isNotEmpty))
-            SearchableDropdown<ProductTypeLinkOption>(
-              options: options,
-              labelKey: ProductTypesKeys.addCareInstruction,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => item.code,
-              value: null,
-              onChanged: (item) {
-                if (item != null) cubit.addCareInstruction(
-                  careInstructionId: item.id,
-                );
-              },
-              mode: SearchableDropdownMode.panel,
-              clearable: false,
-            ),
-          if (optionState.status == ProductTypeSectionStatus.loaded &&
-              options.isEmpty && links.isEmpty)
-            const AppEmptyState(
-              icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noCareInstructionOptions,
-              descriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
-              compact: true,
-            ),
-          if (links.isEmpty && optionState.status == ProductTypeSectionStatus.loaded &&
-              options.isNotEmpty)
-            const AppEmptyState(
-              icon: AppIcons.careInstructions,
-              titleKey: ProductTypesKeys.noCareInstructions,
-              descriptionKey: ProductTypesKeys.noCareInstructionsDescription,
-              compact: true,
-            ),
-          if (links.isNotEmpty)
-            AppDataTable<ProductTypeCareInstructionLink>(
+    final tableWidget = AppDataTable<ProductTypeCareInstructionLink>(
               columns: [
                 DataTableColumn(
                   labelKey: ProductTypesKeys.careInstructions,
@@ -191,6 +138,109 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
                       );
                     }
                   : null,
+            );
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProductTypeSectionTitle(ProductTypesKeys.careInstructions, links.length),
+          if (section.status == ProductTypeSectionStatus.loading)
+            const LinearProgressIndicator(),
+          if (section.status == ProductTypeSectionStatus.failed &&
+              section.failure != null)
+            InlineBanner(
+              messageKey: section.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
+          if (canManage && optionState.status == ProductTypeSectionStatus.loading)
+            const LinearProgressIndicator(),
+          if (canManage && optionState.status == ProductTypeSectionStatus.failed &&
+              optionState.failure != null)
+            InlineBanner(
+              messageKey: optionState.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
+          if (canManage && optionState.status == ProductTypeSectionStatus.loaded &&
+              (options.isNotEmpty || links.isNotEmpty))
+            SearchableDropdown<ProductTypeLinkOption>(
+              options: options,
+              labelKey: ProductTypesKeys.addCareInstruction,
+              optionLabel: (item) => item.name,
+              optionSubtitle: (item) => item.code,
+              value: null,
+              onChanged: (item) {
+                if (item != null) cubit.addCareInstruction(
+                  careInstructionId: item.id,
+                );
+              },
+              mode: SearchableDropdownMode.panel,
+              clearable: false,
+            ),
+          if (optionState.status == ProductTypeSectionStatus.loaded &&
+              options.isEmpty && links.isEmpty)
+            const AppEmptyState(
+              icon: AppIcons.info,
+              titleKey: ProductTypesKeys.noCareInstructionOptions,
+              descriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
+              compact: true,
+            ),
+          if (links.isEmpty && optionState.status == ProductTypeSectionStatus.loaded &&
+              options.isNotEmpty)
+            const AppEmptyState(
+              icon: AppIcons.careInstructions,
+              titleKey: ProductTypesKeys.noCareInstructions,
+              descriptionKey: ProductTypesKeys.noCareInstructionsDescription,
+              compact: true,
+            ),
+          if (links.isNotEmpty)
+            context.ui.grid.widget(
+              mobile: (context) => ProductTypeLinkCards<ProductTypeCareInstructionLink>(
+                rows: links,
+                itemBuilder: (context, item) {
+                  final index = links.indexOf(item);
+                  final busy = section.processingKeys.contains('care-instruction-${item.careInstruction.id}');
+                  return AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppText.raw(item.careInstruction.name, type: AppTextType.titleSmall),
+                        AppText.raw(item.careInstruction.code, type: AppTextType.labelSmall),
+                        AppText(careTypeLabel(item.careInstruction.careType)),
+                        AppSwitch(
+                          value: item.isRequired,
+                          labelKey: ProductTypesKeys.isRequired,
+                          onChanged: !canManage || busy ? null : (value) => cubit.updateCareInstruction(item, isRequired: value),
+                          loading: busy,
+                        ),
+                        AppText.raw(item.sortOrder.toString(), type: AppTextType.bodySmall),
+                        if (canManage)
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            children: [
+                              AppIconButton(
+                                AppIcons.moveSortUp,
+                                tooltipKey: ProductTypesKeys.moveCareInstructionUp,
+                                onPressed: busy || index == 0 ? null : () => cubit.moveCareInstruction(item, moveUp: true),
+                              ),
+                              AppIconButton(
+                                AppIcons.sortDescending,
+                                tooltipKey: ProductTypesKeys.moveCareInstructionDown,
+                                onPressed: busy || index == links.length - 1 ? null : () => cubit.moveCareInstruction(item, moveUp: false),
+                              ),
+                              AppIconButton(
+                                AppIcons.close,
+                                tooltipKey: ProductTypesKeys.removeLink,
+                                onPressed: busy ? null : () => confirmProductTypeLinkRemoval(context, () => cubit.removeCareInstruction(item)),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              tablet: (_) => tableWidget,
+              desktop: (_) => tableWidget,
             ),
           if (!canManage && links.isEmpty)
             const AppEmptyState(
