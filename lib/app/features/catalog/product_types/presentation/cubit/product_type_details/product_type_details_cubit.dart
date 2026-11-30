@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
+import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_option_set_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_size_group_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/failures/product_type_failures.dart';
@@ -23,6 +25,9 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   int? _currentProductTypeId;
   int? _publishedProductCount;
 
+  final Map<ProductTypeDetailsSection, int> _sectionVersions = {};
+  final Map<ProductTypeDetailsSection, int> _optionVersions = {};
+
   Future<void> load(int productTypeId) async {
     if (_currentProductTypeId != productTypeId) {
       _currentProductTypeId = productTypeId;
@@ -30,60 +35,184 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     }
     final version = ++_requestVersion;
     emit(const ProductTypeDetailsLoading());
-    final productType = await _productTypesRepository.getById(productTypeId);
+
+    // Header and all four relationship sections start together. Lookup lists
+    // are deliberately deferred until the user opens their tab.
+    final results = await Future.wait<Object>([
+      _productTypesRepository.getById(productTypeId),
+      _repository.getSizeGroupLinks(productTypeId),
+      _repository.getAttributeLinks(productTypeId),
+      _repository.getOptionSetLinks(productTypeId),
+      _repository.getCareInstructionLinks(productTypeId),
+    ]);
     if (isClosed || version != _requestVersion) return;
-    final typeFailure = productType.fold((failure) => failure, (_) => null);
+
+    final productType = results[0] as Either<Failure, ProductType>;
+    final typeFailure = _failureFrom(productType);
     if (typeFailure != null) {
       emit(ProductTypeDetailsFailed(typeFailure));
       return;
     }
-    final sizeGroups = await _repository.getSizeGroupLinks(productTypeId);
-    final attributes = await _repository.getAttributeLinks(productTypeId);
-    final optionSets = await _repository.getOptionSetLinks(productTypeId);
-    final careInstructions = await _repository.getCareInstructionLinks(
-      productTypeId,
-    );
-    final sizeOptions = await _repository.getSizeGroupOptions();
-    final attributeOptions = await _repository.getAttributeOptions();
-    final optionOptions = await _repository.getOptionSetOptions();
-    final genders = await _repository.getGenderOptions();
-    final publishedCount = await _repository.getPublishedProductCount(
-      productTypeId,
-    );
-    if (isClosed || version != _requestVersion) return;
+    final sizeGroups = results[1] as Either<Failure, List<ProductTypeSizeGroupLink>>;
+    final attributes = results[2] as Either<Failure, List<ProductTypeAttributeLink>>;
+    final optionSets = results[3] as Either<Failure, List<ProductTypeOptionSetLink>>;
+    final careInstructions = results[4] as Either<Failure, List<ProductTypeCareInstructionLink>>;
+    emit(ProductTypeDetailsLoaded(
+      productType: productType.getOrElse(() => throw StateError('Unreachable')),
+      productTypeId: productTypeId,
+      sizeGroups: sizeGroups.getOrElse(() => const []),
+      attributes: attributes.getOrElse(() => const []),
+      optionSets: optionSets.getOrElse(() => const []),
+      careInstructions: careInstructions.getOrElse(() => const []),
+      sizeGroupOptions: const [],
+      attributeOptions: const [],
+      optionSetOptions: const [],
+      genderOptions: const [],
+      careInstructionOptions: const [],
+      sections: {
+        ProductTypeDetailsSection.sizeGroups: _snapshot(sizeGroups),
+        ProductTypeDetailsSection.attributes: _snapshot(attributes),
+        ProductTypeDetailsSection.optionSets: _snapshot(optionSets),
+        ProductTypeDetailsSection.careInstructions: _snapshot(careInstructions),
+      },
+    ));
+  }
 
-    final failure =
-        _failureFrom(sizeGroups) ??
-        _failureFrom(attributes) ??
-        _failureFrom(optionSets) ??
-        _failureFrom(careInstructions) ??
-        _failureFrom(sizeOptions) ??
-        _failureFrom(attributeOptions) ??
-        _failureFrom(optionOptions) ??
-        _failureFrom(genders);
-    if (failure != null) {
-      emit(ProductTypeDetailsFailed(failure));
+  ProductTypeSectionSnapshot _snapshot<T>(Either<Failure, T> result) =>
+      result.fold(
+        (failure) => ProductTypeSectionSnapshot(
+          status: ProductTypeSectionStatus.failed,
+          failure: failure,
+        ),
+        (_) => const ProductTypeSectionSnapshot(status: ProductTypeSectionStatus.loaded),
+      );
+
+  Future<void> loadOptions(ProductTypeDetailsSection section) async {
+    final current = _loaded;
+    if (current == null) return;
+    final previous = current.optionState(section);
+    if (previous.status == ProductTypeSectionStatus.loaded ||
+        previous.status == ProductTypeSectionStatus.loading) return;
+    final version = (_optionVersions[section] ?? 0) + 1;
+    _optionVersions[section] = version;
+    final states = {...current.optionStates};
+    states[section] = previous.copyWith(
+      status: ProductTypeSectionStatus.loading,
+      clearFailure: true,
+    );
+    emit(current.copyWith(optionStates: states));
+
+    if (section == ProductTypeDetailsSection.sizeGroups) {
+      final results = await Future.wait<Object>([
+        _repository.getSizeGroupOptions(),
+        _repository.getGenderOptions(),
+      ]);
+      final latest = _loaded;
+      if (latest == null || isClosed || _optionVersions[section] != version) return;
+      final sizes = results[0] as Either<Failure, List<ProductTypeLinkOption>>;
+      final genders = results[1] as Either<Failure, List<ProductTypeLinkOption>>;
+      final failure = _failureFrom(sizes) ?? _failureFrom(genders);
+      final next = {...latest.optionStates};
+      next[section] = ProductTypeSectionSnapshot(
+        status: failure == null ? ProductTypeSectionStatus.loaded : ProductTypeSectionStatus.failed,
+        failure: failure,
+      );
+      emit(latest.copyWith(
+        sizeGroupOptions: sizes.getOrElse(() => latest.sizeGroupOptions),
+        genderOptions: genders.getOrElse(() => latest.genderOptions),
+        optionStates: next,
+      ));
       return;
     }
 
-    _publishedProductCount = publishedCount.fold((_) => null, (count) => count);
-    emit(
-      ProductTypeDetailsLoaded(
-        productType: productType.getOrElse(
-          () => throw StateError('Unreachable'),
-        ),
-        productTypeId: productTypeId,
-        sizeGroups: sizeGroups.getOrElse(() => const []),
-        attributes: attributes.getOrElse(() => const []),
-        optionSets: optionSets.getOrElse(() => const []),
-        careInstructions: careInstructions.getOrElse(() => const []),
-        sizeGroupOptions: sizeOptions.getOrElse(() => const []),
-        attributeOptions: attributeOptions.getOrElse(() => const []),
-        optionSetOptions: optionOptions.getOrElse(() => const []),
-        genderOptions: genders.getOrElse(() => const []),
-        publishedProductCount: _publishedProductCount,
-      ),
+    final result = switch (section) {
+      ProductTypeDetailsSection.attributes => await _repository.getAttributeOptions(),
+      ProductTypeDetailsSection.optionSets => await _repository.getOptionSetOptions(),
+      ProductTypeDetailsSection.careInstructions => await _repository.getCareInstructionOptions(),
+      ProductTypeDetailsSection.sizeGroups => throw StateError('Handled above'),
+    };
+    final latest = _loaded;
+    if (latest == null || isClosed || _optionVersions[section] != version) return;
+    final failure = _failureFrom(result);
+    final next = {...latest.optionStates};
+    next[section] = ProductTypeSectionSnapshot(
+      status: failure == null ? ProductTypeSectionStatus.loaded : ProductTypeSectionStatus.failed,
+      failure: failure,
     );
+    emit(latest.copyWith(
+      attributeOptions: section == ProductTypeDetailsSection.attributes
+          ? result.getOrElse(() => latest.attributeOptions)
+          : latest.attributeOptions,
+      optionSetOptions: section == ProductTypeDetailsSection.optionSets
+          ? result.getOrElse(() => latest.optionSetOptions)
+          : latest.optionSetOptions,
+      careInstructionOptions: section == ProductTypeDetailsSection.careInstructions
+          ? result.getOrElse(() => latest.careInstructionOptions)
+          : latest.careInstructionOptions,
+      optionStates: next,
+    ));
+  }
+
+  Future<void> reloadSection(ProductTypeDetailsSection section) async {
+    final current = _loaded;
+    if (current == null) return;
+    final version = (_sectionVersions[section] ?? 0) + 1;
+    _sectionVersions[section] = version;
+    final states = {...current.sections};
+    states[section] = current.section(section).copyWith(
+      status: ProductTypeSectionStatus.loading,
+      clearFailure: true,
+    );
+    emit(current.copyWith(sections: states));
+
+    switch (section) {
+      case ProductTypeDetailsSection.sizeGroups:
+        await _reloadSectionData<ProductTypeSizeGroupLink>(
+          section, _repository.getSizeGroupLinks,
+          (state, data) => state.copyWith(sizeGroups: data),
+          version,
+        );
+      case ProductTypeDetailsSection.attributes:
+        await _reloadSectionData<ProductTypeAttributeLink>(
+          section, _repository.getAttributeLinks,
+          (state, data) => state.copyWith(attributes: data),
+          version,
+        );
+      case ProductTypeDetailsSection.optionSets:
+        await _reloadSectionData<ProductTypeOptionSetLink>(
+          section, _repository.getOptionSetLinks,
+          (state, data) => state.copyWith(optionSets: data),
+          version,
+        );
+      case ProductTypeDetailsSection.careInstructions:
+        await _reloadSectionData<ProductTypeCareInstructionLink>(
+          section, _repository.getCareInstructionLinks,
+          (state, data) => state.copyWith(careInstructions: data),
+          version,
+        );
+    }
+  }
+
+  Future<void> _reloadSectionData<T>(
+    ProductTypeDetailsSection section,
+    Future<Either<Failure, List<T>>> Function(int) loader,
+    ProductTypeDetailsLoaded Function(ProductTypeDetailsLoaded, List<T>) apply,
+    int version,
+  ) async {
+    final current = _loaded;
+    if (current == null) return;
+    final result = await loader(current.productTypeId);
+    final latest = _loaded;
+    if (latest == null || isClosed || _sectionVersions[section] != version) return;
+    final failure = _failureFrom(result);
+    final states = {...latest.sections};
+    states[section] = ProductTypeSectionSnapshot(
+      status: failure == null ? ProductTypeSectionStatus.loaded : ProductTypeSectionStatus.failed,
+      failure: failure,
+      processingKeys: latest.section(section).processingKeys,
+    );
+    final next = result.fold((_) => latest, (data) => apply(latest, data));
+    emit(next.copyWith(sections: states));
   }
 
   Failure? _failureFrom<T>(Either<Failure, T> result) =>
@@ -110,6 +239,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     }
     await _mutate(
       'size-group-add',
+      section: ProductTypeDetailsSection.sizeGroups,
       () => _repository.createSizeGroupLink({
         'product_type_id': current.productTypeId,
         'size_group_id': sizeGroupId,
@@ -143,6 +273,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     }
     await _mutate(
       'size-group-${link.id}',
+      section: ProductTypeDetailsSection.sizeGroups,
       () => _repository.patchSizeGroupLink(link.id, {
         if (isDefault != null) 'is_default': isDefault,
         if (sortOrder != null) 'sort_order': sortOrder,
@@ -166,6 +297,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'attribute-add',
+      section: ProductTypeDetailsSection.attributes,
       () => _repository.createAttributeLink({
         'product_type_id': current.productTypeId,
         'attribute_id': attributeId,
@@ -185,6 +317,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'attribute-${link.attributeId}',
+      section: ProductTypeDetailsSection.attributes,
       () => _repository
           .patchAttributeLink(current.productTypeId, link.attributeId, {
             if (isRequired != null) 'is_required': isRequired,
@@ -215,6 +348,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'option-set-add',
+      section: ProductTypeDetailsSection.optionSets,
       () => _repository.createOptionSetLink({
         'product_type_id': current.productTypeId,
         'option_set_id': optionSetId,
@@ -234,6 +368,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     if (current == null) return;
     await _mutate(
       'option-set-${link.optionSetId}',
+      section: ProductTypeDetailsSection.optionSets,
       () => _repository
           .patchOptionSetLink(current.productTypeId, link.optionSetId, {
             if (isRequired != null) 'is_required': isRequired,
@@ -262,27 +397,30 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   Future<void> _mutate(
     String key,
     Future<Either<Failure, Unit>> Function() request, {
+    required ProductTypeDetailsSection section,
     bool checkPublishedProducts = false,
   }) async {
     final current = _loaded;
     if (current == null || current.processing.contains(key)) return;
-    emit(
-      current.copyWith(
-        processing: {...current.processing, key},
-        clearUpdateFailure: true,
-      ),
+    final sectionStates = {...current.sections};
+    final sectionState = current.section(section);
+    sectionStates[section] = sectionState.copyWith(
+      processingKeys: {...sectionState.processingKeys, key},
+      clearFailure: true,
     );
+    emit(current.copyWith(
+      processing: {...current.processing, key},
+      sections: sectionStates,
+      clearUpdateFailure: true,
+    ));
 
-    if (checkPublishedProducts && current.publishedProductCount == null) {
-      final count = await _repository.getPublishedProductCount(
-        current.productTypeId,
-      );
+    if (checkPublishedProducts && _publishedProductCount == null) {
+      final count = await _repository.getPublishedProductCount(current.productTypeId);
+      final latest = _loaded;
+      if (latest == null || isClosed) return;
       count.fold((_) {}, (value) {
-        final latest = _loaded;
-        if (latest != null && !isClosed) {
-          _publishedProductCount = value;
-          emit(latest.copyWith(publishedProductCount: value));
-        }
+        _publishedProductCount = value;
+        emit(latest.copyWith(publishedProductCount: value));
       });
     }
 
@@ -290,16 +428,133 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     final latest = _loaded;
     if (latest == null || isClosed) return;
     final nextProcessing = {...latest.processing}..remove(key);
+    final nextSections = {...latest.sections};
+    final latestSection = latest.section(section);
+    final sectionKeys = {...latestSection.processingKeys}..remove(key);
+    nextSections[section] = latestSection.copyWith(processingKeys: sectionKeys);
     if (result.isLeft()) {
       result.fold(
-        (failure) => emit(
-          latest.copyWith(processing: nextProcessing, updateFailure: failure),
-        ),
+        (failure) => emit(latest.copyWith(
+          processing: nextProcessing,
+          sections: nextSections,
+          updateFailure: failure,
+        )),
         (_) {},
       );
       return;
     }
-    emit(latest.copyWith(processing: nextProcessing));
-    await load(latest.productTypeId);
+    emit(latest.copyWith(processing: nextProcessing, sections: nextSections));
+    await reloadSection(section);
   }
+
+  Future<void> addCareInstruction({
+    required int careInstructionId,
+    bool isRequired = false,
+    int? sortOrder,
+  }) async {
+    final current = _loaded;
+    if (current == null) return;
+    final nextOrder = sortOrder ??
+        ((current.careInstructions
+                    .map((item) => item.sortOrder)
+                    .fold<int>(-10, (value, item) => item > value ? item : value)) +
+                10);
+    await _mutate(
+      'care-instruction-$careInstructionId',
+      () => _repository.createCareInstructionLink({
+        'product_type_id': current.productTypeId,
+        'care_instruction_id': careInstructionId,
+        'is_required': isRequired,
+        'sort_order': nextOrder,
+      }),
+      section: ProductTypeDetailsSection.careInstructions,
+    );
+  }
+
+  Future<void> updateCareInstruction(
+    ProductTypeCareInstructionLink link, {
+    bool? isRequired,
+    int? sortOrder,
+  }) async {
+    final current = _loaded;
+    if (current == null) return;
+    await _mutate(
+      'care-instruction-${link.careInstruction.id}',
+      () => _repository.patchCareInstructionLink(
+        current.productTypeId,
+        link.careInstruction.id,
+        {
+          if (isRequired != null) 'is_required': isRequired,
+          if (sortOrder != null) 'sort_order': sortOrder,
+        },
+      ),
+      section: ProductTypeDetailsSection.careInstructions,
+    );
+  }
+
+  Future<void> removeCareInstruction(ProductTypeCareInstructionLink link) async {
+    final current = _loaded;
+    if (current == null) return;
+    await _mutate(
+      'care-instruction-${link.careInstruction.id}',
+      () => _repository.deleteCareInstructionLink(
+        current.productTypeId,
+        link.careInstruction.id,
+      ),
+      section: ProductTypeDetailsSection.careInstructions,
+    );
+  }
+
+  Future<void> moveCareInstruction(
+    ProductTypeCareInstructionLink link, {
+    required bool moveUp,
+  }) async {
+    final current = _loaded;
+    if (current == null) return;
+    final ordered = [...current.careInstructions]
+      ..sort((a, b) {
+        final byOrder = a.sortOrder.compareTo(b.sortOrder);
+        return byOrder != 0
+            ? byOrder
+            : a.careInstruction.id.compareTo(b.careInstruction.id);
+      });
+    final index = ordered.indexWhere(
+      (item) => item.careInstruction.id == link.careInstruction.id,
+    );
+    final adjacent = index + (moveUp ? -1 : 1);
+    if (index < 0 || adjacent < 0 || adjacent >= ordered.length) return;
+    final first = ordered[index];
+    final second = ordered[adjacent];
+    await _mutate(
+      'care-order-${first.careInstruction.id}-${second.careInstruction.id}',
+      () async {
+        final firstResult = await _repository.patchCareInstructionLink(
+          current.productTypeId,
+          first.careInstruction.id,
+          {'sort_order': second.sortOrder},
+        );
+        if (firstResult.isLeft()) return firstResult;
+        final secondResult = await _repository.patchCareInstructionLink(
+          current.productTypeId,
+          second.careInstruction.id,
+          {'sort_order': first.sortOrder},
+        );
+        if (secondResult.isLeft()) {
+          await _repository.patchCareInstructionLink(
+            current.productTypeId,
+            first.careInstruction.id,
+            {'sort_order': first.sortOrder},
+          );
+          return secondResult;
+        }
+        return const Right(unit);
+      },
+      section: ProductTypeDetailsSection.careInstructions,
+    );
+  }
+
+  ProductTypeDetailsLoaded? get _loaded => state is ProductTypeDetailsLoaded
+      ? state as ProductTypeDetailsLoaded
+      : null;
+
 }
