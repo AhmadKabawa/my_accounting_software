@@ -174,6 +174,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
                         )
                       else
                         const AppText(ProductTypesKeys.optional),
+                      AppText(ProductTypesKeys.sortOrder, type: AppTextType.labelSmall),
                       AppText.raw(item.sortOrder.toString(), type: AppTextType.bodySmall),
                       if (canManage)
                         Align(
