@@ -14,53 +14,43 @@ class CategoryIdentity extends StatelessWidget {
     super.key,
     required this.node,
     this.onToggle,
+    this.onEnter,
     this.showPathForDeep = false,
     this.showFullPath = false,
   });
 
   final CategoryNode node;
   final VoidCallback? onToggle;
+  final VoidCallback? onEnter;
   final bool showPathForDeep;
   final bool showFullPath;
 
   @override
   Widget build(BuildContext context) {
     final category = node.category;
-    final showPath =
-        node.flat || showFullPath || (showPathForDeep && node.depth > 4);
-    final path = [...node.ancestors, category.name].join(' › ');
-    final badge = AppBadge(
+    final showPath = node.flat || showFullPath || (showPathForDeep && node.depth > 4);
+    final parentPath = node.ancestors.join(' › ');
+    final childCountBadge = AppBadge(
       label: CategoriesKeys.childrenCount,
       labelArgs: {'count': node.childCount.toString()},
+      size: AppBadgeSize.small,
+      tone: AppBadgeTone.neutral,
+    );
+    final levelBadge = AppBadge(
+      label: node.depth == 0 ? CategoriesKeys.topLevel : CategoriesKeys.childLevel,
+      labelArgs: node.depth == 0 ? null : {'level': (node.depth + 1).toString()},
       size: AppBadgeSize.small,
       tone: AppBadgeTone.neutral,
     );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact =
-            constraints.hasBoundedWidth &&
+        final compact = constraints.hasBoundedWidth &&
             constraints.maxWidth <=
                 context.ui.size.width(AppComponentSize.tableColumnPrimaryMin);
         final indent = showPath
             ? 0.0
             : context.ui.spacing.lg * node.depth.clamp(0, 4).toDouble();
-        final secondary = showPath
-            ? AppText.raw(
-                path,
-                type: AppTextType.bodySmall,
-                color: context.ui.theme.colors.onSurfaceVariant,
-                maxLines: 1,
-              )
-            : Directionality(
-                textDirection: TextDirection.ltr,
-                child: AppText.raw(
-                  category.slug,
-                  type: AppTextType.bodySmall,
-                  color: context.ui.theme.colors.onSurfaceVariant,
-                  maxLines: 1,
-                ),
-              );
 
         return Padding(
           padding: EdgeInsetsDirectional.only(start: indent),
@@ -69,14 +59,12 @@ class CategoryIdentity extends StatelessWidget {
             children: [
               if (node.hasChildren)
                 Semantics(
-                  expanded: node.expanded,
                   button: true,
+                  label: CategoriesKeys.enterCategory.tr(context: context),
                   child: AppIconButton(
-                    node.expanded ? AppIcons.collapse : AppIcons.expand,
-                    tooltipKey: node.expanded
-                        ? CategoriesKeys.collapseRow
-                        : CategoriesKeys.expandRow,
-                    onPressed: onToggle,
+                    AppIcons.chevronEnd,
+                    tooltipKey: CategoriesKeys.enterCategory,
+                    onPressed: onEnter,
                     size: AppButtonSize.small,
                   ),
                 )
@@ -98,39 +86,53 @@ class CategoryIdentity extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppText.raw(category.name, type: AppTextType.titleSmall),
+                    if (showPath && parentPath.isNotEmpty)
+                      AppText.raw(
+                        parentPath,
+                        type: AppTextType.bodySmall,
+                        color: context.ui.theme.colors.onSurfaceVariant,
+                        maxLines: 1,
+                        useEllipsis: true,
+                      ),
                     Row(
                       children: [
-                        Expanded(child: secondary),
-                        if (compact && node.underInactiveAncestor)
-                          Flexible(
-                            child: AppBadge(
-                              label: CategoriesKeys.underInactiveParent,
-                              size: AppBadgeSize.small,
-                              tone: AppBadgeTone.neutral,
-                            ),
-                          )
-                        else if (compact && node.childCount > 0)
-                          Flexible(child: badge),
-                        if (!compact && node.underInactiveAncestor) ...[
-                          context.ui.spacing.gap(
-                            AppSpacing.xs,
-                            axis: Axis.horizontal,
+                        Expanded(
+                          child: AppText.raw(
+                            category.name,
+                            type: AppTextType.titleSmall,
+                            maxLines: 1,
+                            useEllipsis: true,
                           ),
-                          Flexible(
-                            child: AppBadge(
-                              label: CategoriesKeys.underInactiveParent,
-                              size: AppBadgeSize.small,
-                              tone: AppBadgeTone.neutral,
-                            ),
-                          ),
-                        ],
+                        ),
+                        levelBadge,
                       ],
                     ),
+                    if (!showPath)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: AppText.raw(
+                          category.slug,
+                          type: AppTextType.bodySmall,
+                          color: context.ui.theme.colors.onSurfaceVariant,
+                          maxLines: 1,
+                        ),
+                      ),
+                    if (compact && node.underInactiveAncestor)
+                      AppBadge(
+                        label: CategoriesKeys.underInactiveParent,
+                        size: AppBadgeSize.small,
+                        tone: AppBadgeTone.neutral,
+                      ),
                   ],
                 ),
               ),
-              if (!compact && node.childCount > 0) Flexible(child: badge),
+              if (!compact && node.underInactiveAncestor)
+                AppBadge(
+                  label: CategoriesKeys.underInactiveParent,
+                  size: AppBadgeSize.small,
+                  tone: AppBadgeTone.neutral,
+                ),
+              if (!compact && node.childCount > 0) childCountBadge,
             ],
           ),
         );
