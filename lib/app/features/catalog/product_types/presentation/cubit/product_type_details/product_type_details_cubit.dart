@@ -24,7 +24,6 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   final ProductTypesRepository _productTypesRepository;
   int _requestVersion = 0;
   int? _currentProductTypeId;
-  int? _publishedProductCount;
 
   final Map<ProductTypeDetailsSection, int> _sectionVersions = {};
   final Map<ProductTypeDetailsSection, int> _optionVersions = {};
@@ -32,8 +31,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   Future<void> load(int productTypeId) async {
     if (_currentProductTypeId != productTypeId) {
       _currentProductTypeId = productTypeId;
-      _publishedProductCount = null;
-    }
+      }
     final version = ++_requestVersion;
     for (final section in ProductTypeDetailsSection.values) {
       _sectionVersions[section] = (_sectionVersions[section] ?? 0) + 1;
@@ -431,7 +429,6 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       final latest = _loaded;
       if (latest == null || isClosed) return;
       count.fold((_) {}, (value) {
-        _publishedProductCount = value;
         emit(latest.copyWith(publishedProductCount: value));
       });
     }
