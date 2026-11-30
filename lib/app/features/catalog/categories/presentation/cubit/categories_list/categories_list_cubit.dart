@@ -102,6 +102,10 @@ class CategoriesListCubit
       tree = CategoryTree(response.getOrElse(() => const []));
       _tree = tree;
     }
+    if (query.parentId != null && tree.byId(query.parentId!) == null) {
+      query = query.withParent(null);
+      emit(state.copyWith(query: query));
+    }
     final result = _project(tree, query);
     final selected = selectedId.value;
     if (selected != null && !result.items.any((row) => row.id == selected)) {
