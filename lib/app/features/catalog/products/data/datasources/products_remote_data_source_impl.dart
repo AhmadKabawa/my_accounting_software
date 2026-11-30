@@ -15,7 +15,7 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
   Future<ApiResult<PaginatedResult<ProductModel>>> getProducts(ProductListQuery query) async {
     final term = PostgrestValue.escapeLike(query.search.trim());
     final barcodeIds = term.isEmpty ? const <int>[] : await _findProductIdsByBarcode(term);
-    return await _apiClient.getPaginated<ProductModel>(ProductsEndpoint.products, fromJson: ProductModel.fromJson, page: query.page, limit: query.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
+    return _apiClient.getPaginated<ProductModel>(ProductsEndpoint.products, fromJson: ProductModel.fromJson, page: query.page, limit: query.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
       'select': ProductsEndpoint.select,
       'order': query.sortField.column + '.' + (query.sortAscending ? 'asc' : 'desc') + ',id.asc',
       if (term.isNotEmpty) 'or': _searchExpression(term, barcodeIds),
