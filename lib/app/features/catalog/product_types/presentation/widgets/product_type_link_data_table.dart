@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
+
+/// Local, fully-loaded relationship table. Search, sort and pagination never
+/// issue a remote request; selection is retained while moving between pages.
+class ProductTypeLinkDataTable<T> extends StatefulWidget {
+  const ProductTypeLinkDataTable({
+    super.key,
+    required this.rows,
+    required this.columns,
+    required this.rowId,
+    required this.searchText,
+    required this.compare,
+    this.rowActionsBuilder,
+    this.onBulkRemove,
+    this.pageSize = 8,
+  }) : assert(pageSize > 0);
+
+  final List<T> rows;
+  final List<DataTableColumn<T>> columns;
+  final Object Function(T row) rowId;
+  final String Function(T row) searchText;
+  final int Function(T a, T b, String sortKey) compare;
+  final Widget Function(BuildContext context, T row)? rowActionsBuilder;
+  final Future<void> Function(Set<Object> ids)? onBulkRemove;
+  final int pageSize;
+
+  @override
+  State<ProductTypeLinkDataTable<T>> createState() =>
+      _ProductTypeLinkDataTableState<T>();
+}
+
+class _ProductTypeLinkDataTableState<T>
+    extends State<ProductTypeLinkDataTable<T>> {
+  late final TextEditingController _searchController;
+  final Set<Object> _selectedIds = {};
+  String? _sortKey;
+  bool _ascending = true;
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductTypeLinkDataTable<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final validIds = widget.rows.map(widget.rowId).toSet();
+    _selectedIds.removeWhere((id) => !validIds.contains(id));
+    if (oldWidget.rows.length != widget.rows.length) _page = 0;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<T> get _filteredRows {
+    final query = _searchController.text.trim().toLowerCase();
+    final result = widget.rows.where((row) {
+      return query.isEmpty || widget.searchText(row).toLowerCase().contains(query);
+    }).toList();
+    final key = _sortKey;
+    if (key != null) {
+      result.sort((a, b) {
+        final value = widget.compare(a, b, key);
+        return _ascending ? value : -value;
+      });
+    }
+    return result;
+  }
+
+  Future<void> _removeSelected() async {
+    final remove = widget.onBulkRemove;
+    if (remove == null || _selectedIds.isEmpty) return;
+    final ids = Set<Object>.of(_selectedIds);
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: ProductTypesKeys.bulkRemoveTitle,
+      messageKey: ProductTypesKeys.bulkRemoveMessage,
+      messageArgs: {'count': ids.length.toString()},
+      severity: ConfirmDialogSeverity.warning,
+      confirmLabelKey: ProductTypesKeys.deleteSelectedLinks,
+    );
+    if (!confirmed || !mounted) return;
+    await remove(ids);
+    if (mounted) setState(() => _selectedIds.removeAll(ids));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = _filteredRows;
+    final pageCount = (filtered.length / widget.pageSize).ceil().clamp(1, 1 << 30);
+    final safePage = _page.clamp(0, pageCount - 1);
+    final start = safePage * widget.pageSize;
+    final pageRows = filtered.skip(start).take(widget.pageSize).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppTextField(
+          controller: _searchController,
+          labelKey: ProductTypesKeys.searchLinks,
+          prefixIcon: AppIcons.search,
+          textInputAction: TextInputAction.search,
+          onChanged: (_) => setState(() => _page = 0),
+        ),
+        if (widget.onBulkRemove != null && _selectedIds.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: AppText.raw(_selectedIds.length.toString())),
+              AppButton(
+                ProductTypesKeys.deleteSelectedLinks,
+                onPressed: _removeSelected,
+                variant: AppButtonVariant.danger,
+                size: AppButtonSize.small,
+                icon: AppIcons.delete,
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 8),
+        AppDataTable<T>(
+          columns: widget.columns,
+          rows: pageRows,
+          rowId: widget.rowId,
+          selectedIds: _selectedIds,
+          onSelectionChanged: widget.onBulkRemove == null
+              ? null
+              : (ids) => setState(() {
+                  _selectedIds
+                    ..clear()
+                    ..addAll(ids);
+                }),
+          sortKey: _sortKey,
+          sortAscending: _ascending,
+          onSort: (sort) => setState(() {
+            if (_sortKey == sort.key) {
+              _ascending = !_ascending;
+            } else {
+              _sortKey = sort.key;
+              _ascending = true;
+            }
+            _page = 0;
+          }),
+          rowActionsBuilder: widget.rowActionsBuilder,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              tooltip: 'Previous page',
+              onPressed: safePage == 0 ? null : () => setState(() => _page--),
+              icon: const Icon(Icons.chevron_left),
+            ),
+            AppText.raw('\${safePage + 1} / \$pageCount'),
+            IconButton(
+              tooltip: 'Next page',
+              onPressed: safePage + 1 >= pageCount
+                  ? null
+                  : () => setState(() => _page++),
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
