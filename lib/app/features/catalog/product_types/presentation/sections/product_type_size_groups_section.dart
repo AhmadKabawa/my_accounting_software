@@ -196,7 +196,7 @@ class _ProductTypeSizeGroupsSectionState
             const AppEmptyState(
               icon: AppIcons.catalog,
               titleKey: ProductTypesKeys.noSizeGroups,
-              descriptionKey: ProductTypesKeys.noSizeGroups,
+              descriptionKey: ProductTypesKeys.noSizeGroupsDescription,
               compact: true,
             )
           else
