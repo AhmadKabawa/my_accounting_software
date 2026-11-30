@@ -5,10 +5,13 @@ import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart
 
 /// The category hierarchy built from the flat table rows. Pure Dart.
 ///
-/// The database only forbids a category being its own parent; longer cycles
-/// and parents that are missing are possible, so the tree repairs them
-/// (promotes the category to a root) instead of letting rows disappear.
+/// Supabase protects category parent changes with categories_no_cycle. The
+/// client still repairs orphaned or cyclic legacy rows defensively so a stale
+/// or inconsistent response cannot make categories disappear.
 class CategoryTree {
+  static const maxDepth = 6;
+  static const maxIndentDepth = 4;
+  static const maxVisiblePathSegments = 3;
   CategoryTree._(
     this._byId,
     this._children,
@@ -100,9 +103,51 @@ class CategoryTree {
 
   Category? byId(int id) => _byId[id];
 
+  CategoryNode? nodeById(int id) {
+    final category = _byId[id];
+    return category == null ? null : _node(category, expanded: false);
+  }
+
   /// Direct children of [id]; the roots when [id] is null.
   List<Category> childrenOf(int? id) =>
       id == null ? _roots : (_children[id] ?? const []);
+
+  /// Direct children as visible rows for drill-in browsing.
+  List<CategoryNode> visibleChildren(int? parentId) => [
+    for (final category in childrenOf(parentId))
+      _node(category, expanded: false),
+  ];
+
+  int subtreeHeight(int id) {
+    var height = 0;
+    final stack = <(int, int)>[
+      for (final child in childrenOf(id)) (child.id, 1),
+    ];
+    while (stack.isNotEmpty) {
+      final (currentId, depth) = stack.removeLast();
+      if (depth > height) height = depth;
+      for (final child in childrenOf(currentId)) {
+        stack.add((child.id, depth + 1));
+      }
+    }
+    return height;
+  }
+
+  bool canCreateUnder(int? parentId) {
+    if (parentId == null) return true;
+    if (!_byId.containsKey(parentId)) return false;
+    return depthOf(parentId) + 2 <= maxDepth;
+  }
+
+  bool canPlaceCategory(int categoryId, int? parentId) {
+    if (!_byId.containsKey(categoryId)) return false;
+    if (parentId == null) return subtreeHeight(categoryId) + 1 <= maxDepth;
+    if (!_byId.containsKey(parentId)) return false;
+    if (parentId == categoryId || descendantIds(categoryId).contains(parentId)) {
+      return false;
+    }
+    return depthOf(parentId) + 2 + subtreeHeight(categoryId) <= maxDepth;
+  }
 
   int depthOf(int id) => _depthOf[id] ?? 0;
 
@@ -164,7 +209,7 @@ class CategoryTree {
       if (entry.value.isNotEmpty) entry.key,
   };
 
-  /// Roots start open, so the first two levels show.
+  /// Default for legacy tree projections; the main category list uses drill-in.
   Set<int> get defaultExpandedIds => {
     for (final root in _roots)
       if (childrenOf(root.id).isNotEmpty) root.id,
@@ -196,6 +241,7 @@ class CategoryTree {
       expanded: expanded,
       flat: flat,
       underInactiveAncestor: _hasInactiveAncestor(category.id),
+      hierarchyDepth: depthOf(category.id),
     );
   }
 

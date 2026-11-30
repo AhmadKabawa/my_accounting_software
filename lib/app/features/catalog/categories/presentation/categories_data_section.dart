@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/extensions/access_extension.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -15,8 +15,9 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/category_row_actions.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_flat_results_note.dart';
-import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_tree_toolbar.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/categories_parent_route_sync.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_card.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_details_panel.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_identity.dart';
@@ -36,8 +37,9 @@ const categoriesCrudLabels = CrudLabels(
 
 Widget buildCategoriesDataSection(
   CrudDataContext<CategoryNode, CategoryListQuery, CategoriesListCubit> data,
-) => Builder(
-  builder: (context) {
+) => CategoriesParentRouteSync(
+  child: Builder(
+    builder: (context) {
     final flows = data.flows;
     final canManage = context.can(data.permission) && flows != null;
 
@@ -124,6 +126,13 @@ Widget buildCategoriesDataSection(
       );
     }
 
+    void enterCategory(CategoryNode node) {
+      if (data.query.hasActiveFilters || !node.hasChildren) return;
+      data.cubit.selectDetails(null);
+      data.cubit.setParentId(node.id);
+      context.go('${CategoriesRoutes.categories.path}?parent=${node.id}');
+    }
+
     final section =
         CrudDataSection<CategoryNode, CategoryListQuery, CategoriesListCubit>(
           data: data,
@@ -138,6 +147,9 @@ Widget buildCategoriesDataSection(
                     ? () => data.cubit.toggleExpanded(node.id)
                     : null,
                 showPathForDeep: true,
+                onEnter: !data.query.hasActiveFilters && node.hasChildren
+                    ? () => enterCategory(node)
+                    : null,
               ),
             ),
             DataTableColumn<CategoryNode>(
@@ -212,9 +224,12 @@ Widget buildCategoriesDataSection(
             onToggle: node.hasChildren
                 ? () => data.cubit.toggleExpanded(node.id)
                 : null,
+            onEnter: !data.query.hasActiveFilters && node.hasChildren
+                ? () => enterCategory(node)
+                : null,
           ),
           onRowTap: (node) {
-            if (ScreenEngine.isDesktop(context)) {
+            if (!context.ui.screen.isMobile) {
               data.cubit.selectDetails(node.id);
             } else {
               openMobileDetails(node);
@@ -231,45 +246,70 @@ Widget buildCategoriesDataSection(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CategoriesTreeToolbar(
-          enabled: data.cubit.tree != null,
-          onExpandAll: data.cubit.expandAll,
-          onCollapseAll: data.cubit.collapseAll,
-        ),
+        if (data.query.parentId != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              CategoriesKeys.backToParent,
+              variant: AppButtonVariant.text,
+              icon: AppIcons.chevronStart,
+              onPressed: () {
+                final parent = data.cubit.tree?.byId(data.query.parentId!);
+                final nextParent = parent?.parentId;
+                data.cubit.setParentId(nextParent);
+                context.go(nextParent == null
+                    ? CategoriesRoutes.categories.path
+                    : '${CategoriesRoutes.categories.path}?parent=$nextParent');
+              },
+            ),
+          ),
         if (data.query.hasActiveFilters) const CategoriesFlatResultsNote(),
         section,
       ],
     );
 
-    if (!ScreenEngine.isDesktop(context)) return content;
+    if (context.ui.screen.isMobile) return content;
     return ValueListenableBuilder<int?>(
       valueListenable: data.cubit.selectedId,
       builder: (context, selectedId, _) {
-        CategoryNode? selectedNode;
-        for (final row in data.rows) {
-          if (row.id == selectedId) {
-            selectedNode = row;
-            break;
-          }
-        }
-        if (selectedId == null ||
-            selectedNode == null ||
-            data.cubit.tree == null) {
+        final tree = data.cubit.tree;
+        final selectedNode = selectedId == null ? null : tree?.nodeById(selectedId);
+        final selectedVisible = data.rows.any((row) => row.id == selectedId);
+        if (selectedNode == null ||
+            tree == null ||
+            (data.query.hasActiveFilters && !selectedVisible)) {
           return content;
         }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: content),
-            buildPanel(
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final panelWidth = AppComponentSize.cardWidth.of(context);
+            final minimumListWidth = AppComponentSize.cardWidth.of(context);
+            final panel = buildPanel(
               selectedNode,
-              width: AppComponentSize.cardWidth.of(context),
+              width: panelWidth,
               close: () => data.cubit.selectDetails(null),
               selectChild: data.cubit.selectDetails,
-            ),
-          ],
+            );
+            if (context.ui.screen.isDesktop &&
+                constraints.maxWidth - panelWidth >= minimumListWidth) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: content), panel],
+              );
+            }
+            return Stack(
+              alignment: AlignmentDirectional.topEnd,
+              children: [
+                content,
+                Material(
+                  color: context.ui.theme.colors.surface,
+                  child: panel,
+                ),
+              ],
+            );
+          },
         );
       },
     );
   },
-);
+));

@@ -51,6 +51,12 @@ class ProductTypeBasicsSection extends StatelessWidget {
               ltr: true,
             ),
             _ProductTypeDetailValue(
+              label: ProductTypesKeys.products,
+              value: productType.productCount?.toString() ??
+                  ProductTypesKeys.usageUnknown.tr(context: context),
+              ltr: true,
+            ),
+            _ProductTypeDetailValue(
               label: ProductTypesKeys.descriptionLabel,
               value: productType.description?.trim().isNotEmpty == true
                   ? productType.description!

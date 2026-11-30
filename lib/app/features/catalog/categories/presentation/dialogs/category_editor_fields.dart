@@ -69,6 +69,7 @@ class CategoryEditorFields extends StatelessWidget {
             scope.changed();
           },
         ),
+        _fieldError(context, state.errorFor('parent'), true),
         AppText(
           CategoriesKeys.parentHint,
           type: AppTextType.bodySmall,

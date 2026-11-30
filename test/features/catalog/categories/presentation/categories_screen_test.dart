@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/domain/access_repository.dart';
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
@@ -15,6 +16,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/app_page_templates.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -24,6 +26,7 @@ import 'package:accounting_software/app/features/catalog/categories/di/categorie
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_draft.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_list_query.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/create_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/delete_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/get_categories_use_case.dart';
@@ -34,7 +37,9 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/categories_list_page.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_details_panel.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/widgets/category_card.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_duplicate_seed.dart';
 import '../../../../helpers/localized_app.dart';
 import '../../../../helpers/screen_matrix.dart';
@@ -179,6 +184,26 @@ void main() {
 
     await pumpScreenMatrix(
       tester,
+      width: 600,
+      direction: TextDirection.rtl,
+      dark: true,
+      home: _home(),
+    );
+    expect(find.byType(CategoriesListPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await pumpScreenMatrix(
+      tester,
+      width: 900,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: _home(),
+    );
+    expect(find.byType(CategoriesListPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await pumpScreenMatrix(
+      tester,
       width: 1200,
       direction: TextDirection.ltr,
       dark: true,
@@ -256,7 +281,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tree toolbar toggles expansion without clearing search', (
+  testWidgets('drill-in shows only direct children and returns to roots', (
     tester,
   ) async {
     _register(FakeCategoriesRepository(categories: _sampleCategories()));
@@ -264,16 +289,32 @@ void main() {
       buildTestApp(home: _home(), direction: TextDirection.ltr),
     );
     await tester.pumpAndSettle();
+
     final cubit = _listCubit(tester);
-    cubit.searchChanged('Child');
+    cubit.setParentId(1);
+    await tester.pumpAndSettle();
+    expect(cubit.state.query.parentId, 1);
+    expect(cubit.state.result!.items.every((row) => row.category.parentId == 1), isTrue);
+
+    cubit.setParentId(null);
+    await tester.pumpAndSettle();
+    expect(cubit.state.query.parentId, isNull);
+    expect(cubit.state.result!.items.every((row) => row.category.parentId == null), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('root view does not expand descendants automatically', (
+    tester,
+  ) async {
+    _register(FakeCategoriesRepository(categories: _sampleCategories()));
+    await tester.pumpWidget(
+      buildTestApp(home: _home(), direction: TextDirection.ltr),
+    );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip(CategoriesKeys.expandAll.en));
-    await tester.pumpAndSettle();
-    expect(cubit.state.query.search, 'Child');
-    await tester.tap(find.byTooltip(CategoriesKeys.collapseAll.en));
-    await tester.pumpAndSettle();
-    expect(cubit.state.query.search, 'Child');
+    final cubit = _listCubit(tester);
+    expect(cubit.state.result!.items.every((row) => row.category.parentId == null), isTrue);
+    expect(cubit.state.result!.items.map((row) => row.id), [1, 4]);
     expect(tester.takeException(), isNull);
   });
 
@@ -328,9 +369,6 @@ void main() {
       buildTestApp(home: _home(), direction: TextDirection.ltr),
     );
     await tester.pumpAndSettle();
-    _listCubit(tester).collapseAll();
-    await tester.pumpAndSettle();
-
     final rootActions = find.byTooltip(CatalogUiKeys.moreActions.en).first;
     await tester.ensureVisible(rootActions);
     await tester.pumpAndSettle();
@@ -369,11 +407,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'initial page');
-    _listCubit(tester).expandAll();
+    _listCubit(tester).setParentId(2);
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull, reason: 'after expanding the tree');
+    expect(tester.takeException(), isNull, reason: 'after entering the parent');
 
-    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).at(2);
+    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).first;
     await tester.ensureVisible(leafActions);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'after scrolling to leaf');
@@ -464,10 +502,10 @@ void main() {
       buildTestApp(home: _home(), direction: TextDirection.ltr),
     );
     await tester.pumpAndSettle();
-    _listCubit(tester).expandAll();
+    _listCubit(tester).setParentId(2);
     await tester.pumpAndSettle();
 
-    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).at(2);
+    final leafActions = find.byTooltip(CatalogUiKeys.moreActions.en).first;
     await tester.tap(leafActions);
     await tester.pumpAndSettle();
 
@@ -650,6 +688,59 @@ void main() {
     },
   );
 
+  testWidgets('restores parent from URL and follows browser navigation', (
+    tester,
+  ) async {
+    _register(
+      FakeCategoriesRepository(categories: _sampleCategories().take(3).toList()),
+    );
+    final path = CategoriesRoutes.categories.path;
+    final router = GoRouter(
+      initialLocation: '$path?parent=1',
+      routes: [
+        GoRoute(path: path, builder: (context, state) => _home()),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(router: router, direction: TextDirection.ltr),
+    );
+    await tester.pumpAndSettle();
+
+    final cubit = _listCubit(tester);
+    expect(cubit.state.query.parentId, 1);
+    expect(cubit.state.result!.items.map((row) => row.id), [2]);
+
+    router.go('$path?parent=2');
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.query.parentId, 2);
+    expect(cubit.state.result!.items.map((row) => row.id), [3]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tablet detail overlay does not shrink the category table', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(600, 900));
+    _register(FakeCategoriesRepository(categories: _sampleCategories()));
+    await tester.pumpWidget(
+      buildTestApp(home: _home(), direction: TextDirection.ltr),
+    );
+    await tester.pumpAndSettle();
+
+    final cards = find.byType(CategoryCard);
+    expect(cards, findsWidgets);
+    final before = tester.getSize(cards.first).width;
+    await tester.tap(find.text('Root').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text(CategoriesKeys.details.en), findsOneWidget);
+    expect(tester.getSize(cards.first).width, before);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('mobile card opens details bottom sheet without overflow', (
     tester,
   ) async {
@@ -664,7 +755,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Root › Child'), findsOneWidget);
+    expect(find.text('Root'), findsOneWidget);
+    expect(find.text('Child'), findsNothing);
     await tester.tap(find.text('Root').first);
     await tester.pumpAndSettle();
 

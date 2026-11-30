@@ -77,6 +77,22 @@ class CategoriesListCubit
   /// The loaded tree, for the editor's parent picker. Null before first load.
   CategoryTree? get tree => _tree;
 
+  void setParentId(int? parentId) {
+    final tree = _tree;
+    if (parentId != null && tree != null && tree.byId(parentId) == null) {
+      return;
+    }
+    final next = state.query.withParent(parentId);
+    if (next.parentId != state.query.parentId && selectedId.value != null) {
+      selectedId.value = null;
+    }
+    if (tree == null) {
+      emit(state.copyWith(query: next));
+    } else {
+      _reproject(next);
+    }
+  }
+
   @override
   Future<Either<Failure, PagedResult<CategoryNode>>> fetch(
     CategoryListQuery query,
@@ -88,6 +104,11 @@ class CategoriesListCubit
       if (failure != null) return Left(failure);
       tree = CategoryTree(response.getOrElse(() => const []));
       _tree = tree;
+    }
+    query = state.query;
+    if (query.parentId != null && tree.byId(query.parentId!) == null) {
+      query = query.withParent(null);
+      emit(state.copyWith(query: query));
     }
     final result = _project(tree, query);
     final selected = selectedId.value;
@@ -101,11 +122,9 @@ class CategoriesListCubit
     CategoryTree tree,
     CategoryListQuery query,
   ) {
-    if (!query.hasActiveFilters &&
-        query.sortCriteria.length == 1 &&
-        query.sortField == CategorySortField.sortOrder &&
-        query.sortAscending) {
-      final rows = tree.visible(expandedIds: query.expandedIds);
+    if (!query.hasActiveFilters) {
+      final rows = tree.visibleChildren(query.parentId);
+      rows.sort(_compareVisibleRows(query));
       return PagedResult(
         items: rows,
         totalCount: rows.length,
@@ -130,6 +149,29 @@ class CategoriesListCubit
       totalPages: pages,
     );
   }
+
+  int Function(CategoryNode, CategoryNode) _compareVisibleRows(
+    CategoryListQuery query,
+  ) => (a, b) {
+    for (final criterion in query.sortCriteria.criteria) {
+      final comparison = switch (criterion.field) {
+        CategorySortField.name => a.category.name.toLowerCase().compareTo(
+          b.category.name.toLowerCase(),
+        ),
+        CategorySortField.sortOrder => a.category.sortOrder.compareTo(
+          b.category.sortOrder,
+        ),
+        CategorySortField.productCount =>
+          (a.category.productCount ?? -1).compareTo(
+            b.category.productCount ?? -1,
+          ),
+      };
+      if (comparison != 0) {
+        return criterion.ascending ? comparison : -comparison;
+      }
+    }
+    return a.id.compareTo(b.id);
+  };
 
   /// Re-projects the cached tree without a network call or a loading flash.
   void _reproject(CategoryListQuery query) {

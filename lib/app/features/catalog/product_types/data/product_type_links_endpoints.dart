@@ -8,6 +8,7 @@ abstract final class ProductTypeLinksEndpoints {
   static const careInstructionLinks = AppEndpoint(
     '/rest/v1/product_type_care_instructions',
   );
+  static const careInstructions = AppEndpoint('/rest/v1/care_instructions');
   static const optionSetLinks = AppEndpoint(
     '/rest/v1/product_type_option_sets',
   );
@@ -24,7 +25,7 @@ abstract final class ProductTypeLinksEndpoints {
       'attribute_id,is_required,sort_order,attributes(id,name,code,data_type)';
   static const careInstructionLinkSelect =
       'care_instruction_id,is_required,sort_order,'
-      'care_instructions(id,name,code,care_type,description,is_active,sort_order)';
+      'care_instructions(id,name,code,care_type,description,is_active)';
   static const optionSetLinkSelect =
       'option_set_id,is_required,sort_order,option_sets(id,name,code)';
 }

@@ -46,12 +46,43 @@ enum ProductTypesKeys implements AppKey {
     en: 'No care instructions linked to this type',
   ),
   noCareInstructionsDescription(
-    ar: 'اربط تعليمات العناية من شاشة تعديل نوع المنتج.',
-    en: 'Link care instructions from the product type editor.',
+    ar: 'لم تُربط أي تعليمات عناية بهذا النوع بعد.',
+    en: 'No care instructions have been linked to this product type yet.',
   ),
-  careInstructionsReadOnly(
-    ar: 'تُدار سجلات تعليمات العناية من قسم تعليمات العناية.',
-    en: 'Care instruction records are managed in the Care Instructions section.',
+  addCareInstruction(ar: 'ربط تعليمة عناية', en: 'Link care instruction'),
+  noCareInstructionOptionsDescription(
+    ar: 'أضف تعليمات العناية من شاشة تعليمات العناية أولاً، ثم ارجع لربطها بهذا النوع.',
+    en: 'Create care instructions in the Care Instructions screen first, then return to link them to this type.',
+  ),
+  noAttributesDefinedDescription(
+    ar: 'عرّف الخصائص في قسم الخصائص أولاً قبل ربطها بنوع المنتج.',
+    en: 'Define attributes in the Attributes section before linking them to this product type.',
+  ),
+  noSizeGroupOptionsDescription(
+    ar: 'لا توجد مجموعات مقاسات نشطة متاحة. أنشئ مجموعة مقاسات وفعّلها أولاً.',
+    en: 'No active size groups are available. Create and activate a size group first.',
+  ),
+  noOptionSetOptionsDescription(
+    ar: 'لا توجد مجموعات خيارات نشطة متاحة. أنشئ مجموعة خيارات وفعّلها أولاً.',
+    en: 'No active option sets are available. Create and activate an option set first.',
+  ),
+  noCareInstructionOptions(
+    ar: 'لا توجد تعليمات عناية نشطة غير مرتبطة. أضف تعليمات من قسم تعليمات العناية أولاً.',
+    en: 'No active unlinked care instructions. Add care instructions in the Care Instructions section first.',
+  ),
+  moveCareInstructionUp(ar: 'نقل لأعلى', en: 'Move up'),
+  moveCareInstructionDown(ar: 'نقل لأسفل', en: 'Move down'),
+  noAttributesDefined(
+    ar: 'لا توجد خصائص معرفة في النظام. عرّف الخصائص أولاً من قسم الخصائص.',
+    en: 'No attributes are defined in the system. Define attributes in the Attributes section first.',
+  ),
+  noSizeGroupOptions(
+    ar: 'لا توجد مجموعات مقاسات نشطة متاحة للربط.',
+    en: 'No active size groups are available to link.',
+  ),
+  noOptionSetOptions(
+    ar: 'لا توجد مجموعات خيارات نشطة متاحة للربط.',
+    en: 'No active option sets are available to link.',
   ),
   basics(ar: 'البيانات الأساسية', en: 'Basic information'),
   noDescription(ar: 'لا يوجد وصف', en: 'No description'),
@@ -135,6 +166,7 @@ enum ProductTypesKeys implements AppKey {
   addLink(ar: 'إضافة ربط', en: 'Add link'),
   removeLink(ar: 'إزالة الربط', en: 'Remove link'),
   isDefault(ar: 'افتراضية', en: 'Default'),
+  notDefault(ar: 'غير افتراضية', en: 'Not default'),
   isRequired(ar: 'إلزامية', en: 'Required'),
   gender(ar: 'الجنس', en: 'Gender'),
   sortOrder(ar: 'الترتيب', en: 'Order'),
@@ -143,17 +175,18 @@ enum ProductTypesKeys implements AppKey {
     en: 'No size groups for this type',
   ),
   noSizeGroupsDescription(
-    ar: 'اربط مجموعة مقاسات نشطة بهذا النوع من قسم مجموعات المقاسات.',
-    en: 'Link an active size group to this product type from the Size Groups section.',
+    ar: 'أضف مجموعة مقاسات نشطة لربطها بنوع المنتج.',
+    en: 'Add an active size group to link it to this product type.',
   ),
   noAttributes(ar: 'لا خصائص لهذا النوع', en: 'No attributes for this type'),
+  noAttributesDescription(ar: 'أضف خاصية معرّفة إلى نوع المنتج من قائمة الخصائص.', en: 'Link a defined attribute to this product type from the Attributes list.'),
   noOptionSets(
     ar: 'لا مجموعات خيارات لهذا النوع',
     en: 'No option sets for this type',
   ),
   noOptionSetsDescription(
-    ar: 'اربط مجموعة خيارات نشطة بهذا النوع من قسم مجموعات الخيارات.',
-    en: 'Link an active option set to this product type from the Option Sets section.',
+    ar: 'أضف مجموعة خيارات نشطة لربطها بنوع المنتج.',
+    en: 'Add an active option set to link it to this product type.',
   ),
   noAvailableOptions(
     ar: 'لا توجد خيارات نشطة متاحة للربط',

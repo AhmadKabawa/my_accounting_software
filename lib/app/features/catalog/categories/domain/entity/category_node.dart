@@ -13,6 +13,7 @@ class CategoryNode extends Equatable {
     required this.expanded,
     this.flat = false,
     this.underInactiveAncestor = false,
+    this.hierarchyDepth,
   });
 
   final Category category;
@@ -23,6 +24,8 @@ class CategoryNode extends Equatable {
   final bool expanded;
   final bool flat;
   final bool underInactiveAncestor;
+  final int? hierarchyDepth;
+  int get level => (hierarchyDepth ?? depth) + 1;
 
   int get id => category.id;
   bool get hasChildren => childCount > 0;
@@ -40,5 +43,6 @@ class CategoryNode extends Equatable {
     expanded,
     flat,
     underInactiveAncestor,
+    hierarchyDepth,
   ];
 }

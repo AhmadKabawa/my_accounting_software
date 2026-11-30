@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_page_body/app_page_body.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
@@ -146,13 +147,47 @@ class _ProductTypeDetailsBody extends StatelessWidget {
                     : null,
               ),
               context.ui.spacing.gap(AppSpacing.md),
-              ProductTypeSizeGroupsSection(state: state, canManage: canManage),
-              context.ui.spacing.gap(AppSpacing.md),
-              ProductTypeAttributesSection(state: state, canManage: canManage),
-              context.ui.spacing.gap(AppSpacing.md),
-              ProductTypeOptionSetsSection(state: state, canManage: canManage),
-              context.ui.spacing.gap(AppSpacing.md),
-              ProductTypeCareInstructionsSection(state: state),
+              AppTabs(
+                onChanged: (index) {
+                  context.read<ProductTypeDetailsCubit>().loadOptions(
+                    ProductTypeDetailsSection.values[index],
+                  );
+                },
+                tabs: [
+                  AppTab(
+                    label: ProductTypesKeys.sizeGroups,
+                    count: state.sizeGroups.length,
+                    child: ProductTypeSizeGroupsSection(
+                      state: state,
+                      canManage: canManage,
+                    ),
+                  ),
+                  AppTab(
+                    label: ProductTypesKeys.attributes,
+                    count: state.attributes.length,
+                    child: ProductTypeAttributesSection(
+                      state: state,
+                      canManage: canManage,
+                    ),
+                  ),
+                  AppTab(
+                    label: ProductTypesKeys.optionSets,
+                    count: state.optionSets.length,
+                    child: ProductTypeOptionSetsSection(
+                      state: state,
+                      canManage: canManage,
+                    ),
+                  ),
+                  AppTab(
+                    label: ProductTypesKeys.careInstructions,
+                    count: state.careInstructions.length,
+                    child: ProductTypeCareInstructionsSection(
+                      state: state,
+                      canManage: canManage,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ],
         ),

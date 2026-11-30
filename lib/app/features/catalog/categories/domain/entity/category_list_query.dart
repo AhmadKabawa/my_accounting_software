@@ -41,6 +41,7 @@ class CategoryListQuery extends Equatable
     this.usage = CategoryUsageFilter.all,
     this.sortCriteria = const SortCriteria.single(CategorySortField.sortOrder),
     this.expandedIds,
+    this.parentId,
     this.page = 1,
     this.flatPageSize = 25,
   });
@@ -56,6 +57,7 @@ class CategoryListQuery extends Equatable
   CategorySortField get sortField => sortCriteria.criteria.first.field;
   bool get sortAscending => sortCriteria.criteria.first.ascending;
   final Set<int>? expandedIds;
+  final int? parentId;
   @override
   final int page;
   final int flatPageSize;
@@ -81,6 +83,7 @@ class CategoryListQuery extends Equatable
   CategoryListQuery cleared() => CategoryListQuery(
     sortCriteria: sortCriteria,
     expandedIds: expandedIds,
+    parentId: parentId,
     flatPageSize: flatPageSize,
   );
 
@@ -107,6 +110,19 @@ class CategoryListQuery extends Equatable
   CategoryListQuery withSortCriteria(SortCriteria<CategorySortField> value) =>
       value == sortCriteria ? this : _copy(sortCriteria: value);
 
+  CategoryListQuery withParent(int? value) =>
+      value == parentId ? this : CategoryListQuery(
+        search: search,
+        status: status,
+        level: level,
+        usage: usage,
+        sortCriteria: sortCriteria,
+        expandedIds: expandedIds,
+        parentId: value,
+        page: 1,
+        flatPageSize: flatPageSize,
+      );
+
   CategoryListQuery withExpanded(Set<int>? ids) => CategoryListQuery(
     search: search,
     status: status,
@@ -114,6 +130,7 @@ class CategoryListQuery extends Equatable
     usage: usage,
     sortCriteria: sortCriteria,
     expandedIds: ids,
+    parentId: parentId,
     page: page,
     flatPageSize: flatPageSize,
   );
@@ -135,6 +152,7 @@ class CategoryListQuery extends Equatable
     sortCriteria:
         sortCriteria ?? _updatedSortCriteria(sortField, sortAscending),
     expandedIds: expandedIds,
+    parentId: parentId,
     page: page ?? 1,
     flatPageSize: flatPageSize,
   );
@@ -161,6 +179,7 @@ class CategoryListQuery extends Equatable
     usage,
     sortCriteria,
     expandedIds,
+    parentId,
     page,
     flatPageSize,
   ];

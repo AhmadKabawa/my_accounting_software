@@ -101,6 +101,14 @@ class ProductTypeLinksRemoteDataSourceImpl
       );
 
   @override
+  Future<ApiResult<List<ProductTypeLinkOption>>> getCareInstructionOptions() =>
+      _getOptions(
+        ProductTypeLinksEndpoints.careInstructions,
+        'id,name,code,is_active,care_type',
+        (json) => _option(json, detail: json['care_type'] as String?),
+      );
+
+  @override
   Future<ApiResult<List<ProductTypeLinkOption>>> getGenderOptions() =>
       _getOptions(
         ProductTypeLinksEndpoints.genders,
@@ -193,6 +201,34 @@ class ProductTypeLinksRemoteDataSourceImpl
     ProductTypeLinksEndpoints.careInstructionLinks,
     body: body,
     method: _WriteMethod.post,
+  );
+
+  @override
+  Future<ApiResult<Unit>> patchCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+    Map<String, dynamic> body,
+  ) => _write(
+    ProductTypeLinksEndpoints.careInstructionLinks,
+    query: {
+      'product_type_id': 'eq.$productTypeId',
+      'care_instruction_id': 'eq.$careInstructionId',
+    },
+    body: body,
+    method: _WriteMethod.patch,
+  );
+
+  @override
+  Future<ApiResult<Unit>> deleteCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+  ) => _write(
+    ProductTypeLinksEndpoints.careInstructionLinks,
+    query: {
+      'product_type_id': 'eq.$productTypeId',
+      'care_instruction_id': 'eq.$careInstructionId',
+    },
+    method: _WriteMethod.delete,
   );
 
   @override

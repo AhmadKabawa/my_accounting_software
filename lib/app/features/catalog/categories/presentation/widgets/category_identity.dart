@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
@@ -7,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_tree.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 
 class CategoryIdentity extends StatelessWidget {
@@ -14,69 +16,56 @@ class CategoryIdentity extends StatelessWidget {
     super.key,
     required this.node,
     this.onToggle,
+    this.onEnter,
     this.showPathForDeep = false,
     this.showFullPath = false,
   });
 
   final CategoryNode node;
   final VoidCallback? onToggle;
+  final VoidCallback? onEnter;
   final bool showPathForDeep;
   final bool showFullPath;
 
   @override
   Widget build(BuildContext context) {
     final category = node.category;
-    final showPath =
-        node.flat || showFullPath || (showPathForDeep && node.depth > 4);
-    final path = [...node.ancestors, category.name].join(' › ');
-    final badge = AppBadge(
+    final showPath = node.flat || showFullPath || (showPathForDeep && node.depth > CategoryTree.maxIndentDepth);
+    final parentPath = node.ancestors.length <= CategoryTree.maxVisiblePathSegments
+        ? node.ancestors.join(' › ')
+        : '${node.ancestors.first} › … › ${node.ancestors.last}';
+    final childCountBadge = AppBadge(
       label: CategoriesKeys.childrenCount,
       labelArgs: {'count': node.childCount.toString()},
+      size: AppBadgeSize.small,
+      tone: AppBadgeTone.neutral,
+    );
+    final levelBadge = AppBadge(
+      label: node.level == 1 ? CategoriesKeys.topLevel : CategoriesKeys.childLevel,
+      labelArgs: node.level == 1 ? null : {'level': node.level.toString()},
       size: AppBadgeSize.small,
       tone: AppBadgeTone.neutral,
     );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact =
-            constraints.hasBoundedWidth &&
-            constraints.maxWidth <=
-                context.ui.size.width(AppComponentSize.tableColumnPrimaryMin);
         final indent = showPath
             ? 0.0
-            : context.ui.spacing.lg * node.depth.clamp(0, 4).toDouble();
-        final secondary = showPath
-            ? AppText.raw(
-                path,
-                type: AppTextType.bodySmall,
-                color: context.ui.theme.colors.onSurfaceVariant,
-                maxLines: 1,
-              )
-            : Directionality(
-                textDirection: TextDirection.ltr,
-                child: AppText.raw(
-                  category.slug,
-                  type: AppTextType.bodySmall,
-                  color: context.ui.theme.colors.onSurfaceVariant,
-                  maxLines: 1,
-                ),
-              );
+            : context.ui.spacing.lg * node.depth.clamp(0, CategoryTree.maxIndentDepth).toDouble();
 
         return Padding(
           padding: EdgeInsetsDirectional.only(start: indent),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (node.hasChildren)
+              if (node.hasChildren && onEnter != null)
                 Semantics(
-                  expanded: node.expanded,
                   button: true,
+                  label: CategoriesKeys.enterCategory.tr(context: context),
                   child: AppIconButton(
-                    node.expanded ? AppIcons.collapse : AppIcons.expand,
-                    tooltipKey: node.expanded
-                        ? CategoriesKeys.collapseRow
-                        : CategoriesKeys.expandRow,
-                    onPressed: onToggle,
+                    AppIcons.chevronEnd,
+                    tooltipKey: CategoriesKeys.enterCategory,
+                    onPressed: onEnter,
                     size: AppButtonSize.small,
                   ),
                 )
@@ -98,39 +87,47 @@ class CategoryIdentity extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppText.raw(category.name, type: AppTextType.titleSmall),
-                    Row(
+                    if (showPath && parentPath.isNotEmpty)
+                      AppText.raw(
+                        parentPath,
+                        type: AppTextType.bodySmall,
+                        color: context.ui.theme.colors.onSurfaceVariant,
+                        maxLines: 1,
+                        useEllipsis: true,
+                      ),
+                    AppText.raw(
+                      category.name,
+                      type: AppTextType.titleSmall,
+                      maxLines: 1,
+                      useEllipsis: true,
+                    ),
+                    if (!showPath)
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: AppText.raw(
+                          category.slug,
+                          type: AppTextType.bodySmall,
+                          color: context.ui.theme.colors.onSurfaceVariant,
+                          maxLines: 1,
+                        ),
+                      ),
+                    Wrap(
+                      spacing: context.ui.spacing.xs,
+                      runSpacing: context.ui.spacing.xs,
                       children: [
-                        Expanded(child: secondary),
-                        if (compact && node.underInactiveAncestor)
-                          Flexible(
-                            child: AppBadge(
-                              label: CategoriesKeys.underInactiveParent,
-                              size: AppBadgeSize.small,
-                              tone: AppBadgeTone.neutral,
-                            ),
-                          )
-                        else if (compact && node.childCount > 0)
-                          Flexible(child: badge),
-                        if (!compact && node.underInactiveAncestor) ...[
-                          context.ui.spacing.gap(
-                            AppSpacing.xs,
-                            axis: Axis.horizontal,
+                        levelBadge,
+                        if (node.childCount > 0) childCountBadge,
+                        if (node.underInactiveAncestor)
+                          AppBadge(
+                            label: CategoriesKeys.underInactiveParent,
+                            size: AppBadgeSize.small,
+                            tone: AppBadgeTone.neutral,
                           ),
-                          Flexible(
-                            child: AppBadge(
-                              label: CategoriesKeys.underInactiveParent,
-                              size: AppBadgeSize.small,
-                              tone: AppBadgeTone.neutral,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ],
                 ),
               ),
-              if (!compact && node.childCount > 0) Flexible(child: badge),
             ],
           ),
         );

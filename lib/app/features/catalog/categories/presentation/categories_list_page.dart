@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_list_query.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_node.dart';
@@ -10,11 +11,16 @@ class CategoriesListPage extends StatelessWidget {
   const CategoriesListPage({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      CrudListScreen<
+  Widget build(BuildContext context) {
+    final parent = GoRouter.maybeOf(context)
+        ?.routeInformationProvider.value.uri.queryParameters['parent'];
+    return CrudListScreen<
         CategoryNode,
         CategoryListQuery,
         CategoriesListCubit,
         CategoriesListEffect
-      >(config: categoriesListConfig);
+      >(config: categoriesListConfig(
+        initialParentId: int.tryParse(parent ?? ''),
+      ));
+  }
 }

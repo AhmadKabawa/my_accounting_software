@@ -8,9 +8,32 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/fa
 
 class _LinksRemote extends Fake implements ProductTypeLinksRemoteDataSource {
   ApiException? writeFailure;
+  int patchCareCalls = 0;
+  int deleteCareCalls = 0;
 
   @override
   Future<ApiResult<Unit>> createSizeGroupLink(Map<String, dynamic> body) async {
+    final failure = writeFailure;
+    return failure == null ? const ApiSuccess(unit) : ApiFailure(failure);
+  }
+
+  @override
+  Future<ApiResult<Unit>> patchCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+    Map<String, dynamic> body,
+  ) async {
+    patchCareCalls++;
+    final failure = writeFailure;
+    return failure == null ? const ApiSuccess(unit) : ApiFailure(failure);
+  }
+
+  @override
+  Future<ApiResult<Unit>> deleteCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+  ) async {
+    deleteCareCalls++;
     final failure = writeFailure;
     return failure == null ? const ApiSuccess(unit) : ApiFailure(failure);
   }
@@ -32,6 +55,16 @@ void main() {
   setUp(() {
     remote = _LinksRemote();
     repository = ProductTypeLinksRepositoryImpl(remote);
+  });
+
+  test('care instruction link can be patched and deleted by its composite key', () async {
+    final patched = await repository.patchCareInstructionLink(7, 11, {'is_required': true, 'sort_order': 20});
+    final deleted = await repository.deleteCareInstructionLink(7, 11);
+
+    expect(patched.isRight(), isTrue);
+    expect(deleted.isRight(), isTrue);
+    expect(remote.patchCareCalls, 1);
+    expect(remote.deleteCareCalls, 1);
   });
 
   test('maps the default size-group unique index conflict', () async {

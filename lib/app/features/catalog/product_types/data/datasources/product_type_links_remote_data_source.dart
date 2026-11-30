@@ -15,6 +15,7 @@ abstract interface class ProductTypeLinksRemoteDataSource {
   Future<ApiResult<List<ProductTypeLinkOption>>> getSizeGroupOptions();
   Future<ApiResult<List<ProductTypeLinkOption>>> getAttributeOptions();
   Future<ApiResult<List<ProductTypeLinkOption>>> getOptionSetOptions();
+  Future<ApiResult<List<ProductTypeLinkOption>>> getCareInstructionOptions();
   Future<ApiResult<List<ProductTypeLinkOption>>> getGenderOptions();
   Future<ApiResult<Unit>> createSizeGroupLink(Map<String, dynamic> body);
   Future<ApiResult<Unit>> patchSizeGroupLink(int id, Map<String, dynamic> body);
@@ -30,6 +31,15 @@ abstract interface class ProductTypeLinksRemoteDataSource {
     int attributeId,
   );
   Future<ApiResult<Unit>> createCareInstructionLink(Map<String, dynamic> body);
+  Future<ApiResult<Unit>> patchCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+    Map<String, dynamic> body,
+  );
+  Future<ApiResult<Unit>> deleteCareInstructionLink(
+    int productTypeId,
+    int careInstructionId,
+  );
   Future<ApiResult<Unit>> deleteAllProductTypeLinks(int productTypeId);
   Future<ApiResult<Unit>> createOptionSetLink(Map<String, dynamic> body);
   Future<ApiResult<Unit>> patchOptionSetLink(

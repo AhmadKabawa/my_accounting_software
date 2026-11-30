@@ -38,7 +38,7 @@ CategoriesListCubit _cubit(FakeCategoriesRepository repository) =>
 
 void main() {
   test(
-    'tree expand and collapse are local projections without network calls',
+    'drill-in changes current parent locally without network calls',
     () async {
       final repository = FakeCategoriesRepository(
         categories: [
@@ -51,17 +51,18 @@ void main() {
       await cubit.load();
       expect(repository.getAllCalls, 1);
       expect(cubit.state.query.pageSize, CategoryListQuery.treePageSize);
-      expect(cubit.state.result!.totalCount, 2);
-      expect(cubit.state.result!.items.map((row) => row.id), [1, 2]);
+      expect(cubit.state.result!.items.map((row) => row.id), [1]);
 
       cubit.selection.selectPage([1]);
-      cubit.toggleExpanded(2);
-      expect(cubit.state.result!.items.map((row) => row.id), [1, 2, 3]);
-      cubit.collapseAll();
-      expect(cubit.state.result!.items.map((row) => row.id), [1]);
+      cubit.setParentId(1);
+      expect(cubit.state.result!.items.map((row) => row.id), [2]);
+      expect(cubit.state.query.parentId, 1);
       expect(cubit.selection.state, isEmpty);
-      cubit.expandAll();
-      expect(cubit.state.result!.items.map((row) => row.id), [1, 2, 3]);
+
+      cubit.setParentId(2);
+      expect(cubit.state.result!.items.map((row) => row.id), [3]);
+      cubit.setParentId(null);
+      expect(cubit.state.result!.items.map((row) => row.id), [1]);
       expect(repository.getAllCalls, 1);
       await cubit.close();
     },
