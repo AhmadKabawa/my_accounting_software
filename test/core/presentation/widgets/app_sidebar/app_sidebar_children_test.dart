@@ -186,6 +186,32 @@ void main() {
     expect(taps, [1]);
   });
 
+  testWidgets('Overview is selected on the section root route', (
+    tester,
+  ) async {
+    await _pump(tester, activeIndex: 1, activePath: '/catalog');
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == 'Overview' &&
+            widget.properties.selected == true,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == 'Catalog' &&
+            widget.properties.selected == false &&
+            widget.properties.expanded == true,
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('only one list is open: choosing another page closes it', (
     tester,
   ) async {
