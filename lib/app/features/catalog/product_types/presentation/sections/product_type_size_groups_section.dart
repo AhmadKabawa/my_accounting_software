@@ -48,12 +48,9 @@ class _ProductTypeSizeGroupsSectionState
         .where((item) => !linkedIds.contains(item.id))
         .toList(growable: false);
     final cubit = context.read<ProductTypeDetailsCubit>();
-    final optionState = widget.state.optionState(
-      ProductTypeDetailsSection.sizeGroups,
-    );
-    final sectionState = widget.state.section(
-      ProductTypeDetailsSection.sizeGroups,
-    );
+    const section = ProductTypeDetailsSection.sizeGroups;
+    final optionState = widget.state.optionState(section);
+    final sectionState = widget.state.section(section);
     final tableWidget = AppDataTable<ProductTypeSizeGroupLink>(
       columns: [
         DataTableColumn(
