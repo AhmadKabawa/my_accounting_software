@@ -114,13 +114,11 @@ class CategoriesListCubit
     CategoryTree tree,
     CategoryListQuery query,
   ) {
-    if (!query.hasActiveFilters &&
-        query.sortCriteria.length == 1 &&
-        query.sortField == CategorySortField.sortOrder &&
-        query.sortAscending) {
+    if (!query.hasActiveFilters) {
       final rows = query.parentId == null
           ? tree.visible(expandedIds: query.expandedIds)
           : tree.visibleChildren(query.parentId);
+      rows.sort(_compareVisibleRows(query));
       return PagedResult(
         items: rows,
         totalCount: rows.length,
@@ -145,6 +143,29 @@ class CategoriesListCubit
       totalPages: pages,
     );
   }
+
+  int Function(CategoryNode, CategoryNode) _compareVisibleRows(
+    CategoryListQuery query,
+  ) => (a, b) {
+    for (final criterion in query.sortCriteria.criteria) {
+      final comparison = switch (criterion.field) {
+        CategorySortField.name => a.category.name.toLowerCase().compareTo(
+          b.category.name.toLowerCase(),
+        ),
+        CategorySortField.sortOrder => a.category.sortOrder.compareTo(
+          b.category.sortOrder,
+        ),
+        CategorySortField.productCount =>
+          (a.category.productCount ?? -1).compareTo(
+            b.category.productCount ?? -1,
+          ),
+      };
+      if (comparison != 0) {
+        return criterion.ascending ? comparison : -comparison;
+      }
+    }
+    return a.id.compareTo(b.id);
+  };
 
   /// Re-projects the cached tree without a network call or a loading flash.
   void _reproject(CategoryListQuery query) {
