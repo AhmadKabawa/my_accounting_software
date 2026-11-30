@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -63,21 +64,27 @@ class ProductTypeAttributesSection extends StatelessWidget {
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.isRequired,
-                  cellBuilder: (_, item) => AppSwitch(
-                    value: item.isRequired,
-                    labelKey: ProductTypesKeys.isRequired,
-                    onChanged:
-                        !canManage ||
-                            state.processing.contains(
-                              'attribute-${item.attributeId}',
+                  cellBuilder: (_, item) => canManage
+                      ? AppSwitch(
+                          value: item.isRequired,
+                          labelKey: ProductTypesKeys.isRequired,
+                          onChanged: state.processing.contains(
+                            'attribute-${item.attributeId}',
+                          )
+                              ? null
+                              : (value) =>
+                                    cubit.updateAttribute(item, isRequired: value),
+                          loading: state.processing.contains(
+                            'attribute-${item.attributeId}',
+                          ),
+                        )
+                      : item.isRequired
+                          ? const AppBadge(
+                              label: ProductTypesKeys.isRequired,
+                              tone: AppBadgeTone.warning,
+                              size: AppBadgeSize.small,
                             )
-                        ? null
-                        : (value) =>
-                              cubit.updateAttribute(item, isRequired: value),
-                    loading: state.processing.contains(
-                      'attribute-${item.attributeId}',
-                    ),
-                  ),
+                          : const AppText(ProductTypesKeys.optional),
                 ),
                 DataTableColumn(
                   labelKey: ProductTypesKeys.sortOrder,
@@ -155,14 +162,23 @@ class ProductTypeAttributesSection extends StatelessWidget {
                       AppText.raw(item.name, type: AppTextType.titleSmall),
                       AppText.raw(item.code, type: AppTextType.labelSmall),
                       AppText.raw(item.dataType, type: AppTextType.bodySmall),
-                      AppSwitch(
-                        value: item.isRequired,
-                        labelKey: ProductTypesKeys.isRequired,
-                        onChanged: !canManage || state.processing.contains('attribute-${item.attributeId}')
-                            ? null
-                            : (value) => cubit.updateAttribute(item, isRequired: value),
-                        loading: state.processing.contains('attribute-${item.attributeId}'),
-                      ),
+                      if (canManage)
+                        AppSwitch(
+                          value: item.isRequired,
+                          labelKey: ProductTypesKeys.isRequired,
+                          onChanged: state.processing.contains('attribute-${item.attributeId}')
+                              ? null
+                              : (value) => cubit.updateAttribute(item, isRequired: value),
+                          loading: state.processing.contains('attribute-${item.attributeId}'),
+                        )
+                      else if (item.isRequired)
+                        const AppBadge(
+                          label: ProductTypesKeys.isRequired,
+                          tone: AppBadgeTone.warning,
+                          size: AppBadgeSize.small,
+                        )
+                      else
+                        const AppText(ProductTypesKeys.optional),
                       AppText.raw(item.sortOrder.toString(), type: AppTextType.bodySmall),
                       if (canManage)
                         Align(
