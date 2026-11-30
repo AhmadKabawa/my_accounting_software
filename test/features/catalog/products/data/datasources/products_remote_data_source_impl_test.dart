@@ -25,7 +25,7 @@ void main() {
             {'product_id': 7, 'count': 4},
           ],
           'product_images': [
-            {'image_url': 'https://cdn.example.test/beach.jpg', 'is_primary': true},
+            {'image_url': 'products/7/beach.jpg', 'is_primary': true},
           ],
         },
       ];

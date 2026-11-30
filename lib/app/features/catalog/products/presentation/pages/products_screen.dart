@@ -94,15 +94,14 @@ class ProductsScreen extends StatelessWidget {
           labelKey: ProductsKeys.productName,
           sortKey: 'name',
           priority: DataTableColumnPriority.primary,
-          flex: 3,
           cellBuilder: (context, item) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [ProductPrimaryImage(item.primaryImageUrl), context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal), Expanded(child: AppText.raw(item.name, maxLines: 2))]),
-              if (item.modelCode != null)
+              if (item.modelCode case final modelCode?)
                 Directionality(
                   textDirection: TextDirection.ltr,
-                  child: AppText.raw(item.modelCode!, type: AppTextType.labelSmall),
+                  child: AppText.raw(modelCode, type: AppTextType.labelSmall),
                 ),
             ],
           ),

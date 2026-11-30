@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/routing/route_item.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 
@@ -6,11 +7,9 @@ abstract final class ProductsRoutes {
   static const List<RouteItem> all = [products];
 
   static ProductListQuery fromQueryParameters(Map<String, String> parameters) {
-    final page = int.tryParse(parameters['page'] ?? '') ?? 1;
-    final requestedPageSize = int.tryParse(parameters['pageSize'] ?? '') ?? 25;
-    final pageSize = const [10, 25, 50, 100].contains(requestedPageSize)
-        ? requestedPageSize
-        : 25;
+    final page = int.tryParse(parameters['page'] ?? '') ?? AppConfig.defaultPage;
+    final requestedPageSize = int.tryParse(parameters['pageSize'] ?? '');
+    final pageSize = AppConfig.resolvePageSize(requestedPageSize);
     return ProductListQuery(
       search: parameters['search'] ?? '',
       productTypeId: int.tryParse(parameters['productType'] ?? ''),
@@ -26,21 +25,37 @@ abstract final class ProductsRoutes {
         orElse: () => ProductSortField.name,
       ),
       sortAscending: parameters['sortAscending'] != 'false',
-      page: page < 1 ? 1 : page,
+      page: page < AppConfig.defaultPage ? AppConfig.defaultPage : page,
       pageSize: pageSize,
     );
   }
 
-  static Map<String, String> queryParameters(ProductListQuery query) => {
-    if (query.search.isNotEmpty) 'search': query.search,
-    if (query.productTypeId != null) 'productType': query.productTypeId.toString(),
-    if (query.productTypeLabel != null) 'productTypeLabel': query.productTypeLabel!,
-    if (query.brandId != null) 'brand': query.brandId.toString(),
-    if (query.brandLabel != null) 'brandLabel': query.brandLabel!,
-    if (query.status != ProductStatusFilter.all) 'status': query.status.name,
-    if (query.sortField != ProductSortField.name) 'sortField': query.sortField.name,
-    if (!query.sortAscending) 'sortAscending': 'false',
-    if (query.page != 1) 'page': query.page.toString(),
-    if (query.pageSize != 25) 'pageSize': query.pageSize.toString(),
-  };
+  static Map<String, String> queryParameters(ProductListQuery query) {
+    final parameters = <String, String>{};
+    if (query.search.isNotEmpty) parameters['search'] = query.search;
+    if (query.productTypeId != null) {
+      parameters['productType'] = query.productTypeId.toString();
+    }
+    final productTypeLabel = query.productTypeLabel;
+    if (productTypeLabel != null) {
+      parameters['productTypeLabel'] = productTypeLabel;
+    }
+    if (query.brandId != null) parameters['brand'] = query.brandId.toString();
+    final brandLabel = query.brandLabel;
+    if (brandLabel != null) parameters['brandLabel'] = brandLabel;
+    if (query.status != ProductStatusFilter.all) {
+      parameters['status'] = query.status.name;
+    }
+    if (query.sortField != ProductSortField.name) {
+      parameters['sortField'] = query.sortField.name;
+    }
+    if (!query.sortAscending) parameters['sortAscending'] = 'false';
+    if (query.page != AppConfig.defaultPage) {
+      parameters['page'] = query.page.toString();
+    }
+    if (query.pageSize != AppConfig.defaultPageSize) {
+      parameters['pageSize'] = query.pageSize.toString();
+    }
+    return parameters;
+  }
 }

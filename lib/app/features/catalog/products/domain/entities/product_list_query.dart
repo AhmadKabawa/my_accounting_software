@@ -1,11 +1,12 @@
 import 'package:equatable/equatable.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
 enum ProductStatusFilter { all, draft, published, archived }
 enum ProductSortField { name('name'), createdAt('created_at'); const ProductSortField(this.column); final String column; }
 
 class ProductListQuery extends Equatable implements PagedQuery<ProductListQuery> {
-  const ProductListQuery({this.search = '', this.productTypeId, this.productTypeLabel, this.brandId, this.brandLabel, this.status = ProductStatusFilter.all, this.sortField = ProductSortField.name, this.sortAscending = true, this.page = 1, this.pageSize = 25});
+  const ProductListQuery({this.search = '', this.productTypeId, this.productTypeLabel, this.brandId, this.brandLabel, this.status = ProductStatusFilter.all, this.sortField = ProductSortField.name, this.sortAscending = true, this.page = AppConfig.defaultPage, this.pageSize = AppConfig.defaultPageSize});
   @override final String search;
   final int? productTypeId;
   final String? productTypeLabel;

@@ -38,11 +38,13 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
       fromJsonList: (rows) => rows.map((row) {
         if (row is! Map<String, dynamic>) return null;
         final rawVariant = row['product_variants'];
-        final variant = rawVariant is Map<String, dynamic>
-            ? rawVariant
-            : rawVariant is List && rawVariant.isNotEmpty && rawVariant.first is Map<String, dynamic>
-            ? rawVariant.first as Map<String, dynamic>
-            : null;
+        Map<String, dynamic>? variant;
+        if (rawVariant is Map<String, dynamic>) {
+          variant = rawVariant;
+        } else if (rawVariant is List && rawVariant.isNotEmpty) {
+          final first = rawVariant.first;
+          if (first is Map<String, dynamic>) variant = first;
+        }
         final rawId = variant?['product_id'];
         return rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
       }).whereType<int>().toSet().toList(),

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/routing/route_registry.dart';
 
@@ -27,6 +28,6 @@ void main() {
     );
     expect(restored, query);
     expect(ProductsRoutes.fromQueryParameters({'page': '0', 'pageSize': '7'}).page, 1);
-    expect(ProductsRoutes.fromQueryParameters({'page': '0', 'pageSize': '7'}).pageSize, 25);
+    expect(ProductsRoutes.fromQueryParameters({'page': '0', 'pageSize': '7'}).pageSize, AppConfig.defaultPageSize);
   });
 }
