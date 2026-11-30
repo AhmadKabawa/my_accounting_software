@@ -256,6 +256,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('drill-in shows only direct children and returns to roots', (
+    tester,
+  ) async {
+    _register(FakeCategoriesRepository(categories: _sampleCategories()));
+    await tester.pumpWidget(
+      buildTestApp(home: _home(), direction: TextDirection.ltr),
+    );
+    await tester.pumpAndSettle();
+
+    final cubit = _listCubit(tester);
+    cubit.setParentId(1);
+    await tester.pumpAndSettle();
+    expect(cubit.state.query.parentId, 1);
+    expect(cubit.state.result!.items.every((row) => row.category.parentId == 1), isTrue);
+
+    cubit.setParentId(null);
+    await tester.pumpAndSettle();
+    expect(cubit.state.query.parentId, isNull);
+    expect(cubit.state.result!.items.every((row) => row.category.parentId == null), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tree toolbar toggles expansion without clearing search', (
     tester,
   ) async {
