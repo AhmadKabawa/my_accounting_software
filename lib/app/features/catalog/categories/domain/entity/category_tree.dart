@@ -10,6 +10,8 @@ import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart
 /// or inconsistent response cannot make categories disappear.
 class CategoryTree {
   static const maxDepth = 6;
+  static const maxIndentDepth = 4;
+  static const maxVisiblePathSegments = 3;
   CategoryTree._(
     this._byId,
     this._children,
