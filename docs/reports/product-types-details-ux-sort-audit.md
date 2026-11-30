@@ -20,7 +20,9 @@ The gender/default controls for size-group linking remain hidden when no size gr
 
 The basics section presented the code, description, display order, and status as a plain wrapping group of fields.
 
-**Change:** Reworked the top card into a clearer identity header with a category icon, prominent product-type name, LTR code, status badge, edit action, description, and a separated display-order value. No domain fields or API contracts changed.
+**Change:** Reworked the top card into a clearer identity header with a category icon, prominent product-type name, LTR code, status badge, edit action, description, and a separated display-order value. The edit action moves below the identity row so narrow layouts do not squeeze the title. No domain fields or API contracts changed.
+
+The list page already uses the shared CRUD data section with table/cards/grid view modes. The table was simplified by removing its long description column; cards and grid retain the more descriptive card layout, while row actions, status, selection, and navigation remain owned by the shared CRUD component.
 
 ### PT-SORT-01 — Usage sorting generated an unsupported PostgREST order expression
 
