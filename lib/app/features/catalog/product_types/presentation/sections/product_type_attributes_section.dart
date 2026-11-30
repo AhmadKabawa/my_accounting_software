@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
@@ -36,49 +37,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
     final cubit = context.read<ProductTypeDetailsCubit>();
     final optionState = state.optionState(ProductTypeDetailsSection.attributes);
     final sectionState = state.section(ProductTypeDetailsSection.attributes);
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProductTypeSectionTitle(
-            ProductTypesKeys.attributes,
-            state.attributes.length,
-          ),
-          if (sectionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
-          if (sectionState.status == ProductTypeSectionStatus.failed && sectionState.failure != null) InlineBanner(messageKey: sectionState.failure!.messageKey, variant: InlineBannerVariant.error),
-          if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty)
-            SearchableDropdown<ProductTypeLinkOption>(
-              options: options,
-              labelKey: ProductTypesKeys.addAttribute,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => '${item.code} · ${item.detail ?? ''}',
-              value: null,
-              onChanged: (item) {
-                if (item != null) cubit.addAttribute(attributeId: item.id);
-              },
-              mode: SearchableDropdownMode.panel,
-              clearable: false,
-              enabled: !state.processing.contains('attribute-add'),
-            )
-          else if (optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.attributes.isEmpty)
-            const AppEmptyState(
-              icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noAttributesDefined,
-              descriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
-              compact: true,
-            ),
-          if (optionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
-          if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null) InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
-          context.ui.spacing.gap(AppSpacing.sm),
-          if (state.attributes.isEmpty && !(optionState.status == ProductTypeSectionStatus.loaded && state.attributeOptions.isEmpty))
-            const AppEmptyState(
-              icon: AppIcons.catalog,
-              titleKey: ProductTypesKeys.noAttributes,
-              descriptionKey: ProductTypesKeys.noAttributes,
-              compact: true,
-            )
-          else
-            AppDataTable<ProductTypeAttributeLink>(
+    final tableWidget = AppDataTable<ProductTypeAttributeLink>(
               columns: [
                 DataTableColumn(
                   labelKey: ProductTypesKeys.attributes,
@@ -143,6 +102,85 @@ class ProductTypeAttributesSection extends StatelessWidget {
                             ),
                     )
                   : null,
+            );
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProductTypeSectionTitle(
+            ProductTypesKeys.attributes,
+            state.attributes.length,
+          ),
+          if (sectionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
+          if (sectionState.status == ProductTypeSectionStatus.failed && sectionState.failure != null) InlineBanner(messageKey: sectionState.failure!.messageKey, variant: InlineBannerVariant.error),
+          if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty)
+            SearchableDropdown<ProductTypeLinkOption>(
+              options: options,
+              labelKey: ProductTypesKeys.addAttribute,
+              optionLabel: (item) => item.name,
+              optionSubtitle: (item) => '${item.code} · ${item.detail ?? ''}',
+              value: null,
+              onChanged: (item) {
+                if (item != null) cubit.addAttribute(attributeId: item.id);
+              },
+              mode: SearchableDropdownMode.panel,
+              clearable: false,
+              enabled: !state.processing.contains('attribute-add'),
+            )
+          else if (optionState.status == ProductTypeSectionStatus.loaded && options.isEmpty && state.attributes.isEmpty)
+            const AppEmptyState(
+              icon: AppIcons.info,
+              titleKey: ProductTypesKeys.noAttributesDefined,
+              descriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
+              compact: true,
+            ),
+          if (optionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
+          if (optionState.status == ProductTypeSectionStatus.failed && optionState.failure != null) InlineBanner(messageKey: optionState.failure!.messageKey, variant: InlineBannerVariant.error),
+          context.ui.spacing.gap(AppSpacing.sm),
+          if (state.attributes.isEmpty && !(optionState.status == ProductTypeSectionStatus.loaded && state.attributeOptions.isEmpty))
+            const AppEmptyState(
+              icon: AppIcons.catalog,
+              titleKey: ProductTypesKeys.noAttributes,
+              descriptionKey: ProductTypesKeys.noAttributes,
+              compact: true,
+            )
+          else
+            context.ui.grid.widget(
+              mobile: (context) => ProductTypeLinkCards<ProductTypeAttributeLink>(
+                rows: state.attributes,
+                itemBuilder: (context, item) => AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppText.raw(item.name, type: AppTextType.titleSmall),
+                      AppText.raw(item.code, type: AppTextType.labelSmall),
+                      AppText.raw(item.dataType, type: AppTextType.bodySmall),
+                      AppSwitch(
+                        value: item.isRequired,
+                        labelKey: ProductTypesKeys.isRequired,
+                        onChanged: !canManage || state.processing.contains('attribute-${item.attributeId}')
+                            ? null
+                            : (value) => cubit.updateAttribute(item, isRequired: value),
+                        loading: state.processing.contains('attribute-${item.attributeId}'),
+                      ),
+                      AppText.raw(item.sortOrder.toString(), type: AppTextType.bodySmall),
+                      if (canManage)
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: AppIconButton(
+                            AppIcons.close,
+                            tooltipKey: ProductTypesKeys.removeLink,
+                            onPressed: state.processing.contains('attribute-${item.attributeId}')
+                                ? null
+                                : () => confirmProductTypeLinkRemoval(context, () => cubit.removeAttribute(item)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              tablet: (_) => tableWidget,
+              desktop: (_) => tableWidget,
             ),
         ],
       ),
