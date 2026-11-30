@@ -21,8 +21,9 @@ The repository already contains core widgets `AppDataTable`, `CrudDataSection`, 
 ## Verification
 
 - Source audit and targeted query-test updates completed.
-- The first Draft-PR CI run failed during `flutter analyze` because the existing `AppStepper` const constructor evaluated `steps.length` in a constant expression. The assertion was moved to the widget build path in a follow-up commit; the rerun is pending.
+- The initial Draft-PR CI run exposed a const-evaluation error in `AppStepper`; its non-empty assertion was moved out of the const constructor and into `build`.
+- A subsequent full test run exposed architecture-rule violations and stale assertions. The link table now uses core icon buttons and spacing tokens, read-only tests distinguish pagination controls from unlink actions, and the old usage-sort regression test asserts that unsupported relationship-count ordering is omitted.
 - Bulk removal is wired through Cubit, repository, and remote data source. Each PostgREST DELETE is constrained by `product_type_id` and an `in.(...)` filter on the relevant link-row key (`id`, `attribute_id`, or `option_set_id`); it targets only the three relationship tables and never the linked master entities.
 - Added remote data-source tests asserting endpoint scope, filter keys, ID lists, and the empty-list no-op; added widget tests for eight-row pagination and selection persistence across pages, plus Cubit coverage for bulk size-group removal.
-- CI verification remains pending; do not treat this report as evidence of a passing run.
+- **CI passed:** Flutter formatting check, `flutter analyze`, and the full test suite all succeeded in workflow run `46503405123` on commit `bf37b1f01a00b97e69a310dfbfcc0f1efe8c0335`.
 - No database or migration files were changed.
