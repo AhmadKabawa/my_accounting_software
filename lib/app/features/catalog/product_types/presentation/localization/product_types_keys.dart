@@ -166,6 +166,7 @@ enum ProductTypesKeys implements AppKey {
   addLink(ar: 'إضافة ربط', en: 'Add link'),
   removeLink(ar: 'إزالة الربط', en: 'Remove link'),
   isDefault(ar: 'افتراضية', en: 'Default'),
+  notDefault(ar: 'غير افتراضية', en: 'Not default'),
   isRequired(ar: 'إلزامية', en: 'Required'),
   gender(ar: 'الجنس', en: 'Gender'),
   sortOrder(ar: 'الترتيب', en: 'Order'),
