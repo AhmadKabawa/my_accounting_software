@@ -44,6 +44,9 @@ class AppDoubleSidebar extends StatefulWidget {
   /// A tap on a module icon or on the "Overview" row (the active module's own
   /// page).
   final ValueChanged<int> onIndexChanged;
+
+  /// Navigates to the active module's root when its Overview row is selected.
+  final VoidCallback? onOverviewSelected;
   final Widget body;
   final bool collapsed;
   final VoidCallback? onToggle;
@@ -71,6 +74,7 @@ class AppDoubleSidebar extends StatefulWidget {
     required this.items,
     required this.activeIndex,
     required this.onIndexChanged,
+    this.onOverviewSelected,
     required this.body,
     this.collapsed = false,
     this.onToggle,
@@ -205,7 +209,8 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
         activePath: widget.activePath,
         closedGroups: _closed,
         style: panelStyle,
-        onOverview: () => widget.onIndexChanged(widget.activeIndex),
+        onOverview: widget.onOverviewSelected ??
+            () => widget.onIndexChanged(widget.activeIndex),
         onChild: (path) => widget.onChildSelected?.call(path),
         onToggleGroup: _toggleGroup,
       );
