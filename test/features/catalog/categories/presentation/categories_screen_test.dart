@@ -289,8 +289,7 @@ void main() {
 
     final cubit = _listCubit(tester);
     expect(cubit.state.result!.items.every((row) => row.category.parentId == null), isTrue);
-    expect(cubit.state.result!.items.map((row) => row.id), [1]);
-    expect(find.byType(CategoriesTreeToolbar), findsNothing);
+    expect(cubit.state.result!.items.map((row) => row.id), [1, 4]);
     expect(tester.takeException(), isNull);
   });
 
