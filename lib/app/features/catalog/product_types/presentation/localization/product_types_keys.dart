@@ -46,12 +46,27 @@ enum ProductTypesKeys implements AppKey {
     en: 'No care instructions linked to this type',
   ),
   noCareInstructionsDescription(
-    ar: 'اربط تعليمات العناية من شاشة تعديل نوع المنتج.',
-    en: 'Link care instructions from the product type editor.',
+    ar: 'لم تُربط أي تعليمات عناية بهذا النوع بعد.',
+    en: 'No care instructions have been linked to this product type yet.',
   ),
-  careInstructionsReadOnly(
-    ar: 'تُدار سجلات تعليمات العناية من قسم تعليمات العناية.',
-    en: 'Care instruction records are managed in the Care Instructions section.',
+  addCareInstruction(ar: 'ربط تعليمة عناية', en: 'Link care instruction'),
+  noCareInstructionOptions(
+    ar: 'لا توجد تعليمات عناية نشطة غير مرتبطة. أضف تعليمات من قسم تعليمات العناية أولاً.',
+    en: 'No active unlinked care instructions. Add care instructions in the Care Instructions section first.',
+  ),
+  moveCareInstructionUp(ar: 'نقل لأعلى', en: 'Move up'),
+  moveCareInstructionDown(ar: 'نقل لأسفل', en: 'Move down'),
+  noAttributesDefined(
+    ar: 'لا توجد خصائص معرفة في النظام. عرّف الخصائص أولاً من قسم الخصائص.',
+    en: 'No attributes are defined in the system. Define attributes in the Attributes section first.',
+  ),
+  noSizeGroupOptions(
+    ar: 'لا توجد مجموعات مقاسات نشطة متاحة للربط.',
+    en: 'No active size groups are available to link.',
+  ),
+  noOptionSetOptions(
+    ar: 'لا توجد مجموعات خيارات نشطة متاحة للربط.',
+    en: 'No active option sets are available to link.',
   ),
   basics(ar: 'البيانات الأساسية', en: 'Basic information'),
   noDescription(ar: 'لا يوجد وصف', en: 'No description'),
