@@ -27,10 +27,8 @@ class ProductTypeSizeGroupsSection extends StatefulWidget {
     required this.state,
     required this.canManage,
   });
-
   final ProductTypeDetailsLoaded state;
   final bool canManage;
-
   @override
   State<ProductTypeSizeGroupsSection> createState() =>
       _ProductTypeSizeGroupsSectionState();
@@ -53,9 +51,8 @@ class _ProductTypeSizeGroupsSectionState
     final optionState = widget.state.optionState(
       ProductTypeDetailsSection.sizeGroups,
     );
-    final sectionState = widget.state.section(
-      ProductTypeDetailsSection.sizeGroups,
-    );
+    final sectionState =
+        widget.state.section(ProductTypeDetailsSection.sizeGroups);
     final tableWidget = AppDataTable<ProductTypeSizeGroupLink>(
       columns: [
         DataTableColumn(
