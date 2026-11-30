@@ -366,11 +366,12 @@ class AppShell extends StatelessWidget {
 ///
 /// What a tap does (VS Code activity bar as the precedent):
 ///
-/// * the module you are on: preserves the current route; when the panel is
-///   collapsible, the icon toggles it without resetting the page;
-/// * another module: goes there and shows its panel if it has one;
-/// * the active page in the panel: folds the panel (focus mode); another page
-///   navigates, and on a tablet the floating panel closes after the choice.
+/// * a module with sub-pages: a single tap selects/opens its panel without
+///   changing the current route; tapping the selected module folds the panel;
+/// * a double tap on a module with sub-pages navigates to its Overview;
+/// * a module without sub-pages navigates directly;
+/// * a child or the Overview row navigates explicitly; on a tablet the
+///   floating panel closes after a child choice.
 ///
 /// The desktop choice is saved; on a tablet (`overlay`) the panel always
 /// starts folded and its state is not saved, because the saved choice belongs
