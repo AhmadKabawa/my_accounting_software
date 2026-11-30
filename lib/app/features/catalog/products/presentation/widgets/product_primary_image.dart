@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/extensions/app_saas_colors.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
 class ProductPrimaryImage extends StatelessWidget {
@@ -11,25 +12,41 @@ class ProductPrimaryImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imagePath = url?.trim();
-    final uri = imagePath == null ? null : Uri.tryParse(imagePath);
+    final imageUrl = url?.trim();
+    final uri = imageUrl == null ? null : Uri.tryParse(imageUrl);
+    final hasPublicUrl = uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.hasAuthority;
     final size = AppComponentSize.large.of(context);
-    if (imagePath == null || uri == null ||
-        (uri.scheme != 'https' && uri.scheme != 'http') || !uri.hasAuthority) {
-      return SizedBox.square(
-        dimension: size,
-        child: Center(
-          child: AppIcon(AppIcons.brands, size: AppIconSize.lg),
+    final radius = AppRadius.lg.of(context);
+    final fallback = SizedBox.square(
+      dimension: size,
+      child: Center(child: AppIcon(AppIcons.brokenImage, size: AppIconSize.lg)),
+    );
+    final image = hasPublicUrl
+        ? AppImage.square(
+            imageUrl,
+            size: size,
+            errorWidget: fallback,
+          )
+        : fallback;
+
+    return Semantics(
+      label: ProductsKeys.imageAlt.tr(context: context),
+      image: true,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: Theme.of(context).extension<AppSaasColors>()!.imageSurface,
+          border: Border.all(color: context.ui.theme.colors.outlineVariant),
+          borderRadius: BorderRadius.circular(radius),
         ),
-      );
-    }
-    return AppImage.square(
-      imagePath,
-      size: size,
-      errorWidget: Center(
-        child: AppIcon(AppIcons.brands, size: AppIconSize.lg),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: image,
+        ),
       ),
-      semanticsLabel: ProductsKeys.imageAlt.tr(context: context),
     );
   }
 }

@@ -20,6 +20,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
   const AppSaasColors({
     required this.canvas,
     required this.surface,
+    required this.imageSurface,
     required this.tableHeaderBand,
     required this.onTableHeader,
     required this.tableZebra,
@@ -35,6 +36,8 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
 
   final Color canvas;
   final Color surface;
+  /// Always-white backing for transparent catalog/product imagery.
+  final Color imageSurface;
   final Color tableHeaderBand;
   final Color onTableHeader;
   final Color tableZebra;
@@ -50,6 +53,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
   static const light = AppSaasColors(
     canvas: AppLightColors.canvas,
     surface: AppLightColors.surface,
+    imageSurface: AppColors.neutral0,
     tableHeaderBand: AppLightColors.tableHeaderBand,
     onTableHeader: AppLightColors.onTableHeader,
     tableZebra: AppLightColors.tableZebra,
@@ -81,6 +85,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
   static const dark = AppSaasColors(
     canvas: AppDarkColors.canvas,
     surface: AppDarkColors.surface,
+    imageSurface: AppColors.neutral0,
     tableHeaderBand: AppDarkColors.tableHeaderBand,
     onTableHeader: AppDarkColors.onTableHeader,
     tableZebra: AppDarkColors.tableZebra,
@@ -113,6 +118,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
   AppSaasColors copyWith({
     Color? canvas,
     Color? surface,
+    Color? imageSurface,
     Color? tableHeaderBand,
     Color? onTableHeader,
     Color? tableZebra,
@@ -127,6 +133,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
   }) => AppSaasColors(
     canvas: canvas ?? this.canvas,
     surface: surface ?? this.surface,
+    imageSurface: imageSurface ?? this.imageSurface,
     tableHeaderBand: tableHeaderBand ?? this.tableHeaderBand,
     onTableHeader: onTableHeader ?? this.onTableHeader,
     tableZebra: tableZebra ?? this.tableZebra,
@@ -146,6 +153,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
       other is AppSaasColors &&
           canvas == other.canvas &&
           surface == other.surface &&
+          imageSurface == other.imageSurface &&
           tableHeaderBand == other.tableHeaderBand &&
           onTableHeader == other.onTableHeader &&
           tableZebra == other.tableZebra &&
@@ -162,6 +170,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
   int get hashCode => Object.hash(
     canvas,
     surface,
+    imageSurface,
     tableHeaderBand,
     onTableHeader,
     tableZebra,
@@ -181,6 +190,7 @@ class AppSaasColors extends ThemeExtension<AppSaasColors> {
     return AppSaasColors(
       canvas: Color.lerp(canvas, other.canvas, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
+      imageSurface: Color.lerp(imageSurface, other.imageSurface, t)!,
       tableHeaderBand: Color.lerp(tableHeaderBand, other.tableHeaderBand, t)!,
       onTableHeader: Color.lerp(onTableHeader, other.onTableHeader, t)!,
       tableZebra: Color.lerp(tableZebra, other.tableZebra, t)!,

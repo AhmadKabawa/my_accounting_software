@@ -21,6 +21,11 @@ void main() {
       expect(AppTheme.dark().extension<AppSaasColors>(), AppSaasColors.dark);
     });
 
+    test('صور المنتجات لها سطح أبيض ثابت في الفاتح والداكن', () {
+      expect(AppSaasColors.light.imageSurface, const Color(0xFFFFFFFF));
+      expect(AppSaasColors.dark.imageSurface, const Color(0xFFFFFFFF));
+    });
+
     test('canvas يختلف عن surface في الفاتح (البطاقة تبرز)', () {
       expect(AppSaasColors.light.canvas, isNot(AppSaasColors.light.surface));
     });
