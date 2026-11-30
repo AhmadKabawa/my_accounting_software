@@ -157,6 +157,18 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     );
   }
 
+  Future<void> removeSizeGroups(List<ProductTypeSizeGroupLink> links) async {
+    if (links.isEmpty) return;
+    await _mutate('size-group-bulk-remove', () async {
+      for (final link in links) {
+        final result = await _repository.deleteSizeGroupLink(link.id);
+        final failure = result.fold((value) => value, (_) => null);
+        if (failure != null) return Left(failure);
+      }
+      return const Right(unit);
+    });
+  }
+
   Future<void> addAttribute({
     required int attributeId,
     bool isRequired = false,
@@ -206,6 +218,22 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     );
   }
 
+  Future<void> removeAttributes(List<ProductTypeAttributeLink> links) async {
+    final current = _loaded;
+    if (current == null || links.isEmpty) return;
+    await _mutate('attribute-bulk-remove', () async {
+      for (final link in links) {
+        final result = await _repository.deleteAttributeLink(
+          current.productTypeId,
+          link.attributeId,
+        );
+        final failure = result.fold((value) => value, (_) => null);
+        if (failure != null) return Left(failure);
+      }
+      return const Right(unit);
+    });
+  }
+
   Future<void> addOptionSet({
     required int optionSetId,
     bool isRequired = false,
@@ -253,6 +281,22 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         link.optionSetId,
       ),
     );
+  }
+
+  Future<void> removeOptionSets(List<ProductTypeOptionSetLink> links) async {
+    final current = _loaded;
+    if (current == null || links.isEmpty) return;
+    await _mutate('option-set-bulk-remove', () async {
+      for (final link in links) {
+        final result = await _repository.deleteOptionSetLink(
+          current.productTypeId,
+          link.optionSetId,
+        );
+        final failure = result.fold((value) => value, (_) => null);
+        if (failure != null) return Left(failure);
+      }
+      return const Right(unit);
+    });
   }
 
   ProductTypeDetailsLoaded? get _loaded => state is ProductTypeDetailsLoaded
