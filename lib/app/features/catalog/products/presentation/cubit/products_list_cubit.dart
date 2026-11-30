@@ -12,7 +12,7 @@ class ProductsListCubit extends PagedListCubit<Product, ProductListQuery, PagedM
   ProductsListCubit({required GetProductsUseCase getProducts, required FlashMessages flashMessages}) : _getProducts = getProducts, super(initialQuery: const ProductListQuery(), flashMessages: flashMessages);
   final GetProductsUseCase _getProducts;
   @override Future<Either<Failure, PagedResult<Product>>> fetch(ProductListQuery query) async => (await _getProducts(query)).map((page) => page);
-  @override Future<Either<Failure, Unit>> deleteItem(Product item) async => const Right(unit);
+  @override Future<Either<Failure, Unit>> deleteItem(Product item) async => const Left(PermissionFailure());
   @override AppKey get deletedMessageKey => ProductsKeys.deleted;
   @override PagedMutationKind buildMutationEffect(PagedMutationKind kind) => kind;
   Future<void> setStatus(ProductStatusFilter status) => applyQueryAndLoad(state.query.copyWith(status: status, page: 1));

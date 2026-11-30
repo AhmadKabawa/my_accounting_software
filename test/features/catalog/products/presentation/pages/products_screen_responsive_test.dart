@@ -42,14 +42,14 @@ class _AccessRepository implements AccessRepository {
 }
 
 class _ProductsRepository implements ProductsRepository {
+  Either<Failure, PaginatedResult<Product>> response = const Right(PaginatedResult<Product>(
+    items: [Product(id: 1, name: 'Beach set', modelCode: 'BEACH-01', status: ProductStatus.draft, brandName: 'VAUDE', productTypeName: 'Swimwear', variantCount: 3)],
+    totalCount: 1,
+    currentPage: 1,
+    totalPages: 1,
+  ));
   @override
-  Future<Either<Failure, PaginatedResult<Product>>> getProducts(ProductListQuery query) async =>
-      const Right(PaginatedResult<Product>(
-        items: [Product(id: 1, name: 'Beach set', modelCode: 'BEACH-01', status: ProductStatus.draft, brandName: 'VAUDE', productTypeName: 'Swimwear', variantCount: 3)],
-        totalCount: 1,
-        currentPage: 1,
-        totalPages: 1,
-      ));
+  Future<Either<Failure, PaginatedResult<Product>>> getProducts(ProductListQuery query) async => response;
 }
 
 class _LookupRepository implements CatalogLookupRepository {
@@ -102,4 +102,33 @@ void main() {
       }
     }
   }
+
+  testWidgets('permission failure is rendered as an error, not an empty list', (tester) async {
+    final products = _ProductsRepository()..response = const Left(PermissionFailure());
+    final lookups = _LookupRepository();
+    sl.registerFactory<FlashMessages>(FlashMessages.new);
+    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
+    sl.registerFactory<ProductsListCubit>(() => ProductsListCubit(
+      getProducts: GetProductsUseCase(products),
+      flashMessages: sl<FlashMessages>(),
+    ));
+    sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
+    addTearDown(() async => sl.reset());
+
+    await pumpScreenMatrix(
+      tester,
+      width: 1200,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: BlocProvider<AccessCubit>(
+        create: (_) => AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository()))..load(),
+        child: const Scaffold(body: ProductsScreen()),
+      ),
+    );
+
+    expect(find.text('No products'), findsNothing);
+    expect(find.text('No matching products'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }

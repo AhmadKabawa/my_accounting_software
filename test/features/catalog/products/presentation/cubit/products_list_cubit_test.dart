@@ -47,6 +47,11 @@ void main() {
     expect(repository.queries.last.status, ProductStatusFilter.archived);
   });
 
+  test('does not report a delete success from the read-only list', () async {
+    final result = await cubit.deleteItem(const Product(id: 1, name: 'Test', status: ProductStatus.draft));
+    expect(result.isLeft(), isTrue);
+  });
+
   test('keeps permission failures as failed state instead of empty data', () async {
     repository.response = const Left(PermissionFailure());
     await cubit.load();
