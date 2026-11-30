@@ -35,6 +35,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
         .toList(growable: false);
     final cubit = context.read<ProductTypeDetailsCubit>();
     final optionState = state.optionState(ProductTypeDetailsSection.optionSets);
+    final sectionState = state.section(ProductTypeDetailsSection.optionSets);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,6 +44,8 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
             ProductTypesKeys.optionSets,
             state.optionSets.length,
           ),
+          if (sectionState.status == ProductTypeSectionStatus.loading) const LinearProgressIndicator(),
+          if (sectionState.status == ProductTypeSectionStatus.failed && sectionState.failure != null) InlineBanner(messageKey: sectionState.failure!.messageKey, variant: InlineBannerVariant.error),
           if (canManage && optionState.status == ProductTypeSectionStatus.loaded && options.isNotEmpty)
             SearchableDropdown<ProductTypeLinkOption>(
               options: options,
