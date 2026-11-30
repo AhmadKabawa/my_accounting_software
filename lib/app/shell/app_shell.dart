@@ -488,14 +488,22 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   Set<String> _defaultClosedGroups() {
     final closed = <String>{};
     for (final item in widget.items) {
-      var firstGroupSeen = false;
+      String? openGroupId;
       for (final group in item.groups) {
         if (group.title == null) continue;
-        if (!firstGroupSeen) {
-          firstGroupSeen = true;
-        } else {
-          closed.add(AppDoubleSidebar.groupId(item, group));
+        final id = AppDoubleSidebar.groupId(item, group);
+        openGroupId ??= id;
+        if (group.children.any(
+          (child) => AppSidebar.isChildActive(child, widget.activePath),
+        )) {
+          openGroupId = id;
+          break;
         }
+      }
+      for (final group in item.groups) {
+        if (group.title == null) continue;
+        final id = AppDoubleSidebar.groupId(item, group);
+        if (id != openGroupId) closed.add(id);
       }
     }
     return closed;
