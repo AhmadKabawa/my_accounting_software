@@ -100,8 +100,8 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
         'order' => a.sortOrder.compareTo(b.sortOrder),
         _ => 0,
       },
-      onBulkRemove: canManage
-          ? (ids) => onBulkRemove?.call(ids.cast<int>().toSet())
+      onBulkRemove: canManage && onBulkRemove != null
+          ? (ids) => onBulkRemove!(ids.cast<int>().toSet())
           : null,
       rowId: (item) => item.id,
       rowActionsBuilder: canManage
