@@ -10,7 +10,7 @@
 - تم توحيد مظهر Sidebar: لا خطوط شجرية ولا شرائط مؤشر أمامية؛ عنصر محدد واحد فقط يستخدم التعبئة، وحد الشريط `outlineVariant`.
 - تم تحديث `AppSidebarStyle` و`AppSidebar` و`AppDoubleSidebar` لإزالة مراجع الأعضاء المحذوفة وضبط مجموعات الهاتف والمجموعات في الشريط المزدوج.
 - تم إضافة قرار `D-INT-SB-03` وتحديث قسم Sidebar القائم في `DESIGN_SYSTEM.md` دون إنشاء قسم مكرر.
-- تم نقل تأكيد حذف SizeGroup إلى helper مشترك لتقليل `product_type_size_groups_section.dart` إلى الحد المعماري (250 سطراً).
+- تم نقل تأكيد حذف SizeGroup إلى helper مشترك لتقليل `product_type_size_groups_section.dart` إلى 248 سطراً بعد تنسيق CI، ضمن الحد المعماري (250 سطراً).
 - تم تقوية تهريب مدخلات بحث Brands عبر `PostgrestValue.escapeLike`، مع اختبار للوصف المتوقع لـ LIKE وطبقة اقتباس PostgREST.
 - لم تُعدّل ملفات الألوان أو `ColorsCapabilities.serverHue` أو طلبات Backend الخاصة بالألوان.
 
@@ -40,11 +40,27 @@
 
 ## التحقق
 
-- لا توجد بيئة Flutter محلية في هذه المهمة؛ لم يتم تشغيل التطبيق أو ادعاء تشغيل `flutter analyze` أو `flutter test` محلياً.
-- خط الأساس الذي فُحص قبل إصلاحات هذه المهمة لم يكن أخضر: Run `46337925744` نجح فيه Analyze والتنسيق، وفشلت الاختبارات بسبب حد الأسطر واختبار AppTabs.
-- Push Run `46339579770` وPR Run `46339585833` على SHA `682def144bda0883bae530fd1f9aebdcb1f6f129` فشلا في Analyze بسبب معاملات fake في اختبار Brands؛ تم إصلاح التوقيع بإضافة القيم الافتراضية في commit `2aab8654a405aaa062f6f9b4d896707d115f6fa9`.
-- أُنشئ commit لاحق `55caecff4c4a50c8c5835f7e1558dd5704f7217b` لمراجعة/تثبيت توقعات اختبار PostgREST. لم يكن هناك تشغيل CI بعد هذين التعديلين عند كتابة هذه النسخة.
-- **النتيجة النهائية:** تُستكمل بعد تشغيل CI على HEAD النهائي للفرع وعلى PR #42.
+لم يتم تشغيل Flutter محلياً؛ النتائج التالية من GitHub Actions على Flutter 3.38.1:
+
+- خط الأساس السابق لم يكن أخضر: Run \`46337925744\` نجح فيه Analyze والتنسيق، وفشلت الاختبارات بسبب حد الأسطر واختبار AppTabs. عولج السببان دون تعطيل الاختبارات.
+- Push Run [\`46340551595\`](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340551595) على SHA \`56944cd122df7c993df104f95fc6a59c8906cec6\`: **نجاح** التنسيق والتحليل وجميع الاختبارات؛ \`1854 tests passed\`.
+- PR Run [\`46340558523\`](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46340558523) على SHA نفسه: **نجاح** فحص التنسيق والتحليل وجميع الاختبارات؛ \`1854 tests passed\`.
+- عولج فشل Analyze السابق في fake Brands بإضافة القيم الافتراضية المطابقة لتنفيذ \`IApiClient.getPaginated\` الفعلي في commit \`2aab8654a405aaa062f6f9b4d896707d115f6fa9\`.
+- بعد تنسيق CI، ملف \`product_type_size_groups_section.dart\` أصبح 248 سطراً؛ واختبار العمارة اجتاز ضمن الاختبارات الـ1854.
+- اختبار Sidebar Light/Dark وفحوص WCAG وRegression الخاصة بـ Overview اجتازت ضمن التشغيلين النهائيين.
+
+## تصنيف التحقق
+
+| المجال | التصنيف |
+|---|---|
+| Analyze وDart formatting | مُتحقَّق بـ CI |
+| كامل الاختبارات (1854) | مُتحقَّق بـ CI |
+| Sidebar Regression وWCAG Light/Dark | مُتحقَّق بـ CI |
+| حد Size Groups (248/250) | مُتحقَّق بـ CI |
+| Brands LIKE escaping | مُتحقَّق بـ CI |
+| مراجعة التغييرات والقرار D-INT-SB-03 | بقراءة الكود |
+| الفحص البصري للـ Sidebar على Chrome | غير مُتحقَّق (يحتاج متصفح) |
+| أي تغيير أو نشر Backend/Supabase | لم يُنفذ؛ لا Migration أو كتابة |
 
 ## تصنيف التحقق
 
@@ -59,6 +75,6 @@
 
 ## حدود التسليم
 
-- PR #42 يبقى Draft إلى `vscode` لأغراض CI فقط؛ لا يُدمج ولا تتغير حالته.
+- PR #42 يبقى Draft إلى `vscode` لأغراض CI فقط؛ التشغيلان النهائيان ناجحان، ولا يُدمج ولا تتغير حالته.
 - لا يتم دفع أي commit إلى `vscode`.
 - لم تُنفذ أي Migration أو كتابة على Supabase.
