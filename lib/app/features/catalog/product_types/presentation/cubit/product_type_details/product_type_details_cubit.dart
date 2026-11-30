@@ -480,7 +480,6 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         'is_required': isRequired,
         'sort_order': nextOrder,
       }),
-      section: ProductTypeDetailsSection.careInstructions,
     );
   }
 
@@ -502,7 +501,6 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
           if (sortOrder != null) 'sort_order': sortOrder,
         },
       ),
-      section: ProductTypeDetailsSection.careInstructions,
     );
   }
 
@@ -565,7 +563,6 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         }
         return const Right(unit);
       },
-      section: ProductTypeDetailsSection.careInstructions,
     );
   }
 
