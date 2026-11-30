@@ -102,15 +102,15 @@ The list response may include the derived attributes so the UI can render/filter
 ```json
 {
   "id": 123,
-  "name": "Navy",
-  "code": "BLU-001234",
-  "hex_code": "#001234",
-  "hue": 210.0,
+  "name": "Blue",
+  "code": "BLU-0000FF",
+  "hex_code": "#0000FF",
+  "hue": 240.0,
   "saturation": 1.0,
-  "lightness": 0.10,
+  "lightness": 0.5,
   "color_family": "blue",
   "color_family_order": 6,
-  "relative_luminance": 0.01
+  "relative_luminance": 0.0722
 }
 ```
 
