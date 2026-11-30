@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge_style.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 
 class AppTab {
@@ -96,10 +97,8 @@ class _AppTabsState extends State<AppTabs> with TickerProviderStateMixin {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     AppText(tab.label, type: AppTextType.bodyMedium),
-                    if (tab.count case final count?) ...[
-                      SizedBox(width: context.ui.spacing.xs),
-                      AppText.raw(count.toString(), type: AppTextType.bodySmall),
-                    ],
+                    if (tab.count case final count?)
+                      _AppTabCountBadge(count: count),
                   ],
                 ),
               ),
@@ -150,5 +149,44 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
     super.build(context);
     if (widget.active) _initialized = true;
     return _initialized ? widget.child : const SizedBox.shrink();
+  }
+}
+
+
+class _AppTabCountBadge extends StatelessWidget {
+  const _AppTabCountBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final visual = AppBadgeStyle(
+      context,
+    ).resolve(AppBadgeTone.neutral, AppBadgeSize.small);
+    return Semantics(
+      label: count.toString(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: visual.background,
+          borderRadius: visual.radius,
+          border: visual.borderColor == null
+              ? null
+              : Border.all(
+                  color: visual.borderColor!,
+                  width: visual.borderWidth,
+                ),
+        ),
+        child: Padding(
+          padding: visual.padding,
+          child: ExcludeSemantics(
+            child: AppText.raw(
+              count.toString(),
+              type: visual.textType,
+              color: visual.foreground,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
