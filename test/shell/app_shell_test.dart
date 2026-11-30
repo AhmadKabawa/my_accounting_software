@@ -74,6 +74,21 @@ AppDestination _dest(IconData icon, int branch, {Permission? permission}) =>
       permission: permission,
     );
 
+AppDestination _destWithChild(int branch) => AppDestination(
+  item: NavBarItem.icons(
+    icon: Icons.work_outline,
+    label: NavKeys.catalog,
+    children: [
+      NavBarChild(
+        label: ShellKeys.overview,
+        icon: Icons.info_outline,
+        path: '/branch-$branch/details',
+      ),
+    ],
+  ),
+  branchIndex: branch,
+);
+
 final _destinations = [
   _dest(Icons.looks_one_outlined, 0),
   _dest(Icons.looks_two_outlined, 1, permission: _secret),
@@ -98,6 +113,7 @@ _pump(
   ThemeData? theme,
   TextDirection direction = TextDirection.rtl,
   UnsavedChangesGuard? guard,
+  bool supportsCollapsibleSidebar = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -125,11 +141,23 @@ _pump(
           beforeBranchChange: beforeBranchChange,
           breadcrumbBuilder: breadcrumbBuilder,
           unsavedChangesGuard: guard,
+          supportsCollapsibleSidebar: supportsCollapsibleSidebar,
         ),
         branches: [
           for (final path in paths)
             StatefulShellBranch(
-              routes: [GoRoute(path: path, builder: (_, _) => Text(path))],
+              routes: [
+                GoRoute(
+                  path: path,
+                  builder: (_, _) => Text(path),
+                  routes: [
+                    GoRoute(
+                      path: 'details',
+                      builder: (_, _) => Text('$path/details'),
+                    ),
+                  ],
+                ),
+              ],
             ),
         ],
       ),
@@ -229,6 +257,58 @@ void main() {
 
       expect(_location(env.router), '/branch-2');
     });
+  });
+
+  group('sidebar rail interactions', () {
+    testWidgets(
+      'reselecting the active module on a detail route preserves that route',
+      (tester) async {
+        final env = await _pump(
+          tester,
+          const Size(1200, 900),
+          destinations: [
+            _destWithChild(0),
+            _dest(Icons.looks_two_outlined, 1),
+          ],
+          supportsCollapsibleSidebar: true,
+        );
+
+        env.router.go('/branch-0/details');
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.work_outline));
+        await tester.pumpAndSettle();
+
+        expect(_location(env.router), '/branch-0/details');
+      },
+    );
+
+    testWidgets(
+      'rail icons keep their vertical position when toggle is unavailable',
+      (tester) async {
+        await _pump(
+          tester,
+          const Size(1200, 900),
+          destinations: [
+            _dest(Icons.looks_one_outlined, 0),
+            _destWithChild(1),
+          ],
+          supportsCollapsibleSidebar: true,
+        );
+
+        final initialTop = tester.getTopLeft(
+          find.byIcon(Icons.looks_one_outlined),
+        ).dy;
+        await tester.tap(find.byIcon(Icons.work_outline));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.looks_one_outlined));
+        await tester.pumpAndSettle();
+
+        final finalTop = tester.getTopLeft(
+          find.byIcon(Icons.looks_one_outlined),
+        ).dy;
+        expect(finalTop, closeTo(initialTop, 0.1));
+      },
+    );
   });
 
   group('permissions', () {
