@@ -17,9 +17,8 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/en
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_care_instruction_card.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 
 class ProductTypeCareInstructionsSection extends StatelessWidget {
   const ProductTypeCareInstructionsSection({
@@ -50,10 +49,11 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       ProductTypeDetailsSection.careInstructions,
     );
 
-    final tableWidget = AppDataTable<ProductTypeCareInstructionLink>(
+    final tableWidget = ProductTypeLinkDataTable<ProductTypeCareInstructionLink>(
       columns: [
         DataTableColumn(
           labelKey: ProductTypesKeys.careInstructions,
+          sortKey: 'name',
           priority: DataTableColumnPriority.primary,
           flex: 2,
           cellBuilder: (_, item) => Column(
@@ -72,26 +72,63 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.careType,
+          sortKey: 'careType',
           cellBuilder: (_, item) =>
               AppText(careTypeLabel(item.careInstruction.careType)),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.isRequired,
-          cellBuilder: (_, item) => item.isRequired
-              ? const AppBadge(
-                  label: ProductTypesKeys.isRequired,
-                  tone: AppBadgeTone.warning,
-                  size: AppBadgeSize.small,
+          sortKey: 'required',
+          cellBuilder: (_, item) => canManage
+              ? AppSwitch(
+                  value: item.isRequired,
+                  labelKey: ProductTypesKeys.isRequired,
+                  onChanged: section.processingKeys.contains(
+                    'care-instruction-${item.careInstruction.id}',
+                  )
+                      ? null
+                      : (value) => cubit.updateCareInstruction(
+                          item,
+                          isRequired: value,
+                        ),
+                  loading: section.processingKeys.contains(
+                    'care-instruction-${item.careInstruction.id}',
+                  ),
                 )
-              : const AppText(ProductTypesKeys.optional),
+              : item.isRequired
+                  ? const AppBadge(
+                      label: ProductTypesKeys.isRequired,
+                      tone: AppBadgeTone.warning,
+                      size: AppBadgeSize.small,
+                    )
+                  : const AppText(ProductTypesKeys.optional),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.sortOrder,
+          sortKey: 'order',
           cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
         ),
       ],
       rows: links,
       rowId: (item) => item.careInstruction.id,
+      searchText: (item) =>
+          '${item.careInstruction.name} ${item.careInstruction.code} ${careTypeLabel(item.careInstruction.careType)}',
+      compare: (a, b, key) => switch (key) {
+        'name' => a.careInstruction.name.compareTo(b.careInstruction.name),
+        'careType' => careTypeLabel(a.careInstruction.careType).compareTo(
+            careTypeLabel(b.careInstruction.careType),
+          ),
+        'required' => a.isRequired == b.isRequired
+            ? 0
+            : a.isRequired
+                ? 1
+                : -1,
+        'order' => a.sortOrder.compareTo(b.sortOrder),
+        _ => 0,
+      },
+      onBulkRemove: canManage
+          ? (ids) => cubit.removeCareInstructions(ids.cast<int>().toSet())
+          : null,
       rowActionsBuilder: canManage
           ? (rowContext, item) {
               final itemId = item.careInstruction.id;
@@ -105,17 +142,6 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               return Wrap(
                 spacing: context.ui.spacing.xs,
                 children: [
-                  AppSwitch(
-                    value: item.isRequired,
-                    labelKey: ProductTypesKeys.isRequired,
-                    onChanged: busy
-                        ? null
-                        : (value) => cubit.updateCareInstruction(
-                            item,
-                            isRequired: value,
-                          ),
-                    loading: busy,
-                  ),
                   AppIconButton(
                     AppIcons.moveSortUp,
                     tooltipKey: ProductTypesKeys.moveCareInstructionUp,
@@ -145,14 +171,12 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
             }
           : null,
     );
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ProductTypeSectionTitle(
-            ProductTypesKeys.careInstructions,
-            links.length,
-          ),
+          ProductTypeSectionTitle(ProductTypesKeys.careInstructions, links.length),
           if (section.status == ProductTypeSectionStatus.loading ||
               section.processingKeys.isNotEmpty)
             const LinearProgressIndicator(),
@@ -181,8 +205,9 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               optionSubtitle: (item) => item.code,
               value: null,
               onChanged: (item) {
-                if (item != null)
+                if (item != null) {
                   cubit.addCareInstruction(careInstructionId: item.id);
+                }
               },
               mode: SearchableDropdownMode.panel,
               clearable: false,
@@ -193,8 +218,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
             const AppEmptyState(
               icon: AppIcons.info,
               titleKey: ProductTypesKeys.noCareInstructionOptions,
-              descriptionKey:
-                  ProductTypesKeys.noCareInstructionOptionsDescription,
+              descriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
               compact: true,
             ),
           if (links.isEmpty &&
@@ -206,42 +230,10 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               descriptionKey: ProductTypesKeys.noCareInstructionsDescription,
               compact: true,
             ),
-          if (links.isNotEmpty)
-            context.ui.grid.widget(
-              mobile: (context) =>
-                  ProductTypeLinkCards<ProductTypeCareInstructionLink>(
-                    rows: links,
-                    itemBuilder: (context, item) {
-                      final index = links.indexOf(item);
-                      final itemId = item.careInstruction.id;
-                      final busy = section.processingKeys.any(
-                        (key) =>
-                            key == 'care-instruction-$itemId' ||
-                            key.startsWith('care-order-$itemId-') ||
-                            key.endsWith('-$itemId'),
-                      );
-                      return ProductTypeCareInstructionCard(
-                        link: item,
-                        canManage: canManage,
-                        processing: busy,
-                        canMoveUp: index > 0,
-                        canMoveDown: index < links.length - 1,
-                        onRequiredChanged: (value) => cubit
-                            .updateCareInstruction(item, isRequired: value),
-                        onMoveUp: () =>
-                            cubit.moveCareInstruction(item, moveUp: true),
-                        onMoveDown: () =>
-                            cubit.moveCareInstruction(item, moveUp: false),
-                        onRemove: () => confirmProductTypeLinkRemoval(
-                          context,
-                          () => cubit.removeCareInstruction(item),
-                        ),
-                      );
-                    },
-                  ),
-              tablet: (_) => tableWidget,
-              desktop: (_) => tableWidget,
-            ),
+          if (links.isNotEmpty) ...[
+            context.ui.spacing.gap(AppSpacing.sm),
+            tableWidget,
+          ],
         ],
       ),
     );
