@@ -4,9 +4,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
+
+const double _identityIconContainerSize = 48;
+const double _identityIconRadius = 14;
+const double _identityContentGap = 12;
 
 class ProductTypeBasicsSection extends StatelessWidget {
   const ProductTypeBasicsSection({
@@ -31,18 +36,18 @@ class ProductTypeBasicsSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: _identityIconContainerSize,
+                height: _identityIconContainerSize,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(_identityIconRadius),
                 ),
-                child: Icon(
-                  Icons.category_outlined,
+                child: AppIcon(
+                  AppIcons.catalog,
                   color: colors.onPrimaryContainer,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: _identityContentGap),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
