@@ -26,7 +26,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
   final Set<String> processing;
   final ValueChanged2<ProductTypeSizeGroupLink, bool> onDefaultChanged;
   final ValueChanged<ProductTypeSizeGroupLink> onRemove;
-  final ValueChanged<Set<int>>? onBulkRemove;
+  final Future<void> Function(Set<int>)? onBulkRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +101,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
         _ => 0,
       },
       onBulkRemove: canManage
-          ? (ids) => onRemoveBulk?.call(ids.cast<int>().toSet())
+          ? (ids) => onBulkRemove?.call(ids.cast<int>().toSet())
           : null,
       rowId: (item) => item.id,
       rowActionsBuilder: canManage
