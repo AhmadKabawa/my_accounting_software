@@ -60,7 +60,7 @@
 | N5 | تأكيدات تغيير النوع والأرشفة/الاستعادة والخروج والتعارض. | حالة المنتج وupdated_at وdirty registry. | سبب القفل يظهر؛ لا تأكيد عند تبديل تبويب؛ تأكيد الخروج عند dirty. | فوري بحسب الفعل؛ discard لا يرسل حفظاً. | Confirm/Cancel/Conflict/Dirty؛ تعارض updated_at. | showConfirmDialog وUnsavedChangesGuard من Core. | حوار/ورقة سفلية حسب المساحة وRTL. | Widget confirm/cancel/guard/conflict. | 3/8 |
 | N6 | إضافة سريعة لماركة/تصنيف/لون من نموذج المنتج. | Brands/Categories/Colors lookups ومحررات CAT-07. | التحقق يتبع محرر الكيان المرجعي؛ لا تكرر حقوله هنا. | إنشاء الكيان المرجعي مستقل وفوري؛ أو تنقل إلى CAT-07 إذا منع ADR-0004 inline. | Loading/Success/Validation/Permission Denied؛ أخطاء المحرر الأصلي. | QuickCreateLauncher عقد عام؛ إن لم يسمح ADR-0004 استخدم GoRouter route. | Dialog على المساحات الواسعة وصفحة CAT-07 على الهاتف/عند الحاجة. | اختبار عقد الإطلاق والرجوع وتحديث lookup. | 2 |
 
-### 1.2 قواعد عامة لا تتكرر في الجداول
+### 1.1 قواعد عامة لا تتكرر في الجداول
 
 - القراءة لأي مستخدم authenticated وفق RLS؛ الكتابة catalog.manage فقط. لا catalog.view في v1.
 - حالات كل واجهة: Loading/Content/Empty/No Results/Error/Permission Denied/Processing/Dirty/Conflict بحسب انطباقها. لا بيانات وهمية ولا تحويل unknown إلى صفر.
@@ -222,8 +222,6 @@
 
 ### 7. الملحق 3 — تغطية الحقول مقابل DATA_MODEL
 
-#### تغطية الحقول مقابل DATA_MODEL
-
 | الجدول | الأعمدة التي يحررها CAT-02 | لا يعرضها/لا يرسلها | ملاحظة |
 |---|---|---|---|
 | `products` | name, slug, product_type_id, brand_id, origin_country_id, authenticity_status, description, model_code, status | id, created_at, uuid, origin_node_id, updated_at (للتزامن فقط) | لا حذف |
@@ -241,8 +239,6 @@
 
 
 ### 8. الملحق 4 — ما لم يُتحقق منه
-
-#### ما لم يُتحقق منه (صراحةً)
 
 - لم تُفحص قاعدة Supabase الحية؛ كل ما في هذه المواصفة عن القاعدة من `DATA_MODEL.md` (مستخرَج 2026-11-27).
 - لم يُقرأ نص triggers: `trg_check_color_components` و`check_materials_total` و`trg_pv_variant_key` و`product_publish_guard` و`product_attribute_value_guard` ولا دوال `validate_image_path` و`attach_*`. أوصاف سلوكها استنتاج من أسمائها وتواريخ التنفيذ.
