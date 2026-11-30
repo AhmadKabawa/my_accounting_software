@@ -72,9 +72,10 @@ void main() {
             final lookups = _LookupRepository();
             sl.registerFactory<FlashMessages>(FlashMessages.new);
             sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-            sl.registerFactory<ProductsListCubit>(() => ProductsListCubit(
+            sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>((query, _) => ProductsListCubit(
               getProducts: GetProductsUseCase(products),
               flashMessages: sl<FlashMessages>(),
+              initialQuery: query,
             ));
             sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
             addTearDown(() async => sl.reset());
@@ -109,9 +110,10 @@ void main() {
     final lookups = _LookupRepository();
     sl.registerFactory<FlashMessages>(FlashMessages.new);
     sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage: MemoryStorage()));
-    sl.registerFactory<ProductsListCubit>(() => ProductsListCubit(
+    sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>((query, _) => ProductsListCubit(
       getProducts: GetProductsUseCase(products),
       flashMessages: sl<FlashMessages>(),
+      initialQuery: query,
     ));
     sl.registerFactory<GetCatalogLookupUseCase>(() => GetCatalogLookupUseCase(lookups));
     addTearDown(() async => sl.reset());

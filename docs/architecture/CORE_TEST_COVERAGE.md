@@ -200,3 +200,6 @@
 - `app_toast_host_test.dart` and `message_view_widgets_test.dart`: three-visible-message limit, action dismissal for errors, and duplicate suppression while visible (including distinct record identities).
 - `app_image_test.dart`: image error fallback uses theme colors in light and dark modes. `app_color_swatch/app_color_swatch_test.dart` verifies selectable swatches require an accessible label.
 - **Run status:** these additions/updates were not executed locally because Flutter is unavailable. The PR CI result is recorded in `docs/reports/fix-ui-core-polish-2.md`; test presence alone is not a pass.
+
+
+`CrudListScreen` wraps its feature Cubit with an optional query-change listener; products route tests verify query serialization and restoration across search, filters, sorting and pagination.

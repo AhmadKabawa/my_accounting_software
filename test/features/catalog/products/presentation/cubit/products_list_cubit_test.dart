@@ -27,7 +27,7 @@ void main() {
   late ProductsListCubit cubit;
   setUp(() {
     repository = _ProductsRepository();
-    cubit = ProductsListCubit(getProducts: GetProductsUseCase(repository), flashMessages: FlashMessages());
+    cubit = ProductsListCubit(getProducts: GetProductsUseCase(repository), flashMessages: FlashMessages(), initialQuery: const ProductListQuery());
   });
   tearDown(() async => cubit.close());
 

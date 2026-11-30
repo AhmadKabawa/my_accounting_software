@@ -359,3 +359,6 @@
 - لا يوجد مستهلك CAT-02 لهذه المكونات بعد؛ سيأتي الاستهلاك في الخطوات 3–4. لم توسّع StorageImageUploader في هذه الخطوة، وفق النطاق المحدد.
 - نجاح CI يثبت حالة الاختبارات على commit المشغّل، ولا يثبت سلوك PostgREST/RLS الحي أو الاختبار البصري اليدوي.
 - تحقق P1 الحي الجزئي وتسليم P2 موثقان في [تقرير إغلاق P1 وتسليم P2](../reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md). لا تعتبر V1/V10 مغلقتين؛ اختبار POST المصفوفي وRLS عبر JWT حقيقيين ما زالا مطلوبين.
+
+
+`CrudListConfig.onQueryChanged` is an optional callback invoked by `CrudListScreen` when its typed query changes, enabling deep-link query synchronization without feature-owned parallel list state.

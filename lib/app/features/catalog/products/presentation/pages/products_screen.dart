@@ -23,6 +23,7 @@ import 'package:accounting_software/app/features/catalog/products/presentation/w
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_primary_image.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/products_filter_bar.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 
 class ProductsScreen extends StatelessWidget {
