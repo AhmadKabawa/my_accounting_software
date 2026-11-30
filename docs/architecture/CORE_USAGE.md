@@ -662,3 +662,6 @@ For bulk delete, `BulkResultDialog` preserves the `BulkResult` contract and show
 - For a date without a time, use `DateOnly` to serialize/parse `yyyy-MM-dd` without UTC offsets.
 - For UI selection, use `AppDatePickerField`; do not call `showDatePicker` directly from feature code.
 - For optional start/end values, use `AppValidator.validateDateRange(start: ..., end: ...)` and the approved blocking rule when the end precedes the start.
+
+
+For transparent product/catalog imagery, use `Theme.of(context).extension<AppSaasColors>()?.imageSurface` (with a theme-surface fallback) and `context.ui.theme.colors.outlineVariant`; do not hardcode white or border colors in a feature.

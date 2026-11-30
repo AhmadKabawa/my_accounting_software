@@ -38,7 +38,7 @@ class ProductPrimaryImage extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: Theme.of(context).extension<AppSaasColors>()!.imageSurface,
+          color: Theme.of(context).extension<AppSaasColors>()?.imageSurface ?? context.ui.theme.colors.surface,
           border: Border.all(color: context.ui.theme.colors.outlineVariant),
           borderRadius: BorderRadius.circular(radius),
         ),

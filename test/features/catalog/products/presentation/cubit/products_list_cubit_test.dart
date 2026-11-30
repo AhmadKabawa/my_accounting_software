@@ -47,6 +47,14 @@ void main() {
     expect(repository.queries.last.status, ProductStatusFilter.archived);
   });
 
+  test('page-size changes reset to the first page and reload', () async {
+    await cubit.load();
+    await cubit.setPageSize(50);
+    expect(cubit.state.query.pageSize, 50);
+    expect(cubit.state.query.page, 1);
+    expect(repository.queries.last.pageSize, 50);
+  });
+
   test('does not report a delete success from the read-only list', () async {
     final result = await cubit.deleteItem(const Product(id: 1, name: 'Test', status: ProductStatus.draft));
     expect(result.isLeft(), isTrue);

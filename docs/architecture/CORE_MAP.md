@@ -362,3 +362,6 @@
 
 
 `CrudListConfig.onQueryChanged` is an optional callback invoked by `CrudListScreen` when its typed query changes, enabling deep-link query synchronization without feature-owned parallel list state.
+
+
+`AppSaasColors.imageSurface` is the always-white image backing token used for transparent product/catalog images in both themes; use it with `ColorScheme.outlineVariant` for a visible frame.

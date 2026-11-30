@@ -203,3 +203,6 @@
 
 
 `CrudListScreen` wraps its feature Cubit with an optional query-change listener; products route tests verify query serialization and restoration across search, filters, sorting and pagination.
+
+
+`app_saas_colors_test.dart` verifies the always-white `imageSurface` role in both light and dark themes; product image widgets consume that token with `outlineVariant`.
