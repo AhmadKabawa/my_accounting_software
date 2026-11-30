@@ -30,7 +30,6 @@ ColorHsl? hexToHsl(String? hex) {
   return ColorHsl(h, s, l);
 }
 
-
 /// WCAG relative luminance of an RGB HEX color, in the range 0..1.
 ///
 /// This is the lightness tie-breaker for colors within one family. It is a

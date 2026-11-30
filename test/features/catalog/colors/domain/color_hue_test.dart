@@ -91,10 +91,7 @@ void main() {
   });
 
   test('uses neutral thresholds before chromatic Hue bands', () {
-    expect(
-      classifyFamily(_hexAtHue(120, saturation: .09)),
-      ColorFamily.gray,
-    );
+    expect(classifyFamily(_hexAtHue(120, saturation: .09)), ColorFamily.gray);
     expect(classifyFamily('#141414'), ColorFamily.black);
     expect(classifyFamily('#F7F7F7'), ColorFamily.white);
   });

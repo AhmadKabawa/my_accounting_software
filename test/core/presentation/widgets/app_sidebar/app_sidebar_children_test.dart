@@ -186,9 +186,7 @@ void main() {
     expect(taps, [1]);
   });
 
-  testWidgets('Overview is selected on the section root route', (
-    tester,
-  ) async {
+  testWidgets('Overview is selected on the section root route', (tester) async {
     await _pump(tester, activeIndex: 1, activePath: '/catalog');
 
     expect(
