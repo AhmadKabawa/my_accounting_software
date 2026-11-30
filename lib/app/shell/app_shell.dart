@@ -508,14 +508,20 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
     // command. In particular, never reset a sub-page/detail to the module
     // overview just because its rail icon was tapped.
     if (index == widget.activeIndex) {
-      if (_hasPanel(index)) {
+      final hasActiveChild = widget.items[index].children.any(
+        (child) => AppSidebar.isChildActive(child, widget.activePath),
+      );
+      if (hasActiveChild) {
+        // From a sub-page, the module icon is the shortcut back to its root.
+        widget.onIndexChanged(index);
+      } else if (_hasPanel(index)) {
+        // At the module root, the icon controls the panel only.
         if (_restored && widget.collapsible) _toggle();
-        return;
+      } else {
+        // A destination without sub-pages is itself the page. Reselecting it
+        // resets to its branch root and runs the unsaved-changes guard.
+        widget.onIndexChanged(index);
       }
-      // A destination without sub-pages is itself the page. Reselecting it
-      // resets to its branch root and runs the same unsaved-changes guard as
-      // every other navigation action.
-      widget.onIndexChanged(index);
       return;
     }
 
