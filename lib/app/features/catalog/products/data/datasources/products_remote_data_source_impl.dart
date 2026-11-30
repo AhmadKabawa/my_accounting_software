@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_parser.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/products_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/models/product_model.dart';
@@ -13,15 +14,50 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
   @override
   Future<ApiResult<PaginatedResult<ProductModel>>> getProducts(ProductListQuery query) {
     final term = PostgrestValue.escapeLike(query.search.trim());
+    final barcodeIds = term.isEmpty ? const <int>[] : await _findProductIdsByBarcode(term);
     return _apiClient.getPaginated<ProductModel>(ProductsEndpoint.products, fromJson: ProductModel.fromJson, page: query.page, limit: query.pageSize, parser: PaginatedParserPresets.supabase, queryParameters: {
       'select': ProductsEndpoint.select,
       'order': query.sortField.column + '.' + (query.sortAscending ? 'asc' : 'desc') + ',id.asc',
-      if (term.isNotEmpty) 'or': '(name.ilike.*' + term + '*,model_code.ilike.*' + term + '*)',
+      if (term.isNotEmpty) 'or': _searchExpression(term, barcodeIds),
       if (query.productTypeId != null) 'product_type_id': 'eq.' + query.productTypeId.toString(),
       if (query.brandId != null) 'brand_id': 'eq.' + query.brandId.toString(),
       if (query.status != ProductStatusFilter.all) 'status': 'eq.' + query.status.name,
       'product_categories.is_primary': 'eq.true',
       'product_images.is_primary': 'eq.true',
     });
+  }
+
+  Future<List<int>> _findProductIdsByBarcode(String term) async {
+    final result = await _apiClient.get<List<int>>(
+      AppEndpoint('/rest/v1/barcodes'),
+      queryParameters: {
+        'select': 'product_variants!inner(product_id)',
+        'barcode': 'ilike.*' + term + '*',
+      },
+      fromJsonList: (rows) => rows.map((row) {
+        if (row is! Map<String, dynamic>) return null;
+        final rawVariant = row['product_variants'];
+        final variant = rawVariant is Map<String, dynamic>
+            ? rawVariant
+            : rawVariant is List && rawVariant.isNotEmpty && rawVariant.first is Map<String, dynamic>
+            ? rawVariant.first as Map<String, dynamic>
+            : null;
+        final rawId = variant?['product_id'];
+        return rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
+      }).whereType<int>().toSet().toList(),
+    );
+    return switch (result) {
+      ApiSuccess<List<int>>(:final data) => data,
+      ApiFailure<List<int>>(:final exception) => throw exception,
+    };
+  }
+
+  String _searchExpression(String term, List<int> barcodeIds) {
+    final parts = <String>[
+      'name.ilike."*' + term + '*"',
+      'model_code.ilike."*' + term + '*"',
+      if (barcodeIds.isNotEmpty) 'id.in.(' + barcodeIds.join(',') + ')',
+    ];
+    return '(' + parts.join(',') + ')';
   }
 }
