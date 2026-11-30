@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_primary_image.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_status_badge.dart';
@@ -24,8 +26,8 @@ class ProductCard extends StatelessWidget {
               AppText.raw(product.name, type: AppTextType.titleSmall, maxLines: 2),
               if (product.modelCode != null)
                 Directionality(textDirection: TextDirection.ltr, child: AppText.raw(product.modelCode!)),
-              AppText.raw(product.variantCount?.toString() ?? ''),
-              AppText.raw(product.brandName ?? ''),
+              AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': product.variantCount?.toString() ?? '—'})),
+              AppText.raw(product.brandName ?? '—'),
               ProductStatusBadge(product.status),
             ],
           ),

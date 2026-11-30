@@ -96,22 +96,22 @@ class ProductsScreen extends StatelessWidget {
         ),
         DataTableColumn(
           labelKey: ProductsKeys.brand,
-          cellBuilder: (_, item) => AppText.raw(item.brandName ?? ''),
+          cellBuilder: (_, item) => AppText.raw(item.brandName ?? '—'),
         ),
         DataTableColumn(
           labelKey: ProductsKeys.productType,
           priority: DataTableColumnPriority.hiddenOnMobile,
-          cellBuilder: (_, item) => AppText.raw(item.productTypeName ?? ''),
+          cellBuilder: (_, item) => AppText.raw(item.productTypeName ?? '—'),
         ),
         DataTableColumn(
           labelKey: ProductsKeys.category,
           priority: DataTableColumnPriority.hiddenOnMobile,
-          cellBuilder: (_, item) => AppText.raw(item.primaryCategoryName ?? ''),
+          cellBuilder: (_, item) => AppText.raw(item.primaryCategoryName ?? '—'),
         ),
         DataTableColumn(
           labelKey: ProductsKeys.variants,
           numeric: true,
-          cellBuilder: (_, item) => AppText.raw(item.variantCount?.toString() ?? ''),
+          cellBuilder: (_, item) => AppText.raw(ProductsKeys.variantCountLabel.tr(context: context, namedArgs: {'count': item.variantCount?.toString() ?? '—'})),
         ),
       ],
       labels: const CrudLabels(edit: ProductsKeys.productName),
