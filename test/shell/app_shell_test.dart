@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -280,7 +280,9 @@ void main() {
 
         expect(_location(env.router), '/branch-0/details');
         expect(
-          tester.widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar)).collapsed,
+          tester
+              .widget<AppDoubleSidebar>(find.byType(AppDoubleSidebar))
+              .collapsed,
           isFalse,
         );
       },
