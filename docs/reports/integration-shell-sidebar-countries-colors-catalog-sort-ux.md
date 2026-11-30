@@ -124,6 +124,16 @@
 - Pull Request Run: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46330334154
 - آخر حالة تم رصدها: Dart format و`flutter analyze` ناجحان؛ `flutter test` ما زال قيد التشغيل. يجب تحديث هذا القسم بعد اكتمال التشغيل.
 
+### التشغيل الأحدث في سياق PR
+
+- Run #46331664053 فشل في خطوة Analyze على merge checkout `49ae74367c1b5262e566e16dcced02a5eb382799`؛ لذلك تم تخطي الاختبارات. أظهر التحليل 84 finding، بينها أخطاء مانعة بسبب مفاتيح وصف Empty State غير المعرفة (`noSizeGroupsDescription` و`noOptionSetsDescription`) وثلاثة أعضاء جديدة في `ProductTypeLinksRepository` لم تنفذها test fakes.
+- أُضيفت مفاتيح Localization الناقصة، وتم تحديث fake repositories في اختباري نسخ نوع المنتج وتفاصيله لتنفيذ `getCareInstructionOptions` و`patchCareInstructionLink` و`deleteCareInstructionLink`.
+- عُدّل قرار تخطيط رأس `AppFormDialog`: القياس يعتمد الآن قيود LayoutBuilder الفعلية مع عرض ثابت لأهداف اللمس وحد أدنى للعنوان، حتى لا يؤدي تصغير المقياس على الهاتف شديد الضيق إلى اختيار صف لا يتسع.
+- دُفعت هذه الإصلاحات إلى فرع Integration. آخر HEAD معروف وقت التحديث: `f2dcdebdac3f4fdea1ac4f373d53bf86b21e3657`. PR #42 ما زال Draft وغير مدمج.
+- لم يظهر بعد تشغيل Actions جديد أو status check على merge ref الجديد؛ لذلك لا أعتبر أخطاء Analyze أو اختبار AppFormDialog مغلقة نهائياً قبل إعادة CI.
+
+
+
 ## 6. جدول حالة التسليم
 
 | المجال | المنفذ | التحقق الحالي | الحالة |
