@@ -112,23 +112,23 @@
 
 ### خط الأساس قبل إصلاحات Hardening
 
-- Run \`46337925744\`: Analyze والتنسيق ناجحان، والاختبارات فاشلة.
+- Run `46337925744`: Analyze والتنسيق ناجحان، والاختبارات فاشلة.
 - نتيجة الاختبارات: 1847 ناجحاً واختباران فاشلان.
 - سببا الفشل اللذان ظهرا في السجل:
-  1. تجاوز \`product_type_size_groups_section.dart\` حد 250 سطراً.
-  2. اختبار \`AppTabs\` اعتمد على نصوص ترجمة غير موجودة في شجرة الاختبار.
+  1. تجاوز `product_type_size_groups_section.dart` حد 250 سطراً.
+  2. اختبار `AppTabs` اعتمد على نصوص ترجمة غير موجودة في شجرة الاختبار.
 - لم يكن خط الأساس أخضر؛ لا يوجد رقم تشغيل أخضر سابق يمكن تسجيله قبل التعديلات.
 
 ### تشغيل ما قبل إصلاح fake Brands
 
-- Push Run \`46339579770\` وPR Run \`46339585833\` على SHA \`682def144bda0883bae530fd1f9aebdcb1f6f129\` فشلا في Analyze، لذلك تم تخطي الاختبارات.
-- سبب الفشل: معاملات \`parser\` و\`page\` و\`limit\` في \`_BrandsApiClient.getPaginated\` كانت اختيارية وغير nullable بلا قيم افتراضية.
-- أصلح ذلك في commit \`2aab8654a405aaa062f6f9b4d896707d115f6fa9\` بإضافة القيم الافتراضية المطابقة للتنفيذ الفعلي: \`PaginatedParserPresets.supabase\` و\`1\` و\`20\`، مع إبقاء المعاملات اختيارية.
+- Push Run `46339579770` وPR Run `46339585833` على SHA `682def144bda0883bae530fd1f9aebdcb1f6f129` فشلا في Analyze، لذلك تم تخطي الاختبارات.
+- سبب الفشل: معاملات `parser` و`page` و`limit` في `_BrandsApiClient.getPaginated` كانت اختيارية وغير nullable بلا قيم افتراضية.
+- أصلح ذلك في commit `2aab8654a405aaa062f6f9b4d896707d115f6fa9` بإضافة القيم الافتراضية المطابقة للتنفيذ الفعلي: `PaginatedParserPresets.supabase` و`1` و`20`، مع إبقاء المعاملات اختيارية.
 - راجعت كذلك اختبار تهريب LIKE وتأكدت من توقع عدد الشرطات العكسية الناتج عن طبقتي escaping.
 
 ### التحقق النهائي
 
-- أحدث HEAD وقت تحرير هذا القسم: \`6b9806a78b603bc4abe6f89f61491144259ff3f0\` (تحديث التقرير والفهرس بعد إصلاح الكود).
+- أحدث HEAD وقت تحرير هذا القسم: `6b9806a78b603bc4abe6f89f61491144259ff3f0` (تحديث التقرير والفهرس بعد إصلاح الكود).
 - نتيجة CI على هذا الـ HEAD لم تُسجل بعد؛ لا يُعلن نجاح Analyze أو Tests قبل اكتمال Push Run وPR Run على هذا التغيير.
 - بعد التشغيل النهائي يجب إدراج رقمي Push وPR ونتيجة كل خطوة هنا. عند ظهور فشل، تُقرأ سجلات الوظيفة ويُصلح السبب قبل اعتماد النتيجة.
 
@@ -144,7 +144,7 @@
 | Sidebar D-INT-SB-03 | إزالة خطوط الشجرة وشرائط المؤشر وحصر التعبئة | القرار مسجل في OPEN_DECISIONS وDESIGN_SYSTEM | متحقق بقراءة الكود |
 | Countries | Sidebar + Hub + route parity + permission config | مراجعة الكود والاختبارات الموجودة | متحقق بقراءة الكود؛ CI يحتاج إكمال |
 | Colors HEX/HSL | shorthand search وHSL وRelative Luminance | مراجعة الكود واختبارات الوحدة | متحقق بقراءة الكود؛ CI يحتاج إكمال |
-| Colors Hue | composite multi-sort gated by backend capability | \`serverHue=false\`؛ Backend لا يوفّر الأعمدة | جزئي؛ التعطيل مقصود |
+| Colors Hue | composite multi-sort gated by backend capability | `serverHue=false`؛ Backend لا يوفّر الأعمدة | جزئي؛ التعطيل مقصود |
 | Color Code | فحص الحقل والمخطط وكتابة طلب Backend | Supabase read-only + مراجعة الكود | Backend مطلوب |
 | CRUD P1 imports | إصلاح أربعة imports | Analyze سابق على HEAD أقدم نجح | متحقق بقراءة الكود؛ CI النهائي مطلوب |
 | Size Systems line limit | استخراج البطاقة | ملف القائمة 235 سطراً؛ اختبار العمارة مطلوب | متحقق بقراءة الكود؛ CI النهائي مطلوب |
