@@ -170,7 +170,35 @@ enum ProductTypesKeys implements AppKey {
     ar: 'إدارة أنظمة القياس والمجموعات',
     en: 'Manage size systems and groups',
   ),
+  addSizeGroupFromSystem(
+    ar: 'إضافة مجموعة مقاسات',
+    en: 'Add a size group',
+  ),
+  chooseSizeSystem(
+    ar: 'اختر نظام المقاسات',
+    en: 'Choose a size system',
+  ),
+  noActiveSizeSystems(
+    ar: 'لا توجد أنظمة مقاسات نشطة. أضف نظاماً وفعّله أولاً.',
+    en: 'No active size systems. Create and activate a system first.',
+  ),
+  noActiveSizeSystemsDescription(
+    ar: 'أنشئ نظام مقاسات جديداً أو فعّل نظاماً موجوداً، ثم أعد المحاولة.',
+    en: 'Create a size system or activate an existing one, then try again.',
+  ),
+  sizeSystemsLoadFailed(
+    ar: 'تعذر تحميل أنظمة المقاسات.',
+    en: 'Could not load size systems.',
+  ),
   addOptionSet(ar: 'ربط مجموعة خيارات', en: 'Link option set'),
+  manageOptionSets(
+    ar: 'إدارة مجموعات الخيارات وإضافة مجموعة جديدة',
+    en: 'Manage option sets and add a new one',
+  ),
+  manageCareInstructions(
+    ar: 'إدارة تعليمات العناية وإضافة تعليمة جديدة',
+    en: 'Manage care instructions and add a new one',
+  ),
   addLink(ar: 'إضافة ربط', en: 'Add link'),
   searchLinks(ar: 'ابحث في الروابط', en: 'Search linked records'),
   deleteSelectedLinks(ar: 'حذف المحدد', en: 'Remove selected'),

@@ -1,0 +1,28 @@
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/data/models/product_definition_save_result_model.dart';
+import 'package:accounting_software/app/features/catalog/products/data/products_endpoint.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
+
+class ProductDefinitionRemoteDataSourceImpl
+    implements ProductDefinitionRemoteDataSource {
+  const ProductDefinitionRemoteDataSourceImpl(this._apiClient);
+
+  final IApiClient _apiClient;
+
+  @override
+  Future<ApiResult<ProductDefinitionSaveResultModel>> save(
+    ProductDefinitionSaveCommand command,
+  ) => _apiClient.post<ProductDefinitionSaveResultModel>(
+    ProductsEndpoint.saveProductDefinition,
+    data: {
+      'p_product_id': command.productId,
+      // Backend compares timestamps at millisecond precision for Flutter Web.
+      'p_expected_updated_at': command.expectedUpdatedAt.toUtc().toIso8601String(),
+      'p_payload': command.payload,
+    },
+    fromJson: ProductDefinitionSaveResultModel.fromJson,
+    requiresAuth: true,
+  );
+}
