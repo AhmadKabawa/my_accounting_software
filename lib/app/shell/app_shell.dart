@@ -149,6 +149,18 @@ class AppShell extends StatelessWidget {
     if (isActiveBranch) unsavedChangesGuard?.discardBranch(branch);
   }
 
+  Future<void> _selectOverview(
+    BuildContext context,
+    List<AppDestination> visible,
+    int index,
+  ) async {
+    final branch = visible[index].branchIndex;
+    if (!await _canNavigateTo(context, branch) || !context.mounted) return;
+    final isActiveBranch = branch == navigationShell.currentIndex;
+    navigationShell.goBranch(branch, initialLocation: true);
+    if (isActiveBranch) unsavedChangesGuard?.discardBranch(branch);
+  }
+
   Future<bool> _confirmAllForms() async {
     final guard = unsavedChangesGuard;
     if (guard == null) return true;
@@ -271,7 +283,7 @@ class AppShell extends StatelessWidget {
         ],
         activePath: _activePath(context),
         onChildSelected: (path) => context.go(path),
-        onOverviewSelected: () => _select(context, visible, current),
+        onOverviewSelected: (index) => _selectOverview(context, visible, index),
       ),
     );
 
@@ -367,11 +379,12 @@ class AppShell extends StatelessWidget {
 ///
 /// What a tap does (VS Code activity bar as the precedent):
 ///
-/// * the module you are on: preserves the current route; when the panel is
-///   collapsible, the icon toggles it without resetting the page;
-/// * another module: goes there and shows its panel if it has one;
-/// * the active page in the panel: folds the panel (focus mode); another page
-///   navigates, and on a tablet the floating panel closes after the choice.
+/// * a module with sub-pages: a single tap selects/opens its panel without
+///   changing the current route; tapping the selected module folds the panel;
+/// * a double tap on a module with sub-pages navigates to its Overview;
+/// * a module without sub-pages navigates directly;
+/// * a child or the Overview row navigates explicitly; on a tablet the
+///   floating panel closes after a child choice.
 ///
 /// The desktop choice is saved; on a tablet (`overlay`) the panel always
 /// starts folded and its state is not saved, because the saved choice belongs
@@ -411,7 +424,7 @@ class _PersistedDoubleSidebar extends StatefulWidget {
   final String? activePath;
 
   final ValueChanged<String>? onChildSelected;
-  final VoidCallback? onOverviewSelected;
+  final ValueChanged<int>? onOverviewSelected;
 
   @override
   State<_PersistedDoubleSidebar> createState() =>
@@ -419,9 +432,12 @@ class _PersistedDoubleSidebar extends StatefulWidget {
 }
 
 class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
-  late bool _collapsed = widget.overlay;
+  late bool _collapsed =
+      widget.overlay || (widget.collapsible && widget.preferFolded);
   bool _restored = false;
+  bool _sidebarInteracted = false;
   Set<String> _closedGroups = const {};
+  late int _panelIndex = widget.activeIndex;
   Set<int> _dirtyBranches = const {};
   bool _guardSyncScheduled = false;
   bool _railLabels = false;
@@ -437,6 +453,9 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   @override
   void didUpdateWidget(_PersistedDoubleSidebar old) {
     super.didUpdateWidget(old);
+    if (old.activeIndex != widget.activeIndex) {
+      _panelIndex = widget.activeIndex;
+    }
     if (old.guard != widget.guard) {
       old.guard?.removeListener(_onGuardChanged);
       widget.guard?.addListener(_onGuardChanged);
@@ -471,17 +490,40 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       collapsed =
           await settings?.getSidebarCollapsedOrNull() ?? widget.preferFolded;
     }
-    final closed = settings == null
-        ? <String>{}
-        : await settings.getSidebarClosedGroups();
+    final savedClosed = await settings?.getSidebarClosedGroupsOrNull();
+    final closed = savedClosed ?? _defaultClosedGroups();
     final railLabels = await settings?.getSidebarRailLabels() ?? false;
     if (!mounted) return;
     setState(() {
-      _collapsed = collapsed;
+      if (!_sidebarInteracted) _collapsed = collapsed;
       _closedGroups = closed;
       _railLabels = railLabels;
       _restored = true;
     });
+  }
+
+  Set<String> _defaultClosedGroups() {
+    final closed = <String>{};
+    for (final item in widget.items) {
+      String? openGroupId;
+      for (final group in item.groups) {
+        if (group.title == null) continue;
+        final id = AppDoubleSidebar.groupId(item, group);
+        openGroupId ??= id;
+        if (group.children.any(
+          (child) => AppSidebar.isChildActive(child, widget.activePath),
+        )) {
+          openGroupId = id;
+          break;
+        }
+      }
+      for (final group in item.groups) {
+        if (group.title == null) continue;
+        final id = AppDoubleSidebar.groupId(item, group);
+        if (id != openGroupId) closed.add(id);
+      }
+    }
+    return closed;
   }
 
   Future<void> _toggleRailLabels() async {
@@ -491,6 +533,7 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   }
 
   Future<void> _toggle() async {
+    _sidebarInteracted = true;
     final collapsed = !_collapsed;
     setState(() => _collapsed = collapsed);
     if (!widget.overlay) {
@@ -504,36 +547,41 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
       widget.items[index].children.isNotEmpty;
 
   void _onItem(int index) {
-    // Selecting the current module is a panel affordance, not a navigation
-    // command. In particular, never reset a sub-page/detail to the module
-    // overview just because its rail icon was tapped.
-    if (index == widget.activeIndex) {
-      final hasActiveChild = widget.items[index].children.any(
-        (child) => AppSidebar.isChildActive(child, widget.activePath),
-      );
-      if (hasActiveChild) {
-        // From a sub-page, the module icon is the shortcut back to its root.
-        widget.onIndexChanged(index);
-      } else if (_hasPanel(index)) {
-        // At the module root, the icon controls the panel only.
-        if (_restored && widget.collapsible) _toggle();
-      } else {
-        // A destination without sub-pages is itself the page. Reselecting it
-        // resets to its branch root and runs the unsaved-changes guard.
-        widget.onIndexChanged(index);
+    if (_hasPanel(index)) {
+      // Preferences are restored asynchronously. Keep module selection and
+      // panel visibility semantics intact even if the user taps immediately.
+      _sidebarInteracted = true;
+      if (index != _panelIndex) {
+        setState(() => _panelIndex = index);
+        if (_collapsed && widget.collapsible) _toggle();
+        return;
       }
+      // A single tap on the currently selected module controls only the
+      // second panel. It never navigates away from the current page.
+      if (widget.collapsible) _toggle();
       return;
     }
 
-    if (!_restored || !widget.collapsible) {
-      widget.onIndexChanged(index);
-      return;
-    }
-
-    if (_hasPanel(index) && _collapsed) {
-      _toggle(); // show the pages of the newly selected module
-    }
+    setState(() => _panelIndex = index);
     widget.onIndexChanged(index);
+  }
+
+  void _onOverview(int index) {
+    final selectOverview = widget.onOverviewSelected;
+    if (selectOverview != null) {
+      selectOverview(index);
+    } else {
+      widget.onIndexChanged(index);
+    }
+  }
+
+  void _onDoubleTap(int index) {
+    if (!_hasPanel(index)) return;
+    _sidebarInteracted = true;
+    if (_panelIndex != index) setState(() => _panelIndex = index);
+    if (_collapsed && widget.collapsible) _toggle();
+    // The explicit double-tap gesture is the shortcut to the module overview.
+    _onOverview(index);
   }
 
   bool _isActivePath(String path) {
@@ -559,9 +607,10 @@ class _PersistedDoubleSidebarState extends State<_PersistedDoubleSidebar> {
   @override
   Widget build(BuildContext context) => AppDoubleSidebar(
     items: widget.items,
-    activeIndex: widget.activeIndex,
+    activeIndex: _panelIndex,
     onIndexChanged: _onItem,
-    onOverviewSelected: widget.onOverviewSelected,
+    onDoubleTap: _onDoubleTap,
+    onOverviewSelected: () => _onOverview(_panelIndex),
     body: widget.body,
     collapsed: _collapsed,
     overlay: widget.overlay,

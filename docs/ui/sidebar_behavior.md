@@ -14,68 +14,65 @@ and desktop) and `app_sidebar.dart` (phone drawer). Tests:
  phone     | page ............... + drawer (tree) + bottom bar       |
 ```
 
-* **Rail**: one icon per module (`NavBarItem`), always visible on tablet and
-  desktop. The button that folds/unfolds the panel sits on top of it.
-* **Panel**: the active module's pages, under headings (`NavBarItem.groups`).
-  Every heading folds on its own; the folded set is saved
-  (`StorageKeys.sidebarClosedGroups`). The first row, **Overview**, opens the
-  module's own page. A module without sub-pages has no panel.
+* **Rail**: one icon per module, always visible on tablet and desktop.
+* **Panel**: the selected module's pages, under headings (`NavBarItem.groups`).
+  Every heading folds independently; its folded state is saved in
+  `StorageKeys.sidebarClosedGroups`. On first use, the active route's titled
+  heading is open; when there is no active child, the first titled heading is
+  open. Other headings start closed. An explicit saved preference, including
+  "all headings open", takes precedence.
+* The first panel row, **Overview**, opens the selected module's own page.
+  A module without sub-pages has no panel.
 * **Headings only organize.** Every child stays reachable. Catalog uses the
-  same three headings as the catalog hub page (Product definition, Properties
-  and specifications, Descriptive classification).
+  same three headings as the catalog hub page.
 
 | Device | Navigation | Fold |
 |---|---|---|
-| Desktop / Windows | Rail + docked panel, open by default | Yes. Saved in settings (`sidebarCollapsed`) |
-| Tablet | Rail; the panel floats over the page, starts folded | Yes, not saved (the saved choice belongs to the docked panel) |
-| Phone | Bottom bar and the tree as a drawer | No; the drawer closes after a choice |
+| Desktop / Windows | Rail + docked panel | Yes. Saved in settings (`sidebarCollapsed`) |
+| Tablet | Rail; panel floats over the page | Yes, starts folded; not saved |
+| Phone | Bottom bar and the tree as a drawer | Parent and group headings fold; drawer closes after a choice |
 
 ## What a tap does (tablet and desktop)
 
-Precedent: the VS Code activity bar.
+The rail and the page panel are independent, like the VS Code activity bar.
 
 | Tap | Result |
 |---|---|
-| The module you are on, at its root page | folds / unfolds its panel, **no navigation** |
-| The module you are on, deeper (a sub-page or detail) | goes back to the module page; shows the panel if folded |
-| A module without sub-pages, already shown | nothing (a reselect would reset the page) |
-| Another module | navigates; shows its panel if it has one and it was folded |
-| The active page in the panel | folds the panel (focus mode), no navigation |
-| Another page in the panel | navigates; on a tablet the floating panel closes |
-| The Overview row | the module page (same as the rail icon rule above) |
-| A heading | folds / unfolds that heading only |
-| Scrim or Esc (tablet) | closes the floating panel |
+| A module with sub-pages, not currently shown in the panel | Selects its panel and opens it; current page does not navigate |
+| The module currently shown in the panel | Folds / unfolds the panel; current page does not navigate |
+| Double-tap a module with sub-pages | Opens that module's Overview page |
+| A module without sub-pages | Navigates to that module directly |
+| A child page in the panel | Navigates to that page |
+| The Overview row | Navigates to the selected module's root page |
+| A heading | Folds / unfolds that heading only |
+| Scrim or Esc (tablet) | Closes the floating panel |
 
-A heading that holds the page you go to is unfolded automatically, so the
-page is never hidden. Screen readers get a hint on the active rail icon
-("Tap again to fold the menu").
+A heading containing the current page is unfolded automatically, so the active
+page remains visible. The first rail tap is never used as an implicit route
+change when the module has sub-pages; Overview is available explicitly by
+double-tap or its panel row.
 
-Guards: toggling only after the saved preference was restored; only where
-folding is supported (`supportsCollapsibleSidebar`, or a tablet); the
-unsaved-changes guard still runs before every navigation.
+Guards: every actual route navigation still passes through the unsaved-changes
+guard. Panel selection and folding are presentation-only actions.
 
 ## Refinements (tablet and desktop)
 
 * **Unsaved-changes dot.** A small dot on a module icon means its branch holds
   a dirty form (`UnsavedChangesGuard.dirtyBranches`). The dot refreshes after
-  the frame, because the guard may notify in the middle of a build. Screen
-  readers hear "Unsaved changes" as the icon's value.
-* **Narrow desktop.** Below 1440px the docked panel starts folded, because the
-  page keeps its 1200px maximum only when rail (88) + panel (272) + 1200 fit.
-  This is a default, not a choice: nothing is saved until the user folds or
-  unfolds it, and a saved choice always wins. It is read once, when the shell
-  mounts; resizing the window afterwards does not move the panel.
+  the frame. Screen readers hear "Unsaved changes" as the icon's value.
+* **Narrow desktop.** Below 1440px the docked panel starts folded. This is a
+  default, not a saved choice; an existing saved choice always wins.
 * **Scroll to the page shown.** When the page changes, or the panel opens, the
-  panel scrolls so the active row is in view (centered).
-* **Names under the icons (optional).** A button at the bottom of the rail
-  shows or hides a short name under each icon (off by default, saved in
-  `StorageKeys.sidebarRailLabels`). The tooltip stays either way.
+  panel scrolls so the active row is in view.
+* **Names under the icons (optional).** The rail can show short names under
+  each icon; the preference is saved in `StorageKeys.sidebarRailLabels`.
 
 ## Phone
 
-* The drawer is the tree (`AppSidebar`): one section open at a time, children
-  under their headings. **A parent opens/closes its list on one tap; its own
-  page is the "Overview" row inside the list.** The old double tap is gone (it
-  was hard to discover on touch and delayed every single tap).
+* The drawer is the tree (`AppSidebar`): one module section is open at a time.
+  Within a section, the active route's group is open; when there is no active
+  child, the first titled group opens. Manual group folding is retained for
+  the current app session.
+* A parent opens/closes its list on one tap; its own page is the Overview row.
 * A choice closes the drawer, then navigates (the guard still applies).
 * Reselecting the active bottom-bar tab resets the branch to its root.

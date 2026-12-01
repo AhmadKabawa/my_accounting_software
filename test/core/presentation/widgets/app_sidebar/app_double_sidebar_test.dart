@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,7 @@ Future<void> _pump(
   bool overlay = false,
   VoidCallback? onToggle,
   ValueChanged<int>? onIndex,
+  ValueChanged<int>? onDoubleTap,
   ValueChanged<String>? onChild,
   Set<String> closed = const {},
   ValueChanged<Set<String>>? onClosed,
@@ -63,6 +65,7 @@ Future<void> _pump(
           items: items,
           activeIndex: activeIndex,
           onIndexChanged: onIndex ?? (_) {},
+          onDoubleTap: onDoubleTap,
           activePath: activePath,
           onChildSelected: onChild,
           collapsed: collapsed,
@@ -120,6 +123,50 @@ void main() {
     await _pump(tester, onIndex: taps.add);
     await tester.tap(find.byTooltip('home'));
     expect(taps, [0]);
+  });
+
+  testWidgets('a single tap on a module with a panel reports its index', (
+    tester,
+  ) async {
+    final taps = <int>[];
+    await _pump(tester, onIndex: taps.add);
+
+    await tester.tap(find.byTooltip('Catalog'));
+    await tester.pumpAndSettle();
+
+    expect(taps, [1]);
+  });
+
+  testWidgets('single tap resolves after the double-tap window', (
+    tester,
+  ) async {
+    final taps = <int>[];
+    final doubleTaps = <int>[];
+    await _pump(tester, onIndex: taps.add, onDoubleTap: doubleTaps.add);
+
+    await tester.tap(find.byTooltip('Catalog'));
+    // The recognizer must keep the first tap pending in case a second tap
+    // arrives. pumpAndSettle alone does not advance this timer.
+    expect(taps, isEmpty);
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 1));
+
+    expect(taps, [1]);
+    expect(doubleTaps, isEmpty);
+  });
+
+  testWidgets('double-tapping a module invokes its Overview action', (
+    tester,
+  ) async {
+    final doubleTaps = <int>[];
+    await _pump(tester, onDoubleTap: doubleTaps.add);
+
+    final catalog = find.byTooltip('Catalog');
+    await tester.tap(catalog);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(catalog);
+    await tester.pumpAndSettle();
+
+    expect(doubleTaps, [1]);
   });
 
   testWidgets('the Overview row reports the active module', (tester) async {

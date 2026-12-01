@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart' hide State;
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -183,6 +184,15 @@ void main() {
 
   Future<void> settle(WidgetTester tester) => tester.pumpAndSettle();
 
+  // InkWell resolves onTap only after the double-tap window closes when
+  // onDoubleTap is also registered. Advance that clock explicitly; pumpAndSettle
+  // alone does not advance pending gesture timers.
+  Future<void> tapSingle(WidgetTester tester, Finder target) async {
+    await tester.tap(target);
+    await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 1));
+    await tester.pumpAndSettle();
+  }
+
   group('the panel of a module with sub-pages', () {
     testWidgets('folds with the rail button and restores its preference', (
       tester,
@@ -285,7 +295,7 @@ void main() {
   });
 
   group('tapping the page already shown (desktop)', () {
-    testWidgets('the module icon at its root folds and unfolds the panel', (
+    testWidgets('a single tap on the selected module folds and unfolds its panel', (
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
@@ -296,18 +306,16 @@ void main() {
         secondHasChild: true,
       );
 
-      await tester.tap(railIcon(1));
-      await settle(tester);
+      await tapSingle(tester, railIcon(1));
       expect(collapsed(tester), isTrue);
       expect(find.text('Second'), findsOneWidget);
 
-      await tester.tap(railIcon(1));
-      await settle(tester);
+      await tapSingle(tester, railIcon(1));
       expect(collapsed(tester), isFalse);
       expect(find.text('Second'), findsOneWidget);
     });
 
-    testWidgets('deeper in the module the icon goes back to the module page', (
+    testWidgets('double-tapping the module icon opens its Overview', (
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
@@ -318,14 +326,11 @@ void main() {
         secondHasChild: true,
       );
       await tester.tap(railIcon(1));
-      await settle(tester);
-      expect(find.text('Second'), findsOneWidget);
-      expect(collapsed(tester), isFalse);
-
-      // Now at the root: the same tap folds.
+      await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(railIcon(1));
       await settle(tester);
-      expect(collapsed(tester), isTrue);
+      expect(find.text('Second'), findsOneWidget);
+      expect(find.text('Child'), findsNothing);
     });
 
     testWidgets('the active page in the panel folds it without navigating', (
@@ -356,17 +361,56 @@ void main() {
       expect(await settings.getSidebarCollapsedOrNull(), isNull);
     });
 
-    testWidgets('another module navigates and shows its panel', (tester) async {
+    testWidgets('another module opens its panel without navigation', (
+      tester,
+    ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
       await settings.setSidebarCollapsed(true);
       await _pump(tester, settings, secondHasChild: true);
       expect(find.text('First'), findsOneWidget);
 
-      await tester.tap(railIcon(1));
-      await settle(tester);
-      expect(find.text('Second'), findsOneWidget);
+      await tapSingle(tester, railIcon(1));
+      expect(find.text('First'), findsOneWidget);
+      expect(find.text('Second'), findsNothing);
       expect(collapsed(tester), isFalse);
       expect(childRow(), findsOneWidget);
+    });
+
+    testWidgets('Overview navigates to the selected panel module root', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/first',
+        secondHasChild: true,
+      );
+
+      await tapSingle(tester, railIcon(1));
+      expect(find.text('First'), findsOneWidget);
+      await tester.tap(find.text(ShellKeys.overview.en));
+      await settle(tester);
+
+      expect(find.text('Second'), findsOneWidget);
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Child'), findsNothing);
+    });
+
+    testWidgets('double-tapping another module navigates to its Overview', (
+      tester,
+    ) async {
+      final settings = AppSettingsManager(storage: _MemoryStorage());
+      await _pump(tester, settings, initialLocation: '/first', secondHasChild: true);
+
+      await tester.tap(railIcon(1));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(railIcon(1));
+      await settle(tester);
+
+      expect(find.text('Second'), findsOneWidget);
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Child'), findsNothing);
     });
   });
 

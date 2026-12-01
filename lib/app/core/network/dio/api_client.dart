@@ -267,8 +267,11 @@ class ApiClient implements IApiClient {
 
     final data = r.data;
 
-    // 204 No Content أو response فارغ
-    if (r.statusCode == 204 || data == null) {
+    // PostgREST may return 201/200 with an empty body when Prefer:
+    // return=minimal is used. Dio can expose that body as an empty String
+    // rather than null, so treat both representations as no content.
+    final isEmptyBody = data == null || (data is String && data.trim().isEmpty);
+    if (r.statusCode == 204 || isEmptyBody) {
       if (T == Unit) return ApiSuccess(unit as T);
       return ApiFailure(
         ApiException.unknown(serverMessage: 'Unexpected empty response'),

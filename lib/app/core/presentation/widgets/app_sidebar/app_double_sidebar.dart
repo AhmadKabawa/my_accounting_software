@@ -14,7 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 /// ([body]):
 ///
 /// * the **rail** (always there): one icon per module (a [NavBarItem]);
-/// * the **panel** (beside the rail): the pages of the active module, under
+/// * the **panel** (beside the rail): the pages of the selected module, under
 ///   their headings ([NavBarItem.groups]). Each heading folds on its own; the
 ///   open/folded headings are reported through [onClosedGroupsChanged] and
 ///   restored from [initialClosedGroups]. The first row of the panel,
@@ -45,6 +45,9 @@ class AppDoubleSidebar extends StatefulWidget {
   /// page).
   final ValueChanged<int> onIndexChanged;
 
+  /// A rapid second tap on a module icon opens that module's Overview page.
+  final ValueChanged<int>? onDoubleTap;
+
   /// Navigates to the active module's root when its Overview row is selected.
   final VoidCallback? onOverviewSelected;
   final Widget body;
@@ -74,6 +77,7 @@ class AppDoubleSidebar extends StatefulWidget {
     required this.items,
     required this.activeIndex,
     required this.onIndexChanged,
+    this.onDoubleTap,
     this.onOverviewSelected,
     required this.body,
     this.collapsed = false,
@@ -192,6 +196,7 @@ class _AppDoubleSidebarState extends State<AppDoubleSidebar> {
       activeIndex: widget.activeIndex,
       style: AppSidebarStyle(context, collapsed: true),
       onIndexChanged: widget.onIndexChanged,
+      onDoubleTap: widget.onDoubleTap,
       // Nothing to fold when the module has no panel.
       onToggle: _hasPanel ? widget.onToggle : null,
       panelVisible: _panelVisible,
@@ -288,6 +293,7 @@ class _Rail extends StatelessWidget {
     required this.activeIndex,
     required this.style,
     required this.onIndexChanged,
+    required this.onDoubleTap,
     required this.onToggle,
     required this.panelVisible,
     required this.marked,
@@ -299,6 +305,7 @@ class _Rail extends StatelessWidget {
   final int activeIndex;
   final AppSidebarStyle style;
   final ValueChanged<int> onIndexChanged;
+  final ValueChanged<int>? onDoubleTap;
   final VoidCallback? onToggle;
   final bool panelVisible;
   final Set<int> marked;
@@ -347,8 +354,7 @@ class _Rail extends StatelessWidget {
                     return _RailItem(
                       item: items[index],
                       selected: selected,
-                      // Only the module you are on and that has a panel
-                      // folds it by a second tap.
+                      // The selected module with a panel exposes the fold hint.
                       hint: selected && hasPanel
                           ? (panelVisible
                                 ? ShellKeys.foldMenuHint
@@ -358,6 +364,9 @@ class _Rail extends StatelessWidget {
                       showLabel: showLabels,
                       style: style,
                       onTap: () => onIndexChanged(index),
+                      onDoubleTap: hasPanel && onDoubleTap != null
+                          ? () => onDoubleTap!(index)
+                          : null,
                     );
                   },
                 ),
@@ -390,6 +399,7 @@ class _RailItem extends StatelessWidget {
     required this.showLabel,
     required this.style,
     required this.onTap,
+    required this.onDoubleTap,
   });
 
   final NavBarItem item;
@@ -399,6 +409,7 @@ class _RailItem extends StatelessWidget {
   final bool showLabel;
   final AppSidebarStyle style;
   final VoidCallback onTap;
+  final VoidCallback? onDoubleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -414,15 +425,11 @@ class _RailItem extends StatelessWidget {
           Material(
             color: style.itemBackground(selected: selected),
             shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onTap,
-              child: Center(
-                child: AppIcon.fixed(
-                  selected ? (item.activeIcon ?? item.icon) : item.icon,
-                  pixelSize: style.iconSize,
-                  color: color,
-                ),
+            child: Center(
+              child: AppIcon.fixed(
+                selected ? (item.activeIcon ?? item.icon) : item.icon,
+                pixelSize: style.iconSize,
+                color: color,
               ),
             ),
           ),
@@ -459,23 +466,35 @@ class _RailItem extends StatelessWidget {
         child: Center(
           child: Tooltip(
             message: label,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                circle,
-                if (showLabel)
-                  Padding(
-                    padding: EdgeInsets.only(top: style.itemGap),
-                    child: AppText(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      type: AppTextType.labelSmall,
-                      color: style.railLabelForeground(selected: selected),
-                    ),
-                  ),
-              ],
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                // Keep single- and double-tap recognition in the same
+                // gesture detector. A parent GestureDetector with only
+                // onDoubleTap can win the arena against this InkWell and
+                // suppress the single-tap callback.
+                onTap: onTap,
+                onDoubleTap: onDoubleTap,
+                borderRadius: BorderRadius.circular(style.itemMinHeight),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    circle,
+                    if (showLabel)
+                      Padding(
+                        padding: EdgeInsets.only(top: style.itemGap),
+                        child: AppText(
+                          item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          type: AppTextType.labelSmall,
+                          color: style.railLabelForeground(selected: selected),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
