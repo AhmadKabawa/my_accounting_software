@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -21,7 +19,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
-import 'package:accounting_software/app/features/catalog/care_instructions/presentation/routing/care_instructions_routes.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_care_instructions_manage_button.dart';
 
 class ProductTypeCareInstructionsSection extends StatelessWidget {
   const ProductTypeCareInstructionsSection({
@@ -222,22 +220,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               clearable: false,
             ),
           if (canManage)
-            AppButton(
-              ProductTypesKeys.manageCareInstructions,
-              size: AppButtonSize.small,
-              variant: AppButtonVariant.secondary,
-              onPressed: () async {
-                await context.push<void>(
-                  CareInstructionsRoutes.careInstructions.path,
-                );
-                if (context.mounted) {
-                  await cubit.loadOptions(
-                    ProductTypeDetailsSection.careInstructions,
-                    force: true,
-                  );
-                }
-              },
-            ),
+            ProductTypeCareInstructionsManageButton(cubit: cubit),
           if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
               links.isEmpty)
