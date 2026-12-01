@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -9,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
@@ -16,6 +18,10 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_size_groups_table.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/shared/domain/size_status_filter.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/entity/size_system_list_query.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/systems/domain/usecase/size_systems_use_cases.dart';
 
 class ProductTypeSizeGroupsSection extends StatefulWidget {
   const ProductTypeSizeGroupsSection({
@@ -132,11 +138,16 @@ class _ProductTypeSizeGroupsSectionState
             ),
           if (widget.canManage)
             AppButton(
-              ProductTypesKeys.manageSizeSystems,
+              ProductTypesKeys.addSizeGroupFromSystem,
               size: AppButtonSize.small,
               variant: AppButtonVariant.secondary,
               onPressed: () async {
-                await context.push<void>(SizeSystemsRoutes.sizeSystems.path);
+                final system = await _pickSizeSystem(context);
+                if (!context.mounted || system == null) return;
+                await context.push<void>(
+                  SizeSystemsRoutes.groups(system.id),
+                  extra: SizeRouteContext(systemName: system.name),
+                );
                 if (context.mounted) {
                   await cubit.loadOptions(
                     ProductTypeDetailsSection.sizeGroups,
@@ -173,4 +184,64 @@ class _ProductTypeSizeGroupsSectionState
       ),
     );
   }
+}
+
+
+Future<SizeSystem?> _pickSizeSystem(BuildContext context) async {
+  final systemsFuture = sl<GetSizeSystemsUseCase>()(
+    const SizeSystemListQuery(status: SizeStatusFilter.active, pageSize: 100),
+  );
+  return showDialog<SizeSystem>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const AppText(ProductTypesKeys.chooseSizeSystem),
+      content: SizedBox(
+        width: 420,
+        child: FutureBuilder(
+          future: systemsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final result = snapshot.data;
+            if (result == null) {
+              return const AppText(ProductTypesKeys.sizeSystemsLoadFailed);
+            }
+            return result.fold<Widget>(
+              (failure) => InlineBanner(
+                messageKey: failure.messageKey,
+                variant: InlineBannerVariant.error,
+              ),
+              (page) => page.items.isEmpty
+                  ? const AppEmptyState(
+                      icon: AppIcons.info,
+                      titleKey: ProductTypesKeys.noActiveSizeSystems,
+                      compact: true,
+                    )
+                  : SearchableDropdown<SizeSystem>(
+                      options: page.items,
+                      labelKey: ProductTypesKeys.chooseSizeSystem,
+                      optionLabel: (system) => system.name,
+                      optionSubtitle: (system) => system.code,
+                      value: null,
+                      mode: SearchableDropdownMode.panel,
+                      clearable: false,
+                      onChanged: (system) {
+                        if (system != null) {
+                          Navigator.of(dialogContext).pop(system);
+                        }
+                      },
+                    ),
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const AppText(ProductTypesKeys.cancel),
+        ),
+      ],
+    ),
+  );
 }
