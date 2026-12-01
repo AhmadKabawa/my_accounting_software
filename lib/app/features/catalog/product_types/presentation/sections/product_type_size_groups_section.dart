@@ -156,6 +156,21 @@ class _ProductTypeSizeGroupsSectionState
                 }
               },
             ),
+          if (widget.canManage)
+            AppButton(
+              ProductTypesKeys.manageSizeSystems,
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.tertiary,
+              onPressed: () async {
+                await context.push<void>(SizeSystemsRoutes.sizeSystems.path);
+                if (context.mounted) {
+                  await cubit.loadOptions(
+                    ProductTypeDetailsSection.sizeGroups,
+                    force: true,
+                  );
+                }
+              },
+            ),
           context.ui.spacing.gap(AppSpacing.sm),
           if (optionState.status == ProductTypeSectionStatus.loading)
             const LinearProgressIndicator(),
