@@ -182,6 +182,10 @@ enum ProductTypesKeys implements AppKey {
     ar: 'لا توجد أنظمة مقاسات نشطة. أضف نظاماً وفعّله أولاً.',
     en: 'No active size systems. Create and activate a system first.',
   ),
+  noActiveSizeSystemsDescription(
+    ar: 'أنشئ نظام مقاسات جديداً أو فعّل نظاماً موجوداً، ثم أعد المحاولة.',
+    en: 'Create a size system or activate an existing one, then try again.',
+  ),
   sizeSystemsLoadFailed(
     ar: 'تعذر تحميل أنظمة المقاسات.',
     en: 'Could not load size systems.',
