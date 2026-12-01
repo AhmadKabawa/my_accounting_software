@@ -937,7 +937,7 @@ rate limit إن فُعّل. - `5xx`: خطأ خادم أو قاعدة/شبكة و
 
 ### 8.2 رموز ERP
 
-**\[مؤكد من DATA_MODEL §5\]** يوجد جدول `error_codes` يحوي 29 رمزاً. يجب
+**\[مؤكد من DATA_MODEL §5\]** يوجد جدول `error_codes` يحوي 30 رمزاً. يجب
 على Flutter الاحتفاظ بـ: - `code` كمعرّف ثابت للمنطق. - `key` كمفتاح
 ترجمة/رسالة. - `description_ar` كرسالة عربية افتراضية.
 
@@ -962,6 +962,65 @@ rate limit إن فُعّل. - `5xx`: خطأ خادم أو قاعدة/شبكة و
 رسائل عربية. 3. تحديد الأخطاء التي تسمح بإعادة المحاولة والأخطاء التي لا
 تسمح. 4. عدم إعادة تنفيذ عمليات الترحيل والعكس تلقائياً بعد timeout؛
 استعلم عن المستند أولاً.
+
+### 8.5 CAT-02 — الحفظ الذري لتعريف المنتج (B-42)
+
+<text>
+**الحالة:** مطبَّق على مشروع الاختبار `mgtkjmkaydqrugvhplci` بتاريخ 2026-11-30، ومختبَر على مستوى SQL بدور `authenticated`؛ **غير متحقَّق عبر REST/JWT**. لا تعتبره تكاملاً جاهزاً للإنتاج قبل اختبار RPC بهوية JWT حقيقية، بما في ذلك رفض ERP16 لمستخدم لا يملك `catalog.manage`.
+</text>
+
+- **المسار:** `POST /rest/v1/rpc/save_product_definition`.
+- **التوقيع:** `public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) → jsonb`.
+- **الأمان:** `SECURITY INVOKER`، و`search_path=public, pg_temp`، وEXECUTE لـ`authenticated` فقط؛ لا `anon`. الدالة تستدعي `erp.require_perm(['catalog.manage'])`، لذلك تطبق RLS وصلاحية المستدعي.
+- **التزامن:** أرسل `p_expected_updated_at` كما استُلم من الخادم، دون إعادة تنسيق أو توليد قيمة جديدة. يقارن الخادم الطرفين بدقة الميلي ثانية لمواءمة Flutter Web/JavaScript. غياب الرمز أو اختلافه يرفع ERP30 `PRODUCT_VERSION_CONFLICT`.
+- **حمولة `p_payload` (كل قسم اختياري؛ القسم المرسل = الحالة المرغوبة الكاملة لذلك القسم):**
+
+```json
+{
+  "header": {
+    "name": "اسم المنتج",
+    "slug": "product-slug",
+    "product_type_id": 1,
+    "brand_id": null,
+    "origin_country_id": null,
+    "authenticity_status": "unknown",
+    "description": null,
+    "model_code": null
+  },
+  "categories": [{"category_id": 1, "is_primary": true}],
+  "genders": [1],
+  "size_groups": [{"size_group_id": 1, "is_default": true, "sort_order": 0}],
+  "sizes": [{"size_id": 1, "is_additional": false, "sort_order": 0}],
+  "colors": [{
+    "temp_id": "new-color-1",
+    "name": "أحمر/أسود",
+    "sort_order": 0,
+    "components": [
+      {"color_id": 1, "part_name": null, "percentage": 60, "is_primary": true, "sort_order": 0},
+      {"color_id": 2, "part_name": null, "percentage": 40, "is_primary": false, "sort_order": 1}
+    ]
+  }],
+  "descriptive": {
+    "sports": [1],
+    "age_groups": [1],
+    "seasons": [1],
+    "collections": [1],
+    "tags": [1],
+    "materials": [{"material_id": 1, "percentage": 100, "is_primary": true}],
+    "fabrics": [{"fabric_type_id": 1, "is_primary": true, "notes": null}],
+    "care_instructions": [{"care_instruction_id": 1, "sort_order": 0, "notes": null}]
+  },
+  "attributes": [{"attribute_id": 1, "value_text": "قيمة"}],
+  "option_values": [{"option_set_id": 1, "option_id": 1, "sort_order": 0}]
+}
+```
+
+الأقسام العليا المسموحة حصراً: `header`, `categories`, `genders`, `size_groups`, `sizes`, `colors`, `descriptive`, `attributes`, `option_values`. مفاتيح الرأس المسموحة: `name`, `slug`, `product_type_id`, `brand_id`, `origin_country_id`, `authenticity_status`, `description`, `model_code`. **لا ترسل `header.status` أو `header.variant_key`**، ولا ترسل أقساماً/مفاتيح غير موثقة؛ تُرفض الأقسام العليا غير المعروفة وحقلا status/variant_key بـERP22. الألوان الجديدة تُعرّف بـ`temp_id` ويعيد الخادم خريطة `color_id_map` لربط المعرفات المؤقتة بالمعرفات المنشأة.
+
+- **الاستجابة:** `{product_id, updated_at, color_id_map, applied}`. يعيد `updated_at` الجديد، وخريطة الألوان الجديدة، وأسماء الأقسام التي طُبّقت.
+- **الأخطاء:** ERP16 للصلاحية؛ ERP22 للحمولة/الملكية غير الصالحة؛ ERP30 لتعارض النسخة؛ وتمرير 23505/23503/23514 وERP27/ERP28 من القيود وTriggers كما هي.
+- **قيود التزامن:** الرمز يغطي رأس المنتج وما يمر عبر هذه RPC فقط؛ تعديل جداول الأبناء مباشرة لا يحدّث `products.updated_at`. تبديل اسمي لونين داخل حمولة واحدة قد يصطدم مؤقتاً بـUNIQUE ويعيد 23505.
+- **الاختبارات المتاحة:** 03 الأصلي وصل إلى T4 ثم فشل بسبب توقيت CONSTRAINT TRIGGER المؤجل؛ 03b اجتاز T1/T2/T2b/T8/T9/T3/T4/T5/T6/T6b/T7 على SQL. لا توجد أدلة REST/JWT بعد، و`descriptive.materials=[]` لم تُختبر عملياً.
 
 ------------------------------------------------------------------------
 
