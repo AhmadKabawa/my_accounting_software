@@ -965,9 +965,7 @@ rate limit إن فُعّل. - `5xx`: خطأ خادم أو قاعدة/شبكة و
 
 ### 8.5 CAT-02 — الحفظ الذري لتعريف المنتج (B-42)
 
-<text>
 **الحالة:** مطبَّق على مشروع الاختبار `mgtkjmkaydqrugvhplci` بتاريخ 2026-11-30، ومختبَر على مستوى SQL بدور `authenticated`؛ **غير متحقَّق عبر REST/JWT**. لا تعتبره تكاملاً جاهزاً للإنتاج قبل اختبار RPC بهوية JWT حقيقية، بما في ذلك رفض ERP16 لمستخدم لا يملك `catalog.manage`.
-</text>
 
 - **المسار:** `POST /rest/v1/rpc/save_product_definition`.
 - **التوقيع:** `public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) → jsonb`.
