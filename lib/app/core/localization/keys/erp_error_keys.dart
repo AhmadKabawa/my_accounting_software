@@ -155,7 +155,7 @@ enum ErpErrorKeys implements AppKey {
   ),
   productVersionConflict(
     code: 'ERP30',
-    ar: 'عُدّل المنتج من جهة أخرى بعد تحميله؛ أعد تحميله قبل الحفظ',
+    ar: 'عُدّل المنتج من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ',
     en: 'This product was changed elsewhere after you loaded it; reload it before saving',
   ),
   unknown(
