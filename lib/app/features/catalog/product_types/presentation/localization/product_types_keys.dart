@@ -171,6 +171,14 @@ enum ProductTypesKeys implements AppKey {
     en: 'Manage size systems and groups',
   ),
   addOptionSet(ar: 'ربط مجموعة خيارات', en: 'Link option set'),
+  manageOptionSets(
+    ar: 'إدارة مجموعات الخيارات وإضافة مجموعة جديدة',
+    en: 'Manage option sets and add a new one',
+  ),
+  manageCareInstructions(
+    ar: 'إدارة تعليمات العناية وإضافة تعليمة جديدة',
+    en: 'Manage care instructions and add a new one',
+  ),
   addLink(ar: 'إضافة ربط', en: 'Add link'),
   searchLinks(ar: 'ابحث في الروابط', en: 'Search linked records'),
   deleteSelectedLinks(ar: 'حذف المحدد', en: 'Remove selected'),
