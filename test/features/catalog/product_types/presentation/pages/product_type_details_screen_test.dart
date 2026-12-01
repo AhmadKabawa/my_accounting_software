@@ -286,6 +286,14 @@ void main() {
               find.text(ProductTypesKeys.noSizeGroupOptions.en),
               findsOneWidget,
             );
+            expect(
+              find.text(ProductTypesKeys.addSizeGroupFromSystem.en),
+              findsOneWidget,
+            );
+            expect(
+              find.text(ProductTypesKeys.manageSizeSystems.en),
+              findsOneWidget,
+            );
             for (final tab in [
               ProductTypesKeys.attributes,
               ProductTypesKeys.optionSets,
@@ -305,6 +313,14 @@ void main() {
                 _ => ProductTypesKeys.noCareInstructions,
               };
               expect(find.text(emptyKey.en), findsOneWidget);
+              final manageKey = switch (tab) {
+                ProductTypesKeys.attributes => ProductTypesKeys.manageAttributes,
+                ProductTypesKeys.optionSets => ProductTypesKeys.manageOptionSets,
+                ProductTypesKeys.careInstructions =>
+                  ProductTypesKeys.manageCareInstructions,
+                _ => ProductTypesKeys.manageAttributes,
+              };
+              expect(find.text(manageKey.en), findsOneWidget);
             }
             expect(tester.takeException(), isNull);
           },
@@ -367,6 +383,8 @@ void main() {
 
     expect(find.byType(SearchableDropdown), findsNothing);
     expect(find.byTooltip(ProductTypesKeys.removeLink.en), findsNothing);
+    expect(find.text(ProductTypesKeys.addSizeGroupFromSystem.en), findsNothing);
+    expect(find.text(ProductTypesKeys.manageSizeSystems.en), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
