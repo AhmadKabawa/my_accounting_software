@@ -1451,7 +1451,7 @@ from: currencies, price_lists, product_variants, variant_prices
 
 ## 16) تفاصيل DEV-03 (CAT-02 backend) — 2026-11-30
 
-طُبّقت migration `dev03_01_cat02_save_product_definition` و`dev03_02_cat02_seed_t43` على مشروع الاختبار `mgtkjmkaydqrugvhplci` عبر `apply_migration`. حُذف سطرا `begin;` و`commit;` من 01 و02 فقط عند التطبيق لأن الأداة تغلّف المعاملة؛ ولم تُنفّذ كتلة cleanup في 02. الإصدار/الطابع الزمني الدقيقان للمigrations: `TODO(نتيجة من المستخدم)`.
+طُبّقت migration `dev03_01_cat02_save_product_definition` و`dev03_02_cat02_seed_t43` على مشروع الاختبار `mgtkjmkaydqrugvhplci` عبر `apply_migration`. حُذف سطرا `begin;` و`commit;` من 01 و02 فقط عند التطبيق لأن الأداة تغلّف المعاملة؛ ولم تُنفّذ كتلة cleanup في 02. إصدارات migrations المسجلة في Supabase: `20261201013159` و`20261201013220`.
 
 | Migration | المضمون | الحالة |
 |---|---|---|
