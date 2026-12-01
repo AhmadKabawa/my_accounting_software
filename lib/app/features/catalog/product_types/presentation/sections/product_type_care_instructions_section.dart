@@ -28,10 +28,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
     required this.state,
     required this.canManage,
   });
-
   final ProductTypeDetailsLoaded state;
   final bool canManage;
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ProductTypeDetailsCubit>();
@@ -50,7 +48,6 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
     final optionState = state.optionState(
       ProductTypeDetailsSection.careInstructions,
     );
-
     final tableWidget = ProductTypeLinkDataTable<ProductTypeCareInstructionLink>(
       columns: [
         DataTableColumn(
