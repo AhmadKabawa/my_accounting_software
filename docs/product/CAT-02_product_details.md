@@ -192,9 +192,9 @@
 | الرمز | ما يفحص | الطريقة | المتوقع/أثر الاختلاف | الخطوة | الحالة |
 |---|---|---|---|---|---|
 | V1 | ذرية POST مصفوفة 3 صفوف أحدها مكرر | POST ثم GET | رفض كامل بلا صفوف جزئية | 4/5 | غير متحقق عبر API؛ مطلوب JWT وبيئة اختبار معزولة |
-| V2 | product_variants بلا variant_key وهل يمر trigger | POST بلا الحقل | تثبيت NOT NULL/trigger | 5 | لم تُنفَّذ |
-| V3 | trg_check_color_components 60/40 بطلب واحد وصفاً بصف وحذف مكون | اختبارات API لكل نمط | قبول/رفض وذرية موثقان | 4ب | لم تُنفَّذ |
-| V4 | check_materials_total بالطريقة نفسها | إدخال/تعديل/حذف | تثبيت الحالة النهائية | 6 | لم تُنفَّذ |
+| V2 | product_variants بلا variant_key وهل يمر trigger | POST بلا الحقل | تثبيت NOT NULL/trigger | 5 | تغطية SQL جزئية ضمن DEV-03؛ اختبار REST/JWT لم يُنفَّذ |
+| V3 | trg_check_color_components 60/40 بطلب واحد وصفاً بصف وحذف مكون | اختبارات API لكل نمط | قبول/رفض وذرية موثقان | 4ب | تغطية SQL جزئية ضمن DEV-03؛ اختبار API لم يُنفَّذ |
+| V4 | check_materials_total بالطريقة نفسها | إدخال/تعديل/حذف | تثبيت الحالة النهائية | 6 | تغطية SQL جزئية ضمن DEV-03؛ اختبار API لم يُنفَّذ، وmaterials=[] لم تُختبر |
 | V5 | ux_barcodes_one_primary عند تبديل الأساسي | إضافة أساسي جديد | لا ازدواج أساسي | 5 | لم تُنفَّذ |
 | V6 | validate_image_path وصيغ products/<id>/<uuid>.<ext> وcolors/<id>/<uuid>.<ext> وأخطاء attach/delete | رفع وattach/delete حقيقي | تثبيت المسارات والأخطاء | 9 | لم تُنفَّذ |
 | V7 | product_publish_guard: published مباشرة ERP29، ناقص ERP28، archived→draft، published→draft، تغيير النوع | اختبار API | الانتقالات الفعلية | 8 | لم تُنفَّذ |
@@ -203,10 +203,10 @@
 | V10 | RLS بالحسابات الثلاثة على products/variants/barcodes/images/Storage | JWT MANAGER/AUDITOR/masterdata.manage | قراءة authenticated وكتابة catalog.manage | 2/3/9 | غير متحقق end-to-end؛ الأدوار معرفة ولا توجد حسابات اختبار MANAGER/AUDITOR |
 | V11 | قبول slug عربي وفرادة وعدم وجود CHECK مخفي | POST slug عربي وفحص القيود | تثبيت العقد | 3 | لم تُنفَّذ |
 | V12 | ERP16/22/27/28/29/30 في ErpErrorKeys | فحص الكود والترجمات | AppKey ar/en لكل رمز، بما فيها PRODUCT_VERSION_CONFLICT | 3/7/8/9 | ERP30 أضيف إلى ErpErrorKeys والترجمتين واختبار الرسالة؛ يلزم تشغيل flutter test للتحقق النهائي |
-| V13 | FK مركب يمنع حذف product_sizes/product_colors المستخدمة | حذف صف مستخدم | 23503 بلا حذف جزئي | 4/5 | لم تُنفَّذ |
+| V13 | FK مركب يمنع حذف product_sizes/product_colors المستخدمة | حذف صف مستخدم | 23503 بلا حذف جزئي | 4/5 | تغطية SQL ضمن DEV-03؛ اختبار REST/JWT لم يُنفَّذ |
 | V14 | cascade لمسودة لها أبناء (معلوماتي) | فحص constraints ببيانات مؤقتة | توثيق فقط لا ميزة حذف | 8 | لم تُنفَّذ |
 | V15 | get_my_access لدور قراءة فقط | حساب لا يملك catalog.manage | مطابقة القرار/RLS | 2 | لم تُنفَّذ |
-| V16 | unit_id nullable أم لا | إدخال متغير بوحدة وبدون | تحديد الإلزام | 5 | لم تُنفَّذ |
+| V16 | unit_id nullable أم لا | إدخال متغير بوحدة وبدون | تحديد الإلزام | 5 | D4: القاعدة تسمح بـNULL؛ قرار إلزامية الوحدة للمالك، واختبار REST/JWT لم يُنفَّذ |
 
 ### 6. الملحق 2 — فجوات Core
 
