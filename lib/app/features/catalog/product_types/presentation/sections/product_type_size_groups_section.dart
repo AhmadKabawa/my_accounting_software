@@ -160,7 +160,7 @@ class _ProductTypeSizeGroupsSectionState
             AppButton(
               ProductTypesKeys.manageSizeSystems,
               size: AppButtonSize.small,
-              variant: AppButtonVariant.tertiary,
+              variant: AppButtonVariant.outlined,
               onPressed: () async {
                 await context.push<void>(SizeSystemsRoutes.sizeSystems.path);
                 if (context.mounted) {
