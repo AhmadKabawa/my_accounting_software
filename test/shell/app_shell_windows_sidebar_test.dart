@@ -295,25 +295,26 @@ void main() {
   });
 
   group('tapping the page already shown (desktop)', () {
-    testWidgets('a single tap on the selected module folds and unfolds its panel', (
-      tester,
-    ) async {
-      final settings = AppSettingsManager(storage: _MemoryStorage());
-      await _pump(
-        tester,
-        settings,
-        initialLocation: '/second',
-        secondHasChild: true,
-      );
+    testWidgets(
+      'a single tap on the selected module folds and unfolds its panel',
+      (tester) async {
+        final settings = AppSettingsManager(storage: _MemoryStorage());
+        await _pump(
+          tester,
+          settings,
+          initialLocation: '/second',
+          secondHasChild: true,
+        );
 
-      await tapSingle(tester, railIcon(1));
-      expect(collapsed(tester), isTrue);
-      expect(find.text('Second'), findsOneWidget);
+        await tapSingle(tester, railIcon(1));
+        expect(collapsed(tester), isTrue);
+        expect(find.text('Second'), findsOneWidget);
 
-      await tapSingle(tester, railIcon(1));
-      expect(collapsed(tester), isFalse);
-      expect(find.text('Second'), findsOneWidget);
-    });
+        await tapSingle(tester, railIcon(1));
+        expect(collapsed(tester), isFalse);
+        expect(find.text('Second'), findsOneWidget);
+      },
+    );
 
     testWidgets('double-tapping the module icon opens its Overview', (
       tester,
@@ -401,7 +402,12 @@ void main() {
       tester,
     ) async {
       final settings = AppSettingsManager(storage: _MemoryStorage());
-      await _pump(tester, settings, initialLocation: '/first', secondHasChild: true);
+      await _pump(
+        tester,
+        settings,
+        initialLocation: '/first',
+        secondHasChild: true,
+      );
 
       await tester.tap(railIcon(1));
       await tester.pump(const Duration(milliseconds: 100));

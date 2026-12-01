@@ -50,8 +50,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
       ProductTypeDetailsSection.careInstructions,
     );
 
-    final tableWidget =
-        ProductTypeLinkDataTable<ProductTypeCareInstructionLink>(
+    final tableWidget = ProductTypeLinkDataTable<ProductTypeCareInstructionLink>(
       columns: [
         DataTableColumn(
           labelKey: ProductTypesKeys.careInstructions,
@@ -85,9 +84,10 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               ? AppSwitch(
                   value: item.isRequired,
                   labelKey: ProductTypesKeys.isRequired,
-                  onChanged: section.processingKeys.contains(
-                    'care-instruction-${item.careInstruction.id}',
-                  )
+                  onChanged:
+                      section.processingKeys.contains(
+                        'care-instruction-${item.careInstruction.id}',
+                      )
                       ? null
                       : (value) => cubit.updateCareInstruction(
                           item,
@@ -98,12 +98,12 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
                   ),
                 )
               : item.isRequired
-                  ? const AppBadge(
-                      label: ProductTypesKeys.isRequired,
-                      tone: AppBadgeTone.warning,
-                      size: AppBadgeSize.small,
-                    )
-                  : const AppText(ProductTypesKeys.optional),
+              ? const AppBadge(
+                  label: ProductTypesKeys.isRequired,
+                  tone: AppBadgeTone.warning,
+                  size: AppBadgeSize.small,
+                )
+              : const AppText(ProductTypesKeys.optional),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.sortOrder,
@@ -118,16 +118,18 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
           '${careTypeLabel(item.careInstruction.careType).tr(context: context)}',
       compare: (a, b, key) => switch (key) {
         'name' => a.careInstruction.name.compareTo(b.careInstruction.name),
-        'careType' => careTypeLabel(
-          a.careInstruction.careType,
-        ).tr(context: context).compareTo(
-          careTypeLabel(b.careInstruction.careType).tr(context: context),
-        ),
-        'required' => a.isRequired == b.isRequired
-            ? 0
-            : a.isRequired
-                ? 1
-                : -1,
+        'careType' =>
+          careTypeLabel(a.careInstruction.careType)
+              .tr(context: context)
+              .compareTo(
+                careTypeLabel(b.careInstruction.careType).tr(context: context),
+              ),
+        'required' =>
+          a.isRequired == b.isRequired
+              ? 0
+              : a.isRequired
+              ? 1
+              : -1,
         'order' => a.sortOrder.compareTo(b.sortOrder),
         _ => 0,
       },

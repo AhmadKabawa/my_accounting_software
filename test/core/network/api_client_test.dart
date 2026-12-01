@@ -91,20 +91,20 @@ void main() {
 
   group('empty write responses', () {
     test('a 201 response with an empty body succeeds for Unit', () async {
-      final result = await clientFor('', status: 201).post<Unit>(
-        _endpoint,
-        fromJson: (_) => unit,
-      );
+      final result = await clientFor(
+        '',
+        status: 201,
+      ).post<Unit>(_endpoint, fromJson: (_) => unit);
 
       expect(result, isA<ApiSuccess<Unit>>());
       expect((result as ApiSuccess<Unit>).data, unit);
     });
 
     test('an empty body remains a failure for non-Unit responses', () async {
-      final result = await clientFor('', status: 201).post<_Item>(
-        _endpoint,
-        fromJson: _parse,
-      );
+      final result = await clientFor(
+        '',
+        status: 201,
+      ).post<_Item>(_endpoint, fromJson: _parse);
 
       expect(result, isA<ApiFailure<_Item>>());
     });

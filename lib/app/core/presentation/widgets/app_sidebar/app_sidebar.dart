@@ -109,10 +109,10 @@ class _AppSidebarState extends State<AppSidebar> {
       final initialGroups = activeGroups.isNotEmpty
           ? activeGroups
           : item.groups
-              .where((group) => group.title != null)
-              .take(1)
-              .map((group) => '${sectionId}/${group.title!.key}')
-              .toSet();
+                .where((group) => group.title != null)
+                .take(1)
+                .map((group) => '${sectionId}/${group.title!.key}')
+                .toSet();
       _openGroups.addAll(initialGroups);
       if (initialGroups.isNotEmpty) {
         _sessionGroupState[sectionId] = initialGroups;
