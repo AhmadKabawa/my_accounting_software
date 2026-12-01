@@ -230,6 +230,8 @@ Future<SizeSystem?> _pickSizeSystem(BuildContext context) async {
                   ? const AppEmptyState(
                       icon: AppIcons.info,
                       titleKey: ProductTypesKeys.noActiveSizeSystems,
+                      descriptionKey:
+                          ProductTypesKeys.noActiveSizeSystemsDescription,
                       compact: true,
                     )
                   : SearchableDropdown<SizeSystem>(
