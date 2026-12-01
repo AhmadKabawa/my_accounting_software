@@ -1,8 +1,8 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/models/product_definition_save_result_model.dart';
+import 'package:accounting_software/app/features/catalog/products/data/products_endpoint.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
 
 class ProductDefinitionRemoteDataSourceImpl
@@ -15,7 +15,7 @@ class ProductDefinitionRemoteDataSourceImpl
   Future<ApiResult<ProductDefinitionSaveResultModel>> save(
     ProductDefinitionSaveCommand command,
   ) => _apiClient.post<ProductDefinitionSaveResultModel>(
-    const AppEndpoint('/rest/v1/rpc/save_product_definition'),
+    ProductsEndpoint.saveProductDefinition,
     data: {
       'p_product_id': command.productId,
       // Backend compares timestamps at millisecond precision for Flutter Web.
