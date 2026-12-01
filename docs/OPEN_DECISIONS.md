@@ -171,3 +171,20 @@
 - لا يُستخدم الإنتاج لإنشاء حسابات أو سجلات اختبار. يُجرى التحقق المتبقي على Supabase branch/مشروع اختباري بهويات Auth حقيقية.
 - فحص Supabase Security Issues أظهر 4 critical SECURITY DEFINER cost views، و54 warning findings لدوال SECURITY DEFINER متاحة لـ authenticated، وتحذيراً لتعطيل leaked-password protection. لم تُغيّر هذه المهمة صلاحيات أو views؛ يلزم مسار معالجة أمني منفصل قبل توسيع الوصول إلى بيانات التكلفة.
 - التفاصيل والروابط والمصفوفة: docs/reports/CAT-02_P1_CLOSEOUT_P2_HANDOFF.md.
+
+
+## CAT-02 / DEV-03 — متابعة التنفيذ والتكامل (2026-11-30)
+
+| المعرّف | الحالة | المتابعة المطلوبة |
+|---|---|---|
+| B-42 / DEV-03-01 | مطبَّق + مختبَر SQL على مشروع الاختبار؛ غير متحقَّق REST/JWT | اختبار `POST /rest/v1/rpc/save_product_definition` بهويات JWT فعلية، بما فيها مستخدم لا يملك `catalog.manage` لإثبات ERP16، والتحقق من RLS/rollback/الاستجابة. Flutter لا يحتوي بعد على `ProductDefinitionSaver` أو استدعاء RPC؛ يلزم بناء تكامل الخطوة 3 وفق العقد دون تعديل دلالته. |
+| B-43 / DEV-03-02 | مطبَّق؛ cleanup لم يُنفَّذ | بيانات T43 موجودة في جداول مرجعية حية بالمشروع الاختباري. تشغيل cleanup بعد انتهاء الاختبارات فقط، مع تأكيد عدم حذف بيانات غير T43. |
+| B-49 | اقتراح ينتظر قرار المالك | هل تُضاف RPC ذرية `create_product_draft` لخطوة W2 (إنشاء المسودة + التصنيفات + الأجناس + نسخ مجموعات/مقاسات النوع)، أم يعتمد مسار آخر؟ |
+| B-50 | مغلق — D1 | توثيق حارس حذف أهداف الخصم صُحّح في DATA_MODEL §8؛ اسم الـtrigger `trg_guard_discount_target_ref` والدالة `erp.trg_block_delete_discount_target_ref`. |
+| B-51 | قرار مالك مطلوب | هل تُعدّل رسالة ERP01 لتذكر REVERSED؟ النص الحي لا يزال «مُرحَّل أو ملغى»؛ لا migration قبل اعتماد الصياغة. |
+| B-52 | مفتوح — أولوية متوسطة | إصدار نسخة 03 v2 لتصحيح توقيت اختبار T4 باستخدام `SET CONSTRAINTS ALL IMMEDIATE` قبل assertion؛ لا تعدّل النسخة المرجعية الأصلية. |
+| B-53 | مفتوح — مراجعة أمان عالية | مراجعة أجسام `admin_provision_user(p_branch_ids bigint[])` و`get_party_advance_balance` يدوياً؛ نتيجة D9 heuristic فقط وليست إثبات ثغرة. مراجعة `complete_password_change` و`get_allowed_price_lists` بأولوية أدنى. |
+| B-54 | مفتوح — قرار مالك/أمان | حسم نموذج الأمان للـViews الأربع ذات `security_barrier=true` دون `security_invoker`، ثم اختبار JWT لمستخدم يملك `costs.view` وآخر لا يملكها. |
+| V16 | محسوم جزئياً | القاعدة تسمح بـNULL في `product_variants.unit_id` و`size_id` و`product_color_id`، و`variant_key` NOT NULL. قرار المالك المتبقي: هل يجب أن تكون الوحدة إلزامية في CAT-02؟ لا تفرض الواجهة الإلزامية قبل القرار. |
+
+**مطلوب من المالك لاحقاً:** أسطر NOTICE من 03 الأصلي (غير ملتقطة؛ تبقى TODO)، إصدارات migrations موثقة في DATA_MODEL §16 (`20261201013159` و`20261201013220`)، توفير هويات اختبار JWT/REST تشمل ERP16، قرار B-49 وunit_id وD9 وD10، وتحديد متى/هل تُطبّق هذه التغييرات على الإنتاج. لا تُنفّذ cleanup أو تغييرات إنتاج دون موافقة صريحة.

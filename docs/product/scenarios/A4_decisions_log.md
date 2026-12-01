@@ -124,3 +124,6 @@
 | D-02-27 | مستنتج | DynamicFormRenderer داخل الميزة في الخطوة 7 ويرفع إلى Core عند مستهلك ثانٍ. | لا تعميم مبكر. |
 | D-02-28 | مستنتج | لا EditableGrid ولا AmountField ولا أسعار/تكاليف في CAT-02. | منع توسع خارج النطاق. |
 | D-02-29 | مستنتج | الإجراءات الفورية محصورة في §4.3؛ تعريف المنتج في الحفظ الشامل. | وسم كل إجراء. |
+
+
+| قرار-83 | تعارض التزامن التفاؤلي في حفظ تعريف المنتج: تعتمد RPC `save_product_definition` الرمز ERP30 (`PRODUCT_VERSION_CONFLICT`) عند اختلاف `updated_at` المتوقع، وتقارن بدقة الميلي ثانية لمواءمة Flutter Web/JavaScript؛ على العميل إعادة تحميل المنتج قبل إعادة الحفظ. | DEV-03 / B-42؛ المقارنة بدقة ms واختبارات SQL في `docs/backend/pending_migrations/`; لا توجد اختبارات REST/JWT بعد. | CAT-02 §4.4 و§8.5؛ `SUPABASE_API_INTEGRATION.md` |

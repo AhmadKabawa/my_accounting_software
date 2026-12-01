@@ -153,6 +153,11 @@ enum ErpErrorKeys implements AppKey {
     ar: 'يُنشأ المنتج مسودة أولاً ثم تُحفظ خصائصه ثم يُنشر',
     en: 'Create the product as a draft first, save its attributes, then publish it',
   ),
+  productVersionConflict(
+    code: 'ERP30',
+    ar: 'عُدّل المنتج من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ',
+    en: 'This product was changed elsewhere after you loaded it; reload it before saving',
+  ),
   unknown(
     code: null,
     ar: 'تعذر تنفيذ العملية، يرجى المحاولة مرة أخرى أو التواصل مع الدعم',

@@ -73,13 +73,28 @@ void main() {
         multiLine: true,
       ).allMatches(doc).map((m) => m.group(1)!).toSet();
 
-      expect(codes.length, 29);
+      expect(codes.length, 30);
       final known = ErpErrorKeys.values.map((k) => k.code).whereType<String>();
       expect(known.toSet(), codes);
       for (final k in ErpErrorKeys.values) {
         expect(k.ar.trim(), isNotEmpty);
         expect(k.en.trim(), isNotEmpty);
       }
+    });
+
+    test('ERP30 maps to the product version conflict message', () {
+      expect(
+        ErpErrorKeys.fromCode('ERP30'),
+        ErpErrorKeys.productVersionConflict,
+      );
+      expect(
+        ErpErrorKeys.productVersionConflict.code,
+        'ERP30',
+      );
+      expect(
+        ErpErrorKeys.productVersionConflict.key,
+        'erp.productVersionConflict',
+      );
     });
 
     test('an unknown well-formed code gives the generic text', () {
@@ -153,6 +168,21 @@ void main() {
     });
 
     for (final locale in const [Locale('ar'), Locale('en')]) {
+      test('shows ERP30 in ${locale.languageCode}', () async {
+        await _useLocale(locale);
+        final failure = await _failureOf(
+          400,
+          '{"code":"ERP30","message":"raw server text"}',
+        );
+
+        expect(
+          FailureTranslator.translate(failure),
+          locale.languageCode == 'ar'
+              ? ErpErrorKeys.productVersionConflict.ar
+              : ErpErrorKeys.productVersionConflict.en,
+        );
+      });
+
       test('shows the ${locale.languageCode} text to the user', () async {
         await _useLocale(locale);
         final failure = await _failureOf(400, body);

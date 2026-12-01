@@ -1,9 +1,10 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
 
-> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-11-27**، بعد تطبيق migrations الدفعتين `s1`–`s6` و`cat07_01`–`cat07_04c`. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
+> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-11-30**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 (`dev03_01_cat02_save_product_definition`، إصدار `20261201013159`؛ `dev03_02_cat02_seed_t43`، إصدار `20261201013220`). راجع «سجل التطويرات» و§16 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
 
 ## الفهرس
+0. سجل التطويرات
 1. الاصطلاحات ورموز الاختصار
 2. ملخص القاعدة (أعداد مقروءة)
 3. قواعد النظام العابرة (دورة حياة المستند، العكس، الحماية، الترقيم، التدقيق)
@@ -19,6 +20,17 @@
 13. ملاحظات أمنية وفجوات معروفة
 14. سجل تغييرات الدفعة s1–s6
 15. سجل تغييرات CAT-07
+16. تفاصيل DEV-03 (CAT-02 backend)
+
+---
+
+## سجل التطويرات
+
+| المعرّف | التاريخ | المضمون في سطر | migrations | الكائنات المتأثرة (أسماء فقط) | الحالة | التفصيل |
+|---|---|---|---|---|---|---|
+| DEV-01 | — | دفعة s1–s6 | `s1`–`s6` | دوال العكس، `v_open_documents`، `apply_advance`، `list_party_advances`، `attach_expense_receipt` | مطبَّق؛ راجع §14 | §14 |
+| DEV-02 | 2026-11-27 | CAT-07: صور البيانات الأساسية والإحصاءات وحماية التصنيفات وأهداف الخصم وصيغ slug | `cat07_01`–`cat07_04c` | `storage.objects.masterdata_images_insert`, `brands.created_at`, `colors.created_at`, `brand_stats`, `color_stats`, `v_color_usage`, `trg_categories_no_cycle`, `ix_discount_targets_target`, `trg_guard_discount_target_ref`, `brands_slug_format_check`, `categories_slug_format_check`, `ux_pt_size_groups_one_default` | مطبَّق؛ اختبارات API/JWT المطلوبة ما زالت مفتوحة | §15 |
+| DEV-03 | 2026-11-30 | CAT-02: حفظ تعريف المنتج وإضافة ERP30 وبيانات seed T43 | `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43` | `public.save_product_definition`, `erp.sync_product_links`, `erp.jsonb_ids`, `error_codes.ERP30` | مطبَّق + مختبَر SQL — غير متحقَّق (لا REST/JWT) | §16 |
 
 ---
 
@@ -56,11 +68,11 @@
 | FK | 392 | | UNIQUE | 92 |
 | CHECK | 164 | | فهارس (public) | 587 |
 | سياسات RLS (public) | **460** | | سياسات storage | **9** |
-| Triggers (public) | **286** | | دوال public | **57** |
-| دوال erp | **105** | | أعمدة identity | 100 |
+| Triggers (public) | **286** | | دوال public | **58** |
+| دوال erp | **107** | | أعمدة identity | 100 |
 | ENUM types | 0 | | جداول مقسَّمة | 0 |
 | الصلاحيات `permissions` | 46 | | روابط `role_permissions` | 151 |
-| الأدوار | 7 | | `error_codes` | 29 |
+| الأدوار | 7 | | `error_codes` | **30** |
 | فترات محاسبية | 24 (2026، 2027) | | حسابات الدليل | 51 |
 | ربطات GL | 24 | | فئات مصروف | 8 |
 | أسباب الدفع | 13 | | Edge Functions | 3 |
@@ -219,6 +231,7 @@
 | ERP27 | ATTRIBUTE_VALUE_INVALID | قيمة الخاصية لا تطابق نوعها أو خياراتها |
 | ERP28 | REQUIRED_ATTRIBUTES_MISSING | خصائص إلزامية ناقصة، لا يمكن نشر المنتج |
 | ERP29 | PRODUCT_MUST_START_DRAFT | يُنشأ المنتج مسودة أولاً ثم تُحفظ خصائصه ثم يُنشر |
+| ERP30 | PRODUCT_VERSION_CONFLICT | عُدّل المنتج من جهة أخرى بعد تحميله؛ أعد التحميل قبل الحفظ |
 
 ---
 
@@ -320,10 +333,10 @@ tg: audit=audit_row()@Aiud, set_updated_at@Bu
 rls: on | read: branch(branches.id) | write: perm[org.manage]
 
 #### brands
-cols: id:i8*=ID, name:v(150)!, slug:v(150)!, logo:v(500), description:t, is_active:b!=true, created_at:ts!=now +std
+cols: id:i8*=ID, name:v(150)!, slug:v(150)!, logo:v(500), description:t, is_active:b!=true, created_at:ts!=now +std [DEV-02]
 uq (name); uq (slug)
-ck: brands_slug_format_check: slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
-tg: guard_discount_target_ref=trg_block_delete_discount_target_ref('brand')@Bd, set_updated_at@Bu
+ck: brands_slug_format_check: slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' [DEV-02]
+tg: guard_discount_target_ref=trg_block_delete_discount_target_ref('brand')@Bd [DEV-02], set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### care_instructions
@@ -358,8 +371,8 @@ rls: on | read: perm[finance.view,finance.manage,finance.payments,accounting.vie
 cols: id:i8*=ID, parent_id:i8, name:v(150)!, slug:v(150)!, description:t, image:v(500), sort_order:i4=0, is_active:b!=true +std
 fk: parent_id→categories
 uq (slug)
-ck: categories_check: (parent_id IS NULL) OR (parent_id <> id); categories_slug_format_check: slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
-tg: categories_no_cycle=trg_categories_no_cycle()@Bu(of parent_id), guard_discount_target_ref=trg_block_delete_discount_target_ref('category')@Bd, set_updated_at@Bu
+ck: categories_check: (parent_id IS NULL) OR (parent_id <> id); categories_slug_format_check: slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' [DEV-02]
+tg: categories_no_cycle=trg_categories_no_cycle()@Bu(of parent_id) [DEV-02], guard_discount_target_ref=trg_block_delete_discount_target_ref('category')@Bd [DEV-02], set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 note: categories_no_cycle prevents cycles; no database maximum-depth trigger is currently present. Flutter enforces six levels; optional backend request: CATEGORIES_MAX_DEPTH_REQUEST.md.
 
@@ -377,7 +390,7 @@ tg: audit=audit_row()@Aiud, set_updated_at@Bu
 rls: on | read: true | write: perm[catalog.manage]
 
 #### colors
-cols: id:i8*=ID, name:v(100)!, code:v(50)!, hex_code:v(9), is_active:b!=true, sort_order:i4=0, created_at:ts!=now +std
+cols: id:i8*=ID, name:v(100)!, code:v(50)!, hex_code:v(9), is_active:b!=true, sort_order:i4=0, created_at:ts!=now +std [DEV-02]
 uq (code)
 ck: colors_hex_code_check: (hex_code IS NULL) OR (hex_code ~ '^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$')
 tg: set_updated_at@Bu
@@ -422,9 +435,9 @@ rls: on | read: perm[parties.view,sales.view,sales.create,accounting.view] | wri
 cols: id:i8*=ID, discount_id:i8!, target_type:v(20)!, target_id:i8! +std
 fk: discount_id→discounts/cascade
 uq (discount_id, target_type, target_id)
-ix: ix_discount_targets_target (target_type, target_id)
+ix: ix_discount_targets_target (target_type, target_id) [DEV-02]
 
-**حماية الحذف polymorphic:** `trg_guard_discount_target_ref` على `categories`, `brands`, `product_types`, `products`, `product_variants` يمنع حذف أي هدف مشار إليه في `discount_targets`؛ يرفع SQLSTATE `23503` بالقيد `discount_targets_target_ref`.
+**حماية الحذف polymorphic:** `trg_guard_discount_target_ref` (اسم الـ trigger الفعلي) على `categories`, `brands`, `product_types`, `products`, `product_variants` يمنع حذف أي هدف مشار إليه في `discount_targets`؛ يرفع SQLSTATE `23503` بالقيد `discount_targets_target_ref`. الدالة الفعلية هي `erp.trg_block_delete_discount_target_ref(arg)` وليست دالة باسم `trg_guard_discount_target_ref`. وسائط D1 الصحيحة: `brands('brand')`, `categories('category')`, `product_types('product_type')`, `products('product')`, `product_variants('variant')`.
 tg: set_updated_at@Bu
 rls: on | read: true | write: perm[pricing.manage]
 
@@ -830,14 +843,14 @@ rls: on | read: true | write: perm[masterdata.manage]
 #### product_type_size_groups
 cols: id:i8*=ID, product_type_id:i8!, size_group_id:i8!, gender_id:i8, is_default:b!=false, sort_order:i4=0 +std
 fk: gender_id→genders; product_type_id→product_types; size_group_id→size_groups
-ux: ux_pt_size_groups (product_type_id, size_group_id, gender_id) NULLS NOT DISTINCT; ux_pt_size_groups_one_default (product_type_id, gender_id) NULLS NOT DISTINCT WHERE is_default
+ux: ux_pt_size_groups (product_type_id, size_group_id, gender_id) NULLS NOT DISTINCT; ux_pt_size_groups_one_default (product_type_id, gender_id) NULLS NOT DISTINCT WHERE is_default [DEV-02]
 tg: set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### product_types
 cols: id:i8*=ID, name:v(150)!, code:v(50)!, description:t, is_active:b!=true, sort_order:i4=0 +std
 uq (code)
-tg: guard_discount_target_ref=trg_block_delete_discount_target_ref('product_type')@Bd, set_updated_at@Bu
+tg: guard_discount_target_ref=trg_block_delete_discount_target_ref('product_type')@Bd [DEV-02], set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### product_variants
@@ -845,8 +858,9 @@ cols: id:i8*=ID, product_id:i8!, sku:v(100)!, variant_key:v(200)!, variant_name:
 fk: product_color_id,product_id→product_colors.id,product_id; product_id,size_id→product_sizes.product_id,size_id; product_id→products; unit_id→units
 uq (product_id, variant_key); uq (sku)
 ux: ux_pv_one_default (product_id) WHERE is_default
-tg: audit=audit_row()@Aiud, guard_discount_target_ref=trg_block_delete_discount_target_ref('product')@Bd, pv_variant_key=trg_pv_variant_key()@Biu(of size_id, product_color_id), set_updated_at@Bu
+tg: audit=audit_row()@Aiud, guard_discount_target_ref=trg_block_delete_discount_target_ref('variant')@Bd [DEV-02], pv_variant_key=trg_pv_variant_key()@Biu(of size_id, product_color_id), set_updated_at@Bu
 rls: on | read: true | write: perm[catalog.manage]
+note: D4 — `unit_id`, `size_id`, and `product_color_id` accept NULL; `variant_key` is NOT NULL. V16 owner decision on whether CAT-02 should require `unit_id` remains open (OPEN_DECISIONS).
 
 #### products
 note: المنتج/الموديل. status=published هو ما سيظهر في المتجر الإلكتروني مستقبلاً.
@@ -854,7 +868,7 @@ cols: id:i8*=ID, name:v(250)!, slug:v(250)!, product_type_id:i8!, brand_id:i8, o
 fk: brand_id→brands; origin_country_id→countries; product_type_id→product_types
 uq (slug)
 ix: ix_products_brand_model (brand_id, model_code) — يغطي products.brand_id
-tg: audit=audit_row()@Aiud, guard_discount_target_ref=trg_block_delete_discount_target_ref('variant')@Bd, product_publish_guard@Biu(of status, product_type_id), set_updated_at@Bu
+tg: audit=audit_row()@Aiud, guard_discount_target_ref=trg_block_delete_discount_target_ref('product')@Bd [DEV-02], product_publish_guard@Biu(of status, product_type_id), set_updated_at@Bu
 rls: on | read: true | write: perm[catalog.manage]
 
 #### purchase_invoice_items
@@ -1224,7 +1238,7 @@ from: branches, employees, parties, pos_terminals, roles, user_branch_access, us
 cols: variant_id:i8, product_id:i8, sku:v(100), variant_name:v(250), is_active:b, size_id:i8, size_name:v(50), size_code:v(50), product_color_id:i8, color_name:v, color_components:j
 from: colors, product_color_components, product_colors, product_variants, sizes
 
-#### v_color_usage `[invoker, SELECT]`
+#### v_color_usage `[invoker, SELECT]` [DEV-02]
 cols: color_id:i8, product_count:i8, component_count:i8
 from: colors, product_color_components, product_colors
 
@@ -1240,13 +1254,16 @@ from: currencies, price_lists, product_variants, variant_prices
 
 الأسماء بلا بادئة = schema `public` (واجهة RPC للتطبيق). كلها `[DEFINER]` و`auth` (EXECUTE لـ authenticated وليس anon) ما لم يُذكر خلاف ذلك. `S` = stable، وغير ذلك volatile. الجميع يعيدون `jsonb` ما لم يُذكر.
 
-### 10.1 دوال public (57)
+### 10.1 دوال public (58)
 
 جميعها EXECUTE لـ `authenticated` فقط؛ الدوال الموسومة `[INVOKER]` تعمل بصلاحيات المستدعي وتحترم RLS، والبقية SECURITY DEFINER ما لم يُذكر خلاف ذلك.
 
+**CAT-02 — DEV-03**
+- `save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) → jsonb` [INVOKER، `search_path=public, pg_temp`، EXECUTE لـ authenticated فقط؛ لا anon] [DEV-03].
+
 **إحصاءات البيانات الأساسية (CAT-07)**
-- `brand_stats() → TABLE(total bigint, active bigint, inactive bigint, with_products bigint, without_products bigint, most_used_brand_id bigint, most_used_count bigint)` [S، INVOKER، EXECUTE لـ authenticated فقط].
-- `color_stats() → TABLE(total bigint, active bigint, inactive bigint, used bigint, unused bigint)` [S، INVOKER، EXECUTE لـ authenticated فقط].
+- `brand_stats() → TABLE(total bigint, active bigint, inactive bigint, with_products bigint, without_products bigint, most_used_brand_id bigint, most_used_count bigint)` [S، INVOKER، EXECUTE لـ authenticated فقط] [DEV-02].
+- `color_stats() → TABLE(total bigint, active bigint, inactive bigint, used bigint, unused bigint)` [S، INVOKER، EXECUTE لـ authenticated فقط] [DEV-02].
 
 **هوية ووصول**
 - `get_my_access() → jsonb` [S] · `my_has_permission(p_code text) → boolean` [S] · `complete_password_change() → void`
@@ -1292,6 +1309,10 @@ from: currencies, price_lists, product_variants, variant_prices
 - `generate_fiscal_year(p_year integer)`
 
 ### 10.2 دوال erp — مساعدات (غير triggers)
+
+**CAT-02 — DEV-03**
+- `erp.sync_product_links(p_table text, p_product bigint, p_ids bigint[]) → void` [INVOKER، EXECUTE لـ authenticated فقط] [DEV-03].
+- `erp.jsonb_ids(j jsonb) → bigint[]` [INVOKER، EXECUTE لـ authenticated فقط] [DEV-03].
 `[DEFINER]` ما لم يُذكر. **schema `erp` غير مكشوف للـ API** (انظر §13).
 
 | التوقيع | النوع |
@@ -1338,7 +1359,7 @@ from: currencies, price_lists, product_variants, variant_prices
 |---|---|---|
 | `product_images_read` | SELECT | `bucket_id='product-images'` |
 | `product_images_insert` / `_update` / `_delete` | INSERT / UPDATE / DELETE | `bucket_id='product-images'` AND `has_permission('catalog.manage')` |
-| `masterdata_images_insert` | INSERT فقط | `bucket_id='product-images'` AND المجلد الأول أحد `brands`, `categories`, `collections` AND `has_permission('masterdata.manage')` |
+| `masterdata_images_insert` [DEV-02] | INSERT فقط | `bucket_id='product-images'` AND المجلد الأول أحد `brands`, `categories`, `collections` AND `has_permission('masterdata.manage')` |
 | `expense_receipts_read` | SELECT | `bucket_id='expense-receipts'` AND `has_any_permission[finance.view,finance.expenses,accounting.view]` AND المجلد الأول رقم AND `can_access_branch(folder1)` |
 | `expense_receipts_insert` / `_update` / `_delete` | INSERT / UPDATE / DELETE | `bucket_id='expense-receipts'` AND `has_permission('finance.expenses')` AND المجلد الأول `^[0-9]+$` AND `can_access_branch(folder1, operate)` |
 
@@ -1426,3 +1447,27 @@ from: currencies, price_lists, product_variants, variant_prices
 **ملاحظة created_at:** لا تُفسَّر قيمة `created_at` للصفوف الموجودة قبل migration على أنها تاريخ إنشاء دقيق؛ إنها تقدير من `updated_at` وقت التعبئة. الصفوف الجديدة تستخدم `now()` افتراضياً.
 
 **إعادة المطابقة مع القاعدة في 2026-11-27:** Views 20، دوال public 57، دوال erp 105، فهارس public 587، Triggers public 286، CHECK public 164، سياسات Storage 9، سياسات RLS في public 460، و`error_codes` 29. الأعداد تحققت بقراءة catalog؛ اختبارات السلوك والصلاحيات المذكورة في سجل التسليم لم تُنفّذ بعد.
+
+
+## 16) تفاصيل DEV-03 (CAT-02 backend) — 2026-11-30
+
+طُبّقت migration `dev03_01_cat02_save_product_definition` و`dev03_02_cat02_seed_t43` على مشروع الاختبار `mgtkjmkaydqrugvhplci` عبر `apply_migration`. حُذف سطرا `begin;` و`commit;` من 01 و02 فقط عند التطبيق لأن الأداة تغلّف المعاملة؛ ولم تُنفّذ كتلة cleanup في 02. إصدارات migrations المسجلة في Supabase: `20261201013159` و`20261201013220`.
+
+| Migration | المضمون | الحالة |
+|---|---|---|
+| `dev03_01_cat02_save_product_definition` (version `20261201013159`) | `public.save_product_definition(bigint, timestamptz, jsonb)` مع مساعدتي `erp.sync_product_links` و`erp.jsonb_ids` وإضافة `error_codes.ERP30` | مطبَّق + مختبَر SQL؛ غير متحقَّق REST/JWT |
+| `dev03_02_cat02_seed_t43` (version `20261201013220`) | بيانات اختبار T43 في جداول مرجعية حية باستخدام رموز `T43_*` وslugs `t43-*` | مطبَّق؛ cleanup لم يُنفَّذ |
+
+**ملفات SQL المرجعية:** [README وترتيب التشغيل والحالة](pending_migrations/README.md)، [00 التشخيص للقراءة فقط](pending_migrations/00_diagnostics_readonly.sql)، [01 RPC الحفظ](pending_migrations/01_cat02_save_product_definition.sql)، [02 seed/cleanup](pending_migrations/02_cat02_seed_and_cleanup.sql)، [03 اختبارات rollback](pending_migrations/03_cat02_tests_rollback.sql)، [03b اختبار deferred supplement](pending_migrations/03b_cat02_tests_deferred_supplement.sql). لا تعِد تشغيلها على قاعدة الاختبار أو الإنتاج دون قرار المالك.
+
+**عقد الحفظ والأخطاء:** تفاصيل الحمولة والإرجاع وERP16/ERP22/ERP30 موثقة في `SUPABASE_API_INTEGRATION.md`؛ لا تكرر العقد هنا.
+
+**ملاحظات وحدود الإثبات:**
+- رمز التزامن يغطي رأس المنتج وما يمر عبر `save_product_definition` فقط؛ تعديل جداول الأبناء مباشرة لا يرفع `products.updated_at`.
+- مقارنة `updated_at` تتم بدقة ميلي ثانية لتوافق Flutter Web/JavaScript.
+- `descriptive.materials = []` مقبولة وفق نص `erp.check_materials_total` الذي يقبل المجموع 0 أو 100؛ لم تُختبر هذه الحالة عملياً.
+- Seed T43 بيانات اختبار في جداول مرجعية حية؛ لا تُدرج سجلات T43 ضمن §8–§10. التنظيف موثق في قسم cleanup بملف seed لكنه لم يُنفَّذ.
+- `trg_materials_total` و`trg_check_color_components` من نوع CONSTRAINT TRIGGER مؤجّل `DEFERRABLE INITIALLY DEFERRED`؛ تُقيَّم عند COMMIT، لذلك قد يظهر خطأ النسب بعد عودة الدالة وتُلغى المعاملة كلها.
+- اختبار T4 في `03_cat02_tests_rollback.sql` فشل لأن الاختبار توقع رفضاً فورياً قبل COMMIT بينما triggers مؤجلة؛ الملحق `03b` عالج ذلك باستخدام `SET CONSTRAINTS ALL IMMEDIATE`، ونجح اختبار T4 ضمن مجموعة الاختبارات الإضافية. هذا عيب في توقيت الاختبار الأصلي، وليس دليلاً على فشل الدالة.
+- 03 الأصلي وصل إلى T4؛ أسطر NOTICE لم تُلتقط: `TODO(نتيجة من المستخدم)`. الملحق 03b نجح بعلامة `SUPPLEMENTAL_ALL_PASS`، بما يشمل T1/T2/T2b/T8/T9/T3/T4/T5/T6/T6b/T7.
+- الحالة الإجمالية: **مطبَّق + مختبَر على مستوى SQL بدور authenticated — غير متحقَّق (لا REST/JWT، ولا اختبار ERP16 بمستخدم يفتقد `catalog.manage`).**
