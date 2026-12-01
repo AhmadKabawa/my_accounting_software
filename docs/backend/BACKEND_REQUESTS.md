@@ -235,7 +235,7 @@
 ## B-42 — RPC ذري لحفظ تعريف المنتج (عالية — **مطبَّق + مختبَر SQL؛ غير متحقَّق REST/JWT**)
 
 - **التنفيذ على مشروع الاختبار mgtkjmkaydqrugvhplci بتاريخ 2026-11-30:** public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) returns jsonb، SECURITY INVOKER، EXECUTE لـ authenticated فقط ولا anon. أُضيفت المساعدتان erp.sync_product_links(text,bigint,bigint[]) وerp.jsonb_ids(jsonb) (INVOKER).
-- **Migration:** dev03_01_cat02_save_product_definition؛ الإصدار/الطابع الزمني الدقيق: TODO(نتيجة من المستخدم).
+- **Migration:** dev03_01_cat02_save_product_definition؛ إصدار migration المسجل في Supabase: `20261201013159`.
 - **العقد:** الأقسام الاختيارية هي header, categories, genders, size_groups, sizes, colors, descriptive, attributes, option_values. القسم المرسل يمثل الحالة الكاملة لذلك القسم. ألوان جديدة تستخدم temp_id ويعيد الخادم color_id_map.
 - **قيود الحمولة:** تُرفض الأقسام العليا غير المعروفة بـERP22، وكذلك header.status وheader.variant_key. لا يُرسل العميل حقولاً أو أقساماً خارج العقد. المقارنة مع p_expected_updated_at بدقة ميلي ثانية؛ تعارض النسخة يرجع ERP30 PRODUCT_VERSION_CONFLICT.
 - **نتائج الاختبار:** 03 الأصلي وصل T4 ثم فشل اختبار T4 لأن constraint triggers مؤجلة إلى COMMIT؛ المعاملة ROLLBACK بلا أثر. الملحق 03b نجح بالكامل: T1/T2/T2b/T8/T9/T3/T4/T5/T6/T6b/T7. الاختبارات تمت بدور authenticated على مستوى SQL فقط؛ لا REST/JWT ولا اختبار ERP16 بمستخدم بلا catalog.manage.
@@ -246,7 +246,7 @@
 - **المطلوب:** توفير بيانات اختبارية قابلة لإعادة الإنشاء: attributes وربطها بنوع منتج اختباري، مجموعة مقاسات افتراضية، ألوان، أجناس، وتصنيفات لازمة لتجارب CAT-02.
 - **القيود:** لا تعديل على بيانات حقيقية؛ توثيق طريقة seed/cleanup ومفاتيح السجلات التجريبية. لا يُدعى أن الجداول فارغة حالياً دون فحص حي جديد.
 - **اختبارات القبول:** يمكن اختبار خصائص اختيارية/إلزامية ونسخ مقاسات النوع ومرشحات الجنس والألوان دون الاعتماد على بيانات يدوية غير مستقرة.
-- **التنفيذ:** migration dev03_02_cat02_seed_t43 طُبّقت على مشروع الاختبار بتاريخ 2026-11-30. مفاتيح التعريف T43_* وslugs t43-*. سُجلت أعداد seed في DATA_MODEL §16. كتلة cleanup موجودة في ملف SQL لكنها **لم تُنفَّذ**؛ لا تُعد بيانات الاختبار منظفة.
+- **التنفيذ:** migration dev03_02_cat02_seed_t43 (version `20261201013220`) طُبّقت على مشروع الاختبار بتاريخ 2026-11-30. مفاتيح التعريف T43_* وslugs t43-*. سُجلت أعداد seed في DATA_MODEL §16. كتلة cleanup موجودة في ملف SQL لكنها **لم تُنفَّذ**؛ لا تُعد بيانات الاختبار منظفة.
 - **الحالة:** مطبَّق (قسم seed فقط)؛ يلزم تشغيل cleanup بعد انتهاء الاختبارات وتأكيد عدم المساس ببيانات غير T43.
 
 
@@ -397,8 +397,3 @@
 - **المطلوب:** قرار المالك بشأن نموذج التنفيذ، ثم اختبار وصول JWT لمستخدم يملك costs.view وآخر لا يملكها؛ لا تغيّرها آلياً إلى security_invoker قبل مراجعة أثر السلوك.
 - **الحالة:** مفتوح — مراجعة وقرار مالك؛ أمان عالي.
 
-## B-55 — حسم إلزامية product_variants.unit_id (V16 — جزئي)
-
-- **الدليل D4:** product_variants.unit_id يقبل NULL حالياً، وكذلك size_id وproduct_color_id؛ أما variant_key فهو NOT NULL.
-- **المتبقي:** قرار المنتج: هل يجب أن تكون الوحدة إلزامية في CAT-02 رغم سماح القاعدة بـNULL؟ إذا تقرر ذلك يلزم تعديل constraint/العقد والواجهة واختبارات API. لا تفرض الواجهة الإلزامية قبل القرار.
-- **الحالة:** محسوم جزئياً — nullable في القاعدة؛ قرار الإلزامية مفتوح.
