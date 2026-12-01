@@ -185,6 +185,6 @@
 | B-52 | مفتوح — أولوية متوسطة | إصدار نسخة 03 v2 لتصحيح توقيت اختبار T4 باستخدام `SET CONSTRAINTS ALL IMMEDIATE` قبل assertion؛ لا تعدّل النسخة المرجعية الأصلية. |
 | B-53 | مفتوح — مراجعة أمان عالية | مراجعة أجسام `admin_provision_user(p_branch_ids bigint[])` و`get_party_advance_balance` يدوياً؛ نتيجة D9 heuristic فقط وليست إثبات ثغرة. مراجعة `complete_password_change` و`get_allowed_price_lists` بأولوية أدنى. |
 | B-54 | مفتوح — قرار مالك/أمان | حسم نموذج الأمان للـViews الأربع ذات `security_barrier=true` دون `security_invoker`، ثم اختبار JWT لمستخدم يملك `costs.view` وآخر لا يملكها. |
-| B-55 / V16 | محسوم جزئياً | القاعدة تسمح بـNULL في `product_variants.unit_id` و`size_id` و`product_color_id`، و`variant_key` NOT NULL. قرار المالك المتبقي: هل يجب أن تكون الوحدة إلزامية في CAT-02؟ لا تفرض الواجهة الإلزامية قبل القرار. |
+| V16 | محسوم جزئياً | القاعدة تسمح بـNULL في `product_variants.unit_id` و`size_id` و`product_color_id`، و`variant_key` NOT NULL. قرار المالك المتبقي: هل يجب أن تكون الوحدة إلزامية في CAT-02؟ لا تفرض الواجهة الإلزامية قبل القرار. |
 
 **مطلوب من المالك لاحقاً:** أسطر NOTICE من 03 الأصلي (غير ملتقطة؛ تبقى TODO)، تأكيد إصدارات migrations (المسجلة حالياً في Supabase: `20261201013159` و`20261201013220`)، توفير هويات اختبار JWT/REST تشمل ERP16، قرار B-49 وunit_id وD9 وD10، وتحديد متى/هل تُطبّق هذه التغييرات على الإنتاج. لا تُنفّذ cleanup أو تغييرات إنتاج دون موافقة صريحة.
