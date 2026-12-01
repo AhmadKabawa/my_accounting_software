@@ -87,10 +87,7 @@ void main() {
         ErpErrorKeys.fromCode('ERP30'),
         ErpErrorKeys.productVersionConflict,
       );
-      expect(
-        ErpErrorKeys.productVersionConflict.code,
-        'ERP30',
-      );
+      expect(ErpErrorKeys.productVersionConflict.code, 'ERP30');
       expect(
         ErpErrorKeys.productVersionConflict.key,
         'erp.productVersionConflict',
