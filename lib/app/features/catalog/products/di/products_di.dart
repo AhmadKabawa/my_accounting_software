@@ -4,6 +4,7 @@ import 'package:accounting_software/app/features/catalog/products/data/datasourc
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/products_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/data/datasources/products_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/catalog_lookup_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/product_definition_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/products_repository_impl.dart';
