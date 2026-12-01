@@ -32,10 +32,7 @@ void main() {
     expect(result, isA<ApiSuccess<ProductDefinitionSaveResultModel>>());
     expect(api.requests, hasLength(1));
     expect(api.lastRequest.method, 'POST');
-    expect(
-      api.lastRequest.path,
-      '/rest/v1/rpc/save_product_definition',
-    );
+    expect(api.lastRequest.path, '/rest/v1/rpc/save_product_definition');
     expect(api.lastRequest.body, {
       'p_product_id': 7,
       'p_expected_updated_at': '2026-12-01T10:30:00.123Z',

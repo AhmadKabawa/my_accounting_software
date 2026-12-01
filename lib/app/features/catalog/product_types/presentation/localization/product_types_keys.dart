@@ -170,14 +170,8 @@ enum ProductTypesKeys implements AppKey {
     ar: 'إدارة أنظمة القياس والمجموعات',
     en: 'Manage size systems and groups',
   ),
-  addSizeGroupFromSystem(
-    ar: 'إضافة مجموعة مقاسات',
-    en: 'Add a size group',
-  ),
-  chooseSizeSystem(
-    ar: 'اختر نظام المقاسات',
-    en: 'Choose a size system',
-  ),
+  addSizeGroupFromSystem(ar: 'إضافة مجموعة مقاسات', en: 'Add a size group'),
+  chooseSizeSystem(ar: 'اختر نظام المقاسات', en: 'Choose a size system'),
   noActiveSizeSystems(
     ar: 'لا توجد أنظمة مقاسات نشطة. أضف نظاماً وفعّله أولاً.',
     en: 'No active size systems. Create and activate a system first.',

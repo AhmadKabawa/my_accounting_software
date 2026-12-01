@@ -10,7 +10,10 @@ void main() {
         productId: 7,
         expectedUpdatedAt: updatedAt,
         payload: {
-          'header': {'name': 'Winter jacket', 'slug': 'vaude-winter-jacket-a1b2c3'},
+          'header': {
+            'name': 'Winter jacket',
+            'slug': 'vaude-winter-jacket-a1b2c3',
+          },
           'colors': [
             {'temp_id': 'new-blue', 'name': 'Blue', 'sort_order': 0},
           ],
@@ -21,16 +24,19 @@ void main() {
       expect(command.payload.keys, containsAll(['header', 'colors']));
     });
 
-    test('rejects unknown top-level sections instead of silently dropping them', () {
-      expect(
-        () => ProductDefinitionSaveCommand(
-          productId: 7,
-          expectedUpdatedAt: updatedAt,
-          payload: {'color': []},
-        ),
-        throwsArgumentError,
-      );
-    });
+    test(
+      'rejects unknown top-level sections instead of silently dropping them',
+      () {
+        expect(
+          () => ProductDefinitionSaveCommand(
+            productId: 7,
+            expectedUpdatedAt: updatedAt,
+            payload: {'color': []},
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
 
     test('rejects backend-owned header fields', () {
       for (final field in ['status', 'variant_key']) {
@@ -38,7 +44,9 @@ void main() {
           () => ProductDefinitionSaveCommand(
             productId: 7,
             expectedUpdatedAt: updatedAt,
-            payload: {'header': {field: 'published'}},
+            payload: {
+              'header': {field: 'published'},
+            },
           ),
           throwsArgumentError,
         );

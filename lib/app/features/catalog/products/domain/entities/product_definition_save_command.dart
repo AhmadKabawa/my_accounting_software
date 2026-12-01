@@ -33,7 +33,11 @@ class ProductDefinitionSaveCommand {
     final header = this.payload['header'];
     if (header != null) {
       if (header is! Map<String, Object?>) {
-        throw ArgumentError.value(header, 'payload.header', 'Must be an object');
+        throw ArgumentError.value(
+          header,
+          'payload.header',
+          'Must be an object',
+        );
       }
       if (header.containsKey('status') || header.containsKey('variant_key')) {
         throw ArgumentError(

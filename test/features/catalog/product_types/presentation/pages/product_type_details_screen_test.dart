@@ -314,8 +314,10 @@ void main() {
               };
               expect(find.text(emptyKey.en), findsOneWidget);
               final manageKey = switch (tab) {
-                ProductTypesKeys.attributes => ProductTypesKeys.manageAttributes,
-                ProductTypesKeys.optionSets => ProductTypesKeys.manageOptionSets,
+                ProductTypesKeys.attributes =>
+                  ProductTypesKeys.manageAttributes,
+                ProductTypesKeys.optionSets =>
+                  ProductTypesKeys.manageOptionSets,
                 ProductTypesKeys.careInstructions =>
                   ProductTypesKeys.manageCareInstructions,
                 _ => ProductTypesKeys.manageAttributes,

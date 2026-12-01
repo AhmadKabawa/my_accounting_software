@@ -19,7 +19,9 @@ class ProductDefinitionRemoteDataSourceImpl
     data: {
       'p_product_id': command.productId,
       // Backend compares timestamps at millisecond precision for Flutter Web.
-      'p_expected_updated_at': command.expectedUpdatedAt.toUtc().toIso8601String(),
+      'p_expected_updated_at': command.expectedUpdatedAt
+          .toUtc()
+          .toIso8601String(),
       'p_payload': command.payload,
     },
     fromJson: ProductDefinitionSaveResultModel.fromJson,

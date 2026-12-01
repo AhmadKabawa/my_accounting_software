@@ -13,9 +13,7 @@ class ProductDefinitionSaveResultModel {
   final Map<String, int> colorIdMap;
   final List<String> appliedSections;
 
-  factory ProductDefinitionSaveResultModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory ProductDefinitionSaveResultModel.fromJson(Map<String, dynamic> json) {
     final rawProductId = json['product_id'];
     final productId = rawProductId is int
         ? rawProductId
@@ -25,9 +23,7 @@ class ProductDefinitionSaveResultModel {
         ? DateTime.tryParse(rawUpdatedAt)
         : null;
     if (productId == null || productId <= 0 || updatedAt == null) {
-      throw const FormatException(
-        'Invalid save_product_definition response',
-      );
+      throw const FormatException('Invalid save_product_definition response');
     }
 
     final rawColorMap = json['color_id_map'];

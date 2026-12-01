@@ -217,8 +217,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
               mode: SearchableDropdownMode.panel,
               clearable: false,
             ),
-          if (canManage)
-            ProductTypeCareInstructionsManageButton(cubit: cubit),
+          if (canManage) ProductTypeCareInstructionsManageButton(cubit: cubit),
           if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
               links.isEmpty)
