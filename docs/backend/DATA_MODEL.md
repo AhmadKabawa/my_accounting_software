@@ -1458,6 +1458,8 @@ from: currencies, price_lists, product_variants, variant_prices
 | `dev03_01_cat02_save_product_definition` (version `20261201013159`) | `public.save_product_definition(bigint, timestamptz, jsonb)` مع مساعدتي `erp.sync_product_links` و`erp.jsonb_ids` وإضافة `error_codes.ERP30` | مطبَّق + مختبَر SQL؛ غير متحقَّق REST/JWT |
 | `dev03_02_cat02_seed_t43` (version `20261201013220`) | بيانات اختبار T43 في جداول مرجعية حية باستخدام رموز `T43_*` وslugs `t43-*` | مطبَّق؛ cleanup لم يُنفَّذ |
 
+**ملفات SQL المرجعية:** [README وترتيب التشغيل والحالة](pending_migrations/README.md)، [00 التشخيص للقراءة فقط](pending_migrations/00_diagnostics_readonly.sql)، [01 RPC الحفظ](pending_migrations/01_cat02_save_product_definition.sql)، [02 seed/cleanup](pending_migrations/02_cat02_seed_and_cleanup.sql)، [03 اختبارات rollback](pending_migrations/03_cat02_tests_rollback.sql)، [03b اختبار deferred supplement](pending_migrations/03b_cat02_tests_deferred_supplement.sql). لا تعِد تشغيلها على قاعدة الاختبار أو الإنتاج دون قرار المالك.
+
 **عقد الحفظ والأخطاء:** تفاصيل الحمولة والإرجاع وERP16/ERP22/ERP30 موثقة في `SUPABASE_API_INTEGRATION.md`؛ لا تكرر العقد هنا.
 
 **ملاحظات وحدود الإثبات:**
