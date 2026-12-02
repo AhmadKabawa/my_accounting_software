@@ -34,7 +34,7 @@
 
 ## Not verified / remaining before P1 closure
 
-1. Flutter CI full run (format, analyze, all tests) is the only accepted execution proof. No green run is currently recorded in this report.
+1. Flutter CI run #4147: setup/dependencies and Dart formatting passed; Analyze failed on three errors (missing `encodePathSegment` import, non-constant `RegExp` declared `const`, and a fake `requiresAuth` parameter without a default/required marker). All three were fixed on the current branch head. The test step was skipped after Analyze failed; a fresh full run on the latest head is still required.
 2. Flutter/Dart were not run locally; this environment has no Flutter SDK.
 3. Full CI is still required; no local Flutter/Dart execution or successful GitHub Actions run is recorded.
 5. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
