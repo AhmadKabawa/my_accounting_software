@@ -13,6 +13,6 @@ void registerBarcodesDi() {
     titleKey: ProductBarcodesKeys.barcodesTitle,
     descriptionKey: ProductBarcodesKeys.barcodesDescription,
     anchorId: 'block-03-2',
-    stage: ProductStage.variants,
+    stage: ProductStage.salesUnits,
   ));
 }
