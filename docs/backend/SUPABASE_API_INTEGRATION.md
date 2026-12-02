@@ -7,7 +7,7 @@
 >
 > **مصدر المعلومات:** فحص مباشر لمشروع Supabase
 > `test vaude store with claude` (`mgtkjmkaydqrugvhplci`) وقراءة ملف
-> `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-12-02؛ DEV-03 ودفعة CAT-02/Backend موثقان في DATA_MODEL §16–§17. عقد RPC واختبارات SQL موثقة أدناه، دون اختبار REST/JWT.
+> `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-12-02؛ DEV-03 وB-57/B-60 موثقة في DATA_MODEL §16–§18. عقد B-57 ونتائج SQL موثقة أدناه، دون اختبار REST/JWT.
 >
 > **قاعدة مهمة:** لا تعتبر أي شيء موسوم بـ **\[قرار مطلوب\]** أو
 > **\[تحقق مطلوب\]** عقداً نهائياً قبل إغلاقه.
@@ -1019,6 +1019,22 @@ rate limit إن فُعّل. - `5xx`: خطأ خادم أو قاعدة/شبكة و
 - **الأخطاء:** ERP16 للصلاحية؛ ERP22 للحمولة/الملكية غير الصالحة؛ ERP30 لتعارض النسخة؛ وتمرير 23505/23503/23514 وERP27/ERP28 من القيود وTriggers كما هي.
 - **قيود التزامن:** الرمز يغطي رأس المنتج وما يمر عبر هذه RPC فقط؛ تعديل جداول الأبناء مباشرة لا يحدّث `products.updated_at`. تبديل اسمي لونين داخل حمولة واحدة قد يصطدم مؤقتاً بـUNIQUE ويعيد 23505.
 - **الاختبارات المتاحة:** 03 الأصلي وصل إلى T4 ثم فشل بسبب توقيت CONSTRAINT TRIGGER المؤجل؛ 03b اجتاز T1/T2/T2b/T8/T9/T3/T4/T5/T6/T6b/T7 على SQL. لا توجد أدلة REST/JWT بعد، و`descriptive.materials=[]` لم تُختبر عملياً.
+
+### 8.6 CAT-02 — الحفظ الذري الكامل (B-57)
+
+**الحالة:** مطبق على مشروع الاختبار بتاريخ 2026-12-02 ومختبر SQL؛ REST/JWT غير متحقق. B-42 في §8.5 يبقى متاحاً كما هو للتوافق، لكن CAT-02 تستخدم B-57 حصراً.
+
+- **المسار:** `POST /rest/v1/rpc/save_product_definition_full`.
+- **التوقيع:** `public.save_product_definition_full(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) → jsonb`.
+- **الأمان:** SECURITY INVOKER؛ `erp.require_perm(['catalog.manage'])`؛ EXECUTE لـauthenticated وservice_role وليس anon.
+- **الأقسام العليا:** أقسام B-42 التسعة إضافة إلى `variants, barcodes, product_images, color_images`. لا ترسل `header.status` أو `header.variant_key`.
+- **الذرية:** كل تغييرات قاعدة البيانات للأقسام المرسلة تنفذ ضمن استدعاء RPC واحد؛ فشل أي قسم يعيد جميع تغييرات DB. optimistic concurrency يستخدم `products.updated_at` وERP30 بدقة الميلي ثانية.
+- **دلالات الإرسال:** أقسام B-42 تمثل الحالة الكاملة للقسم المرسل. `variants` و`barcodes` upsert للصفوف المحددة ولا يحذف الغياب منها. المتغير/الباركود يوقف عبر `is_active=false`. صور المنتج/اللون تحذف metadata فقط بعنصر صريح `delete=true`.
+- **توليد الداخلي:** عنصر barcode جديد يمكن أن يرسل `generate_internal=true`, `source='internal'` دون `id/barcode`. يولد B-57 الرمز داخل المعاملة باستخدام `assign_internal_barcode` ويعيد `generated_barcode_map` مع `barcode_id_map`.
+- **الصور وStorage:** ارفع الملف أولاً إلى bucket `product-images` بمسار products/<product_id>/<uuid>.<ext> أو colors/<product_color_id>/<uuid>.<ext>. يتحقق RPC من وجود الملف والمسار. بعد نجاح RPC فقط، احذف المسارات المعادة في `storage_cleanup_paths`; إذا فشل RPC نظف الملفات الجديدة التي رفعتها هذه المحاولة. Storage upload/delete ليسا جزءاً من معاملة PostgreSQL.
+- **الاستجابة:** `product_id, updated_at, color_id_map, variant_id_map, barcode_id_map, generated_barcode_map, product_image_id_map, color_image_id_map, applied, storage_cleanup_paths`.
+- **مهم:** لا تستخدم CAT-02 direct table DML ولا `attach_product_image/attach_color_image/delete_product_image/delete_color_image` أثناء تحرير صفحة التفاصيل؛ استخدم RPC واحداً للحفظ.
+- **اختبارات SQL:** rollback عند فشل SKU وصورة Storage، ERP30، خرائط IDs، generated internal barcode، applied، واختبارات B-60. REST/JWT لم يُختبر بعد.
 
 ------------------------------------------------------------------------
 

@@ -12,7 +12,13 @@ void main() {
         'product_id': 7,
         'updated_at': '2026-12-01T10:30:00.123Z',
         'color_id_map': {'new-blue': 91},
-        'applied': ['header', 'colors'],
+        'variant_id_map': {'new-variant': 92},
+        'barcode_id_map': {'new-barcode': 93},
+        'generated_barcode_map': {'new-barcode': '2999999999991'},
+        'product_image_id_map': {'new-product-image': 94},
+        'color_image_id_map': {'new-color-image': 95},
+        'storage_cleanup_paths': ['products/7/old-image.jpg'],
+        'applied': ['header', 'colors', 'variants', 'barcodes', 'product_images', 'color_images'],
       };
     final command = ProductDefinitionSaveCommand(
       productId: 7,
@@ -21,6 +27,27 @@ void main() {
         'header': {'name': 'Winter jacket'},
         'colors': [
           {'temp_id': 'new-blue', 'name': 'Blue', 'sort_order': 0},
+        ],
+        'variants': [
+          {'temp_id': 'new-variant', 'sku': 'SKU-1'},
+        ],
+        'barcodes': [
+          {
+            'temp_id': 'new-barcode',
+            'variant_temp_id': 'new-variant',
+            'generate_internal': true,
+            'source': 'internal',
+          },
+        ],
+        'product_images': [
+          {'temp_id': 'new-product-image', 'path': 'products/7/new-image.jpg'},
+        ],
+        'color_images': [
+          {
+            'temp_id': 'new-color-image',
+            'product_color_temp_id': 'new-color',
+            'path': 'colors/91/new-image.jpg',
+          },
         ],
       },
     );
@@ -32,7 +59,7 @@ void main() {
     expect(result, isA<ApiSuccess<ProductDefinitionSaveResultModel>>());
     expect(api.requests, hasLength(1));
     expect(api.lastRequest.method, 'POST');
-    expect(api.lastRequest.path, '/rest/v1/rpc/save_product_definition');
+    expect(api.lastRequest.path, '/rest/v1/rpc/save_product_definition_full');
     expect(api.lastRequest.body, {
       'p_product_id': 7,
       'p_expected_updated_at': '2026-12-01T10:30:00.123Z',
@@ -41,10 +68,37 @@ void main() {
         'colors': [
           {'temp_id': 'new-blue', 'name': 'Blue', 'sort_order': 0},
         ],
+        'variants': [
+          {'temp_id': 'new-variant', 'sku': 'SKU-1'},
+        ],
+        'barcodes': [
+          {
+            'temp_id': 'new-barcode',
+            'variant_temp_id': 'new-variant',
+            'generate_internal': true,
+            'source': 'internal',
+          },
+        ],
+        'product_images': [
+          {'temp_id': 'new-product-image', 'path': 'products/7/new-image.jpg'},
+        ],
+        'color_images': [
+          {
+            'temp_id': 'new-color-image',
+            'product_color_temp_id': 'new-color',
+            'path': 'colors/91/new-image.jpg',
+          },
+        ],
       },
     });
     final data = (result as ApiSuccess<ProductDefinitionSaveResultModel>).data;
     expect(data.productId, 7);
     expect(data.colorIdMap, {'new-blue': 91});
+    expect(data.variantIdMap, {'new-variant': 92});
+    expect(data.barcodeIdMap, {'new-barcode': 93});
+    expect(data.generatedBarcodeMap, {'new-barcode': '2999999999991'});
+    expect(data.productImageIdMap, {'new-product-image': 94});
+    expect(data.colorImageIdMap, {'new-color-image': 95});
+    expect(data.storageCleanupPaths, ['products/7/old-image.jpg']);
   });
 }

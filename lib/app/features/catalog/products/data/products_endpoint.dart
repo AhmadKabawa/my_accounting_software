@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 abstract final class ProductsEndpoint {
   static const products = AppEndpoint('/rest/v1/products');
   static const saveProductDefinition = AppEndpoint(
-    '/rest/v1/rpc/save_product_definition',
+    '/rest/v1/rpc/save_product_definition_full',
   );
   static const select =
       'id,name,model_code,status,brands(name),product_types(name),product_categories(is_primary,categories(name)),product_variants(count),product_images(image_url,is_primary)';

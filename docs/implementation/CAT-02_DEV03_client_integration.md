@@ -53,3 +53,37 @@ is the complete desired state for that section.
    model.
 6. Obtain owner approval before any test-user provisioning, cleanup, or
    billable Supabase branch operation.
+
+
+## Backend contract update — B-57/B-60 (2026-12-02)
+
+This section supersedes the B-42-only integration target for CAT-02 while
+preserving the DEV-03 implementation history above.
+
+- The CAT-02 client endpoint is now
+  `POST /rest/v1/rpc/save_product_definition_full`.
+- B-42 `save_product_definition` remains unchanged and is called internally
+  by B-57 for its original sections. Do not change B-42's signature or use it
+  as the CAT-02 page-wide save endpoint.
+- The accepted top-level payload adds `variants`, `barcodes`,
+  `product_images`, and `color_images`. The result adds
+  `variant_id_map`, `barcode_id_map`, `generated_barcode_map`,
+  `product_image_id_map`, `color_image_id_map`, and
+  `storage_cleanup_paths`; `applied` includes every supplied section.
+- Variants and barcodes are upsert lists: omitted rows are not deleted.
+  Variants/barcodes are deactivated with `is_active=false`. Image metadata
+  deletion requires an explicit `delete=true` item. Do not use direct table
+  writes or the separate attach/delete RPCs from the CAT-02 editor.
+- Internal barcode generation is requested inside the atomic save with
+  `generate_internal=true`, `source='internal'`, and no supplied barcode
+  value or existing id. Display the returned value from
+  `generated_barcode_map`.
+- Image bytes are uploaded to Storage before the RPC. If the RPC fails, clean
+  up newly uploaded objects from that attempt. If it succeeds, delete only
+  the paths returned in `storage_cleanup_paths`; never delete before a
+  successful response.
+- B-60 rejects new/changed component links to inactive colors while preserving
+  historical links when `color_id` is unchanged.
+- Both migrations and SQL checks are applied on test project
+  `mgtkjmkaydqrugvhplci`. REST/JWT, ERP16 over PostgREST, and real Storage API
+  cleanup remain unverified. Do not claim production readiness.

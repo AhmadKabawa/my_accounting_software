@@ -1,16 +1,16 @@
 # CAT-02 — برومتات تنفيذ الواجهة (متوازية، منفّذون بلا بيئة Flutter)
 
-أُعدّت بتاريخ 2026-12-02 على أساس فرع `vscode` (commit `b11edb2`). قُرئ: AGENTS.md، مواصفة CAT-02 (R1–R13 وUI-01..05)، UI Build Spec، تحليل التنفيذ، سجل القرارات، دراسة QuickCreate، DEV-03، ARCHITECTURE\_RULES، CORE\_MAP، flutter-ci.yml، اختبارات test/architecture، وكود catalog/products.
+محدّث بتاريخ 2026-12-02 على أساس أحدث `vscode` (commit `e44757d0e31226f0a442917110e2358bd11ccccb`)؛ فرع العمل `integration/cat02-backend-sync`. قُرئ: AGENTS.md، مواصفة CAT-02 (R1–R13 وUI-01..05)، UI Build Spec، تحليل التنفيذ، سجل القرارات، دراسة QuickCreate، DEV-03، ARCHITECTURE\_RULES، CORE\_MAP، flutter-ci.yml، اختبارات test/architecture، وكود catalog/products.
 
 ## 1. ما وجدته في المستودع وأثره على الخطة
 
 - Core للخطوة 1 جاهز (AppStepper، AppChipSelect، AppTabs.dirty، AppColorSwatch.split) ولا مستهلك له بعد.
 - طبقة CAT-01 (قائمة المنتجات: data/domain/presentation ومسار بـquery params) موجودة فعلاً رغم قرار 2أ بتأجيلها ← لا نبنيها، نربط التنقل فقط. وحدة حفظ B-42 (DEV-03: command/result/repository/use case + DI) موجودة ← ننسّق فوقها ولا نكررها.
 - غير موجود: `catalog/shared`، مجلد `details/`، مسارا `/new` و`/:id`، وأي مستهلك لـQuickCreate.
-- كل الخلفية «مبنية على عقد متفق»: B-42 مختبَر SQL فقط، B-57 غير مسلَّم، V1..V16 غير متحققة عبر REST/JWT.
+- B-42 محفوظ للتوافق؛ B-57 `save_product_definition_full` وB-60 trigger مطبقان ومختبران SQL على مشروع الاختبار `mgtkjmkaydqrugvhplci`. REST/JWT غير متحقق، فلا تدّعِ أن التكامل API-verified.
 - CI: push إلى `merge/**` أو `integration/**` أو `vscode` ينسّق Dart ويدفع commit بوت `[skip ci]` ثم `analyze --no-fatal-infos` ثم `flutter test` كاملاً (بما فيه test/architecture). PR يفحص التنسيق دون إلزام. لا Flutter محلياً ← CI هو المُصرِّف الوحيد.
 - `feature_imports_test` يعدّ `catalog` ميزة واحدة فلا يمنع الاستيراد بين catalog/products وcatalog/brands، لكن ADR-0004 وCAT-02 §1.1 يمنعانه ← يُفرض بالمراجعة وبنص البرومتات.
-- **تعارض يحتاج قرارك (لم أحسمه):** UI Build Spec §9.4 وCAT-02 §4.3 يجعلان المتغيرات والباركود والصور فورية، بينما L3 وCAT-02 §11.4 يريدان أن يغطيها الحفظ الذري (B-57). نفّذتُ «فوري» الآن، ولن يُنقل شيء للحفظ الشامل قبل قرارك.
+- **حُسم التعارض:** المتغيرات والباركود وmetadata الصور تُحفظ مع تعريف المنتج عبر زر الحفظ العام B-57. إنشاء المسودة ودورة الحياة منفصلان؛ رفع bytes إلى Storage يسبق RPC، ولا يعني حفظ metadata.
 
 ## 2. التسلسل والتوازي
 
@@ -50,7 +50,7 @@
 3. **الكتابة دون مُصرِّف:** انسخ بنية ميزة مرجعية موجودة (brands/colors للـCRUD، catalog/products للبيانات) بدل الابتكار؛ أنواع صريحة، بلا dynamic وبلا generics معقدة، ملفات صغيرة، imports لما تستعمله فقط. ممنوع: freezed/json\_serializable/hive\_generator/build\_runner وأي ملف مولَّد؛ ممنوع إضافة حزم أو لمس pubspec.yaml/pubspec.lock (إلا إن نص برومتك صراحة)؛ الكيانات Equatable مكتوبة يدوياً وfromJson يدوي. لا تعدّل ملفات لا تخصك.
 4. **قواعد المشروع:** Core أولاً (CORE\_MAP ثم الكود)؛ `context.ui` للألوان والمقاسات (لا أرقام ولا Colors.\* ولا Icon/TextFormField خام)؛ كل نص AppKey بعربي وإنجليزي (أضف قيماً إلى enum مجلدك المهيَّأ؛ لا تنشئ enum جديداً ولا تلمس key\_registry)؛ الشرطة «—» عبر مفتاح Core موجود (CommonKeys…) لا نص حرفي؛ أخطاء ExceptionMapper ← Failure ← AppKey؛ لا BuildContext بعد await؛ أغلق الاشتراكات؛ لا Dio داخل Feature ولا شبكة داخل Widget؛ RTL/LTR وفاتح/داكن؛ SKU والباركود وslug LTR. كل بلوك ينشر إلى ProductPreviewHub شريحته وStepStatusSlice لخطوته وفق عقد P1.
 5. **الحدود:** لا استيراد presentation/data/cubit بين مجلدات catalog الفرعية (brands، colors…) ولا بين مجلدات details المتجاورة؛ التواصل عبر عقود details/shared (P1) أو Core أو ملف routes. ممنوع لمس بعد P1: key\_registry.dart، app\_di.dart، route\_registry.dart، products\_routes.dart، details/shared/\*، فإن احتجت تغييراً فيها فاطلبه في وصف PR. أي تعديل Core تضيف توثيقه بإلحاق قسم بعنوان مميز في آخر CORE\_MAP وCORE\_USAGE (تفادياً للتعارض).
-6. **حالة الإثبات:** لا وصول لك إلى Supabase؛ لا تنشئ بيانات ولا مستخدمين. اختبر بـfakes يدوية ووثّق ما لم يُتحقق. وسم عملك: implemented against agreed backend contract؛ وبوابات REST/JWT: pending backend delivery/verification. لا تدّعِ تحقق RLS أو RPC أو trigger.
+6. **حالة الإثبات:** لا تنفذ migrations ولا تعدل قاعدة Supabase من مهام UI. اعمل مقابل العقد المطبق أدناه واختبر بـfakes يدوية. B-57/B-60 مختبران SQL فقط؛ REST/JWT وStorage API pending verification. لا تدّعِ تحقق RLS أو RPC عبر HTTP أو trigger عبر REST.
 7. **متى تتوقف:** فقط عند قرار منتج جديد أو تناقض بين وثيقتين لا يحسمه ترتيب المراجع. غير ذلك اختر وفق القرارات المسجلة ودوّن اختيارك تحت «قرارات اتخذتُها» في PR.
 8. **تقرير PR:** ما نُفِّذ، الملفات، الاختبارات، رابط/SHA آخر run أخضر، ما لم يُنفَّذ أو لم يُتحقق، والبنود المفتوحة (وتُضاف إلى docs/OPEN\_DECISIONS.md إن كانت قراراً مفتوحاً).
 
@@ -60,10 +60,10 @@
 | --- | --- | --- |
 | 1 | عقد أولاً: P1 يهيّئ كل مشترك (مجلدات، enums مفاتيح، DI، placeholders البلوكات، المسارات) | منفّذو الموجة 1 لا يلمسون ملفاً مشتركاً ← توازٍ بلا تعارض |
 | 2 | وحدة الملكية = بلوكات Figma (01.1…05.1)؛ البلوك 01.6 (slug والأصالة) يملكه P4 لأنه يحرّر header | لا محرران لحقل واحد |
-| 3 | الحفظ الشامل يرسل الأقسام المعدلة (dirty) فقط عبر use case DEV-03 (B-42)؛ المتغيرات والباركود والصور ودورة الحياة فورية | B-57 لاحقاً دون تغيير واجهة المنسق |
+| 3 | زر واحد يرسل الأقسام المحملة/المعدلة عبر use case DEV-03 إلى B-57؛ variants/barcodes/image metadata ضمن المعاملة؛ draft/lifecycle منفصلان | لا حفظ جزئي ولا كتابة مباشرة من التبويبات |
 | 4 | أقسام الحفظ تُنشأ كسولاً وتبقى حية حتى مغادرة الصفحة | تبديل التبويب لا يمسح dirty |
 | 5 | تعارض ERP30: تبقى تعديلات المستخدم، يتوقف الحفظ، وزر وحيد «إعادة تحميل وتجاهل تعديلاتي» بتأكيد | لا كتابة فوق نسخة أحدث |
-| 6 | المعالج عبر create\_product\_draft (المسار A) مع p\_copy\_size\_groups=true وp\_copy\_sizes=true | وراثة كاملة مقترحة يقلّصها المستخدم في تبويب المقاسات؛ ثابت واحد يُغيَّر |
+| 6 | المعالج عبر create\_product\_draft (المسار A) مع p\_copy\_size\_groups=true وp\_copy\_sizes=false | تُنسخ مجموعات النوع فقط؛ المستخدم يختار المقاسات صراحةً |
 | 7 | UI-02: بعد الإنشاء لا نسخ ولا حذف تلقائي للمقاسات أبداً | لوحة «الحالي مقابل المقترح» في P6 |
 | 8 | الإضافة السريعة: Adapter مسجَّل إن وُجد، وإلا push إلى شاشة CAT-07 المالكة وrefresh عند العودة؛ لا Adapters جديدة قبل اعتماد Step 0 | الحالة محفوظة لأن صفحة المنتج تبقى تحت المكدس |
 | 9 | المنتقيات: brands وcategories خادمياً بترقيم؛ types وgenders وcountries محلياً؛ التصنيفات قائمة بحث مسطحة بمسار «أب › ابن» + أساسي واحد | لا شجرة في v1 |
@@ -76,6 +76,18 @@
 | 16 | الخطوات الثماني: كل بلوك ينشر StepStatusSlice وP12 يجمعها (الخطوة 7 من ثلاثة مصادر: صور، وصفي، خصائص) |  |
 | 17 | لا أكواد مولَّدة ولا حزم جديدة (عدا barcode في P15) | لعدم وجود build\_runner محلياً |
 
+## 4.1 عقد Backend الحالي الملزم لكل منفذي P1–P16
+
+- نقطة الحفظ: `POST /rest/v1/rpc/save_product_definition_full`؛ لا تستخدم `save_product_definition` (B-42) كحفظ CAT-02 الشامل، ولا تكرر منطقاً موازياً له.
+- الأقسام العليا: `header, categories, genders, size_groups, sizes, colors, descriptive, attributes, option_values, variants, barcodes, product_images, color_images`. يمنع إرسال `header.status` و`header.variant_key`.
+- أقسام B-42 (ومنها colors) تمثل الحالة الكاملة للقسم عند إرسالها. `variants` و`barcodes` قوائم upsert ولا يحذف الغياب منها؛ أوقف السجل بـ`is_active=false`. صور metadata تحذف بعنصر صريح `delete=true`.
+- المتغير الجديد يرسل `temp_id`، ويمكن ربطه بـ`product_color_temp_id`. استهلك `color_id_map` و`variant_id_map` بعد نجاح RPC.
+- الباركود الداخلي: أرسل `generate_internal=true` و`source='internal'` دون `id/barcode`; اقرأ القيمة المولدة من `generated_barcode_map`. لا تستدعِ `assign_internal_barcode` منفصلة من واجهة CAT-02.
+- الصور: ارفع bytes أولاً إلى bucket `product-images` ثم أرسل المسار والmetadata إلى RPC. عند الفشل نظف الملفات الجديدة لهذه المحاولة؛ بعد النجاح احذف فقط `storage_cleanup_paths`. لا تستدعِ attach/delete RPCs المنفصلة من شاشة التفاصيل.
+- نتيجة الحفظ تحتوي `product_id, updated_at, color_id_map, variant_id_map, barcode_id_map, generated_barcode_map, product_image_id_map, color_image_id_map, applied, storage_cleanup_paths`. لا تعرض Saved ولا تمسح dirty قبل نجاح الاستجابة.
+- B-60 يمنع INSERT أو تغيير `color_id` إلى لون غير فعال؛ تعديل حقول رابط تاريخي دون تغيير color_id مسموح. لا تحذف أو تفصل الروابط القديمة.
+- B-57/B-60 مختبران SQL فقط؛ REST/JWT وStorage API غير مثبتة. نفّذ fakes للاختبارات، وسجّل البوابات الحية pending. لا تعدّل ACL المباشرة لجداول أخرى ولا تنفذ migrations من مهام UI.
+
 ## 5. البرومتات
 
 ### P1 — العقود والهيكل التأسيسي (الخطوة 3، الجزء المعماري)
@@ -85,7 +97,7 @@
 - **الهدف:** عقود ومخطط ملكية يتيحان لـP3–P13 العمل بالتوازي دون لمس ملف مشترك. لا واجهات مرئية سوى placeholders صادقة (AppEmptyState بمفتاح «قيد التنفيذ»، بلا أزرار).
 - **نفّذ:**
   1. هيكل `lib/app/features/catalog/products/details/` بمجلدات: shared، shell، preview، wizard، basic، colors، sizes، variants، barcodes، descriptive، attributes، images، publish؛ لكل مجلد (عدا shared) domain/data/di/presentation(cubit،sections،localization).
-  2. `details/shared/`: واجهة **ProductSection** (isDirty، dirtyChanges، validate() ← SectionIssue(sectionKey، fieldKey?، AppKey)، buildPayload() ← Map بمفاتيح B-42 للقسم كاملاً، onSaved(applied)، discard())؛ **ProductSectionKey** {header،sizes،colors،descriptive،attributes}؛ **ProductDraftRegistry** (register/unregister/dirtyKeys/collect)؛ **ProductDraftCoordinatorCubit** (SaveStatus: idle/saving/saved/conflict/error + dirtyCount + issues + setBaseline): يستعمل use case DEV-03 ولا يكرره؛ يرسل الأقسام dirty فقط؛ expectedUpdatedAt كما استُلم دون إعادة تنسيق؛ لا إرسال مع issues حاجبة أو بلا dirty؛ بعد النجاح onSaved لكل قسم وتوزيع color\_id\_map وخط أساس جديد وحدث SaveCompleted؛ ERP30 ← conflict مع بقاء التعديلات؛ بقية الأخطاء ← Failure ← AppKey مع sectionKey عند معرفته؛ **ProductDetailsEvents** (SaveCompleted، StatusChanged، VariantsChanged، ImagesChanged، BarcodesChanged)؛ **ProductPreviewHub** وشرائح مغلقة (Identity، Colors، Sizes، Variants، Images، Barcodes، StepStatus، Review)؛ **ProductDetailsScope** (productId، readOnly، canManage، أقسام كسولة تبقى حية: ensure(key، factory))؛ **ProductDetailsLocation** (tab، section، anchor؛ مفاتيح L2 الستة؛ غير صالح ← basic)؛ **ProductStage** وخريطة المراحل الخمس والمجموعات الثلاث للمرحلة 1 (UI spec §10)؛ **ProductBlockSpec** (id، tab، section، appliesImmediately، order، builder).
+  2. `details/shared/`: واجهة **ProductSection** (isDirty، dirtyChanges، validate() ← SectionIssue(sectionKey، fieldKey?، AppKey)، buildPayload() ← Map بمفاتيح B-57 للقسم، onSaved(applied)، discard())؛ **ProductSectionKey** {header،categories،genders،sizeGroups،sizes،colors،descriptive،attributes،variants،barcodes،productImages،colorImages}؛ **ProductDraftRegistry** (register/unregister/dirtyKeys/collect)؛ **ProductDraftCoordinatorCubit** (SaveStatus: idle/saving/saved/conflict/error + dirtyCount + issues + setBaseline): يستعمل use case DEV-03 ولا يكرره؛ يرسل الأقسام dirty فقط؛ expectedUpdatedAt كما استُلم دون إعادة تنسيق؛ لا إرسال مع issues حاجبة أو بلا dirty؛ بعد النجاح onSaved لكل قسم وتوزيع كل خرائط ID وgenerated\_barcode\_map، وتنفيذ storage\_cleanup\_paths بعد نجاح RPC، وخط أساس جديد وحدث SaveCompleted؛ ERP30 ← conflict مع بقاء التعديلات؛ بقية الأخطاء ← Failure ← AppKey مع sectionKey عند معرفته؛ **ProductDetailsEvents** (SaveCompleted، StatusChanged، VariantsChanged، ImagesChanged، BarcodesChanged)؛ **ProductPreviewHub** وشرائح مغلقة (Identity، Colors، Sizes، Variants، Images، Barcodes، StepStatus، Review)؛ **ProductDetailsScope** (productId، readOnly، canManage، أقسام كسولة تبقى حية: ensure(key، factory))؛ **ProductDetailsLocation** (tab، section، anchor؛ مفاتيح L2 الستة؛ غير صالح ← basic)؛ **ProductStage** وخريطة المراحل الخمس والمجموعات الثلاث للمرحلة 1 (UI spec §10)؛ **ProductBlockSpec** (id، tab، section، order، builder)؛ كل بيانات الأقسام تحفظ عبر B-57، ولا توجد خاصية appliesImmediately..
   3. بلوكات placeholder بأسماء ومسارات ثابتة (الصنف ← المجلد ← المالك): 01.1 BasicInfoBlock ← basic ← P4؛ 01.2 CatalogPlacementBlock ← basic ← P4؛ 01.6 AdvancedSettingsBlock ← basic ← P4؛ 01.3 DescriptiveClassificationBlock وكذلك 01.4 MaterialsCompositionBlock ← descriptive ← P9؛ 01.5 TypeAttributesBlock ← attributes ← P10؛ 02.1 ColorPaletteBlock و02.2 AddColorBlock ← colors ← P5؛ 02.3 SizesSelectionBlock ← sizes ← P6؛ 03.1 VariantsBlock ← variants ← P7؛ 03.2 BarcodesBlock ← barcodes ← P8؛ 04.1 ImagesBlock ← images ← P11؛ 05.1 ReviewBlock ← publish ← P12؛ و**ProductPreviewColumn** ← preview ← P13 (يركّبه P3). وضع كل بلوك (يُحفظ مع التعريف / فوري) في ProductBlockSpec.
   4. لكل مجلد مالك: enum مفاتيح مبذور (قيمة واحدة على الأقل) ومسجَّل في key\_registry ضمن كتلة تعليق `// CAT-02 details`، ودالة `register<Owner>Di()` فارغة تُستدعى مرة واحدة من DI المنتجات.
   5. المسارات: `/catalog/products/new` و`/catalog/products/:id?tab=&section=` في ProductsRoutes وproducts\_go\_routes بصفحات placeholder؛ حارس المسارات: قراءة لأي authenticated (D-02-04) مع اختبار؛ تحقق من ربط onAdd/onRowTap في قائمة CAT-01 (push) وعودة الـquery.

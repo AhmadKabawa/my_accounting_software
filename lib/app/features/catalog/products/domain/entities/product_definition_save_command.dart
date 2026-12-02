@@ -21,13 +21,17 @@ class ProductDefinitionSaveCommand {
       'descriptive',
       'attributes',
       'option_values',
+      'variants',
+      'barcodes',
+      'product_images',
+      'color_images',
     };
     final unknown = this.payload.keys.toSet().difference(allowedSections);
     if (unknown.isNotEmpty) {
       throw ArgumentError.value(
         unknown,
         'payload',
-        'Contains sections not supported by save_product_definition',
+        'Contains sections not supported by save_product_definition_full',
       );
     }
     final header = this.payload['header'];

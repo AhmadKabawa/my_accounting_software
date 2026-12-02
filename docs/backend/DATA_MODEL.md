@@ -1,6 +1,6 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
 
-> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§17 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
+> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§17 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`, `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
 
 ## الفهرس
@@ -22,6 +22,7 @@
 15. سجل تغييرات CAT-07
 16. تفاصيل DEV-03 (CAT-02 backend)
 17. مطابقة CAT-02/Backend بتاريخ 2026-12-02
+18. B-57 الحفظ الكامل وB-60 حماية الألوان — 2026-12-02
 
 ---
 
@@ -33,6 +34,7 @@
 | DEV-02 | 2026-11-27 | CAT-07: صور البيانات الأساسية والإحصاءات وحماية التصنيفات وأهداف الخصم وصيغ slug | `cat07_01`–`cat07_04c` | `storage.objects.masterdata_images_insert`, `brands.created_at`, `colors.created_at`, `brand_stats`, `color_stats`, `v_color_usage`, `trg_categories_no_cycle`, `ix_discount_targets_target`, `trg_guard_discount_target_ref`, `brands_slug_format_check`, `categories_slug_format_check`, `ux_pt_size_groups_one_default` | مطبَّق؛ اختبارات API/JWT المطلوبة ما زالت مفتوحة | §15 |
 | DEV-03 | 2026-11-30 | CAT-02: حفظ تعريف المنتج وإضافة ERP30 وبيانات seed T43 | `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43` | `public.save_product_definition`, `erp.sync_product_links`, `erp.jsonb_ids`, `error_codes.ERP30` | مطبَّق + مختبَر SQL — غير متحقَّق (لا REST/JWT) | §16 |
 | DEV-04 | 2026-12-02 | CAT-02/Backend: مصدر الباركود، usage views، مسارات الصور، ERP01، قرار Views التكلفة، وإنشاء مسودة W2 | `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft` | `barcodes.source`, `assign_internal_barcode`, `v_tag_usage`, `v_sport_usage`, `attach_product_image`, `attach_color_image`, `create_product_draft` | مطبَّق بنيوياً؛ اختبارات SQL لـcreate_product_draft؛ REST/JWT غير متحقق | §17 |
+| DEV-05 | 2026-12-02 | CAT-02: B-57 للحفظ الذري الكامل وB-60 لمنع ربط لون غير فعال | `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values` | `save_product_definition_full`, `guard_active_color_component`, `trg_guard_active_color_component` | مطبق + مختبر SQL؛ REST/JWT غير متحقق | §18 |
 
 ---
 
@@ -1637,3 +1639,64 @@ public.create_product_draft(
 | الطباعة والمسح | لا يثبت schema تنفيذ أجهزة | ميزتان ضمن V1 | تطبيق/Platform لم يُنفذ بعد |
 
 **مهم:** لم يُجرَ استعلام جديد إلى Supabase ضمن هذا الفرع لأنه توثيق فقط. يعتمد وصف البنية الحية أعلاه على مطابقة DATA_MODEL المؤرخة 2026-12-02؛ لا يعلن هذا التحديث عدم وجود فروقات حية أحدث من ذلك التاريخ. أي فحص لاحق يثبت فرقاً يجب أن يسجل هنا صراحةً، لا أن يغير توصيف المخطط بصمت.
+
+
+## 18) B-57 الحفظ الذري الكامل وB-60 حماية مكونات الألوان — 2026-12-02
+
+### 18.1 migrations المطبقة على مشروع الاختبار
+
+| الإصدار | migration | الأثر |
+|---|---|---|
+| 20261202204531 | `b60_guard_new_inactive_color_component_links` | trigger يرفض روابط color_id الجديدة إلى لون غير فعال |
+| 20261202204922 | `b57_atomic_product_definition_full_save` | RPC الحفظ الكامل `save_product_definition_full` |
+| 20261202205034 | `b57_preserve_variant_option_identity_and_default` | مزامنة variant_option_values دون حذف مجموعات الخيارات غير المرسلة؛ تأجيل default حتى حل الألوان المؤقتة |
+| 20261202205247 | `b57_report_applied_sections_and_safe_storage_cleanup` | خرائط النتيجة ومسارات Storage القديمة غير المستخدمة |
+| 20261202210118 | `b57_include_all_sections_in_applied_response` | إضافة أقسام B-57 إلى applied حتى للقوائم الفارغة |
+| 20261202210252 | `b57_generate_internal_barcode_inside_atomic_save` | توليد الباركود الداخلي داخل معاملة الحفظ |
+| 20261202210311 | `b57_return_generated_internal_barcode_values` | إرجاع القيمة المولدة مع خريطة المعرفات |
+
+### 18.2 عقد الحفظ الكامل
+
+```sql
+public.save_product_definition_full(
+  p_product_id bigint,
+  p_expected_updated_at timestamptz,
+  p_payload jsonb
+) returns jsonb
+```
+
+- SECURITY INVOKER؛ `search_path=public, pg_temp`؛ يستدعي `erp.require_perm(array['catalog.manage'])`.
+- EXECUTE لـ`authenticated` و`service_role`؛ لا EXECUTE لـ`anon`.
+- يحتفظ B-42 `public.save_product_definition` كما هو للتوافق. B-57 يستدعي B-42 داخلياً للأقسام الأساسية/الألوان، ثم يطبق بقية أقسام CAT-02 في نفس معاملة استدعاء PostgREST.
+- الأقسام العليا المسموحة: `header, categories, genders, size_groups, sizes, colors, descriptive, attributes, option_values, variants, barcodes, product_images, color_images`.
+- الرأس لا يقبل `status` أو `variant_key`؛ هذان حقلا Backend/دورة حياة.
+- أقسام B-42 المرسلة تمثل الحالة الكاملة للقسم. عند إرسال `colors` يجب إرسال مجموعة ألوان المنتج كاملة؛ B-42 يزيل اللون غير المرسل ما لم تمنع علاقة FK ذلك.
+- `variants` و`barcodes` قوائم upsert للصفوف المذكورة فقط؛ لا يعني غياب صف حذفَه. إيقاف المتغير/الباركود يتم عبر `is_active=false`. لا يوجد حذف فعلي للمتغير في B-57.
+- عنصر المتغير يقبل `id` أو `temp_id`، وSKU/اسم المتغير/الوحدة/المقاس، و`product_color_id` أو `product_color_temp_id`، وحالة النشاط والافتراضي، و`option_values` على مستوى المتغير. لا يرسل العميل `variant_key`؛ trigger يحسبه.
+- `variant_option_values` يحافظ على الصفوف التابعة لـoption_set غير الموجودة في payload؛ المجموعات المرسلة فقط تُزامن. هذا دعم Backend، ولا يرفع قرار X-05 المؤجل لواجهة v1 تلقائياً.
+- الباركود يقبل `variant_id` أو `variant_temp_id`، ويدعم المصنع/الداخلي فقط، وأنواع الترميز المقيدة بـCHECK. `generate_internal=true` مع `source='internal'` وبدون `id/barcode` يستدعي `assign_internal_barcode` داخل المعاملة؛ يعيد `generated_barcode_map` و`barcode_id_map`. لا تستدعِ الدالة المنفصلة من CAT-02 خارج الحفظ العام.
+- صور المنتج/اللون تحفظ metadata فقط. `delete=true` يحذف metadata صراحة؛ غياب عنصر الصورة لا يحذفه. مسارات الصور يجب أن تكون في bucket `product-images` وموجودة قبل RPC. بايتات الملفات ليست جزءاً من معاملة PostgreSQL.
+- الاستجابة: `product_id, updated_at, color_id_map, variant_id_map, barcode_id_map, generated_barcode_map, product_image_id_map, color_image_id_map, applied, storage_cleanup_paths`. `applied` يعكس كل قسم أُرسل، حتى إذا كانت قائمته فارغة.
+- `storage_cleanup_paths` يحتوي المسارات القديمة التي لم تعد مشاراً إليها من `product_images` أو `color_images` بعد نجاح تعديل metadata. العميل يحذفها من Storage بعد نجاح RPC فقط. إذا فشلت RPC، ينظف العميل ملفات الرفع الجديدة لهذه المحاولة.
+- تزامن الرأس عبر B-42/ERP30 بدقة الميلي ثانية. فشل أي كتابة DB داخل B-57 يلغي كامل معاملة DB.
+
+### 18.3 حماية اللون غير الفعال
+
+- الدالة `erp.guard_active_color_component()` والـ trigger `trg_guard_active_color_component` على `public.product_color_components`، BEFORE INSERT OR UPDATE OF color_id.
+- عند INSERT أو تغيير `color_id`، يقرأ trigger `colors.is_active` مع `FOR SHARE` ويرفض اللون غير الفعال برسالة ERP22.
+- عند UPDATE لا يغير `color_id`، لا يعيد فحص النشاط؛ يسمح بتعديل نسبة/اسم جزء/ترتيب ارتباط تاريخي حتى لو أصبح اللون غير فعال لاحقاً.
+- لا يمنع إيقاف اللون نفسه ولا يحذف الارتباطات القديمة؛ يرفض فقط إنشاء رابط جديد/تغيير الرابط إلى لون غير فعال.
+
+### 18.4 الصلاحيات ومسارات الكتابة المباشرة
+
+- جداول `product_variants`, `variant_option_values`, `barcodes`, `product_images`, `color_images`, `product_colors`, `product_color_components` ما زالت تمنح authenticated امتيازات DML مباشرة. سياسات RLS الحالية تفرض `catalog.manage` على الكتابة؛ القراءة عامة للمستخدم authenticated حسب السياسات المقروءة.
+- لم تُلغَ امتيازات DML العامة لأن هذه الجداول قد تكون مستخدمة من مسارات أخرى. لكن ذلك يعني أن atomicity هنا عقد CAT-02 عبر RPC وليس حظراً شاملاً لكل كاتب في النظام. يجب ألا تستخدم CAT-02 REST table writes أو دوال attach/delete الفورية لتعديل الصفحة.
+- B-57 وB-60 مطبقان على مشروع الاختبار `mgtkjmkaydqrugvhplci` فقط. لم يثبت REST/JWT حتى تاريخ هذه المطابقة؛ لا تساوي نتيجة SQL إثبات API.
+
+### 18.5 أدلة SQL وحدودها
+
+- B-57: اختبار فشل SKU مكرر مع rollback لرأس المنتج؛ اختبار ERP30؛ اختبار خرائط الألوان/المتغيرات المؤقتة؛ اختبار الباركود الداخلي المولد مع خرائط القيمة/المعرف داخل transaction ثم rollback؛ اختبار صورة غير موجودة في Storage يثبت rollback؛ اختبار `applied` للأقسام الجديدة.
+- B-60: رفض INSERT بلون غير فعال؛ قبول تحديث ارتباط تاريخي دون تغيير `color_id`.
+- اختبارات التجربة داخل معاملات منتهية بـROLLBACK؛ لا صفوف اختبار دائمة أُنشئت.
+- توجد بيانات حالية تعتمد على لون أبيض غير فعال في روابط تاريخية؛ بقيت دون حذف أو تعديل.
+- المتبقي: PostgREST/Auth JWT بأدوار مخولة وغير مخولة، واختبار Storage API، وتدقيق جميع مستهلكي DML المباشر قبل أي تغيير ACL عام.

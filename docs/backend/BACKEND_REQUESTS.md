@@ -512,16 +512,21 @@
 
 ## CAT-02 — ملخص حالة عقود Backend وفق قرارات المالك (2026-12-02)
 
-### B-57 — توسيع RPC الحفظ الذري ليشمل صفحة CAT-02 كاملة (عالية — مفتوح)
+### B-57 — الحفظ الذري الكامل لصفحة CAT-02 (مطبق SQL — REST/JWT مفتوح)
 
 - **القرار:** زر حفظ عام واحد لكامل صفحة تفاصيل المنتج؛ لا نجاح جزئي بين تبويبات الصفحة.
-- **العقد الموجود B-42:** `public.save_product_definition(p_product_id, p_expected_updated_at, p_payload)` يحفظ الأقسام الموثقة: `header, categories, genders, size_groups, sizes, colors, descriptive, attributes, option_values` في معاملة واحدة. وهو **مطبق ومختبر SQL فقط** على مشروع الاختبار؛ REST/JWT غير متحقق.
-- **الفجوة:** العقد الموثق لا يضم `product_variants` ولا `barcodes` ولا metadata صور المنتج/الألوان. ولا يثبت أن جميع تغييرات صفحة CAT-02 قابلة للحفظ عبر استدعاء واحد.
-- **المطلوب:** توسيع B-42 أو إصدار عقد متوافق يغطي كل بيانات الصفحة القابلة للتحرير، بما فيها المتغيرات المحددة، SKU/الوحدة، باركودات المصنع والداخلية، روابط صور المنتج وصور الألوان، وبقية الأقسام التي تعتمدها CAT-02. لا تنقل بايتات الصور إلى JSON؛ تُرفع إلى Storage ثم تُربط مراجعها ضمن عملية DB الذرية، مع سياسة cleanup واضحة للملفات المرفوعة إذا فشل الربط.
-- **الذرية المطلوبة:** إذا فشل أي قسم، تُلغى جميع تغييرات قاعدة البيانات في هذا الحفظ؛ لا صفوف جزئية. optimistic concurrency على `products.updated_at`، وأخطاء متسقة لكل حقل/قسم، وإرجاع خرائط `temp_id` للكيانات الجديدة.
-- **التوافق:** لا تكسر توقيع B-42 أو سلوكه للمستهلكين الحاليين بصمت؛ وثّق إصداراً متوافقاً أو توسيعاً آمناً.
-- **اختبارات القبول:** نجاح حفظ كل الأقسام معاً؛ فشل متعمد في قسم يثبت rollback الكامل؛ تعارض updated_at؛ رفض catalog.manage بـERP16؛ منع الحفظ الجزئي؛ round-trip للمعرفات المؤقتة؛ REST/JWT بأدوار مخولة وغير مخولة.
-- **الحالة:** مفتوح — B-42 الحالي لا يثبت تنفيذ قرار الحفظ العام لكامل الصفحة.
+- **B-42 باقٍ كما هو:** `public.save_product_definition(p_product_id, p_expected_updated_at, p_payload)` يظل متاحاً للمستهلكين الحاليين ويحفظ header/categories/genders/size_groups/sizes/colors/descriptive/attributes/option_values. لم يُكسر توقيعه أو ACL أو سلوكه.
+- **العقد الكامل الجديد:** `public.save_product_definition_full(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb)`. ينسق B-42 داخلياً مع حفظ variants/barcodes/product_images/color_images في استدعاء واحد ومعاملة قاعدة بيانات واحدة.
+- **الأقسام العليا المقبولة:** `header, categories, genders, size_groups, sizes, colors, descriptive, attributes, option_values, variants, barcodes, product_images, color_images`. مفاتيح الرأس تبقى كما في B-42؛ يمنع إرسال `header.status` و`header.variant_key`.
+- **دلالات الحمولة:** أقسام B-42 المرسلة تمثل الحالة المرغوبة الكاملة للقسم. `variants` و`barcodes` قوائم عمليات upsert على الصفوف المحددة؛ غياب صف منها لا يحذفه. المتغير يُوقف عبر `is_active=false` ولا يوجد حذف فعلي للمتغير من هذا RPC. حذف صورة يتم بعنصر صريح `delete=true`؛ غياب الصورة من القائمة لا يحذفها. لا تُحذف باركودات بمجرد غيابها من الحمولة.
+- **المتغيرات:** تدعم `id` للتعديل و`temp_id` للإنشاء، و`product_color_id` أو `product_color_temp_id`، و`size_id` و`unit_id` و`sku` و`variant_name` و`is_active` و`is_default`. تدعم `option_values` داخل عنصر المتغير لتحديث `variant_option_values` مع الحفاظ على صفوف option_set غير المرسلة.
+- **الباركود:** يدعم `id/temp_id` و`variant_id/variant_temp_id` و`barcode` و`barcode_type` و`source` و`is_primary` و`is_active`. لتوليد داخلي ضمن نفس المعاملة أرسل `generate_internal=true` و`source='internal'` دون قيمة barcode أو id؛ يستدعي B-57 `assign_internal_barcode` داخل المعاملة ويعيد `barcode_id_map` و`generated_barcode_map`. لا تستدعِ `assign_internal_barcode` منفصلة من CAT-02 قبل الحفظ.
+- **الصور:** بايتات الصور لا تدخل معاملة PostgreSQL. يرفع العميل الملف أولاً إلى bucket `product-images` بالمسار المعتمد، ثم يرسل metadata/path إلى B-57. عند فشل RPC ينظف العميل الملفات الجديدة التي رفعها لهذه المحاولة. عند النجاح ينفذ cleanup فقط للمسارات التي يعيدها `storage_cleanup_paths`، وبعد التأكد من نجاح RPC؛ الدالة لا تحذف ملفات Storage بنفسها.
+- **خرائط الاستجابة:** `product_id, updated_at, color_id_map, variant_id_map, barcode_id_map, generated_barcode_map, product_image_id_map, color_image_id_map, applied, storage_cleanup_paths`. يشمل `applied` كل قسم أُرسل، حتى إن كانت قائمته فارغة.
+- **التزامن والأمان:** SECURITY INVOKER؛ `erp.require_perm(['catalog.manage'])`؛ EXECUTE لـauthenticated وservice_role وليس anon. optimistic concurrency عبر B-42 وERP30 بدقة الميلي ثانية. جميع تغييرات DB في استدعاء RPC واحد؛ فشل أي قسم يعيد كامل تغييرات DB.
+- **حماية المسارات:** ما زالت بعض جداول الأبناء تمنح authenticated امتيازات DML مباشرة مع RLS يتطلب catalog.manage. لم تُلغَ هذه الامتيازات عشوائياً لأنها قد تخدم مسارات أخرى؛ CAT-02 ملزمة باستخدام B-57 حصراً وعدم تنفيذ DML مباشر أو استدعاء attach/delete منفصلة أثناء تحرير الصفحة.
+- **الحالة والأدلة:** migrations مطبقة على مشروع الاختبار `mgtkjmkaydqrugvhplci` بتاريخ 2026-12-02. اختبارات SQL تشمل rollback عند الفشل، ERP30، خرائط temp IDs، توليد باركود داخلي داخل المعاملة، مسارات الصور، وقائمة applied. **REST/JWT ورفض ERP16 عبر PostgREST لم يثبتا بعد**؛ لا يوسم العقد بأنه API-verified أو production-ready.
+- **المتبقي:** مصفوفة JWT فعلية لمستخدم يملك catalog.manage وآخر لا يملكها؛ اختبار REST لكل الأقسام؛ اختبار Storage upload/cleanup عبر API؛ وتدقيق الاستخدامات الأخرى للكتابة المباشرة قبل أي تضييق ACL عام.
 
 ### B-58 — باركود المصنع والداخلي والتعدد (مطبق بنيوياً — API/JWT مفتوح)
 
@@ -543,13 +548,14 @@
 
 
 
-### B-60 — رفض مكونات اللون التي تشير إلى لون غير فعال (عالية — التحقق مطلوب)
+### B-60 — منع ربط لون غير فعال بمكوّن جديد (مطبق SQL — REST/JWT مفتوح)
 
-- **المطلوب:** عند إنشاء/تعديل `product_color_components`، يجب رفض أي `color_id` يشير إلى سجل `colors.is_active=false`. يجب أن ينطبق الفحص على كل المكونات في عملية المجموعة، لا على واجهة Flutter فقط.
-- **ما يثبته DATA_MODEL حالياً:** FK إلى `colors` وtrigger `trg_check_color_components` موجودان، لكن الملخص الموثق لا يصرح بأن trigger يتحقق من `colors.is_active`. لا نستنتج هذا السلوك من وجود FK أو من تحقق مجموع النسب.
-- **المطلوب من Backend:** راجع جسم trigger الحي؛ إن لم يتحقق من فعالية اللون، أضف الحماية في DB/العقد مع رسالة خطأ مستقرة. حافظ على إمكانية قراءة تركيبات قديمة إذا تم إيقاف اللون لاحقاً، وحدد هل يمنع الإيقاف أم يمنع الربط الجديد فقط.
-- **اختبارات القبول:** لون فعال يُقبل؛ لون غير فعال يُرفض عند INSERT وعند UPDATE؛ تعطيل لون مستخدم سابقاً لا يكسر قراءة المنتج؛ عملية استبدال مكونات متعددة تبقى ذرية.
-- **الحالة:** مفتوح — لم يثبت في الوثائق الحالية أن القاعدة تمنع ربط لون غير فعال.
+- **التنفيذ:** migration `20261202204531_b60_guard_new_inactive_color_component_links` أضافت `erp.guard_active_color_component()` وtrigger `trg_guard_active_color_component` على `public.product_color_components` قبل INSERT أو UPDATE OF color_id.
+- **السلوك:** يقبل اللون الفعال. يرفض ERP22 إذا كان اللون غير فعال عند إنشاء الارتباط أو تغيير `color_id`. عند UPDATE لا يغير `color_id`، يسمح بتعديل بقية حقول الارتباط القديم حتى لو أصبح اللون غير فعال لاحقاً؛ لا حذف ولا إصلاح تلقائي للبيانات التاريخية.
+- **التزامن:** trigger يقرأ صف اللون `FOR SHARE` قبل قبول الربط، لتجنب سباق تغيير حالة اللون أثناء إنشاء العلاقة.
+- **البيانات الحالية:** توجد روابط قديمة صحيحة تاريخياً تشير إلى لون غير فعال؛ تبقى كما هي وقابلة للقراءة. لا تحذف أو تفصل هذه الروابط لمجرد إيقاف اللون.
+- **اختبارات SQL:** رُفض INSERT بلون غير فعال؛ قُبل UPDATE لسجل تاريخي دون تغيير color_id؛ لا تعديل للبيانات الدائمة في الاختبارات (ROLLBACK).
+- **الحالة:** مطبق ومختبر SQL على مشروع الاختبار؛ اختبارات REST/JWT واستبدال مجموعة المكونات عبر B-57 ما زالت مطلوبة. لا يتطلب تغييراً إضافياً في schema حالياً.
 
 ## CAT-02 — قرارات مغلقة إضافية (2026-12-02)
 
@@ -579,11 +585,11 @@
 | المرحلة | طلب/مرجع Backend | المطلوب قبل إغلاق التكامل |
 |---|---|---|
 | إنشاء W2 | B-49 / `create_product_draft` | اختيار RPC أو الطلبات المنفصلة؛ REST/JWT بأدوار مخولة وغير مخولة، وإثبات rollback/سلوك الفشل |
-| الألوان المركبة | B-59 وB-60 | اختبارات REST/JWT للمكونات البسيطة والمركبة، مجموع 100 لكل جزء، التعديل والحذف، ورفض الربط الجديد بلون غير فعال؛ حسم سلوك trigger عند مراجعة DB |
+| الألوان المركبة | B-59 وB-60 | B-60 trigger مطبق ومختبر SQL؛ تبقى REST/JWT للمكونات البسيطة/المركبة ومجموع 100 والتعديل والحذف ورفض الربط غير الفعال |
 | المقاسات | DATA_MODEL §size systems | إثبات عقود القراءة/النسخ/الاختيار الجزئي والصلاحيات عبر API |
 | المتغيرات والباركود | B-58 وB-47 | REST/JWT للتفرد والتعدد والمصدر والتوليد الداخلي، وتغطية القيود والأخطاء؛ لا تغيّر المصدر أو package |
 | الصور | B-39 | اختبار مسار الملف ووجوده وامتداده والملكية وattach/delete والفشل والملفات اليتيمة |
-| الحفظ العام | B-57 | توسيع B-42 ليغطي جميع أقسام الصفحة، مع atomic rollback وoptimistic concurrency وtemp-id maps واختبارات REST/JWT |
+| الحفظ العام | B-57 | B-57 مطبق SQL؛ يلزم REST/JWT حقيقي لكل الأقسام، ERP16/ERP30، Storage cleanup، وإثبات عدم استخدام CAT-02 للكتابة المباشرة |
 | الصلاحيات والأمان | B-44 وB-48 وB-37 | مصفوفة JWT فعلية للأدوار، مراجعة Security Advisor وتفعيل Leaked Password Protection من لوحة Auth بواسطة المالك |
 | النواقص والنشر | B-46 وERP28/ERP29 | إثبات أخطاء التحقق والنشر عبر API/JWT؛ قائمة الإلزام والانطباق مصدر قرار مالك/منتج وليست استنتاجاً من Backend |
 

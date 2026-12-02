@@ -24,6 +24,35 @@ void main() {
       expect(command.payload.keys, containsAll(['header', 'colors']));
     });
 
+    test('accepts all B-57 full-save sections', () {
+      final command = ProductDefinitionSaveCommand(
+        productId: 7,
+        expectedUpdatedAt: updatedAt,
+        payload: {
+          'variants': [
+            {'temp_id': 'variant-1', 'sku': 'SKU-1'},
+          ],
+          'barcodes': [
+            {
+              'temp_id': 'barcode-1',
+              'variant_temp_id': 'variant-1',
+              'generate_internal': true,
+              'source': 'internal',
+            },
+          ],
+          'product_images': [
+            {'temp_id': 'product-image-1', 'path': 'products/7/image.jpg'},
+          ],
+          'color_images': const [],
+        },
+      );
+
+      expect(
+        command.payload.keys,
+        containsAll(['variants', 'barcodes', 'product_images', 'color_images']),
+      );
+    });
+
     test(
       'rejects unknown top-level sections instead of silently dropping them',
       () {
