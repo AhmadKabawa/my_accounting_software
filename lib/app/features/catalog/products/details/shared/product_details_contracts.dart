@@ -4,6 +4,8 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -354,6 +356,20 @@ class ProductDetailsScope {
     required this.registry,
   });
 
+  factory ProductDetailsScope.fromAccess({
+    required int? productId,
+    required AccessCubit accessCubit,
+    required ProductDraftRegistry registry,
+  }) {
+    final canManage = accessCubit.can(const Permission('catalog.manage'));
+    return ProductDetailsScope(
+      productId: productId,
+      readOnly: !canManage,
+      canManage: canManage,
+      registry: registry,
+    );
+  }
+
   final int? productId;
   final bool readOnly;
   final bool canManage;
@@ -476,4 +492,29 @@ class ProductBlockSpec {
   final String anchorId;
   final ProductStage stage;
   final ProductBlockSaveMode saveMode;
+}
+
+
+/// Owns the complete, stable block inventory used by the shell.
+class ProductBlockRegistry {
+  final Map<String, ProductBlockSpec> _blocks = {};
+
+  Iterable<ProductBlockSpec> get all => _blocks.values;
+
+  void register(ProductBlockSpec spec) {
+    if (_blocks.containsKey(spec.id)) {
+      throw StateError('A product block is already registered: ${spec.id}');
+    }
+    _blocks[spec.id] = spec;
+  }
+
+  List<ProductBlockSpec> forLocation(ProductDetailsLocation location) =>
+      _blocks.values
+          .where(
+            (block) =>
+                block.tab == location.tab &&
+                (location.section == null || block.section == location.section),
+          )
+          .toList()
+        ..sort((left, right) => left.order.compareTo(right.order));
 }
