@@ -55,7 +55,7 @@
 | T9 | إظهار جاهزية المنتج وإدارة دورة النشر/الأرشفة/الاستعادة؛ S54. | products.status وproduct_missing_required وvariant_prices count. | الحالات draft/published/archived؛ قائمة الجاهزية تنبيهية لا تمنع؛ لا حقول تكلفة. | النشر/الأرشفة/الاستعادة فوري؛ لا إلغاء نشر. | Empty readiness تعني لا نواقص؛ ERP28/ERP29 وERP02 مترجمة؛ Loading/Error. | Cubit/UseCase lifecycle؛ AppBadge/InlineBanner من Core. | الرأس والجاهزية لا يحجبان المحتوى؛ رسائل قصيرة على الهاتف. | اختبارات انتقالات الحالة وERP28/29 وWidget readiness. | 8 |
 | N1 | نافذة إنشاء/تعديل لون بسيط أو مركب من T2. | colors/product_colors/product_color_components. | اسم مطلوب؛ اقتراح قابل للتعديل؛ أجزاء ونسب ومجموع 100% [V3]. | تعريف اللون ضمن الحفظ الشامل؛ quick-create المرجعي مستقل. | Validation/Dirty/Error؛ 23514 أو ERP22 [يُتحقق]. | AppFormDialog وAppColorPicker من Core؛ محرر المركب جديد في 4ب. | Dialog يتحول إلى مساحة مناسبة للهاتف؛ RTL. | Widget layout matrix وUnit نسب وRepository atomic payload. | 4 و4ب |
 | N2 | حوار توليد المتغيرات من T4. | الألوان/المقاسات المحفوظة وproduct_variants وStorageService. | وحدة واحدة؛ معاينة SKU؛ duplicate preflight؛ أبعاد فارغة؛ سقف [يُتحقق]. | توليد فوري؛ تعطيل إذا T2/T3 dirty. | Loading/Preview/Duplicate/Limit/Failure؛ 23505/23503. | Domain Generator؛ AppFormDialog وSearchableDropdown من Core. | قائمة معاينة قابلة للتمرير؛ أزرار واضحة بالهاتف. | Unit generator، duplicate tests، Widget no-overflow. | 5 |
-| N3 | حوار إضافة/تعديل باركود مع وضع المسح السريع. | barcodes وvariant_id. | نوع وقيمة نصية؛ EAN13/UPC/CODE128؛ لا طباعة. | فوري؛ Enter يحفظ وينقل التركيز للمتغير التالي. | Invalid/Duplicate/Saved/Error؛ 23505/23514. | Validator وCubit؛ AppFormDialog/TextField من Core. | حقل LTR؛ تركيز لوحة المفاتيح لا يخرج من السياق. | Unit validation وWidget Enter/focus. | 5 |
+| N3 | حوار إضافة/تعديل باركود المصنع أو الداخلي مع وضع المسح السريع. | barcodes وvariant_id. | source=factory/internal منفصل عن barcode_type؛ EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14؛ barcode فريد عالمياً؛ زر توليد الداخلي يستدعي assign_internal_barcode؛ المسح يبحث دون فلترة source. | فوري؛ Enter يحفظ وينقل التركيز للمتغير التالي. | Invalid/Duplicate/Saved/Error؛ 23505/23514. | Validator وCubit؛ AppFormDialog/TextField من Core. | حقل LTR؛ تركيز لوحة المفاتيح لا يخرج من السياق. | Unit validation وWidget Enter/focus. | 5 |
 | N4 | حوار اختيار/رفع صورة لمنتج أو لون. | Storage ثم attach_product_image أو attach_color_image. | ملف بايتات، نوع/حجم، target typed، مسار معتمد؛ لا مسار محلي في DB. | فوري؛ الملف يرفع ثم يربط. | Picking/Uploading/Attaching/Success/Failure؛ ERP22/403. | StorageImageUploader وImagePolicy وImagePickerPort من Core. | على الهاتف منتقي ملفات مناسب؛ معاينة responsive. | Unit policy وRepository attach failure وWidget progress. | 9 |
 | N5 | تأكيدات تغيير النوع والأرشفة/الاستعادة والخروج والتعارض. | حالة المنتج وupdated_at وdirty registry. | سبب القفل يظهر؛ لا تأكيد عند تبديل تبويب؛ تأكيد الخروج عند dirty. | فوري بحسب الفعل؛ discard لا يرسل حفظاً. | Confirm/Cancel/Conflict/Dirty؛ تعارض updated_at. | showConfirmDialog وUnsavedChangesGuard من Core. | حوار/ورقة سفلية حسب المساحة وRTL. | Widget confirm/cancel/guard/conflict. | 3/8 |
 | N6 | إضافة سريعة لماركة/تصنيف/لون من نموذج المنتج. | Brands/Categories/Colors lookups ومحررات CAT-07. | التحقق يتبع محرر الكيان المرجعي؛ لا تكرر حقوله هنا. | إنشاء الكيان المرجعي مستقل وفوري؛ أو تنقل إلى CAT-07 إذا منع ADR-0004 inline. | Loading/Success/Validation/Permission Denied؛ أخطاء المحرر الأصلي. | QuickCreateLauncher عقد Core مستقل عن Presentation/Data؛ لا استيراد بين Features. عند تعذر العقد، التنقل إلى CAT-07 عبر ملف routes فقط وفق ADR-0004. | Dialog على المساحات الواسعة وصفحة CAT-07 على الهاتف/عند الحاجة. | اختبار عقد الإطلاق والرجوع وتحديث lookup. | 2 |
@@ -234,7 +234,7 @@
 | `color_images`, `product_images` | image_url (عبر RPC)، image_type, alt_text, is_primary, sort_order | id | الكتابة عبر RPC |
 | `product_size_groups`, `product_sizes` | كل الأعمدة | — | |
 | `product_variants` | sku, variant_name, unit_id, is_default, is_active, size_id, product_color_id | variant_key (trigger)، created_at | |
-| `barcodes` | barcode, barcode_type, is_primary, is_active | — | |
+| `barcodes` | barcode, barcode_type, source (factory/internal), is_primary, is_active | id؛ source افتراضي factory؛ barcode فريد عالمياً | |
 | الجداول الوصفية التسعة | كل الأعمدة | — | |
 | `product_attribute_values`, `product_option_values` | قيم الخاصية | `variant_option_values`: خارج v1 | |
 | **ما لا تلمسه CAT-02** | `variant_costs`, `variant_prices`, `inventory_balances`, `variant_reorder_levels` | | CAT-03/05/09 وINV |
@@ -293,7 +293,9 @@
 7. **حماية البيانات:** كل اختبارات الكتابة والحسابات التجريبية تُجرى في بيئة اختبار معزولة، ولا تُنشأ حسابات أو بيانات اختبار على الإنتاج.
 
 **القرار:** يمكن متابعة تنفيذ الخطوات التالية الآن على هذا الأساس، مع إبقاء بوابات التكامل والإطلاق منفصلة وصريحة.
-\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+
+## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
 
 ### W2 — إنشاء مسودة: مساران مشروعان
 
@@ -311,3 +313,39 @@ RPC منفَّذة ومختبرة SQL مع rollback بدور authenticated (نج
 
 ### الصور وusage
 رفع الملف إلى product-images قبل attach، UUID filename من Flutter والمسار بالضبط products/<id>/<uuid>.<ext> أو colors/<product_color_id>/<uuid>.<ext>، jpg/jpeg/png/webp فقط؛ اختلاف ERP22. usage tags/sports من views؛ فشل القراءة يعرض — لا صفر.
+
+
+## تحديث CAT-02 — عقود القاعدة والقرارات (2026-12-02)
+
+### W2 — إنشاء المسودة
+لدى الواجهة مساران صالحان ولا يفرض هذا المستند أحدهما:
+1. **المسار A — RPC ذرية (مفضّل):** `POST /rest/v1/rpc/create_product_draft` تنشئ رأس المنتج وروابط التصنيفات والأجناس ومجموعات المقاسات ضمن معاملة واحدة. عقد الدالة مفصل في `docs/backend/DATA_MODEL.md §17`. الاستخدام اختياري.
+2. **المسار B — طلبات منفصلة:** إنشاء المنتج ثم الروابط/المجموعات بطلبات منفصلة. على Flutter تحديد سلوك صريح لفشل خطوة لاحقة: حذف المسودة وفق عقد آمن وصلاحيات صحيحة، أو إبقاء مسودة قابلة للاستئناف مع إظهار حالتها. يمنع ترك مسودة جزئية غامضة.
+
+إذا اختارت الواجهة المسار A:
+- تضبط `p_copy_sizes=false` عندما يختار المستخدم بعض المقاسات فقط؛ true ينسخ كل المقاسات النشطة غير الإضافية في مجموعات المقاسات المنسوخة.
+- `p_copy_size_groups` افتراضياً true؛ ينسخ المجموعات العامة ومجموعات الأجناس المحددة، مع تفضيل صف الجنس المطابق ثم العام.
+- RPC منفذة ومختبرة SQL بدور authenticated مع rollback؛ REST/JWT غير متحقق. لا تسجل بوابة التكامل على أنها متحققة حتى الاختبار الفعلي.
+
+### باركود المصنع والداخلي
+- نوعا المصدر: `factory` و`internal`؛ الداخلي باركود مطبوع داخلياً. لا ربط بالعبوة، ويُحذف أي افتراض package association من R6/R7.
+- قيمة `barcodes.barcode` فريدة على مستوى النظام. عند المسح، يبحث التطبيق بالقيمة دون تمييز source، ثم يفتح المتغير المرتبط.
+- زر «توليد باركود داخلي» يستدعي `assign_internal_barcode(p_variant)`. نموذج Barcode يحمل `source` مستقلاً عن `barcode_type`.
+- GS1 دراسة فقط؛ لا يُفرض GTIN على الباركود الداخلي.
+- **تعارض يحتاج إبقاءه ظاهراً:** قرار-73 الحالي يؤجل طباعة الباركود إلى v2، بينما إجابة المالك السابقة طلبت نقل الطباعة إلى v1، ووصف internal بأنه مطبوع لا يحسم وحده توقيت ميزة الطباعة. لا نغيّر قرار-73 بصمت؛ يلزم حسم صريح بين v1 وv2.
+
+### صلاحيات والإضافة السريعة
+- لا نظام صلاحيات جديد. الحماية الفعلية RLS و`erp.require_perm(['catalog.manage'])` في عمليات الكتابة؛ القراءة للمستخدم المسجل وفق RLS.
+- الواجهة تقفل زر الإضافة السريعة في وضع العرض أو عند غياب الصلاحية، وتعرض خطأ القاعدة كما هو مترجم؛ لا تعتمد على إخفاء الزر وحده.
+- Quick-create مكوّن عام يمر عبر دوال الإضافة نفسها. تصنّف الحقول إلى مباشرة (سجل مرجعي قابل للإضافة) ومشتقة/حسابية (لا تنشأ كسجل مرجعي مستقل). الصلاحيات تتحكم في إتاحة زر الإضافة.
+- **تنبيه ACL:** الفحص الحي وجد منح DML إضافية على usage views ومنح EXECUTE لـservice_role على RPCs؛ التفاصيل في DATA_MODEL §17. لا تعتبر عبارة «SELECT فقط / authenticated فقط» متحققة حرفياً.
+
+### الصور والـusage
+- Flutter يولد UUID لاسم الملف ويرفع إلى bucket `product-images` قبل استدعاء attach.
+- المسار إلزامي حرفياً: `products/<product_id>/<uuid>.<ext>` أو `colors/<product_color_id>/<uuid>.<ext>`. الامتدادات jpg/jpeg/png/webp فقط. أي اختلاف يرجع ERP22 مع path details.
+- حقول usage للـTags/Sports تقرأ من `v_tag_usage` و`v_sport_usage`; عند فشل الطلب تعرض «—» ولا تستبدله بصفر افتراضي.
+
+### فصل حالات الإثبات
+- **منفَّذ:** migration/DDL أو RPC موجودة في القاعدة.
+- **مختبَر SQL:** اختبارات قاعدة البيانات المذكورة نفذت على SQL/transaction/rollback وفق سجل الاختبار.
+- **متحقَّق API/JWT:** لا يُستخدم هذا الوسم إلا بعد اختبار فعلي عبر REST مع JWT بالأدوار المطلوبة وتسجيل النتائج. حتى تاريخ هذه المطابقة، create_product_draft وusage views ومسارات الصور لم تُثبت API/JWT.
