@@ -12,7 +12,8 @@
 - Coordinator Cubit calling the existing `SaveProductDefinitionUseCase` with `ProductDefinitionSaveCommand`; it does not duplicate the B-57 command/result/repository.
 - Expected timestamp is passed through unchanged as a `DateTime`; the existing data source remains responsible for UTC ISO-8601 serialization.
 - ERP30 maps to `SaveStatus.conflict` while retaining dirty section instances. Other failures map to error.
-- Save completion event and deferred storage-cleanup callback after successful RPC; cleanup failure is surfaced as a separate event and does not roll back an already-successful save.
+- Save completion event and deferred storage cleanup after successful RPC; cleanup failure is surfaced as a separate event and does not roll back an already-successful save.
+- Authenticated `ProductStorageCleanupImpl` uses the existing `IApiClient.delete` against the `product-images` bucket, validates only B-57 `products/<id>/<uuid>.<ext>` and `colors/<id>/<uuid>.<ext>` paths, and de-duplicates cleanup requests.
 - Typed product events, preview hub slices, lazy scope, URL location parsing, five visual stages, three stage-one groups, block specs and duplicate-safe block registry.
 - All 13 named blocks have honest placeholders and are registered once; ProductPreviewColumn is also present.
 - Owner localization enums are registered in the existing key registry. Owner DI entry points are called once from products DI.
@@ -26,6 +27,7 @@
 - `product_draft_coordinator_test.dart`: validation blocking, exact timestamp forwarding, success and cleanup ordering, ERP30 conflict, other failure, and missing-baseline protection.
 - `product_details_access_test.dart`: write capability derives from the server `catalog.manage` snapshot; accounts without it remain read-only.
 - `product_details_read_route_test.dart`: authenticated read-only access is allowed; a failed access snapshot is denied.
+- `product_storage_cleanup_test.dart`: validated authenticated Storage delete path and invalid-path rejection.
 - Preview/event buses are tested for typed publication and safe disposal.
 - `product_details_routes_test.dart`: create/detail destinations are registered and session-protected; only the list is a static dashboard route.
 - `catalog_details_boundaries_test.dart`: sibling owner imports and cross-catalog-feature imports are rejected.
@@ -35,7 +37,7 @@
 1. Flutter CI full run (format, analyze, all tests) is the only accepted execution proof. No green run is currently recorded in this report.
 2. Flutter/Dart were not run locally; this environment has no Flutter SDK.
 3. Full CI is still required; no local Flutter/Dart execution or successful GitHub Actions run is recorded.
-5. The storage cleanup callback contract exists, but an executable Storage delete adapter must be supplied by the owning implementation before P3/P11 wires it. The existing `StorageImageUploader` only exposes upload; no Storage HTTP delete is claimed here.
+5. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
 6. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
 7. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
 
