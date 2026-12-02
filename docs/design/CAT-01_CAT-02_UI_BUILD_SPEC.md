@@ -3,7 +3,7 @@
 | البند | القيمة |
 |---|---|
 | آخر مراجعة | 2026-12-02 |
-| مستودع المصدر | `AhmadKabawa/my_accounting_software` — فرع `vscode` (HEAD أساس المراجعة: `fe1f964ef87d58729d1153d54650643bf53fc31c`) |
+| مستودع المصدر | `AhmadKabawa/my_accounting_software` — فرع `vscode` (HEAD أساس المراجعة: `5a724c7b2a0f3daa490a05c3af0731036b19893f`) |
 | ملف Figma | `ANauIcbbfb6Ym4hKPfNO4b` — العقدة `1:3` («GitHub Connection»، 1280×1172، طبقة كود React/Tailwind) |
 | الحالة | مواصفة بناء للقراءة والتنفيذ؛ **لا تثبت** وجود كود Flutter أو نجاح CI أو تحقق Supabase |
 
