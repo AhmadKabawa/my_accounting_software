@@ -213,13 +213,34 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       updatedAt: baseline,
     ));
 
-    final result = await _saveProductDefinition(
-      ProductDefinitionSaveCommand(
-        productId: _productId,
-        expectedUpdatedAt: baseline,
-        payload: payload,
-      ),
-    );
+    Either<Failure, ProductDefinitionSaveResult> result;
+    try {
+      result = await _saveProductDefinition(
+        ProductDefinitionSaveCommand(
+          productId: _productId,
+          expectedUpdatedAt: baseline,
+          payload: payload,
+        ),
+      );
+    } on ArgumentError {
+      if (isClosed) return;
+      emit(ProductDraftCoordinatorState(
+        status: SaveStatus.error,
+        dirtyCount: _registry.dirtyCount,
+        failure: const ValidationFailure(),
+        updatedAt: baseline,
+      ));
+      return;
+    } catch (_) {
+      if (isClosed) return;
+      emit(ProductDraftCoordinatorState(
+        status: SaveStatus.error,
+        dirtyCount: _registry.dirtyCount,
+        failure: const UnexpectedFailure(),
+        updatedAt: baseline,
+      ));
+      return;
+    }
     if (isClosed) return;
 
     await result.fold<Future<void>>(
