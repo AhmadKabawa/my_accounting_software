@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _package = 'package:accounting_software/';
 const _detailsRoot = 'lib/app/features/catalog/products/details/';
-const _directive = RegExp(
+final _directive = RegExp(
   r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
   multiLine: true,
 );
