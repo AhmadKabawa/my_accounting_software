@@ -17,7 +17,7 @@ class _ApiClient implements IApiClient {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
-    required bool requiresAuth,
+    bool requiresAuth,
   }) async {
     deletedPaths.add(path.toStringPath());
     authFlags.add(requiresAuth);
@@ -33,9 +33,9 @@ void main() {
     final apiClient = _ApiClient();
     const path =
         'products/7/00000000-0000-0000-0000-000000000001.webp';
-    const cleanup = ProductStorageCleanupImpl;
+    final cleanup = ProductStorageCleanupImpl(apiClient);
 
-    await const ProductStorageCleanupImpl(apiClient).deletePaths([path]);
+    await cleanup.deletePaths([path]);
 
     expect(apiClient.deletedPaths, [
       '/storage/v1/object/product-images/$path',
@@ -45,7 +45,7 @@ void main() {
 
   test('rejects paths outside the validated product image layout', () async {
     final apiClient = _ApiClient();
-    const cleanup = ProductStorageCleanupImpl(apiClient);
+    final cleanup = ProductStorageCleanupImpl(apiClient);
 
     await expectLater(
       cleanup.deletePaths(['brands/7/image.webp']),
