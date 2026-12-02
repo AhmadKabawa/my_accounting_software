@@ -24,7 +24,7 @@ The file is intentionally the only shared contract dependency between sibling de
 4. The registry collects only dirty sections and flattens each section's `buildPayload()` into the overall B-57 payload. A section may own more than one top-level key (for example `attributes` plus `option_values`); its primary `ProductSectionKey.payloadKey` must be present, and duplicate top-level keys are rejected. Omitted sections are not sent.
 5. The coordinator blocks save when there are validation issues, no dirty sections, or no baseline timestamp. It sends one `ProductDefinitionSaveCommand` through the existing `SaveProductDefinitionUseCase`.
 6. The command carries the exact `DateTime` baseline. The existing data source alone converts it to UTC ISO-8601.
-7. On success, the registry calls `onSaved(result)` for sections listed in `result.appliedSections`; the result exposes ID maps and generated barcode mappings to each section. Storage cleanup paths are handed to the injected cleanup callback only after the RPC succeeds.
+7. On success, the registry calls `onSaved(result)` for sections listed in `result.appliedSections`; the result exposes ID maps and generated barcode mappings to each section. Storage cleanup paths are handed to the injected cleanup callback only after the RPC succeeds; products DI provides the authenticated `ProductStorageCleanupImpl` adapter for the `product-images` bucket.
 8. ERP30 maps to `SaveStatus.conflict`; all dirty section instances remain alive. Other failures map to `SaveStatus.error`.
 9. `discard()` is explicit and local; it does not issue a backend write.
 
@@ -71,7 +71,7 @@ The registry rejects duplicate block IDs. The shell obtains blocks with `forLoca
 
 ## Localization and DI
 
-Each owner adds its own `AppKey` enum under its `presentation/localization` folder. Add that enum to the existing `key_registry.dart` under the CAT-02 details marker; do not create a second key registry. Each owner exposes one `register<Owner>Di()` entry point; the products composition root calls each entry point exactly once. P1 freezes `key_registry.dart`, `app_di.dart`, `route_registry.dart`, and `products_routes.dart` for later prompts.
+Each owner adds its own `AppKey` enum under its `presentation/localization` folder. Add that enum to the existing `key_registry.dart` under the CAT-02 details marker; do not create a second key registry. Each owner exposes one empty `register<Owner>Di()` entry point; the products composition root calls each entry point exactly once. The products composition root registers the shared block inventory separately. P1 freezes `key_registry.dart`, `app_di.dart`, `route_registry.dart`, and `products_routes.dart` for later prompts.
 
 ## Error contract
 
@@ -94,6 +94,6 @@ Each owner adds its own `AppKey` enum under its `presentation/localization` fold
 ## Scope exclusions and verification
 
 - CAT-01 list, repository, routes, and existing `SaveProductDefinitionUseCase` are reused; do not rebuild them.
-- No new RPC, repository, command, result, generated code, package, or Supabase migration is introduced by this contract.
+- No new RPC, product-definition repository/command/result, generated code, package, or Supabase migration is introduced by this contract. The Storage cleanup adapter uses the existing `IApiClient.delete` endpoint.
 - SQL tests for B-57/B-60 are not REST/JWT or Storage API acceptance tests.
 - Flutter format/analyze/test are verified only by the GitHub Actions run linked from the P1 PR.
