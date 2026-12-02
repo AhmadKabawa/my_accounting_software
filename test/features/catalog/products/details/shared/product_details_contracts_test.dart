@@ -219,6 +219,29 @@ void main() {
       '01.1', '01.2', '01.6', '01.3', '01.4', '01.5',
       '02.1', '02.2', '02.3', '03.1', '03.2', '04.1', '05.1',
     });
+    final blocks = sl<ProductBlockRegistry>().all.toList();
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.identity)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.1', '01.2'},
+    );
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.classification)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.3', '01.4'},
+    );
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.advanced)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.5', '01.6'},
+    );
+    expect(ProductStage.values, hasLength(5));
     await sl.reset();
   });
 
