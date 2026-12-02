@@ -23,8 +23,8 @@
 
 ## Tests added
 
-- `product_details_contracts_test.dart`: dirty-only and multi-key payload flattening, duplicate B-57 key/section protection, applied-section callback, discard, lazy scope, typed preview/event streams, location normalization/round-trip, full unique block inventory, stage groups, ordering and duplicate block IDs.
-- `product_draft_coordinator_test.dart`: validation blocking, exact timestamp forwarding, success and cleanup ordering, ERP30 conflict, other failure, and missing-baseline protection.
+- `product_details_contracts_test.dart`: dirty-only and multi-key payload flattening, duplicate B-57 key/section protection, applied-section callback and ID maps, discard, lazy scope, typed preview/event streams, location normalization/round-trip, full unique block inventory, stage groups, ordering and duplicate block IDs.
+- `product_draft_coordinator_test.dart`: validation blocking, exact timestamp forwarding, success and cleanup ordering/failure, ERP30 conflict, other failure, missing/no-dirty baseline protection, and edits made while an RPC is in flight.
 - `product_details_access_test.dart`: write capability derives from the server `catalog.manage` snapshot; accounts without it remain read-only.
 - `product_details_read_route_test.dart`: authenticated read-only access is allowed; a failed access snapshot is denied.
 - `product_storage_cleanup_test.dart`: validated authenticated Storage delete path and invalid-path rejection.
@@ -36,10 +36,10 @@
 
 1. Flutter CI run #4147: setup/dependencies and Dart formatting passed; Analyze failed on three errors (missing `encodePathSegment` import, non-constant `RegExp` declared `const`, and a fake `requiresAuth` parameter without a default/required marker). All three were fixed on the current branch head. The test step was skipped after Analyze failed; a fresh full run on the latest head is still required.
 2. Flutter/Dart were not run locally; this environment has no Flutter SDK.
-3. Full CI is still required; no local Flutter/Dart execution or successful GitHub Actions run is recorded.
-5. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
-6. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
-7. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
+3. A fresh full CI run on the latest branch head is required; run #4147 tested the previous head only.
+4. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
+5. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
+6. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
 
 ## Handoff rule
 
