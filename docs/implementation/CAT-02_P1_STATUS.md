@@ -32,8 +32,7 @@
 
 1. Flutter CI full run (format, analyze, all tests) is the only accepted execution proof. No green run is currently recorded in this report.
 2. Flutter/Dart were not run locally; this environment has no Flutter SDK.
-3. The coordinator still needs a no-dirty test, a result-ID-map propagation assertion, and a cleanup-failure event assertion.
-4. The product read-route redirect needs a focused widget/router test. Preview/event close behavior should also be covered.
+3. The product read-route redirect needs a focused widget/router test. Preview/event close behavior should also be covered.
 5. The storage cleanup callback contract exists, but an executable Storage delete adapter must be supplied by the owning implementation before P3/P11 wires it. The existing `StorageImageUploader` only exposes upload; no Storage HTTP delete is claimed here.
 6. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
 7. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
