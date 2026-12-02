@@ -52,6 +52,7 @@ class ProductsScreen extends StatelessWidget {
         manageAccess: const Permission('catalog.manage'),
         searchHintKey: ProductsKeys.searchHint,
         addLabelKey: ProductsKeys.add,
+        onAdd: (context) => context.push(ProductsRoutes.newProduct.path),
         viewModes: [AppViewMode.table, AppViewMode.cards],
         createCubit: () => sl<ProductsListCubit>(param1: query),
         onPageSizeChanged: (cubit, pageSize) => cubit.setPageSize(pageSize),
@@ -210,9 +211,15 @@ class ProductsScreen extends StatelessWidget {
               emptyDescriptionKey: ProductsKeys.emptyDescription,
               noResultsTitleKey: ProductsKeys.noResults,
               noResultsDescriptionKey: ProductsKeys.noResultsDescription,
+              onRowTap: (product) {
+                final rowContext = data.context;
+                if (rowContext != null) {
+                  rowContext.push('/catalog/products/${product.id}');
+                }
+              },
             ),
         capabilities: const CrudCapabilities(
-          showAddAction: false,
+          showAddAction: true,
           showRowActions: false,
           duplicate: false,
           bulkSelection: false,
