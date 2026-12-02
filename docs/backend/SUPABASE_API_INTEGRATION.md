@@ -7,7 +7,7 @@
 >
 > **مصدر المعلومات:** فحص مباشر لمشروع Supabase
 > `test vaude store with claude` (`mgtkjmkaydqrugvhplci`) وقراءة ملف
-> `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-11-30؛ DEV-03 موثق في DATA_MODEL §16. عقد RPC واختبارات SQL موثقة أدناه، دون اختبار REST/JWT.
+> `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-12-02؛ DEV-03 ودفعة CAT-02/Backend موثقان في DATA_MODEL §16–§17. عقد RPC واختبارات SQL موثقة أدناه، دون اختبار REST/JWT.
 >
 > **قاعدة مهمة:** لا تعتبر أي شيء موسوم بـ **\[قرار مطلوب\]** أو
 > **\[تحقق مطلوب\]** عقداً نهائياً قبل إغلاقه.
@@ -1268,7 +1268,9 @@ final response = await dio.post(
 **طريقة الاستخدام:** أرفق الملفين معاً عند تسليم العمل لمطور Flutter أو
 لمساعد برمجي. لا تدمجهما؛ لكل ملف مسؤولية مختلفة، وتحديث أحدهما لا يلغي
 الآخر.
-\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+
+## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
 
 ### عقود API الجديدة/المحدثة
 
@@ -1278,7 +1280,7 @@ final response = await dio.post(
 - ERP01: مستند مُرحَّل/معكوس/ملغى لا يعدّل أو يحذف.
 
 ### create_product_draft — REST contract (لم يُختبر REST/JWT)
-`public.create_product_draft(p_header jsonb,p_categories jsonb default '[],p_gender_ids bigint[] default '{}',p_copy_size_groups boolean default true,p_copy_sizes boolean default false) returns jsonb` — SECURITY INVOKER، authenticated، catalog.manage، ذرية.
+`public.create_product_draft(p_header jsonb, p_categories jsonb default '[]', p_gender_ids bigint[] default '{}', p_copy_size_groups boolean default true, p_copy_sizes boolean default false) returns jsonb` — SECURITY INVOKER، authenticated، catalog.manage، ذرية.
 - الرأس: name, slug, product_type_id, brand_id, origin_country_id, authenticity_status, description, model_code فقط؛ الاسم/المعرف/النوع إلزامية. مفتاح زائد ERP22؛ status ERP29.
 - categories [{category_id,is_primary}] وprimary واحد كحد أقصى؛ genders معرفات.
 - نسخ size groups العامة والجنس المطابق المختار؛ matching gender قبل العام، ثم sort_order/id. نسخ المقاسات النشطة غير الإضافية فقط عندما p_copy_sizes=true (false افتراضي).
@@ -1288,3 +1290,54 @@ final response = await dio.post(
 
 ### Views التكلفة — قرار أمني
 تبقى الأربع SECURITY DEFINER مع COMMENTS التوثيقية: حجب column-level للتكلفة عن authenticated في الجداول الأصلية واشتراط costs.view ونطاق branch/warehouse في views. لا تحويل security_invoker. اختبارات JWT متبقية.
+
+
+## تحديث API — CAT-02/Backend (2026-12-02)
+
+### باركود المصنع والداخلي
+- العمود `barcodes.source`: `factory` (افتراضي) أو `internal`؛ لا يحل محل `barcode_type`.
+- قراءة/مسح الرمز: البحث عن قيمة `barcodes.barcode` دون فلترة `source`؛ كلا المصدرين يفتحان المتغير المرتبط. قيمة barcode فريدة على مستوى النظام.
+- توليد الداخلي: `POST /rest/v1/rpc/assign_internal_barcode` مع body `{"p_variant": <variant_id>}`. يتطلب `catalog.manage`؛ يعيد الرمز الداخلي الفعّال أو يولد EAN13 ضمن النطاق الداخلي يبدأ بـ2.
+- أنواع الترميز المقبولة: EAN13, EAN8, UPC, UPCE, CODE128, CODE39, ITF14. GS1 دراسة فقط؛ لا يفرض GTIN على الرمز الداخلي.
+- ACL المقروء للدالة: authenticated وservice_role؛ لا anon. لا تدّعِ أن REST/JWT اختُبر.
+
+### usage للـTags/Sports
+- `GET /rest/v1/v_tag_usage?tag_id=in.(...)`
+- `GET /rest/v1/v_sport_usage?sport_id=in.(...)`
+- العرضان security_invoker ويعدّان المنتجات المميزة مع احترام RLS. قراءة authenticated متاحة؛ سلوك API/JWT لم يُختبر.
+- **فرق ACL:** المنح الحالية لـauthenticated تشمل DML أيضاً، رغم أن العرضين غير قابلين للتحديث (`pg_relation_is_updatable=0)). هذا يحتاج ضبط grants منفصل؛ لا يوثق SELECT-only على أنه واقع حالي.
+
+### صور المنتج واللون
+- ارفع الملف أولاً إلى Storage bucket `product-images`، ثم استدعِ `attach_product_image` أو `attach_color_image`.
+- مسار المنتج: `products/<product_id>/<uuid>.<ext>`; مسار اللون: `colors/<product_color_id>/<uuid>.<ext>`.
+- UUID يولده Flutter؛ الامتدادات المقبولة jpg/jpeg/png/webp فقط. أي مسار/معرّف/امتداد مخالف يرفع ERP22 مع `details='path=...'`.
+- `validate_image_path` تتحقق من سلامة المسار ووجود الملف في bucket فقط؛ attach يتحقق أيضاً من نمط المسار وارتباطه بالكيان.
+- B-39 تنفيذ جزئي: اختبارات API المطلوبة (ملف غير موجود، امتداد خاطئ، معرّف غير مطابق، فشل attach بعد الرفع) ما زالت مفتوحة؛ تنظيف الملفات اليتيمة B-04 مؤجل.
+
+### create_product_draft — W2
+- endpoint: `POST /rest/v1/rpc/create_product_draft`.
+- body:
+```json
+{
+  "p_header": {
+    "name": "اسم المنتج",
+    "slug": "brand-model-xxxxxx",
+    "product_type_id": 1
+  },
+  "p_categories": [{"category_id": 1, "is_primary": true}],
+  "p_gender_ids": [1],
+  "p_copy_size_groups": true,
+  "p_copy_sizes": false
+}
+```
+- الحقول الاختيارية في الرأس: brand_id, origin_country_id, authenticity_status, description, model_code. لا ترسل status. مفاتيح الرأس المسموحة فقط كما في DATA_MODEL §17.
+- المعاملة ذرية وSECURITY INVOKER؛ `catalog.manage` مطلوب. `p_copy_size_groups` افتراضي true و`p_copy_sizes` false. عند اختيار بعض المقاسات، اترك p_copy_sizes=false.
+- النتيجة JSON: `product_id, slug, updated_at, categories, genders, size_groups, sizes`; مرر updated_at كرمز التزامن الأول إلى save_product_definition.
+- الأخطاء: ERP16/22/29 و23503/23505. slug conflict لا يترك صفاً جزئياً؛ Flutter يعيد المحاولة بلاحقة جديدة.
+- اختبار SQL مع rollback مبلغ عنه: نجاح + مجموعتان + 6 مقاسات، 23505، ERP29، ERP22، 23503 بلا بقايا، ERP16 لمستخدم بلا صلاحية. REST/JWT غير متحقق.
+- ACL المقروء يمنح EXECUTE لـauthenticated وservice_role ولا يمنحه لـanon؛ body يفرض catalog.manage. لا تختصرها إلى authenticated فقط دون تضييق ACL مستقل.
+
+### أمان الدوال وViews
+- B-53: مراجعة أجسام الدوال الخمس موثقة في BACKEND_REQUESTS وDATA_MODEL؛ لا سحب EXECUTE. هذه مراجعة كود وليست اختبار JWT.
+- B-54: تبقى Views التكلفة الأربع SECURITY DEFINER بسبب حجب أعمدة التكلفة على الجداول الأصلية، واشتراط costs.view ونطاق الفرع/المستودع. اختبارات JWT الإيجابية/السلبية ما زالت مطلوبة.
+- B-37/B-48 قيد الإغلاق: اختبارات JWT وتفعيل Leaked Password Protection من Auth Dashboard بيد المالك متبقية؛ تحذيرات Advisor لأربع views و54 دالة استثناءات موثقة.
