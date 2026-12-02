@@ -8,10 +8,12 @@ import 'package:accounting_software/app/features/catalog/products/data/datasourc
 import 'package:accounting_software/app/features/catalog/products/data/repositories/catalog_lookup_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/product_definition_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/products_repository_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/data/services/product_storage_cleanup_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/product_definition_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
@@ -34,6 +36,9 @@ import 'package:accounting_software/app/features/catalog/products/di/product_det
 
 void initProductsDI() {
   sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
+  sl.registerLazySingleton<ProductStorageCleanup>(
+    () => ProductStorageCleanupImpl(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<CatalogLookupRemoteDataSource>(
     () => CatalogLookupRemoteDataSourceImpl(sl<IApiClient>()),
   );
