@@ -132,7 +132,8 @@ void main() {
     final events = ProductDetailsEvents();
     final baseline = DateTime.parse('2026-12-01T10:11:12.123+02:00');
     var cleanupCalled = false;
-    final cubit = _coordinator(
+    late ProductDraftCoordinatorCubit cubit;
+    cubit = _coordinator(
       repository: repository,
       registry: registry,
       events: events,
@@ -140,10 +141,9 @@ void main() {
         cleanupCalled = true;
         expect(paths, ['products/old-image.webp']);
         expect(section.savedCount, 1);
-        expect(cubitState.status, SaveStatus.saved);
+        expect(cubit.state.status, SaveStatus.saved);
       },
     );
-    cubitState = cubit.state;
     cubit.setBaseline(baseline);
     final completion = events.stream.first;
 
@@ -234,5 +234,3 @@ void main() {
     await events.close();
   });
 }
-
-late ProductDraftCoordinatorState cubitState;
