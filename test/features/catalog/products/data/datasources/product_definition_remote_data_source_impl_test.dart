@@ -6,7 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
-  test('posts the DEV-03 RPC arguments and parses its result', () async {
+  test('posts the B-57 full-save RPC arguments and parses all result maps', () async {
     final api = FakeCatalogApiClient()
       ..writeRow = {
         'product_id': 7,

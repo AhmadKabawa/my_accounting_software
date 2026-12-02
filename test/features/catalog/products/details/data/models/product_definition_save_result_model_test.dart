@@ -3,7 +3,7 @@ import 'package:accounting_software/app/features/catalog/products/data/models/pr
 
 void main() {
   group('ProductDefinitionSaveResultModel', () {
-    test('maps the DEV-03 RPC response including temporary color ids', () {
+    test('maps the B-57 response including every temporary-id map and cleanup paths', () {
       final model = ProductDefinitionSaveResultModel.fromJson({
         'product_id': 7,
         'updated_at': '2026-12-01T10:30:00.123Z',

@@ -169,3 +169,20 @@ Do not duplicate full explanations across these files. Link to the owning source
  
 ### حدود الإنجاز
 تم توحيد المواصفات وسجل القرار والإحالات في هذه المراجعة الوثائقية. لم ينفذ Flutter code أو API/SQL، ولم يثبت بعد أن كل منتقي في CAT-02 يفعّل البحث/الفلاتر/الترتيب؛ ذلك ضمن اختبارات التنفيذ بعد إكمال جرد Step 0.
+
+
+## Backend status update — B-57/B-60 — 2026-12-02
+
+- B-57 `save_product_definition_full` is applied and SQL-tested on test project
+  `mgtkjmkaydqrugvhplci`; REST/JWT is still pending.
+- B-60 inactive-color trigger is applied and SQL-tested. Existing links remain
+  intact when their `color_id` is unchanged.
+- The Flutter integration target is B-57, not B-42. One page-level save must
+  submit all loaded dirty CAT-02 sections through one RPC.
+- Draft creation and lifecycle actions remain separate. Image bytes are
+  uploaded to Storage before the RPC; image metadata is part of B-57.
+- Do not use direct table writes or separate image attach/delete RPCs from the
+  CAT-02 details editor. Direct authenticated DML grants remain in the
+  database for possible other consumers and were not globally revoked.
+- Remaining acceptance gates: PostgREST/JWT role matrix, ERP16 denial,
+  Storage API upload/cleanup, and full Flutter CI.

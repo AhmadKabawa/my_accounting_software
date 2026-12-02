@@ -1,7 +1,8 @@
 /// Complete desired state for the loaded CAT-02 sections.
 ///
-/// The backend RPC treats each supplied section as the complete desired
-/// state for that section. Omitted sections are left untouched.
+/// The backend RPC treats B-42 sections as complete desired state. B-57
+/// variants/barcodes are upsert lists; image deletion requires an explicit
+/// delete item. Omitted top-level sections are left untouched.
 class ProductDefinitionSaveCommand {
   ProductDefinitionSaveCommand({
     required this.productId,

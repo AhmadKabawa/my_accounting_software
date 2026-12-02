@@ -7,7 +7,7 @@
 >
 > **مصدر المعلومات:** فحص مباشر لمشروع Supabase
 > `test vaude store with claude` (`mgtkjmkaydqrugvhplci`) وقراءة ملف
-> `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-12-02؛ DEV-03 وB-57/B-60 موثقة في DATA_MODEL §16–§18. عقد B-57 ونتائج SQL موثقة أدناه، دون اختبار REST/JWT.
+> `DATA_MODEL.md` المرفق. تاريخ آخر مطابقة للقاعدة: 2026-12-02؛ DEV-03 وB-57/B-60 موثقة في DATA_MODEL §16–§19. عقد B-57 ونتائج SQL موثقة أدناه، دون اختبار REST/JWT.
 >
 > **قاعدة مهمة:** لا تعتبر أي شيء موسوم بـ **\[قرار مطلوب\]** أو
 > **\[تحقق مطلوب\]** عقداً نهائياً قبل إغلاقه.
@@ -969,7 +969,7 @@ rate limit إن فُعّل. - `5xx`: خطأ خادم أو قاعدة/شبكة و
 
 - **المسار:** `POST /rest/v1/rpc/save_product_definition`.
 - **التوقيع:** `public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) → jsonb`.
-- **الأمان:** `SECURITY INVOKER`، و`search_path=public, pg_temp`، وEXECUTE لـ`authenticated` فقط؛ لا `anon`. الدالة تستدعي `erp.require_perm(['catalog.manage'])`، لذلك تطبق RLS وصلاحية المستدعي.
+- **الأمان:** `SECURITY INVOKER`، و`search_path=public, pg_temp`، وEXECUTE لـ`authenticated` و`service_role`؛ لا `anon`. الدالة تستدعي `erp.require_perm(['catalog.manage'])`، لذلك تطبق RLS وصلاحية المستدعي.
 - **التزامن:** أرسل `p_expected_updated_at` كما استُلم من الخادم، دون إعادة تنسيق أو توليد قيمة جديدة. يقارن الخادم الطرفين بدقة الميلي ثانية لمواءمة Flutter Web/JavaScript. غياب الرمز أو اختلافه يرفع ERP30 `PRODUCT_VERSION_CONFLICT`.
 - **حمولة `p_payload` (كل قسم اختياري؛ القسم المرسل = الحالة المرغوبة الكاملة لذلك القسم):**
 

@@ -1,6 +1,6 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
 
-> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§17 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`, `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
+> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§19 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`, `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
 
 ## الفهرس
@@ -22,7 +22,8 @@
 15. سجل تغييرات CAT-07
 16. تفاصيل DEV-03 (CAT-02 backend)
 17. مطابقة CAT-02/Backend بتاريخ 2026-12-02
-18. B-57 الحفظ الكامل وB-60 حماية الألوان — 2026-12-02
+18. CAT-02 — توضيحات دلالات الأعمدة وفروقات القرار — 2026-12-02
+19. B-57 الحفظ الكامل وB-60 حماية الألوان — 2026-12-02
 
 ---
 
@@ -34,7 +35,7 @@
 | DEV-02 | 2026-11-27 | CAT-07: صور البيانات الأساسية والإحصاءات وحماية التصنيفات وأهداف الخصم وصيغ slug | `cat07_01`–`cat07_04c` | `storage.objects.masterdata_images_insert`, `brands.created_at`, `colors.created_at`, `brand_stats`, `color_stats`, `v_color_usage`, `trg_categories_no_cycle`, `ix_discount_targets_target`, `trg_guard_discount_target_ref`, `brands_slug_format_check`, `categories_slug_format_check`, `ux_pt_size_groups_one_default` | مطبَّق؛ اختبارات API/JWT المطلوبة ما زالت مفتوحة | §15 |
 | DEV-03 | 2026-11-30 | CAT-02: حفظ تعريف المنتج وإضافة ERP30 وبيانات seed T43 | `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43` | `public.save_product_definition`, `erp.sync_product_links`, `erp.jsonb_ids`, `error_codes.ERP30` | مطبَّق + مختبَر SQL — غير متحقَّق (لا REST/JWT) | §16 |
 | DEV-04 | 2026-12-02 | CAT-02/Backend: مصدر الباركود، usage views، مسارات الصور، ERP01، قرار Views التكلفة، وإنشاء مسودة W2 | `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft` | `barcodes.source`, `assign_internal_barcode`, `v_tag_usage`, `v_sport_usage`, `attach_product_image`, `attach_color_image`, `create_product_draft` | مطبَّق بنيوياً؛ اختبارات SQL لـcreate_product_draft؛ REST/JWT غير متحقق | §17 |
-| DEV-05 | 2026-12-02 | CAT-02: B-57 للحفظ الذري الكامل وB-60 لمنع ربط لون غير فعال | `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values` | `save_product_definition_full`, `guard_active_color_component`, `trg_guard_active_color_component` | مطبق + مختبر SQL؛ REST/JWT غير متحقق | §18 |
+| DEV-05 | 2026-12-02 | CAT-02: B-57 للحفظ الذري الكامل وB-60 لمنع ربط لون غير فعال | `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values` | `save_product_definition_full`, `guard_active_color_component`, `trg_guard_active_color_component` | مطبق + مختبر SQL؛ REST/JWT غير متحقق | §19 |
 
 ---
 
@@ -1641,7 +1642,9 @@ public.create_product_draft(
 **مهم:** لم يُجرَ استعلام جديد إلى Supabase ضمن هذا الفرع لأنه توثيق فقط. يعتمد وصف البنية الحية أعلاه على مطابقة DATA_MODEL المؤرخة 2026-12-02؛ لا يعلن هذا التحديث عدم وجود فروقات حية أحدث من ذلك التاريخ. أي فحص لاحق يثبت فرقاً يجب أن يسجل هنا صراحةً، لا أن يغير توصيف المخطط بصمت.
 
 
-## 18) B-57 الحفظ الذري الكامل وB-60 حماية مكونات الألوان — 2026-12-02
+> **تحديث الحالة في 2026-12-02:** المعلومات التاريخية في هذا القسم عن أن B-57/B-60 لم يثبتا أصبحت superseded. B-57 وB-60 مطبقان ومختبران SQL على مشروع الاختبار؛ التفاصيل الحالية في §19. REST/JWT ما زال غير متحقق.
+
+## 19) B-57 الحفظ الذري الكامل وB-60 حماية مكونات الألوان — 2026-12-02
 
 ### 18.1 migrations المطبقة على مشروع الاختبار
 
