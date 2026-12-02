@@ -17,7 +17,7 @@ class _ApiClient implements IApiClient {
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
-    required bool requiresAuth,
+    bool requiresAuth = true,
   }) async {
     deletedPaths.add(path.toStringPath());
     authFlags.add(requiresAuth);
