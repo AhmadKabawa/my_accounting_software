@@ -85,7 +85,7 @@ void main() {
     expect(find.text('access denied'), findsOneWidget);
     expect(find.text('readable product'), findsNothing);
 
-    await router.dispose();
+    router.dispose();
     await access.close();
   });
 }
