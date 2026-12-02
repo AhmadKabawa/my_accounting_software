@@ -7,12 +7,17 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/di/products_di.dart';
 
 class _FakeSection implements ProductSection {
-  _FakeSection(this.sectionKey, {this.dirty = true});
+  _FakeSection(
+    this.sectionKey, {
+    this.dirty = true,
+    this.additionalPayload = const {},
+  });
 
   @override
   final ProductSectionKey sectionKey;
 
   bool dirty;
+  final Map<String, Object?> additionalPayload;
   int savedCount = 0;
 
   @override
@@ -27,6 +32,7 @@ class _FakeSection implements ProductSection {
   @override
   Map<String, Object?> buildPayload() => {
     sectionKey.payloadKey: {'sample': true},
+    ...additionalPayload,
   };
 
   @override
@@ -56,6 +62,31 @@ void main() {
       expect(registry.collect(), {
         'header': {'sample': true},
       });
+    });
+
+    test('flattens additional B-57 keys owned by one section', () {
+      final registry = ProductDraftRegistry();
+      registry.register(
+        _FakeSection(
+          ProductSectionKey.attributes,
+          additionalPayload: const {'option_values': []},
+        ),
+      );
+
+      expect(registry.collect().keys, {'attributes', 'option_values'});
+    });
+
+    test('rejects duplicate B-57 keys across dirty sections', () {
+      final registry = ProductDraftRegistry();
+      registry.register(
+        _FakeSection(
+          ProductSectionKey.header,
+          additionalPayload: const {'colors': []},
+        ),
+      );
+      registry.register(_FakeSection(ProductSectionKey.colors));
+
+      expect(registry.collect, throwsStateError);
     });
 
     test('rejects a second owner for the same section key', () {
