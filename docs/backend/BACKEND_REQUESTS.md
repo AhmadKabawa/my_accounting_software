@@ -409,7 +409,7 @@
 > تصحيح/تحديث الحالة: لا يُعد وصف «منفَّذ» دليلاً على اختبار REST/JWT. التحديث أدناه يستند إلى تفاصيل التنفيذ واختبارات SQL التي قدمها مالك المشروع؛ لا تُدّعى اختبارات REST/JWT ما لم تُذكر صراحةً.
 
 ### B-35 — usage للتصنيفات والألعاب الرياضية
-- **منفَّذ:** views `v_tag_usage(tag_id, product_count)` و`v_sport_usage(sport_id, product_count)` بصفة `security_invoker`، تعدّ المنتجات المميزة وتخضع لـRLS، وSELECT لـauthenticated فقط.
+- **منفَّذ:** views `v_tag_usage(tag_id, product_count)` و`v_sport_usage(sport_id, product_count)` بصفة `security_invoker`، تعدّ المنتجات المميزة وتخضع لـRLS. SELECT متاح لـauthenticated؛ لكن ACL الحالي يتضمن منح DML إضافية رغم أن العرضين غير قابلين للتحديث، راجع تنبيه ACL أدناه.
 - **غير متحقق:** اختبار API/JWT وسلوك RLS عبر الأدوار.
 - استعلام الواجهة: `GET /v_tag_usage?tag_id=in.(...)` (والنظير `v_sport_usage?sport_id=in.(...)`).
 
