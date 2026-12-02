@@ -2,7 +2,7 @@
 
 - الأساس: vscode؛ فرع العمل: feat/cat02-product-details-v1؛ التاريخ: 2026-12-02.
 - مصدر المواصفة الفعلي: docs/design/specs/CAT-02_product_details.md. رأسها يذكر docs/product/CAT-02_product_details.md كموقع رسمي، لكن ذلك المسار غير موجود على vscode؛ لم أنقل الملف.
-- V1_SCOPE يجعل الويب منصة البناء والتحقق الأولى، مع كتابة الكود ليقبل الهاتف وWindows دون ادعاء دعمهما قبل البناء والاختبار. مطلب المهمة الحالي سيُعامل كهدف تصميمي للمنصات الثلاث، وتُسجل نتائج التحقق لكل منصة منفصلة.
+- V1_SCOPE يحدد الويب منصة البناء والتحقق في V1. الهاتف وWindows هدفا قابلية نقل، ولا تُنسب إليهما نتائج بناء/اختبار أو دعم فعلي في V1.
 - الحالة تعني تنفيذ Flutter، لا مجرد وجود جداول أو RPC.
 
 ## الجرد
@@ -21,18 +21,17 @@
 
 AGENTS.md ثم CLAUDE.md؛ docs/architecture/ARCHITECTURE_RULES.md؛ docs/architecture/DESIGN_SYSTEM.md؛ docs/architecture/CORE_MAP.md؛ docs/architecture/CORE_USAGE.md؛ docs/backend/DATA_MODEL.md؛ docs/backend/BACKEND_REQUESTS.md؛ docs/product/V1_SCOPE.md؛ docs/design/specs/CAT-02_product_details.md؛ docs/design/specs/CAT-07_colors.md؛ docs/design/specs/CAT-07_brands.md؛ docs/design/specs/CAT-07_master_data_common.md؛ docs/design/SCREEN_BUILD_PLAYBOOK.md؛ docs/architecture/KNOWN_PITFALLS.md؛ docs/architecture/ADR/0004-feature-imports-through-routes-only.md؛ lib/app/core/foundation/quick_create/quick_create_launcher.dart؛ lib/app/core/presentation/widgets/crud_list/crud_list_screen.dart؛ lib/app/core/presentation/widgets/crud_list/crud_list_config.dart؛ lib/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart؛ lib/app/features/catalog/products/data/datasources/products_remote_data_source.dart.
 
-## أسئلة مفتوحة
+## القرارات المحسومة وحدود الإثبات
 
-1. هل التركيبة المركبة كيان كتالوج مستقل reusable أم تركيبة مرتبطة بكل product_color؟ DATA_MODEL الحالي يوثق مكونات مرتبطة بـ product_color_id ولا يثبت جدول كيان تركيب مستقل.
-2. قواعد SKU: التطبيع والفواصل، تعدد اللون/المقاس، والحقول الفارغة؛ مؤقتاً اقتراح قابل للتعديل فقط ولا إرسال لقيمة مشتقة قبل اعتماد القواعد.
-3. الباركود الداخلي: داخلي فقط أم تداول خارجي؟ لا GTIN/GS1 دون بادئة منشأة مرخصة وتحديد النطاق.
-4. الطباعة: حجم الملصق ومحتواه وطرازات/مسارات الطابعات لكل منصة غير محددة.
-5. المسح: قارئ HID أم كاميرا هاتف أم كلاهما؟ مؤقتاً عقد إدخال مستقل عن Adapter المنصة.
-6. ما تعريف المتغير المستخدم في حركة مخزون والحقول الحرجة المحمية؟
-7. ما قائمة الحقول الإلزامية والمنطبقة التي تغذي النسبة؟
-8. تصنيف QuickCreate أدناه أولي للكيانات المرجعية في تدفق CAT-02، وليس جرداً شاملاً لكل حقول ERP.
-9. save_product_definition/create_product_draft موجودتان، لكن لا أفترض أن RPC الحالية تحفظ كل تبويبات الصفحة دفعة واحدة؛ يلزم عقد payload موحد.
-10. هل الهاتف وWindows بوابات قبول V1 أم يقتصر V1 على الويب مع جاهزية معمارية؟ 
+1. تركيبة اللون product-specific ومرتبطة بـ`product_color`; لا كيان reusable بين المنتجات. `part_name` تسمية نصية اختيارية للجزء وليست FK؛ NULL تعني اللون للقطعة كاملة.
+2. باركود المصدر محصور في `factory` و`internal`؛ لا package barcode. `barcode_type` يظل symbology مستقلاً. المصدران قابلان للعرض والتعديل.
+3. المسح عبر HID مع إدخال يدوي؛ الكاميرا خيار مشروط بمراجعة مكتبة الويب والترخيص والتوافق. الطباعة والمسح ضمن V1، ودراسة الطباعة التفصيلية في نهاية المرحلة.
+4. الويب منصة البناء والتحقق في V1؛ الهاتف وWindows قابلية نقل فقط حتى بناء/اختبار فعلي.
+5. SKU policy ومصفوفة الحقول الإلزامية موضحتان في `CAT-02_live_preview_wireframe.md` §10–11 كاقتراح مفوض للفريق. لا تُعاملان كقيود Backend قبل مطابقة DATA_MODEL والعقود الحية.
+6. ما يزال مطلوباً حسمه قبل بعض أجزاء التنفيذ: سياسة تعديل متغير مستخدم في حركة مخزون؛ إثبات سلوك منع اللون غير الفعال (B-60)؛ توثيق/توسعة عقد الحفظ الذري الكامل (B-57)؛ والتحقق من مكتبة الكاميرا والطباعة/GS1.
+7. تصنيف QuickCreate أدناه أولي للكيانات المرجعية في تدفق CAT-02، وليس جرداً شاملاً لكل حقول ERP.
+8. لا تُعد الجداول أو RPC دليلاً على اكتمال UI أو API/JWT.
+
 
 ## قرار التنفيذ
 
@@ -40,3 +39,8 @@ AGENTS.md ثم CLAUDE.md؛ docs/architecture/ARCHITECTURE_RULES.md؛ docs/archit
 - لا بناء UI للمعاينة قبل اعتماد CAT-02_live_preview_wireframe.md.
 - لا تنفيذ SQL/migrations. أي نقص DB يضاف إلى BACKEND_REQUESTS.md.
 - لا تُعتبر وجود الجداول أو RPC دليلاً على اكتمال UI أو API/JWT.
+
+
+## سياسة SKU والحقول الإلزامية
+
+الاقتراح التنفيذي المفصل موجود في `CAT-02_live_preview_wireframe.md` §10–11: SKU بصيغة MODEL-COLOR-SIZE، مع NC/NS وfallback ثابت للمنتج عند غياب model_code، قابل للتعديل اليدوي مع عدم إعادة توليد الصفوف المعدلة يدوياً. الحقول الإلزامية المقترحة: اسم المنتج، النوع، تصنيف واحد على الأقل، متغير واحد على الأقل، SKU فريد لكل متغير، والحقول التي تنطبق عليها قواعد النوع/الجنس/الخاصية المطلوبة. الباركود والصور والوصف اختيارية. هذه سياسة منتج مقترحة تحتاج مطابقة مع قيود Backend قبل اعتبارها شرط حفظ.
