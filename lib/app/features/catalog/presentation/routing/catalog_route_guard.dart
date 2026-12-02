@@ -40,3 +40,28 @@ Future<String?> catalogAccessRedirect(
     fallback: AccessRoutes.denied,
   )(context, state);
 }
+
+
+/// CAT-02 detail pages are readable by every authenticated account. Write
+/// controls are derived separately from the server-backed catalog.manage grant.
+Future<String?> productDetailsReadRedirect(
+  AccessCubit accessCubit,
+  bool Function() isAuthenticated,
+  BuildContext context,
+  GoRouterState state,
+) async {
+  if (!isAuthenticated()) return null;
+
+  if (accessCubit.state.status == AccessStatus.initial) {
+    await accessCubit.load();
+  } else if (accessCubit.state.status == AccessStatus.loading) {
+    await accessCubit.stream.firstWhere(
+      (access) =>
+          access.status != AccessStatus.initial &&
+          access.status != AccessStatus.loading,
+    );
+  }
+
+  if (!context.mounted) return null;
+  return accessCubit.state.isReady ? null : AccessRoutes.denied.path;
+}
