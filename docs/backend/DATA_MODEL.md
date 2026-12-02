@@ -741,7 +741,7 @@ tg: set_updated_at@Bu
 rls: on | read: true | write: perm[catalog.manage]
 
 #### product_color_components
-note: تركيبة اللون النهائي. part_name فارغ = على كامل القطعة. percentage = نسبة اللون داخل الجزء (مجموع كل جزء = 100).
+note: مكونات اللون النهائي حسب الجزء. part_name تسمية نصية للقسم فقط وليست FK؛ NULL = على كامل القطعة. percentage = نسبة اللون داخل الجزء (مجموع كل جزء = 100).
 cols: id:i8*=ID, product_color_id:i8!, color_id:i8!, part_name:v, percentage:n!=100, is_primary:b!=false, sort_order:i4=0 +std
 fk: color_id→colors; product_color_id→product_colors/cascade
 ux: ux_pcc_component (product_color_id, COALESCE(part_name, ''), color_id); ux_pcc_one_primary (product_color_id) WHERE is_primary
@@ -1261,7 +1261,7 @@ from: currencies, price_lists, product_variants, variant_prices
 جميعها EXECUTE لـ `authenticated` فقط؛ الدوال الموسومة `[INVOKER]` تعمل بصلاحيات المستدعي وتحترم RLS، والبقية SECURITY DEFINER ما لم يُذكر خلاف ذلك.
 
 **CAT-02 — DEV-03**
-- `save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) → jsonb` [INVOKER، `search_path=public, pg_temp`، EXECUTE لـ authenticated فقط؛ لا anon] [DEV-03].
+- `save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) → jsonb` [INVOKER، `search_path=public, pg_temp`، ACL: EXECUTE لـ authenticated وservice_role، لا anon؛ جسم الدالة يفرض catalog.manage] [DEV-03].
 
 **إحصاءات البيانات الأساسية (CAT-07)**
 - `brand_stats() → TABLE(total bigint, active bigint, inactive bigint, with_products bigint, without_products bigint, most_used_brand_id bigint, most_used_count bigint)` [S، INVOKER، EXECUTE لـ authenticated فقط] [DEV-02].
@@ -1582,3 +1582,58 @@ public.create_product_draft(
 - create_product_draft SECURITY INVOKER؛ ACL الحالي EXECUTE لـauthenticated وservice_role وليس anon، والجسم يفرض catalog.manage. SQL/rollback لا يثبت REST/JWT.
 - product_color_components.part_name وpercentage يمثلان لوناً ونسبة لكل جزء؛ ذلك لا يثبت اكتمال تجربة المعاينة.
 الطباعة والمسح، توليد SKU، جدول التركيبات ومعاينات المنتج وظائف تطبيق/تصميم وليست وظائف قاعدة بيانات مثبتة.
+
+
+## 18) CAT-02 — توضيحات دلالات الأعمدة وفروقات القرار (2026-12-02)
+
+**لا تغييرات بنيوية في هذا التحديث الوثائقي.** لا migrations ولا DDL ولا تغييرات على القاعدة. الأقسام التالية توضح تفسير أعمدة موجودة وتفصل بين ما يثبته المخطط وما لم يُتحقق سلوكياً.
+
+### 18.1 ألوان المنتج ومكونات كل جزء
+
+- `product_colors.name` هو اسم اللون النهائي/التركيبة ضمن المنتج.
+- `product_color_components` تحفظ المكونات المرتبطة بذلك اللون النهائي:
+  - `product_color_id`: اللون النهائي الذي تنتمي إليه المكونات.
+  - `color_id`: اللون المرجعي من `colors`.
+  - `part_name`: **تسمية نصية فقط للقسم/الجزء** (مثلاً «الجسم» أو «الأكمام»)، وليست FK ولا مرجعاً إلى جدول أجزاء.
+  - `percentage`: نسبة هذا اللون في ذلك الجزء.
+  - `is_primary`, `sort_order`: بيانات العرض/الأولوية كما في الجدول.
+- `part_name IS NULL` تعني أن اللون/التركيبة تنطبق على القطعة كلها.
+- `ux_pcc_component` يمنع تكرار اللون داخل الجزء نفسه للون النهائي نفسه. `trg_check_color_components` يتحقق من مجموع النسب لكل جزء (100). قيود CHECK تمنع النسبة غير الموجبة أو الأكبر من 100، وتمنع تسمية جزء فارغة عند عدم كونها NULL.
+- `ux_pcc_one_primary` يفرض مكوناً أساسياً واحداً كحد أقصى لكل `product_color_id` وفق الفهرس الجزئي الحالي.
+- لا يوجد جدول مستقل لأسماء الأجزاء، ولا كيان كتالوج عام لتركيبات قابلة لإعادة الاستخدام بين منتجات مختلفة في المخطط الموثق. لا تستنتج وجود هذا الكيان من `part_name`.
+- لا متوسط HEX في طبقة العرض؛ المعاينة تعرض اسم اللون النهائي ومكونات كل جزء ونسبها.
+
+### 18.2 باركود المصنع والداخلي
+
+- `barcodes.source` محصور في `factory` و`internal`; لا قيمة `package` ولا علاقة بالعبوة.
+- `barcode_type` مستقل عن المصدر ويحدد symbology.
+- `barcodes.barcode` فريد عالمياً؛ `ux_barcodes_one_primary` يفرض باركوداً أساسياً واحداً لكل متغير؛ `ux_barcodes_one_active_internal` يفرض باركوداً داخلياً فعالاً واحداً لكل متغير. يمكن وجود عدة باركودات مصنع للمتغير.
+- حقول الجدول قابلة للقراءة والكتابة وفق سياسات `catalog.manage`; قرار الواجهة CAT-02 يعرض المصدرين ويسمح بتعديل القيمتين، مع احترام قيود التفرد والحالة.
+- `assign_internal_barcode` للتوليد الداخلي. لا يُخلط هذا التوليد مع SKU ولا يُفترض GTIN متوافق مع GS1.
+
+### 18.3 SKU والمتغيرات
+
+- `product_variants.sku` فريد على مستوى النظام وفق القيد الموثق.
+- `variant_key` يحسبه trigger ويستخدم في `UNIQUE(product_id, variant_key)` لمنع تكرار تركيبة المتغير داخل المنتج.
+- لا يرسل العميل `variant_key`; SKU والباركود معرفان مختلفان.
+- مخطط DB يثبت القيود فقط؛ لا يثبت مولد SKU أو مصفوفة الاختيار أو حماية الحقول بعد حركة المخزون في Flutter.
+
+### 18.4 RPC الحفظ الذري — حد العقد الموجود
+
+- `save_product_definition` يغطي الأقسام المذكورة في §16/§17، وليس دليلاً على حفظ المتغيرات والباركود وmetadata الصور ضمن نفس العملية.
+- ACL للدالة كما في المطابقة: EXECUTE لـ`authenticated` و`service_role` ولا يظهر لـ`anon`; جسم الدالة يفرض `catalog.manage`. هذا وصف ACL/جسم وليس اختبار REST/JWT.
+- توسيع حفظ كامل صفحة CAT-02 موثق كطلب B-57 في BACKEND_REQUESTS؛ لا تغيّر توقيع الدالة أو المخطط ضمن هذه المهمة.
+
+### 18.5 الفروقات وحدود التحقق
+
+| الموضوع | ما يثبته المخطط الموثق | قرار CAT-02 الحالي | الفرق/المتبقي |
+|---|---|---|---|
+| تسمية الجزء | `part_name` عمود نصي nullable، لا FK | تسمية فقط لقسم القطعة | لا فرق بنيوي؛ يلزم UI يرسل التسمية ويعرضها |
+| تركيبة اللون | `product_colors` + `product_color_components` | اسم نهائي ومكونات/نسب مستقلة لكل جزء | لا كيان reusable عام في schema؛ إن لزم، قرار جديد قبل migration |
+| فعالية اللون المرجعي | FK إلى `colors` وtrigger للمكونات؛ الملخص لا يذكر شرط `is_active` | رفض اللون غير الفعال عند الربط | غير مثبت من التوثيق؛ راجع B-60 قبل اعتماد السلوك |
+| مصادر الباركود | factory/internal | المصدران فقط، كلاهما ظاهر وقابل للتعديل | متوافق؛ لا package association |
+| تعدد الباركود | مصنع متعدد، داخلي فعال واحد، أساسي واحد، قيمة فريدة عالمياً | تعدد المصدرين مع باركود أساسي واحد | متوافق بنيوياً؛ اختبار API/JWT والواجهة متبقيان |
+| الحفظ العام | B-42 يحفظ الأقسام المحددة في عقده | حفظ عام لكل صفحة CAT-02 | فجوة عقد: B-57 مفتوح |
+| الطباعة والمسح | لا يثبت schema تنفيذ أجهزة | ميزتان ضمن V1 | تطبيق/Platform لم يُنفذ بعد |
+
+**مهم:** لم يُجرَ استعلام جديد إلى Supabase ضمن هذا الفرع لأنه توثيق فقط. يعتمد وصف البنية الحية أعلاه على مطابقة DATA_MODEL المؤرخة 2026-12-02؛ لا يعلن هذا التحديث عدم وجود فروقات حية أحدث من ذلك التاريخ. أي فحص لاحق يثبت فرقاً يجب أن يسجل هنا صراحةً، لا أن يغير توصيف المخطط بصمت.
