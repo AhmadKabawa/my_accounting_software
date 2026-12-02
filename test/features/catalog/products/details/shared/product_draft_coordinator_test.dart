@@ -32,7 +32,6 @@ class _Section implements ProductSection {
     'header': {'name': 'Sample'},
   };
 
-  @override
   Map<String, Object?>? lastSubmittedPayload;
 
   @override
