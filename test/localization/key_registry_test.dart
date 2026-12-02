@@ -17,7 +17,7 @@ void main() {
 
   test('every enum implementing AppKey is registered', () {
     final declared = <String>{};
-    final re = RegExp(r'enum\\s+(\\w+)\\s+implements\\s+AppKey\\b');
+    final re = RegExp(r'enum\s+(\w+)\s+implements\s+AppKey\b');
     for (final f
         in Directory('lib')
             .listSync(recursive: true)
@@ -37,7 +37,7 @@ void main() {
   });
 
   test('texts are non-empty and variables match between languages', () {
-    final vars = RegExp(r'\\{\\w+\\}');
+    final vars = RegExp(r'\{\w+\}');
     for (final k in allKeys) {
       expect(k.ar.trim(), isNotEmpty, reason: '${k.key} (ar)');
       expect(k.en.trim(), isNotEmpty, reason: '${k.key} (en)');
@@ -53,7 +53,7 @@ void main() {
   // never replaced and reaches the screen literally (the "Page @page of
   // @lastPage" bug). See docs/architecture/KNOWN_PITFALLS.md (L-01).
   test('variables use the {name} syntax, never @name', () {
-    final legacy = RegExp(r'@[A-Za-z_]\\w*');
+    final legacy = RegExp(r'@[A-Za-z_]\w*');
     for (final k in allKeys) {
       expect(legacy.hasMatch(k.ar), isFalse, reason: '${k.key} (ar)');
       expect(legacy.hasMatch(k.en), isFalse, reason: '${k.key} (en)');
@@ -62,7 +62,7 @@ void main() {
 
   test('key equals "<section>.<name>" with a non-empty section', () {
     final validKey =
-        RegExp(r'^[a-z][a-z0-9]*\\.[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)*$');
+        RegExp(r'^[a-z][a-z0-9]*\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$');
     for (final k in allKeys) {
       expect(validKey.hasMatch(k.key), isTrue, reason: k.key);
     }
