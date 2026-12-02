@@ -155,9 +155,10 @@ class ProductDraftSnapshot {
     required Map<String, Object?> payload,
     required Map<ProductSectionKey, Map<String, Object?>> sectionPayloads,
   }) : payload = Map<String, Object?>.unmodifiable(payload),
-       sectionPayloads = Map<ProductSectionKey, Map<String, Object?>>.unmodifiable(
-         sectionPayloads,
-       );
+       sectionPayloads =
+           Map<ProductSectionKey, Map<String, Object?>>.unmodifiable(
+             sectionPayloads,
+           );
 
   final Map<String, Object?> payload;
   final Map<ProductSectionKey, Map<String, Object?>> sectionPayloads;
@@ -244,12 +245,14 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
     try {
       snapshot = _registry.snapshot();
     } catch (_) {
-      emit(ProductDraftCoordinatorState(
-        status: SaveStatus.error,
-        dirtyCount: _registry.dirtyCount,
-        failure: const UnexpectedFailure(),
-        updatedAt: baseline,
-      ));
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+          failure: const UnexpectedFailure(),
+          updatedAt: baseline,
+        ),
+      );
       return;
     }
     final payload = snapshot.payload;
