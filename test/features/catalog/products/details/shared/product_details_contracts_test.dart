@@ -25,7 +25,9 @@ class _FakeSection implements ProductSection {
   List<SectionIssue> validate() => const [];
 
   @override
-  Map<String, Object?> buildPayload() => {'sample': true};
+  Map<String, Object?> buildPayload() => {
+    sectionKey.payloadKey: {'sample': true},
+  };
 
   @override
   void onSaved(ProductDefinitionSaveResult result) {
