@@ -21,7 +21,7 @@ The file is intentionally the only shared contract dependency between sibling de
 1. The shell asks `ProductDetailsScope.ensure(key, factory)` for a section when its block is first opened.
 2. The factory creates the section once. The scope retains it for the life of the product page and registers it in `ProductDraftRegistry`.
 3. The coordinator asks registered sections for `isDirty`, `dirtyChanges`, `validate()`, and `buildPayload()`.
-4. The registry collects only dirty sections. Payload keys are the B-57 top-level keys represented by `ProductSectionKey`; omitted sections are not sent.
+4. The registry collects only dirty sections and flattens each section's `buildPayload()` into the overall B-57 payload. A section may own more than one top-level key (for example `attributes` plus `option_values`); its primary `ProductSectionKey.payloadKey` must be present, and duplicate top-level keys are rejected. Omitted sections are not sent.
 5. The coordinator blocks save when there are validation issues, no dirty sections, or no baseline timestamp. It sends one `ProductDefinitionSaveCommand` through the existing `SaveProductDefinitionUseCase`.
 6. The command carries the exact `DateTime` baseline. The existing data source alone converts it to UTC ISO-8601.
 7. On success, the registry calls `onSaved(result)` for sections listed in `result.appliedSections`; the result exposes ID maps and generated barcode mappings to each section. Storage cleanup paths are handed to the injected cleanup callback only after the RPC succeeds.
