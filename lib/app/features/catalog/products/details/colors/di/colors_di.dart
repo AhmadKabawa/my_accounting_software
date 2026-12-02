@@ -14,7 +14,7 @@ void registerColorsDi() {
     titleKey: ProductColorsKeys.paletteTitle,
     descriptionKey: ProductColorsKeys.paletteDescription,
     anchorId: 'block-02-1',
-    stage: ProductStage.setup,
+    stage: ProductStage.configuration,
   ));
   registry.register(ProductBlockSpec(
     id: '02.2',
@@ -25,6 +25,6 @@ void registerColorsDi() {
     titleKey: ProductColorsKeys.addColorTitle,
     descriptionKey: ProductColorsKeys.addColorDescription,
     anchorId: 'block-02-2',
-    stage: ProductStage.setup,
+    stage: ProductStage.configuration,
   ));
 }
