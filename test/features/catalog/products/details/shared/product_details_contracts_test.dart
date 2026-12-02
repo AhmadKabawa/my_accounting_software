@@ -109,7 +109,10 @@ void main() {
 
     test('applies successful result only to sections listed as applied', () {
       final registry = ProductDraftRegistry();
-      final header = _FakeSection(ProductSectionKey.header);
+      final header = _FakeSection(
+        ProductSectionKey.header,
+        additionalPayload: const {'option_values': []},
+      );
       final colors = _FakeSection(ProductSectionKey.colors);
       registry.register(header);
       registry.register(colors);
@@ -125,7 +128,7 @@ void main() {
           generatedBarcodeMap: const {},
           productImageIdMap: const {},
           colorImageIdMap: const {},
-          appliedSections: const ['header'],
+          appliedSections: const ['option_values'],
           storageCleanupPaths: const [],
         ),
         snapshot,
