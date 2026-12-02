@@ -24,7 +24,7 @@ List<RouteBase> buildProductsGoRoutes({
   GoRoute(
     path: ProductsRoutes.newProduct.path,
     name: ProductsRoutes.newProduct.name,
-    redirect: (context, state) => productDetailsReadRedirect(
+    redirect: (context, state) => productCreateRedirect(
       accessCubit,
       isAuthenticated,
       context,
