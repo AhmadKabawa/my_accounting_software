@@ -234,7 +234,7 @@
 
 ## B-42 — RPC ذري لحفظ تعريف المنتج (عالية — **مطبَّق + مختبَر SQL؛ غير متحقَّق REST/JWT**)
 
-- **التنفيذ على مشروع الاختبار mgtkjmkaydqrugvhplci بتاريخ 2026-11-30:** public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) returns jsonb، SECURITY INVOKER، EXECUTE لـ authenticated فقط ولا anon. أُضيفت المساعدتان erp.sync_product_links(text,bigint,bigint[]) وerp.jsonb_ids(jsonb) (INVOKER).
+- **التنفيذ على مشروع الاختبار mgtkjmkaydqrugvhplci بتاريخ 2026-11-30:** public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamptz, p_payload jsonb) returns jsonb، SECURITY INVOKER؛ ACL الحالي يمنح EXECUTE لـauthenticated وservice_role ولا يمنحه لـanon، وجسم الدالة يفرض catalog.manage. أُضيفت المساعدتان erp.sync_product_links(text,bigint,bigint[]) وerp.jsonb_ids(jsonb) (INVOKER).
 - **Migration:** dev03_01_cat02_save_product_definition؛ إصدار migration المسجل في Supabase: `20261201013159`.
 - **العقد:** الأقسام الاختيارية هي header, categories, genders, size_groups, sizes, colors, descriptive, attributes, option_values. القسم المرسل يمثل الحالة الكاملة لذلك القسم. ألوان جديدة تستخدم temp_id ويعيد الخادم color_id_map.
 - **قيود الحمولة:** تُرفض الأقسام العليا غير المعروفة بـERP22، وكذلك header.status وheader.variant_key. لا يُرسل العميل حقولاً أو أقساماً خارج العقد. المقارنة مع p_expected_updated_at بدقة ميلي ثانية؛ تعارض النسخة يرجع ERP30 PRODUCT_VERSION_CONFLICT.
@@ -508,3 +508,36 @@
 - R9 يعتمد على UNIQUE(product_id, variant_key) الموجود، ولا يفرض توليد كل التركيبات؛ SKU مستقل وعليه UNIQUE(sku).
 - R8 نقل الطباعة والمسح إلى V1؛ أثر نطاق واجهة وليس طلب schema.
 - متبقيات B-39 API والملفات اليتيمة تبقى مفتوحة؛ لا تُرفع إلى متحقق دون أدلة HTTP/JWT.
+
+
+## CAT-02 — ملخص حالة عقود Backend وفق قرارات المالك (2026-12-02)
+
+### B-57 — توسيع RPC الحفظ الذري ليشمل صفحة CAT-02 كاملة (عالية — مفتوح)
+
+- **القرار:** زر حفظ عام واحد لكامل صفحة تفاصيل المنتج؛ لا نجاح جزئي بين تبويبات الصفحة.
+- **العقد الموجود B-42:** `public.save_product_definition(p_product_id, p_expected_updated_at, p_payload)` يحفظ الأقسام الموثقة: `header, categories, genders, size_groups, sizes, colors, descriptive, attributes, option_values` في معاملة واحدة. وهو **مطبق ومختبر SQL فقط** على مشروع الاختبار؛ REST/JWT غير متحقق.
+- **الفجوة:** العقد الموثق لا يضم `product_variants` ولا `barcodes` ولا metadata صور المنتج/الألوان. ولا يثبت أن جميع تغييرات صفحة CAT-02 قابلة للحفظ عبر استدعاء واحد.
+- **المطلوب:** توسيع B-42 أو إصدار عقد متوافق يغطي كل بيانات الصفحة القابلة للتحرير، بما فيها المتغيرات المحددة، SKU/الوحدة، باركودات المصنع والداخلية، روابط صور المنتج وصور الألوان، وبقية الأقسام التي تعتمدها CAT-02. لا تنقل بايتات الصور إلى JSON؛ تُرفع إلى Storage ثم تُربط مراجعها ضمن عملية DB الذرية، مع سياسة cleanup واضحة للملفات المرفوعة إذا فشل الربط.
+- **الذرية المطلوبة:** إذا فشل أي قسم، تُلغى جميع تغييرات قاعدة البيانات في هذا الحفظ؛ لا صفوف جزئية. optimistic concurrency على `products.updated_at`، وأخطاء متسقة لكل حقل/قسم، وإرجاع خرائط `temp_id` للكيانات الجديدة.
+- **التوافق:** لا تكسر توقيع B-42 أو سلوكه للمستهلكين الحاليين بصمت؛ وثّق إصداراً متوافقاً أو توسيعاً آمناً.
+- **اختبارات القبول:** نجاح حفظ كل الأقسام معاً؛ فشل متعمد في قسم يثبت rollback الكامل؛ تعارض updated_at؛ رفض catalog.manage بـERP16؛ منع الحفظ الجزئي؛ round-trip للمعرفات المؤقتة؛ REST/JWT بأدوار مخولة وغير مخولة.
+- **الحالة:** مفتوح — B-42 الحالي لا يثبت تنفيذ قرار الحفظ العام لكامل الصفحة.
+
+### B-58 — باركود المصنع والداخلي والتعدد (مطبق بنيوياً — API/JWT مفتوح)
+
+- **قرار المالك:** مصدران فقط: `factory` و`internal`. كلاهما يظهر للمستخدم ويمكنه إضافته وتعديله. لا `package` ولا علاقة بالعبوة.
+- **ما هو موجود في Supabase وفق DATA_MODEL §8 و§17:** `barcodes.source` بقيد يحصره في `factory/internal`؛ `barcode_type` مستقل لصيغة الترميز؛ `barcodes.barcode` فريد عالمياً؛ يمكن تعدد باركودات المصنع؛ فهرس `ux_barcodes_one_active_internal` يفرض باركوداً داخلياً فعالاً واحداً لكل متغير؛ `ux_barcodes_one_primary` يفرض باركوداً أساسياً واحداً لكل متغير.
+- **التوليد:** `assign_internal_barcode(p_variant)` موجودة وتتطلب `catalog.manage`. يمكن تعديل القيمة بعد التوليد مع بقاء قيود الفرادة.
+- **لا تغيير schema مطلوب** لقرار المصدرين/التعدد/التفرد وفق المخطط الموثق. لا تضف نوع عبوة أو عمود package.
+- **المتبقي:** اختبارات REST/JWT للقراءة والكتابة، وتحقق واجهة العرض/التعديل والمسح والطباعة. حالة «مطبق بنيوياً» لا تعني أن الواجهة أو تكامل API مكتمل.
+- **الحالة:** منفذ بنيوياً؛ التحقق السلوكي عبر REST/JWT مفتوح.
+
+### B-59 — مكونات اللون حسب الجزء (مطبق بنيوياً — تحقق API مفتوح)
+
+- **ما هو موجود:** `product_colors.name` يسمي اللون النهائي للمنتج؛ `product_color_components` تحفظ `color_id` و`part_name` و`percentage` و`is_primary` و`sort_order`.
+- **دلالة `part_name`:** تسمية نصية للقسم/الجزء فقط، وليست FK ولا كيان كتالوج. `NULL` تعني أن اللون ينطبق على كامل القطعة. مثال: «الجسم» و«الأكمام».
+- **القيود الموثقة:** مجموع النسب 100 لكل جزء، لا تكرار للون داخل الجزء نفسه، والنسبة بين 0 و100 حصراً. trigger `trg_check_color_components` يفرض اتساق المكونات؛ يجب إرسال الحالة النهائية للمكونات كوحدة متسقة لتجنب رفض حالة وسيطة.
+- **لا طلب schema لعمود القسم**؛ `part_name` موجود. ولا يُنشأ جدول مستقل للأجزاء. لا يوجد حالياً كيان تركيبة عامة reusable بين المنتجات مثبت في المخطط؛ إن طلب المالك إعادة استخدام تركيبة مسماة عبر منتجات مختلفة، يسجل ذلك قراراً منفصلاً قبل أي migration.
+- **المتبقي:** اختبارات REST/JWT سلوكية للمجموعات البسيطة والمركبة، ولتعديل/حذف المكونات والتحقق من المجموع 100؛ الواجهة 4/4b غير منفذة.
+- **الحالة:** منفذ بنيوياً وفق DATA_MODEL؛ اختبارات API/JWT غير مثبتة.
+
