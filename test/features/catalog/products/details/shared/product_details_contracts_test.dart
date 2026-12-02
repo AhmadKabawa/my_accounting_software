@@ -167,7 +167,7 @@ void main() {
     final previewFuture = preview.stream.first;
     final eventFuture = events.stream.first;
 
-    preview.publish(const IdentityPreviewSlice({'name': 'Sample'}));
+    preview.publish(IdentityPreviewSlice({'name': 'Sample'}));
     events.publish(const VariantsChanged());
 
     expect(await previewFuture, isA<IdentityPreviewSlice>());
