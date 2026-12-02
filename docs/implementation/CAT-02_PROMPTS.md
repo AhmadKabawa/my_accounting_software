@@ -193,7 +193,7 @@
   11. **حالات الصفحة:** Loading عبر AppSkeleton، Not Found عبر AppEmptyState مع رجوع، Permission Denied عند 403، وError مع إعادة محاولة GET فقط. لا SnackBar.
   12. **النصوص والتصميم:** ShellKeys عربي/إنجليزي؛ الألوان والمقاسات عبر context.ui فقط.
 - **اختبارات:** إنشاء الموارد لكل صفحة وإغلاق Events/Hub/Cubit عند dispose؛ خريطة المراحل والمجموعات ونقاط dirty؛ ترتيب details بلا section وفق stages (identity → configuration → salesUnits → visualContent)؛ أن الإنشاء الكسول لا يحدث إلا عبر scope.ensure؛ الموقع/deep-link/refresh/invalid؛ بقاء dirty بعد التبديل؛ الحالات الأربع؛ مصفوفة responsive وRTL/LTR والثيمين مع tester.takeException().
-- **ممنوع:** تنفيذ شريط الحفظ أو ERP30 أو UnsavedChangesGuard (P3ب)؛ بناء محتوى الكتل أو المعاينة؛ تغيير shared contracts أو ملفات P1 المجمّدة؛ نسخ خريطة المراحل؛ أرقام بصرية حرفية؛ تحميل محرر الرأس الكامل أو ضبط updated_at من مكان آخر.
+- **ممنوع:** تنفيذ شريط الحفظ أو ERP30 أو UnsavedChangesGuard (P3ب)؛ بناء محتوى الكتل أو المعاينة؛ استيراد مالك شقيق أو `products/data/**` أو `products/presentation/**` خارج `presentation/routing/**` أو أي ميزة أخرى تحت `features/catalog/**`؛ تغيير shared contracts أو ملفات P1 المجمّدة؛ نسخ خريطة المراحل؛ أرقام بصرية حرفية؛ تحميل محرر الرأس الكامل أو ضبط updated_at من مكان آخر.
 
 ### P3ب — شريط الحفظ والتعارض والخروج (الخطوة 3)
 
@@ -204,7 +204,7 @@
   2. **التعارض ERP30:** تبقى تعديلات المستخدم، يتوقف الحفظ، ويظهر إجراء واحد «إعادة تحميل وتجاهل تعديلاتي» بتأكيد؛ عند التأكيد أعد قراءة الملخص واضبط baseline ثم discard للأقسام لتعيد تحميل نفسها. لا تكتب فوق نسخة أحدث.
   3. **الخروج:** UnsavedChangesGuard عند dirtyCount > 0 لرجوع التطبيق وزر المتصفح؛ لا تأكيد عند تبديل التبويب أو المرحلة.
 - **اختبارات:** حالات شريط الحفظ الست وقواعد التعطيل، discard مع التأكيد والإلغاء، مسار ERP30 كاملاً مع بقاء التعديلات ثم reload بعد التأكيد، guard مع dirty وبدونه، readOnly، وعدم ظهور SnackBar.
-- **ممنوع:** تغيير دلالات ProductDraftCoordinatorCubit أو العقود المشتركة؛ كتابة baseline من مكان غير shell؛ تنفيذ محتوى الكتل أو أزرار دورة الحياة.
+- **ممنوع:** تغيير دلالات ProductDraftCoordinatorCubit أو العقود المشتركة؛ كتابة baseline من مكان غير shell؛ تنفيذ محتوى الكتل أو أزرار دورة الحياة؛ استيراد مالك شقيق أو `products/data/**` أو `products/presentation/**` خارج `presentation/routing/**` أو أي ميزة أخرى تحت `features/catalog/**`.
 
 ### شرط إلزامي لـP4 — صلاحية صفحة المعالج
 
