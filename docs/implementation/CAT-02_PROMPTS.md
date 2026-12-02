@@ -16,12 +16,13 @@
 
 ## 2. التسلسل والتوازي
 
-| # | البرومت | الخطوة | يعتمد على | يتوازى مع |
+| # | البرومت | الخطوة | الحالة / يعتمد على | يتوازى مع |
 | --- | --- | --- | --- | --- |
-| P1 | العقود والهيكل التأسيسي | 3 (معماري) | — | لا شيء |
-| P2 | Lookups والمنتقيات المشتركة | 2 | P1 (هيكل `pickers` فقط) | P3–P13 |
-| P3 | إطار الصفحة (Shell) | 3 | P1 | P2، ثم P4–P13 |
-| P4 | المعالج W1/W2 + تبويب الأساسي | 3 | P1، P2 | P3، P5–P13 |
+| P1 | العقود والهيكل التأسيسي | 3 (معماري) | **نُفِّذ ودُمج في `vscode` عبر PR #62 بتاريخ 2026-12-02، وتنتظر تأكيد CI أخضر. المرجع: `CAT-02_P1_STATUS.md`.** | — |
+| P2 | Lookups والمنتقيات المشتركة | 2 | P1 مدمج؛ يحتاج هيكل `pickers` | P3أ |
+| P3أ | إطار الصفحة Shell: الصفحة والمراحل والمجموعات والمحتوى والتخطيط والموقع والرأس والحالات | 3 | P1 مدمج | P2 |
+| P3ب | إطار الصفحة Shell: الحفظ والتعارض والخروج | 3 | P3أ | P4–P13 وفق تبعيات كل برومت |
+| P4 | المعالج W1/W2 + تبويب الأساسي | 3 | P1، P2؛ يتضمن شرط صلاحية صفحة المعالج الموضح بعد P3 | P3أ، P3ب، P5–P13 |
 | P5 | الألوان البسيطة والمركبة | 4 و4ب | P1، P2 | البقية |
 | P6 | مجموعات المقاسات والمقاسات | 4 | P1، P2 | البقية |
 | P7 | المتغيرات (مولد، SKU، قائمة) | 5 | P1 | البقية |
@@ -35,39 +36,42 @@
 | P15 | طباعة ملصقات الباركود | آخر تسليم | P7، P8 | P14 |
 | P16 | التحصين والإغلاق | 10 | الكل | — |
 
-**الموجات:** 0 = P1 وحده، ولا يبدأ P2 قبل تسليم P1 ودمج عقوده؛ 1 = P2 وP3 يمكن أن يعملا بالتوازي بعد اكتمال P1، ثم P4…P13 وفق تبعيات الجدول (P4 وP5 وP6 وP9 تنتظر P2 حيث تعتمد على منتقياته)؛ وإن ضاق وقت المراجعة فقسّمها: 1أ = P2 أولاً، ثم P3 وP4 وP5 وP6 وP7؛ 1ب = P8…P13. 2 = P14 ∥ P15. 3 = P16. لكل برومت فرعه وPR مستقل؛ لا يتشاركون إلا العقود التي يسلّمها P1.
+**الموجات:** 0 = P1 (منفّذ ومُدمج؛ إغلاقه النهائي مرتبط بتأكيد CI الأخضر). 1 = P2 وP3أ بالتوازي بعد اعتماد عقود P1. 2 = P3ب بعد P3أ؛ ويمكن أن يتوازى مع P4–P13 متى اكتملت تبعيات كل منها. P4 وP5 وP6 وP9 تنتظر P2 حيث تعتمد على منتقياته؛ بقية البرومتات تتبع تبعيات الجدول. 3 = P14 ∥ P15 بعد اكتمال متطلباتهما. 4 = P16 بعد الكل. لكل برومت فرعه وPR مستقل؛ لا يتشاركون إلا العقود المشتركة المسلّمة في P1.
+
+**ملاحظة للمالك — تقسيم P1 (تاريخية):** كان من الممكن تقليل مخاطرة P1 بتقسيمه إلى P1أ (المجلدات، enums المفاتيح، دوال DI، placeholders، المسارات والصفحات والحارس، واختبار الحدود) وP1ب (عقود `details/shared` واختباراتها). هذا اقتراح تخطيط للمالك وليس تعليمة للمنفّذ؛ P1 نُفّذ ودُمج بالفعل عبر PR #62.
 
 ## 3. البداية والقواعد المشتركة المضمّنة في كل برومت
 
 **قاعدة إلزامية:** كل برومت P1–P16 في هذا الملف يتضمن هذه البداية المشتركة حكماً؛ على المنفّذ تطبيقها كاملة دون أن يطلب المالك نسخ هذا القسم أو إضافته إلى نص خارجي. عند استدعاء برومت بالاسم، اقرأ هذا القسم ثم تعليمات البرومت المحدد. لا تعتبر سطر «نفّذ Pn» بديلاً عن هذه البداية.
 
-أنت منفّذ لجزء من واجهة CAT-02 (تفاصيل المنتج) في مشروع Flutter محاسبي (VAUDE ERP): Feature-first، GetIt + Cubit + Dio + Supabase. المرجع هو رأس الفرع vscode وقت بدء المهمة، ما لم يحدد مالك المشروع فرعاً آخر صراحةً. اقرأ AGENTS.md أولاً، ثم اقرأ المراجع المشتركة التالية قبل أي تعديل:
-- docs/architecture/ARCHITECTURE_RULES.md
-- docs/architecture/CORE_MAP.md ثم افحص ملفات المصدر الفعلية قبل استعمال أي API.
-- docs/architecture/CORE_USAGE.md عند استخدام أي خدمة أو Widget أو عقد من Core.
-- docs/architecture/FEATURE_CHECKLIST.md لمراجعة النطاق والطبقات وDI والاختبارات والتسليم.
-- docs/architecture/KNOWN_PITFALLS.md وdocs/design/SCREEN_BUILD_PLAYBOOK.md؛ جميع برومتات CAT-02 هنا تنشئ أو تعدّل صفحات أو Widgets أو عناصر واجهة، لذا قراءتهما إلزامية لكل P1–P16.
+أنت منفّذ لجزء من واجهة CAT-02 (تفاصيل المنتج) في مشروع Flutter محاسبي (VAUDE ERP): Feature-first، GetIt + Cubit + Dio + Supabase. مرجع التنفيذ هو **الفرع الأساس المحدد في تعليمات المهمة، وافتراضه `vscode` إذا لم يُذكر غيره**. اقرأ `AGENTS.md` أولاً ثم `CLAUDE.md`، وبعدهما اقرأ المراجع المشتركة التالية قبل أي تعديل:
+- `docs/architecture/ARCHITECTURE_RULES.md`
+- `docs/architecture/CORE_MAP.md` ثم افحص ملفات المصدر الفعلية قبل استعمال أي API.
+- `docs/architecture/CORE_USAGE.md` عند استخدام أي خدمة أو Widget أو عقد من Core.
+- `docs/architecture/FEATURE_CHECKLIST.md` لمراجعة النطاق والطبقات وDI والاختبارات والتسليم.
+- `docs/architecture/KNOWN_PITFALLS.md` و`docs/design/SCREEN_BUILD_PLAYBOOK.md`؛ قراءتهما إلزامية لكل P1–P16.
 
 **المراجع الخاصة:** بعد المشتركة، اقرأ كل ما يذكره بند «اقرأ» داخل البرومت المطلوب. أي مرجع لا يحتاجه إلا برومت محدد يوضع في بند «اقرأ» لذلك البرومت، ولا يُحمّل على بقية المنفذين. لا تتجاوز مرجعاً مسمى ولا تستبدله بملخص أو معرفة سابقة. إذا كان المسار المذكور غير موجود، ابحث عن اسمه الحالي في شجرة المستودع ووثائقه؛ لا تخمّن ولا تتوقف قبل محاولة تحديد الاسم الصحيح، ثم وثّق المسار البديل الذي وجدته.
 
-عند التعارض: AGENTS.md وقواعد المعمارية ← docs/backend/DATA_MODEL.md للعقود والحقائق الخلفية ← مواصفة CAT-02 وقائمة قراراتها ← UI Build Spec للتقديم البصري. لا تخترع قواعد محاسبية أو منتجية.
+**أولوية المراجع عند التعارض (تُذكر وتُطبّق هنا مرة واحدة):** `AGENTS.md` و`CLAUDE.md` وقواعد المعمارية ← `docs/backend/DATA_MODEL.md` للعقود والحقائق الخلفية ← مواصفة CAT-02 وسجل قراراتها ← UI Build Spec للتقديم البصري. لا تخترع قواعد محاسبية أو منتجية.
 
-أنت منفّذ لجزء من واجهة CAT-02 (تفاصيل المنتج) في مشروع Flutter محاسبي (VAUDE ERP): Feature-first، GetIt + Cubit + Dio + Supabase. المرجع هو الفرع الأساس المحدد في تعليمات المهمة؛ اقرأ AGENTS.md أولاً ثم الوثائق التي يسمّيها برومتك. عند التعارض: القاعدة ← DATA\_MODEL ← CAT-02 §11–13 ← UI Build Spec. لا تخترع قواعد محاسبية أو منتجية.
-
-1. **بيئتك:** لا Flutter ولا Dart محلياً (لا analyze ولا test ولا format ولا build\_runner). التحقق الوحيد هو GitHub Actions «Flutter CI».
-2. **بروتوكول CI:**
-   - افتح فرعاً من أحدث الفرع الأساس المحدد للمهمة باسم `merge/cat02-ui-<رقم>-<اسم>` (الدفع إلى merge/\*\* يشغّل تنسيقاً آلياً: بوت يدفع commit «style: apply Dart formatting \[skip ci\]»، فنفّذ `git pull --rebase` قبل أي push لاحق).
-   - افتح PR (Draft) باتجاه الفرع الأساس المحدد للمهمة. لا تدمج ولا تدفع إلى الفرع الأساس.
-   - بعد كل push انتظر انتهاء الـrun، اقرأ الخطوة الفاشلة (واجهة Actions أو `gh run view --log-failed`)، صحّح، كرّر. الحد 8 دورات؛ إن تعذّرت قراءة السجلات أو تكرر الفشل نفسه 3 مرات فتوقف واكتب في PR: رابط الـrun والخطوة ونص الخطأ ليساعدك المالك.
-   - analyze يفشل عند warning/error (info مسموح): imports ومتغيرات غير مستعملة، override مفقود، null-safety.
-   - `flutter test` يشغّل test/architecture/\*؛ اقرأها قبل الكتابة: no\_magic\_numbers، no\_raw\_ui\_in\_features، ui\_quality\_gate (ملفات pages/widgets/sections/dialogs ≤250 سطراً؛ ممنوع '—' حرفية في presentation؛ أي صفحة تستخدم AppDataTable/AppDataView تستخدم ListPageTemplate؛ لا SnackBar)، platform\_isolation، feature\_imports، crud\_screens\_use\_engine. ضع الجداول والقوائم في widgets/ أو sections/ لا في pages/.
-   - لا تكتب أن شيئاً «نجح» إلا إذا ظهر أخضر في CI؛ اذكر SHA ورابط الـrun.
-3. **الكتابة دون مُصرِّف:** انسخ بنية ميزة مرجعية موجودة (brands/colors للـCRUD، catalog/products للبيانات) بدل الابتكار؛ أنواع صريحة، بلا dynamic وبلا generics معقدة، ملفات صغيرة، imports لما تستعمله فقط. ممنوع: freezed/json\_serializable/hive\_generator/build\_runner وأي ملف مولَّد؛ ممنوع إضافة حزم أو لمس pubspec.yaml/pubspec.lock (إلا إن نص برومتك صراحة)؛ الكيانات Equatable مكتوبة يدوياً وfromJson يدوي. لا تعدّل ملفات لا تخصك.
-4. **قواعد المشروع:** Core أولاً (CORE\_MAP ثم الكود)؛ `context.ui` للألوان والمقاسات (لا أرقام ولا Colors.\* ولا Icon/TextFormField خام)؛ كل نص AppKey بعربي وإنجليزي (أضف قيماً إلى enum مجلدك المهيَّأ؛ لا تنشئ enum جديداً ولا تلمس key\_registry)؛ الشرطة «—» عبر مفتاح Core موجود (CommonKeys…) لا نص حرفي؛ أخطاء ExceptionMapper ← Failure ← AppKey؛ لا BuildContext بعد await؛ أغلق الاشتراكات؛ لا Dio داخل Feature ولا شبكة داخل Widget؛ RTL/LTR وفاتح/داكن؛ SKU والباركود وslug LTR. كل بلوك ينشر إلى ProductPreviewHub شريحته وStepStatusSlice لخطوته وفق عقد P1.
-5. **الحدود:** لا استيراد presentation/data/cubit بين مجلدات catalog الفرعية (brands، colors…) ولا بين مجلدات details المتجاورة؛ التواصل عبر عقود details/shared (P1) أو Core أو ملف routes. ممنوع لمس بعد P1: key\_registry.dart، app\_di.dart، route\_registry.dart، products\_routes.dart، details/shared/\*، فإن احتجت تغييراً فيها فاطلبه في وصف PR. أي تعديل Core تضيف توثيقه بإلحاق قسم بعنوان مميز في آخر CORE\_MAP وCORE\_USAGE (تفادياً للتعارض).
-6. **حالة الإثبات:** لا تنفذ migrations ولا تعدل قاعدة Supabase من مهام UI. اعمل مقابل العقد المطبق أدناه واختبر بـfakes يدوية. B-57/B-60 مختبران SQL فقط؛ REST/JWT وStorage API pending verification. لا تدّعِ تحقق RLS أو RPC عبر HTTP أو trigger عبر REST.
+1. **البيئة:** لا Flutter ولا Dart محلياً (لا analyze ولا test ولا format ولا build_runner). التحقق البرمجي الوحيد هو GitHub Actions «Flutter CI».
+2. **الفرع وCI:**
+   - أنشئ فرعاً من أحدث رأس للفرع الأساس المحدد في تعليمات المهمة، ولا تفترض أن `vscode` هو الأساس إذا سمّت المهمة فرعاً آخر.
+   - افتح PR (Draft) باتجاه الفرع الأساس نفسه. لا تدمج ولا تدفع إلى الفرع الأساس.
+   - عند الدفع إلى `merge/**` أو `integration/**` قد ينسّق CI ملفات Dart ويدفع commit بوت `[skip ci]`؛ نفّذ `git pull --rebase` قبل أي push لاحق.
+   - بعد كل push انتظر انتهاء الـrun، اقرأ الخطوة الفاشلة، صحّح وكرّر. الحد 8 دورات؛ إن تعذّرت قراءة السجلات أو تكرر الفشل نفسه 3 مرات فتوقف واكتب في PR رابط الـrun والخطوة ونص الخطأ.
+   - `analyze` يفشل عند warning/error (info مسموح). لا تدّعِ نجاحاً إلا إذا ظهر أخضر في CI؛ اذكر SHA ورابط الـrun.
+3. **الكتابة دون مُصرِّف:** انسخ بنية ميزة مرجعية موجودة (brands/colors للـCRUD، catalog/products للبيانات) بدل الابتكار؛ أنواع صريحة، بلا dynamic وبلا generics معقدة، ملفات صغيرة، imports لما تستعمله فقط. ممنوع: freezed/json_serializable/hive_generator/build_runner وأي ملف مولَّد؛ ممنوع إضافة حزم أو لمس pubspec.yaml/pubspec.lock إلا إذا نص البرومت صراحة؛ الكيانات Equatable مكتوبة يدوياً وfromJson يدوي. لا تعدّل ملفات لا تخصك.
+4. **قواعد المشروع:** Core أولاً (CORE_MAP ثم الكود)؛ `context.ui` للألوان والمقاسات (لا أرقام ولا Colors.* ولا Icon/TextFormField خام)؛ كل نص AppKey بعربي وإنجليزي (أضف قيماً إلى enum مجلدك المهيَّأ؛ لا تنشئ enum جديداً ولا تلمس key_registry خارج موضع CAT-02 المحدد في P1)؛ الشرطة «—» عبر مفتاح Core موجود لا نص حرفي؛ أخطاء ExceptionMapper ← Failure ← AppKey؛ لا BuildContext بعد await؛ أغلق الاشتراكات؛ لا Dio داخل Feature ولا شبكة داخل Widget؛ RTL/LTR وفاتح/داكن؛ SKU والباركود وslug LTR. كل بلوك ينشر إلى ProductPreviewHub شريحته وStepStatusSlice لخطوته وفق عقد P1.
+5. **حدود الاستيراد الفعلية (مطابقة لـ`test/architecture/catalog_details_boundaries_test.dart`):**
+   - يجوز لملفات `details/<مالك>/**` استيراد `details/shared/**`، و`products/domain/**`، و`products/di/**`، و`products/presentation/routing/**`، وCore.
+   - يمنع استيراد مالك شقيق داخل `details/<مالك>/**`، كما يمنع استيراد `products/data/**` أو `products/presentation/**` خارج `presentation/routing/**` أو أي ميزة أخرى تحت `features/catalog/**`.
+   - إذا احتاج P2 طبقة data خاصة بالمنتقيات، فمكانها `details/pickers/data/**` ولا تستورد من `products/data/**`. أما توسيع lookup القائم نفسه فيكون في ملفات `products/domain/**` و`products/data/**`؛ هذه الملفات خارج شجرة الملفات التي يفحصها اختبار حدود details، لكن لا يجوز لمالك داخل details استيرادها مباشرة.
+   - اختبار الحدود يمسح مستوردي `details/**` ويمنع أي وجهة داخل catalog خارج الاستثناءات أعلاه؛ لا توسّع الاستثناءات في البرومتات.
+6. **حالة إثبات Backend:** لا تنفذ migrations ولا تعدل قاعدة Supabase من مهام UI. اعمل مقابل العقد المطبق واختبر بـfakes يدوية. B-57/B-60 مختبران SQL فقط؛ REST/JWT وStorage API pending verification. لا تدّعِ تحقق RLS أو RPC عبر HTTP أو trigger عبر REST.
 7. **متى تتوقف:** فقط عند قرار منتج جديد أو تناقض بين وثيقتين لا يحسمه ترتيب المراجع. غير ذلك اختر وفق القرارات المسجلة ودوّن اختيارك تحت «قرارات اتخذتُها» في PR.
-8. **تقرير PR:** ما نُفِّذ، الملفات، الاختبارات، رابط/SHA آخر run أخضر، ما لم يُنفَّذ أو لم يُتحقق، والبنود المفتوحة (وتُضاف إلى docs/OPEN\_DECISIONS.md إن كانت قراراً مفتوحاً).
+8. **تقرير PR:** ما نُفّذ، الملفات، الاختبارات، رابط/SHA آخر run أخضر إن وجد، ما لم يُنفَّذ أو لم يُتحقق، والبنود المفتوحة (وتُضاف إلى docs/OPEN_DECISIONS.md إن كانت قراراً مفتوحاً).
 
 ## 4. القرارات التي اتخذتُها (قابلة للعكس)
 
@@ -119,97 +123,89 @@
 
 ### P1 — العقود والهيكل التأسيسي (الخطوة 3، الجزء المعماري)
 
-- **يعتمد:** لا شيء. **يتوازى مع:** لا شيء. **يحجب:** P2 وجميع البرومتات التي تعتمد على عقوده. لا يبدأ أي منفّذ P2 قبل اكتمال P1 ودمج تسليمه في فرع الأساس.
-- **اقرأ بعد البداية المشتركة:** docs/design/specs/CAT-02_product_details.md (مواصفة المنتج، الأقسام ذات الصلة §3–4 و§11.2–11.7 و§13)؛ docs/design/CAT-01_CAT-02_UI_BUILD_SPEC.md (§2 و§7 و§10)؛ docs/implementation/CAT-02_product_details_analysis.md (§3–4 و§10–11، مع الالتزام بقاعدة مصدر الحقيقة في التحليل)؛ docs/decisions/CAT-02_decisions_log.md؛ docs/implementation/CAT-02_DEV03_client_integration.md؛ docs/backend/DATA_MODEL.md وdocs/backend/BACKEND_REQUESTS.md للأقسام والعقود التي يلمسها B-57؛ كود: catalog/products (data/domain/di/presentation)، catalog/di، core/foundation/quick_create، FormPageTemplate وUnsavedChangesGuard، app_di.dart، route_registry وroute_guards وkey_registry، وtest/architecture/*.
-- **الهدف:** عقود ومخطط ملكية يتيحان لـP3–P13 العمل بالتوازي دون لمس ملف مشترك. لا واجهات مرئية سوى placeholders صادقة (AppEmptyState بمفتاح «قيد التنفيذ»، بلا أزرار).
-- **نفّذ:**
-  1. هيكل `lib/app/features/catalog/products/details/` بمجلدات: shared، shell، preview، wizard، basic، colors، sizes، variants، barcodes، descriptive، attributes، images، publish؛ لكل مجلد (عدا shared) domain/data/di/presentation(cubit،sections،localization).
-  2. `details/shared/`: واجهة **ProductSection** (isDirty، dirtyChanges، validate() ← SectionIssue(sectionKey، fieldKey?، AppKey)، buildPayload() ← Map بمفاتيح B-57 للقسم، onSaved(applied)، discard())؛ **ProductSectionKey** {header،categories،genders،sizeGroups،sizes،colors،descriptive،attributes،variants،barcodes،productImages،colorImages}؛ **ProductDraftRegistry** (register/unregister/dirtyKeys/collect)؛ **ProductDraftCoordinatorCubit** (SaveStatus: idle/saving/saved/conflict/error + dirtyCount + issues + setBaseline): يستعمل use case DEV-03 ولا يكرره؛ يرسل الأقسام dirty فقط؛ expectedUpdatedAt كما استُلم دون إعادة تنسيق؛ لا إرسال مع issues حاجبة أو بلا dirty؛ بعد النجاح onSaved لكل قسم وتوزيع كل خرائط ID وgenerated\_barcode\_map، وتنفيذ storage\_cleanup\_paths بعد نجاح RPC، وخط أساس جديد وحدث SaveCompleted؛ ERP30 ← conflict مع بقاء التعديلات؛ بقية الأخطاء ← Failure ← AppKey مع sectionKey عند معرفته؛ **ProductDetailsEvents** (SaveCompleted، StatusChanged، VariantsChanged، ImagesChanged، BarcodesChanged)؛ **ProductPreviewHub** وشرائح مغلقة (Identity، Colors، Sizes، Variants، Images، Barcodes، StepStatus، Review)؛ **ProductDetailsScope** (productId، readOnly، canManage، أقسام كسولة تبقى حية: ensure(key، factory))؛ **ProductDetailsLocation** (tab، section، anchor؛ مفاتيح L2 الستة؛ غير صالح ← basic)؛ **ProductStage** وخريطة المراحل الخمس والمجموعات الثلاث للمرحلة 1 (UI spec §10)؛ **ProductBlockSpec** (id، tab، section، order، builder)؛ كل بيانات الأقسام تحفظ عبر B-57، ولا توجد خاصية باسم `appliesImmediately`.
-  3. بلوكات placeholder بأسماء ومسارات ثابتة (الصنف ← المجلد ← المالك): 01.1 BasicInfoBlock ← basic ← P4؛ 01.2 CatalogPlacementBlock ← basic ← P4؛ 01.6 AdvancedSettingsBlock ← basic ← P4؛ 01.3 DescriptiveClassificationBlock وكذلك 01.4 MaterialsCompositionBlock ← descriptive ← P9؛ 01.5 TypeAttributesBlock ← attributes ← P10؛ 02.1 ColorPaletteBlock و02.2 AddColorBlock ← colors ← P5؛ 02.3 SizesSelectionBlock ← sizes ← P6؛ 03.1 VariantsBlock ← variants ← P7؛ 03.2 BarcodesBlock ← barcodes ← P8؛ 04.1 ImagesBlock ← images ← P11؛ 05.1 ReviewBlock ← publish ← P12؛ و**ProductPreviewColumn** ← preview ← P13 (يركّبه P3). وضع كل بلوك (يُحفظ مع التعريف / فوري) في ProductBlockSpec.
-  4. لكل مجلد مالك: enum مفاتيح مبذور (قيمة واحدة على الأقل) ومسجَّل في key\_registry ضمن كتلة تعليق `// CAT-02 details`، ودالة `register<Owner>Di()` فارغة تُستدعى مرة واحدة من DI المنتجات.
-  5. المسارات: `/catalog/products/new` و`/catalog/products/:id?tab=&section=` في ProductsRoutes وproducts\_go\_routes بصفحات placeholder؛ حارس المسارات: قراءة لأي authenticated (D-02-04) مع اختبار؛ تحقق من ربط onAdd/onRowTap في قائمة CAT-01 (push) وعودة الـquery.
-  6. `docs/implementation/CAT-02_UI_CONTRACTS.md`: الأسماء النهائية، دورة حياة القسم، أمثلة استخدام، جدول الملكية. أضف إلى تحليل التنفيذ سطر إحالة فقط.
-### P1 — تصحيحات وإضافات إلزامية من ملحق P1–P3
+<badge>نُفِّذ ودُمج في vscode عبر PR #62 بتاريخ 2026-12-02، وتنتظر تأكيد CI أخضر. المرجع: CAT-02_P1_STATUS.md.</badge>
 
-1. **المنسق (البند 2):** استبدل «يستعمل use case DEV-03 ولا يكرره» بـ: «يستدعي `SaveProductDefinitionUseCase` الموجود في `catalog/products/domain/use_cases`، ببناء `ProductDefinitionSaveCommand(productId, expectedUpdatedAt, payload)`. `expectedUpdatedAt` هو `DateTime` آخر `updatedAt` مستلم (من قراءة الرأس أو من `ProductDefinitionSaveResult`) يُمرَّر كما هو دون إعادة إنشاء أو تقريب؛ طبقة البيانات تحوّله. ممنوع إنشاء command/result/repository ثانٍ.»
-2. **`ProductBlockSpec`:** أضف الحقول `titleKey` و`descriptionKey` و`badgeKey?` (AppKey) و`anchorId` (String ثابت) و`stage`. السبب: P3 يرسم إطار الكتلة (رقم `codeMono` + عنوان + وصف + شارة «يُحفظ مع تعريف المنتج») ولا يعرف أصحاب الكتل عناوين بعضهم. ازرع في enum كل مجلد مالك مفتاحَي عنوان ووصف لكل كتلة يملكها (نص مؤقت عربي/إنجليزي صادق مثل اسم الكتلة).
-3. **المجلدات (البند 1):** أضف مجلد `pickers` (المالك P2؛ `presentation` فقط، مع `domain/data` اختياريين) وملحقاته: enum `PickersKeys` و`registerPickersDi()` بنفس نمط بقية المجلدات.
-4. **الصفحات الـplaceholder (البند 5):** ضع `ProductWizardPage` في `details/wizard/presentation/pages/` و`ProductDetailsPage` في `details/shell/presentation/pages/`، وليكن `products_go_routes` يشير إليهما فقط. بهذا يستبدل P3/P4 المحتوى دون لمس ملف المسارات المجمّد.
-5. **`ProductDetailsLocation.fromUri`:** `tab` ∈ {basic, colors, sizes, variants, details, review}؛ `section` ∈ {barcodes, images, descriptive, attributes}؛ `section` صالح يفرض `tab=details` حتى لو غاب `tab`؛ `tab` غير صالح ← `basic`؛ `section` غير صالح يُهمل. أضف `copyWith` و`toQuery()`، واختبر ذهاباً وإياباً.
-6. **`readOnly/canManage` في `ProductDetailsScope`:** تُشتق من آلية الصلاحيات الموجودة في Core (انظر كيف تقرأها `brands` للتحكم بالإضافة)؛ لا تنشئ خدمة صلاحيات جديدة ولا صلاحية `catalog.view`.
-7. **حد الأسطر:** حد 250 سطراً في `ui_quality_gate` ينطبق على pages/widgets/sections/dialogs فقط. لا تقسّم ملفات domain بلا سبب، ولا تضع منطقاً في ملف واجهة لتوفير الأسطر.
+**مرجع الحقيقة:** هذا البرومت مرجع لنطاق وعقد P1 التاريخي. عند أي اختلاف بين نصه وبين التنفيذ أو أسماء العقود، تكون `docs/implementation/CAT-02_UI_CONTRACTS.md` هي المرجع الفعلي الملزم للمنفذين P2–P16، ثم يُرجع إلى المصدر البرمجي عند الحاجة للتحقق.
 
-أضف `test/architecture/catalog_details_boundaries_test.dart`، بنفس أسلوب اختبارات `test/architecture` الموجودة (مسح ملفات بـ`dart:io`؛ انسخ بنية أحدها). يفشل عند:
+- **يعتمد:** لا شيء. **يتوازى مع:** لا شيء. **يحجب:** P2 وبقية البرومتات التي تعتمد على عقوده.
+- **اقرأ بعد البداية المشتركة:** مواصفة المنتج `docs/design/specs/CAT-02_product_details.md` (§3–4 و§11.2–11.7 و§13)؛ UI Build Spec `docs/design/CAT-01_CAT-02_UI_BUILD_SPEC.md` (§2 و§7 و§10)؛ تحليل التنفيذ `docs/implementation/CAT-02_product_details_analysis.md` (§3–4 و§10–11)؛ سجل القرارات `docs/decisions/CAT-02_decisions_log.md`؛ `docs/implementation/CAT-02_DEV03_client_integration.md`؛ `docs/backend/DATA_MODEL.md` و`docs/backend/BACKEND_REQUESTS.md`؛ كود `catalog/products` و`catalog/di` و`core/foundation/quick_create` وFormPageTemplate وUnsavedChangesGuard وapp_di وroute_registry وroute_guards وkey_registry و`test/architecture/**`.
+- **الهدف التاريخي:** تأسيس العقود والملكية والهيكل الذي يتيح لـP2–P16 التنفيذ دون تكرار عقود الحفظ أو استيراد تنفيذ مالك شقيق. البلوكات المرئية في هذه المرحلة placeholders فقط.
 
-- استيراد ملف داخل `products/details/<أ>/` من `products/details/<ب>/` (شقيق) ما لم يكن `<ب>` هو `shared`.
-- استيراد أي ملف داخل `products/details/**` من `features/catalog/<ميزة غير products>/**` (brands، colors، categories…).
-- استيراد ملف خارج `products/details/**` من `details/<مالك>/**` باستثناء `products/di/` و`products/presentation/routing/` (وهما نقطتا التركيب الوحيدتان).
-
-هذا يحوّل شرط ADR-0004 وقاعدة «لا استيراد بين المجلدات المتجاورة» من مراجعة بشرية إلى بوابة CI، وهو مهم لأن `feature_imports_test` يعدّ `catalog` ميزة واحدة.
-
-P1 لا يُعتبر مكتملاً إلا إذا:
-
-1. CI أخضر (format ثم analyze ثم `flutter test` كاملاً) ولا ملف مولَّد ولا لمس لـ`pubspec`.
-2. كل الأسماء في بند 2 موجودة بنفس الأسماء، وكل بلوك من الـ13 + `ProductPreviewColumn` مسجّل مرة واحدة (اختبار يفشل عند التكرار أو النقص).
-3. `/catalog/products/new` و`/catalog/products/:id` يفتحان placeholder صادقاً؛ مستخدم القراءة فقط يدخل ولا يرى أزرار كتابة (اختبار الحارس).
-4. اختبار الحدود (B.2) أخضر.
-5. `CAT-02_UI_CONTRACTS.md` مكتمل (B.4).
-6. لا يوجد اختبار أو نص يدّعي تحقق REST/JWT.
-7. تقرير PR وفق §3 بند 8، ويتضمن قسماً صريحاً: «ما يحتاجه كل برومت P2…P16 من P1 وأين يجده».
-
-- جدول «من يملك ماذا»: كل بلوك ← مجلد ← برومت مالك ← ProductSectionKey الذي ينشره ← StepStatusSlice الذي يملأه.
-- دورة حياة القسم بالخطوات: `Scope.ensure(key, factory)` ← تحميل كسول ← `register` في الـRegistry ← `isDirty/validate/buildPayload` ← `onSaved(applied)` ← `discard()`.
-- مثال أدنى كامل لقسم تجريبي (في الاختبارات، لا في الكود الإنتاجي) يبيّن كيف يسجّل المنفّذ قسمه وينشر شريحته للـHub.
-- كيف تُضاف مفاتيح AppKey في مجلد المالك، وكيف يُركَّب الـbuilder في `ProductBlockSpec`.
-- جدول الأخطاء: `Failure ← AppKey` مع `sectionKey/fieldKey` عند معرفتهما، وحالة ERP30 ← `conflict`.
-
-P1 بحجمه الحالي (30+ نوعاً ومنسق وهيكل 12 مجلداً ومسارات وحارس وتوثيق) كبير على منفّذ بلا مُصرِّف وبحد 8 دورات CI. إن أردت تقليل مخاطره قسّمه إلى: **P1أ** (المجلدات، enums المفاتيح، دوال DI الفارغة، البلوكات placeholder، المسارات والصفحات والحارس، اختبار الحدود) و**P1ب** (النوعان المشتركان في `details/shared` كاملين: Section/Registry/Coordinator/Hub/Scope/Location/Stage + اختباراتها). P2 يبدأ بعد P1أ، وP3 يحتاج الاثنين. النص أعلاه صالح للصيغتين.
+- **العقد المشترك الفعلي (راجع UI_CONTRACTS عند التفاصيل):**
+  1. `ProductSection` يعرّف `sectionKey` و`isDirty` و`dirtyChanges` و`validate()` و`buildPayload()` و`discard()`، وتوقيع نجاح الحفظ هو `onSaved(result, {required submittedPayload})`؛ لا تستخدم الصيغة القديمة `onSaved(applied)`.
+  2. `ProductDraftRegistry` يسجّل الأقسام، يجمع dirty فقط، يرفض مفاتيح B-57 المكررة، يبني `ProductDraftSnapshot` غير قابل للتعديل ويحفظ payload الخاص بكل قسم كي يوزّع نتيجة الحفظ على الأقسام التي أُرسلت فعلاً.
+  3. `ProductDraftCoordinatorCubit` يستدعي `SaveProductDefinitionUseCase` الموجود عبر `ProductDefinitionSaveCommand`؛ لا ينشئ command/result/repository موازياً. يمرر `expectedUpdatedAt` كما استلمه، يمنع الحفظ عند issues أو غياب dirty/baseline، ويحافظ على تعديلات الأقسام عند ERP30. بعد النجاح يحدّث baseline وينشر `SaveCompleted`.
+  4. `ProductDetailsEvents` يتضمن الأحداث typed ومنها `StorageCleanupFailed`؛ فشل تنظيف Storage بعد نجاح RPC حدث منفصل ولا يلغي الحفظ الناجح. `ProductPreviewHub` يوزع شرائح preview typed.
+  5. `ProductDetailsScope` يحمل `productId/readOnly/canManage/registry`، وتُنشأ الأقسام كسولاً عبر `ensure(key, factory)` وتبقى حية طوال عمر صفحة المنتج.
+  6. `ProductDetailsLocation` يضبط tab/section/anchor، وsection صالح يفرض `tab=details`، والقيم غير الصالحة تُطبّع إلى basic/تُهمل وفق UI_CONTRACTS.
+  7. المراحل `ProductStage` هي identity وconfiguration وsalesUnits وvisualContent وreview؛ مجموعات المرحلة الأولى `ProductStageGroup` هي identity وclassification وadvanced.
+  8. `ProductBlockSpec` يتضمن id/tab/section/order/builder/titleKey/descriptionKey/badgeKey?/anchorId/stage/stageGroup? وsaveMode؛ وسجل الكتل الفعلي هو `ProductBlockRegistry` مع رفض id المكرر.
+- **الملكية والكتل المسجلة:** 13 كتلة placeholders إضافة إلى `ProductPreviewColumn`. الكتلة 01.6 `AdvancedSettingsBlock` يملكها مجلد `basic`، ومسجلة في `tab=details` و`section=attributes` و`order=60` ضمن مجموعة «المتقدم» (`ProductStageGroup.advanced`). لا تنقل ملكيتها إلى attributes؛ راجع جدول الملكية في UI_CONTRACTS.
+- **تركيب سجل الكتل:** يتم في `lib/app/features/catalog/products/di/product_details_blocks_di.dart` عبر `registerProductDetailBlocks()`؛ لا تعِد تسجيل المخزون من DI آخر.
+- **الهيكل والصفحات:** مجلدات details تشمل shared/shell/preview/wizard/basic/colors/sizes/variants/barcodes/descriptive/attributes/images/publish/pickers. صفحة `ProductDetailsPage` في shell وصفحة `ProductWizardPage` في wizard؛ ملفات المسارات تشير إليهما ولا تنشئ صفحات بديلة داخل routing.
+- **الاختبارات والحدود:** العقود واختبارات registry/coordinator/location/hub/blocks/access/routes/storage موجودة بالفعل. اختبار `test/architecture/catalog_details_boundaries_test.dart` يفرض حدود الاستيراد كما صيغت في §3 بند 5؛ لا تعِد وصف استثناءات أوسع من الاختبار.
+- **معيار حالة P1:** التنفيذ مدمج في `vscode` عبر PR #62؛ لا يُعلن P1 مغلقاً نهائياً قبل تأكيد CI الأخضر. REST/JWT وStorage HTTP/RLS الحي غير مثبتة.
 
 ---
 
-- **اختبارات:** registry (dirty/collect/تضارب مفاتيح)، coordinator (نجاح، ERP30، فشل، issues، لا dirty، color\_id\_map)، location، hub، تسجيل كل بلوك مرة واحدة، حارس المسارات.
-- **ممنوع:** تعديل Core، بناء شاشات حقيقية، lookups (P2).
 
----
 
 ### P2 — Lookups والمنتقيات المشتركة (الخطوة 2)
 
-- **يعتمد:** P1 (هيكل `pickers` فقط). **يتوازى مع:** P3–P13. **يحجب:** P4 (جزئياً: W1/W2 و01.1/01.2)، وP5 وP6 وP9 للمنتقيات.
-- **اقرأ:** CAT-02 §11.7 و§11.7.1 (عقد البحث والفلترة والترتيب) و§11.10؛ UI Build Spec §7.3؛ تحليل التنفيذ §11 «تدقيق منتقيات الاختيار»؛ `docs/backend/DATA_MODEL.md` للجداول والأعمدة الفعلية؛ كود: `catalog/products/domain/entities/catalog_lookup.dart`، `domain/repositories/catalog_lookup_repository.dart`، `domain/use_cases/get_catalog_lookup_use_case.dart`، `data/datasources/catalog_lookup_remote_data_source*.dart`، `data/repositories/catalog_lookup_repository_impl.dart`، `core/foundation/quick_create/quick_create_launcher.dart` ومكان تنفيذه في طبقة التركيب، ومكوّنات Core: `SearchableDropdown` و`AppChipSelect` و`SortPanel` و`PostgrestValue`، وأداة debounce التي تستعملها قائمة المنتجات، وCORE_MAP، وكيف تستعمل CAT-01 الـlookups الحالية.
-- **الهدف:** طبقة lookups ومنتقيات مشتركة تستهلكها W1/W2 وكتل الأساسي والألوان والمقاسات والوصفي. لا شاشات منتج ولا حفظ ولا بناء كتل.
+- **يعتمد:** P1 المدمج (هيكل `pickers` فقط). **يتوازى مع:** P3أ. **يحجب:** P4 جزئياً (W1/W2 و01.1/01.2)، وP5 وP6 وP9 للمنتقيات.
+- **اقرأ:** CAT-02 §11.7 و§11.7.1 و§11.10؛ UI Build Spec §7.3؛ تحليل التنفيذ §11؛ `docs/backend/DATA_MODEL.md`؛ كود lookup الحالي في `catalog/products/domain` و`catalog/products/data`، وQuickCreate، ومكوّنات Core SearchableDropdown وAppChipSelect وSortPanel وPostgrestValue، وأداة debounce في CAT-01.
+- **الهدف:** تمديد lookup الموجود والمنتقيات المشتركة؛ لا تنشئ lookup موازياً أو شاشة/كتلة منتج.
 - **نفّذ:**
-  1. **توسعة الـlookup الموجود دون كسره:** أبقِ `getLookup(kind)` و`CatalogLookup` بتوقيعهما (CAT-01 تستهلكهما). أضف بجانبهما: `LookupQuery` (نص بحث، صفحة، حجم، فلاتر مسمّاة، ترتيب)، `LookupPage` (items، total، hasMore)، وطريقة `searchLookup(kind, query) ← Either<Failure, LookupPage>`.
-  2. **أنواع إضافية في `CatalogLookupKind`:** أضف دفعة واحدة كل المراجع التي ستحتاجها البرومتات اللاحقة كي لا يلمس أحد الـenum بعدك: `colors`, `units`, `ageGroups`, `seasons`, `collections`, `sports`, `tags`, `materials`, `fabricTypes`, `careInstructions`. **تحقق من أسماء الجداول والأعمدة (`is_active`، `sort_order`، `code`، الاسم البديل) من DATA_MODEL.md، لا تخمّنها**؛ ما لا يوجد عموده لا تفلتر عليه. أنواع المقاسات ومجموعاتها خارج P2 (يملكها P6).
-  3. **الخادمي مقابل المحلي:** `brands` و`categories` خادمياً بترقيم وبحث وترتيب ثابت؛ `productTypes` و`genders` و`countries` وبقية المراجع الصغيرة محلياً (تحميل كامل ثم بحث/ترتيب محلي). الترتيب الافتراضي المعلن: `sort_order` ثم الاسم ثم `id`، مع `NULLS LAST` ومعرّف فاصل في الخادمي. لا فرز ولا فلترة محلية على صفحة جزئية من بيانات خادمية.
-  4. **البحث:** بالاسم والكود (والاسم البديل إن وُجد عموده). استعمل أدوات Core الموجودة لتهريب `%` و`_` (`PostgrestValue` أو ما تستعمله قائمة المنتجات)؛ لا تكتب تهريباً جديداً. debounce 300ms وآخر طلب يفوز بنفس آلية CAT-01.
-  5. **الفلاتر:** سياقية فقط حيث للبيانات قيمة فعلية: الفعّالة فقط افتراضياً؛ وللتصنيفات فلتر الأب إن كان `parent_id` موجوداً في DATA_MODEL. لا فلاتر شكلية. الفلاتر النشطة تظهر كشرائح قابلة للإزالة ولا تسقط عند تغيير البحث.
-  6. **`LookupPickerCubit`** (Factory لا Singleton، مثيل لكل منتقٍ): حالات Loading/Content/Empty (لا بيانات) / NoResults (لا نتائج للبحث) / Error + retry / LoadingMore؛ ترقيم يلحق الصفحات؛ **الاختيار المحدد لا يُمحى بتغيير البحث أو الفلتر أو الصفحة.** لا cache عام؛ `refresh()` يعيد القراءة.
-  7. **واجهات المنتقي** (في `details/pickers/presentation/widgets/`، كل ملف ≤250 سطراً): `LookupSinglePicker` (فوق `SearchableDropdown`) و`LookupMultiPicker` (ملخص المختار مع إزالة فردية و«مسح الكل»؛ `AppChipSelect` عندما تكون كل الخيارات ظاهرة ومحدودة، وإلا قائمة قابلة للبحث) و`CategorySelectionPicker` (قائمة بحث مسطحة بمسار «أب › ابن» ومتعددة مع **تصنيف أساسي واحد** عبر مفتاح تبديل؛ لا شجرة في v1). كلها: ↑/↓/Enter/Escape، `Semantics`، حد لمس 44، RTL/LTR، لا نصوص حرفية.
-  8. **`QuickAddCoordinator`** (في `pickers/`): يحوّل `CatalogLookupKind` إلى استراتيجية من ثلاث: (أ) **launcher**: النوع يطابق قيمة موجودة في `QuickCreateKind` (brand, category, color, country, gender, productType) ← `launch(kind)`؛ ينجح بإرجاع id ← يُحدَّث الـlookup ويُختار العنصر الجديد (مفرد) أو يُضاف للمختارين (متعدد) دون إلغاء السابق. (ب) **route**: المرجع له شاشة مالكة في CAT-07 ← push عبر ملف routes فقط (ADR-0004) ثم `refresh` عند العودة بلا اختيار تلقائي، وصفحة المنتج تبقى في المكدس فتُحفظ حالتها. (ج) **none**: مشتق أو حسابي أو يملكه محرر متخصص (تركيبة اللون، الباركود، SKU، `part_name`، النسب) ← لا زر. جدول التصنيف يتبع §11.7 حرفياً.
-  9. **الصلاحية:** زر «+ إضافة» يظهر ويُفعَّل عند `canManage` من `ProductDetailsScope` وكان الكيان يسمح؛ في وضع القراءة يُخفى. إن رفضته القاعدة تُعرض رسالتها المترجمة كما هي. الإخفاء ليس حماية.
-  10. **المفاتيح والـDI:** كل نص (بحث، لا بيانات، لا نتائج، تحميل المزيد، إعادة المحاولة، المختارون، مسح الكل، إزالة، إضافة، لا صلاحية، أساسي) في `PickersKeys` عربي وإنجليزي. سجّل كل شيء داخل `registerPickersDi()` فقط. المنتقيات قابلة للاستهلاك من بلوكات المنفّذين الآخرين عبر Barrel واحد `pickers/pickers.dart`.
-- **اختبارات:** Repository (بناء الاستعلام: تهريب البحث، Range، الترتيب والفاصل، فلتر الفعّال، تعيين النتائج، فشل ← Failure)؛ Cubit (debounce وآخر طلب يفوز، الترقيم، بقاء المختار عند البحث، Empty مقابل NoResults، Error ثم retry)؛ `QuickAddCoordinator` (المسارات الثلاثة، قفل الصلاحية، الرجوع من route وrefresh)؛ Widget لكل منتقٍ عند 360 و1200 × RTL/LTR × فاتح/داكن مع `tester.takeException()`، ولوحة المفاتيح، وحد اللمس، واسم طويل لا يسبب overflow. اختبار ثبات: CAT-01 تعمل كما هي (التوقيعات القديمة لم تتغير).
-- **ممنوع:** إنشاء مجلد `catalog/shared`؛ إضافة قيم لـ`QuickCreateKind` أو launchers جديدة (القرار 8: لا Adapters جديدة قبل اعتماد Step 0)؛ بناء شاشات أو كتل منتج؛ استيراد brands/colors/categories؛ تعديل Core إلا إذا نقص `SearchableDropdown` أو `AppChipSelect` شيء لازم (ويوثَّق في CORE_MAP/CORE_USAGE بقسم مميز وبتوافق رجعي)؛ فرز أو فلترة محلية لصفحة خادمية.
+  1. **توسعة lookup دون كسره:** أبقِ `getLookup(kind)` و`CatalogLookup` بتوقيعهما لأن CAT-01 تستهلكهما. أضف `LookupQuery` و`LookupPage` و`searchLookup(kind, query) ← Either<Failure, LookupPage>`.
+  2. **أنواع إضافية:** أضف دفعة واحدة إلى `CatalogLookupKind`: `colors`, `units`, `ageGroups`, `seasons`, `collections`, `sports`, `tags`, `materials`, `fabricTypes`, `careInstructions`. تحقق من أسماء الجداول والأعمدة في DATA_MODEL؛ لا تفلتر على عمود غير موجود. أنواع المقاسات ومجموعاتها خارج P2.
+  3. **شمول كل switch/map:** قبل إضافة قيم إلى `CatalogLookupKind` ابحث في كامل `lib/` و`test/` عن كل `switch` أو `map` شامل عليه، خصوصاً في `catalog_lookup_remote_data_source_impl` و`products_filter_bar`، وحدّثها كلها؛ لأن `analyze` يفشل عند وجود switch غير شامل.
+  4. **الخادمي مقابل المحلي:** brands وcategories خادمياً بترقيم وبحث وترتيب ثابت؛ productTypes وgenders وcountries وبقية المراجع الصغيرة محلياً. لا فرز أو فلترة محلية على صفحة جزئية من بيانات خادمية.
+  5. **البحث:** بالاسم والكود والاسم البديل إن وجد عموده؛ استخدم تهريب Core الموجود لـ`%` و`_`؛ debounce 300ms وآخر طلب يفوز مثل CAT-01.
+  6. **الفلاتر:** الفعّالة فقط افتراضياً؛ فلتر الأب للتصنيفات إذا كان parent_id موجوداً. لا فلاتر شكلية، والشرائح النشطة قابلة للإزالة ولا تسقط عند تغيير البحث.
+  7. **LookupPickerCubit:** Factory لكل منتقٍ، حالات Loading/Content/Empty/NoResults/Error/LoadingMore، ترقيم، retry، والاختيار المحدد يبقى عند تغيير البحث/الفلتر/الصفحة. لا cache عام؛ refresh صريح.
+  8. **واجهات المنتقي:** `LookupSinglePicker` و`LookupMultiPicker` و`CategorySelectionPicker` في `details/pickers/presentation/widgets/`; دعم لوحة المفاتيح وSemantics وحد اللمس وRTL/LTR، بلا نصوص حرفية.
+  9. **QuickAddCoordinator:** استراتيجية launcher للقيم الموجودة في QuickCreateKind، أو route إلى شاشة CAT-07 المالكة، أو none للمشتقات/المحررات المتخصصة. لا تضف QuickCreateKind أو launcher جديداً قبل اعتماد Step 0.
+  10. **الصلاحية والمفاتيح وDI:** الإضافة السريعة تظهر فقط عند `scope.canManage`؛ كل النصوص في PickersKeys عربي/إنجليزي؛ سجّل من `registerPickersDi()`، ووفّر Barrel واحداً.
+  11. **حدود data:** إن احتاجت المنتقيات طبقة data خاصة بها فلتكن داخل `details/pickers/data/**`، ولا تستورد من `products/data/**`. توسيع lookup الموجود نفسه يتم في ملفات `products/domain/**` و`products/data/**` مباشرة، مع إبقاء CAT-01 متوافقة؛ هذه التوسعة ليست إذناً لملفات details باستيراد products/data.
+- **اختبارات:** Repository للاستعلام والتهريب والترتيب والفلاتر والفشل؛ Cubit للـdebounce والصفحات والاختيار والـretry؛ QuickAddCoordinator للمسارات والصلاحيات؛ Widgets عبر RTL/LTR والثيمين والأحجام ولوحة المفاتيح. أضف اختباراً يغطي **كل قيمة جديدة** في تعيين الجدول/مصدر lookup المناسب. اختبار ثبات CAT-01 يثبت أن التوقيعات القديمة لم تتغير.
+- **ممنوع:** إنشاء `catalog/shared`؛ إضافة QuickCreateKind/launchers جديدة؛ بناء شاشات أو كتل المنتج؛ استيراد brands/colors/categories؛ تعديل Core إلا عند نقص لازم مع توثيق وتوافق رجعي؛ فرز أو فلترة محلية لصفحة خادمية؛ واستيراد `products/data/**` من أي ملف داخل `details/**`.
 
 ---
 
-### P3 — إطار الصفحة Shell (الخطوة 3)
 
-- **يعتمد:** P1 (الاثنان معاً إن قسّمته). **يتوازى مع:** P4–P13. **يملك:** `details/shell/` وتركيب عمود المعاينة؛ لا يملك محتوى أي كتلة.
-- **اقرأ:** UI Build Spec §7.2 و§7.3 و§9.4 و§9.5 و§10 و§11.1 و§12؛ CAT-02 §11.3 و§11.4 و§11.12؛ تحليل التنفيذ §10 (جدول القرارات المعتمدة)؛ `CAT-02_UI_CONTRACTS.md` الذي سلّمه P1؛ كود: `AppTabs` (وكيف يدعم `dirty` و`selectedIndex`)، `AppPageHeader`، `AppBreadcrumb`، `AppBadge`، `AppSkeleton`، `AppEmptyState`، `InlineBanner`، `showConfirmDialog`، `UnsavedChangesGuard`، قالب صفحات النماذج في Core (`FormPageTemplate` أو ما يقابله)، `ScreenEngine` و`AdaptiveLayout`، وكيف ربطت `brands` صفحتها بالمسار.
-- **الهدف:** صفحة تفاصيل المنتج كإطار كامل يعمل بكتل placeholder: رأس، مراحل، تبويبات، تخطيط المعاينة، شريط الحفظ، التعارض، الخروج، وحالات الصفحة، بحيث يركّب كل منفّذ كتلته دون لمس الإطار.
+
+### P3أ — إطار الصفحة Shell: الصفحة والمراحل والمحتوى والتخطيط (الخطوة 3)
+
+- **يعتمد:** P1 المدمج. **يتوازى مع:** P2. **يملك:** `details/shell/` والصفحة والرأس والمراحل والمجموعات ومضيف الكتل والتخطيط والموقع والحالات؛ لا يملك محتوى أي كتلة.
+- **اقرأ:** UI Build Spec §7.2 و§7.3 و§9.4 و§9.5 و§10 و§11.1 و§12؛ CAT-02 §11.3 و§11.4 و§11.12؛ تحليل التنفيذ §10؛ `CAT-02_UI_CONTRACTS.md`; كود AppTabs وAppPageHeader وAppBreadcrumb وAppBadge وAppSkeleton وAppEmptyState وInlineBanner وUnsavedChangesGuard وFormPageTemplate وScreenEngine وAdaptiveLayout وربط brands بالمسار.
+- **الهدف:** بناء هيكل صفحة تفاصيل المنتج فوق placeholders P1، دون تنفيذ شريط الحفظ أو منطق التعارض أو حارس الخروج (تلك مسؤولية P3ب).
 - **نفّذ:**
-  1. **`ProductDetailsPage`** (يحلّ محل placeholder P1): يقرأ `productId` من المسار، ينشئ `ProductDetailsScope` ومنسق الحفظ، ويحمّل **ملخص رأس خفيف** `ProductHeaderSummary` (id، name، model_code، status، brand، عدد المتغيرات، `updated_at`) عبر use case جديد داخل `details/shell/{domain,data}` (قراءة فقط، بنفس نمط RepositoryExecutor وExceptionMapper). **الـshell هو المصدر الوحيد لخط الأساس `updated_at`** (`setBaseline`)؛ محرر الرأس الكامل يملكه P4 ويحمّل بياناته بنفسه.
-  2. **شريط المراحل الخمس:** بلاطة (أيقونة + عنوان + عنوان فرعي + رقم) من خريطة `ProductStage` في P1 (لا تكرر الخريطة). هاتف: شبكة عمودين بلا عنوان فرعي؛ تابلت: خمس في صف؛ مكتب: بعنوان فرعي. إن لم يكفِ `AppTabs` لهذا النمط فوسّعه في Core بتوافق رجعي مع توثيق في CORE_MAP وCORE_USAGE واختباراته؛ **ممنوع بديل داخل الميزة (O-2).** نقطة dirty على التبويب من `dirtyKeys` عبر خريطة `ProductSectionKey ← تبويب`.
-  3. **مجموعات المرحلة الأولى (UI-05):** ثلاث مجموعات تنقل (الأساسي ومكان المنتج / التصنيف الوصفي والخامات / الخصائص والمتقدم) تظهر فقط عند نشاط المرحلة الأولى؛ النقر يغيّر `tab/section` ويمرّر إلى عنوان الكتلة بـ`anchorId`؛ هاتف: شريط أفقي قابل للتمرير. ليست Routes ولا Cubits مستقلة.
-  4. **مضيف المحتوى:** يبني من سجل `ProductBlockSpec` كتل التبويب/القسم الحالي مرتبة بـ`order`، ويلفّ كل كتلة بـ`ProductBlockFrame` (ملكية shell): رقم الكتلة `codeMono`، `titleKey`، `descriptionKey`، شارة «يُحفظ مع تعريف المنتج» على كل كتل بيانات CAT-02 (لا شارة «يُطبَّق فوراً» أبداً). يمرّر `readOnly` لكل كتلة. التبويبات كسولة: لا تُبنى كتل تبويب لم يُفتح، وتبقى الأقسام التي فُتحت حيّة (بقاء dirty عند التبديل).
-  5. **التخطيط:** `AdaptiveLayout` بعرض الحاوية لا الشاشة. مكتب ≥1200: عمودان، الرئيسي ثم عمود المعاينة بعرض token (إن لم يوجد token مناسب في `AppComponentSize` فاطلب إضافته في وصف PR ولا تضع رقماً). تابلت/هاتف: عمود واحد والمعاينة تحت النموذج. عمود المعاينة يركّب `ProductPreviewColumn` من P1 كما هو (placeholder حتى يدمج P13).
-  6. **شريط الحفظ السفلي:** نقطة حالة ونص (idle / dirty / saving / saved / conflict / error) + آخر حفظ + «تراجع عن التغييرات» (تأكيد بـ`showConfirmDialog` ثم `discard` لكل الأقسام الحيّة) + «حفظ» يعرض `dirtyCount` ومعطّل عند: لا تغييرات، حفظ جارٍ، `readOnly`. عند وجود issues حاجبة يُظهر `InlineBanner` بملخص مرتبط يقود لأول قسم/حقل. **لا «Saved» ولا مسح dirty قبل نجاح الاستجابة.** سطح `surface` وحد علوي `outlineVariant`، بلا blur، مع safe-area.
-  7. **التعارض ERP30:** تبقى تعديلات المستخدم، يتوقف الحفظ، ويظهر إجراء واحد «إعادة تحميل وتجاهل تعديلاتي» بتأكيد؛ عند التأكيد: إعادة قراءة الملخص وضبط خط الأساس ثم `discard` لكل الأقسام فتُعيد تحميل نفسها. لا كتابة فوق نسخة أحدث.
-  8. **الخروج:** `UnsavedChangesGuard` عند `dirtyCount > 0` (رجوع التطبيق وزر المتصفح)؛ لا تأكيد عند تبديل التبويب أو المرحلة.
-  9. **الموقع والروابط:** `ProductDetailsLocation` ↔ query؛ تبديل التبويب والقسم باستبدال المدخل الحالي (لا تضخيم سجل التنقل)؛ تحديث الصفحة يحافظ على `tab/section`؛ رابط غير صالح ← `basic`.
-  10. **الرأس:** `AppBreadcrumb` (الكتالوج / المنتجات / الاسم)، العنوان، شارة الحالة (`draft=warning`, `published=success`, `archived=neutral` بنص وليس باللون وحده)، رمز الموديل LTR بخط `codeMono` · الماركة · عدد المتغيرات، وزر «مراجعة المنتج» ينقل إلى `tab=review`. لا إجراءات دورة الحياة هنا (P12). ذيل الصفحة: رابط «التالي: …» للتبويب التالي.
-  11. **حالات الصفحة:** Loading (`AppSkeleton`)، لم يُعثر (`AppEmptyState` مع رجوع)، Permission Denied عند 403، Error مع إعادة محاولة (GET فقط). لا `SnackBar`.
-  12. كل النصوص في `ShellKeys` عربي وإنجليزي (مفاتيح مبذورة من P1)، والألوان والمقاسات عبر `context.ui` فقط.
-- **اختبارات:** Cubit/Widget بـfakes يدوية للمنسق والأقسام: خريطة الموقع (كل tab/section، deep-link، تحديث، غير صالح)، اختيار المرحلة ونقطة dirty، شريط الحفظ في الحالات الست وقواعد التعطيل، الخروج بوجود dirty وغيابه، مسار التعارض كاملاً (بقاء التعديلات ثم إعادة التحميل بتأكيد)، `readOnly` (لا شريط حفظ ولا أزرار كتابة)، الحالات الأربع للصفحة، أن الكتل الكسولة لا تُبنى قبل فتح تبويبها، وأن dirty يبقى بعد التبديل. مصفوفة 360/600/900/1200 × RTL/LTR × فاتح/داكن مع `tester.takeException()`. لا `SnackBar` في أي مسار.
-- **ممنوع:** لمس ملفات P1 المجمّدة (`details/shared/*`، `key_registry.dart`، `app_di.dart`، `route_registry.dart`، `products_routes.dart`)؛ بناء محتوى أي كتلة أو المعاينة أو أزرار دورة الحياة؛ تغيير دلالات المنسق؛ نسخ خريطة المراحل؛ أرقام بصرية حرفية؛ تحميل محرر الرأس الكامل (P4) أو كتابة `updated_at` من مكان آخر.
+  1. **ProductDetailsPage ودورة الحياة:** استبدل placeholder الصفحة في `details/shell/presentation/pages/`. لكل instance من الصفحة أنشئ instance خاصاً به من `ProductDraftRegistry` و`ProductDetailsEvents` و`ProductPreviewHub` و`ProductDetailsScope` و`ProductDraftCoordinatorCubit`. أغلق Events وHub والمنسق في `dispose`. لا تسجل أياً منها Singleton في DI. أضف اختباراً يثبت الإنشاء لكل صفحة والإغلاق عند dispose.
+  2. **ملخص الرأس:** اقرأ productId من المسار وحمّل `ProductHeaderSummary` (id/name/model_code/status/brand/عدد المتغيرات/updated_at) عبر use case قراءة فقط في `details/shell/{domain,data}`. الـshell وحده يضبط baseline عبر setBaseline؛ محرر الرأس الكامل لـP4.
+  3. **المراحل الخمس:** اعرض ProductStage من خريطة P1 دون نسخها؛ هاتف شبكة عمودين، تابلت خمس في صف، مكتب مع عنوان فرعي. نقطة dirty من dirtyKeys عبر خريطة ProductSectionKey إلى التبويب.
+  4. **مجموعات المرحلة الأولى:** اعرض مجموعات identity/classification/advanced فقط عند المرحلة الأولى؛ النقر يغيّر tab/section وينتقل إلى anchorId. الهاتف شريط أفقي قابل للتمرير. ليست Routes ولا Cubits مستقلة.
+  5. **مضيف الكتل والإطار:** اعرض ProductBlockSpec الحالي داخل ProductBlockFrame، مع رقم الكتلة والعنوان والوصف وشارة «يُحفظ مع تعريف المنتج»، ومرّر readOnly. لا تبنِ محتوى الكتل.
+  6. **الترتيب الافتراضي لتبويب details:** عندما تكون `tab=details` ولا يوجد section محدد، اعرض الكتل بترتيب المراحل: `identity` ثم `configuration` ثم `salesUnits` ثم `visualContent`، ثم `order` داخل المرحلة. لا تستخدم قيمة `order` الخام وحدها؛ فكتلة الصور 04.1 (order 10) يجب ألا تسبق الكتلة الوصفية 01.3 (order 30). أضف اختبار ترتيب صريحاً يثبت ذلك.
+  7. **التحميل الكسول:** الأقسام/الكتل الكسولة تُنشأ عبر `ProductDetailsScope.ensure(key, factory)` فقط؛ لا تنشئ Section مباشرة من Widgets أو Cubits ولا تسجلها خارج scope. لا تُنشأ كتل التبويبات غير المفتوحة، وتبقى instances المحمّلة حية عند التبديل كي لا تضيع dirty.
+  8. **التخطيط المتجاوب:** AdaptiveLayout بعرض الحاوية لا الشاشة. مكتب ≥1200 عمودان، الرئيسي ثم المعاينة بعرض token؛ إن لم يوجد token مناسب اطلبه في وصف PR ولا تضع رقماً. تابلت/هاتف عمود واحد والمعاينة أسفل النموذج. ProductPreviewColumn يبقى placeholder حتى P13.
+  9. **الموقع والروابط:** ProductDetailsLocation ↔ query؛ استبدل مدخل التنقل عند تغيير tab/section؛ تحديث الصفحة يحافظ على tab/section؛ الرابط غير الصالح يعود إلى basic.
+  10. **الرأس:** AppBreadcrumb، العنوان، شارة الحالة بنص لا لون فقط، model_code LTR بخط codeMono، الماركة وعدد المتغيرات، وزر مراجعة المنتج إلى tab=review. لا إجراءات دورة الحياة (P12)، وذيل «التالي».
+  11. **حالات الصفحة:** Loading عبر AppSkeleton، Not Found عبر AppEmptyState مع رجوع، Permission Denied عند 403، وError مع إعادة محاولة GET فقط. لا SnackBar.
+  12. **النصوص والتصميم:** ShellKeys عربي/إنجليزي؛ الألوان والمقاسات عبر context.ui فقط.
+- **اختبارات:** إنشاء الموارد لكل صفحة وإغلاق Events/Hub/Cubit عند dispose؛ خريطة المراحل والمجموعات ونقاط dirty؛ ترتيب details بلا section وفق stages (identity → configuration → salesUnits → visualContent)؛ أن الإنشاء الكسول لا يحدث إلا عبر scope.ensure؛ الموقع/deep-link/refresh/invalid؛ بقاء dirty بعد التبديل؛ الحالات الأربع؛ مصفوفة responsive وRTL/LTR والثيمين مع tester.takeException().
+- **ممنوع:** تنفيذ شريط الحفظ أو ERP30 أو UnsavedChangesGuard (P3ب)؛ بناء محتوى الكتل أو المعاينة؛ تغيير shared contracts أو ملفات P1 المجمّدة؛ نسخ خريطة المراحل؛ أرقام بصرية حرفية؛ تحميل محرر الرأس الكامل أو ضبط updated_at من مكان آخر.
+
+### P3ب — شريط الحفظ والتعارض والخروج (الخطوة 3)
+
+- **يعتمد:** P3أ وP1. **يتوازى مع:** P4–P13 بعد اكتمال P3أ، وفق تبعيات كل برومت. **يملك:** سلوك الحفظ والتعارض والخروج في `details/shell/` فقط.
+- **اقرأ:** `CAT-02_UI_CONTRACTS.md`؛ CAT-02 §11.3 و§11.4؛ قرارات ERP30؛ كود showConfirmDialog وUnsavedChangesGuard وProductDraftCoordinatorCubit واختباراته.
+- **نفّذ:**
+  1. **شريط الحفظ السفلي:** حالة idle/dirty/saving/saved/conflict/error، آخر حفظ، تراجع بتأكيد ثم discard للأقسام الحية، وزر حفظ يعرض dirtyCount ويتعطل عند لا تغييرات أو saving أو readOnly. عند issues حاجبة اعرض InlineBanner مرتبطاً بأول قسم/حقل. لا تعرض Saved ولا تمسح dirty قبل نجاح الاستجابة. surface وحد علوي outlineVariant وsafe-area؛ بلا blur.
+  2. **التعارض ERP30:** تبقى تعديلات المستخدم، يتوقف الحفظ، ويظهر إجراء واحد «إعادة تحميل وتجاهل تعديلاتي» بتأكيد؛ عند التأكيد أعد قراءة الملخص واضبط baseline ثم discard للأقسام لتعيد تحميل نفسها. لا تكتب فوق نسخة أحدث.
+  3. **الخروج:** UnsavedChangesGuard عند dirtyCount > 0 لرجوع التطبيق وزر المتصفح؛ لا تأكيد عند تبديل التبويب أو المرحلة.
+- **اختبارات:** حالات شريط الحفظ الست وقواعد التعطيل، discard مع التأكيد والإلغاء، مسار ERP30 كاملاً مع بقاء التعديلات ثم reload بعد التأكيد، guard مع dirty وبدونه، readOnly، وعدم ظهور SnackBar.
+- **ممنوع:** تغيير دلالات ProductDraftCoordinatorCubit أو العقود المشتركة؛ كتابة baseline من مكان غير shell؛ تنفيذ محتوى الكتل أو أزرار دورة الحياة.
+
+### شرط إلزامي لـP4 — صلاحية صفحة المعالج
+
+عند كتابة/تنفيذ P4، يجب أن تتحقق `ProductWizardPage` من `scope.canManage`. إذا كانت القيمة `false`، اعرض حالة صلاحية باستخدام `AppEmptyState` ولا تعرض نموذج الإنشاء أو أي عناصر كتابة. المسار `/catalog/products/new` يسمح حالياً بالوصول للمستخدم authenticated للقراءة؛ هذا السماح بالوصول لا يمنح صلاحية الإنشاء ولا يتجاوز فحص `canManage`. أضف اختباراً يثبت أن المستخدم الذي لا يملك `catalog.manage` يرى حالة الصلاحية ولا يرى النموذج.
