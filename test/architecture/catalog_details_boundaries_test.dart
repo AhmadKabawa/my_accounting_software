@@ -5,14 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 const _package = 'package:accounting_software/';
 const _detailsRoot = 'lib/app/features/catalog/products/details/';
 const _directive = RegExp(
-  r'''^\\s*(?:import|export)\\s+['"]([^'"]+)['"]''',
+  r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
   multiLine: true,
 );
 final _ownerPath = RegExp(
   r'^lib/app/features/catalog/products/details/([^/]+)/',
 );
 
-String _posix(String path) => path.replaceAll(r'\\', '/');
+String _posix(String path) => path.replaceAll(r'\', '/');
 
 String? _resolve(String importer, String spec) {
   if (spec.startsWith('dart:')) return null;
