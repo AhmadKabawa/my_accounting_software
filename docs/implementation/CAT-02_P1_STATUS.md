@@ -34,9 +34,9 @@
 
 ## Not verified / remaining before P1 closure
 
-1. Flutter CI run #4147: setup/dependencies and Dart formatting passed; Analyze failed on three errors (missing `encodePathSegment` import, non-constant `RegExp` declared `const`, and a fake `requiresAuth` parameter without a default/required marker). All three were fixed on the current branch head. The test step was skipped after Analyze failed; a fresh full run on the latest head is still required.
-2. Flutter/Dart were not run locally; this environment has no Flutter SDK.
-3. A fresh full CI run on the latest branch head is required; run #4147 tested the previous head only.
+1. Flutter CI run #4177 on the previous head: formatting and Analyze passed; 1,991 tests passed and 2 failed. Failures: the key-registry namespace validator rejected the valid `cat02.*` section because its regex disallowed digits in the first segment; the product-image path validator accidentally required a literal backslash before the extension. Both causes were corrected on the current branch head (key-registry test now allows lowercase alphanumeric section IDs; Storage path regex now escapes the dot once).
+2. Run #4178 was cancelled during a PR state transition; it is not counted as verification.
+3. A fresh full CI run on the latest branch head is required to prove both fixes. Flutter/Dart were not run locally; this environment has no Flutter SDK.
 4. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
 5. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
 6. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
