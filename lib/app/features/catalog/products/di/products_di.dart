@@ -16,8 +16,23 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/di/shell_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/di/preview_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/di/wizard_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/di/basic_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/di/colors_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/di/sizes_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/di/variants_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcodes_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/di/descriptive_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/di/attributes_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/di/images_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/di/publish_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 
 void initProductsDI() {
+  sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
   sl.registerLazySingleton<CatalogLookupRemoteDataSource>(
     () => CatalogLookupRemoteDataSourceImpl(sl<IApiClient>()),
   );
