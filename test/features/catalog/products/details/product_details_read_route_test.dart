@@ -7,7 +7,6 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart' show ServerFailure;
 import 'package:accounting_software/app/features/access/presentation/routing/access_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_route_guard.dart';
 
@@ -71,7 +70,7 @@ void main() {
     expect(find.text('readable product'), findsOneWidget);
     expect(find.text('access denied'), findsNothing);
 
-    await router.dispose();
+    router.dispose();
     await access.close();
   });
 
