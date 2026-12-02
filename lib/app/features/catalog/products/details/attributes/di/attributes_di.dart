@@ -13,6 +13,7 @@ void registerAttributesDi() {
     titleKey: ProductAttributesKeys.attributesTitle,
     descriptionKey: ProductAttributesKeys.attributesDescription,
     anchorId: 'block-01-5',
-    stage: ProductStage.details,
+    stage: ProductStage.identity,
+    stageGroup: ProductStageGroup.advanced,
   ));
 }
