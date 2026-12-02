@@ -23,13 +23,14 @@ class _Section implements ProductSection {
 
   final List<SectionIssue> issues;
   int savedCount = 0;
+  String name = 'Sample';
 
   @override
   List<SectionIssue> validate() => issues;
 
   @override
-  Map<String, Object?> buildPayload() => const {
-    'header': {'name': 'Sample'},
+  Map<String, Object?> buildPayload() => {
+    'header': {'name': name},
   };
 
   Map<String, Object?>? lastSubmittedPayload;
@@ -41,7 +42,10 @@ class _Section implements ProductSection {
   }) {
     savedCount++;
     lastSubmittedPayload = submittedPayload;
-    isDirty = false;
+    final submittedHeader = submittedPayload['header'];
+    if (submittedHeader is Map && submittedHeader['name'] == name) {
+      isDirty = false;
+    }
   }
 
   @override
@@ -174,6 +178,34 @@ void main() {
       await events.close();
     },
   );
+
+  test('edits made while the RPC is in flight remain dirty', () async {
+    final section = _Section();
+    final registry = ProductDraftRegistry()..register(section);
+    final repository = _Repository((_) async {
+      section.name = 'Edited during save';
+      return Right(_saved());
+    });
+    final events = ProductDetailsEvents();
+    final cubit = _coordinator(
+      repository: repository,
+      registry: registry,
+      events: events,
+    );
+    cubit.setBaseline(DateTime.utc(2026, 12, 1));
+
+    await cubit.save();
+
+    expect(cubit.state.status, SaveStatus.saved);
+    expect(section.lastSubmittedPayload, {
+      'header': {'name': 'Sample'},
+    });
+    expect(section.name, 'Edited during save');
+    expect(section.isDirty, isTrue);
+
+    await cubit.close();
+    await events.close();
+  });
 
   test('ERP30 produces conflict and retains all dirty edits', () async {
     final section = _Section();
