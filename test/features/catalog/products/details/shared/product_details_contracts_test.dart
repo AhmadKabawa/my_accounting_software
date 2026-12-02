@@ -137,6 +137,45 @@ void main() {
     });
   });
 
+  test('scope constructs each section once and registers it lazily', () {
+    final registry = ProductDraftRegistry();
+    final scope = ProductDetailsScope(
+      productId: 7,
+      readOnly: false,
+      canManage: true,
+      registry: registry,
+    );
+    var creations = 0;
+
+    final first = scope.ensure(ProductSectionKey.header, () {
+      creations++;
+      return _FakeSection(ProductSectionKey.header);
+    });
+    final second = scope.ensure(ProductSectionKey.header, () {
+      creations++;
+      return _FakeSection(ProductSectionKey.header);
+    });
+
+    expect(identical(first, second), isTrue);
+    expect(creations, 1);
+    expect(registry.section(ProductSectionKey.header), same(first));
+  });
+
+  test('preview hub and detail event bus publish typed slices/events', () async {
+    final preview = ProductPreviewHub();
+    final events = ProductDetailsEvents();
+    final previewFuture = preview.stream.first;
+    final eventFuture = events.stream.first;
+
+    preview.publish(const IdentityPreviewSlice({'name': 'Sample'}));
+    events.publish(const VariantsChanged());
+
+    expect(await previewFuture, isA<IdentityPreviewSlice>());
+    expect(await eventFuture, isA<VariantsChanged>());
+    await preview.close();
+    await events.close();
+  });
+
   group('ProductDetailsLocation', () {
     test('valid section forces details tab', () {
       final location = ProductDetailsLocation.fromUri(
