@@ -13,6 +13,6 @@ void registerImagesDi() {
     titleKey: ProductImagesKeys.imagesTitle,
     descriptionKey: ProductImagesKeys.imagesDescription,
     anchorId: 'block-04-1',
-    stage: ProductStage.details,
+    stage: ProductStage.visualContent,
   ));
 }
