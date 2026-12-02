@@ -67,4 +67,18 @@ void initProductsDI() {
       initialQuery: query,
     ),
   );
+
+  registerShellDi();
+  registerPreviewDi();
+  registerWizardDi();
+  registerBasicDi();
+  registerColorsDi();
+  registerSizesDi();
+  registerVariantsDi();
+  registerBarcodesDi();
+  registerDescriptiveDi();
+  registerAttributesDi();
+  registerImagesDi();
+  registerPublishDi();
+  registerPickersDi();
 }
