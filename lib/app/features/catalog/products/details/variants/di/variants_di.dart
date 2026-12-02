@@ -13,6 +13,6 @@ void registerVariantsDi() {
     titleKey: ProductVariantsKeys.variantsTitle,
     descriptionKey: ProductVariantsKeys.variantsDescription,
     anchorId: 'block-03-1',
-    stage: ProductStage.variants,
+    stage: ProductStage.salesUnits,
   ));
 }
