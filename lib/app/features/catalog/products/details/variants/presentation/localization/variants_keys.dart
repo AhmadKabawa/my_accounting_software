@@ -2,7 +2,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductVariantsKeys implements AppKey {
   variantsTitle(ar: 'متغيرات المنتج', en: 'Product variants'),
-  variantsDescription(ar: 'متغيرات المنتج الناتجة عن الألوان والمقاسات.', en: 'Product variants derived from colors and sizes.');
+  variantsDescription(
+    ar: 'متغيرات المنتج الناتجة عن الألوان والمقاسات.',
+    en: 'Product variants derived from colors and sizes.',
+  );
 
   const ProductVariantsKeys({required this.ar, required this.en});
   @override

@@ -30,39 +30,45 @@ class _AccessRepository implements AccessRepository {
 }
 
 void main() {
-  test('write capability comes only from the server catalog.manage grant', () async {
-    final access = AccessCubit(
-      getMyAccess: GetMyAccessUseCase(
-        _AccessRepository({const Permission('catalog.manage')}),
-      ),
-    );
-    await access.load();
+  test(
+    'write capability comes only from the server catalog.manage grant',
+    () async {
+      final access = AccessCubit(
+        getMyAccess: GetMyAccessUseCase(
+          _AccessRepository({const Permission('catalog.manage')}),
+        ),
+      );
+      await access.load();
 
-    final scope = ProductDetailsScope.fromAccess(
-      productId: 7,
-      accessCubit: access,
-      registry: ProductDraftRegistry(),
-    );
+      final scope = ProductDetailsScope.fromAccess(
+        productId: 7,
+        accessCubit: access,
+        registry: ProductDraftRegistry(),
+      );
 
-    expect(scope.canManage, isTrue);
-    expect(scope.readOnly, isFalse);
-    await access.close();
-  });
+      expect(scope.canManage, isTrue);
+      expect(scope.readOnly, isFalse);
+      await access.close();
+    },
+  );
 
-  test('authenticated snapshot without catalog.manage remains read-only', () async {
-    final access = AccessCubit(
-      getMyAccess: GetMyAccessUseCase(_AccessRepository({})),
-    );
-    await access.load();
+  test(
+    'authenticated snapshot without catalog.manage remains read-only',
+    () async {
+      final access = AccessCubit(
+        getMyAccess: GetMyAccessUseCase(_AccessRepository({})),
+      );
+      await access.load();
 
-    final scope = ProductDetailsScope.fromAccess(
-      productId: 7,
-      accessCubit: access,
-      registry: ProductDraftRegistry(),
-    );
+      final scope = ProductDetailsScope.fromAccess(
+        productId: 7,
+        accessCubit: access,
+        registry: ProductDraftRegistry(),
+      );
 
-    expect(scope.canManage, isFalse);
-    expect(scope.readOnly, isTrue);
-    await access.close();
-  });
+      expect(scope.canManage, isFalse);
+      expect(scope.readOnly, isTrue);
+      await access.close();
+    },
+  );
 }

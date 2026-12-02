@@ -29,19 +29,21 @@ class _ApiClient implements IApiClient {
 }
 
 void main() {
-  test('deletes only validated product-image paths with authentication', () async {
-    final apiClient = _ApiClient();
-    const path =
-        'products/7/00000000-0000-0000-0000-000000000001.webp';
-    final cleanup = ProductStorageCleanupImpl(apiClient);
+  test(
+    'deletes only validated product-image paths with authentication',
+    () async {
+      final apiClient = _ApiClient();
+      const path = 'products/7/00000000-0000-0000-0000-000000000001.webp';
+      final cleanup = ProductStorageCleanupImpl(apiClient);
 
-    await cleanup.deletePaths([path]);
+      await cleanup.deletePaths([path]);
 
-    expect(apiClient.deletedPaths, [
-      '/storage/v1/object/product-images/$path',
-    ]);
-    expect(apiClient.authFlags, [true]);
-  });
+      expect(apiClient.deletedPaths, [
+        '/storage/v1/object/product-images/$path',
+      ]);
+      expect(apiClient.authFlags, [true]);
+    },
+  );
 
   test('rejects paths outside the validated product image layout', () async {
     final apiClient = _ApiClient();

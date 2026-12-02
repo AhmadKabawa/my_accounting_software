@@ -164,20 +164,23 @@ void main() {
     expect(registry.section(ProductSectionKey.header), same(first));
   });
 
-  test('preview hub and detail event bus publish typed slices/events', () async {
-    final preview = ProductPreviewHub();
-    final events = ProductDetailsEvents();
-    final previewFuture = preview.stream.first;
-    final eventFuture = events.stream.first;
+  test(
+    'preview hub and detail event bus publish typed slices/events',
+    () async {
+      final preview = ProductPreviewHub();
+      final events = ProductDetailsEvents();
+      final previewFuture = preview.stream.first;
+      final eventFuture = events.stream.first;
 
-    preview.publish(IdentityPreviewSlice({'name': 'Sample'}));
-    events.publish(const VariantsChanged());
+      preview.publish(IdentityPreviewSlice({'name': 'Sample'}));
+      events.publish(const VariantsChanged());
 
-    expect(await previewFuture, isA<IdentityPreviewSlice>());
-    expect(await eventFuture, isA<VariantsChanged>());
-    await preview.close();
-    await events.close();
-  });
+      expect(await previewFuture, isA<IdentityPreviewSlice>());
+      expect(await eventFuture, isA<VariantsChanged>());
+      await preview.close();
+      await events.close();
+    },
+  );
 
   test('closed preview and event buses ignore later publishes', () async {
     final preview = ProductPreviewHub();
@@ -230,11 +233,24 @@ void main() {
     await sl.reset();
     addTearDown(() async => sl.reset());
     initProductsDI();
-    final ids = sl<ProductBlockRegistry>().all.map((block) => block.id).toList();
+    final ids = sl<ProductBlockRegistry>().all
+        .map((block) => block.id)
+        .toList();
     expect(ids, hasLength(13));
     expect(ids.toSet(), {
-      '01.1', '01.2', '01.6', '01.3', '01.4', '01.5',
-      '02.1', '02.2', '02.3', '03.1', '03.2', '04.1', '05.1',
+      '01.1',
+      '01.2',
+      '01.6',
+      '01.3',
+      '01.4',
+      '01.5',
+      '02.1',
+      '02.2',
+      '02.3',
+      '03.1',
+      '03.2',
+      '04.1',
+      '05.1',
     });
     final blocks = sl<ProductBlockRegistry>().all.toList();
     expect(
@@ -246,7 +262,9 @@ void main() {
     );
     expect(
       blocks
-          .where((block) => block.stageGroup == ProductStageGroup.classification)
+          .where(
+            (block) => block.stageGroup == ProductStageGroup.classification,
+          )
           .map((block) => block.id)
           .toSet(),
       {'01.3', '01.4'},

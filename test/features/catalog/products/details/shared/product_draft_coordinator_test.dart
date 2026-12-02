@@ -49,7 +49,8 @@ class _Repository implements ProductDefinitionRepository {
 
   final Future<Either<Failure, ProductDefinitionSaveResult>> Function(
     ProductDefinitionSaveCommand command,
-  ) handler;
+  )
+  handler;
 
   ProductDefinitionSaveCommand? lastCommand;
 
@@ -123,46 +124,50 @@ void main() {
     await events.close();
   });
 
-  test('successful save sends the exact baseline and only dirty payload', () async {
-    final section = _Section();
-    final registry = ProductDraftRegistry()..register(section);
-    final repository = _Repository((_) async => Right(_saved(
-      cleanupPaths: const ['products/old-image.webp'],
-    )));
-    final events = ProductDetailsEvents();
-    final baseline = DateTime.parse('2026-12-01T10:11:12.123+02:00');
-    var cleanupCalled = false;
-    late ProductDraftCoordinatorCubit cubit;
-    cubit = _coordinator(
-      repository: repository,
-      registry: registry,
-      events: events,
-      cleanup: (paths) async {
-        cleanupCalled = true;
-        expect(paths, ['products/old-image.webp']);
-        expect(section.savedCount, 1);
-        expect(cubit.state.status, SaveStatus.saved);
-      },
-    );
-    cubit.setBaseline(baseline);
-    final completion = events.stream.first;
+  test(
+    'successful save sends the exact baseline and only dirty payload',
+    () async {
+      final section = _Section();
+      final registry = ProductDraftRegistry()..register(section);
+      final repository = _Repository(
+        (_) async =>
+            Right(_saved(cleanupPaths: const ['products/old-image.webp'])),
+      );
+      final events = ProductDetailsEvents();
+      final baseline = DateTime.parse('2026-12-01T10:11:12.123+02:00');
+      var cleanupCalled = false;
+      late ProductDraftCoordinatorCubit cubit;
+      cubit = _coordinator(
+        repository: repository,
+        registry: registry,
+        events: events,
+        cleanup: (paths) async {
+          cleanupCalled = true;
+          expect(paths, ['products/old-image.webp']);
+          expect(section.savedCount, 1);
+          expect(cubit.state.status, SaveStatus.saved);
+        },
+      );
+      cubit.setBaseline(baseline);
+      final completion = events.stream.first;
 
-    await cubit.save();
+      await cubit.save();
 
-    expect(repository.lastCommand?.expectedUpdatedAt, baseline);
-    expect(repository.lastCommand?.payload, {
-      'header': {'name': 'Sample'},
-    });
-    expect(section.savedCount, 1);
-    expect(section.isDirty, isFalse);
-    expect(cubit.state.status, SaveStatus.saved);
-    expect(cubit.state.updatedAt, _saved().updatedAt);
-    expect(cleanupCalled, isTrue);
-    expect(await completion, isA<SaveCompleted>());
+      expect(repository.lastCommand?.expectedUpdatedAt, baseline);
+      expect(repository.lastCommand?.payload, {
+        'header': {'name': 'Sample'},
+      });
+      expect(section.savedCount, 1);
+      expect(section.isDirty, isFalse);
+      expect(cubit.state.status, SaveStatus.saved);
+      expect(cubit.state.updatedAt, _saved().updatedAt);
+      expect(cleanupCalled, isTrue);
+      expect(await completion, isA<SaveCompleted>());
 
-    await cubit.close();
-    await events.close();
-  });
+      await cubit.close();
+      await events.close();
+    },
+  );
 
   test('ERP30 produces conflict and retains all dirty edits', () async {
     final section = _Section();
@@ -183,35 +188,41 @@ void main() {
     await cubit.save();
 
     expect(cubit.state.status, SaveStatus.conflict);
-    expect(cubit.state.failure?.messageKey, ErpErrorKeys.productVersionConflict);
-    expect(section.isDirty, isTrue);
-    expect(section.savedCount, 0);
-
-    await cubit.close();
-    await events.close();
-  });
-
-  test('a non-conflict failure is an error and does not clear dirty edits', () async {
-    final section = _Section();
-    final registry = ProductDraftRegistry()..register(section);
-    final repository = _Repository((_) async => Left(const NetworkFailure()));
-    final events = ProductDetailsEvents();
-    final cubit = _coordinator(
-      repository: repository,
-      registry: registry,
-      events: events,
+    expect(
+      cubit.state.failure?.messageKey,
+      ErpErrorKeys.productVersionConflict,
     );
-    cubit.setBaseline(DateTime.utc(2026, 12, 1));
-
-    await cubit.save();
-
-    expect(cubit.state.status, SaveStatus.error);
     expect(section.isDirty, isTrue);
     expect(section.savedCount, 0);
 
     await cubit.close();
     await events.close();
   });
+
+  test(
+    'a non-conflict failure is an error and does not clear dirty edits',
+    () async {
+      final section = _Section();
+      final registry = ProductDraftRegistry()..register(section);
+      final repository = _Repository((_) async => Left(const NetworkFailure()));
+      final events = ProductDetailsEvents();
+      final cubit = _coordinator(
+        repository: repository,
+        registry: registry,
+        events: events,
+      );
+      cubit.setBaseline(DateTime.utc(2026, 12, 1));
+
+      await cubit.save();
+
+      expect(cubit.state.status, SaveStatus.error);
+      expect(section.isDirty, isTrue);
+      expect(section.savedCount, 0);
+
+      await cubit.close();
+      await events.close();
+    },
+  );
 
   test('no dirty sections skips the RPC', () async {
     final section = _Section()..isDirty = false;
@@ -233,35 +244,39 @@ void main() {
     await events.close();
   });
 
-  test('cleanup failure is reported separately after a successful save', () async {
-    final section = _Section();
-    final registry = ProductDraftRegistry()..register(section);
-    final repository = _Repository((_) async => Right(_saved(
-      cleanupPaths: const ['products/old-image.webp'],
-    )));
-    final events = ProductDetailsEvents();
-    final received = <ProductDetailsEvent>[];
-    final subscription = events.stream.listen(received.add);
-    final cubit = _coordinator(
-      repository: repository,
-      registry: registry,
-      events: events,
-      cleanup: (_) async => throw StateError('storage cleanup failed'),
-    );
-    cubit.setBaseline(DateTime.utc(2026, 12, 1));
+  test(
+    'cleanup failure is reported separately after a successful save',
+    () async {
+      final section = _Section();
+      final registry = ProductDraftRegistry()..register(section);
+      final repository = _Repository(
+        (_) async =>
+            Right(_saved(cleanupPaths: const ['products/old-image.webp'])),
+      );
+      final events = ProductDetailsEvents();
+      final received = <ProductDetailsEvent>[];
+      final subscription = events.stream.listen(received.add);
+      final cubit = _coordinator(
+        repository: repository,
+        registry: registry,
+        events: events,
+        cleanup: (_) async => throw StateError('storage cleanup failed'),
+      );
+      cubit.setBaseline(DateTime.utc(2026, 12, 1));
 
-    await cubit.save();
-    await Future<void>.delayed(Duration.zero);
+      await cubit.save();
+      await Future<void>.delayed(Duration.zero);
 
-    expect(cubit.state.status, SaveStatus.saved);
-    expect(received.whereType<SaveCompleted>(), hasLength(1));
-    expect(received.whereType<StorageCleanupFailed>(), hasLength(1));
-    expect(section.isDirty, isFalse);
+      expect(cubit.state.status, SaveStatus.saved);
+      expect(received.whereType<SaveCompleted>(), hasLength(1));
+      expect(received.whereType<StorageCleanupFailed>(), hasLength(1));
+      expect(section.isDirty, isFalse);
 
-    await subscription.cancel();
-    await cubit.close();
-    await events.close();
-  });
+      await subscription.cancel();
+      await cubit.close();
+      await events.close();
+    },
+  );
 
   test('missing baseline prevents an unsafe save', () async {
     final section = _Section();

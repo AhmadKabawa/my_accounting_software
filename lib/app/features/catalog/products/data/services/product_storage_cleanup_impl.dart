@@ -20,10 +20,7 @@ class ProductStorageCleanupImpl implements ProductStorageCleanup {
       if (!_allowedPath.hasMatch(path)) {
         throw ArgumentError.value(path, 'path', 'Invalid product image path');
       }
-      final encodedPath = path
-          .split('/')
-          .map(encodePathSegment)
-          .join('/');
+      final encodedPath = path.split('/').map(encodePathSegment).join('/');
       final result = await _apiClient.delete(
         AppEndpoint('/storage/v1/object/product-images/$encodedPath'),
         requiresAuth: true,

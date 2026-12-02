@@ -41,7 +41,6 @@ Future<String?> catalogAccessRedirect(
   )(context, state);
 }
 
-
 /// CAT-02 detail pages are readable by every authenticated account. Write
 /// controls are derived separately from the server-backed catalog.manage grant.
 Future<String?> productDetailsReadRedirect(

@@ -80,7 +80,9 @@ class ProductDraftRegistry {
   void register(ProductSection section) {
     final existing = _sections[section.sectionKey];
     if (existing != null && !identical(existing, section)) {
-      throw StateError('A section is already registered: ${section.sectionKey}');
+      throw StateError(
+        'A section is already registered: ${section.sectionKey}',
+      );
     }
     _sections[section.sectionKey] = section;
   }
@@ -184,34 +186,41 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
   void refreshDirtyCount() => _emitStatus(status: state.status);
 
   Future<void> save() async {
-    if (state.status == SaveStatus.saving || _registry.dirtyKeys.isEmpty) return;
+    if (state.status == SaveStatus.saving || _registry.dirtyKeys.isEmpty)
+      return;
     final baseline = _baseline;
     if (baseline == null) {
-      emit(ProductDraftCoordinatorState(
-        status: SaveStatus.error,
-        dirtyCount: _registry.dirtyCount,
-      ));
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+        ),
+      );
       return;
     }
 
     final issues = _registry.validateDirty();
     if (issues.isNotEmpty) {
-      emit(ProductDraftCoordinatorState(
-        status: SaveStatus.idle,
-        dirtyCount: _registry.dirtyCount,
-        issues: List.unmodifiable(issues),
-        updatedAt: baseline,
-      ));
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.idle,
+          dirtyCount: _registry.dirtyCount,
+          issues: List.unmodifiable(issues),
+          updatedAt: baseline,
+        ),
+      );
       return;
     }
 
     final payload = _registry.collect();
     if (payload.isEmpty) return;
-    emit(ProductDraftCoordinatorState(
-      status: SaveStatus.saving,
-      dirtyCount: _registry.dirtyCount,
-      updatedAt: baseline,
-    ));
+    emit(
+      ProductDraftCoordinatorState(
+        status: SaveStatus.saving,
+        dirtyCount: _registry.dirtyCount,
+        updatedAt: baseline,
+      ),
+    );
 
     Either<Failure, ProductDefinitionSaveResult> result;
     try {
@@ -224,51 +233,58 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       );
     } on ArgumentError {
       if (isClosed) return;
-      emit(ProductDraftCoordinatorState(
-        status: SaveStatus.error,
-        dirtyCount: _registry.dirtyCount,
-        failure: const ValidationFailure(),
-        updatedAt: baseline,
-      ));
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+          failure: const ValidationFailure(),
+          updatedAt: baseline,
+        ),
+      );
       return;
     } catch (_) {
       if (isClosed) return;
-      emit(ProductDraftCoordinatorState(
-        status: SaveStatus.error,
-        dirtyCount: _registry.dirtyCount,
-        failure: const UnexpectedFailure(),
-        updatedAt: baseline,
-      ));
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+          failure: const UnexpectedFailure(),
+          updatedAt: baseline,
+        ),
+      );
       return;
     }
     if (isClosed) return;
 
     await result.fold<Future<void>>(
       (failure) async {
-        final conflict = failure.messageKey == ErpErrorKeys.productVersionConflict;
-        emit(ProductDraftCoordinatorState(
-          status: conflict ? SaveStatus.conflict : SaveStatus.error,
-          dirtyCount: _registry.dirtyCount,
-          failure: failure,
-          updatedAt: baseline,
-        ));
+        final conflict =
+            failure.messageKey == ErpErrorKeys.productVersionConflict;
+        emit(
+          ProductDraftCoordinatorState(
+            status: conflict ? SaveStatus.conflict : SaveStatus.error,
+            dirtyCount: _registry.dirtyCount,
+            failure: failure,
+            updatedAt: baseline,
+          ),
+        );
       },
       (saved) async {
         _registry.applySaved(saved);
         _baseline = saved.updatedAt;
-        emit(ProductDraftCoordinatorState(
-          status: SaveStatus.saved,
-          dirtyCount: _registry.dirtyCount,
-          updatedAt: saved.updatedAt,
-        ));
+        emit(
+          ProductDraftCoordinatorState(
+            status: SaveStatus.saved,
+            dirtyCount: _registry.dirtyCount,
+            updatedAt: saved.updatedAt,
+          ),
+        );
         _events.publish(SaveCompleted(saved));
         if (saved.storageCleanupPaths.isNotEmpty) {
           try {
             await _cleanupStoragePaths(saved.storageCleanupPaths);
           } catch (_) {
-            _events.publish(
-              StorageCleanupFailed(saved.storageCleanupPaths),
-            );
+            _events.publish(StorageCleanupFailed(saved.storageCleanupPaths));
           }
         }
       },
@@ -282,11 +298,13 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
 
   void _emitStatus({required SaveStatus status}) {
     if (isClosed) return;
-    emit(ProductDraftCoordinatorState(
-      status: status,
-      dirtyCount: _registry.dirtyCount,
-      updatedAt: _baseline,
-    ));
+    emit(
+      ProductDraftCoordinatorState(
+        status: status,
+        dirtyCount: _registry.dirtyCount,
+        updatedAt: _baseline,
+      ),
+    );
   }
 }
 
@@ -523,11 +541,7 @@ class ProductDetailsLocation extends Equatable {
 
 enum ProductStage { identity, configuration, salesUnits, visualContent, review }
 
-enum ProductStageGroup {
-  identity,
-  classification,
-  advanced,
-}
+enum ProductStageGroup { identity, classification, advanced }
 
 enum ProductBlockSaveMode { definition }
 
@@ -563,7 +577,6 @@ class ProductBlockSpec {
   final ProductStageGroup? stageGroup;
   final ProductBlockSaveMode saveMode;
 }
-
 
 /// Owns the complete, stable block inventory used by the shell.
 class ProductBlockRegistry {

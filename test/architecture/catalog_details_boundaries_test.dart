@@ -41,9 +41,7 @@ Map<String, String> _readDetailsSources() => {
     _posix(file.path): file.readAsStringSync(),
 };
 
-Set<String> catalogDetailsBoundaryViolations(
-  Map<String, String> sources,
-) {
+Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
   final violations = <String>{};
   for (final entry in sources.entries) {
     final importer = entry.key;

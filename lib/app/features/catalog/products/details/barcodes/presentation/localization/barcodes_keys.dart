@@ -2,7 +2,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductBarcodesKeys implements AppKey {
   barcodesTitle(ar: 'الباركود', en: 'Barcodes'),
-  barcodesDescription(ar: 'إدارة باركودات متغيرات المنتج.', en: 'Manage product variant barcodes.');
+  barcodesDescription(
+    ar: 'إدارة باركودات متغيرات المنتج.',
+    en: 'Manage product variant barcodes.',
+  );
 
   const ProductBarcodesKeys({required this.ar, required this.en});
   @override

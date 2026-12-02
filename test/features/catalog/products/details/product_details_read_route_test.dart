@@ -32,28 +32,22 @@ AccessSnapshot _snapshot() => const AccessSnapshot(
   posTerminals: [],
 );
 
-AccessCubit _access(Either<Failure, AccessSnapshot> result) => AccessCubit(
-  getMyAccess: GetMyAccessUseCase(_AccessRepository(result)),
-);
+AccessCubit _access(Either<Failure, AccessSnapshot> result) =>
+    AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository(result)));
 
 GoRouter _router(AccessCubit access) => GoRouter(
   initialLocation: '/catalog/products/7',
   routes: [
     GoRoute(
       path: '/catalog/products/:id',
-      redirect: (context, state) => productDetailsReadRedirect(
-        access,
-        () => true,
-        context,
-        state,
-      ),
+      redirect: (context, state) =>
+          productDetailsReadRedirect(access, () => true, context, state),
       builder: (context, state) =>
           const Scaffold(body: Text('readable product')),
     ),
     GoRoute(
       path: AccessRoutes.denied.path,
-      builder: (context, state) =>
-          const Scaffold(body: Text('access denied')),
+      builder: (context, state) => const Scaffold(body: Text('access denied')),
     ),
   ],
 );

@@ -2,7 +2,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductAttributesKeys implements AppKey {
   attributesTitle(ar: 'خصائص المنتج', en: 'Product attributes'),
-  attributesDescription(ar: 'قيم الخصائص المعرفة لنوع المنتج.', en: 'Values for attributes defined by the product type.');
+  attributesDescription(
+    ar: 'قيم الخصائص المعرفة لنوع المنتج.',
+    en: 'Values for attributes defined by the product type.',
+  );
 
   const ProductAttributesKeys({required this.ar, required this.en});
   @override
