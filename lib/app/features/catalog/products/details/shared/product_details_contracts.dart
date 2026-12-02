@@ -147,16 +147,19 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
     required int productId,
     required SaveProductDefinitionUseCase saveProductDefinition,
     required ProductDraftRegistry registry,
+    required ProductDetailsEvents events,
     required Future<void> Function(List<String> paths) cleanupStoragePaths,
   }) : _productId = productId,
        _saveProductDefinition = saveProductDefinition,
        _registry = registry,
+       _events = events,
        _cleanupStoragePaths = cleanupStoragePaths,
        super(const ProductDraftCoordinatorState());
 
   final int _productId;
   final SaveProductDefinitionUseCase _saveProductDefinition;
   final ProductDraftRegistry _registry;
+  final ProductDetailsEvents _events;
   final Future<void> Function(List<String> paths) _cleanupStoragePaths;
   DateTime? _baseline;
 
@@ -218,16 +221,22 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       },
       (saved) async {
         _registry.applySaved(saved);
-        if (saved.storageCleanupPaths.isNotEmpty) {
-          await _cleanupStoragePaths(saved.storageCleanupPaths);
-        }
-        if (isClosed) return;
         _baseline = saved.updatedAt;
         emit(ProductDraftCoordinatorState(
           status: SaveStatus.saved,
           dirtyCount: _registry.dirtyCount,
           updatedAt: saved.updatedAt,
         ));
+        _events.publish(SaveCompleted(saved));
+        if (saved.storageCleanupPaths.isNotEmpty) {
+          try {
+            await _cleanupStoragePaths(saved.storageCleanupPaths);
+          } catch (_) {
+            _events.publish(
+              StorageCleanupFailed(saved.storageCleanupPaths),
+            );
+          }
+        }
       },
     );
   }
@@ -271,6 +280,11 @@ class ImagesChanged extends ProductDetailsEvent {
 
 class BarcodesChanged extends ProductDetailsEvent {
   const BarcodesChanged();
+}
+
+class StorageCleanupFailed extends ProductDetailsEvent {
+  const StorageCleanupFailed(this.paths);
+  final List<String> paths;
 }
 
 /// Typed event stream between independent detail blocks.
