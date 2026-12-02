@@ -1646,7 +1646,7 @@ public.create_product_draft(
 
 ## 19) B-57 الحفظ الذري الكامل وB-60 حماية مكونات الألوان — 2026-12-02
 
-### 18.1 migrations المطبقة على مشروع الاختبار
+### 19.1 migrations المطبقة على مشروع الاختبار
 
 | الإصدار | migration | الأثر |
 |---|---|---|
@@ -1658,7 +1658,7 @@ public.create_product_draft(
 | 20261202210252 | `b57_generate_internal_barcode_inside_atomic_save` | توليد الباركود الداخلي داخل معاملة الحفظ |
 | 20261202210311 | `b57_return_generated_internal_barcode_values` | إرجاع القيمة المولدة مع خريطة المعرفات |
 
-### 18.2 عقد الحفظ الكامل
+### 19.2 عقد الحفظ الكامل
 
 ```sql
 public.save_product_definition_full(
@@ -1683,23 +1683,23 @@ public.save_product_definition_full(
 - `storage_cleanup_paths` يحتوي المسارات القديمة التي لم تعد مشاراً إليها من `product_images` أو `color_images` بعد نجاح تعديل metadata. العميل يحذفها من Storage بعد نجاح RPC فقط. إذا فشلت RPC، ينظف العميل ملفات الرفع الجديدة لهذه المحاولة.
 - تزامن الرأس عبر B-42/ERP30 بدقة الميلي ثانية. فشل أي كتابة DB داخل B-57 يلغي كامل معاملة DB.
 
-### 18.3 حماية اللون غير الفعال
+### 19.3 حماية اللون غير الفعال
 
 - الدالة `erp.guard_active_color_component()` والـ trigger `trg_guard_active_color_component` على `public.product_color_components`، BEFORE INSERT OR UPDATE OF color_id.
 - عند INSERT أو تغيير `color_id`، يقرأ trigger `colors.is_active` مع `FOR SHARE` ويرفض اللون غير الفعال برسالة ERP22.
 - عند UPDATE لا يغير `color_id`، لا يعيد فحص النشاط؛ يسمح بتعديل نسبة/اسم جزء/ترتيب ارتباط تاريخي حتى لو أصبح اللون غير فعال لاحقاً.
 - لا يمنع إيقاف اللون نفسه ولا يحذف الارتباطات القديمة؛ يرفض فقط إنشاء رابط جديد/تغيير الرابط إلى لون غير فعال.
 
-### 18.4 الصلاحيات ومسارات الكتابة المباشرة
+### 19.4 الصلاحيات ومسارات الكتابة المباشرة
 
 - جداول `product_variants`, `variant_option_values`, `barcodes`, `product_images`, `color_images`, `product_colors`, `product_color_components` ما زالت تمنح authenticated امتيازات DML مباشرة. سياسات RLS الحالية تفرض `catalog.manage` على الكتابة؛ القراءة عامة للمستخدم authenticated حسب السياسات المقروءة.
 - لم تُلغَ امتيازات DML العامة لأن هذه الجداول قد تكون مستخدمة من مسارات أخرى. لكن ذلك يعني أن atomicity هنا عقد CAT-02 عبر RPC وليس حظراً شاملاً لكل كاتب في النظام. يجب ألا تستخدم CAT-02 REST table writes أو دوال attach/delete الفورية لتعديل الصفحة.
 - B-57 وB-60 مطبقان على مشروع الاختبار `mgtkjmkaydqrugvhplci` فقط. لم يثبت REST/JWT حتى تاريخ هذه المطابقة؛ لا تساوي نتيجة SQL إثبات API.
 
-### 18.5 أدلة SQL وحدودها
+### 19.5 أدلة SQL وحدودها
 
 - B-57: اختبار فشل SKU مكرر مع rollback لرأس المنتج؛ اختبار ERP30؛ اختبار خرائط الألوان/المتغيرات المؤقتة؛ اختبار الباركود الداخلي المولد مع خرائط القيمة/المعرف داخل transaction ثم rollback؛ اختبار صورة غير موجودة في Storage يثبت rollback؛ اختبار `applied` للأقسام الجديدة.
-- B-60: رفض INSERT بلون غير فعال؛ قبول تحديث ارتباط تاريخي دون تغيير `color_id`.
+- B-60: قبول INSERT بلون فعال؛ رفض INSERT بلون غير فعال؛ قبول تحديث ارتباط تاريخي دون تغيير `color_id`.
 - اختبارات التجربة داخل معاملات منتهية بـROLLBACK؛ لا صفوف اختبار دائمة أُنشئت.
 - توجد بيانات حالية تعتمد على لون أبيض غير فعال في روابط تاريخية؛ بقيت دون حذف أو تعديل.
 - المتبقي: PostgREST/Auth JWT بأدوار مخولة وغير مخولة، واختبار Storage API، وتدقيق جميع مستهلكي DML المباشر قبل أي تغيير ACL عام.

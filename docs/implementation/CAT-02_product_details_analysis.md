@@ -42,11 +42,11 @@ The detailed request remains in `docs/backend/BACKEND_REQUESTS.md`. This analysi
 | Backend item | Required evidence before integration is called complete |
 |---|---|
 | B-39 images | Actual REST/JWT tests for path, file existence/type/ownership, attach/delete failure, and orphan cleanup behavior. |
-| B-42 / B-57 save | B-57 must cover every editable CAT-02 section in one atomic save; rollback, optimistic concurrency, temp-ID mapping, and real REST/JWT role tests. B-42 SQL tests alone do not close this gate. |
+| B-42 / B-57 save | B-57 now covers the CAT-02 sections and is SQL-tested; still require real REST/JWT role tests, ERP16/ERP30 through PostgREST, and Storage API cleanup. B-42 alone is not the page-wide endpoint. |
 | B-44 / B-47 / B-48 | Actual role-based JWT matrix and security review; SQL/catalog inspection is not API acceptance. |
 | B-49 draft creation | Choose RPC or separate requests; REST/JWT with permitted and read-only users; prove failure behavior and no ambiguous partial draft. |
 | B-58 barcode | REST/JWT for source, uniqueness, factory multiplicity, one active internal barcode per variant, and internal generation. |
-| B-59 / B-60 colors | REST/JWT for atomic component replacement, percentage rules, update/delete, and inactive-color rejection behavior. |
+| B-59 / B-60 colors | B-60 trigger is applied and SQL-tested; REST/JWT for atomic component replacement, percentage rules, update/delete, and inactive-color rejection behavior. |
 | B-46 publish/errors | Actual API behavior for ERP16/22/27/28/29/30 and correct field-level mapping. |
 
 Do not label any item API/JWT-verified without recorded HTTP requests using real Auth-issued JWTs for the intended roles.
@@ -152,7 +152,7 @@ Do not duplicate full explanations across these files. Link to the owning source
 - **0أ:** النمط المختلط حسب الحقل لـQuickCreate؛ يمدد العقد الحالي، ولا يفرض نمطاً واحداً على كل الكيانات.
 - **2أ:** يؤجل CAT-01 Products List Repository/Cubit/Widgets إلى ما بعد اكتمال الخطوة 3. الخطوة 2 توفر فقط lookups وعقد QuickCreate/DI/Routes التي يحتاجها محرر CAT-02.
 - **R9/X-01:** X-01 مغلق بقرار R9؛ يبدأ بناء 5b بعد اعتماد المعاينة والألوان، ولا توجد موافقة مالك إضافية مطلوبة.
-- **L3/B-57:** B-57 هو عقد الحفظ الذري المطلوب لكل أقسام الصفحة؛ B-42 الحالي لا يغطي النطاق الكامل.
+- **L3/B-57:** B-57 هو عقد الحفظ الذري المطلوب لكل أقسام الصفحة ومطبق SQL؛ B-42 يبقى متوافقاً للأقسام الأصلية، وREST/JWT ما زال بوابة مفتوحة.
 - **R8/D-02-19:** إدخال يدوي دائماً؛ HID أول وسيلة مسح إضافية اختيارية؛ الكاميرا خارج نطاق V1.
 - **R10/R11:** قاعدة الإلزام حسب النوع والجنس ودورة الحياة محسومة. مصفوفة الحقول التفصيلية تسليم عمل للفريق/Backend وليست سؤالاً للمالك.
  
