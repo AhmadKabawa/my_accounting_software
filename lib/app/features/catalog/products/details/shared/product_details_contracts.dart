@@ -240,7 +240,18 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       return;
     }
 
-    final snapshot = _registry.snapshot();
+    late ProductDraftSnapshot snapshot;
+    try {
+      snapshot = _registry.snapshot();
+    } catch (_) {
+      emit(ProductDraftCoordinatorState(
+        status: SaveStatus.error,
+        dirtyCount: _registry.dirtyCount,
+        failure: const UnexpectedFailure(),
+        updatedAt: baseline,
+      ));
+      return;
+    }
     final payload = snapshot.payload;
     if (payload.isEmpty) return;
     emit(
