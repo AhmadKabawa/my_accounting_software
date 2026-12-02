@@ -293,3 +293,21 @@
 7. **حماية البيانات:** كل اختبارات الكتابة والحسابات التجريبية تُجرى في بيئة اختبار معزولة، ولا تُنشأ حسابات أو بيانات اختبار على الإنتاج.
 
 **القرار:** يمكن متابعة تنفيذ الخطوات التالية الآن على هذا الأساس، مع إبقاء بوابات التكامل والإطلاق منفصلة وصريحة.
+\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+### W2 — إنشاء مسودة: مساران مشروعان
+
+**المسار (أ)، الأفضل لكنه اختياري:** RPC `create_product_draft` الذرية، SECURITY INVOKER، authenticated فقط، catalog.manage. الرأس المقبول: name,slug,product_type_id,brand_id,origin_country_id,authenticity_status,description,model_code؛ status ممنوع (ERP29) وأي مفتاح زائد ERP22. categories مع primary واحد على الأكثر؛ genders IDs. تنسخ groups العامة والجنس المختار (matching gender ثم العام، sort_order ثم id). `p_copy_sizes=false` افتراضياً؛ اجعله true فقط عندما يريد التصميم نسخ كل مقاسات المجموعات النشطة غير الإضافية، لا عندما يختار المستخدم بعض المقاسات. ناتجها product_id/slug/updated_at/categories/genders/size_groups/sizes؛ updated_at أول رمز تزامن لـsave_product_definition. أخطاء ERP16/22/29 و23503/23505. 23505 دون مسودة جزئية؛ مسؤولية Flutter retry مع slug لاحق.
+
+**المسار (ب):** إنشاء المنتج ثم الروابط/المجموعات بطلبات منفصلة. يجب على Flutter تحديد إجراء عند فشل خطوة لاحقة (حذف المسودة وفق صلاحيات وعقد آمن، أو إبقاء مسودة قابلة لاستئناف الإكمال مع عرض حالتها بوضوح)، لا ترك partial draft غامضة.
+
+RPC منفَّذة ومختبرة SQL مع rollback بدور authenticated (نجاح draft ومجموعتان و6 sizes، 23505، ERP29، ERP22، 23503 دون بقايا، ERP16 لمستخدم بلا صلاحية)؛ لم تختبر REST/JWT. الاستخدام اختياري، ولا يُفرض المسار (أ).
+
+### الباركود
+لا ربط بالعبوة (إزالة ذلك من R6/R7). factory أو internal printed source، والمسح بأي منهما يفتح variant؛ barcode فريد عالمياً. GS1 دراسة فقط، ولا GTIN إلزامي للباركود الداخلي. نموذج Barcode يحمل source، زر generate internal ينادي assign_internal_barcode؛ scan يبحث في barcode دون source.
+
+### صلاحيات وQuick-create
+لا نظام صلاحيات جديد؛ RLS و`erp.require_perm` على catalog.manage للحماية الفعلية، وقراءة للمسجلين. UI يقفل زر quick add في read-only أو غياب الصلاحية، ويعرض خطأ القاعدة ويعتمد رد القاعدة. Quick-create عام يستدعي نفس دوال الإضافة، ويصنف حقول direct مقابل derived/calculated.
+
+### الصور وusage
+رفع الملف إلى product-images قبل attach، UUID filename من Flutter والمسار بالضبط products/<id>/<uuid>.<ext> أو colors/<product_color_id>/<uuid>.<ext>، jpg/jpeg/png/webp فقط؛ اختلاف ERP22. usage tags/sports من views؛ فشل القراءة يعرض — لا صفر.
