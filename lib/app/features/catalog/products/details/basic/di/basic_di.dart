@@ -27,7 +27,7 @@ void registerBasicDi() {
     descriptionKey: ProductBasicKeys.catalogPlacementDescription,
     anchorId: 'block-01-2',
     stage: ProductStage.identity,
-    stageGroup: ProductStageGroup.advanced,
+    stageGroup: ProductStageGroup.identity,
   ));
   registry.register(ProductBlockSpec(
     id: '01.6',
@@ -38,6 +38,7 @@ void registerBasicDi() {
     titleKey: ProductBasicKeys.advancedSettingsTitle,
     descriptionKey: ProductBasicKeys.advancedSettingsDescription,
     anchorId: 'block-01-6',
-    stage: ProductStage.setup,
+    stage: ProductStage.identity,
+    stageGroup: ProductStageGroup.advanced,
   ));
 }
