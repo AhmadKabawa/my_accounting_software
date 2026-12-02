@@ -1,8 +1,15 @@
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_route_guard.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/pages/products_screen.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
-List<RouteBase> buildProductsGoRoutes() => [
+List<RouteBase> buildProductsGoRoutes({
+  required AccessCubit accessCubit,
+  required bool Function() isAuthenticated,
+}) => [
   GoRoute(
     path: ProductsRoutes.products.path,
     name: ProductsRoutes.products.name,
@@ -11,6 +18,33 @@ List<RouteBase> buildProductsGoRoutes() => [
         initialQuery: ProductsRoutes.fromQueryParameters(
           state.uri.queryParameters,
         ),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: ProductsRoutes.newProduct.path,
+    name: ProductsRoutes.newProduct.name,
+    redirect: (context, state) => productDetailsReadRedirect(
+      accessCubit,
+      isAuthenticated,
+      context,
+      state,
+    ),
+    pageBuilder: (context, state) =>
+        const NoTransitionPage(child: ProductWizardPage()),
+  ),
+  GoRoute(
+    path: ProductsRoutes.productDetails.path,
+    name: ProductsRoutes.productDetails.name,
+    redirect: (context, state) => productDetailsReadRedirect(
+      accessCubit,
+      isAuthenticated,
+      context,
+      state,
+    ),
+    pageBuilder: (context, state) => NoTransitionPage(
+      child: ProductDetailsPage(
+        productId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
       ),
     ),
   ),
