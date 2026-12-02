@@ -18,7 +18,7 @@ Future<String?> catalogAccessRedirect(
   AccessCubit accessCubit,
   bool Function() isAuthenticated,
   BuildContext context,
-  GoRouterState state,
+  GoRouterState _,
 ) async {
   if (!isAuthenticated()) return null;
 
