@@ -1,0 +1,41 @@
+# CAT-02 P1 — implementation status
+
+**Work branch:** `merge/cat02-ui-1-foundation`  
+**Base:** `vscode`  
+**Pull request:** #62 — https://github.com/AhmadKabawa/my_accounting_software/pull/62  
+**Status:** implementation draft; P1 is not closed until full Flutter CI is green and the open verification items below are resolved.
+
+## Implemented
+
+- Shared section contract: `ProductSection`, `ProductSectionKey`, `SectionIssue`.
+- Dirty section registry with duplicate-owner protection, dirty-only payload collection, validation collection, explicit discard, and applied-section result distribution.
+- Coordinator Cubit calling the existing `SaveProductDefinitionUseCase` with `ProductDefinitionSaveCommand`; it does not duplicate the B-57 command/result/repository.
+- Expected timestamp is passed through unchanged as a `DateTime`; the existing data source remains responsible for UTC ISO-8601 serialization.
+- ERP30 maps to `SaveStatus.conflict` while retaining dirty section instances. Other failures map to error.
+- Save completion event and deferred storage-cleanup callback after successful RPC; cleanup failure is surfaced as a separate event and does not roll back an already-successful save.
+- Typed product events, preview hub slices, lazy scope, URL location parsing, five visual stages, three stage-one groups, block specs and duplicate-safe block registry.
+- All 13 named blocks have honest placeholders and are registered once; ProductPreviewColumn is also present.
+- Owner localization enums are registered in the existing key registry. Owner DI entry points are called once from products DI.
+- Product create/details routes are session protected; the CAT-02 detail guard permits any authenticated user with a readable access snapshot and does not invent `catalog.view`. Write capability is derived from `catalog.manage`.
+- CAT-01 list add and row tap push the new/detail routes; the list remains underneath to retain its query state.
+- Folder skeletons are present for the owners. Shared contracts and the block ownership/lifecycle handoff are documented in `CAT-02_UI_CONTRACTS.md`.
+
+## Tests added
+
+- `product_details_contracts_test.dart`: dirty-only collection, duplicate section protection, applied-section callback, discard, location normalization/round-trip, full unique block inventory, ordering and duplicate block IDs.
+- `product_details_routes_test.dart`: create/detail destinations are registered and session-protected; only the list is a static dashboard route.
+- `catalog_details_boundaries_test.dart`: sibling owner imports and cross-catalog-feature imports are rejected.
+
+## Not verified / remaining before P1 closure
+
+1. Flutter CI full run (format, analyze, all tests) is the only accepted execution proof. No green run is currently recorded in this report.
+2. Flutter/Dart were not run locally; this environment has no Flutter SDK.
+3. The coordinator's full fake-driven save matrix still needs tests for validation blocking, no-dirty/no-baseline behavior, success, ERP30, non-conflict failure, ID-map propagation, and cleanup callback ordering.
+4. The preview hub/events stream lifecycle and read-only route guard need focused tests.
+5. The storage cleanup callback contract exists, but an executable Storage delete adapter must be supplied by the owning implementation before P3/P11 wires it. The existing `StorageImageUploader` only exposes upload; no Storage HTTP delete is claimed here.
+6. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
+7. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
+
+## Handoff rule
+
+P2 must not start until this P1 branch is reviewed and merged into `vscode`. P3 depends on the shared contracts and the block registry. The exact owner/key/payload/stage handoff is in `CAT-02_UI_CONTRACTS.md`.
