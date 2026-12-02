@@ -14,7 +14,8 @@ void registerBasicDi() {
     titleKey: ProductBasicKeys.basicInfoTitle,
     descriptionKey: ProductBasicKeys.basicInfoDescription,
     anchorId: 'block-01-1',
-    stage: ProductStage.setup,
+    stage: ProductStage.identity,
+    stageGroup: ProductStageGroup.identity,
   ));
   registry.register(ProductBlockSpec(
     id: '01.2',
@@ -25,12 +26,13 @@ void registerBasicDi() {
     titleKey: ProductBasicKeys.catalogPlacementTitle,
     descriptionKey: ProductBasicKeys.catalogPlacementDescription,
     anchorId: 'block-01-2',
-    stage: ProductStage.setup,
+    stage: ProductStage.identity,
+    stageGroup: ProductStageGroup.advanced,
   ));
   registry.register(ProductBlockSpec(
     id: '01.6',
-    tab: ProductDetailsTab.basic,
-    section: null,
+    tab: ProductDetailsTab.details,
+    section: ProductDetailsSection.attributes,
     order: 60,
     builder: (_, _) => const AdvancedSettingsBlock(),
     titleKey: ProductBasicKeys.advancedSettingsTitle,
