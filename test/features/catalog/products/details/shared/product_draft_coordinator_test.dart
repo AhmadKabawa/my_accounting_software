@@ -213,6 +213,56 @@ void main() {
     await events.close();
   });
 
+  test('no dirty sections skips the RPC', () async {
+    final section = _Section()..isDirty = false;
+    final registry = ProductDraftRegistry()..register(section);
+    final repository = _Repository((_) async => Right(_saved()));
+    final events = ProductDetailsEvents();
+    final cubit = _coordinator(
+      repository: repository,
+      registry: registry,
+      events: events,
+    );
+    cubit.setBaseline(DateTime.utc(2026, 12, 1));
+
+    await cubit.save();
+
+    expect(repository.lastCommand, isNull);
+    expect(cubit.state.status, SaveStatus.idle);
+    await cubit.close();
+    await events.close();
+  });
+
+  test('cleanup failure is reported separately after a successful save', () async {
+    final section = _Section();
+    final registry = ProductDraftRegistry()..register(section);
+    final repository = _Repository((_) async => Right(_saved(
+      cleanupPaths: const ['products/old-image.webp'],
+    )));
+    final events = ProductDetailsEvents();
+    final received = <ProductDetailsEvent>[];
+    final subscription = events.stream.listen(received.add);
+    final cubit = _coordinator(
+      repository: repository,
+      registry: registry,
+      events: events,
+      cleanup: (_) async => throw StateError('storage cleanup failed'),
+    );
+    cubit.setBaseline(DateTime.utc(2026, 12, 1));
+
+    await cubit.save();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(cubit.state.status, SaveStatus.saved);
+    expect(received.whereType<SaveCompleted>(), hasLength(1));
+    expect(received.whereType<StorageCleanupFailed>(), hasLength(1));
+    expect(section.isDirty, isFalse);
+
+    await subscription.cancel();
+    await cubit.close();
+    await events.close();
+  });
+
   test('missing baseline prevents an unsafe save', () async {
     final section = _Section();
     final registry = ProductDraftRegistry()..register(section);
