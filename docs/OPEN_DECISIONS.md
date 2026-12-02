@@ -188,3 +188,13 @@
 | V16 | محسوم جزئياً | القاعدة تسمح بـNULL في `product_variants.unit_id` و`size_id` و`product_color_id`، و`variant_key` NOT NULL. قرار المالك المتبقي: هل يجب أن تكون الوحدة إلزامية في CAT-02؟ لا تفرض الواجهة الإلزامية قبل القرار. |
 
 **مطلوب من المالك لاحقاً:** أسطر NOTICE من 03 الأصلي (غير ملتقطة؛ تبقى TODO)، إصدارات migrations موثقة في DATA_MODEL §16 (`20261201013159` و`20261201013220`)، توفير هويات اختبار JWT/REST تشمل ERP16، قرار B-49 وunit_id وD9 وD10، وتحديد متى/هل تُطبّق هذه التغييرات على الإنتاج. لا تُنفّذ cleanup أو تغييرات إنتاج دون موافقة صريحة.
+\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+### قرارات CAT-02/Backend (2026-12-02)
+- الباركود: مصنع/internal printed، لا package association، GS1 دراسة فقط، لا GTIN داخلي إلزامي؛ scan lookup عبر barcode. 
+- الأمان: RLS وerp.require_perm/catalog.manage؛ لا نظام permissions إضافي؛ read authenticated. Quick-create يستعمل دوال الإدخال نفسها مع direct/derived field classifications.
+- الصور: مسارات UUID الملزمة وامتدادات jpg/jpeg/png/webp والرفع إلى product-images قبل attach.
+- W2/create_product_draft: استخدام RPC اختياري؛ الذرية المسار المفضل. إنشاء منفصل مقبول مع سياسة partial failure واضحة.
+- B-49: الذرية endorsed؛ RPC create_product_draft منفذة ومختبرة SQL لكن REST/JWT غير متحقق. استخدام مسار RPC اختياري.
+- B-52: مهمة إصدار 03 v2 لتضمين SET CONSTRAINTS ALL IMMEDIATE في T4 بملف جديد، لا تعديل الأصل.
+- Leaked Password Protection يتطلب تفعيل Auth Dashboard بواسطة مالك المشروع؛ لا SQL. Advisor warnings (4 views و54 function) استثناءات أمنية موثقة.
