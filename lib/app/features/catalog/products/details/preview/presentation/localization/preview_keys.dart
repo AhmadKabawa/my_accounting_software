@@ -2,7 +2,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductPreviewKeys implements AppKey {
   columnTitle(ar: 'معاينة المنتج', en: 'Product preview'),
-  columnDescription(ar: 'ستظهر معاينة المنتج هنا بعد تنفيذ كتلة المعاينة.', en: 'The product preview will appear here when the preview block is implemented.'),
+  columnDescription(ar: 'ستظهر معاينة المنتج هنا بعد تنفيذ كتلة المعاينة.', en: 'The product preview will appear here when the preview block is implemented.');
 
   const ProductPreviewKeys({required this.ar, required this.en});
   @override
