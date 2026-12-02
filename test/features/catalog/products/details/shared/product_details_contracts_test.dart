@@ -1,0 +1,173 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+
+class _FakeSection implements ProductSection {
+  _FakeSection(this.sectionKey, {this.dirty = true});
+
+  @override
+  final ProductSectionKey sectionKey;
+
+  bool dirty;
+  int savedCount = 0;
+
+  @override
+  bool get isDirty => dirty;
+
+  @override
+  int get dirtyChanges => dirty ? 1 : 0;
+
+  @override
+  List<SectionIssue> validate() => const [];
+
+  @override
+  Map<String, Object?> buildPayload() => {'sample': true};
+
+  @override
+  void onSaved(ProductDefinitionSaveResult result) {
+    savedCount++;
+    dirty = false;
+  }
+
+  @override
+  void discard() {
+    dirty = false;
+  }
+}
+
+void main() {
+  group('ProductDraftRegistry', () {
+    test('registers sections and collects dirty sections only', () {
+      final registry = ProductDraftRegistry();
+      final dirty = _FakeSection(ProductSectionKey.header);
+      final clean = _FakeSection(ProductSectionKey.colors, dirty: false);
+
+      registry.register(dirty);
+      registry.register(clean);
+
+      expect(registry.dirtyKeys, {ProductSectionKey.header});
+      expect(registry.dirtyCount, 1);
+      expect(registry.collect(), {
+        'header': {'sample': true},
+      });
+    });
+
+    test('rejects a second owner for the same section key', () {
+      final registry = ProductDraftRegistry();
+      registry.register(_FakeSection(ProductSectionKey.header));
+
+      expect(
+        () => registry.register(_FakeSection(ProductSectionKey.header)),
+        throwsStateError,
+      );
+    });
+
+    test('applies successful result only to sections listed as applied', () {
+      final registry = ProductDraftRegistry();
+      final header = _FakeSection(ProductSectionKey.header);
+      final colors = _FakeSection(ProductSectionKey.colors);
+      registry.register(header);
+      registry.register(colors);
+
+      registry.applySaved(
+        ProductDefinitionSaveResult(
+          productId: 7,
+          updatedAt: DateTime.utc(2026, 12, 2),
+          colorIdMap: const {},
+          variantIdMap: const {},
+          barcodeIdMap: const {},
+          generatedBarcodeMap: const {},
+          productImageIdMap: const {},
+          colorImageIdMap: const {},
+          appliedSections: const ['header'],
+          storageCleanupPaths: const [],
+        ),
+      );
+
+      expect(header.savedCount, 1);
+      expect(colors.savedCount, 0);
+      expect(registry.dirtyKeys, {ProductSectionKey.colors});
+    });
+
+    test('discard is explicit and clears all loaded sections', () {
+      final registry = ProductDraftRegistry();
+      final section = _FakeSection(ProductSectionKey.header);
+      registry.register(section);
+
+      registry.discard();
+
+      expect(registry.dirtyKeys, isEmpty);
+    });
+  });
+
+  group('ProductDetailsLocation', () {
+    test('valid section forces details tab', () {
+      final location = ProductDetailsLocation.fromUri(
+        Uri.parse('/catalog/products/7?tab=colors&section=images'),
+      );
+
+      expect(location.tab, ProductDetailsTab.details);
+      expect(location.section, ProductDetailsSection.images);
+    });
+
+    test('invalid tab falls back to basic and invalid section is ignored', () {
+      final location = ProductDetailsLocation.fromUri(
+        Uri.parse('/catalog/products/7?tab=unknown&section=unknown'),
+      );
+
+      expect(location.tab, ProductDetailsTab.basic);
+      expect(location.section, isNull);
+    });
+
+    test('location query round-trips', () {
+      const expected = ProductDetailsLocation(
+        tab: ProductDetailsTab.details,
+        section: ProductDetailsSection.descriptive,
+        anchor: 'block-01-3',
+      );
+
+      final actual = ProductDetailsLocation.fromUri(
+        Uri(queryParameters: expected.toQuery()),
+      );
+
+      expect(actual, expected);
+    });
+  });
+
+  group('ProductBlockRegistry', () {
+    test('orders blocks by their explicit order and rejects duplicate ids', () {
+      final registry = ProductBlockRegistry();
+      final key = ErrorKeys.unknown;
+      final later = ProductBlockSpec(
+        id: 'later',
+        tab: ProductDetailsTab.basic,
+        section: null,
+        order: 20,
+        builder: (_, _) => const SizedBox.shrink(),
+        titleKey: key,
+        descriptionKey: key,
+        anchorId: 'later',
+        stage: ProductStage.setup,
+      );
+      final earlier = ProductBlockSpec(
+        id: 'earlier',
+        tab: ProductDetailsTab.basic,
+        section: null,
+        order: 10,
+        builder: (_, _) => const SizedBox.shrink(),
+        titleKey: key,
+        descriptionKey: key,
+        anchorId: 'earlier',
+        stage: ProductStage.setup,
+      );
+      registry.register(later);
+      registry.register(earlier);
+
+      expect(
+        registry.forLocation(const ProductDetailsLocation()).map((e) => e.id),
+        ['earlier', 'later'],
+      );
+      expect(() => registry.register(earlier), throwsStateError);
+    });
+  });
+}
