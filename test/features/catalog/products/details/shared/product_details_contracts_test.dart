@@ -259,7 +259,6 @@ void main() {
       {'01.5', '01.6'},
     );
     expect(ProductStage.values, hasLength(5));
-    await sl.reset();
   });
 
   group('ProductBlockRegistry', () {
@@ -275,7 +274,7 @@ void main() {
         titleKey: key,
         descriptionKey: key,
         anchorId: 'later',
-        stage: ProductStage.setup,
+        stage: ProductStage.identity,
       );
       final earlier = ProductBlockSpec(
         id: 'earlier',
@@ -286,7 +285,7 @@ void main() {
         titleKey: key,
         descriptionKey: key,
         anchorId: 'earlier',
-        stage: ProductStage.setup,
+        stage: ProductStage.identity,
       );
       registry.register(later);
       registry.register(earlier);
