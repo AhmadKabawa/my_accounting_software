@@ -5,8 +5,9 @@
 1. [`../AGENTS.md`](../AGENTS.md) و[`../CLAUDE.md`](../CLAUDE.md): تعليمات العمل على المستودع.
 2. [`product/V1_SCOPE.md`](product/V1_SCOPE.md): ما يُبنى في الإصدار الأول وبأي ترتيب.
 3. [`OPEN_DECISIONS.md`](OPEN_DECISIONS.md): المحسوم والمؤجل والمفتوح.
-4. [`design/specs/CAT-02_product_details.md`](design/specs/CAT-02_product_details.md): المرجع الوحيد لواجهات المنتج وخريطة تنفيذ CAT-02.\n5. [`decisions/CAT-02_decisions_log.md`](decisions/CAT-02_decisions_log.md): سجل قرارات R1–R11 والقرارات التي حلّت محل قرارات أقدم.
+4. [`design/specs/CAT-02_product_details.md`](design/specs/CAT-02_product_details.md): المرجع الوحيد لواجهات المنتج وخريطة تنفيذ CAT-02.
 5. [`design/README.md`](design/README.md): منهجية UI/UX وقالب مواصفات الشاشات ومواصفات CAT-07 وCAT-01.
+6. [`decisions/CAT-02_decisions_log.md`](decisions/CAT-02_decisions_log.md): سجل قرارات R1–R11 والقرارات التي حلّت محل قرارات أقدم.
 
 ## خريطة المرجعية (عند التعارض أيهما يغلب)
 
