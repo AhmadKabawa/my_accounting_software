@@ -1,6 +1,6 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
 
-> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-11-30**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 (`dev03_01_cat02_save_product_definition`، إصدار `20261201013159`؛ `dev03_02_cat02_seed_t43`، إصدار `20261201013220`). راجع «سجل التطويرات» و§16 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
+> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
 
 ## الفهرس
@@ -13,7 +13,7 @@
 6. الأدوار والصلاحيات
 7. الربط المحاسبي والإعدادات والترقيم
 8. الجداول (121)
-9. الـ Views (20)
+9. الـ Views (22)
 10. الدوال (`public` و`erp`)
 11. Storage وEdge Functions
 12. سياسات RLS: النمط العام والاستثناءات
@@ -31,6 +31,7 @@
 | DEV-01 | — | دفعة s1–s6 | `s1`–`s6` | دوال العكس، `v_open_documents`، `apply_advance`، `list_party_advances`، `attach_expense_receipt` | مطبَّق؛ راجع §14 | §14 |
 | DEV-02 | 2026-11-27 | CAT-07: صور البيانات الأساسية والإحصاءات وحماية التصنيفات وأهداف الخصم وصيغ slug | `cat07_01`–`cat07_04c` | `storage.objects.masterdata_images_insert`, `brands.created_at`, `colors.created_at`, `brand_stats`, `color_stats`, `v_color_usage`, `trg_categories_no_cycle`, `ix_discount_targets_target`, `trg_guard_discount_target_ref`, `brands_slug_format_check`, `categories_slug_format_check`, `ux_pt_size_groups_one_default` | مطبَّق؛ اختبارات API/JWT المطلوبة ما زالت مفتوحة | §15 |
 | DEV-03 | 2026-11-30 | CAT-02: حفظ تعريف المنتج وإضافة ERP30 وبيانات seed T43 | `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43` | `public.save_product_definition`, `erp.sync_product_links`, `erp.jsonb_ids`, `error_codes.ERP30` | مطبَّق + مختبَر SQL — غير متحقَّق (لا REST/JWT) | §16 |
+| DEV-04 | 2026-12-02 | CAT-02/Backend: مصدر الباركود، usage views، مسارات الصور، ERP01، قرار Views التكلفة، وإنشاء مسودة W2 | `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft` | `barcodes.source`, `assign_internal_barcode`, `v_tag_usage`, `v_sport_usage`, `attach_product_image`, `attach_color_image`, `create_product_draft` | مطبَّق بنيوياً؛ اختبارات SQL لـcreate_product_draft؛ REST/JWT غير متحقق | §17 |
 
 ---
 
@@ -186,7 +187,7 @@
 | الجدول.العمود | القيم / القيد |
 |---|---|
 | `attributes.data_type` | text, number, boolean, date, json, option |
-| `barcodes.barcode_type` | EAN13, UPC, CODE128 |
+| `barcodes.barcode_type` | EAN13, EAN8, UPC, UPCE, CODE128, CODE39, ITF14 |
 | `care_instructions.care_type` | washing, drying, ironing, bleaching, dry_cleaning |
 | `color_images.image_type` / `product_images.image_type` | front, back, detail, fabric, other |
 | `fabric_types.fabric_category` | knit, woven, fleece |
@@ -319,10 +320,10 @@ tg: audit=audit_row()@Aiud, set_updated_at@Bu
 rls: on | read: true | write: perm[finance.manage,masterdata.manage]
 
 #### barcodes
-cols: id:i8*=ID, variant_id:i8!, barcode:v(100)!, barcode_type:v(20)!='EAN13', is_primary:b!=false, is_active:b!=true +std
+cols: id:i8*=ID, variant_id:i8!, barcode:v(100)!, barcode_type:v(20)!='EAN13', is_primary:b!=false, is_active:b!=true, source:v!='factory' +std
 fk: variant_id→product_variants/cascade
 uq (barcode)
-ux: ux_barcodes_one_primary (variant_id) WHERE is_primary
+ux: ux_barcodes_one_primary (variant_id) WHERE is_primary; ux_barcodes_one_active_internal (variant_id) WHERE source='internal' AND is_active; ix_barcodes_variant (variant_id)
 tg: audit=audit_row()@Aiud, set_updated_at@Bu
 rls: on | read: true | write: perm[catalog.manage]
 
@@ -1471,7 +1472,9 @@ from: currencies, price_lists, product_variants, variant_prices
 - اختبار T4 في `03_cat02_tests_rollback.sql` فشل لأن الاختبار توقع رفضاً فورياً قبل COMMIT بينما triggers مؤجلة؛ الملحق `03b` عالج ذلك باستخدام `SET CONSTRAINTS ALL IMMEDIATE`، ونجح اختبار T4 ضمن مجموعة الاختبارات الإضافية. هذا عيب في توقيت الاختبار الأصلي، وليس دليلاً على فشل الدالة.
 - 03 الأصلي وصل إلى T4؛ أسطر NOTICE لم تُلتقط: `TODO(نتيجة من المستخدم)`. الملحق 03b نجح بعلامة `SUPPLEMENTAL_ALL_PASS`، بما يشمل T1/T2/T2b/T8/T9/T3/T4/T5/T6/T6b/T7.
 - الحالة الإجمالية: **مطبَّق + مختبَر على مستوى SQL بدور authenticated — غير متحقَّق (لا REST/JWT، ولا اختبار ERP16 بمستخدم يفتقد `catalog.manage`).**
-\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+
+## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
 
 ### ملحق مطابقة schema — 2026-12-02
 
@@ -1511,3 +1514,60 @@ public.create_product_draft(
 
 #### views التكلفة
 أعمدة التكلفة في الجداول المصدر محجوبة عن authenticated على مستوى العمود، لذا views الأربعة SECURITY DEFINER وتتحقق من `costs.view` ونطاق الفرع/المستودع؛ لا تحويل إلى security_invoker. اختبار JWT الإيجابي/السلبي متبقٍ.
+
+
+## 17) مطابقة CAT-02/Backend — 2026-12-02
+
+### Migrations المطابقة في قاعدة الاختبار
+| الإصدار | migration | الأثر |
+|---|---|---|
+| 20261202001755 | `cat02_barcode_source_factory_internal` | `barcodes.source`، فهرس الداخلي الفعّال، فهرس variant، `assign_internal_barcode` |
+| 20261202002250 | `backend_requests_b35_b39_b51_b54_decisions` | usage views، قواعد attach للصور، ERP01، COMMENTS Views التكلفة |
+| 20261202002303 | `cat02_barcode_type_more_symbologies` | CHECK لأنواع الترميز |
+| 20261202002645 | `b49_create_product_draft` | RPC `create_product_draft` |
+
+### barcodes
+- `source varchar NOT NULL DEFAULT 'factory'` وقيد CHECK بقيمتي `factory` و`internal`. يظل `barcode_type` نوع الترميز (symbology) مستقلاً.
+- `barcode` فريد على مستوى النظام بواسطة `barcodes_barcode_key`; يمكن تعدد باركودات المصنع للمتغير.
+- `ux_barcodes_one_active_internal`: باركود داخلي فعّال واحد لكل variant. `ix_barcodes_variant` لفهرسة الربط.
+- `assign_internal_barcode(p_variant) returns text`: يتطلب `catalog.manage` داخل الدالة؛ يعيد الداخلي الفعّال إن وجد، وإلا يولد EAN13 يبدأ بـ2 ضمن نطاق داخلي ويخزنه `source='internal'`. يصبح `is_primary=true` فقط إذا لم يوجد باركود أساسي فعّال.
+- CHECK `barcode_type`: EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14.
+- **ACL كما قُرئت من القاعدة:** EXECUTE ممنوح لـauthenticated وservice_role، ولا يظهر anon؛ لا يوصف بأنه authenticated وحده دون تعديل grants.
+
+### Views الاستخدام ومسارات الصور
+- `v_tag_usage(tag_id, product_count)` و`v_sport_usage(sport_id, product_count)` هما security_invoker وتستخدمان `count(DISTINCT product_id)` وتخضعان لـRLS.
+- **تنبيه grants:** ACL الحالي يمنح authenticated SELECT وINSERT وUPDATE وDELETE وTRUNCATE وغيرها على هذين العرضين، لكن `pg_relation_is_updatable=0`؛ لا يمكن تحديثهما عبر view. هذا لا يطابق شرط «SELECT فقط» حرفياً، ويحتاج ضبط grants في تغيير منفصل. لم يُختبر API/JWT.
+- `attach_product_image` يقبل فقط `products/<p_product_id>/<uuid>.<ext>`، و`attach_color_image` يقبل فقط `colors/<p_product_color_id>/<uuid>.<ext>`; الامتدادات jpg/jpeg/png/webp. المخالفة ERP22 مع `details='path=...'`.
+- `validate_image_path` تتحقق من سلامة المسار ووجود الملف في bucket `product-images`; يجب رفع الملف إلى bucket قبل استدعاء attach.
+- `error_codes.ERP01`: «مستند مُرحَّل أو معكوس أو ملغى لا يُعدَّل ولا يُحذف».
+
+### create_product_draft — W2
+```sql
+public.create_product_draft(
+ p_header jsonb,
+ p_categories jsonb default '[]',
+ p_gender_ids bigint[] default '{}',
+ p_copy_size_groups boolean default true,
+ p_copy_sizes boolean default false
+) returns jsonb
+```
+- SECURITY INVOKER؛ يتطلب `catalog.manage`؛ المعاملة ذرية. الرأس المسموح: `name, slug, product_type_id, brand_id, origin_country_id, authenticity_status, description, model_code` فقط؛ name/slug/product_type_id مطلوبة. أي مفتاح آخر ERP22؛ وجود `status` ERP29.
+- `p_categories=[{category_id,is_primary}]`، أساسي واحد كحد أقصى؛ `p_gender_ids` معرفات الأجناس.
+- ينسخ المجموعات العامة (gender_id NULL) ومجموعات الأجناس المحددة. التفضيل: الجنس المطابق ثم العام، ثم sort_order ثم id.
+- `p_copy_sizes=true` ينسخ المقاسات النشطة غير الإضافية (`is_additional=false`) من المجموعات المنسوخة؛ الافتراضي false لترك اختيار المقاسات للمستخدم.
+- الناتج: `product_id, slug, updated_at, categories, genders, size_groups, sizes`. updated_at رمز التزامن الأول لـ`save_product_definition` (ERP30).
+- slug مكرر 23505 دون صف جزئي؛ Flutter مسؤول عن إعادة المحاولة بلاحقة جديدة (D-02-01). الأخطاء: ERP16، ERP22، ERP29، 23503، 23505.
+- **اختبار SQL المبلغ عنه من المالك:** نجاح مسودة + مجموعتين + 6 مقاسات؛ 23505 وERP29 وERP22 و23503 دون بقايا؛ ERP16 لمستخدم بلا صلاحية. لم يُختبر REST/JWT.
+- **ACL المقروء:** EXECUTE لـauthenticated وservice_role، لا anon. جسم الدالة يفرض catalog.manage. إذا كان المطلوب منع service_role تحديداً، فهذا يتطلب تغيير grants مستقل.
+- **قرار W2:** RPC اختيارية؛ المسار (أ) RPC ذرية (مفضّل)، أو المسار (ب) إنشاء منفصل مع سياسة صريحة عند فشل خطوة لاحقة (حذف آمن أو مسودة قابلة للاستئناف). لا يفرض المستند أحد المسارين. عند استخدام المسار (أ)، يضبط Flutter `p_copy_sizes=false` إذا كان المستخدم سيختار بعض المقاسات.
+
+### B-53 — مراجعة أجسام الدوال (ليست اختبار JWT)
+- `admin_provision_user(bigint[])`: غلاف يفوّض إلى overload المحمي.
+- `get_party_advance_balance`: تفوّض إلى `list_party_advances` المحمية.
+- `complete_password_change`: ذاتية الصف وتتحقق من auth.uid().
+- `get_allowed_price_lists`: تتحقق من الدخول وتفلتر بالقوائم المسموحة.
+- `resolve_price`: لا يظهر فحص هوية مباشر؛ لا يعيد التكلفة، ويخفي مصدر قاعدة السعر لمن لا يملك pricing.manage أو costs.view.
+- لم يُسحب EXECUTE؛ هذه خلاصة قراءة أجسام وليست تحقق JWT.
+
+### B-54 — Views التكلفة
+الـviews الأربع `v_purchase_items_costs`, `v_sale_items_costs`, `v_stock_movements_costs`, `v_transfer_costs` تبقى SECURITY DEFINER عمداً. أعمدة التكلفة محجوبة على مستوى العمود عن authenticated في الجداول الأصلية، والعروض تشترط `costs.view` ونطاق الفرع/المستودع. COMMENTS على العروض الأربعة توثق القرار. لا تحولها إلى security_invoker. اختبارات JWT الإيجابية والسلبية متبقية.
