@@ -1,6 +1,6 @@
 # DATA_MODEL.md — نموذج بيانات النظام المحاسبي/ERP
 
-> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
+> **مُستخرَج مباشرةً من قاعدة البيانات** (مشروع Supabase `test vaude store with claude`، المعرّف `mgtkjmkaydqrugvhplci`) بتاريخ **2026-12-02**، بعد تطبيق الدفعات `s1`–`s6` و`cat07_01`–`cat07_04c` وDEV-03 ودفعة CAT-02/Backend بتاريخ 2026-12-02. راجع «سجل التطويرات» و§16–§17 لحالة التحقق وحدودها. طُبّقت على القاعدة الحية migrations: `cat07_01_storage_masterdata_image_folders`, `cat07_02_created_at_brands_colors`, `cat07_03_stats_rpcs_and_color_usage_view`, `cat07_04a_categories_cycle_guard`, `cat07_04b_discount_target_delete_guards`, `cat07_04c_slug_format_and_default_size_group_index`, `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43`, `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft`. لا شيء هنا مكتوب من الذاكرة: الأعمدة والعلاقات والقيود والسياسات والدوال والـ Views مقروءة من `pg_catalog`.
 > التنسيق مضغوط عمداً (سطر لكل جدول). اقرأ **§1 الاصطلاحات** أولاً.
 
 ## الفهرس
@@ -21,6 +21,7 @@
 14. سجل تغييرات الدفعة s1–s6
 15. سجل تغييرات CAT-07
 16. تفاصيل DEV-03 (CAT-02 backend)
+17. مطابقة CAT-02/Backend بتاريخ 2026-12-02
 
 ---
 
