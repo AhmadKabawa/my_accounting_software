@@ -138,6 +138,7 @@ void main() {
       expect(header.savedResult?.colorIdMap, {'local-color': 11});
       expect(header.lastSubmittedPayload, {
         'header': {'sample': true},
+        'option_values': [],
       });
       expect(colors.savedCount, 0);
       expect(registry.dirtyKeys, {ProductSectionKey.colors});
