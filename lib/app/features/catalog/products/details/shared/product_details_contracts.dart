@@ -87,11 +87,16 @@ class ProductDraftRegistry {
 
   ProductSection? section(ProductSectionKey key) => _sections[key];
 
-  Map<String, Object?> collect() => {
-    for (final key in ProductSectionKey.values)
-      if (_sections[key case final section?] != null && section.isDirty)
-        key.payloadKey: section.buildPayload(),
-  };
+  Map<String, Object?> collect() {
+    final payload = <String, Object?>{};
+    for (final key in ProductSectionKey.values) {
+      final section = _sections[key];
+      if (section != null && section.isDirty) {
+        payload[key.payloadKey] = section.buildPayload();
+      }
+    }
+    return payload;
+  }
 
   List<SectionIssue> validateDirty() => [
     for (final section in _sections.values)
@@ -395,9 +400,13 @@ class ProductDetailsLocation extends Equatable {
       (value) => value.name == rawTab,
       orElse: () => ProductDetailsTab.basic,
     );
-    final section = ProductDetailsSection.values.where(
-      (value) => value.name == rawSection,
-    ).firstOrNull;
+    ProductDetailsSection? section;
+    for (final value in ProductDetailsSection.values) {
+      if (value.name == rawSection) {
+        section = value;
+        break;
+      }
+    }
     final resolvedTab = section == null ? tab : ProductDetailsTab.details;
     return ProductDetailsLocation(
       tab: resolvedTab,
