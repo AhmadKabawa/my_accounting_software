@@ -14,7 +14,14 @@ void main() {
         'product_image_id_map': {'new-product-image': 94},
         'color_image_id_map': {'new-color-image': 95},
         'storage_cleanup_paths': ['products/7/old-image.jpg'],
-        'applied': ['header', 'colors', 'variants', 'barcodes', 'product_images', 'color_images'],
+        'applied': [
+          'header',
+          'colors',
+          'variants',
+          'barcodes',
+          'product_images',
+          'color_images',
+        ],
       });
 
       expect(model.toEntity().productId, 7);
@@ -26,10 +33,14 @@ void main() {
       expect(model.productImageIdMap, {'new-product-image': 94});
       expect(model.colorImageIdMap, {'new-color-image': 95});
       expect(model.storageCleanupPaths, ['products/7/old-image.jpg']);
-      expect(
-        model.appliedSections,
-        ['header', 'colors', 'variants', 'barcodes', 'product_images', 'color_images'],
-      );
+      expect(model.appliedSections, [
+        'header',
+        'colors',
+        'variants',
+        'barcodes',
+        'product_images',
+        'color_images',
+      ]);
     });
 
     test('rejects an incomplete RPC response', () {

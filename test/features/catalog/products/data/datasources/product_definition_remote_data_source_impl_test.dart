@@ -18,7 +18,14 @@ void main() {
         'product_image_id_map': {'new-product-image': 94},
         'color_image_id_map': {'new-color-image': 95},
         'storage_cleanup_paths': ['products/7/old-image.jpg'],
-        'applied': ['header', 'colors', 'variants', 'barcodes', 'product_images', 'color_images'],
+        'applied': [
+          'header',
+          'colors',
+          'variants',
+          'barcodes',
+          'product_images',
+          'color_images',
+        ],
       };
     final command = ProductDefinitionSaveCommand(
       productId: 7,

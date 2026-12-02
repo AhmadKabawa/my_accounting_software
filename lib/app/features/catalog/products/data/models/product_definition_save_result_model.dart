@@ -78,10 +78,7 @@ class ProductDefinitionSaveResultModel {
     );
   }
 
-  static Map<String, int> _readIdMap(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static Map<String, int> _readIdMap(Map<String, dynamic> json, String key) {
     final raw = json[key];
     if (raw == null) {
       return const {};
