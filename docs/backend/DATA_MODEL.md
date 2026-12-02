@@ -1572,3 +1572,13 @@ public.create_product_draft(
 
 ### B-54 — Views التكلفة
 الـviews الأربع `v_purchase_items_costs`, `v_sale_items_costs`, `v_stock_movements_costs`, `v_transfer_costs` تبقى SECURITY DEFINER عمداً. أعمدة التكلفة محجوبة على مستوى العمود عن authenticated في الجداول الأصلية، والعروض تشترط `costs.view` ونطاق الفرع/المستودع. COMMENTS على العروض الأربعة توثق القرار. لا تحولها إلى security_invoker. اختبارات JWT الإيجابية والسلبية متبقية.
+
+## مطابقة CAT-02 R6/R7/R9 مع المخطط الحي — 2026-12-02
+- barcodes.source varchar NOT NULL DEFAULT 'factory' وقيد barcodes_source_check يحصره في factory/internal؛ barcode_type مستقل ويقبل EAN13 وEAN8 وUPC وUPCE وCODE128 وCODE39 وITF14.
+- barcodes_barcode_key فريد على barcode؛ ux_barcodes_one_primary على variant_id حيث is_primary؛ ux_barcodes_one_active_internal على variant_id حيث source='internal' AND is_active؛ ix_barcodes_variant لفهرسة variant_id.
+- باركودات المصنع متعددة ممكنة؛ باركود داخلي فعال واحد لكل متغير؛ لا علاقة بالعبوة.
+- assign_internal_barcode(p_variant bigint) موجودة وتتطلب catalog.manage؛ ACL الحالي EXECUTE لـauthenticated وservice_role وليس anon.
+- product_variants.sku عليه UNIQUE(sku)، ومفتاح التركيبة UNIQUE(product_id, variant_key). لا تخلط SKU مع barcode.
+- create_product_draft SECURITY INVOKER؛ ACL الحالي EXECUTE لـauthenticated وservice_role وليس anon، والجسم يفرض catalog.manage. SQL/rollback لا يثبت REST/JWT.
+- product_color_components.part_name وpercentage يمثلان لوناً ونسبة لكل جزء؛ ذلك لا يثبت اكتمال تجربة المعاينة.
+الطباعة والمسح، توليد SKU، جدول التركيبات ومعاينات المنتج وظائف تطبيق/تصميم وليست وظائف قاعدة بيانات مثبتة.
