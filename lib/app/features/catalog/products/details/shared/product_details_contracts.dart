@@ -94,7 +94,18 @@ class ProductDraftRegistry {
     for (final key in ProductSectionKey.values) {
       final section = _sections[key];
       if (section != null && section.isDirty) {
-        payload[key.payloadKey] = section.buildPayload();
+        final sectionPayload = section.buildPayload();
+        if (!sectionPayload.containsKey(key.payloadKey)) {
+          throw StateError(
+            'Section payload is missing its primary B-57 key: ${key.payloadKey}',
+          );
+        }
+        for (final entry in sectionPayload.entries) {
+          if (payload.containsKey(entry.key)) {
+            throw StateError('Duplicate B-57 payload key: ${entry.key}');
+          }
+          payload[entry.key] = entry.value;
+        }
       }
     }
     return payload;
@@ -113,7 +124,8 @@ class ProductDraftRegistry {
 
   void applySaved(ProductDefinitionSaveResult result) {
     for (final section in _sections.values) {
-      if (result.appliedSections.contains(section.sectionKey.payloadKey)) {
+      final sectionPayload = section.buildPayload();
+      if (sectionPayload.keys.any(result.appliedSections.contains)) {
         section.onSaved(result);
       }
     }
