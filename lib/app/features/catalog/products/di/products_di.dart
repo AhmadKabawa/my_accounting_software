@@ -30,6 +30,7 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import 'package:accounting_software/app/features/catalog/products/details/images/di/images_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/di/publish_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
   sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
@@ -81,4 +82,5 @@ void initProductsDI() {
   registerImagesDi();
   registerPublishDi();
   registerPickersDi();
+  registerProductDetailBlocks();
 }
