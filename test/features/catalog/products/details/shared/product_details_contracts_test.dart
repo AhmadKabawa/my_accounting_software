@@ -1,0 +1,333 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/catalog/products/di/products_di.dart';
+
+class _FakeSection implements ProductSection {
+  _FakeSection(
+    this.sectionKey, {
+    this.dirty = true,
+    this.additionalPayload = const {},
+  });
+
+  @override
+  final ProductSectionKey sectionKey;
+
+  bool dirty;
+  final Map<String, Object?> additionalPayload;
+  int savedCount = 0;
+  ProductDefinitionSaveResult? savedResult;
+
+  @override
+  bool get isDirty => dirty;
+
+  @override
+  int get dirtyChanges => dirty ? 1 : 0;
+
+  @override
+  List<SectionIssue> validate() => const [];
+
+  @override
+  Map<String, Object?> buildPayload() => {
+    sectionKey.payloadKey: {'sample': true},
+    ...additionalPayload,
+  };
+
+  Map<String, Object?>? lastSubmittedPayload;
+
+  @override
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
+    savedCount++;
+    savedResult = result;
+    lastSubmittedPayload = submittedPayload;
+    dirty = false;
+  }
+
+  @override
+  void discard() {
+    dirty = false;
+  }
+}
+
+void main() {
+  group('ProductDraftRegistry', () {
+    test('registers sections and collects dirty sections only', () {
+      final registry = ProductDraftRegistry();
+      final dirty = _FakeSection(ProductSectionKey.header);
+      final clean = _FakeSection(ProductSectionKey.colors, dirty: false);
+
+      registry.register(dirty);
+      registry.register(clean);
+
+      expect(registry.dirtyKeys, {ProductSectionKey.header});
+      expect(registry.dirtyCount, 1);
+      expect(registry.collect(), {
+        'header': {'sample': true},
+      });
+    });
+
+    test('flattens additional B-57 keys owned by one section', () {
+      final registry = ProductDraftRegistry();
+      registry.register(
+        _FakeSection(
+          ProductSectionKey.attributes,
+          additionalPayload: const {'option_values': []},
+        ),
+      );
+
+      expect(registry.collect().keys, {'attributes', 'option_values'});
+    });
+
+    test('rejects duplicate B-57 keys across dirty sections', () {
+      final registry = ProductDraftRegistry();
+      registry.register(
+        _FakeSection(
+          ProductSectionKey.header,
+          additionalPayload: const {'colors': []},
+        ),
+      );
+      registry.register(_FakeSection(ProductSectionKey.colors));
+
+      expect(registry.collect, throwsStateError);
+    });
+
+    test('rejects a second owner for the same section key', () {
+      final registry = ProductDraftRegistry();
+      registry.register(_FakeSection(ProductSectionKey.header));
+
+      expect(
+        () => registry.register(_FakeSection(ProductSectionKey.header)),
+        throwsStateError,
+      );
+    });
+
+    test('applies successful result only to sections listed as applied', () {
+      final registry = ProductDraftRegistry();
+      final header = _FakeSection(
+        ProductSectionKey.header,
+        additionalPayload: const {'option_values': []},
+      );
+      final colors = _FakeSection(ProductSectionKey.colors);
+      registry.register(header);
+      registry.register(colors);
+
+      final snapshot = registry.snapshot();
+      registry.applySaved(
+        ProductDefinitionSaveResult(
+          productId: 7,
+          updatedAt: DateTime.utc(2026, 12, 2),
+          colorIdMap: const {'local-color': 11},
+          variantIdMap: const {},
+          barcodeIdMap: const {},
+          generatedBarcodeMap: const {},
+          productImageIdMap: const {},
+          colorImageIdMap: const {},
+          appliedSections: const ['option_values'],
+          storageCleanupPaths: const [],
+        ),
+        snapshot,
+      );
+
+      expect(header.savedCount, 1);
+      expect(header.savedResult?.colorIdMap, {'local-color': 11});
+      expect(header.lastSubmittedPayload, {
+        'header': {'sample': true},
+        'option_values': [],
+      });
+      expect(colors.savedCount, 0);
+      expect(registry.dirtyKeys, {ProductSectionKey.colors});
+    });
+
+    test('discard is explicit and clears all loaded sections', () {
+      final registry = ProductDraftRegistry();
+      final section = _FakeSection(ProductSectionKey.header);
+      registry.register(section);
+
+      registry.discard();
+
+      expect(registry.dirtyKeys, isEmpty);
+    });
+  });
+
+  test('scope constructs each section once and registers it lazily', () {
+    final registry = ProductDraftRegistry();
+    final scope = ProductDetailsScope(
+      productId: 7,
+      readOnly: false,
+      canManage: true,
+      registry: registry,
+    );
+    var creations = 0;
+
+    final first = scope.ensure(ProductSectionKey.header, () {
+      creations++;
+      return _FakeSection(ProductSectionKey.header);
+    });
+    final second = scope.ensure(ProductSectionKey.header, () {
+      creations++;
+      return _FakeSection(ProductSectionKey.header);
+    });
+
+    expect(identical(first, second), isTrue);
+    expect(creations, 1);
+    expect(registry.section(ProductSectionKey.header), same(first));
+  });
+
+  test(
+    'preview hub and detail event bus publish typed slices/events',
+    () async {
+      final preview = ProductPreviewHub();
+      final events = ProductDetailsEvents();
+      final previewFuture = preview.stream.first;
+      final eventFuture = events.stream.first;
+
+      preview.publish(IdentityPreviewSlice({'name': 'Sample'}));
+      events.publish(const VariantsChanged());
+
+      expect(await previewFuture, isA<IdentityPreviewSlice>());
+      expect(await eventFuture, isA<VariantsChanged>());
+      await preview.close();
+      await events.close();
+    },
+  );
+
+  test('closed preview and event buses ignore later publishes', () async {
+    final preview = ProductPreviewHub();
+    final events = ProductDetailsEvents();
+    await preview.close();
+    await events.close();
+
+    expect(
+      () => preview.publish(IdentityPreviewSlice({'name': 'ignored'})),
+      returnsNormally,
+    );
+    expect(() => events.publish(const ImagesChanged()), returnsNormally);
+  });
+
+  group('ProductDetailsLocation', () {
+    test('valid section forces details tab', () {
+      final location = ProductDetailsLocation.fromUri(
+        Uri.parse('/catalog/products/7?tab=colors&section=images'),
+      );
+
+      expect(location.tab, ProductDetailsTab.details);
+      expect(location.section, ProductDetailsSection.images);
+    });
+
+    test('invalid tab falls back to basic and invalid section is ignored', () {
+      final location = ProductDetailsLocation.fromUri(
+        Uri.parse('/catalog/products/7?tab=unknown&section=unknown'),
+      );
+
+      expect(location.tab, ProductDetailsTab.basic);
+      expect(location.section, isNull);
+    });
+
+    test('location query round-trips', () {
+      const expected = ProductDetailsLocation(
+        tab: ProductDetailsTab.details,
+        section: ProductDetailsSection.descriptive,
+        anchor: 'block-01-3',
+      );
+
+      final actual = ProductDetailsLocation.fromUri(
+        Uri(queryParameters: expected.toQuery()),
+      );
+
+      expect(actual, expected);
+    });
+  });
+
+  test('products DI registers every P1 block exactly once', () async {
+    await sl.reset();
+    addTearDown(() async => sl.reset());
+    initProductsDI();
+    final ids = sl<ProductBlockRegistry>().all
+        .map((block) => block.id)
+        .toList();
+    expect(ids, hasLength(13));
+    expect(ids.toSet(), {
+      '01.1',
+      '01.2',
+      '01.6',
+      '01.3',
+      '01.4',
+      '01.5',
+      '02.1',
+      '02.2',
+      '02.3',
+      '03.1',
+      '03.2',
+      '04.1',
+      '05.1',
+    });
+    final blocks = sl<ProductBlockRegistry>().all.toList();
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.identity)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.1', '01.2'},
+    );
+    expect(
+      blocks
+          .where(
+            (block) => block.stageGroup == ProductStageGroup.classification,
+          )
+          .map((block) => block.id)
+          .toSet(),
+      {'01.3', '01.4'},
+    );
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.advanced)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.5', '01.6'},
+    );
+    expect(ProductStage.values, hasLength(5));
+  });
+
+  group('ProductBlockRegistry', () {
+    test('orders blocks by their explicit order and rejects duplicate ids', () {
+      final registry = ProductBlockRegistry();
+      final key = ErrorKeys.unknown;
+      final later = ProductBlockSpec(
+        id: 'later',
+        tab: ProductDetailsTab.basic,
+        section: null,
+        order: 20,
+        builder: (_, _) => const SizedBox.shrink(),
+        titleKey: key,
+        descriptionKey: key,
+        anchorId: 'later',
+        stage: ProductStage.identity,
+      );
+      final earlier = ProductBlockSpec(
+        id: 'earlier',
+        tab: ProductDetailsTab.basic,
+        section: null,
+        order: 10,
+        builder: (_, _) => const SizedBox.shrink(),
+        titleKey: key,
+        descriptionKey: key,
+        anchorId: 'earlier',
+        stage: ProductStage.identity,
+      );
+      registry.register(later);
+      registry.register(earlier);
+
+      expect(
+        registry.forLocation(const ProductDetailsLocation()).map((e) => e.id),
+        ['earlier', 'later'],
+      );
+      expect(() => registry.register(earlier), throwsStateError);
+    });
+  });
+}

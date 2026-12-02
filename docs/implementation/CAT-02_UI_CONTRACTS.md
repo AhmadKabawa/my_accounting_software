@@ -1,0 +1,99 @@
+# CAT-02 UI contracts — P1 foundation
+
+This document is the stable hand-off contract for P2–P16. It describes the current Flutter boundary only; it does not claim that PostgREST/JWT, Storage HTTP, or production RLS has been verified.
+
+## Shared source
+
+All shared contracts live in `lib/app/features/catalog/products/details/shared/product_details_contracts.dart`:
+
+- `ProductSection`, `ProductSectionKey`, `SectionIssue`
+- `ProductDraftRegistry`, `ProductDraftCoordinatorCubit`, `ProductDraftCoordinatorState`, `SaveStatus`
+- `ProductDetailsEvents` and typed events
+- `ProductPreviewHub` and typed preview slices
+- `ProductDetailsScope`
+- `ProductDetailsLocation`
+- `ProductStage`, `ProductStageGroup`, `ProductBlockSpec`, `ProductBlockRegistry`
+
+The file is intentionally the only shared contract dependency between sibling details owners. A sibling must not import another sibling's presentation, data, or Cubit implementation.
+
+## Section lifecycle
+
+1. The shell asks `ProductDetailsScope.ensure(key, factory)` for a section when its block is first opened.
+2. The factory creates the section once. The scope retains it for the life of the product page and registers it in `ProductDraftRegistry`.
+3. The coordinator asks registered sections for `isDirty`, `dirtyChanges`, `validate()`, and `buildPayload()`.
+4. The registry collects only dirty sections and flattens each section's `buildPayload()` into the overall B-57 payload. A section may own more than one top-level key (for example `attributes` plus `option_values`); its primary `ProductSectionKey.payloadKey` must be present, and duplicate top-level keys are rejected. Omitted sections are not sent.
+5. The coordinator blocks save when there are validation issues, no dirty sections, or no baseline timestamp. It captures the submitted payload snapshot before the RPC so edits made during the request are not mistaken for saved data. It sends one `ProductDefinitionSaveCommand` through the existing `SaveProductDefinitionUseCase`.
+6. The command carries the exact `DateTime` baseline. The existing data source alone converts it to UTC ISO-8601.
+7. On success, the registry calls `onSaved(result, submittedPayload: snapshot)` only for sections/keys included in the submitted snapshot and listed in `result.appliedSections`; the result exposes ID maps and generated barcode mappings. The submitted snapshot lets each owner preserve edits made while the RPC was in flight. Storage cleanup paths are handed to the injected cleanup callback only after the RPC succeeds; products DI provides the authenticated `ProductStorageCleanupImpl` adapter for the `product-images` bucket.
+8. ERP30 maps to `SaveStatus.conflict`; all dirty section instances remain alive. Other failures map to `SaveStatus.error`.
+9. `discard()` is explicit and local; it does not issue a backend write.
+
+A block must not implement its own save call. Product metadata, variants, barcodes, and image metadata use the shared B-57 definition save unless a later, separately approved specification explicitly assigns an immediate operation.
+
+## Block ownership
+
+| Block | Owner folder | Prompt owner | ProductSectionKey | StepStatusSlice |
+|---|---|---:|---|---|
+| 01.1 BasicInfoBlock | `basic` | P4 | `header` | 1 |
+| 01.2 CatalogPlacementBlock | `basic` | P4 | `categories`, `genders` | 1 |
+| 01.6 AdvancedSettingsBlock | `basic` | P4 | `header` | 1 |
+| 01.3 DescriptiveClassificationBlock | `descriptive` | P9 | `descriptive` | 6 |
+| 01.4 MaterialsCompositionBlock | `descriptive` | P9 | `descriptive` | 6 |
+| 01.5 TypeAttributesBlock | `attributes` | P10 | `attributes` | 7 |
+| 02.1 ColorPaletteBlock | `colors` | P5 | `colors` | 4 |
+| 02.2 AddColorBlock | `colors` | P5 | `colors` | 4 |
+| 02.3 SizesSelectionBlock | `sizes` | P6 | `sizeGroups`, `sizes` | 4 |
+| 03.1 VariantsBlock | `variants` | P7 | `variants` | 5 |
+| 03.2 BarcodesBlock | `barcodes` | P8 | `barcodes` | 5 |
+| 04.1 ImagesBlock | `images` | P11 | `productImages`, `colorImages` | 9 |
+| 05.1 ReviewBlock | `publish` | P12 | all loaded sections (read-only aggregation) | 8 |
+| ProductPreviewColumn | `preview` | P13 | none (subscribes to preview slices) | derives all eight steps |
+
+P3 owns the shell and the visual frame around each `ProductBlockSpec`; it does not own block content. P13 owns the preview column and publishes no writes.
+
+## Visual stages and stage-one groups
+
+The five visual stages follow UI Build Spec §10 and do not replace the six functional tabs:
+
+1. `identity`: `basic`, plus `details/descriptive` and `details/attributes`.
+2. `configuration`: `colors` and `sizes`.
+3. `salesUnits`: `variants` and `details/barcodes`.
+4. `visualContent`: `details/images`.
+5. `review`: `review`.
+
+The first stage has three navigation groups (`ProductStageGroup`): `identity` = 01.1/01.2; `classification` = 01.3/01.4; `advanced` = 01.5/01.6. These are grouped content anchors, not extra routes, tabs, or Cubits.
+
+## ProductBlockSpec
+
+Every block spec has a stable `id`, `tab`, optional `section`, `order`, `builder`, `titleKey`, `descriptionKey`, optional `badgeKey`, stable `anchorId`, `stage`, and optional `stageGroup`. The current save mode is `ProductBlockSaveMode.definition`; there is deliberately no `appliesImmediately` flag.
+
+The registry rejects duplicate block IDs. The shell obtains blocks with `forLocation(location)` and renders them in ascending order.
+
+## Localization and DI
+
+Each owner adds its own `AppKey` enum under its `presentation/localization` folder. Add that enum to the existing `key_registry.dart` under the CAT-02 details marker; do not create a second key registry. Each owner exposes one empty `register<Owner>Di()` entry point; the products composition root calls each entry point exactly once. The products composition root registers the shared block inventory separately. P1 freezes `key_registry.dart`, `app_di.dart`, `route_registry.dart`, and `products_routes.dart` for later prompts.
+
+## Error contract
+
+| Condition | Coordinator state | User-facing mapping |
+|---|---|---|
+| Validation issue | idle; issues retained with section/field | `SectionIssue.messageKey` |
+| ERP30 | conflict; dirty edits retained | `ErpErrorKeys.productVersionConflict` |
+| Any other Failure | error; dirty edits retained | `Failure.messageKey` |
+| Successful B-57 response | saved; baseline becomes response `updatedAt` | section `onSaved(result)` |
+| No dirty section | no request | none |
+
+## Access contract
+
+`ProductDetailsScope.fromAccess` derives `canManage` from the existing server-backed `AccessCubit` permission snapshot using `catalog.manage`; it does not create `catalog.view`. An authenticated user without that permission receives `readOnly=true`. The backend remains the security boundary; hiding write controls is not authorization.
+
+## Location contract
+
+`ProductDetailsLocation.fromUri` accepts tabs `basic, colors, sizes, variants, details, review` and sections `barcodes, images, descriptive, attributes`. A valid section forces `tab=details`; an invalid tab falls back to `basic`; an invalid section is ignored. `copyWith` and `toQuery()` support round-tripping.
+
+## Scope exclusions and verification
+
+- CAT-01 list, repository, routes, and existing `SaveProductDefinitionUseCase` are reused; do not rebuild them.
+- No new RPC, product-definition repository/command/result, generated code, package, or Supabase migration is introduced by this contract. The Storage cleanup adapter uses the existing `IApiClient.delete` endpoint.
+- SQL tests for B-57/B-60 are not REST/JWT or Storage API acceptance tests.
+- Flutter format/analyze/test are verified only by the GitHub Actions run linked from the P1 PR.

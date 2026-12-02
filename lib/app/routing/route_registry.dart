@@ -79,6 +79,8 @@ List<RouteItem> buildRegisteredRouteRegistry({
     forgotPasswordEnabled: forgotPasswordEnabled,
     onboardingEnabled: onboardingEnabled,
   ),
+  ProductsRoutes.newProduct,
+  ProductsRoutes.productDetails,
   ProductTypesRoutes.productTypeDetails,
   SizeSystemsRoutes.groupsRoute,
   SizeSystemsRoutes.sizesRoute,

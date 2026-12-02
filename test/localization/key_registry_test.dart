@@ -61,9 +61,11 @@ void main() {
   });
 
   test('key equals "<section>.<name>" with a non-empty section', () {
-    final validKey = RegExp(r'^[a-z]+\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*');
+    final validKey = RegExp(
+      r'^[a-z][a-z0-9]*\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$',
+    );
     for (final k in allKeys) {
-      expect(validKey.stringMatch(k.key), k.key, reason: k.key);
+      expect(validKey.hasMatch(k.key), isTrue, reason: k.key);
     }
   });
 

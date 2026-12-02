@@ -5,6 +5,8 @@ abstract final class ProductsEndpoint {
   static const saveProductDefinition = AppEndpoint(
     '/rest/v1/rpc/save_product_definition_full',
   );
+  static AppEndpoint deleteProductImage(String encodedPath) =>
+      AppEndpoint('/storage/v1/object/product-images/$encodedPath');
   static const select =
       'id,name,model_code,status,brands(name),product_types(name),product_categories(is_primary,categories(name)),product_variants(count),product_images(image_url,is_primary)';
 }

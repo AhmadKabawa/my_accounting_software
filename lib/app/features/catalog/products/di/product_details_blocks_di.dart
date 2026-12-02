@@ -1,0 +1,202 @@
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
+
+/// Composition root for the stable P1 placeholder inventory. Owner DI hooks
+/// remain empty until their prompts add data/domain/presentation dependencies.
+void registerProductDetailBlocks() {
+  final registry = sl<ProductBlockRegistry>();
+
+  registry.register(
+    ProductBlockSpec(
+      id: '01.1',
+      tab: ProductDetailsTab.basic,
+      section: null,
+      order: 10,
+      builder: (_, _) => const BasicInfoBlock(),
+      titleKey: ProductBasicKeys.basicInfoTitle,
+      descriptionKey: ProductBasicKeys.basicInfoDescription,
+      anchorId: 'block-01-1',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.identity,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.2',
+      tab: ProductDetailsTab.basic,
+      section: null,
+      order: 20,
+      builder: (_, _) => const CatalogPlacementBlock(),
+      titleKey: ProductBasicKeys.catalogPlacementTitle,
+      descriptionKey: ProductBasicKeys.catalogPlacementDescription,
+      anchorId: 'block-01-2',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.identity,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.6',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.attributes,
+      order: 60,
+      builder: (_, _) => const AdvancedSettingsBlock(),
+      titleKey: ProductBasicKeys.advancedSettingsTitle,
+      descriptionKey: ProductBasicKeys.advancedSettingsDescription,
+      anchorId: 'block-01-6',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.advanced,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.3',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.descriptive,
+      order: 30,
+      builder: (_, _) => const DescriptiveClassificationBlock(),
+      titleKey: ProductDescriptiveKeys.classificationTitle,
+      descriptionKey: ProductDescriptiveKeys.classificationDescription,
+      anchorId: 'block-01-3',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.classification,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.4',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.descriptive,
+      order: 40,
+      builder: (_, _) => const MaterialsCompositionBlock(),
+      titleKey: ProductDescriptiveKeys.materialsTitle,
+      descriptionKey: ProductDescriptiveKeys.materialsDescription,
+      anchorId: 'block-01-4',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.classification,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.5',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.attributes,
+      order: 50,
+      builder: (_, _) => const TypeAttributesBlock(),
+      titleKey: ProductAttributesKeys.attributesTitle,
+      descriptionKey: ProductAttributesKeys.attributesDescription,
+      anchorId: 'block-01-5',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.advanced,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '02.1',
+      tab: ProductDetailsTab.colors,
+      section: null,
+      order: 10,
+      builder: (_, _) => const ColorPaletteBlock(),
+      titleKey: ProductColorsKeys.paletteTitle,
+      descriptionKey: ProductColorsKeys.paletteDescription,
+      anchorId: 'block-02-1',
+      stage: ProductStage.configuration,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '02.2',
+      tab: ProductDetailsTab.colors,
+      section: null,
+      order: 20,
+      builder: (_, _) => const AddColorBlock(),
+      titleKey: ProductColorsKeys.addColorTitle,
+      descriptionKey: ProductColorsKeys.addColorDescription,
+      anchorId: 'block-02-2',
+      stage: ProductStage.configuration,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '02.3',
+      tab: ProductDetailsTab.sizes,
+      section: null,
+      order: 30,
+      builder: (_, _) => const SizesSelectionBlock(),
+      titleKey: ProductSizesKeys.selectionTitle,
+      descriptionKey: ProductSizesKeys.selectionDescription,
+      anchorId: 'block-02-3',
+      stage: ProductStage.configuration,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '03.1',
+      tab: ProductDetailsTab.variants,
+      section: null,
+      order: 10,
+      builder: (_, _) => const VariantsBlock(),
+      titleKey: ProductVariantsKeys.variantsTitle,
+      descriptionKey: ProductVariantsKeys.variantsDescription,
+      anchorId: 'block-03-1',
+      stage: ProductStage.salesUnits,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '03.2',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.barcodes,
+      order: 20,
+      builder: (_, _) => const BarcodesBlock(),
+      titleKey: ProductBarcodesKeys.barcodesTitle,
+      descriptionKey: ProductBarcodesKeys.barcodesDescription,
+      anchorId: 'block-03-2',
+      stage: ProductStage.salesUnits,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '04.1',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.images,
+      order: 10,
+      builder: (_, _) => const ImagesBlock(),
+      titleKey: ProductImagesKeys.imagesTitle,
+      descriptionKey: ProductImagesKeys.imagesDescription,
+      anchorId: 'block-04-1',
+      stage: ProductStage.visualContent,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '05.1',
+      tab: ProductDetailsTab.review,
+      section: null,
+      order: 10,
+      builder: (_, _) => const ReviewBlock(),
+      titleKey: ProductPublishKeys.reviewTitle,
+      descriptionKey: ProductPublishKeys.reviewDescription,
+      anchorId: 'block-05-1',
+      stage: ProductStage.review,
+    ),
+  );
+}

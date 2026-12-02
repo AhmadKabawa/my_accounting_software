@@ -8,16 +8,37 @@ import 'package:accounting_software/app/features/catalog/products/data/datasourc
 import 'package:accounting_software/app/features/catalog/products/data/repositories/catalog_lookup_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/product_definition_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/products_repository_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/data/services/product_storage_cleanup_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/product_definition_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/di/shell_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/di/preview_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/di/wizard_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/di/basic_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/di/colors_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/di/sizes_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/di/variants_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcodes_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/di/descriptive_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/di/attributes_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/di/images_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/di/publish_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
+  sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
+  sl.registerLazySingleton<ProductStorageCleanup>(
+    () => ProductStorageCleanupImpl(sl<IApiClient>()),
+  );
   sl.registerLazySingleton<CatalogLookupRemoteDataSource>(
     () => CatalogLookupRemoteDataSourceImpl(sl<IApiClient>()),
   );
@@ -52,4 +73,19 @@ void initProductsDI() {
       initialQuery: query,
     ),
   );
+
+  registerShellDi();
+  registerPreviewDi();
+  registerWizardDi();
+  registerBasicDi();
+  registerColorsDi();
+  registerSizesDi();
+  registerVariantsDi();
+  registerBarcodesDi();
+  registerDescriptiveDi();
+  registerAttributesDi();
+  registerImagesDi();
+  registerPublishDi();
+  registerPickersDi();
+  registerProductDetailBlocks();
 }

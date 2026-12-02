@@ -36,7 +36,10 @@ List<RouteBase> buildCatalogRoutes({
     accessCubit: accessCubit,
     isAuthenticated: isAuthenticated,
   ),
-  ...buildProductsGoRoutes(),
+  ...buildProductsGoRoutes(
+    accessCubit: accessCubit,
+    isAuthenticated: isAuthenticated,
+  ),
   // [catalogD:begin]
   ...buildCountriesGoRoutes(
     accessCubit: accessCubit,

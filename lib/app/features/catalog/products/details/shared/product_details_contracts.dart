@@ -1,0 +1,646 @@
+import 'dart:async';
+
+import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
+
+/// Stable section identifiers shared by every CAT-02 block.
+enum ProductSectionKey {
+  header('header'),
+  categories('categories'),
+  genders('genders'),
+  sizeGroups('size_groups'),
+  sizes('sizes'),
+  colors('colors'),
+  descriptive('descriptive'),
+  attributes('attributes'),
+  variants('variants'),
+  barcodes('barcodes'),
+  productImages('product_images'),
+  colorImages('color_images');
+
+  const ProductSectionKey(this.payloadKey);
+
+  final String payloadKey;
+}
+
+/// A validation issue retains its owner and field so the shell can navigate to it.
+class SectionIssue extends Equatable {
+  const SectionIssue({
+    required this.sectionKey,
+    required this.messageKey,
+    this.fieldKey,
+  });
+
+  final ProductSectionKey sectionKey;
+  final String? fieldKey;
+  final AppKey messageKey;
+
+  @override
+  List<Object?> get props => [sectionKey, fieldKey, messageKey];
+}
+
+/// Contract implemented by each lazily-created CAT-02 editor section.
+abstract interface class ProductSection {
+  ProductSectionKey get sectionKey;
+  bool get isDirty;
+  int get dirtyChanges;
+
+  List<SectionIssue> validate();
+  Map<String, Object?> buildPayload();
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  });
+  void discard();
+}
+
+/// Registry owns lifecycle bookkeeping, not section state.
+class ProductDraftRegistry {
+  final Map<ProductSectionKey, ProductSection> _sections = {};
+
+  Iterable<ProductSection> get sections => _sections.values;
+
+  Set<ProductSectionKey> get dirtyKeys => {
+    for (final entry in _sections.entries)
+      if (entry.value.isDirty) entry.key,
+  };
+
+  int get dirtyCount => _sections.values.fold<int>(
+    0,
+    (total, section) => total + (section.isDirty ? section.dirtyChanges : 0),
+  );
+
+  void register(ProductSection section) {
+    final existing = _sections[section.sectionKey];
+    if (existing != null && !identical(existing, section)) {
+      throw StateError(
+        'A section is already registered: ${section.sectionKey}',
+      );
+    }
+    _sections[section.sectionKey] = section;
+  }
+
+  void unregister(ProductSectionKey key) => _sections.remove(key);
+
+  ProductSection? section(ProductSectionKey key) => _sections[key];
+
+  ProductDraftSnapshot snapshot() {
+    final payload = <String, Object?>{};
+    final sectionPayloads = <ProductSectionKey, Map<String, Object?>>{};
+    for (final key in ProductSectionKey.values) {
+      final section = _sections[key];
+      if (section == null || !section.isDirty) continue;
+
+      final sectionPayload = Map<String, Object?>.unmodifiable(
+        section.buildPayload(),
+      );
+      if (!sectionPayload.containsKey(key.payloadKey)) {
+        throw StateError(
+          'Section payload is missing its primary B-57 key: ${key.payloadKey}',
+        );
+      }
+      for (final entry in sectionPayload.entries) {
+        if (payload.containsKey(entry.key)) {
+          throw StateError('Duplicate B-57 payload key: ${entry.key}');
+        }
+        payload[entry.key] = entry.value;
+      }
+      sectionPayloads[key] = sectionPayload;
+    }
+    return ProductDraftSnapshot(
+      payload: payload,
+      sectionPayloads: sectionPayloads,
+    );
+  }
+
+  Map<String, Object?> collect() => snapshot().payload;
+
+  List<SectionIssue> validateDirty() => [
+    for (final section in _sections.values)
+      if (section.isDirty) ...section.validate(),
+  ];
+
+  void discard() {
+    for (final section in _sections.values) {
+      section.discard();
+    }
+  }
+
+  void applySaved(
+    ProductDefinitionSaveResult result,
+    ProductDraftSnapshot snapshot,
+  ) {
+    for (final entry in snapshot.sectionPayloads.entries) {
+      final section = _sections[entry.key];
+      if (section == null) continue;
+      if (entry.value.keys.any(result.appliedSections.contains)) {
+        section.onSaved(result, submittedPayload: entry.value);
+      }
+    }
+  }
+}
+
+class ProductDraftSnapshot {
+  ProductDraftSnapshot({
+    required Map<String, Object?> payload,
+    required Map<ProductSectionKey, Map<String, Object?>> sectionPayloads,
+  }) : payload = Map<String, Object?>.unmodifiable(payload),
+       sectionPayloads =
+           Map<ProductSectionKey, Map<String, Object?>>.unmodifiable(
+             sectionPayloads,
+           );
+
+  final Map<String, Object?> payload;
+  final Map<ProductSectionKey, Map<String, Object?>> sectionPayloads;
+}
+
+enum SaveStatus { idle, saving, saved, conflict, error }
+
+class ProductDraftCoordinatorState extends Equatable {
+  const ProductDraftCoordinatorState({
+    this.status = SaveStatus.idle,
+    this.dirtyCount = 0,
+    this.issues = const [],
+    this.failure,
+    this.updatedAt,
+  });
+
+  final SaveStatus status;
+  final int dirtyCount;
+  final List<SectionIssue> issues;
+  final Failure? failure;
+  final DateTime? updatedAt;
+
+  @override
+  List<Object?> get props => [status, dirtyCount, issues, failure, updatedAt];
+}
+
+/// Executes one atomic B-57 save for the dirty sections only.
+class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
+  ProductDraftCoordinatorCubit({
+    required int productId,
+    required SaveProductDefinitionUseCase saveProductDefinition,
+    required ProductDraftRegistry registry,
+    required ProductDetailsEvents events,
+    required Future<void> Function(List<String> paths) cleanupStoragePaths,
+  }) : _productId = productId,
+       _saveProductDefinition = saveProductDefinition,
+       _registry = registry,
+       _events = events,
+       _cleanupStoragePaths = cleanupStoragePaths,
+       super(const ProductDraftCoordinatorState());
+
+  final int _productId;
+  final SaveProductDefinitionUseCase _saveProductDefinition;
+  final ProductDraftRegistry _registry;
+  final ProductDetailsEvents _events;
+  final Future<void> Function(List<String> paths) _cleanupStoragePaths;
+  DateTime? _baseline;
+
+  void setBaseline(DateTime updatedAt) {
+    _baseline = updatedAt;
+    _emitStatus(status: SaveStatus.idle);
+  }
+
+  void refreshDirtyCount() => _emitStatus(status: state.status);
+
+  Future<void> save() async {
+    if (state.status == SaveStatus.saving || _registry.dirtyKeys.isEmpty)
+      return;
+    final baseline = _baseline;
+    if (baseline == null) {
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+        ),
+      );
+      return;
+    }
+
+    final issues = _registry.validateDirty();
+    if (issues.isNotEmpty) {
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.idle,
+          dirtyCount: _registry.dirtyCount,
+          issues: List.unmodifiable(issues),
+          updatedAt: baseline,
+        ),
+      );
+      return;
+    }
+
+    late ProductDraftSnapshot snapshot;
+    try {
+      snapshot = _registry.snapshot();
+    } catch (_) {
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+          failure: const UnexpectedFailure(),
+          updatedAt: baseline,
+        ),
+      );
+      return;
+    }
+    final payload = snapshot.payload;
+    if (payload.isEmpty) return;
+    emit(
+      ProductDraftCoordinatorState(
+        status: SaveStatus.saving,
+        dirtyCount: _registry.dirtyCount,
+        updatedAt: baseline,
+      ),
+    );
+
+    Either<Failure, ProductDefinitionSaveResult> result;
+    try {
+      result = await _saveProductDefinition(
+        ProductDefinitionSaveCommand(
+          productId: _productId,
+          expectedUpdatedAt: baseline,
+          payload: payload,
+        ),
+      );
+    } on ArgumentError {
+      if (isClosed) return;
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+          failure: const ValidationFailure(),
+          updatedAt: baseline,
+        ),
+      );
+      return;
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        ProductDraftCoordinatorState(
+          status: SaveStatus.error,
+          dirtyCount: _registry.dirtyCount,
+          failure: const UnexpectedFailure(),
+          updatedAt: baseline,
+        ),
+      );
+      return;
+    }
+    if (isClosed) return;
+
+    await result.fold<Future<void>>(
+      (failure) async {
+        final conflict =
+            failure.messageKey == ErpErrorKeys.productVersionConflict;
+        emit(
+          ProductDraftCoordinatorState(
+            status: conflict ? SaveStatus.conflict : SaveStatus.error,
+            dirtyCount: _registry.dirtyCount,
+            failure: failure,
+            updatedAt: baseline,
+          ),
+        );
+      },
+      (saved) async {
+        _registry.applySaved(saved, snapshot);
+        _baseline = saved.updatedAt;
+        emit(
+          ProductDraftCoordinatorState(
+            status: SaveStatus.saved,
+            dirtyCount: _registry.dirtyCount,
+            updatedAt: saved.updatedAt,
+          ),
+        );
+        _events.publish(SaveCompleted(saved));
+        if (saved.storageCleanupPaths.isNotEmpty) {
+          try {
+            await _cleanupStoragePaths(saved.storageCleanupPaths);
+          } catch (_) {
+            _events.publish(StorageCleanupFailed(saved.storageCleanupPaths));
+          }
+        }
+      },
+    );
+  }
+
+  void discard() {
+    _registry.discard();
+    _emitStatus(status: SaveStatus.idle);
+  }
+
+  void _emitStatus({required SaveStatus status}) {
+    if (isClosed) return;
+    emit(
+      ProductDraftCoordinatorState(
+        status: status,
+        dirtyCount: _registry.dirtyCount,
+        updatedAt: _baseline,
+      ),
+    );
+  }
+}
+
+sealed class ProductDetailsEvent {
+  const ProductDetailsEvent();
+}
+
+class SaveCompleted extends ProductDetailsEvent {
+  const SaveCompleted(this.result);
+  final ProductDefinitionSaveResult result;
+}
+
+class StatusChanged extends ProductDetailsEvent {
+  const StatusChanged(this.status);
+  final String status;
+}
+
+class VariantsChanged extends ProductDetailsEvent {
+  const VariantsChanged();
+}
+
+class ImagesChanged extends ProductDetailsEvent {
+  const ImagesChanged();
+}
+
+class BarcodesChanged extends ProductDetailsEvent {
+  const BarcodesChanged();
+}
+
+class StorageCleanupFailed extends ProductDetailsEvent {
+  const StorageCleanupFailed(this.paths);
+  final List<String> paths;
+}
+
+/// Typed event stream between independent detail blocks.
+class ProductDetailsEvents {
+  final StreamController<ProductDetailsEvent> _controller =
+      StreamController<ProductDetailsEvent>.broadcast();
+
+  Stream<ProductDetailsEvent> get stream => _controller.stream;
+
+  void publish(ProductDetailsEvent event) {
+    if (!_controller.isClosed) _controller.add(event);
+  }
+
+  Future<void> close() => _controller.close();
+}
+
+sealed class ProductPreviewSlice {
+  const ProductPreviewSlice();
+}
+
+class IdentityPreviewSlice extends ProductPreviewSlice {
+  IdentityPreviewSlice(Map<String, Object?> values)
+    : values = Map<String, Object?>.unmodifiable(values);
+  final Map<String, Object?> values;
+}
+
+class ColorsPreviewSlice extends ProductPreviewSlice {
+  ColorsPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
+      );
+  final List<Map<String, Object?>> values;
+}
+
+class SizesPreviewSlice extends ProductPreviewSlice {
+  SizesPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
+      );
+  final List<Map<String, Object?>> values;
+}
+
+class VariantsPreviewSlice extends ProductPreviewSlice {
+  VariantsPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
+      );
+  final List<Map<String, Object?>> values;
+}
+
+class ImagesPreviewSlice extends ProductPreviewSlice {
+  ImagesPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
+      );
+  final List<Map<String, Object?>> values;
+}
+
+class BarcodesPreviewSlice extends ProductPreviewSlice {
+  BarcodesPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
+      );
+  final List<Map<String, Object?>> values;
+}
+
+class StepStatusSlice extends ProductPreviewSlice {
+  const StepStatusSlice(this.step, this.isComplete, this.missingCount);
+  final int step;
+  final bool isComplete;
+  final int missingCount;
+}
+
+class ReviewPreviewSlice extends ProductPreviewSlice {
+  ReviewPreviewSlice(Map<String, Object?> values)
+    : values = Map<String, Object?>.unmodifiable(values);
+  final Map<String, Object?> values;
+}
+
+/// Broadcasts immutable preview slices without coupling blocks to one another.
+class ProductPreviewHub {
+  final StreamController<ProductPreviewSlice> _controller =
+      StreamController<ProductPreviewSlice>.broadcast();
+
+  Stream<ProductPreviewSlice> get stream => _controller.stream;
+
+  void publish(ProductPreviewSlice slice) {
+    if (!_controller.isClosed) _controller.add(slice);
+  }
+
+  Future<void> close() => _controller.close();
+}
+
+/// Shared runtime scope. Sections are constructed only when first requested.
+class ProductDetailsScope {
+  ProductDetailsScope({
+    required this.productId,
+    required this.readOnly,
+    required this.canManage,
+    required this.registry,
+  });
+
+  factory ProductDetailsScope.fromAccess({
+    required int? productId,
+    required AccessCubit accessCubit,
+    required ProductDraftRegistry registry,
+  }) {
+    final canManage = accessCubit.can(const Permission('catalog.manage'));
+    return ProductDetailsScope(
+      productId: productId,
+      readOnly: !canManage,
+      canManage: canManage,
+      registry: registry,
+    );
+  }
+
+  final int? productId;
+  final bool readOnly;
+  final bool canManage;
+  final ProductDraftRegistry registry;
+  final Map<ProductSectionKey, ProductSection> _sections = {};
+
+  ProductSection ensure(
+    ProductSectionKey key,
+    ProductSection Function() factory,
+  ) {
+    final existing = _sections[key];
+    if (existing != null) return existing;
+    final section = factory();
+    if (section.sectionKey != key) {
+      throw StateError('Section factory returned a different section key');
+    }
+    _sections[key] = section;
+    registry.register(section);
+    return section;
+  }
+
+  Iterable<ProductSection> get loadedSections => _sections.values;
+}
+
+enum ProductDetailsTab { basic, colors, sizes, variants, details, review }
+
+enum ProductDetailsSection { barcodes, images, descriptive, attributes }
+
+class ProductDetailsLocation extends Equatable {
+  const ProductDetailsLocation({
+    this.tab = ProductDetailsTab.basic,
+    this.section,
+    this.anchor,
+  }) : assert(section == null || tab == ProductDetailsTab.details);
+
+  final ProductDetailsTab tab;
+  final ProductDetailsSection? section;
+  final String? anchor;
+
+  factory ProductDetailsLocation.fromUri(Uri uri) {
+    final rawTab = uri.queryParameters['tab'];
+    final rawSection = uri.queryParameters['section'];
+    final tab = ProductDetailsTab.values.firstWhere(
+      (value) => value.name == rawTab,
+      orElse: () => ProductDetailsTab.basic,
+    );
+    ProductDetailsSection? section;
+    for (final value in ProductDetailsSection.values) {
+      if (value.name == rawSection) {
+        section = value;
+        break;
+      }
+    }
+    final resolvedTab = section == null ? tab : ProductDetailsTab.details;
+    return ProductDetailsLocation(
+      tab: resolvedTab,
+      section: section,
+      anchor: uri.queryParameters['anchor'],
+    );
+  }
+
+  ProductDetailsLocation copyWith({
+    ProductDetailsTab? tab,
+    ProductDetailsSection? section,
+    String? anchor,
+    bool clearSection = false,
+    bool clearAnchor = false,
+  }) {
+    final nextSection = clearSection ? null : section ?? this.section;
+    return ProductDetailsLocation(
+      tab: nextSection == null ? tab ?? this.tab : ProductDetailsTab.details,
+      section: nextSection,
+      anchor: clearAnchor ? null : anchor ?? this.anchor,
+    );
+  }
+
+  Map<String, String> toQuery() => {
+    if (tab != ProductDetailsTab.basic) 'tab': tab.name,
+    if (section != null) 'section': section!.name,
+    if (anchor != null && anchor!.isNotEmpty) 'anchor': anchor!,
+  };
+
+  @override
+  List<Object?> get props => [tab, section, anchor];
+}
+
+enum ProductStage { identity, configuration, salesUnits, visualContent, review }
+
+enum ProductStageGroup { identity, classification, advanced }
+
+enum ProductBlockSaveMode { definition }
+
+typedef ProductBlockBuilder =
+    Widget Function(BuildContext context, ProductDetailsScope scope);
+
+class ProductBlockSpec {
+  const ProductBlockSpec({
+    required this.id,
+    required this.tab,
+    required this.section,
+    required this.order,
+    required this.builder,
+    required this.titleKey,
+    required this.descriptionKey,
+    required this.anchorId,
+    required this.stage,
+    this.stageGroup,
+    this.badgeKey,
+    this.saveMode = ProductBlockSaveMode.definition,
+  });
+
+  final String id;
+  final ProductDetailsTab tab;
+  final ProductDetailsSection? section;
+  final int order;
+  final ProductBlockBuilder builder;
+  final AppKey titleKey;
+  final AppKey descriptionKey;
+  final AppKey? badgeKey;
+  final String anchorId;
+  final ProductStage stage;
+  final ProductStageGroup? stageGroup;
+  final ProductBlockSaveMode saveMode;
+}
+
+/// Owns the complete, stable block inventory used by the shell.
+class ProductBlockRegistry {
+  final Map<String, ProductBlockSpec> _blocks = {};
+
+  Iterable<ProductBlockSpec> get all => _blocks.values;
+
+  void register(ProductBlockSpec spec) {
+    if (_blocks.containsKey(spec.id)) {
+      throw StateError('A product block is already registered: ${spec.id}');
+    }
+    _blocks[spec.id] = spec;
+  }
+
+  List<ProductBlockSpec> forLocation(ProductDetailsLocation location) =>
+      _blocks.values
+          .where(
+            (block) =>
+                block.tab == location.tab &&
+                (location.section == null || block.section == location.section),
+          )
+          .toList()
+        ..sort((left, right) => left.order.compareTo(right.order));
+}

@@ -62,6 +62,19 @@ import 'package:accounting_software/app/features/catalog/age_groups/presentation
 import 'package:accounting_software/app/features/catalog/age_groups/domain/failures/age_group_failure_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_picker/app_color_picker_keys.dart';
 // [cat02:begin]
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs_keys.dart';
 // [cat02:end]
@@ -128,6 +141,19 @@ final List<AppKey> allKeys = <AppKey>[
   ...CollectionsKeys.values,
   ...CollectionFailureKeys.values,
   // [cat02:begin]
+  ...ProductDetailsShellKeys.values,
+  ...ProductPreviewKeys.values,
+  ...ProductWizardKeys.values,
+  ...ProductBasicKeys.values,
+  ...ProductColorsKeys.values,
+  ...ProductSizesKeys.values,
+  ...ProductVariantsKeys.values,
+  ...ProductBarcodesKeys.values,
+  ...ProductDescriptiveKeys.values,
+  ...ProductAttributesKeys.values,
+  ...ProductImagesKeys.values,
+  ...ProductPublishKeys.values,
+  ...PickersKeys.values,
   ...AppStepperKeys.values,
   ...AppTabsKeys.values,
   // [cat02:end]

@@ -186,3 +186,8 @@ Do not duplicate full explanations across these files. Link to the owning source
   database for possible other consumers and were not globally revoked.
 - Remaining acceptance gates: PostgREST/JWT role matrix, ERP16 denial,
   Storage API upload/cleanup, and full Flutter CI.
+
+
+## P1 foundation hand-off
+
+The P1 implementation branch is `merge/cat02-ui-1-foundation`. Its shared hand-off contract is documented in [CAT-02_UI_CONTRACTS.md](CAT-02_UI_CONTRACTS.md). The implementation status, unverified items, and CI evidence are tracked in [CAT-02_P1_STATUS.md](CAT-02_P1_STATUS.md). P2 remains blocked until P1 is reviewed and merged into the base branch.
