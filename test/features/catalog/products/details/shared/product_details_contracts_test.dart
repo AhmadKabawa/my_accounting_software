@@ -37,9 +37,16 @@ class _FakeSection implements ProductSection {
   };
 
   @override
-  void onSaved(ProductDefinitionSaveResult result) {
+  Map<String, Object?>? lastSubmittedPayload;
+
+  @override
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
     savedCount++;
     savedResult = result;
+    lastSubmittedPayload = submittedPayload;
     dirty = false;
   }
 
@@ -108,6 +115,7 @@ void main() {
       registry.register(header);
       registry.register(colors);
 
+      final snapshot = registry.snapshot();
       registry.applySaved(
         ProductDefinitionSaveResult(
           productId: 7,
@@ -121,10 +129,14 @@ void main() {
           appliedSections: const ['header'],
           storageCleanupPaths: const [],
         ),
+        snapshot,
       );
 
       expect(header.savedCount, 1);
       expect(header.savedResult?.colorIdMap, {'local-color': 11});
+      expect(header.lastSubmittedPayload, {
+        'header': {'sample': true},
+      });
       expect(colors.savedCount, 0);
       expect(registry.dirtyKeys, {ProductSectionKey.colors});
     });
