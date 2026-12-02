@@ -327,7 +327,7 @@ class IdentityPreviewSlice extends ProductPreviewSlice {
 class ColorsPreviewSlice extends ProductPreviewSlice {
   ColorsPreviewSlice(List<Map<String, Object?>> values)
     : values = List<Map<String, Object?>>.unmodifiable(
-        values.map(Map<String, Object?>.unmodifiable),
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
       );
   final List<Map<String, Object?>> values;
 }
@@ -335,7 +335,7 @@ class ColorsPreviewSlice extends ProductPreviewSlice {
 class SizesPreviewSlice extends ProductPreviewSlice {
   SizesPreviewSlice(List<Map<String, Object?>> values)
     : values = List<Map<String, Object?>>.unmodifiable(
-        values.map(Map<String, Object?>.unmodifiable),
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
       );
   final List<Map<String, Object?>> values;
 }
@@ -343,7 +343,7 @@ class SizesPreviewSlice extends ProductPreviewSlice {
 class VariantsPreviewSlice extends ProductPreviewSlice {
   VariantsPreviewSlice(List<Map<String, Object?>> values)
     : values = List<Map<String, Object?>>.unmodifiable(
-        values.map(Map<String, Object?>.unmodifiable),
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
       );
   final List<Map<String, Object?>> values;
 }
@@ -351,7 +351,7 @@ class VariantsPreviewSlice extends ProductPreviewSlice {
 class ImagesPreviewSlice extends ProductPreviewSlice {
   ImagesPreviewSlice(List<Map<String, Object?>> values)
     : values = List<Map<String, Object?>>.unmodifiable(
-        values.map(Map<String, Object?>.unmodifiable),
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
       );
   final List<Map<String, Object?>> values;
 }
@@ -359,7 +359,7 @@ class ImagesPreviewSlice extends ProductPreviewSlice {
 class BarcodesPreviewSlice extends ProductPreviewSlice {
   BarcodesPreviewSlice(List<Map<String, Object?>> values)
     : values = List<Map<String, Object?>>.unmodifiable(
-        values.map(Map<String, Object?>.unmodifiable),
+        values.map((value) => Map<String, Object?>.unmodifiable(value)),
       );
   final List<Map<String, Object?>> values;
 }
