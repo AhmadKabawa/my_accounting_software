@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/catalog/products/di/products_di.dart';
 
 class _FakeSection implements ProductSection {
   _FakeSection(this.sectionKey, {this.dirty = true});
@@ -134,6 +136,18 @@ void main() {
 
       expect(actual, expected);
     });
+  });
+
+  test('products DI registers every P1 block exactly once', () async {
+    await sl.reset();
+    initProductsDI();
+    final ids = sl<ProductBlockRegistry>().all.map((block) => block.id).toList();
+    expect(ids, hasLength(13));
+    expect(ids.toSet(), {
+      '01.1', '01.2', '01.6', '01.3', '01.4', '01.5',
+      '02.1', '02.2', '02.3', '03.1', '03.2', '04.1', '05.1',
+    });
+    await sl.reset();
   });
 
   group('ProductBlockRegistry', () {
