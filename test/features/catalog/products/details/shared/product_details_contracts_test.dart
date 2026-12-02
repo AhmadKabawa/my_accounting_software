@@ -228,6 +228,7 @@ void main() {
 
   test('products DI registers every P1 block exactly once', () async {
     await sl.reset();
+    addTearDown(() async => sl.reset());
     initProductsDI();
     final ids = sl<ProductBlockRegistry>().all.map((block) => block.id).toList();
     expect(ids, hasLength(13));
