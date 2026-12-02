@@ -4,6 +4,14 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 abstract final class ProductsRoutes {
   static const products = RouteItem('/catalog/products', 'catalog.products');
+  static const newProduct = RouteItem(
+    '/catalog/products/new',
+    'catalog.products.new',
+  );
+  static const productDetails = RouteItem(
+    '/catalog/products/:id',
+    'catalog.products.details',
+  );
   static const List<RouteItem> all = [products];
 
   static ProductListQuery fromQueryParameters(Map<String, String> parameters) {
