@@ -14,7 +14,8 @@ void registerDescriptiveDi() {
     titleKey: ProductDescriptiveKeys.classificationTitle,
     descriptionKey: ProductDescriptiveKeys.classificationDescription,
     anchorId: 'block-01-3',
-    stage: ProductStage.details,
+    stage: ProductStage.identity,
+    stageGroup: ProductStageGroup.classification,
   ));
   registry.register(ProductBlockSpec(
     id: '01.4',
@@ -25,6 +26,7 @@ void registerDescriptiveDi() {
     titleKey: ProductDescriptiveKeys.materialsTitle,
     descriptionKey: ProductDescriptiveKeys.materialsDescription,
     anchorId: 'block-01-4',
-    stage: ProductStage.details,
+    stage: ProductStage.identity,
+    stageGroup: ProductStageGroup.classification,
   ));
 }
