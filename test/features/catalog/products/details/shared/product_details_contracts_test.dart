@@ -36,7 +36,6 @@ class _FakeSection implements ProductSection {
     ...additionalPayload,
   };
 
-  @override
   Map<String, Object?>? lastSubmittedPayload;
 
   @override
