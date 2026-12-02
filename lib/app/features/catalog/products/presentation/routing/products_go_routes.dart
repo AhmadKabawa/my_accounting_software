@@ -36,15 +36,21 @@ List<RouteBase> buildProductsGoRoutes({
   GoRoute(
     path: ProductsRoutes.productDetails.path,
     name: ProductsRoutes.productDetails.name,
-    redirect: (context, state) => productDetailsReadRedirect(
-      accessCubit,
-      isAuthenticated,
-      context,
-      state,
-    ),
+    redirect: (context, state) {
+      final productId = int.tryParse(state.pathParameters['id'] ?? '');
+      if (productId == null || productId <= 0) {
+        return ProductsRoutes.products.path;
+      }
+      return productDetailsReadRedirect(
+        accessCubit,
+        isAuthenticated,
+        context,
+        state,
+      );
+    },
     pageBuilder: (context, state) => NoTransitionPage(
       child: ProductDetailsPage(
-        productId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        productId: int.parse(state.pathParameters['id']!),
       ),
     ),
   ),
