@@ -124,6 +124,7 @@ class ProductDraftRegistry {
 
   void applySaved(ProductDefinitionSaveResult result) {
     for (final section in _sections.values) {
+      if (!section.isDirty) continue;
       final sectionPayload = section.buildPayload();
       if (sectionPayload.keys.any(result.appliedSections.contains)) {
         section.onSaved(result);
