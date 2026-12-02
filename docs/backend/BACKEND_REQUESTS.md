@@ -501,3 +501,10 @@
 | 20261202002645 | `b49_create_product_draft` | RPC ذرية لإنشاء مسودة W2 |
 
 **قيد توثيقي:** grants الفعلية على `create_product_draft` و`assign_internal_barcode` تشمل authenticated وservice_role ولا تشمل anon؛ الدالتان تفحصان `catalog.manage` داخل الجسم. لا تُختصر هذه الحقيقة إلى «authenticated فقط» دون معالجة ACL منفصلة.
+
+## CAT-02 — تحديث حالة العقود 2026-12-02
+- B-49 create_product_draft: منفّذ ومختبَر SQL/rollback فقط؛ REST/JWT غير متحقق. ACL EXECUTE لـauthenticated وservice_role وليس anon؛ الجسم يفرض catalog.manage.
+- assign_internal_barcode(p_variant): منفّذ؛ ACL EXECUTE لـauthenticated وservice_role وليس anon؛ الجسم يفرض catalog.manage. لا يعني ذلك تحقق JWT.
+- R9 يعتمد على UNIQUE(product_id, variant_key) الموجود، ولا يفرض توليد كل التركيبات؛ SKU مستقل وعليه UNIQUE(sku).
+- R8 نقل الطباعة والمسح إلى V1؛ أثر نطاق واجهة وليس طلب schema.
+- متبقيات B-39 API والملفات اليتيمة تبقى مفتوحة؛ لا تُرفع إلى متحقق دون أدلة HTTP/JWT.
