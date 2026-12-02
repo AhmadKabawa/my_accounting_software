@@ -1341,3 +1341,11 @@ final response = await dio.post(
 - B-53: مراجعة أجسام الدوال الخمس موثقة في BACKEND_REQUESTS وDATA_MODEL؛ لا سحب EXECUTE. هذه مراجعة كود وليست اختبار JWT.
 - B-54: تبقى Views التكلفة الأربع SECURITY DEFINER بسبب حجب أعمدة التكلفة على الجداول الأصلية، واشتراط costs.view ونطاق الفرع/المستودع. اختبارات JWT الإيجابية/السلبية ما زالت مطلوبة.
 - B-37/B-48 قيد الإغلاق: اختبارات JWT وتفعيل Leaked Password Protection من Auth Dashboard بيد المالك متبقية؛ تحذيرات Advisor لأربع views و54 دالة استثناءات موثقة.
+
+## CAT-02 — عقد التكامل الإضافي 2026-12-02
+- source يميز factory عن internal؛ barcode_type هو نوع الترميز وليس المصدر. البحث بالمسح على barcodes.barcode دون تقييد source.
+- توليد الداخلي يستدعي assign_internal_barcode(p_variant)؛ لا يرسل Flutter source يدوياً. ACL EXECUTE لـauthenticated وservice_role وليس anon؛ الجسم يتطلب catalog.manage.
+- SKU مستقل: product_variants.sku فريد؛ اقتراح model-code/color/size ومعاينته وتعديله مسؤولية Flutter ولا يثبتها وجود العمود.
+- create_product_draft SECURITY INVOKER؛ ACL EXECUTE لـauthenticated وservice_role وليس anon؛ الجسم يفرض catalog.manage. اختبارات SQL/rollback ليست اختبار REST/JWT.
+- رفع الصور أولاً إلى product-images ثم attach؛ فشل attach بعد الرفع قد يترك ملفاً يتيماً، والتنظيف B-04 مؤجل.
+- الطباعة والمسح ضمن V1 بقرار R8؛ لا تتطلب migration جديدة بذاتها.
