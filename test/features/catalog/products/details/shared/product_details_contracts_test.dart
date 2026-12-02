@@ -179,6 +179,19 @@ void main() {
     await events.close();
   });
 
+  test('closed preview and event buses ignore later publishes', () async {
+    final preview = ProductPreviewHub();
+    final events = ProductDetailsEvents();
+    await preview.close();
+    await events.close();
+
+    expect(
+      () => preview.publish(IdentityPreviewSlice({'name': 'ignored'})),
+      returnsNormally,
+    );
+    expect(() => events.publish(const ImagesChanged()), returnsNormally);
+  });
+
   group('ProductDetailsLocation', () {
     test('valid section forces details tab', () {
       final location = ProductDetailsLocation.fromUri(
