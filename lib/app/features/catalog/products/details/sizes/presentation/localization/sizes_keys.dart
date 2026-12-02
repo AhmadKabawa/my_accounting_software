@@ -2,7 +2,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductSizesKeys implements AppKey {
   selectionTitle(ar: 'مجموعات ومقاسات المنتج', en: 'Product size groups and sizes'),
-  selectionDescription(ar: 'اختيار مجموعات المقاسات والمقاسات المتاحة للمنتج.', en: 'Choose the size groups and sizes available for this product.'),
+  selectionDescription(ar: 'اختيار مجموعات المقاسات والمقاسات المتاحة للمنتج.', en: 'Choose the size groups and sizes available for this product.');
 
   const ProductSizesKeys({required this.ar, required this.en});
   @override
