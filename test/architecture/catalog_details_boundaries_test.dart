@@ -1,0 +1,102 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+const _package = 'package:accounting_software/';
+const _detailsRoot = 'lib/app/features/catalog/products/details/';
+const _directive = RegExp(
+  r'''^\\s*(?:import|export)\\s+['"]([^'"]+)['"]''',
+  multiLine: true,
+);
+final _ownerPath = RegExp(
+  r'^lib/app/features/catalog/products/details/([^/]+)/',
+);
+
+String _posix(String path) => path.replaceAll(r'\\', '/');
+
+String? _resolve(String importer, String spec) {
+  if (spec.startsWith('dart:')) return null;
+  if (spec.startsWith('package:')) {
+    return spec.startsWith(_package)
+        ? 'lib/${spec.substring(_package.length)}'
+        : null;
+  }
+  final segments = importer.split('/')..removeLast();
+  for (final part in spec.split('/')) {
+    if (part == '..') {
+      if (segments.isNotEmpty) segments.removeLast();
+    } else if (part != '.' && part.isNotEmpty) {
+      segments.add(part);
+    }
+  }
+  return segments.join('/');
+}
+
+Map<String, String> _readDetailsSources() => {
+  for (final file
+      in Directory(_detailsRoot)
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart')))
+    _posix(file.path): file.readAsStringSync(),
+};
+
+Set<String> catalogDetailsBoundaryViolations(
+  Map<String, String> sources,
+) {
+  final violations = <String>{};
+  for (final entry in sources.entries) {
+    final importer = entry.key;
+    final owner = _ownerPath.firstMatch(importer)?.group(1);
+    if (owner == null) continue;
+
+    for (final match in _directive.allMatches(entry.value)) {
+      final target = _resolve(importer, match.group(1)!);
+      if (target == null) continue;
+
+      final targetOwner = _ownerPath.firstMatch(target)?.group(1);
+      if (targetOwner != null &&
+          targetOwner != 'shared' &&
+          targetOwner != owner) {
+        violations.add('$importer -> $target (sibling owner import)');
+      }
+
+      if (target.startsWith('lib/app/features/catalog/') &&
+          !target.startsWith(_detailsRoot) &&
+          !target.startsWith('lib/app/features/catalog/products/domain/') &&
+          !target.startsWith('lib/app/features/catalog/products/di/') &&
+          !target.startsWith(
+            'lib/app/features/catalog/products/presentation/routing/',
+          )) {
+        violations.add('$importer -> $target (catalog feature boundary)');
+      }
+    }
+  }
+  return violations;
+}
+
+void main() {
+  test('CAT-02 detail owners communicate through shared contracts only', () {
+    final sources = _readDetailsSources();
+    expect(sources, isNotEmpty, reason: 'CAT-02 details source was not found');
+
+    expect(
+      catalogDetailsBoundaryViolations(sources),
+      isEmpty,
+      reason:
+          'Sibling details owners must communicate through details/shared. '
+          'Do not import other catalog feature implementations.',
+    );
+  });
+
+  test('the boundary rule detects sibling imports', () {
+    expect(
+      catalogDetailsBoundaryViolations({
+        'lib/app/features/catalog/products/details/basic/example.dart': '''
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart';
+''',
+      }),
+      isNotEmpty,
+    );
+  });
+}
