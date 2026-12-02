@@ -6,7 +6,7 @@ enum ProductBasicKeys implements AppKey {
   catalogPlacementTitle(ar: 'مكان المنتج في الكتالوج', en: 'Catalog placement'),
   catalogPlacementDescription(ar: 'نوع المنتج والتصنيفات والأجناس المرتبطة به.', en: 'Product type, categories and genders.'),
   advancedSettingsTitle(ar: 'إعدادات متقدمة', en: 'Advanced settings'),
-  advancedSettingsDescription(ar: 'إعدادات التعريف المتقدمة للمنتج.', en: 'Advanced product definition settings.'),
+  advancedSettingsDescription(ar: 'إعدادات التعريف المتقدمة للمنتج.', en: 'Advanced product definition settings.');
 
   const ProductBasicKeys({required this.ar, required this.en});
   @override
