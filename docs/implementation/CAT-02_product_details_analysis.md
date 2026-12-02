@@ -80,3 +80,35 @@ This file is analysis/handoff only. No SQL execution, no edits to `pending_migra
 The owner accepted the recommendations: SKU fallback uses available parts plus a stable token for missing parts and remains editable; `part_name` is free text with optional suggestions; manual barcode entry is always available, HID scanning is additive; browser-template label printing is the final functional delivery in CAT-02 and is not a save/publish gate; required fields vary by product type, gender, and lifecycle stage; unit requirement is type-dependent; only inventory-impacting variant fields are locked after stock movement; generation cap is benchmark-driven; QuickCreate behavior is chosen per field.
 
 No further owner question is required for these decisions. Implementation details and technical test values are documented by the team. Escalate only a genuinely new product decision or an unavoidable technical/legal/security blocker.
+
+
+## 10. Approved UI decisions and handoff boundaries — 2026-12-02
+
+The owner approved the four UI decisions below. They are implementation requirements, not open questions. The detailed visual layout remains in `docs/design/CAT-01_CAT-02_UI_BUILD_SPEC.md`; product behavior remains in the CAT-02 specification. This analysis owns the implementation sequence, dependencies, and acceptance evidence only.
+
+| Decision | Required implementation behavior | Acceptance evidence |
+|---|---|---|
+| Five visual stages / six functional tabs | Preserve the five-stage Figma grouping while keeping all six L2 tab keys and their fixed order. The eight-step progress indicator remains independent. | Deep-link each tab/section; switching stages does not hide or merge functional tabs; route state restores correctly. |
+| Gender/category change after sizes exist | Show current sizes alongside suggested sizes and let the user choose what to retain or add. Never delete, replace, or regenerate current sizes automatically. | Tests prove unchanged sizes survive cancel/confirm; only explicit user selection changes associations; no silent data loss. |
+| Restore archived product | Restore to `draft` every time; publishing requires the normal review and publish rules again. | API/UI test verifies archived → draft; no automatic archived → published transition. |
+| Readiness card | Use `inverseSurface/onInverseSurface`; progress segments use `inversePrimary`; support light and dark themes through tokens. | Visual checks in both themes; text/icon state remains understandable without color alone. |
+
+### Step 0 — project-wide QuickCreate study (required before rollout)
+
+This is a project-wide discovery and architecture deliverable, not a CAT-02-only button task. Inventory all catalog entities and every project feature that needs creation of an entity/reference value; inspect the current QuickCreate component, pickers, specialized editors, routes, permission checks, and existing CRUD flows. Classify each field/entity as:
+1. direct quick-create;
+2. specialized editor;
+3. derived/computed value (not manually created);
+4. route to the owning feature/editor.
+
+The study must specify a consistent search/select/create/return flow that preserves the caller's unsaved form state, refreshes lookup data after creation, enforces the existing `catalog.manage` permission contract, avoids duplicate CRUD implementations, and respects ADR-0004 (no feature-to-feature imports). Deliver an inventory, recommended shared contract, permission/state/lookup behavior, phased migration plan, and acceptance criteria. Do not roll QuickCreate out across the project before this package is reviewed and accepted.
+
+### Single-source documentation rule
+
+- UI Build Spec: visual composition, stage grouping, responsive presentation, component-to-Core mapping.
+- CAT-02 product specification: product rules, field behavior, validation, persistence and lifecycle.
+- This analysis: dependencies, implementation order, questions that genuinely block a stage, backend handoffs and test evidence.
+- CAT-02 decisions log: immutable decision history and current approved choices.
+- OPEN_DECISIONS: only genuinely open project decisions; resolved UI choices must not remain active questions.
+
+Do not duplicate full explanations across these files. Link to the owning source and keep only the information needed to execute or verify the stage.
