@@ -61,8 +61,9 @@ class ProductsScreen extends StatelessWidget {
           final nextUri = currentUri.replace(
             queryParameters: ProductsRoutes.queryParameters(nextQuery),
           );
-          if (nextUri != currentUri)
+          if (nextUri != currentUri) {
             GoRouter.of(context).replace(nextUri.toString());
+          }
         },
         rowId: (product) => product.id,
         itemLabel: (product) => product.name,
@@ -81,7 +82,9 @@ class ProductsScreen extends StatelessWidget {
               query.sortField == ProductSortField.name ? 'name' : null,
           tableAscending: (query) => query.sortAscending,
           apply: (cubit, sorts) {
-            if (sorts.isEmpty) return;
+            if (sorts.isEmpty) {
+              return;
+            }
             final sort = sorts.first;
             final field = ProductSortField.values.firstWhere(
               (value) => value.name == sort.key,
@@ -214,7 +217,7 @@ class ProductsScreen extends StatelessWidget {
               onRowTap: (product) {
                 final rowContext = data.context;
                 if (rowContext != null) {
-                  rowContext.push('/catalog/products/${product.id}');
+                  rowContext.push(ProductsRoutes.productDetailsPath(product.id));
                 }
               },
             ),
