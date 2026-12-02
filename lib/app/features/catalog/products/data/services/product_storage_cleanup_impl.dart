@@ -11,7 +11,7 @@ class ProductStorageCleanupImpl implements ProductStorageCleanup {
   final IApiClient _apiClient;
 
   static final _allowedPath = RegExp(
-    r'^(products|colors)/[1-9][0-9]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.(jpg|jpeg|png|webp)$',
+    r'^(products|colors)/[1-9][0-9]*/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\.(jpg|jpeg|png|webp)$',
   );
 
   @override
