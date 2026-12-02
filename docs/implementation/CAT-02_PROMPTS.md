@@ -35,9 +35,22 @@
 | P15 | طباعة ملصقات الباركود | آخر تسليم | P7، P8 | P14 |
 | P16 | التحصين والإغلاق | 10 | الكل | — |
 
-**الموجات:** 0 = P1 وحده. 1 = P2 ثم P3…P13 (يمكن تشغيل P3 بالتوازي مع P2 بعد تثبيت عقود P1، أما P4 وP5 وP6 وP9 فتنتظر P2 حيث تعتمد على منتقياته)؛ وإن ضاق وقت مراجعتك فقسّمها: 1أ = P3،P4،P5،P6،P7 (أقصر طريق لشاشة قابلة للتجربة) ثم 1ب = P8…P13. 2 = P14 ∥ P15. 3 = P16. لكل برومت فرعه وPR مستقل؛ لا يتشاركون إلا العقود التي يسلّمها P1.
+**الموجات:** 0 = P1 وحده، ولا يبدأ P2 قبل تسليم P1 ودمج عقوده؛ 1 = P2 وP3 يمكن أن يعملا بالتوازي بعد اكتمال P1، ثم P4…P13 وفق تبعيات الجدول (P4 وP5 وP6 وP9 تنتظر P2 حيث تعتمد على منتقياته)؛ وإن ضاق وقت مراجعتك فقسّمها: 1أ = P3،P4،P5،P6،P7 (أقصر طريق لشاشة قابلة للتجربة) ثم 1ب = P8…P13. 2 = P14 ∥ P15. 3 = P16. لكل برومت فرعه وPR مستقل؛ لا يتشاركون إلا العقود التي يسلّمها P1.
 
-## 3. القواعد المشتركة (الصقها في أول كل برومت)
+## 3. البداية والقواعد المشتركة المضمّنة في كل برومت
+
+**قاعدة إلزامية:** كل برومت P1–P16 في هذا الملف يتضمن هذه البداية المشتركة حكماً؛ على المنفّذ تطبيقها كاملة دون أن يطلب المالك نسخ هذا القسم أو إضافته إلى نص خارجي. عند استدعاء برومت بالاسم، اقرأ هذا القسم ثم تعليمات البرومت المحدد. لا تعتبر سطر «نفّذ Pn» بديلاً عن هذه البداية.
+
+أنت منفّذ لجزء من واجهة CAT-02 (تفاصيل المنتج) في مشروع Flutter محاسبي (VAUDE ERP): Feature-first، GetIt + Cubit + Dio + Supabase. المرجع هو رأس الفرع vscode وقت بدء المهمة، ما لم يحدد مالك المشروع فرعاً آخر صراحةً. اقرأ AGENTS.md أولاً، ثم اقرأ المراجع المشتركة التالية قبل أي تعديل:
+- docs/architecture/ARCHITECTURE_RULES.md
+- docs/architecture/CORE_MAP.md ثم افحص ملفات المصدر الفعلية قبل استعمال أي API.
+- docs/architecture/CORE_USAGE.md عند استخدام أي خدمة أو Widget أو عقد من Core.
+- docs/architecture/FEATURE_CHECKLIST.md لمراجعة النطاق والطبقات وDI والاختبارات والتسليم.
+- docs/architecture/KNOWN_PITFALLS.md وdocs/design/SCREEN_BUILD_PLAYBOOK.md قبل أي برومت ينشئ أو يعدّل شاشة/Widget مرئية أو يغيّر مكوّناً في Core؛ لا تُلزم بهما برومتاً توثيقياً أو تأسيسياً لا يلمس هذه المساحات إلا إذا نص برومته الخاص على ذلك.
+
+**المراجع الخاصة:** بعد المشتركة، اقرأ كل ما يذكره بند «اقرأ» داخل البرومت المطلوب. أي مرجع لا يحتاجه إلا برومت محدد يوضع في بند «اقرأ» لذلك البرومت، ولا يُحمّل على بقية المنفذين. لا تتجاوز مرجعاً مسمى ولا تستبدله بملخص أو معرفة سابقة. إذا كان المسار المذكور غير موجود، ابحث عن اسمه الحالي في شجرة المستودع ووثائقه؛ لا تخمّن ولا تتوقف قبل محاولة تحديد الاسم الصحيح، ثم وثّق المسار البديل الذي وجدته.
+
+عند التعارض: AGENTS.md وقواعد المعمارية ← docs/backend/DATA_MODEL.md للعقود والحقائق الخلفية ← مواصفة CAT-02 وقائمة قراراتها ← UI Build Spec للتقديم البصري. لا تخترع قواعد محاسبية أو منتجية.
 
 أنت منفّذ لجزء من واجهة CAT-02 (تفاصيل المنتج) في مشروع Flutter محاسبي (VAUDE ERP): Feature-first، GetIt + Cubit + Dio + Supabase. المرجع هو الفرع الأساس المحدد في تعليمات المهمة؛ اقرأ AGENTS.md أولاً ثم الوثائق التي يسمّيها برومتك. عند التعارض: القاعدة ← DATA\_MODEL ← CAT-02 §11–13 ← UI Build Spec. لا تخترع قواعد محاسبية أو منتجية.
 
@@ -108,8 +121,8 @@
 
 ### P1 — العقود والهيكل التأسيسي (الخطوة 3، الجزء المعماري)
 
-- **يعتمد:** لا شيء. **يتوازى مع:** P2. **يحجب:** كل ما بعده.
-- **اقرأ:** CAT-02 §3–4 و§11.2–11.7 و§13؛ UI Build Spec §2 و§7 و§10؛ تحليل التنفيذ §3–4؛ DEV-03؛ كود: catalog/products (data/domain/di/presentation)، catalog/di، core/foundation/quick\_create، FormPageTemplate وUnsavedChangesGuard، app\_di.dart، route\_registry وroute\_guards وkey\_registry، test/architecture/\*.
+- **يعتمد:** لا شيء. **يتوازى مع:** لا شيء. **يحجب:** P2 وجميع البرومتات التي تعتمد على عقوده. لا يبدأ أي منفّذ P2 قبل اكتمال P1 ودمج تسليمه في فرع الأساس.
+- **اقرأ بعد البداية المشتركة:** docs/design/specs/CAT-02_product_details.md (مواصفة المنتج، الأقسام ذات الصلة §3–4 و§11.2–11.7 و§13)؛ docs/design/CAT-01_CAT-02_UI_BUILD_SPEC.md (§2 و§7 و§10)؛ docs/implementation/CAT-02_product_details_analysis.md (§3–4 و§10–11، مع الالتزام بقاعدة مصدر الحقيقة في التحليل)؛ docs/decisions/CAT-02_decisions_log.md؛ docs/implementation/CAT-02_DEV03_client_integration.md؛ docs/backend/DATA_MODEL.md وdocs/backend/BACKEND_REQUESTS.md للأقسام والعقود التي يلمسها B-57؛ كود: catalog/products (data/domain/di/presentation)، catalog/di، core/foundation/quick_create، FormPageTemplate وUnsavedChangesGuard، app_di.dart، route_registry وroute_guards وkey_registry، وtest/architecture/*.
 - **الهدف:** عقود ومخطط ملكية يتيحان لـP3–P13 العمل بالتوازي دون لمس ملف مشترك. لا واجهات مرئية سوى placeholders صادقة (AppEmptyState بمفتاح «قيد التنفيذ»، بلا أزرار).
 - **نفّذ:**
   1. هيكل `lib/app/features/catalog/products/details/` بمجلدات: shared، shell، preview، wizard، basic، colors، sizes، variants، barcodes، descriptive، attributes، images، publish؛ لكل مجلد (عدا shared) domain/data/di/presentation(cubit،sections،localization).
