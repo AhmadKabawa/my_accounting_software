@@ -1268,3 +1268,23 @@ final response = await dio.post(
 **طريقة الاستخدام:** أرفق الملفين معاً عند تسليم العمل لمطور Flutter أو
 لمساعد برمجي. لا تدمجهما؛ لكل ملف مسؤولية مختلفة، وتحديث أحدهما لا يلغي
 الآخر.
+\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+### عقود API الجديدة/المحدثة
+
+- barcodes: `source` يميز factory/internal ولا يحل محل `barcode_type`. قراءة/مسح barcode يتم بمطابقة `barcodes.barcode` دون تمييز source. مولد الداخلي `assign_internal_barcode(p_variant)` يتطلب catalog.manage. symbology المقبولة: EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14.
+- usage: `GET /v_tag_usage?tag_id=in.(...)` و`GET /v_sport_usage?sport_id=in.(...)`؛ قراءة authenticated وRLS. لا يثبت ذلك سلوك API/JWT بعد.
+- صور المنتج/اللون: ارفع الملف أولاً إلى bucket `product-images` ثم attach. المسارات المقبولة `products/<product_id>/<uuid>.<ext>` و`colors/<product_color_id>/<uuid>.<ext>` والامتدادات jpg/jpeg/png/webp؛ مخالفة المسار/الامتداد ERP22 مع details path. validate_image_path يفحص سلامة المسار ووجود الملف.
+- ERP01: مستند مُرحَّل/معكوس/ملغى لا يعدّل أو يحذف.
+
+### create_product_draft — REST contract (لم يُختبر REST/JWT)
+`public.create_product_draft(p_header jsonb,p_categories jsonb default '[],p_gender_ids bigint[] default '{}',p_copy_size_groups boolean default true,p_copy_sizes boolean default false) returns jsonb` — SECURITY INVOKER، authenticated، catalog.manage، ذرية.
+- الرأس: name, slug, product_type_id, brand_id, origin_country_id, authenticity_status, description, model_code فقط؛ الاسم/المعرف/النوع إلزامية. مفتاح زائد ERP22؛ status ERP29.
+- categories [{category_id,is_primary}] وprimary واحد كحد أقصى؛ genders معرفات.
+- نسخ size groups العامة والجنس المطابق المختار؛ matching gender قبل العام، ثم sort_order/id. نسخ المقاسات النشطة غير الإضافية فقط عندما p_copy_sizes=true (false افتراضي).
+- JSON: product_id,slug,updated_at,categories,genders,size_groups,sizes؛ updated_at رمز التزامن الأول لـsave_product_definition.
+- 23505 slug دون partial rows؛ Flutter مسؤول عن suffix retry. الأخطاء ERP16/22/29 و23503/23505.
+- اختبار SQL مع rollback أثبت النجاح (draft + مجموعتان + 6 مقاسات) و23505 وERP29 وERP22 و23503 بلا بقايا وERP16 بلا permission. لا إثبات REST/JWT.
+
+### Views التكلفة — قرار أمني
+تبقى الأربع SECURITY DEFINER مع COMMENTS التوثيقية: حجب column-level للتكلفة عن authenticated في الجداول الأصلية واشتراط costs.view ونطاق branch/warehouse في views. لا تحويل security_invoker. اختبارات JWT متبقية.
