@@ -19,6 +19,7 @@ class _FakeSection implements ProductSection {
   bool dirty;
   final Map<String, Object?> additionalPayload;
   int savedCount = 0;
+  ProductDefinitionSaveResult? savedResult;
 
   @override
   bool get isDirty => dirty;
@@ -38,6 +39,7 @@ class _FakeSection implements ProductSection {
   @override
   void onSaved(ProductDefinitionSaveResult result) {
     savedCount++;
+    savedResult = result;
     dirty = false;
   }
 
@@ -110,7 +112,7 @@ void main() {
         ProductDefinitionSaveResult(
           productId: 7,
           updatedAt: DateTime.utc(2026, 12, 2),
-          colorIdMap: const {},
+          colorIdMap: const {'local-color': 11},
           variantIdMap: const {},
           barcodeIdMap: const {},
           generatedBarcodeMap: const {},
@@ -122,6 +124,7 @@ void main() {
       );
 
       expect(header.savedCount, 1);
+      expect(header.savedResult?.colorIdMap, {'local-color': 11});
       expect(colors.savedCount, 0);
       expect(registry.dirtyKeys, {ProductSectionKey.colors});
     });
