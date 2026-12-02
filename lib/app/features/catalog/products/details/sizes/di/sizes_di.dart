@@ -13,6 +13,6 @@ void registerSizesDi() {
     titleKey: ProductSizesKeys.selectionTitle,
     descriptionKey: ProductSizesKeys.selectionDescription,
     anchorId: 'block-02-3',
-    stage: ProductStage.setup,
+    stage: ProductStage.configuration,
   ));
 }
