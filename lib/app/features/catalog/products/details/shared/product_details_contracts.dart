@@ -453,7 +453,7 @@ class ProductDetailsLocation extends Equatable {
   List<Object?> get props => [tab, section, anchor];
 }
 
-enum ProductStage { setup, variants, details, review, lifecycle }
+enum ProductStage { identity, configuration, salesUnits, visualContent, review }
 
 enum ProductStageGroup {
   identity,
@@ -477,6 +477,7 @@ class ProductBlockSpec {
     required this.descriptionKey,
     required this.anchorId,
     required this.stage,
+    this.stageGroup,
     this.badgeKey,
     this.saveMode = ProductBlockSaveMode.definition,
   });
@@ -491,6 +492,7 @@ class ProductBlockSpec {
   final AppKey? badgeKey;
   final String anchorId;
   final ProductStage stage;
+  final ProductStageGroup? stageGroup;
   final ProductBlockSaveMode saveMode;
 }
 
