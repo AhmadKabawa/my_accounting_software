@@ -319,32 +319,48 @@ sealed class ProductPreviewSlice {
 }
 
 class IdentityPreviewSlice extends ProductPreviewSlice {
-  const IdentityPreviewSlice(this.values);
+  IdentityPreviewSlice(Map<String, Object?> values)
+    : values = Map<String, Object?>.unmodifiable(values);
   final Map<String, Object?> values;
 }
 
 class ColorsPreviewSlice extends ProductPreviewSlice {
-  const ColorsPreviewSlice(this.values);
+  ColorsPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map(Map<String, Object?>.unmodifiable),
+      );
   final List<Map<String, Object?>> values;
 }
 
 class SizesPreviewSlice extends ProductPreviewSlice {
-  const SizesPreviewSlice(this.values);
+  SizesPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map(Map<String, Object?>.unmodifiable),
+      );
   final List<Map<String, Object?>> values;
 }
 
 class VariantsPreviewSlice extends ProductPreviewSlice {
-  const VariantsPreviewSlice(this.values);
+  VariantsPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map(Map<String, Object?>.unmodifiable),
+      );
   final List<Map<String, Object?>> values;
 }
 
 class ImagesPreviewSlice extends ProductPreviewSlice {
-  const ImagesPreviewSlice(this.values);
+  ImagesPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map(Map<String, Object?>.unmodifiable),
+      );
   final List<Map<String, Object?>> values;
 }
 
 class BarcodesPreviewSlice extends ProductPreviewSlice {
-  const BarcodesPreviewSlice(this.values);
+  BarcodesPreviewSlice(List<Map<String, Object?>> values)
+    : values = List<Map<String, Object?>>.unmodifiable(
+        values.map(Map<String, Object?>.unmodifiable),
+      );
   final List<Map<String, Object?>> values;
 }
 
@@ -356,7 +372,8 @@ class StepStatusSlice extends ProductPreviewSlice {
 }
 
 class ReviewPreviewSlice extends ProductPreviewSlice {
-  const ReviewPreviewSlice(this.values);
+  ReviewPreviewSlice(Map<String, Object?> values)
+    : values = Map<String, Object?>.unmodifiable(values);
   final Map<String, Object?> values;
 }
 
