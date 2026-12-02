@@ -1471,3 +1471,43 @@ from: currencies, price_lists, product_variants, variant_prices
 - اختبار T4 في `03_cat02_tests_rollback.sql` فشل لأن الاختبار توقع رفضاً فورياً قبل COMMIT بينما triggers مؤجلة؛ الملحق `03b` عالج ذلك باستخدام `SET CONSTRAINTS ALL IMMEDIATE`، ونجح اختبار T4 ضمن مجموعة الاختبارات الإضافية. هذا عيب في توقيت الاختبار الأصلي، وليس دليلاً على فشل الدالة.
 - 03 الأصلي وصل إلى T4؛ أسطر NOTICE لم تُلتقط: `TODO(نتيجة من المستخدم)`. الملحق 03b نجح بعلامة `SUPPLEMENTAL_ALL_PASS`، بما يشمل T1/T2/T2b/T8/T9/T3/T4/T5/T6/T6b/T7.
 - الحالة الإجمالية: **مطبَّق + مختبَر على مستوى SQL بدور authenticated — غير متحقَّق (لا REST/JWT، ولا اختبار ERP16 بمستخدم يفتقد `catalog.manage`).**
+\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+### ملحق مطابقة schema — 2026-12-02
+
+#### barcodes
+- `source varchar NOT NULL DEFAULT 'factory'` وقيد CHECK بقيمتي `factory` و`internal`. يظل `barcode_type` حقل نوع symbology منفصلاً.
+- فهرس `ux_barcodes_one_active_internal`: داخلي فعّال واحد لكل variant؛ factory barcodes متعددة. `ix_barcodes_variant`.
+- `assign_internal_barcode(p_variant)`: يعيد الداخلي الفعّال الموجود، أو يولّد EAN13 يبدأ 2 ضمن نطاق داخلي؛ المصدر internal، ويصبح primary فقط إن لم يوجد primary فعال. يتطلب `catalog.manage`.
+- CHECK symbologies: EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14.
+
+#### usage views ومسارات الصور
+- `v_tag_usage(tag_id, product_count)` و`v_sport_usage(sport_id, product_count)`: security_invoker، distinct product counts، RLS، SELECT authenticated.
+- `attach_product_image` و`attach_color_image` تفرض المسار/UUID/الامتداد المحدد وتعيد ERP22 و`details='path=...'` عند المخالفة. `validate_image_path` تتحقق من سلامة المسار ووجوده في product-images.
+- ERP01: مستند posted/reversed/cancelled لا يعدّل ولا يحذف.
+- توثيق COMMENT يثبت قرار إبقاء views التكلفة الأربع SECURITY DEFINER.
+
+#### create_product_draft — عقد W2
+```sql
+public.create_product_draft(
+ p_header jsonb,
+ p_categories jsonb default '[]',
+ p_gender_ids bigint[] default '{}',
+ p_copy_size_groups boolean default true,
+ p_copy_sizes boolean default false
+) returns jsonb
+```
+- SECURITY INVOKER، EXECUTE authenticated فقط، تتطلب `catalog.manage`، معاملة ذرية.
+- رأس المسموح: name, slug, product_type_id, brand_id, origin_country_id, authenticity_status, description, model_code. الاسم والمعرف والنوع إلزامية. مفاتيح إضافية ERP22؛ وجود status ERP29.
+- categories: عناصر `{category_id,is_primary}`؛ primary واحد كحد أقصى، خلاف ذلك ERP22. genders: معرفات.
+- نسخ صفوف `product_type_size_groups` العامة (gender_id NULL) والأجناس المحددة. اختيار الصف المطابق للجنس أولاً، ثم العام، ثم sort_order ثم id.
+- `p_copy_sizes=true` ينسخ المقاسات من المجموعات النشطة `is_additional=false`; الافتراضي false (قرار R4).
+- ناتج JSON: `product_id, slug, updated_at, categories, genders, size_groups, sizes`. updated_at رمز التزامن الأول لـsave_product_definition (ERP30).
+- slug conflict: 23505 بلا صف جزئي؛ إعادة المحاولة بلاحقة جديدة مسؤولية Flutter (D-02-01).
+- الأخطاء: ERP16 صلاحية، ERP22 بيانات، ERP29 حالة، 23503 معرف غير موجود، 23505 slug.
+
+#### اختبار SQL موثق
+اختبار SQL بدور authenticated وrollback: نجاح (draft + مجموعتان + 6 مقاسات)، 23505، ERP29، ERP22، 23503 بلا بقايا، ERP16 لمستخدم دون الصلاحية. REST/JWT لم يختبر.
+
+#### views التكلفة
+أعمدة التكلفة في الجداول المصدر محجوبة عن authenticated على مستوى العمود، لذا views الأربعة SECURITY DEFINER وتتحقق من `costs.view` ونطاق الفرع/المستودع؛ لا تحويل إلى security_invoker. اختبار JWT الإيجابي/السلبي متبقٍ.
