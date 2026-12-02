@@ -25,6 +25,8 @@
 - `product_details_contracts_test.dart`: dirty-only and multi-key payload flattening, duplicate B-57 key/section protection, applied-section callback, discard, lazy scope, typed preview/event streams, location normalization/round-trip, full unique block inventory, stage groups, ordering and duplicate block IDs.
 - `product_draft_coordinator_test.dart`: validation blocking, exact timestamp forwarding, success and cleanup ordering, ERP30 conflict, other failure, and missing-baseline protection.
 - `product_details_access_test.dart`: write capability derives from the server `catalog.manage` snapshot; accounts without it remain read-only.
+- `product_details_read_route_test.dart`: authenticated read-only access is allowed; a failed access snapshot is denied.
+- Preview/event buses are tested for typed publication and safe disposal.
 - `product_details_routes_test.dart`: create/detail destinations are registered and session-protected; only the list is a static dashboard route.
 - `catalog_details_boundaries_test.dart`: sibling owner imports and cross-catalog-feature imports are rejected.
 
@@ -32,7 +34,7 @@
 
 1. Flutter CI full run (format, analyze, all tests) is the only accepted execution proof. No green run is currently recorded in this report.
 2. Flutter/Dart were not run locally; this environment has no Flutter SDK.
-3. The product read-route redirect needs a focused widget/router test. Preview/event close behavior should also be covered.
+3. Full CI is still required; no local Flutter/Dart execution or successful GitHub Actions run is recorded.
 5. The storage cleanup callback contract exists, but an executable Storage delete adapter must be supplied by the owning implementation before P3/P11 wires it. The existing `StorageImageUploader` only exposes upload; no Storage HTTP delete is claimed here.
 6. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
 7. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
