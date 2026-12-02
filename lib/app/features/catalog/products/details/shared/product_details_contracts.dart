@@ -430,7 +430,7 @@ class ProductDetailsLocation extends Equatable {
     this.tab = ProductDetailsTab.basic,
     this.section,
     this.anchor,
-  });
+  }) : assert(section == null || tab == ProductDetailsTab.details);
 
   final ProductDetailsTab tab;
   final ProductDetailsSection? section;
@@ -464,11 +464,14 @@ class ProductDetailsLocation extends Equatable {
     String? anchor,
     bool clearSection = false,
     bool clearAnchor = false,
-  }) => ProductDetailsLocation(
-    tab: tab ?? this.tab,
-    section: clearSection ? null : section ?? this.section,
-    anchor: clearAnchor ? null : anchor ?? this.anchor,
-  );
+  }) {
+    final nextSection = clearSection ? null : section ?? this.section;
+    return ProductDetailsLocation(
+      tab: nextSection == null ? tab ?? this.tab : ProductDetailsTab.details,
+      section: nextSection,
+      anchor: clearAnchor ? null : anchor ?? this.anchor,
+    );
+  }
 
   Map<String, String> toQuery() => {
     if (tab != ProductDetailsTab.basic) 'tab': tab.name,
