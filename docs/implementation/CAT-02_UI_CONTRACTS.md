@@ -51,9 +51,21 @@ A block must not implement its own save call. Product metadata, variants, barcod
 
 P3 owns the shell and the visual frame around each `ProductBlockSpec`; it does not own block content. P13 owns the preview column and publishes no writes.
 
+## Visual stages and stage-one groups
+
+The five visual stages follow UI Build Spec §10 and do not replace the six functional tabs:
+
+1. `identity`: `basic`, plus `details/descriptive` and `details/attributes`.
+2. `configuration`: `colors` and `sizes`.
+3. `salesUnits`: `variants` and `details/barcodes`.
+4. `visualContent`: `details/images`.
+5. `review`: `review`.
+
+The first stage has three navigation groups (`ProductStageGroup`): `identity` = 01.1/01.2; `classification` = 01.3/01.4; `advanced` = 01.5/01.6. These are grouped content anchors, not extra routes, tabs, or Cubits.
+
 ## ProductBlockSpec
 
-Every block spec has a stable `id`, `tab`, optional `section`, `order`, `builder`, `titleKey`, `descriptionKey`, optional `badgeKey`, stable `anchorId`, and `stage`. The current save mode is `ProductBlockSaveMode.definition`; there is deliberately no `appliesImmediately` flag.
+Every block spec has a stable `id`, `tab`, optional `section`, `order`, `builder`, `titleKey`, `descriptionKey`, optional `badgeKey`, stable `anchorId`, `stage`, and optional `stageGroup`. The current save mode is `ProductBlockSaveMode.definition`; there is deliberately no `appliesImmediately` flag.
 
 The registry rejects duplicate block IDs. The shell obtains blocks with `forLocation(location)` and renders them in ascending order.
 
