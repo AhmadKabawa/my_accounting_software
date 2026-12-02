@@ -33,8 +33,15 @@ class _Section implements ProductSection {
   };
 
   @override
-  void onSaved(ProductDefinitionSaveResult result) {
+  Map<String, Object?>? lastSubmittedPayload;
+
+  @override
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
     savedCount++;
+    lastSubmittedPayload = submittedPayload;
     isDirty = false;
   }
 
