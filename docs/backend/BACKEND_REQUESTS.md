@@ -397,3 +397,62 @@
 - **المطلوب:** قرار المالك بشأن نموذج التنفيذ، ثم اختبار وصول JWT لمستخدم يملك costs.view وآخر لا يملكها؛ لا تغيّرها آلياً إلى security_invoker قبل مراجعة أثر السلوك.
 - **الحالة:** مفتوح — مراجعة وقرار مالك؛ أمان عالي.
 
+\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+> تصحيح/تحديث الحالة: لا يُعد وصف «منفَّذ» دليلاً على اختبار REST/JWT. التحديث أدناه يستند إلى تفاصيل التنفيذ واختبارات SQL التي قدمها مالك المشروع؛ لا تُدّعى اختبارات REST/JWT ما لم تُذكر صراحةً.
+
+### B-35 — usage للتصنيفات والألعاب الرياضية
+- **منفَّذ:** views `v_tag_usage(tag_id, product_count)` و`v_sport_usage(sport_id, product_count)` بصفة `security_invoker`، تعدّ المنتجات المميزة وتخضع لـRLS، وSELECT لـauthenticated فقط.
+- **غير متحقق:** اختبار API/JWT وسلوك RLS عبر الأدوار.
+- استعلام الواجهة: `GET /v_tag_usage?tag_id=in.(...)` (والنظير `v_sport_usage?sport_id=in.(...)`).
+
+### B-39 — الصور (تنفيذ جزئي)
+- **منفَّذ:** فرض المسار والامتداد داخل `attach_product_image` و`attach_color_image`: `products/<p_product_id>/<uuid>.<ext>` أو `colors/<p_product_color_id>/<uuid>.<ext>`، والامتدادات jpg/jpeg/png/webp فقط؛ الرفض ERP22 مع `details='path=...'`.
+- `validate_image_path` ما زالت تتحقق من سلامة المسار ووجود الملف في bucket `product-images` فقط.
+- **متبقٍ:** API test لملف غير موجود، امتداد خاطئ، معرّف غير مطابق، وفشل attach بعد الرفع. معالجة الملفات اليتيمة مؤجلة ضمن B-04.
+
+### B-45 وB-46
+- B-45 **مغلق بنيوياً**: القيد الفريد `products_slug_key` فقط.
+- B-46: ERP16/22/27/28/29/30 موجودة في `error_codes`؛ التحقق السلوكي عبر API/JWT ما زال مفتوحاً.
+
+### B-51
+- **منفَّذ** بحسب التنفيذ المقدم؛ لا يُوسم متحقق API/JWT دون اختبار.
+
+### B-53 — مراجعة الدوال والأذونات
+- `admin_provision_user(bigint[])`: غلاف يمرّر إلى النسخة المحمية.
+- `get_party_advance_balance`: تفوّض إلى `list_party_advances` المحمية.
+- `complete_password_change`: ذاتية الصف.
+- `get_allowed_price_lists`: تتحقق من الدخول وتفلتر بالقوائم المسموحة.
+- `resolve_price`: لا تتحقق من الهوية مباشرة، لكنها لا تكشف التكلفة؛ المصدر يُخفى لمن لا يملك `pricing.manage/costs.view`.
+- الخلاصة قراءة أجسام الدوال وليست اختبار JWT. لا سحب EXECUTE في هذا التحديث.
+
+### B-54 — views التكلفة
+- **قرار:** إبقاء views التكلفة الأربع `SECURITY DEFINER` وعدم تحويلها إلى `security_invoker`.
+- السبب: أعمدة التكلفة محجوبة على مستوى العمود عن authenticated في الجداول الأصلية (`purchase_invoice_items.unit_cost/total_cost`، `sale_items.unit_cost/unit_cost_currency_id`، `stock_movements.unit_cost`، `stock_transfer_items.unit_cost`). وتفرض views صلاحية `costs.view` ونطاق الفرع/المستودع.
+- توثّق COMMENTS على views هذا القرار. الاختبارات الإيجابية والسلبية JWT ما زالت مطلوبة.
+
+### B-37/B-48 — قيد الإغلاق
+- الحالة **قيد الإغلاق**؛ المتبقي اختبارات JWT وتفعيل Leaked Password Protection من لوحة Auth بواسطة المالك (ليس SQL).
+- تحذيرات Advisor الخاصة بأربع views و54 دالة ستبقى استثناءات موثقة.
+
+### B-49 — الذرية وW2
+- أيّد المالك مبدأ الذرية؛ التنفيذ المرحلي السابق مؤجل حتى تثبيت خطوات W2 في CAT-02.
+- **التحديث بتاريخ 2026-12-02:** RPC `create_product_draft` منفَّذة ومختبرة SQL بدور authenticated مع rollback؛ غير متحقق REST/JWT. عقدها وتفاصيل الاختبار في DATA_MODEL وSUPABASE_API_INTEGRATION وCAT-02 أدناه. استخدام RPC اختياري.
+
+### B-43/B-44/B-36/B-47
+- B-43: cleanup لم يُنفَّذ.
+- B-44/B-36/B-47: لا تغيير في الحالة السابقة.
+
+### B-52 — إصدار 03 v2
+- **مهمة جديدة:** إصدار 03 v2، دمج `SET CONSTRAINTS ALL IMMEDIATE` في T4. يُنفذ في ملف migration جديد ولا يُعدّل ملف الإصدار الأصلي.
+
+### ملخص القاعدة بتاريخ 2026-12-02
+| التغيير | الحالة الموثقة | تحقق API/JWT |
+|---|---|---|
+| barcodes.source ومولد الداخلي والفهارس | منفَّذ | غير متحقق |
+| barcode_type symbologies | منفَّذ | غير متحقق |
+| usage views للـtags/sports | منفَّذ | غير متحقق |
+| ERP01 وتقييد مسارات الصور ERP22 | منفَّذ | غير متحقق |
+| COMMENTS views التكلفة | قرار/توثيق منفَّذ | اختبارات JWT مفتوحة |
+| create_product_draft | منفَّذ + اختبار SQL مع rollback | REST/JWT غير متحقق |
+
