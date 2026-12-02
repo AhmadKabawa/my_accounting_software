@@ -2,7 +2,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductDetailsShellKeys implements AppKey {
   pageTitle(ar: 'تفاصيل المنتج', en: 'Product details'),
-  pageDescription(ar: 'سيظهر إطار تفاصيل المنتج هنا بعد اكتمال خطوة الإطار.', en: 'The product details shell will be available when the shell step is implemented.'),
+  pageDescription(ar: 'سيظهر إطار تفاصيل المنتج هنا بعد اكتمال خطوة الإطار.', en: 'The product details shell will be available when the shell step is implemented.');
 
   const ProductDetailsShellKeys({required this.ar, required this.en});
   @override
