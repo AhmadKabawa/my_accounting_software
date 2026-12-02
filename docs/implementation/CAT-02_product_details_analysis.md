@@ -25,7 +25,7 @@ Ask only the questions listed for the stage being opened. Record the owner's ans
 
 | Stage | Ask the owner when this stage starts | Why it must wait | Existing decision that remains fixed |
 |---|---|---|---|
-| Step 3 — W1/W2 and QuickCreate entry points | Which exact reference-data fields may be created inline in CAT-02, and which must route to CAT-07? Confirm the add-action placement after reviewing the Core picker. | The supported entity/field inventory and final launcher placement need the Core picker and permissions review. | Generic QuickCreate contract; `catalog.manage`; no new permission; no feature-to-feature imports. |
+| Step 0 — project-wide QuickCreate study | Inventory every catalog entity and every project feature that needs quick creation; compare the existing QuickCreate implementation, reference editors, and route flows. Classify each field/entity as direct quick-create, specialized editor, derived/computed, or route-based. | Deliver a project-wide inventory, UX/architecture recommendation, permission contract, state-preservation and lookup-refresh contract, ADR-0004 compliance, and phased migration plan before broad rollout. | Reuse/extend existing QuickCreate; generic contract; `catalog.manage`; no new permission; no feature-to-feature imports. |
 | Step 4 — colors and composite colors | Confirm the supported part presets (if any), whether free-text `part_name` suggestions are needed, and the intended editing flow for one-color, per-part colors, and mixed composite cases. | The schema stores a text part label and component percentages; it does not prescribe the final interaction or a reusable composition catalog. | Composite components belong to each product color; percentages total 100 per part; preview shows composition name and percentages, not averaged HEX. |
 | Step 4 — size groups and sizes | Confirm how suggested groups are presented when multiple gender/category matches exist, and how the user returns from CAT-07 after adding a missing size. | Selection UX depends on real lookup results and the central size-group editor. | Central groups only; partial selection and alternatives are allowed; no product-specific groups. |
 | Step 5 — variant matrix and SKU | Confirm the exact empty-part fallback for SKU (or whether suggestion is withheld), the generation performance ceiling after benchmark, and which variant fields become locked after stock movement. | SKU fallback is a product rule; the ceiling requires measurement; stock-history locks require a precise backend contract. | Editable SKU suggestion based on model/color/size; unique SKU and variant key constraints; selective matrix generation; one unit per generation dialog. |
@@ -73,3 +73,10 @@ Do not label any item API/JWT-verified without recorded HTTP requests using real
 ## 7. Change boundaries
 
 This file is analysis/handoff only. No SQL execution, no edits to `pending_migrations`, no Supabase schema/policy/function changes, and no Flutter implementation are authorized by this document.
+
+
+## Owner decisions accepted on 2026-12-02
+
+The owner accepted the recommendations: SKU fallback uses available parts plus a stable token for missing parts and remains editable; `part_name` is free text with optional suggestions; manual barcode entry is always available, HID scanning is additive; browser-template label printing is the final functional delivery in CAT-02 and is not a save/publish gate; required fields vary by product type, gender, and lifecycle stage; unit requirement is type-dependent; only inventory-impacting variant fields are locked after stock movement; generation cap is benchmark-driven; QuickCreate behavior is chosen per field.
+
+No further owner question is required for these decisions. Implementation details and technical test values are documented by the team. Escalate only a genuinely new product decision or an unavoidable technical/legal/security blocker.
