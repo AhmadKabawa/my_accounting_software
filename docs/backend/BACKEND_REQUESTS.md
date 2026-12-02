@@ -1,6 +1,6 @@
 # ملاحظات وطلبات للباك إند
 
-ملف تتبّع طلبات الواجهة والباك إند. الحالات أدناه حُدّثت بعد CAT-07 (2026-11-27) وDEV-03 (2026-11-30) على مشروع الاختبار mgtkjmkaydqrugvhplci. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف.
+ملف تتبّع طلبات الواجهة والباك إند. الحالات أدناه حُدّثت حتى مطابقة القاعدة بتاريخ 2026-12-02 (CAT-02/DEV-03/B-49) على مشروع الاختبار mgtkjmkaydqrugvhplci. حالة «مطبَّق + مختبَر SQL» لا تعني «متحقَّق»؛ لا يوجد دليل REST/JWT لـDEV-03. **منفَّذ** تعني أن التغيير موجود في القاعدة/المخطط؛ ولا تعني أن اختبارات الأدوار والتزامن والسلوك الحي اكتملت. الأولوية: عالية = تمنع ميزة، متوسطة = تحسّن الأداء/الجودة، منخفضة = تنظيف.
 
 حالة كل بند: `مفتوح` ← `قيد المراجعة` ← `منفَّذ` / `مرفوض (السبب)`. يحدّثها الباك إند.
 
@@ -177,7 +177,7 @@
 - **أثر الواجهة:** لا تعرض الواجهة أن الماركة قابلة للحذف اعتماداً على `product_count = 0` وحده. إلى أن يُسلَّم الحارس/عقد usage آمن، تعرض المراجع الإضافية كـ`—` ولا تقدّم عدداً تخمينياً. يبقى فشل الحذف الخادمي هو الحارس النهائي.
 - **الدليل D1 (2026-11-30):** الحارس موجود فعلياً على brands باسم trigger trg_guard_discount_target_ref ويستدعي erp.trg_block_delete_discount_target_ref('brand')؛ لذلك أُغلق طلب إضافة الحارس. لا يزال اختبار سلوك الحذف عبر API مستقلاً عن هذا الإثبات.
 
-## B-35 — عقد عدد استخدام Tags وSports (متوسطة — مفتوح للتحقق)
+## B-35 — عقد عدد استخدام Tags وSports (متوسطة — منفَّذ؛ API/JWT غير متحقق)
 
 - **سبب الطلب من فحص المخطط:** توجد العلاقات `product_tags.tag_id → tags.id` و`product_sports.sport_id → sports.id`، وسياسات القراءة على جدولي الربط تسمح بـSELECT للمستخدم `authenticated`. لكن Entities/Models وطلبات القائمة في Flutter لا تطلب أعداد الاستخدام حالياً.
 - **المطلوب:** التحقق بحساب JWT للمستخدم المسجّل من PostgREST embedding لكل من `product_tags(count)` و`product_sports(count)`، وتثبيت أسماء العلاقات في OpenAPI/schema cache. يجب أن يعرّف العدد بأنه عدد المنتجات المميزة المرتبطة بكل Tag/Sport، لا عدد الصفوف المكررة إن كان الربط يسمح بها.
@@ -215,7 +215,7 @@
 - **Units (توسعة B-36):** طلب القائمة يستخدم حالياً `product_variants(count),attributes(count)` ويجمعهما؛ عند رفض embedding بـ400 ينتقل إلى base select ويصبح الاستخدام مجهولاً. يجب إثبات الاستجابة والعدد المجمّع بحساب authenticated، وتبقى القيمة `—` عند fallback حتى يتوفر التحقق.
 
 
-## B-39 — تأكيد عقد validate_image_path ومسارات صور المنتج/اللون (عالية — مفتوح للتحقق)
+## B-39 — عقد validate_image_path ومسارات صور المنتج/اللون (عالية — تنفيذ جزئي؛ API tests مفتوحة)
 
 - **السبب:** قرار-73 وDATA_MODEL يوثقان المسارين products/<id>/<uuid>.<ext> وcolors/<id>/<uuid>.<ext>، لكن يلزم تأكيد السلوك الفعلي للدالة validate_image_path وأخطاء attach/delete قبل بناء CAT-02.
 - **المطلوب:** مراجعة تعريف الدالة والـ triggers/RPC التابعة لها في قاعدة البيانات، وتأكيد bucket product-images، الامتدادات المقبولة، اشتراط وجود الملف، مطابقة product_id/color_id، وسلوك الملفات اليتيمة عند فشل attach أو delete.
@@ -362,22 +362,24 @@
 4. الحالة `منفَّذ` تعني أن الكود/المخطط سُلّم؛ أما `متحقق` فلا تستخدم إلا بعد نجاح اختبارات القبول الفعلية. لا تخلط بينهما.
 5. يستمر Flutter على افتراض أن العقود ستنفذ كما هي؛ عند اختلاف Backend عن العقد، يجب تعديل العقد بموافقة المالك قبل تعديل Flutter.
 
-## B-49 — RPC لإنشاء مسودة المنتج مع إعدادات W2 (متوسطة — اقتراح ينتظر قرار المالك)
+## B-49 — RPC إنشاء مسودة المنتج وإعدادات W2 (متوسطة — منفَّذ؛ REST/JWT غير متحقق)
 
-- **الفجوة:** خطوة W2 تتطلب إنشاء المنتج ثم ربط التصنيفات والأجناس ثم نسخ مجموعات/مقاسات النوع. إذا نفذت Flutter هذه العمليات كطلبات منفصلة فقد تبقى مسودة جزئية عند فشل خطوة لاحقة.
-- **الاقتراح:** RPC create_product_draft تجعل إنشاء المسودة وروابط W2 ونسخ مجموعات المقاسات ذرية، أو اعتماد مسار بديل واضح يضمن rollback.
-- **الحالة:** اقتراح فقط؛ لا يبدأ التنفيذ ولا يُعد شرطاً معتمداً قبل قرار المالك.
+- **الحالة:** انتقل من «اقتراح» إلى **منفَّذ + مختبَر SQL بدور authenticated مع rollback** وفق نتائج الاختبار المقدمة من المالك. لم يُختبر عبر REST/JWT.
+- **RPC:** `public.create_product_draft(p_header jsonb, p_categories jsonb default '[]', p_gender_ids bigint[] default '{}', p_copy_size_groups boolean default true, p_copy_sizes boolean default false) returns jsonb`.
+- **الأمان/المعاملة:** SECURITY INVOKER؛ يتطلب `catalog.manage` عبر `erp.require_perm`؛ المعاملة ذرية. فحص ACL الحي يظهر EXECUTE لـauthenticated وservice_role، ولا يظهر anon؛ لذا عبارة «authenticated فقط» تحتاج تضييق ACL إذا كان المقصود استبعاد service_role أيضاً.
+- **الرأس:** المفاتيح المسموحة فقط: `name, slug, product_type_id, brand_id, origin_country_id, authenticity_status, description, model_code`. الاسم وslug وproduct_type_id مطلوبة. أي مفتاح زائد ERP22؛ وجود `status` ERP29.
+- **التصنيفات:** `p_categories=[{category_id,is_primary}]`؛ تصنيف أساسي واحد كحد أقصى، وإلا ERP22. `p_gender_ids` قائمة معرّفات الأجناس.
+- **نسخ المجموعات:** عند `p_copy_size_groups=true` (الافتراضي) تنسخ الصفوف العامة `gender_id IS NULL` وصفوف الأجناس المحددة. الأفضلية للجنس المطابق ثم العام، وبعدها `sort_order` ثم `id`.
+- **نسخ المقاسات:** `p_copy_sizes=false` افتراضياً؛ عند true تُنسخ المقاسات النشطة غير الإضافية `is_additional=false` من المجموعات المنسوخة. يتوافق الافتراضي false مع قرار R4 بأن المستخدم قد يختار بعض المقاسات فقط.
+- **الناتج:** `{product_id, slug, updated_at, categories, genders, size_groups, sizes}`. `updated_at` هو رمز التزامن الأول لـ`save_product_definition` (ERP30).
+- **التعارض والأخطاء:** slug مكرر يرجع 23505 بلا صف جزئي؛ إعادة المحاولة بلاحقة جديدة مسؤولية Flutter وفق D-02-01. ERP16 صلاحية، ERP22 بيانات، ERP29 حالة، 23503 معرّف غير موجود، 23505 slug مكرر.
+- **نتائج SQL المقدمة:** نجاح (مسودة + مجموعتان + 6 مقاسات)، 23505، ERP29، ERP22، 23503 دون بقايا، ERP16 لمستخدم بلا صلاحية. لا تعتبر هذه اختبارات REST/JWT.
+- **قرار المالك:** الاستخدام اختياري. المسار (أ) استدعاء RPC في W2 (مفضل للذرية)، أو المسار (ب) إنشاء المنتج والروابط بطلبات منفصلة مع سلوك صريح عند فشل خطوة لاحقة (حذف آمن أو مسودة قابلة للاستئناف). لا يفرض هذا السجل أحد المسارين.
 
-## B-50 — تصحيح توثيق حارس حذف أهداف الخصم (مغلق — D1)
+## B-51 — تحديث رسالة ERP01 لتشمل REVERSED (منخفضة — منفَّذ)
 
-- **الدليل:** القاعدة الحية تحتوي trigger باسم trg_guard_discount_target_ref على brands, categories, product_types, products, product_variants. وسيط الجدول الصحيح: brands='brand', categories='category', product_types='product_type', products='product', product_variants='variant'. الدالة المنفذة اسمها erp.trg_block_delete_discount_target_ref؛ لا توجد دالة باسم trg_guard_discount_target_ref.
-- **الحالة:** مغلق؛ يلزم تصحيح DATA_MODEL §8 فقط، ولا migration مطلوبة.
-
-## B-51 — تحديث رسالة ERP01 لتشمل REVERSED (منخفضة — قرار مالك مطلوب)
-
-- **الفجوة:** error_codes.ERP01 ما زالت رسالتها «مُرحَّل أو ملغى» ولا تذكر REVERSED، رغم أن حالة المستند المعكوس أصبحت REVERSED.
-- **المطلوب:** تعديل وصف الخطأ فقط إلى صياغة تشمل المستند المُرحَّل أو المعكوس أو الملغى وفق سياسة الحالة؛ تغيير بيانات القاعدة يحتاج migration. لا تعدّل النص قبل موافقة المالك.
-- **الحالة:** مفتوح — قرار مالك ثم migration ورسالة مترجمة إن لزم.
+- **القرار والتنفيذ:** أصبحت `error_codes.ERP01` «مستند مُرحَّل أو معكوس أو ملغى لا يُعدَّل ولا يُحذف».
+- **الحالة:** migration `backend_requests_b35_b39_b51_b54_decisions` مطبَّقة؛ النص مقروء من القاعدة. لا يعني ذلك اختبار جميع مسارات المستندات عبر API/JWT.
 
 ## B-52 — إصلاح اختبار T4 في 03 (v2) (متوسطة)
 
@@ -385,19 +387,24 @@
 - **المطلوب:** إصدار v2 من 03 يدمج هذا التصحيح، مع الحفاظ على rollback وعدم تعديل migration 01. النسخة الحالية من SQL تحفظ كما هي؛ لا تعدّلها في هذا التوثيق.
 - **الحالة:** مفتوح — تعديل اختبار فقط، أولوية متوسطة.
 
-## B-53 — مراجعة دوال SECURITY DEFINER دون فحص صلاحية ظاهر (D9 — عالية)
+## B-53 — مراجعة دوال SECURITY DEFINER (D9 — مراجعة أجسام مكتملة؛ JWT غير مختبر)
 
-- **نتيجة heuristic على نص الدوال فقط؛ لم تُقرأ الأجسام:** public.admin_provision_user overload ذو p_branch_ids bigint[] (11 وسيطاً) وpublic.get_party_advance_balance(p_party_id, p_currency_id) لا يظهر فيهما require_perm أو auth.uid()، وهما قابلتان للتنفيذ من authenticated وليس anon. overload الآخر لـadmin_provision_user(p_branches jsonb) يفحص الصلاحية. كما أن complete_password_change وget_allowed_price_lists تستخدمان auth.uid() دون فحص صلاحية ظاهر.
-- **المطلوب:** مراجعة الأجسام الفعلية، إثبات التفويض والسياق، ثم إضافة فحوص أو سحب EXECUTE إن لزم. لا تفترض وجود ثغرة مؤكدة قبل قراءة الأجسام.
-- **الحالة:** مفتوح — أولوية عالية للـoverloads المذكورة، وأدنى للدالتين الأخريين؛ اربطه بـB-37/B-48 عند التداخل.
+نتيجة مراجعة أجسام الدوال الخمس (قراءة الكود فقط، وليست اختبار JWT):
+- `admin_provision_user(p_branch_ids bigint[])`: غلاف يمرّر إلى overload المحمي الذي يفحص `users.manage`.
+- `get_party_advance_balance`: تفوّض إلى `list_party_advances` المحمية.
+- `complete_password_change`: ذاتية الصف؛ تتحقق من `auth.uid()` وتحدّث صف المستخدم الحالي فقط.
+- `get_allowed_price_lists`: تتحقق من وجود جلسة `auth.uid()` وتفلتر بالقوائم المسموحة للفرع/الطرفية.
+- `resolve_price`: لا يظهر فحص هوية مباشر في جسمها؛ لا تعيد التكلفة نفسها، وتخفي مصدر قاعدة السعر لمن لا يملك `pricing.manage` أو `costs.view`.
+- **القرار:** لا سحب EXECUTE في هذه المراجعة. الخلاصة تحليل أجسام فقط؛ اختبارات JWT السلبية والإيجابية ما زالت مطلوبة.
 
-## B-54 — مراجعة أمان Views التكلفة (D10 — قرار المالك)
+## B-54 — أمان Views التكلفة (D10 — محسوم؛ JWT غير مختبر)
 
-- **النتيجة:** v_purchase_items_costs, v_sale_items_costs, v_stock_movements_costs, v_transfer_costs لديها security_barrier=true فقط ولا يظهر security_invoker.
-- **المطلوب:** قرار المالك بشأن نموذج التنفيذ، ثم اختبار وصول JWT لمستخدم يملك costs.view وآخر لا يملكها؛ لا تغيّرها آلياً إلى security_invoker قبل مراجعة أثر السلوك.
-- **الحالة:** مفتوح — مراجعة وقرار مالك؛ أمان عالي.
+- **قرار المالك:** إبقاء `v_purchase_items_costs`, `v_sale_items_costs`, `v_stock_movements_costs`, `v_transfer_costs` كـSECURITY DEFINER (views مملوكة بصلاحيات المالك)، وعدم تحويلها إلى `security_invoker`.
+- **السبب:** أعمدة التكلفة محجوبة على مستوى العمود عن authenticated في الجداول الأصلية: `purchase_invoice_items.unit_cost/total_cost`، `sale_items.unit_cost/unit_cost_currency_id`، `stock_movements.unit_cost`، `stock_transfer_items.unit_cost`. الـviews تشترط `costs.view` ونطاق الفرع/المستودع.
+- **التوثيق:** أضيف COMMENT على كل view لتثبيت القرار. لا تدّعِ اختبار الحماية عبر JWT؛ اختبارات إيجابية وسلبية لمستخدم يملك/لا يملك `costs.view` ما زالت مطلوبة.
 
-\n\n## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
+
+## تحديث مطابقة القاعدة وعقود CAT-02 — 2026-12-02
 
 > تصحيح/تحديث الحالة: لا يُعد وصف «منفَّذ» دليلاً على اختبار REST/JWT. التحديث أدناه يستند إلى تفاصيل التنفيذ واختبارات SQL التي قدمها مالك المشروع؛ لا تُدّعى اختبارات REST/JWT ما لم تُذكر صراحةً.
 
@@ -456,3 +463,41 @@
 | COMMENTS views التكلفة | قرار/توثيق منفَّذ | اختبارات JWT مفتوحة |
 | create_product_draft | منفَّذ + اختبار SQL مع rollback | REST/JWT غير متحقق |
 
+
+
+## مطابقة إضافية — 2026-12-02
+
+### B-35 — usage views
+- `v_tag_usage(tag_id, product_count)` و`v_sport_usage(sport_id, product_count)` منفَّذتان كـsecurity_invoker وتعدّان المنتجات المميزة وتخضعان لـRLS.
+- استدعاء الواجهة: `GET /v_tag_usage?tag_id=in.(...)` و`GET /v_sport_usage?sport_id=in.(...)`.
+- **تنبيه ACL من فحص القاعدة:** `authenticated` يملك حالياً SELECT وINSERT وUPDATE وDELETE وTRUNCATE وغيرها على العرضين، رغم أن `pg_relation_is_updatable=0` (العرضان غير قابلين للتحديث). لذلك لا نوثق «SELECT فقط» كحالة فعلية؛ يلزم تضييق المنح في مهمة قاعدة منفصلة. API/JWT غير متحقق.
+
+### B-39 — الصور (تنفيذ جزئي)
+- `attach_product_image` و`attach_color_image` تفرضان بالضبط `products/<p_product_id>/<uuid>.<ext>` و`colors/<p_product_color_id>/<uuid>.<ext>`، مع jpg/jpeg/png/webp فقط؛ المخالفة ERP22 و`details='path=...'`.
+- `validate_image_path` ما زالت تتحقق من سلامة المسار ووجود الملف في bucket `product-images` فقط.
+- المتبقي: اختبارات API لملف غير موجود، امتداد خاطئ، معرّف غير مطابق، وفشل attach بعد الرفع؛ وسلوك الملفات اليتيمة B-04 مؤجل.
+
+### B-45 وB-46
+- B-45 مغلق بنيوياً: القيد الفريد الوحيد على slug المنتج هو `products_slug_key`.
+- B-46: ERP16/22/27/28/29/30 موجودة في `error_codes`؛ التحقق السلوكي عبر API/JWT مفتوح.
+
+### B-37 وB-48 — قيد الإغلاق
+- الحالة قيد الإغلاق؛ المتبقي اختبارات JWT وتفعيل Leaked Password Protection من لوحة Auth بواسطة المالك، وليس SQL.
+- تبقى تحذيرات Advisor لأربع views و54 دالة استثناءات موثقة، وليست إقراراً بإغلاق اختبارات JWT.
+
+### B-43 وB-44 وB-36 وB-47
+- B-43: cleanup لبيانات T43 لم يُنفَّذ.
+- B-44/B-36/B-47: لا تغيير في الحالة السابقة.
+
+### B-52 — إصدار 03 v2
+مهمة جديدة: ملف migration جديد يدمج `SET CONSTRAINTS ALL IMMEDIATE` في T4؛ لا تعديل على ملف SQL الأصلي داخل `pending_migrations`.
+
+### سجل migrations المطابقة بتاريخ 2026-12-02
+| version | migration | موضوعها |
+|---|---|---|
+| 20261202001755 | `cat02_barcode_source_factory_internal` | source وفهرسة ومولد الباركود الداخلي |
+| 20261202002250 | `backend_requests_b35_b39_b51_b54_decisions` | B-35/B-39/B-51/B-54 |
+| 20261202002303 | `cat02_barcode_type_more_symbologies` | توسيع أنواع الترميز |
+| 20261202002645 | `b49_create_product_draft` | RPC ذرية لإنشاء مسودة W2 |
+
+**قيد توثيقي:** grants الفعلية على `create_product_draft` و`assign_internal_barcode` تشمل authenticated وservice_role ولا تشمل anon؛ الدالتان تفحصان `catalog.manage` داخل الجسم. لا تُختصر هذه الحقيقة إلى «authenticated فقط» دون معالجة ACL منفصلة.
