@@ -57,7 +57,10 @@ abstract interface class ProductSection {
 
   List<SectionIssue> validate();
   Map<String, Object?> buildPayload();
-  void onSaved(ProductDefinitionSaveResult result);
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  });
   void discard();
 }
 
@@ -91,27 +94,36 @@ class ProductDraftRegistry {
 
   ProductSection? section(ProductSectionKey key) => _sections[key];
 
-  Map<String, Object?> collect() {
+  ProductDraftSnapshot snapshot() {
     final payload = <String, Object?>{};
+    final sectionPayloads = <ProductSectionKey, Map<String, Object?>>{};
     for (final key in ProductSectionKey.values) {
       final section = _sections[key];
-      if (section != null && section.isDirty) {
-        final sectionPayload = section.buildPayload();
-        if (!sectionPayload.containsKey(key.payloadKey)) {
-          throw StateError(
-            'Section payload is missing its primary B-57 key: ${key.payloadKey}',
-          );
-        }
-        for (final entry in sectionPayload.entries) {
-          if (payload.containsKey(entry.key)) {
-            throw StateError('Duplicate B-57 payload key: ${entry.key}');
-          }
-          payload[entry.key] = entry.value;
-        }
+      if (section == null || !section.isDirty) continue;
+
+      final sectionPayload = Map<String, Object?>.unmodifiable(
+        section.buildPayload(),
+      );
+      if (!sectionPayload.containsKey(key.payloadKey)) {
+        throw StateError(
+          'Section payload is missing its primary B-57 key: ${key.payloadKey}',
+        );
       }
+      for (final entry in sectionPayload.entries) {
+        if (payload.containsKey(entry.key)) {
+          throw StateError('Duplicate B-57 payload key: ${entry.key}');
+        }
+        payload[entry.key] = entry.value;
+      }
+      sectionPayloads[key] = sectionPayload;
     }
-    return payload;
+    return ProductDraftSnapshot(
+      payload: payload,
+      sectionPayloads: sectionPayloads,
+    );
   }
+
+  Map<String, Object?> collect() => snapshot().payload;
 
   List<SectionIssue> validateDirty() => [
     for (final section in _sections.values)
@@ -124,15 +136,31 @@ class ProductDraftRegistry {
     }
   }
 
-  void applySaved(ProductDefinitionSaveResult result) {
-    for (final section in _sections.values) {
-      if (!section.isDirty) continue;
-      final sectionPayload = section.buildPayload();
-      if (sectionPayload.keys.any(result.appliedSections.contains)) {
-        section.onSaved(result);
+  void applySaved(
+    ProductDefinitionSaveResult result,
+    ProductDraftSnapshot snapshot,
+  ) {
+    for (final entry in snapshot.sectionPayloads.entries) {
+      final section = _sections[entry.key];
+      if (section == null) continue;
+      if (entry.value.keys.any(result.appliedSections.contains)) {
+        section.onSaved(result, submittedPayload: entry.value);
       }
     }
   }
+}
+
+class ProductDraftSnapshot {
+  ProductDraftSnapshot({
+    required Map<String, Object?> payload,
+    required Map<ProductSectionKey, Map<String, Object?>> sectionPayloads,
+  }) : payload = Map<String, Object?>.unmodifiable(payload),
+       sectionPayloads = Map<ProductSectionKey, Map<String, Object?>>.unmodifiable(
+         sectionPayloads,
+       );
+
+  final Map<String, Object?> payload;
+  final Map<ProductSectionKey, Map<String, Object?>> sectionPayloads;
 }
 
 enum SaveStatus { idle, saving, saved, conflict, error }
@@ -212,7 +240,8 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       return;
     }
 
-    final payload = _registry.collect();
+    final snapshot = _registry.snapshot();
+    final payload = snapshot.payload;
     if (payload.isEmpty) return;
     emit(
       ProductDraftCoordinatorState(
@@ -270,7 +299,7 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
         );
       },
       (saved) async {
-        _registry.applySaved(saved);
+        _registry.applySaved(saved, snapshot);
         _baseline = saved.updatedAt;
         emit(
           ProductDraftCoordinatorState(
