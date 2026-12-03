@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 class ProductCategoriesSection extends Cubit<ProductCategoriesState>
