@@ -65,7 +65,9 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
   void _addCategory(CatalogLookup? item, ProductCategoriesState state) {
     if (item == null) return;
     final ids = {...state.categoryIds, item.id};
-    final names = {...state.categoryNames, item.id: item.name};
+    final matches = _categories.state.items.where((option) => option.id == item.id);
+    final categoryName = matches.isEmpty ? item.name.split(' › ').last : matches.first.name;
+    final names = {...state.categoryNames, item.id: categoryName};
     _sections.categories.setCategories(ids, names, state.primaryCategoryId);
   }
 
