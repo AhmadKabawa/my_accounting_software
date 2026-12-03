@@ -33,49 +33,53 @@ class _AccessRepository implements AccessRepository {
 }
 
 void main() {
-  testWidgets('denied user sees permission state and no create controls across layouts', (
-    tester,
-  ) async {
-    useTranslations(const Locale('en'));
-    final sizes = [
-      const Size(360, 800),
-      const Size(600, 900),
-      const Size(900, 900),
-      const Size(1200, 900),
-    ];
+  testWidgets(
+    'denied user sees permission state and no create controls across layouts',
+    (tester) async {
+      useTranslations(const Locale('en'));
+      final sizes = [
+        const Size(360, 800),
+        const Size(600, 900),
+        const Size(900, 900),
+        const Size(1200, 900),
+      ];
 
-    for (final size in sizes) {
-      for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
-        for (final dark in [false, true]) {
-          await sl.reset();
-          tester.view.physicalSize = size;
-          tester.view.devicePixelRatio = 1;
-          final access = AccessCubit(
-            getMyAccess: GetMyAccessUseCase(_AccessRepository()),
-          );
-          sl.registerSingleton<AccessCubit>(access);
+      for (final size in sizes) {
+        for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+          for (final dark in [false, true]) {
+            await sl.reset();
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            final access = AccessCubit(
+              getMyAccess: GetMyAccessUseCase(_AccessRepository()),
+            );
+            sl.registerSingleton<AccessCubit>(access);
 
-          await tester.pumpWidget(
-            buildTestApp(
-              direction: direction,
-              theme: dark ? AppTheme.dark() : AppTheme.light(),
-              home: const ProductWizardPage(),
-            ),
-          );
-          await tester.pumpAndSettle();
+            await tester.pumpWidget(
+              buildTestApp(
+                direction: direction,
+                theme: dark ? AppTheme.dark() : AppTheme.light(),
+                home: const ProductWizardPage(),
+              ),
+            );
+            await tester.pumpAndSettle();
 
-          expect(find.byType(AppEmptyState), findsOneWidget);
-          expect(find.text(ProductWizardKeys.permissionTitle.en), findsOneWidget);
-          expect(find.byType(AppTextField), findsNothing);
-          expect(find.byType(AppStepper), findsNothing);
-          expect(tester.takeException(), isNull);
+            expect(find.byType(AppEmptyState), findsOneWidget);
+            expect(
+              find.text(ProductWizardKeys.permissionTitle.en),
+              findsOneWidget,
+            );
+            expect(find.byType(AppTextField), findsNothing);
+            expect(find.byType(AppStepper), findsNothing);
+            expect(tester.takeException(), isNull);
 
-          await tester.pumpWidget(const SizedBox.shrink());
-          await access.close();
+            await tester.pumpWidget(const SizedBox.shrink());
+            await access.close();
+          }
         }
       }
-    }
-    await sl.reset();
-    tester.view.reset();
-  });
+      await sl.reset();
+      tester.view.reset();
+    },
+  );
 }

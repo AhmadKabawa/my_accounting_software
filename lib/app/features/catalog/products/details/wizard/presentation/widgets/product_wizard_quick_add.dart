@@ -29,12 +29,14 @@ class ProductWizardQuickAdd {
         size: AppButtonSize.small,
         variant: AppButtonVariant.outlined,
         icon: AppIcons.add,
-        onPressed: isBusy ? null : () async {
-          final id = await coordinator.add(kind);
-          if (!context.mounted || id == null) return;
-          final found = cubit.state.items.where((item) => item.id == id);
-          if (found.isNotEmpty) onSelected(found.first);
-        },
+        onPressed: isBusy
+            ? null
+            : () async {
+                final id = await coordinator.add(kind);
+                if (!context.mounted || id == null) return;
+                final found = cubit.state.items.where((item) => item.id == id);
+                if (found.isNotEmpty) onSelected(found.first);
+              },
       ),
     );
   }

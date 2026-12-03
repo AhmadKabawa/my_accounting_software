@@ -12,11 +12,7 @@ class ProductBrandSlugRemoteDataSourceImpl
   Future<ApiResult<List<String>>> getSlug(int brandId) =>
       _apiClient.get<List<String>>(
         ProductDraftEndpoints.brands,
-        queryParameters: {
-          'select': 'slug',
-          'id': 'eq.$brandId',
-          'limit': '1',
-        },
+        queryParameters: {'select': 'slug', 'id': 'eq.$brandId', 'limit': '1'},
         fromJsonList: (rows) => rows
             .whereType<Map<String, dynamic>>()
             .map((row) => row['slug'])

@@ -21,17 +21,21 @@ class BasicSections {
       throw StateError('Basic product sections require a persisted product');
     }
 
-    final header = scope.ensure(
-      ProductSectionKey.header,
-      () => ProductHeaderSection(
-        loader: sl<BasicSectionsLoader>(param1: productId),
-        scope: scope,
-      ),
-    ) as ProductHeaderSection;
-    final categories = scope.ensure(
-      ProductSectionKey.categories,
-      () => ProductCategoriesSection(loader: header.loader),
-    ) as ProductCategoriesSection;
+    final header =
+        scope.ensure(
+              ProductSectionKey.header,
+              () => ProductHeaderSection(
+                loader: sl<BasicSectionsLoader>(param1: productId),
+                scope: scope,
+              ),
+            )
+            as ProductHeaderSection;
+    final categories =
+        scope.ensure(
+              ProductSectionKey.categories,
+              () => ProductCategoriesSection(loader: header.loader),
+            )
+            as ProductCategoriesSection;
     final sections = BasicSections._(
       scope: scope,
       header: header,

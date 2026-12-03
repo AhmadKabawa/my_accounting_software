@@ -27,8 +27,9 @@ class AdvancedSettingsBlock extends StatefulWidget {
 }
 
 class _AdvancedSettingsBlockState extends State<AdvancedSettingsBlock> {
-  late final ProductHeaderSection _header =
-      BasicSections.ensure(widget.scope).header;
+  late final ProductHeaderSection _header = BasicSections.ensure(
+    widget.scope,
+  ).header;
   final TextEditingController _slug = TextEditingController();
   StreamSubscription<ProductHeaderState>? _subscription;
 
@@ -80,16 +81,28 @@ class _AdvancedSettingsBlockState extends State<AdvancedSettingsBlock> {
                 onChanged: _header.updateSlug,
               ),
               SizedBox(height: context.ui.spacing.md),
-              AppText(ProductBasicKeys.authenticityLabel, type: AppTextType.labelMedium),
+              AppText(
+                ProductBasicKeys.authenticityLabel,
+                type: AppTextType.labelMedium,
+              ),
               SizedBox(height: context.ui.spacing.xs),
               AppChipSelect<String>(
                 multiple: false,
                 enabled: !widget.scope.readOnly,
                 selected: {state.authenticityStatus},
                 options: [
-                  AppChipOption(value: 'original', label: ProductBasicKeys.original.tr(context: context)),
-                  AppChipOption(value: 'non_original', label: ProductBasicKeys.nonOriginal.tr(context: context)),
-                  AppChipOption(value: 'unknown', label: ProductBasicKeys.unknown.tr(context: context)),
+                  AppChipOption(
+                    value: 'original',
+                    label: ProductBasicKeys.original.tr(context: context),
+                  ),
+                  AppChipOption(
+                    value: 'non_original',
+                    label: ProductBasicKeys.nonOriginal.tr(context: context),
+                  ),
+                  AppChipOption(
+                    value: 'unknown',
+                    label: ProductBasicKeys.unknown.tr(context: context),
+                  ),
                 ],
                 onChanged: (values) {
                   if (values.isNotEmpty) {

@@ -88,17 +88,27 @@ class ProductWizardState extends Equatable {
     status: status ?? this.status,
     name: name ?? this.name,
     modelCode: modelCode ?? this.modelCode,
-    productTypeId: clearProductType ? null : productTypeId ?? this.productTypeId,
-    productTypeName: clearProductType ? null : productTypeName ?? this.productTypeName,
+    productTypeId: clearProductType
+        ? null
+        : productTypeId ?? this.productTypeId,
+    productTypeName: clearProductType
+        ? null
+        : productTypeName ?? this.productTypeName,
     brandId: clearBrand ? null : brandId ?? this.brandId,
     brandName: clearBrand ? null : brandName ?? this.brandName,
-    originCountryId: clearOriginCountry ? null : originCountryId ?? this.originCountryId,
-    originCountryName: clearOriginCountry ? null : originCountryName ?? this.originCountryName,
+    originCountryId: clearOriginCountry
+        ? null
+        : originCountryId ?? this.originCountryId,
+    originCountryName: clearOriginCountry
+        ? null
+        : originCountryName ?? this.originCountryName,
     authenticityStatus: authenticityStatus ?? this.authenticityStatus,
     description: description ?? this.description,
     categoryIds: categoryIds ?? this.categoryIds,
     categoryNames: categoryNames ?? this.categoryNames,
-    primaryCategoryId: clearPrimaryCategory ? null : primaryCategoryId ?? this.primaryCategoryId,
+    primaryCategoryId: clearPrimaryCategory
+        ? null
+        : primaryCategoryId ?? this.primaryCategoryId,
     genderIds: genderIds ?? this.genderIds,
     failure: clearFailure ? null : failure ?? this.failure,
     productId: productId ?? this.productId,
@@ -107,9 +117,24 @@ class ProductWizardState extends Equatable {
 
   @override
   List<Object?> get props => [
-    step, status, name, modelCode, productTypeId, productTypeName, brandId,
-    brandName, originCountryId, originCountryName, authenticityStatus,
-    description, categoryIds, categoryNames, primaryCategoryId, genderIds,
-    failure, productId, slug,
+    step,
+    status,
+    name,
+    modelCode,
+    productTypeId,
+    productTypeName,
+    brandId,
+    brandName,
+    originCountryId,
+    originCountryName,
+    authenticityStatus,
+    description,
+    categoryIds,
+    categoryNames,
+    primaryCategoryId,
+    genderIds,
+    failure,
+    productId,
+    slug,
   ];
 }

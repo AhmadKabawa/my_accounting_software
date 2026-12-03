@@ -66,11 +66,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
     );
   }
 
-  CatalogLookup? _selected(
-    List<CatalogLookup> items,
-    int? id,
-    String? name,
-  ) {
+  CatalogLookup? _selected(List<CatalogLookup> items, int? id, String? name) {
     if (id == null) return null;
     for (final item in items) {
       if (item.id == id) return item;
@@ -116,98 +112,109 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   );
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<ProductHeaderSection, ProductHeaderState>(
-        bloc: _sections.header,
-        builder: (context, state) {
-          if (state.loading) return const AppSkeleton.tableRow(columns: 2);
-          if (state.failure != null) {
-            return Column(
-              children: [
-                InlineBanner(
-                  messageKey: state.failure!.messageKey,
-                  variant: InlineBannerVariant.error,
-                ),
-                AppButton(
-                  TemplateKeys.retry,
-                  variant: AppButtonVariant.text,
-                  onPressed: _sections.header.reload,
-                ),
-              ],
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppTextField(
-                controller: _name,
-                enabled: !widget.scope.readOnly,
-                labelKey: ProductBasicKeys.nameLabel,
-                inputFormatters: [LengthLimitingTextInputFormatter(250)],
-                onChanged: _sections.header.updateName,
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<ProductHeaderSection, ProductHeaderState>(
+    bloc: _sections.header,
+    builder: (context, state) {
+      if (state.loading) return const AppSkeleton.tableRow(columns: 2);
+      if (state.failure != null) {
+        return Column(
+          children: [
+            InlineBanner(
+              messageKey: state.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
+            AppButton(
+              TemplateKeys.retry,
+              variant: AppButtonVariant.text,
+              onPressed: _sections.header.reload,
+            ),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(
+            controller: _name,
+            enabled: !widget.scope.readOnly,
+            labelKey: ProductBasicKeys.nameLabel,
+            inputFormatters: [LengthLimitingTextInputFormatter(250)],
+            onChanged: _sections.header.updateName,
+          ),
+          SizedBox(height: context.ui.spacing.md),
+          _pair(
+            BasicLookupField(
+              labelKey: ProductBasicKeys.productTypeLabel,
+              cubit: _types,
+              value: _selected(
+                _types.state.items,
+                state.productTypeId,
+                state.productTypeName,
               ),
-              SizedBox(height: context.ui.spacing.md),
-              _pair(
-                BasicLookupField(
-                  labelKey: ProductBasicKeys.productTypeLabel,
-                  cubit: _types,
-                  value: _selected(_types.state.items, state.productTypeId, state.productTypeName),
-                  enabled: !state.typeLocked,
-                  readOnly: widget.scope.readOnly,
-                  clearable: false,
-                  onChanged: _changeType,
-                ),
-                BasicLookupField(
-                  labelKey: ProductBasicKeys.brandLabel,
-                  cubit: _brands,
-                  value: _selected(_brands.state.items, state.brandId, state.brandName),
-                  enabled: true,
-                  readOnly: widget.scope.readOnly,
-                  onChanged: (value) => _sections.header.updateBrand(
-                    value?.id,
-                    value?.name,
-                    null,
-                  ),
-                ),
+              enabled: !state.typeLocked,
+              readOnly: widget.scope.readOnly,
+              clearable: false,
+              onChanged: _changeType,
+            ),
+            BasicLookupField(
+              labelKey: ProductBasicKeys.brandLabel,
+              cubit: _brands,
+              value: _selected(
+                _brands.state.items,
+                state.brandId,
+                state.brandName,
               ),
-              if (state.typeLocked) ...[
-                SizedBox(height: context.ui.spacing.xs),
-                AppText(ProductBasicKeys.typeLockedReason, type: AppTextType.bodySmall),
-              ],
-              SizedBox(height: context.ui.spacing.md),
-              _pair(
-                BasicLookupField(
-                  labelKey: ProductBasicKeys.originCountryLabel,
-                  cubit: _countries,
-                  value: _selected(_countries.state.items, state.originCountryId, state.originCountryName),
-                  enabled: true,
-                  readOnly: widget.scope.readOnly,
-                  onChanged: (value) => _sections.header.updateOriginCountry(
-                    value?.id,
-                    value?.name,
-                  ),
-                ),
-                AppTextField(
-                  controller: _modelCode,
-                  enabled: !widget.scope.readOnly,
-                  labelKey: ProductBasicKeys.modelCodeLabel,
-                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
-                  textDirection: TextDirection.ltr,
-                  onChanged: _sections.header.updateModelCode,
-                ),
+              enabled: true,
+              readOnly: widget.scope.readOnly,
+              onChanged: (value) =>
+                  _sections.header.updateBrand(value?.id, value?.name, null),
+            ),
+          ),
+          if (state.typeLocked) ...[
+            SizedBox(height: context.ui.spacing.xs),
+            AppText(
+              ProductBasicKeys.typeLockedReason,
+              type: AppTextType.bodySmall,
+            ),
+          ],
+          SizedBox(height: context.ui.spacing.md),
+          _pair(
+            BasicLookupField(
+              labelKey: ProductBasicKeys.originCountryLabel,
+              cubit: _countries,
+              value: _selected(
+                _countries.state.items,
+                state.originCountryId,
+                state.originCountryName,
               ),
-              SizedBox(height: context.ui.spacing.md),
-              AppTextField(
-                controller: _description,
-                enabled: !widget.scope.readOnly,
-                labelKey: ProductBasicKeys.descriptionLabel,
-                maxLines: 3,
-                onChanged: _sections.header.updateDescription,
-              ),
-            ],
-          );
-        },
+              enabled: true,
+              readOnly: widget.scope.readOnly,
+              onChanged: (value) =>
+                  _sections.header.updateOriginCountry(value?.id, value?.name),
+            ),
+            AppTextField(
+              controller: _modelCode,
+              enabled: !widget.scope.readOnly,
+              labelKey: ProductBasicKeys.modelCodeLabel,
+              inputFormatters: [LengthLimitingTextInputFormatter(100)],
+              textDirection: TextDirection.ltr,
+              onChanged: _sections.header.updateModelCode,
+            ),
+          ),
+          SizedBox(height: context.ui.spacing.md),
+          AppTextField(
+            controller: _description,
+            enabled: !widget.scope.readOnly,
+            labelKey: ProductBasicKeys.descriptionLabel,
+            maxLines: 3,
+            onChanged: _sections.header.updateDescription,
+          ),
+        ],
       );
+    },
+  );
 
   @override
   void dispose() {

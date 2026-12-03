@@ -43,10 +43,9 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
 
   Future<void> search(String query) async {
     final request = ++_request;
-    emit(BasicLookupState(
-      status: BasicLookupStatus.loading,
-      items: state.items,
-    ));
+    emit(
+      BasicLookupState(status: BasicLookupStatus.loading, items: state.items),
+    );
     if (kind.isServerPaged) {
       final result = await _searchLookup(
         kind,
@@ -54,15 +53,19 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
       );
       if (isClosed || request != _request) return;
       result.fold(
-        (failure) => emit(BasicLookupState(
-          status: BasicLookupStatus.error,
-          items: state.items,
-          failure: failure,
-        )),
-        (page) => emit(BasicLookupState(
-          status: BasicLookupStatus.content,
-          items: page.items,
-        )),
+        (failure) => emit(
+          BasicLookupState(
+            status: BasicLookupStatus.error,
+            items: state.items,
+            failure: failure,
+          ),
+        ),
+        (page) => emit(
+          BasicLookupState(
+            status: BasicLookupStatus.content,
+            items: page.items,
+          ),
+        ),
       );
       return;
     }
@@ -72,23 +75,31 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
       if (isClosed || request != _request) return;
       final failure = result.fold<Failure?>((value) => value, (_) => null);
       if (failure != null) {
-        emit(BasicLookupState(
-          status: BasicLookupStatus.error,
-          items: state.items,
-          failure: failure,
-        ));
+        emit(
+          BasicLookupState(
+            status: BasicLookupStatus.error,
+            items: state.items,
+            failure: failure,
+          ),
+        );
         return;
       }
       _allItems = result.getOrElse(() => const []);
     }
     final term = query.trim().toLowerCase();
-    emit(BasicLookupState(
-      status: BasicLookupStatus.content,
-      items: term.isEmpty
-          ? _allItems
-          : _allItems.where((item) =>
-              item.name.toLowerCase().contains(term) ||
-              (item.code?.toLowerCase().contains(term) ?? false)).toList(),
-    ));
+    emit(
+      BasicLookupState(
+        status: BasicLookupStatus.content,
+        items: term.isEmpty
+            ? _allItems
+            : _allItems
+                  .where(
+                    (item) =>
+                        item.name.toLowerCase().contains(term) ||
+                        (item.code?.toLowerCase().contains(term) ?? false),
+                  )
+                  .toList(),
+      ),
+    );
   }
 }
