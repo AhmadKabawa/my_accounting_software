@@ -63,6 +63,20 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     );
   }
 
+  Future<void> reload() async {
+    emit(state.copyWith(loading: true));
+    final result = await loader.reload();
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(loading: false, failure: failure)),
+      (data) {
+        _baseline = _payloadFromData(data);
+        emit(_stateFromData(data));
+        onChanged?.call();
+      },
+    );
+  }
+
   Future<void> refreshTypeLock() async {
     final result = await loader.reload();
     if (isClosed) return;
