@@ -5,10 +5,22 @@ enum CatalogLookupKind {
   brands('brands'),
   countries('countries'),
   categories('categories'),
-  genders('genders');
+  genders('genders'),
+  colors('colors'),
+  units('units'),
+  ageGroups('age_groups'),
+  seasons('seasons'),
+  collections('collections'),
+  sports('sports'),
+  tags('tags'),
+  materials('materials'),
+  fabricTypes('fabric_types'),
+  careInstructions('care_instructions');
 
   const CatalogLookupKind(this.table);
   final String table;
+
+  bool get isServerPaged => this == brands || this == categories;
 }
 
 class CatalogLookup extends Equatable {
