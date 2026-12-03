@@ -9,12 +9,12 @@ class QuickAddCoordinator {
   const QuickAddCoordinator({
     required this.canManage,
     required this.launcher,
-    required this.openOwnerRoute,
+    required this.openOwnerRoute,\n    required this.refreshAfterReturn,
   });
 
   final bool canManage;
   final QuickCreateLauncher? launcher;
-  final QuickAddRoute openOwnerRoute;
+  final QuickAddRoute openOwnerRoute;\n  final Future<void> Function() refreshAfterReturn;
 
   Future<int?> add(CatalogLookupKind kind) async {
     if (!canManage) return null;
