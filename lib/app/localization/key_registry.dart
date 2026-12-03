@@ -65,6 +65,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_color_pick
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_wizard_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
@@ -144,6 +145,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductDetailsShellKeys.values,
   ...ProductPreviewKeys.values,
   ...ProductWizardKeys.values,
+  ...ProductWizardFailureKeys.values,
   ...ProductBasicKeys.values,
   ...ProductColorsKeys.values,
   ...ProductSizesKeys.values,
