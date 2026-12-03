@@ -1,2 +1,20 @@
-/// Composition hook reserved for the shared picker owner.
-void registerPickersDi() {}
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
+
+/// Registers the factory for a picker-local state owner.
+void registerPickersDi() {
+  sl.registerFactoryParam<LookupPickerCubit, CatalogLookupPickerParams, void>(
+    (params, _) => LookupPickerCubit(
+      searchLookup: sl<SearchCatalogLookupUseCase>(),
+      kind: params.kind,
+      selectedIds: params.selectedIds,
+    ),
+  );
+}
+
+class CatalogLookupPickerParams {
+  const CatalogLookupPickerParams(this.kind, {this.selectedIds = const {}});
+  final CatalogLookupKind kind;
+  final Set<int> selectedIds;
+}
