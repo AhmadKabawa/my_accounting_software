@@ -259,7 +259,7 @@ void main() {
     await events.close();
   });
 
-  testWidgets('ERP30 conflict offers reload and keeps edits until confirmed', (
+  testWidgets('ERP30 conflict reload confirmation resets the old section', (
     tester,
   ) async {
     final section = _Section();
@@ -286,6 +286,7 @@ void main() {
       coordinator: coordinator,
       onReloadConflict: () async {
         reloads++;
+        section.discard();
         return null;
       },
     );
@@ -300,7 +301,7 @@ void main() {
     await tester.tap(find.text('Reload and discard my changes').last);
     await tester.pumpAndSettle();
     expect(reloads, 1);
-    expect(section.isDirty, isTrue);
+    expect(section.isDirty, isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await coordinator.close();
@@ -364,6 +365,52 @@ void main() {
         }
       }
     }
+  });
+
+
+  testWidgets('ERP30 reload failure keeps edits and confirmation open', (
+    tester,
+  ) async {
+    final section = _Section();
+    final registry = ProductDraftRegistry()..register(section);
+    final events = ProductDetailsEvents();
+    final coordinator = ProductDraftCoordinatorCubit(
+      productId: 7,
+      saveProductDefinition: SaveProductDefinitionUseCase(
+        _Repository(
+          (_) async => Left(
+            ServerFailure(messageKey: ErpErrorKeys.productVersionConflict),
+          ),
+        ),
+      ),
+      registry: registry,
+      events: events,
+      cleanupStoragePaths: (_) async {},
+    );
+    coordinator.setBaseline(DateTime.utc(2026, 12, 1));
+    await coordinator.save();
+    await _pumpSaveBar(
+      tester,
+      coordinator: coordinator,
+      onReloadConflict: () async => ErrorKeys.network,
+    );
+
+    await tester.tap(find.text('Reload and discard my changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reload and discard my changes').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text(ErrorKeys.network.en), findsOneWidget);
+    expect(section.isDirty, isTrue);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(section.isDirty, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await coordinator.close();
+    await events.close();
   });
 
 }
