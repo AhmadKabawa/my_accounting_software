@@ -1,13 +1,427 @@
-import 'package:flutter/widgets.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_add_coordinator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/category_selection_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_multi_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_single_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
-class ProductWizardPage extends StatelessWidget {
+class ProductWizardPage extends StatefulWidget {
   const ProductWizardPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const ProductDetailsPlaceholder(
-    titleKey: ProductWizardKeys.pageTitle,
-    descriptionKey: ProductWizardKeys.pageDescription,
+  State<ProductWizardPage> createState() => _ProductWizardPageState();
+}
+
+class _ProductWizardPageState extends State<ProductWizardPage> {
+  late final ProductWizardCubit _wizard = sl<ProductWizardCubit>();
+  late final LookupPickerCubit _types = _picker(CatalogLookupKind.productTypes);
+  late final LookupPickerCubit _brands = _picker(CatalogLookupKind.brands);
+  late final LookupPickerCubit _countries = _picker(CatalogLookupKind.countries);
+  late final LookupPickerCubit _categories = _picker(CatalogLookupKind.categories);
+  late final LookupPickerCubit _genders = _picker(CatalogLookupKind.genders);
+  late final TextEditingController _name = TextEditingController();
+  late final TextEditingController _modelCode = TextEditingController();
+  late final TextEditingController _description = TextEditingController();
+  ProductDetailsScope? _scope;
+  bool _showValidation = false;
+
+  LookupPickerCubit _picker(CatalogLookupKind kind) => sl<LookupPickerCubit>(
+    param1: CatalogLookupPickerParams(kind),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _types.load();
+    _brands.load();
+    _countries.load();
+    _categories.load();
+    _genders.load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scope ??= ProductDetailsScope.fromAccess(
+      productId: null,
+      accessCubit: context.read<AccessCubit>(),
+      registry: ProductDraftRegistry(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _wizard.close();
+    _types.close();
+    _brands.close();
+    _countries.close();
+    _categories.close();
+    _genders.close();
+    _name.dispose();
+    _modelCode.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  QuickAddCoordinator? _quickAdd(LookupPickerCubit cubit) {
+    if (!(_scope?.canManage ?? false) ||
+        !sl.isRegistered<QuickCreateLauncher>()) {
+      return null;
+    }
+    return QuickAddCoordinator(
+      canManage: true,
+      launcher: sl<QuickCreateLauncher>(),
+      openOwnerRoute: (_) async {},
+      refreshAfterReturn: cubit.refresh,
+    );
+  }
+
+  WidgetBuilder? _addAction(
+    CatalogLookupKind kind,
+    LookupPickerCubit cubit,
+    ValueChanged<CatalogLookup?> onSelected,
+  ) {
+    final coordinator = _quickAdd(cubit);
+    if (coordinator == null) return null;
+    return (context) => Padding(
+      padding: EdgeInsets.only(top: context.ui.spacing.xs),
+      child: AppButton(
+        ProductWizardKeys.addNew,
+        size: AppButtonSize.small,
+        variant: AppButtonVariant.outline,
+        icon: AppIcons.add,
+        onPressed: () async {
+          final id = await coordinator.add(kind);
+          if (!context.mounted || id == null) return;
+          final found = cubit.state.items.where((item) => item.id == id);
+          if (found.isNotEmpty) onSelected(found.first);
+        },
+      ),
+    );
+  }
+
+  CatalogLookup? _selected(
+    List<CatalogLookup> items,
+    int? id,
+    String? name,
+  ) {
+    if (id == null) return null;
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return name == null ? null : CatalogLookup(id: id, name: name);
+  }
+
+  Widget _singlePicker({
+    required LookupPickerCubit cubit,
+    required int? selectedId,
+    required String? selectedName,
+    required ValueChanged<CatalogLookup?> onChanged,
+    WidgetBuilder? onAddNew,
+  }) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
+    bloc: cubit,
+    builder: (context, state) => LookupSinglePicker(
+      options: state.items,
+      value: _selected(state.items, selectedId, selectedName),
+      loading: state.status == LookupPickerStatus.loading ||
+          state.status == LookupPickerStatus.loadingMore,
+      enabled: !_wizard.state.isBusy,
+      errorKey: state.status == LookupPickerStatus.error
+          ? PickersKeys.loadFailed
+          : null,
+      onChanged: onChanged,
+      onQueryChanged: cubit.searchImmediately,
+      onAddNew: onAddNew,
+    ),
+  );
+
+  Widget _fieldPair(Widget first, Widget second) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth < 640) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            first,
+            SizedBox(height: context.ui.spacing.md),
+            second,
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: first),
+          SizedBox(width: context.ui.spacing.md),
+          Expanded(child: second),
+        ],
+      );
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = _scope;
+    if (scope == null || !scope.canManage) {
+      return Scaffold(
+        body: AppEmptyState(
+          icon: AppIcons.lock,
+          titleKey: ProductWizardKeys.permissionTitle,
+          descriptionKey: ProductWizardKeys.permissionDescription,
+        ),
+      );
+    }
+
+    return BlocProvider.value(
+      value: _wizard,
+      child: BlocListener<ProductWizardCubit, ProductWizardState>(
+        listener: (context, state) {
+          final productId = state.productId;
+          if (state.status == ProductWizardStatus.success && productId != null) {
+            context.go(
+              '${ProductsRoutes.productDetailsPath(productId)}?tab=colors',
+            );
+          }
+        },
+        child: Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(context.ui.spacing.lg),
+                  child: BlocBuilder<ProductWizardCubit, ProductWizardState>(
+                    builder: (context, state) {
+                      final step = state.step;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppText(ProductWizardKeys.pageTitle, type: AppTextType.titleLarge),
+                          SizedBox(height: context.ui.spacing.xs),
+                          AppText(ProductWizardKeys.pageDescription, type: AppTextType.bodyMedium),
+                          SizedBox(height: context.ui.spacing.lg),
+                          AppStepper(
+                            currentIndex: step,
+                            steps: const [
+                              AppStep(label: ProductWizardKeys.basicStep),
+                              AppStep(label: ProductWizardKeys.catalogStep),
+                            ],
+                            onStepTap: (index) {
+                              if (index == 0) _wizard.backToBasics();
+                            },
+                          ),
+                          SizedBox(height: context.ui.spacing.lg),
+                          if (_showValidation && step == 0)
+                            InlineBanner(
+                              messageKey: ProductWizardKeys.validationRequired,
+                              variant: InlineBannerVariant.warning,
+                            ),
+                          if (state.failure != null)
+                            InlineBanner(
+                              messageKey: state.failure!.messageKey,
+                              variant: InlineBannerVariant.error,
+                            ),
+                          AppCard(
+                            child: step == 0
+                                ? _buildBasics(state)
+                                : _buildCatalog(state),
+                          ),
+                          SizedBox(height: context.ui.spacing.lg),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (step == 1) ...[
+                                AppButton(
+                                  ProductWizardKeys.back,
+                                  variant: AppButtonVariant.outline,
+                                  onPressed: state.isBusy ? null : _wizard.backToBasics,
+                                ),
+                                SizedBox(width: context.ui.spacing.sm),
+                              ],
+                              AppButton(
+                                step == 0 ? ProductWizardKeys.next : ProductWizardKeys.create,
+                                isLoading: state.isBusy,
+                                onPressed: state.isBusy
+                                    ? null
+                                    : () {
+                                        if (step == 0) {
+                                          setState(() => _showValidation = !_wizard.continueToCategories());
+                                        } else {
+                                          _wizard.create();
+                                        }
+                                      },
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBasics(ProductWizardState state) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppText(ProductWizardKeys.basicStep, type: AppTextType.titleMedium),
+      SizedBox(height: context.ui.spacing.md),
+      AppTextField(
+        controller: _name,
+        labelKey: ProductWizardKeys.name,
+        onChanged: _wizard.updateName,
+      ),
+      SizedBox(height: context.ui.spacing.md),
+      _fieldPair(
+        _singlePicker(
+          cubit: _types,
+          selectedId: state.productTypeId,
+          selectedName: state.productTypeName,
+          onChanged: (value) => _wizard.selectProductType(value?.id, value?.name),
+        ),
+        _singlePicker(
+          cubit: _brands,
+          selectedId: state.brandId,
+          selectedName: state.brandName,
+          onChanged: (value) => _wizard.selectBrand(value?.id, value?.name),
+          onAddNew: _addAction(
+            CatalogLookupKind.brands,
+            _brands,
+            (value) => _wizard.selectBrand(value?.id, value?.name),
+          ),
+        ),
+      ),
+      SizedBox(height: context.ui.spacing.md),
+      _fieldPair(
+        _singlePicker(
+          cubit: _countries,
+          selectedId: state.originCountryId,
+          selectedName: state.originCountryName,
+          onChanged: (value) => _wizard.selectOriginCountry(value?.id, value?.name),
+          onAddNew: _addAction(
+            CatalogLookupKind.countries,
+            _countries,
+            (value) => _wizard.selectOriginCountry(value?.id, value?.name),
+          ),
+        ),
+        AppTextField(
+          controller: _modelCode,
+          labelKey: ProductWizardKeys.modelCode,
+          textDirection: TextDirection.ltr,
+          onChanged: _wizard.updateModelCode,
+        ),
+      ),
+      SizedBox(height: context.ui.spacing.md),
+      DropdownButtonFormField<String>(
+        initialValue: state.authenticityStatus,
+        decoration: InputDecoration(
+          labelText: ProductWizardKeys.authenticity.tr(context: context),
+        ),
+        items: [
+          DropdownMenuItem(
+            value: 'original',
+            child: AppText(ProductWizardKeys.original),
+          ),
+          DropdownMenuItem(
+            value: 'non_original',
+            child: AppText(ProductWizardKeys.nonOriginal),
+          ),
+          DropdownMenuItem(
+            value: 'unknown',
+            child: AppText(ProductWizardKeys.unknown),
+          ),
+        ],
+        onChanged: (value) {
+          if (value != null) _wizard.updateAuthenticityStatus(value);
+        },
+      ),
+      SizedBox(height: context.ui.spacing.md),
+      AppTextField(
+        controller: _description,
+        labelKey: ProductWizardKeys.description,
+        maxLines: 3,
+        onChanged: _wizard.updateDescription,
+      ),
+    ],
+  );
+
+  Widget _buildCatalog(ProductWizardState state) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppText(ProductWizardKeys.catalogStep, type: AppTextType.titleMedium),
+      SizedBox(height: context.ui.spacing.md),
+      AppText(ProductWizardKeys.categories, type: AppTextType.titleSmall),
+      SizedBox(height: context.ui.spacing.xs),
+      BlocBuilder<LookupPickerCubit, LookupPickerState>(
+        bloc: _categories,
+        builder: (context, lookupState) {
+          final selectedItems = state.categoryNames.entries
+              .map((entry) => CatalogLookup(id: entry.key, name: entry.value))
+              .toList(growable: false);
+          return CategorySelectionPicker(
+            options: lookupState.items,
+            selectedIds: state.categoryIds,
+            selectedItems: selectedItems,
+            categoryPaths: {
+              for (final item in lookupState.items) item.id: item.name,
+            },
+            primaryId: state.primaryCategoryId,
+            onPrimaryChanged: _wizard.setPrimaryCategory,
+            onChanged: (ids) {
+              final names = <int, String>{
+                ...state.categoryNames,
+                for (final item in lookupState.items)
+                  if (ids.contains(item.id)) item.id: item.name,
+              }..removeWhere((id, _) => !ids.contains(id));
+              _wizard.setCategories(ids, names, state.primaryCategoryId);
+            },
+            onQueryChanged: _categories.searchImmediately,
+            enabled: !state.isBusy,
+          );
+        },
+      ),
+      SizedBox(height: context.ui.spacing.lg),
+      AppText(ProductWizardKeys.genders, type: AppTextType.titleSmall),
+      SizedBox(height: context.ui.spacing.xs),
+      BlocBuilder<LookupPickerCubit, LookupPickerState>(
+        bloc: _genders,
+        builder: (context, lookupState) => LookupMultiPicker(
+          options: lookupState.items,
+          selectedIds: state.genderIds,
+          onChanged: _wizard.setGenders,
+          enabled: !state.isBusy,
+        ),
+      ),
+      SizedBox(height: context.ui.spacing.md),
+      AppText(ProductWizardKeys.sizingHint, type: AppTextType.bodySmall),
+    ],
   );
 }
