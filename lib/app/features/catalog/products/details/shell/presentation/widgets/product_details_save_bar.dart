@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
-import 'package:intl/intl.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -108,7 +107,6 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
           SaveStatus.error => ProductDetailsShellKeys.saveFailed,
           SaveStatus.idle => ProductDetailsShellKeys.unsavedChanges,
         };
-        final locale = Localizations.localeOf(context).toString();
         final updatedAt = state.updatedAt;
         final canSave = hasDirtyChanges &&
             state.status != SaveStatus.saving &&
@@ -170,7 +168,7 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
                             ),
                           if (updatedAt != null)
                             AppText.raw(
-                              '${ProductDetailsShellKeys.lastSaved.tr(context: context)}: ${DateFormat.yMd(locale).add_Hm().format(updatedAt.toLocal())}',
+                              '${ProductDetailsShellKeys.lastSaved.tr(context: context)}: ${'${MaterialLocalizations.of(context).formatMediumDate(updatedAt.toLocal())} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(updatedAt.toLocal()))}'}',
                               type: AppTextType.bodySmall,
                             ),
                         ],
