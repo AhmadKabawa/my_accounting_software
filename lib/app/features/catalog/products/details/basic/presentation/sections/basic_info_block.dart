@@ -44,12 +44,11 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   @override
   void initState() {
     super.initState();
-    _sections;
+    _subscription = _sections.header.stream.listen(_syncControllers);
+    _syncControllers(_sections.header.state);
     _types.load();
     _brands.load();
     _countries.load();
-    _subscription = _sections.header.stream.listen(_syncControllers);
-    _syncControllers(_sections.header.state);
   }
 
   void _syncControllers(ProductHeaderState state) {
