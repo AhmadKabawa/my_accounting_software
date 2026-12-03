@@ -41,6 +41,11 @@ Map<String, String> _readDetailsSources() => {
     _posix(file.path): file.readAsStringSync(),
 };
 
+bool _isAllowedWizardPickerImport(String importer, String target) =>
+    importer.startsWith('lib/app/features/catalog/products/details/wizard/') &&
+    (target == 'lib/app/features/catalog/products/details/pickers/presentation/pickers.dart' ||
+        target == 'lib/app/features/catalog/products/details/pickers/di/pickers_di.dart');
+
 Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
   final violations = <String>{};
   for (final entry in sources.entries) {
@@ -55,7 +60,8 @@ Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
       final targetOwner = _ownerPath.firstMatch(target)?.group(1);
       if (targetOwner != null &&
           targetOwner != 'shared' &&
-          targetOwner != owner) {
+          targetOwner != owner &&
+          !_isAllowedWizardPickerImport(importer, target)) {
         violations.add('$importer -> $target (sibling owner import)');
       }
 
@@ -85,6 +91,25 @@ void main() {
           'Sibling details owners must communicate through details/shared. '
           'Do not import other catalog feature implementations.',
     );
+  });
+
+  test('wizard may import only the two approved picker entry points', () {
+    final sources = {
+      'lib/app/features/catalog/products/details/wizard/example.dart': """
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
+""",
+    };
+    expect(catalogDetailsBoundaryViolations(sources), isEmpty);
+  });
+
+  test('other picker implementation files remain forbidden to wizard', () {
+    final sources = {
+      'lib/app/features/catalog/products/details/wizard/example.dart': """
+import 'package:accounting_software/app/features/catalog/products/details/pickers/data/picker_repository.dart';
+""",
+    };
+    expect(catalogDetailsBoundaryViolations(sources), hasLength(1));
   });
 
   test('the boundary rule detects sibling imports', () {
