@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 abstract interface class CatalogLookupRemoteDataSource {
-  Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind);
+  Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind);\n  Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(CatalogLookupKind kind);
 }
 
 class CatalogLookupRemoteDataSourceImpl
