@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -10,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
@@ -19,6 +21,7 @@ class ProductDetailsPageContent extends StatelessWidget {
     required this.location,
     required this.stage,
     required this.blocks,
+    required this.stageBlocks,
     required this.scope,
     required this.coordinator,
     required this.dirtyStages,
@@ -32,6 +35,7 @@ class ProductDetailsPageContent extends StatelessWidget {
   final ProductDetailsLocation location;
   final ProductStage stage;
   final List<ProductBlockSpec> blocks;
+  final List<ProductBlockSpec> stageBlocks;
   final ProductDetailsScope scope;
   final ProductDraftCoordinatorCubit coordinator;
   final Set<ProductStage> dirtyStages;
@@ -42,11 +46,11 @@ class ProductDetailsPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= 1200;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 1200;
             final content = ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: ScreenEngine.maxContentWidth(context),
@@ -65,7 +69,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                           ),
                           AppBreadcrumbItem(
                             label: ProductDetailsShellKeys.productsLabel,
-                            onTap: () => context.go('/catalog/products'),
+                            onTap: () => context.go(ProductsRoutes.products.path),
                           ),
                           AppBreadcrumbItem.text(label: summary.name),
                         ],
@@ -94,7 +98,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                     if (stage == ProductStage.identity)
                       ProductDetailsStageGroups(
                         selected: groupFor(location),
-                        blocks: blocks,
+                        blocks: stageBlocks,
                         onSelected: (section, anchor) => onNavigate(
                           ProductDetailsLocation(
                             tab: section == null
