@@ -10,6 +10,15 @@ on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
+    inputs:
+      test_suite:
+        description: 'Choose a focused test suite or the full suite'
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - p5-colors
 
 permissions:
   contents: write
@@ -68,5 +77,14 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
+      - name: Run focused P5 colors tests
+        if: github.event_name == 'workflow_dispatch' && inputs.test_suite == 'p5-colors'
+        run: |
+          flutter test test/features/catalog/products/details/colors
+          flutter test test/features/catalog/products/details/shared/product_details_contracts_test.dart
+          flutter test test/features/catalog/products/details/shell/product_details_scope_lifecycle_test.dart
+          flutter test test/architecture/catalog_details_boundaries_test.dart
+
       - name: Run all tests
+        if: github.event_name != 'workflow_dispatch' || inputs.test_suite == 'all'
         run: flutter test
