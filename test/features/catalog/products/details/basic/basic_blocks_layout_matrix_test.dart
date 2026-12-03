@@ -21,7 +21,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
-import 'package:accounting_software/test/helpers/localized_app.dart';
+import '../../../../../helpers/localized_app.dart';
 
 class _BasicSectionsRepository implements BasicSectionsRepository {
   @override
