@@ -29,7 +29,7 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
         // The hub is already closing this subscription. Calling close() here
         // would await cancel() on the same onDone callback and deadlock.
         _previewSubscription = null;
-        unawaited(_closeOnce());
+        unawaited(close());
       },
     );
   }
@@ -288,13 +288,16 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
     return true;
   }
 
-  Future<void> _closeOnce() => _closeFuture ??= super.close();
-
   @override
-  Future<void> close() async {
+  Future<void> close() {
+    final existing = _closeFuture;
+    if (existing != null) return existing;
     final subscription = _previewSubscription;
     _previewSubscription = null;
-    await subscription?.cancel();
-    await _closeOnce();
+    final closing = subscription == null
+        ? super.close()
+        : subscription.cancel().then((_) => super.close());
+    _closeFuture = closing;
+    return closing;
   }
 }
