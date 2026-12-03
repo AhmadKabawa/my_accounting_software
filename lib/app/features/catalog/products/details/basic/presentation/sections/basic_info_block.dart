@@ -154,6 +154,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                   value: _selected(_types.state.items, state.productTypeId, state.productTypeName),
                   enabled: !state.typeLocked,
                   readOnly: widget.scope.readOnly,
+                  clearable: false,
                   onChanged: _changeType,
                 ),
                 BasicLookupField(
