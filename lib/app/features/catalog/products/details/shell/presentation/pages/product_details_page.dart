@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -288,7 +289,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     ),
                     BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
                       bloc: _coordinator,
-                      builder: (context, state) => _ProductStageNavigation(
+                      builder: (context, _) => _ProductStageNavigation(
                         selected: stage,
                         dirtyStages: _dirtyStages(),
                         onSelected: (value) => _navigate(
@@ -427,8 +428,9 @@ class _BlockList extends StatelessWidget {
   final Map<String, GlobalKey> anchorKeys;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    children: [
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      children: [
       for (final block in blocks)
         ProductBlockFrame(
           key: anchorKeys.putIfAbsent(block.anchorId, GlobalKey.new),
@@ -499,8 +501,8 @@ class _StageLabel extends StatelessWidget {
         SizedBox(width: context.ui.spacing.xs),
         Icon(
           Icons.circle,
-          size: context.ui.icon.size(AppIconSize.xs),
-          color: context.ui.theme.colors.warning,
+          size: context.ui.icon.size(AppIconSize.sm),
+          color: context.ui.theme.semanticColors.warning,
         ),
       ],
     ],
