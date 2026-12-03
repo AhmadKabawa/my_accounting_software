@@ -110,6 +110,33 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
     );
   }
 
+  Future<void> reload() async {
+    emit(state.copyWith(loading: true));
+    final result = await loader.reload();
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(loading: false, failure: failure)),
+      (data) {
+        final ids = data.categories.map((item) => item.id).toSet();
+        final names = {for (final item in data.categories) item.id: item.name};
+        final genderIds = data.genders.map((item) => item.id).toSet();
+        _baselineCategoryIds = ids;
+        _baselineGenderIds = genderIds;
+        _baselinePrimaryId = data.primaryCategoryId;
+        emit(ProductCategoriesState(
+          loading: false,
+          categories: data.categories,
+          genders: data.genders,
+          categoryIds: ids,
+          categoryNames: names,
+          genderIds: genderIds,
+          primaryCategoryId: data.primaryCategoryId,
+        ));
+        onChanged?.call();
+      },
+    );
+  }
+
   void setCategories(
     Set<int> ids,
     Map<int, String> names,
