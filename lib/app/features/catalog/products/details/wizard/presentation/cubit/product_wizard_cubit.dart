@@ -97,7 +97,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   }
 
   void backToBasics() {
-    if (!state.isBusy) emit(state.copyWith(step: 0, clearFailure: true));
+    if (!state.isBusy) emit(state.copyWith(step: 0, status: ProductWizardStatus.initial, clearFailure: true));
   }
 
   Future<void> create() async {
