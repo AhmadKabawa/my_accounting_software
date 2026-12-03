@@ -67,45 +67,54 @@ void main() {
     cubit.close();
   });
 
-  test('retries only slug collisions and sends the required category data', () async {
-    final repository = _DraftRepository(conflictsBeforeSuccess: 2);
-    final cubit = createCubit(repository);
-    cubit.updateName('Jacket');
-    cubit.updateModelCode('J-100');
-    cubit.selectProductType(3, 'Outerwear');
-    cubit.selectBrand(7, 'VAUDE');
-    expect(cubit.continueToCategories(), isTrue);
-    cubit.setCategories({10, 11}, {10: 'Men', 11: 'Women'}, 10);
-    cubit.setGenders({1, 2});
+  test(
+    'retries only slug collisions and sends the required category data',
+    () async {
+      final repository = _DraftRepository(conflictsBeforeSuccess: 2);
+      final cubit = createCubit(repository);
+      cubit.updateName('Jacket');
+      cubit.updateModelCode('J-100');
+      cubit.selectProductType(3, 'Outerwear');
+      cubit.selectBrand(7, 'VAUDE');
+      expect(cubit.continueToCategories(), isTrue);
+      cubit.setCategories({10, 11}, {10: 'Men', 11: 'Women'}, 10);
+      cubit.setGenders({1, 2});
 
-    await cubit.create();
+      await cubit.create();
 
-    expect(repository.calls, 3);
-    final slugs = repository.commands
-        .map((command) => command.header['slug'])
-        .toSet();
-    expect(slugs, hasLength(3));
-    for (final command in repository.commands) {
-      expect(command.header.containsKey('status'), isFalse);
-      expect(command.header['product_type_id'], 3);
-      expect(command.toJson()['p_copy_size_groups'], isTrue);
-      expect(command.toJson()['p_copy_sizes'], isFalse);
-      expect(command.categories.where((item) => item['is_primary'] == true).length, 1);
-    }
-    expect(cubit.state.status, ProductWizardStatus.success);
-    expect(cubit.state.productId, 91);
-    await cubit.close();
-  });
+      expect(repository.calls, 3);
+      final slugs = repository.commands
+          .map((command) => command.header['slug'])
+          .toSet();
+      expect(slugs, hasLength(3));
+      for (final command in repository.commands) {
+        expect(command.header.containsKey('status'), isFalse);
+        expect(command.header['product_type_id'], 3);
+        expect(command.toJson()['p_copy_size_groups'], isTrue);
+        expect(command.toJson()['p_copy_sizes'], isFalse);
+        expect(
+          command.categories.where((item) => item['is_primary'] == true).length,
+          1,
+        );
+      }
+      expect(cubit.state.status, ProductWizardStatus.success);
+      expect(cubit.state.productId, 91);
+      await cubit.close();
+    },
+  );
 
-  test('does not issue duplicate create calls while creation is in flight', () async {
-    final repository = _DraftRepository();
-    final cubit = createCubit(repository);
-    cubit.updateName('Jacket');
-    cubit.selectProductType(3, 'Outerwear');
-    cubit.continueToCategories();
+  test(
+    'does not issue duplicate create calls while creation is in flight',
+    () async {
+      final repository = _DraftRepository();
+      final cubit = createCubit(repository);
+      cubit.updateName('Jacket');
+      cubit.selectProductType(3, 'Outerwear');
+      cubit.continueToCategories();
 
-    await Future.wait([cubit.create(), cubit.create()]);
-    expect(repository.calls, 1);
-    await cubit.close();
-  });
+      await Future.wait([cubit.create(), cubit.create()]);
+      expect(repository.calls, 1);
+      await cubit.close();
+    },
+  );
 }

@@ -14,11 +14,12 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-typedef WizardAddActionBuilder = WidgetBuilder? Function(
-  CatalogLookupKind kind,
-  LookupPickerCubit cubit,
-  ValueChanged<CatalogLookup?> onSelected,
-);
+typedef WizardAddActionBuilder =
+    WidgetBuilder? Function(
+      CatalogLookupKind kind,
+      LookupPickerCubit cubit,
+      ValueChanged<CatalogLookup?> onSelected,
+    );
 
 class ProductWizardBasicsStep extends StatelessWidget {
   const ProductWizardBasicsStep({
@@ -72,13 +73,15 @@ class ProductWizardBasicsStep extends StatelessWidget {
           children: [
             if (pickerState.status == LookupPickerStatus.error)
               InlineBanner(
-                messageKey: pickerState.failure?.messageKey ?? PickersKeys.loadFailed,
+                messageKey:
+                    pickerState.failure?.messageKey ?? PickersKeys.loadFailed,
                 variant: InlineBannerVariant.error,
               ),
             LookupSinglePicker(
               options: pickerState.items,
               value: _selected(pickerState.items, selectedId, selectedName),
-              loading: pickerState.status == LookupPickerStatus.loading ||
+              loading:
+                  pickerState.status == LookupPickerStatus.loading ||
                   pickerState.status == LookupPickerStatus.loadingMore,
               enabled: !state.isBusy,
               errorKey: pickerState.status == LookupPickerStatus.error
@@ -150,7 +153,8 @@ class ProductWizardBasicsStep extends StatelessWidget {
           cubit: types,
           selectedId: state.productTypeId,
           selectedName: state.productTypeName,
-          onChanged: (value) => wizard.selectProductType(value?.id, value?.name),
+          onChanged: (value) =>
+              wizard.selectProductType(value?.id, value?.name),
           onAddNew: addAction(
             CatalogLookupKind.productTypes,
             types,
@@ -180,7 +184,8 @@ class ProductWizardBasicsStep extends StatelessWidget {
           cubit: countries,
           selectedId: state.originCountryId,
           selectedName: state.originCountryName,
-          onChanged: (value) => wizard.selectOriginCountry(value?.id, value?.name),
+          onChanged: (value) =>
+              wizard.selectOriginCountry(value?.id, value?.name),
           onAddNew: addAction(
             CatalogLookupKind.countries,
             countries,
@@ -204,9 +209,18 @@ class ProductWizardBasicsStep extends StatelessWidget {
         enabled: !state.isBusy,
         selected: {state.authenticityStatus},
         options: [
-          AppChipOption(value: 'original', label: ProductWizardKeys.original.tr(context: context)),
-          AppChipOption(value: 'non_original', label: ProductWizardKeys.nonOriginal.tr(context: context)),
-          AppChipOption(value: 'unknown', label: ProductWizardKeys.unknown.tr(context: context)),
+          AppChipOption(
+            value: 'original',
+            label: ProductWizardKeys.original.tr(context: context),
+          ),
+          AppChipOption(
+            value: 'non_original',
+            label: ProductWizardKeys.nonOriginal.tr(context: context),
+          ),
+          AppChipOption(
+            value: 'unknown',
+            label: ProductWizardKeys.unknown.tr(context: context),
+          ),
         ],
         onChanged: (values) {
           if (values.isNotEmpty) wizard.updateAuthenticityStatus(values.first);

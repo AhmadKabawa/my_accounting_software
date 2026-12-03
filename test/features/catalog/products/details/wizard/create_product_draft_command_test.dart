@@ -26,28 +26,33 @@ void main() {
     expect((json['p_header'] as Map).containsKey('status'), isFalse);
   });
 
-  test('rejects unknown keys, missing required values, and multiple primaries', () {
-    expect(
-      () => CreateProductDraftCommand(
-        header: const {'name': 'Product', 'product_type_id': 1, 'status': 'draft'},
-      ),
-      throwsArgumentError,
-    );
-    expect(
-      () => CreateProductDraftCommand(
-        header: const {'name': 'Product'},
-      ),
-      throwsArgumentError,
-    );
-    expect(
-      () => CreateProductDraftCommand(
-        header: const {'name': 'Product', 'product_type_id': 1},
-        categories: const [
-          {'category_id': 1, 'is_primary': true},
-          {'category_id': 2, 'is_primary': true},
-        ],
-      ),
-      throwsArgumentError,
-    );
-  });
+  test(
+    'rejects unknown keys, missing required values, and multiple primaries',
+    () {
+      expect(
+        () => CreateProductDraftCommand(
+          header: const {
+            'name': 'Product',
+            'product_type_id': 1,
+            'status': 'draft',
+          },
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => CreateProductDraftCommand(header: const {'name': 'Product'}),
+        throwsArgumentError,
+      );
+      expect(
+        () => CreateProductDraftCommand(
+          header: const {'name': 'Product', 'product_type_id': 1},
+          categories: const [
+            {'category_id': 1, 'is_primary': true},
+            {'category_id': 2, 'is_primary': true},
+          ],
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
 }

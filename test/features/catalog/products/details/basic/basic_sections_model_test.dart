@@ -29,11 +29,20 @@ void main() {
         },
       ],
       'product_genders': [
-        {'gender_id': 21, 'genders': {'id': 21, 'name': 'Men'}},
+        {
+          'gender_id': 21,
+          'genders': {'id': 21, 'name': 'Men'},
+        },
       ],
-      'product_variants': [{'count': 1}],
-      'product_attribute_values': [{'count': 0}],
-      'product_option_values': [{'count': 2}],
+      'product_variants': [
+        {'count': 1},
+      ],
+      'product_attribute_values': [
+        {'count': 0},
+      ],
+      'product_option_values': [
+        {'count': 2},
+      ],
     });
 
     expect(data.productTypeName, 'Shirt');

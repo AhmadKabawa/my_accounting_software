@@ -79,25 +79,23 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
         _baselineCategoryIds = ids;
         _baselineGenderIds = genderIds;
         _baselinePrimaryId = data.primaryCategoryId;
-        emit(ProductCategoriesState(
-          loading: false,
-          categories: data.categories,
-          genders: data.genders,
-          categoryIds: ids,
-          categoryNames: names,
-          genderIds: genderIds,
-          primaryCategoryId: data.primaryCategoryId,
-        ));
+        emit(
+          ProductCategoriesState(
+            loading: false,
+            categories: data.categories,
+            genders: data.genders,
+            categoryIds: ids,
+            categoryNames: names,
+            genderIds: genderIds,
+            primaryCategoryId: data.primaryCategoryId,
+          ),
+        );
         onChanged?.call();
       },
     );
   }
 
-  void setCategories(
-    Set<int> ids,
-    Map<int, String> names,
-    int? primaryId,
-  ) {
+  void setCategories(Set<int> ids, Map<int, String> names, int? primaryId) {
     final resolvedPrimary = primaryId != null && ids.contains(primaryId)
         ? primaryId
         : (ids.isEmpty ? null : ids.first);

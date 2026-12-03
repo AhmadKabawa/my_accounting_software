@@ -40,17 +40,17 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   bool _allowPop = false;
   final ProductWizardUnsavedGuard _guard = ProductWizardUnsavedGuard();
 
-  bool get _hasInput => _initialized && (
-    _wizard.state.name.trim().isNotEmpty ||
-    _wizard.state.modelCode.trim().isNotEmpty ||
-    _wizard.state.description.trim().isNotEmpty ||
-    _wizard.state.productTypeId != null ||
-    _wizard.state.brandId != null ||
-    _wizard.state.originCountryId != null ||
-    _wizard.state.categoryIds.isNotEmpty ||
-    _wizard.state.genderIds.isNotEmpty ||
-    _wizard.state.authenticityStatus != 'unknown'
-  );
+  bool get _hasInput =>
+      _initialized &&
+      (_wizard.state.name.trim().isNotEmpty ||
+          _wizard.state.modelCode.trim().isNotEmpty ||
+          _wizard.state.description.trim().isNotEmpty ||
+          _wizard.state.productTypeId != null ||
+          _wizard.state.brandId != null ||
+          _wizard.state.originCountryId != null ||
+          _wizard.state.categoryIds.isNotEmpty ||
+          _wizard.state.genderIds.isNotEmpty ||
+          _wizard.state.authenticityStatus != 'unknown');
 
   Future<bool> _confirmDiscard() async {
     if (!_hasInput) return true;
@@ -95,9 +95,8 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     discard: _discardInputs,
   );
 
-  LookupPickerCubit _picker(CatalogLookupKind kind) => sl<LookupPickerCubit>(
-    param1: CatalogLookupPickerParams(kind),
-  );
+  LookupPickerCubit _picker(CatalogLookupKind kind) =>
+      sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(kind));
 
   @override
   void didChangeDependencies() {

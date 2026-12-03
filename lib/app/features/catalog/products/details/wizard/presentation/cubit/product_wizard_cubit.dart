@@ -20,10 +20,34 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   final GetProductBrandSlugUseCase _getBrandSlug;
   final ProductSlugGenerator _slugGenerator;
 
-  void updateName(String value) => emit(state.copyWith(name: value, status: ProductWizardStatus.initial, clearFailure: true));
-  void updateModelCode(String value) => emit(state.copyWith(modelCode: value, status: ProductWizardStatus.initial, clearFailure: true));
-  void updateDescription(String value) => emit(state.copyWith(description: value, status: ProductWizardStatus.initial, clearFailure: true));
-  void updateAuthenticityStatus(String value) => emit(state.copyWith(authenticityStatus: value, status: ProductWizardStatus.initial, clearFailure: true));
+  void updateName(String value) => emit(
+    state.copyWith(
+      name: value,
+      status: ProductWizardStatus.initial,
+      clearFailure: true,
+    ),
+  );
+  void updateModelCode(String value) => emit(
+    state.copyWith(
+      modelCode: value,
+      status: ProductWizardStatus.initial,
+      clearFailure: true,
+    ),
+  );
+  void updateDescription(String value) => emit(
+    state.copyWith(
+      description: value,
+      status: ProductWizardStatus.initial,
+      clearFailure: true,
+    ),
+  );
+  void updateAuthenticityStatus(String value) => emit(
+    state.copyWith(
+      authenticityStatus: value,
+      status: ProductWizardStatus.initial,
+      clearFailure: true,
+    ),
+  );
 
   void selectProductType(int? id, String? name) => emit(
     state.copyWith(
@@ -58,20 +82,25 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   void setCategories(Set<int> ids, Map<int, String> names, int? primaryId) {
     final resolvedPrimary = ids.isEmpty
         ? null
-        : (primaryId != null && ids.contains(primaryId) ? primaryId : ids.first);
-    emit(state.copyWith(
-      categoryIds: ids,
-      categoryNames: names,
-      primaryCategoryId: resolvedPrimary,
-      clearPrimaryCategory: resolvedPrimary == null,
-      status: ProductWizardStatus.initial,
-      clearFailure: true,
-    ));
+        : (primaryId != null && ids.contains(primaryId)
+              ? primaryId
+              : ids.first);
+    emit(
+      state.copyWith(
+        categoryIds: ids,
+        categoryNames: names,
+        primaryCategoryId: resolvedPrimary,
+        clearPrimaryCategory: resolvedPrimary == null,
+        status: ProductWizardStatus.initial,
+        clearFailure: true,
+      ),
+    );
   }
 
   void setPrimaryCategory(int? id) {
     if (id != null && !state.categoryIds.contains(id)) return;
-    final resolved = id ?? (state.categoryIds.isEmpty ? null : state.categoryIds.first);
+    final resolved =
+        id ?? (state.categoryIds.isEmpty ? null : state.categoryIds.first);
     emit(
       state.copyWith(
         primaryCategoryId: resolved,
@@ -82,7 +111,13 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     );
   }
 
-  void setGenders(Set<int> ids) => emit(state.copyWith(genderIds: ids, status: ProductWizardStatus.initial, clearFailure: true));
+  void setGenders(Set<int> ids) => emit(
+    state.copyWith(
+      genderIds: ids,
+      status: ProductWizardStatus.initial,
+      clearFailure: true,
+    ),
+  );
 
   bool continueToCategories() {
     if (state.isBusy) return false;
@@ -92,19 +127,38 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       emit(state.copyWith(status: ProductWizardStatus.validationError));
       return false;
     }
-    emit(state.copyWith(step: 1, status: ProductWizardStatus.initial, clearFailure: true));
+    emit(
+      state.copyWith(
+        step: 1,
+        status: ProductWizardStatus.initial,
+        clearFailure: true,
+      ),
+    );
     return true;
   }
 
   void backToBasics() {
-    if (!state.isBusy) emit(state.copyWith(step: 0, status: ProductWizardStatus.initial, clearFailure: true));
+    if (!state.isBusy)
+      emit(
+        state.copyWith(
+          step: 0,
+          status: ProductWizardStatus.initial,
+          clearFailure: true,
+        ),
+      );
   }
 
   Future<void> create() async {
-    if (state.isBusy || state.name.trim().isEmpty || state.name.trim().length > 250 ||
-        state.productTypeId == null || state.step != 1) return;
+    if (state.isBusy ||
+        state.name.trim().isEmpty ||
+        state.name.trim().length > 250 ||
+        state.productTypeId == null ||
+        state.step != 1)
+      return;
 
-    emit(state.copyWith(status: ProductWizardStatus.creating, clearFailure: true));
+    emit(
+      state.copyWith(status: ProductWizardStatus.creating, clearFailure: true),
+    );
     String? brandSlug;
     final brandId = state.brandId;
     if (brandId != null) {
@@ -112,7 +166,12 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       if (isClosed) return;
       final slugFailure = slugResult.fold((failure) => failure, (_) => null);
       if (slugFailure != null) {
-        emit(state.copyWith(status: ProductWizardStatus.failure, failure: slugFailure));
+        emit(
+          state.copyWith(
+            status: ProductWizardStatus.failure,
+            failure: slugFailure,
+          ),
+        );
         return;
       }
       brandSlug = slugResult.fold((_) => null, (value) => value);
@@ -121,11 +180,14 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     final baseHeader = <String, Object?>{
       'name': state.name.trim(),
       'product_type_id': state.productTypeId!,
-      if (state.modelCode.trim().isNotEmpty) 'model_code': state.modelCode.trim(),
+      if (state.modelCode.trim().isNotEmpty)
+        'model_code': state.modelCode.trim(),
       if (state.brandId != null) 'brand_id': state.brandId,
-      if (state.originCountryId != null) 'origin_country_id': state.originCountryId,
+      if (state.originCountryId != null)
+        'origin_country_id': state.originCountryId,
       'authenticity_status': state.authenticityStatus,
-      if (state.description.trim().isNotEmpty) 'description': state.description.trim(),
+      if (state.description.trim().isNotEmpty)
+        'description': state.description.trim(),
     };
 
     for (var attempt = 0; attempt < 3; attempt++) {
@@ -150,15 +212,19 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       if (failure == null) {
         final created = result.fold((_) => null, (value) => value);
         if (created == null) return;
-        emit(state.copyWith(
-          status: ProductWizardStatus.success,
-          productId: created.productId,
-          slug: created.slug,
-        ));
+        emit(
+          state.copyWith(
+            status: ProductWizardStatus.success,
+            productId: created.productId,
+            slug: created.slug,
+          ),
+        );
         return;
       }
       if (failure is! ProductSlugConflictFailure || attempt == 2) {
-        emit(state.copyWith(status: ProductWizardStatus.failure, failure: failure));
+        emit(
+          state.copyWith(status: ProductWizardStatus.failure, failure: failure),
+        );
         return;
       }
     }

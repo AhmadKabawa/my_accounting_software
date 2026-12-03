@@ -113,17 +113,17 @@ void main() {
     expect(repository.calls, 1);
   });
 
-  test('identity preview publishes the exact P4 keys and R10 steps 1 and 2', () async {
-    final slices = <ProductPreviewSlice>[];
-    final subscription = previewHub.stream.listen(slices.add);
-    final sections = BasicSections.ensure(scope);
-    await sections.header.loader.load();
-    await Future<void>.delayed(Duration.zero);
+  test(
+    'identity preview publishes the exact P4 keys and R10 steps 1 and 2',
+    () async {
+      final slices = <ProductPreviewSlice>[];
+      final subscription = previewHub.stream.listen(slices.add);
+      final sections = BasicSections.ensure(scope);
+      await sections.header.loader.load();
+      await Future<void>.delayed(Duration.zero);
 
-    final identity = slices.whereType<IdentityPreviewSlice>().last.values;
-    expect(
-      identity.keys.toSet(),
-      {
+      final identity = slices.whereType<IdentityPreviewSlice>().last.values;
+      expect(identity.keys.toSet(), {
         'name',
         'model_code',
         'description',
@@ -133,18 +133,18 @@ void main() {
         'gender_ids',
         'category_ids',
         'primary_category_id',
-      },
-    );
-    final steps = slices.whereType<StepStatusSlice>().map((slice) => slice.step);
-    expect(steps, containsAll([1, 2]));
-    expect(sections.header.state.typeLocked, isTrue);
-    final originalType = sections.header.state.productTypeId;
-    sections.header.updateProductType(99, 'Changed type');
-    expect(sections.header.state.productTypeId, originalType);
-    await subscription.cancel();
-  });
-
-
+      });
+      final steps = slices.whereType<StepStatusSlice>().map(
+        (slice) => slice.step,
+      );
+      expect(steps, containsAll([1, 2]));
+      expect(sections.header.state.typeLocked, isTrue);
+      final originalType = sections.header.state.productTypeId;
+      sections.header.updateProductType(99, 'Changed type');
+      expect(sections.header.state.productTypeId, originalType);
+      await subscription.cancel();
+    },
+  );
 
   test('header validates required name and Slug.pattern', () async {
     final header = BasicSections.ensure(scope).header;
@@ -195,74 +195,73 @@ void main() {
     expect(header.state.typeLocked, isFalse);
   });
 
-  test('header payload excludes server-owned fields and retains edits during save', () async {
-    final header = BasicSections.ensure(scope).header;
-    await header.loader.load();
-    await Future<void>.delayed(Duration.zero);
-    header.updateName('Submitted name');
-    final submitted = header.buildPayload();
-    final headerPayload = submitted['header']! as Map<String, Object?>;
+  test(
+    'header payload excludes server-owned fields and retains edits during save',
+    () async {
+      final header = BasicSections.ensure(scope).header;
+      await header.loader.load();
+      await Future<void>.delayed(Duration.zero);
+      header.updateName('Submitted name');
+      final submitted = header.buildPayload();
+      final headerPayload = submitted['header']! as Map<String, Object?>;
 
-    expect(headerPayload.keys.toSet(), {
-      'name',
-      'slug',
-      'product_type_id',
-      'brand_id',
-      'origin_country_id',
-      'authenticity_status',
-      'description',
-      'model_code',
-    });
-    expect(headerPayload.keys, isNot(contains('status')));
-    expect(headerPayload.keys, isNot(contains('variant_key')));
-    expect(headerPayload.keys, isNot(contains('updated_at')));
+      expect(headerPayload.keys.toSet(), {
+        'name',
+        'slug',
+        'product_type_id',
+        'brand_id',
+        'origin_country_id',
+        'authenticity_status',
+        'description',
+        'model_code',
+      });
+      expect(headerPayload.keys, isNot(contains('status')));
+      expect(headerPayload.keys, isNot(contains('variant_key')));
+      expect(headerPayload.keys, isNot(contains('updated_at')));
 
-    header.updateName('Edited during save');
-    header.onSaved(_savedResult(), submittedPayload: submitted);
-    expect(header.isDirty, isTrue);
-    expect(header.state.name, 'Edited during save');
+      header.updateName('Edited during save');
+      header.onSaved(_savedResult(), submittedPayload: submitted);
+      expect(header.isDirty, isTrue);
+      expect(header.state.name, 'Edited during save');
 
-    header.updateBrand(8, 'New brand', 'new-brand');
-    header.updateOriginCountry(9, 'France');
-    final submittedWithReferences = header.buildPayload();
-    header.updateBrand(10, 'Changed during save', 'changed');
-    header.updateOriginCountry(10, 'Italy');
-    header.onSaved(
-      _savedResult(),
-      submittedPayload: submittedWithReferences,
-    );
-    header.discard();
-    expect(header.state.brandId, 8);
-    expect(header.state.brandName, 'New brand');
-    expect(header.state.brandSlug, 'new-brand');
-    expect(header.state.originCountryId, 9);
-    expect(header.state.originCountryName, 'France');
-  });
+      header.updateBrand(8, 'New brand', 'new-brand');
+      header.updateOriginCountry(9, 'France');
+      final submittedWithReferences = header.buildPayload();
+      header.updateBrand(10, 'Changed during save', 'changed');
+      header.updateOriginCountry(10, 'Italy');
+      header.onSaved(_savedResult(), submittedPayload: submittedWithReferences);
+      header.discard();
+      expect(header.state.brandId, 8);
+      expect(header.state.brandName, 'New brand');
+      expect(header.state.brandSlug, 'new-brand');
+      expect(header.state.originCountryId, 9);
+      expect(header.state.originCountryName, 'France');
+    },
+  );
 
-  test('categories section emits both required top-level payload keys', () async {
-    final categories = BasicSections.ensure(scope).categories;
-    await categories.loader.load();
-    await Future<void>.delayed(Duration.zero);
-    categories.setCategories(
-      {11, 12},
-      {11: 'Clothing', 12: 'Shirts'},
-      12,
-    );
-    categories.setGenders({21});
+  test(
+    'categories section emits both required top-level payload keys',
+    () async {
+      final categories = BasicSections.ensure(scope).categories;
+      await categories.loader.load();
+      await Future<void>.delayed(Duration.zero);
+      categories.setCategories({11, 12}, {11: 'Clothing', 12: 'Shirts'}, 12);
+      categories.setGenders({21});
 
-    final payload = categories.buildPayload();
-    expect(payload.keys.toSet(), {'categories', 'genders'});
-    final rows = payload['categories']! as List<Map<String, Object>>;
-    expect(rows.where((row) => row['is_primary'] == true), hasLength(1));
-    expect(payload['genders'], [21]);
+      final payload = categories.buildPayload();
+      expect(payload.keys.toSet(), {'categories', 'genders'});
+      final rows = payload['categories']! as List<Map<String, Object>>;
+      expect(rows.where((row) => row['is_primary'] == true), hasLength(1));
+      expect(payload['genders'], [21]);
 
-    categories.setCategories({11}, {11: 'Clothing'}, 11);
-    categories.setGenders({});
-    categories.onSaved(_savedResult(), submittedPayload: payload);
-    categories.discard();
-    expect(categories.state.categoryIds, {11, 12});
-    expect(categories.state.categoryNames, {11: 'Clothing', 12: 'Shirts'});
-    expect(categories.state.primaryCategoryId, 12);
-    expect(categories.state.genderIds, {21});
-  });
+      categories.setCategories({11}, {11: 'Clothing'}, 11);
+      categories.setGenders({});
+      categories.onSaved(_savedResult(), submittedPayload: payload);
+      categories.discard();
+      expect(categories.state.categoryIds, {11, 12});
+      expect(categories.state.categoryNames, {11: 'Clothing', 12: 'Shirts'});
+      expect(categories.state.primaryCategoryId, 12);
+      expect(categories.state.genderIds, {21});
+    },
+  );
 }

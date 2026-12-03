@@ -67,7 +67,8 @@ class ProductWizardCatalogStep extends StatelessWidget {
             children: [
               if (lookupState.status == LookupPickerStatus.error)
                 InlineBanner(
-                  messageKey: lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
+                  messageKey:
+                      lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
                   variant: InlineBannerVariant.error,
                 ),
               if (lookupState.status == LookupPickerStatus.error)
@@ -97,16 +98,14 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 },
                 onQueryChanged: categories.searchImmediately,
                 enabled: !state.isBusy,
-                addAction: addAction(
-                  CatalogLookupKind.categories,
-                  categories,
-                  (value) {
-                    if (value == null) return;
-                    final ids = {...state.categoryIds, value.id};
-                    final names = {...state.categoryNames, value.id: value.name};
-                    wizard.setCategories(ids, names, state.primaryCategoryId);
-                  },
-                )?.call(context),
+                addAction: addAction(CatalogLookupKind.categories, categories, (
+                  value,
+                ) {
+                  if (value == null) return;
+                  final ids = {...state.categoryIds, value.id};
+                  final names = {...state.categoryNames, value.id: value.name};
+                  wizard.setCategories(ids, names, state.primaryCategoryId);
+                })?.call(context),
               ),
             ],
           );
@@ -127,7 +126,8 @@ class ProductWizardCatalogStep extends StatelessWidget {
             children: [
               if (lookupState.status == LookupPickerStatus.error)
                 InlineBanner(
-                  messageKey: lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
+                  messageKey:
+                      lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
                   variant: InlineBannerVariant.error,
                 ),
               if (lookupState.status == LookupPickerStatus.error)
@@ -145,15 +145,13 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 selectedIds: state.genderIds,
                 onChanged: wizard.setGenders,
                 enabled: !state.isBusy,
-                addAction: addAction(
-                  CatalogLookupKind.genders,
-                  genders,
-                  (value) {
-                    if (value != null) {
-                      wizard.setGenders({...state.genderIds, value.id});
-                    }
-                  },
-                )?.call(context),
+                addAction: addAction(CatalogLookupKind.genders, genders, (
+                  value,
+                ) {
+                  if (value != null) {
+                    wizard.setGenders({...state.genderIds, value.id});
+                  }
+                })?.call(context),
               ),
             ],
           );

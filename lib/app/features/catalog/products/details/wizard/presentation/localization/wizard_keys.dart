@@ -2,7 +2,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductWizardKeys implements AppKey {
   pageTitle(ar: 'إنشاء منتج', en: 'Create product'),
-  pageDescription(ar: 'أدخل بيانات المنتج الأساسية ثم التصنيفات والأجناس.', en: 'Enter the product identity, then its categories and genders.'),
+  pageDescription(
+    ar: 'أدخل بيانات المنتج الأساسية ثم التصنيفات والأجناس.',
+    en: 'Enter the product identity, then its categories and genders.',
+  ),
   basicStep(ar: 'البيانات الأساسية', en: 'Basic information'),
   catalogStep(ar: 'التصنيفات والأجناس', en: 'Categories and genders'),
   name(ar: 'اسم المنتج', en: 'Product name'),
@@ -18,16 +21,34 @@ enum ProductWizardKeys implements AppKey {
   categories(ar: 'التصنيفات', en: 'Categories'),
   primaryCategory(ar: 'التصنيف الأساسي', en: 'Primary category'),
   genders(ar: 'الأجناس', en: 'Genders'),
-  sizingHint(ar: 'يساعد نوع المنتج والجنس في اقتراح مجموعات المقاسات.', en: 'Product type and gender help suggest size groups.'),
+  sizingHint(
+    ar: 'يساعد نوع المنتج والجنس في اقتراح مجموعات المقاسات.',
+    en: 'Product type and gender help suggest size groups.',
+  ),
   next(ar: 'التالي', en: 'Next'),
   back(ar: 'السابق', en: 'Back'),
   create(ar: 'إنشاء المسودة', en: 'Create draft'),
-  permissionTitle(ar: 'لا تملك صلاحية إنشاء المنتجات', en: 'You cannot create products'),
-  permissionDescription(ar: 'تتطلب هذه العملية صلاحية إدارة الكتالوج.', en: 'This action requires catalog management permission.'),
-  validationRequired(ar: 'أدخل اسم المنتج واختر نوع المنتج للمتابعة.', en: 'Enter a product name and select a product type to continue.'),
+  permissionTitle(
+    ar: 'لا تملك صلاحية إنشاء المنتجات',
+    en: 'You cannot create products',
+  ),
+  permissionDescription(
+    ar: 'تتطلب هذه العملية صلاحية إدارة الكتالوج.',
+    en: 'This action requires catalog management permission.',
+  ),
+  validationRequired(
+    ar: 'أدخل اسم المنتج واختر نوع المنتج للمتابعة.',
+    en: 'Enter a product name and select a product type to continue.',
+  ),
   addNew(ar: 'إضافة جديد', en: 'Add new'),
-  lockedType(ar: 'لا يمكن تغيير النوع بعد ربط متغيرات أو قيم خصائص بالمنتج.', en: 'The type cannot change after variants or attribute values are linked.'),
-  slugConflict(ar: 'تعذر إنشاء رمز رابط فريد بعد عدة محاولات. حاول مرة أخرى.', en: 'Could not generate a unique product slug after several attempts. Try again.'),
+  lockedType(
+    ar: 'لا يمكن تغيير النوع بعد ربط متغيرات أو قيم خصائص بالمنتج.',
+    en: 'The type cannot change after variants or attribute values are linked.',
+  ),
+  slugConflict(
+    ar: 'تعذر إنشاء رمز رابط فريد بعد عدة محاولات. حاول مرة أخرى.',
+    en: 'Could not generate a unique product slug after several attempts. Try again.',
+  ),
   creating(ar: 'جارٍ إنشاء المسودة…', en: 'Creating draft…');
 
   const ProductWizardKeys({required this.ar, required this.en});

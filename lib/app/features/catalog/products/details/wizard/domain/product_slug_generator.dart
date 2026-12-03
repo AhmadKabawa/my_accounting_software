@@ -13,7 +13,10 @@ class ProductSlugGenerator {
         ? 'p'
         : Slug.from(brandSlug!);
     final model = Slug.from(modelCode ?? '');
-    final suffix = _random.nextInt(2176782336).toRadixString(36).padLeft(6, '0');
+    final suffix = _random
+        .nextInt(2176782336)
+        .toRadixString(36)
+        .padLeft(6, '0');
     final prefix = [brand, if (model.isNotEmpty) model].join('-');
     return '$prefix-$suffix';
   }

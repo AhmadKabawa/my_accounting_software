@@ -49,10 +49,16 @@ class _AccessRepository implements AccessRepository {
 
 class _CatalogLookupRepository implements CatalogLookupRepository {
   List<CatalogLookup> _items(CatalogLookupKind kind) => switch (kind) {
-    CatalogLookupKind.productTypes => const [CatalogLookup(id: 1, name: 'Shirt')],
+    CatalogLookupKind.productTypes => const [
+      CatalogLookup(id: 1, name: 'Shirt'),
+    ],
     CatalogLookupKind.brands => const [CatalogLookup(id: 2, name: 'VAUDE')],
-    CatalogLookupKind.countries => const [CatalogLookup(id: 3, name: 'Germany')],
-    CatalogLookupKind.categories => const [CatalogLookup(id: 4, name: 'Clothing')],
+    CatalogLookupKind.countries => const [
+      CatalogLookup(id: 3, name: 'Germany'),
+    ],
+    CatalogLookupKind.categories => const [
+      CatalogLookup(id: 4, name: 'Clothing'),
+    ],
     CatalogLookupKind.genders => const [CatalogLookup(id: 5, name: 'Men')],
     _ => const [],
   };
@@ -139,7 +145,8 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'W1 width=$width direction=$direction theme=${theme.brightness}',
+              reason:
+                  'W1 width=$width direction=$direction theme=${theme.brightness}',
             );
             expect(find.byType(ProductWizardBasicsStep), findsOneWidget);
 
@@ -151,7 +158,8 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'W2 width=$width direction=$direction theme=${theme.brightness}',
+              reason:
+                  'W2 width=$width direction=$direction theme=${theme.brightness}',
             );
 
             await tester.pumpWidget(const SizedBox.shrink());
