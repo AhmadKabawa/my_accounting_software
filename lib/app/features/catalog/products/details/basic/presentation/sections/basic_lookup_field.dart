@@ -20,6 +20,7 @@ class BasicLookupField extends StatelessWidget {
     required this.enabled,
     required this.readOnly,
     required this.onChanged,
+    this.clearable = true,
   });
 
   final AppKey labelKey;
@@ -27,6 +28,7 @@ class BasicLookupField extends StatelessWidget {
   final CatalogLookup? value;
   final bool enabled;
   final bool readOnly;
+  final bool clearable;
   final ValueChanged<CatalogLookup?> onChanged;
 
   @override
@@ -51,6 +53,7 @@ class BasicLookupField extends StatelessWidget {
               optionLabel: (item) => item.name,
               optionSubtitle: (item) => item.code,
               value: value,
+              clearable: clearable,
               onChanged: onChanged,
               onQueryChanged: cubit.search,
               filterLocally: false,
