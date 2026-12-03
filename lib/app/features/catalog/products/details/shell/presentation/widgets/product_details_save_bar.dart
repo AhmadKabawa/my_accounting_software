@@ -194,7 +194,7 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
                                   ? () => _discard(state)
                                   : null,
                             ),
-                            if (state.status != SaveStatus.saved)
+                            if (hasDirtyChanges)
                               AppButton(
                                 CommonKeys.save,
                                 onPressed: canSave ? widget.onSave : null,
