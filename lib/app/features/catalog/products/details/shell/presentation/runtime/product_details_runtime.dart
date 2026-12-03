@@ -15,6 +15,8 @@ class ProductDetailsRuntime {
       productId: productId,
       accessCubit: accessCubit,
       registry: registry,
+      previewHub: previewHub,
+      events: events,
     );
     coordinator = ProductDraftCoordinatorCubit(
       productId: productId,
