@@ -1,0 +1,155 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_command.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/get_product_brand_slug_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_generator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
+
+class ProductWizardCubit extends Cubit<ProductWizardState> {
+  ProductWizardCubit({
+    required CreateProductDraftUseCase createDraft,
+    required GetProductBrandSlugUseCase getBrandSlug,
+    required ProductSlugGenerator slugGenerator,
+  }) : _createDraft = createDraft,
+       _getBrandSlug = getBrandSlug,
+       _slugGenerator = slugGenerator,
+       super(const ProductWizardState());
+
+  final CreateProductDraftUseCase _createDraft;
+  final GetProductBrandSlugUseCase _getBrandSlug;
+  final ProductSlugGenerator _slugGenerator;
+
+  void updateName(String value) => emit(state.copyWith(name: value, clearFailure: true));
+  void updateModelCode(String value) => emit(state.copyWith(modelCode: value, clearFailure: true));
+  void updateDescription(String value) => emit(state.copyWith(description: value, clearFailure: true));
+  void updateAuthenticityStatus(String value) => emit(state.copyWith(authenticityStatus: value, clearFailure: true));
+
+  void selectProductType(int? id, String? name) => emit(
+    state.copyWith(
+      productTypeId: id,
+      productTypeName: name,
+      clearProductType: id == null,
+      clearFailure: true,
+    ),
+  );
+
+  void selectBrand(int? id, String? name) => emit(
+    state.copyWith(
+      brandId: id,
+      brandName: name,
+      clearBrand: id == null,
+      clearFailure: true,
+    ),
+  );
+
+  void selectOriginCountry(int? id, String? name) => emit(
+    state.copyWith(
+      originCountryId: id,
+      originCountryName: name,
+      clearOriginCountry: id == null,
+      clearFailure: true,
+    ),
+  );
+
+  void setCategories(Set<int> ids, Map<int, String> names, int? primaryId) {
+    final resolvedPrimary = ids.isEmpty
+        ? null
+        : (primaryId != null && ids.contains(primaryId) ? primaryId : ids.first);
+    emit(state.copyWith(
+      categoryIds: ids,
+      categoryNames: names,
+      primaryCategoryId: resolvedPrimary,
+      clearPrimaryCategory: resolvedPrimary == null,
+      clearFailure: true,
+    ));
+  }
+
+  void setPrimaryCategory(int? id) {
+    if (id != null && !state.categoryIds.contains(id)) return;
+    emit(state.copyWith(primaryCategoryId: id, clearPrimaryCategory: id == null));
+  }
+
+  void setGenders(Set<int> ids) => emit(state.copyWith(genderIds: ids, clearFailure: true));
+
+  bool continueToCategories() {
+    if (state.isBusy) return false;
+    if (state.name.trim().isEmpty ||
+        state.name.trim().length > 250 ||
+        state.productTypeId == null) {
+      emit(state.copyWith(status: ProductWizardStatus.validating));
+      emit(state.copyWith(status: ProductWizardStatus.initial));
+      return false;
+    }
+    emit(state.copyWith(step: 1, status: ProductWizardStatus.initial, clearFailure: true));
+    return true;
+  }
+
+  void backToBasics() {
+    if (!state.isBusy) emit(state.copyWith(step: 0, clearFailure: true));
+  }
+
+  Future<void> create() async {
+    if (state.isBusy || state.name.trim().isEmpty || state.name.trim().length > 250 ||
+        state.productTypeId == null || state.step != 1) return;
+
+    emit(state.copyWith(status: ProductWizardStatus.creating, clearFailure: true));
+    String? brandSlug;
+    final brandId = state.brandId;
+    if (brandId != null) {
+      final slugResult = await _getBrandSlug(brandId);
+      if (isClosed) return;
+      final slugFailure = slugResult.fold((failure) => failure, (_) => null);
+      if (slugFailure != null) {
+        emit(state.copyWith(status: ProductWizardStatus.failure, failure: slugFailure));
+        return;
+      }
+      brandSlug = slugResult.fold((_) => null, (value) => value);
+    }
+
+    final baseHeader = <String, Object?>{
+      'name': state.name.trim(),
+      'product_type_id': state.productTypeId!,
+      if (state.modelCode.trim().isNotEmpty) 'model_code': state.modelCode.trim(),
+      if (state.brandId != null) 'brand_id': state.brandId,
+      if (state.originCountryId != null) 'origin_country_id': state.originCountryId,
+      'authenticity_status': state.authenticityStatus,
+      if (state.description.trim().isNotEmpty) 'description': state.description.trim(),
+    };
+
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final slug = _slugGenerator.generate(
+        brandSlug: brandSlug,
+        modelCode: state.modelCode,
+      );
+      final header = <String, Object?>{...baseHeader, 'slug': slug};
+      final categories = [
+        for (final id in state.categoryIds)
+          {'category_id': id, 'is_primary': id == state.primaryCategoryId},
+      ];
+      final result = await _createDraft(
+        CreateProductDraftCommand(
+          header: header,
+          categories: categories,
+          genderIds: state.genderIds.toList(growable: false),
+        ),
+      );
+      if (isClosed) return;
+      final failure = result.fold((value) => value, (_) => null);
+      if (failure == null) {
+        final created = result.fold((_) => null, (value) => value);
+        if (created == null) return;
+        emit(state.copyWith(
+          status: ProductWizardStatus.success,
+          productId: created.productId,
+          slug: created.slug,
+        ));
+        return;
+      }
+      if (failure is! ProductSlugConflictFailure || attempt == 2) {
+        emit(state.copyWith(status: ProductWizardStatus.failure, failure: failure));
+        return;
+      }
+    }
+  }
+}
