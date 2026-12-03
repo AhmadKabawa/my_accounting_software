@@ -71,7 +71,23 @@ class CatalogLookupRepositoryImpl
           item.name.toLowerCase().contains(needle) ||
           (item.code?.toLowerCase().contains(needle) ?? false);
       return parentMatches && searchMatches;
-    }).toList(growable: false);
+    }).toList(growable: false)
+      ..sort((left, right) {
+        final leftOrder = left.sortOrder;
+        final rightOrder = right.sortOrder;
+        if (leftOrder != null && rightOrder != null) {
+          final orderComparison = leftOrder.compareTo(rightOrder);
+          if (orderComparison != 0) return orderComparison;
+        } else if (leftOrder != null) {
+          return -1;
+        } else if (rightOrder != null) {
+          return 1;
+        }
+        final nameComparison = left.name.toLowerCase().compareTo(
+          right.name.toLowerCase(),
+        );
+        return nameComparison != 0 ? nameComparison : left.id.compareTo(right.id);
+      });
     final start = (query.page - 1) * query.pageSize;
     final items = start >= filtered.length
         ? <CatalogLookup>[]
