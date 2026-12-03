@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
@@ -44,7 +45,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
       if (state.status == SizesLoadStatus.loading) return const Center(child: CircularProgressIndicator());
       if (state.status == SizesLoadStatus.error) {
         return _Panel(
-          title: ProductSizesKeys.loadFailed,
+          title: state.failure?.statusCode == 403 ? ProductSizesKeys.forbidden : ProductSizesKeys.loadFailed,
           action: AppButton(ProductSizesKeys.retry, onPressed: _section.load, variant: AppButtonVariant.secondary),
         );
       }
@@ -75,7 +76,9 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                   children: [
                     CheckboxListTile(
                       value: state.selectedGroupIds.contains(group.id),
-                      onChanged: widget.scope.readOnly ? null : (value) => _section.toggleGroup(group.id, value ?? false),
+                      onChanged: widget.scope.readOnly || (!group.isActive && !state.selectedGroupIds.contains(group.id)) || state.sizes.any((size) => size.groupId == group.id && state.variantSizeIds.contains(size.id))
+                          ? null
+                          : (value) => _section.toggleGroup(group.id, value ?? false),
                       title: AppText.raw(group.name, type: AppTextType.titleSmall),
                       subtitle: AppText.raw(group.code, type: AppTextType.codeMono),
                       controlAffinity: ListTileControlAffinity.leading,
@@ -91,7 +94,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                               AppChipOption<int>(
                                 value: size.id,
                                 label: '${size.name} · ${size.code}',
-                                enabled: !state.variantSizeIds.contains(size.id),
+                                enabled: !state.variantSizeIds.contains(size.id) && (size.isActive || state.selectedSizeIds.contains(size.id)),
                               ),
                           ],
                           selected: state.selectedSizeIds,
