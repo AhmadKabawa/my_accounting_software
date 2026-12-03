@@ -20,12 +20,12 @@ class ProductDetailsLoadingView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            const AppSkeleton.line(),
-            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
-            const AppSkeleton.block(),
-            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
-            const AppSkeleton.block(),
-            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+              const AppSkeleton.line(),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+              const AppSkeleton.block(),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+              const AppSkeleton.block(),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
               const AppSkeleton.block(),
             ],
           ),
