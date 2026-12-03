@@ -22,6 +22,13 @@ abstract final class ProductHeaderMapper {
         optionValueCount: data.optionValueCount,
       );
 
+  static Map<String, String?> displayFromData(BasicSectionsData data) => {
+    'productTypeName': data.productTypeName,
+    'brandName': data.brandName,
+    'brandSlug': data.brandSlug,
+    'originCountryName': data.originCountryName,
+  };
+
   static Map<String, Object?> payloadFromData(BasicSectionsData data) => {
     'name': data.name,
     'slug': data.slug,
