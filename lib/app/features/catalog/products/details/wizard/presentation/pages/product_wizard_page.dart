@@ -31,6 +31,7 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
 class ProductWizardPage extends StatefulWidget {
   const ProductWizardPage({super.key});
@@ -125,15 +126,19 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     super.dispose();
   }
 
-  QuickAddCoordinator? _quickAdd(LookupPickerCubit cubit) {
-    if (!(_scope?.canManage ?? false) ||
-        !sl.isRegistered<QuickCreateLauncher>()) {
-      return null;
-    }
+  QuickAddCoordinator? _quickAdd(
+    BuildContext context,
+    LookupPickerCubit cubit,
+  ) {
+    if (!(_scope?.canManage ?? false)) return null;
     return QuickAddCoordinator(
       canManage: true,
-      launcher: sl<QuickCreateLauncher>(),
-      openOwnerRoute: (_) async {},
+      launcher: sl.isRegistered<QuickCreateLauncher>()
+          ? sl<QuickCreateLauncher>()
+          : null,
+      openOwnerRoute: (_) async {
+        await context.push(CatalogRoutes.hub.path);
+      },
       refreshAfterReturn: cubit.refresh,
     );
   }
@@ -143,7 +148,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     LookupPickerCubit cubit,
     ValueChanged<CatalogLookup?> onSelected,
   ) {
-    final coordinator = _quickAdd(cubit);
+    final coordinator = _quickAdd(context, cubit);
     if (coordinator == null) return null;
     return (context) => Padding(
       padding: EdgeInsets.only(top: context.ui.spacing.xs),
