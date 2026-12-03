@@ -24,7 +24,7 @@ class ProductBlockFrame extends StatelessWidget {
     padding: context.ui.padding.all(AppSpacing.md),
     decoration: BoxDecoration(
       color: context.ui.theme.colors.surface,
-      borderRadius: context.ui.radius.borderRadius(AppRadius.lg),
+      borderRadius: context.ui.radius.lg,
       border: Border.all(color: context.ui.theme.colors.outlineVariant),
     ),
     child: Column(
