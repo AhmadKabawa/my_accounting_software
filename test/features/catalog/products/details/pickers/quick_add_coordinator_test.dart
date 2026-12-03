@@ -26,7 +26,7 @@ void main() {
       canManage: true,
       launcher: _Launcher(() async => 12),
       openOwnerRoute: (_) async {},
-      refreshAfterReturn: () async => refreshed = true,
+      refreshAfterReturn: () async { refreshed = true; },
     );
 
     expect(await coordinator.add(CatalogLookupKind.brands), 12);
@@ -39,7 +39,7 @@ void main() {
     final coordinator = QuickAddCoordinator(
       canManage: true,
       launcher: null,
-      openOwnerRoute: (kind) async => opened = kind,
+      openOwnerRoute: (kind) async { opened = kind; },
       refreshAfterReturn: () async => refreshed = true,
     );
 
@@ -53,7 +53,7 @@ void main() {
     final coordinator = QuickAddCoordinator(
       canManage: true,
       launcher: null,
-      openOwnerRoute: (_) async => opened = true,
+      openOwnerRoute: (_) async { opened = true; },
       refreshAfterReturn: () async {},
     );
 
