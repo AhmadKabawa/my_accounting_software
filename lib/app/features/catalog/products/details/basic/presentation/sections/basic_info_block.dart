@@ -166,7 +166,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                   onChanged: (value) => _sections.header.updateBrand(
                     value?.id,
                     value?.name,
-                    state.brandSlug,
+                    null,
                   ),
                 ),
               ),
