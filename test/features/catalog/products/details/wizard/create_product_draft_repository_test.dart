@@ -6,7 +6,6 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/data/create_product_draft_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/data/create_product_draft_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_command.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
 
 class _Remote implements CreateProductDraftRemoteDataSource {
