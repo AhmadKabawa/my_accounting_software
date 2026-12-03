@@ -1,16 +1,27 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 
 abstract interface class CatalogLookupRemoteDataSource {
-  Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind);\n  Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(\n    CatalogLookupKind kind, {required bool activeOnly});
+  Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind);
+  Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(
+    CatalogLookupKind kind, {
+    required bool activeOnly,
+  });
+  Future<ApiResult<PaginatedResult<CatalogLookup>>> searchLookup(
+    CatalogLookupKind kind,
+    LookupQuery query,
+  );
 }
 
-class CatalogLookupRemoteDataSourceImpl
-    implements CatalogLookupRemoteDataSource {
+class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource {
   const CatalogLookupRemoteDataSourceImpl(this._apiClient);
   final IApiClient _apiClient;
+
   @override
   Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind) =>
       _apiClient.get<List<CatalogLookup>>(
@@ -21,16 +32,120 @@ class CatalogLookupRemoteDataSourceImpl
           'is_active': 'eq.true',
         },
         fromJsonList: (rows) => rows.map((row) {
-          if (row is! Map<String, dynamic>)
+          if (row is! Map<String, dynamic>) {
             throw const FormatException('Invalid catalog lookup row');
+          }
           final rawId = row['id'];
           final id = rawId is int
               ? rawId
               : int.tryParse(rawId?.toString() ?? '');
           final name = row['name'];
-          if (id == null || name is! String)
+          if (id == null || name is! String) {
             throw const FormatException('Invalid catalog lookup fields');
+          }
           return CatalogLookup(id: id, name: name);
         }).toList(),
       );
+
+  @override
+  Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(
+    CatalogLookupKind kind, {
+    required bool activeOnly,
+  }) => _apiClient.get<List<CatalogLookup>>(
+    AppEndpoint('/rest/v1/${kind.table}'),
+    queryParameters: {
+      'select': _selectFor(kind),
+      'order': 'name.asc,id.asc',
+      if (activeOnly) 'is_active': 'eq.true',
+    },
+    fromJsonList: (rows) => rows.map((row) => _parseRow(row, kind)).toList(),
+  );
+
+  @override
+  Future<ApiResult<PaginatedResult<CatalogLookup>>> searchLookup(
+    CatalogLookupKind kind,
+    LookupQuery query,
+  ) {
+    if (!kind.isServerPaged) {
+      throw ArgumentError.value(
+        kind,
+        'kind',
+        'Only brands and categories are server-paged',
+      );
+    }
+    final search = query.search.trim();
+    final filters = <String, dynamic>{
+      'select': _selectFor(kind),
+      'order': 'name.asc,id.asc',
+      if (query.activeOnly) 'is_active': 'eq.true',
+      if (search.isNotEmpty) 'or': _searchFilter(kind, search),
+      if (kind == CatalogLookupKind.categories && query.parentId != null)
+        'parent_id': 'eq.${query.parentId}',
+    };
+    return _apiClient.getPaginated<CatalogLookup>(
+      AppEndpoint('/rest/v1/${kind.table}'),
+      queryParameters: filters,
+      fromJson: (row) => _parseRow(row, kind),
+      page: query.page,
+      limit: query.pageSize,
+    );
+  }
+
+  String _selectFor(CatalogLookupKind kind) => switch (kind) {
+    CatalogLookupKind.brands => 'id,name,slug',
+    CatalogLookupKind.categories => 'id,name,slug,parent_id',
+    CatalogLookupKind.colors => 'id,name,code,hex_code',
+    CatalogLookupKind.units => 'id,name,symbol,unit_type',
+    CatalogLookupKind.ageGroups => 'id,name,min_age,max_age',
+    CatalogLookupKind.seasons => 'id,name,code,season_type',
+    CatalogLookupKind.collections => 'id,name,code',
+    CatalogLookupKind.sports => 'id,name,code',
+    CatalogLookupKind.tags => 'id,name,slug',
+    CatalogLookupKind.materials => 'id,name,code,material_type',
+    CatalogLookupKind.fabricTypes => 'id,name,code,fabric_category',
+    CatalogLookupKind.careInstructions => 'id,name,code,care_type',
+    CatalogLookupKind.countries => 'id,name,code',
+    CatalogLookupKind.genders => 'id,name,code',
+    CatalogLookupKind.productTypes => 'id,name,code',
+  };
+
+  String _searchFilter(CatalogLookupKind kind, String value) {
+    final escaped = PostgrestValue.escapeLike(value);
+    final columns = switch (kind) {
+      CatalogLookupKind.brands ||
+      CatalogLookupKind.categories ||
+      CatalogLookupKind.tags => ['name', 'slug'],
+      _ => ['name', 'code'],
+    };
+    return columns.map((column) => '$column.ilike."%$escaped%"').join(',');
+  }
+
+  CatalogLookup _parseRow(dynamic row, CatalogLookupKind kind) {
+    if (row is! Map<String, dynamic>) {
+      throw const FormatException('Invalid catalog lookup row');
+    }
+    int? parseInt(dynamic value) =>
+        value is int ? value : int.tryParse(value?.toString() ?? '');
+    final id = parseInt(row['id']);
+    final name = row['name'];
+    if (id == null || name is! String) {
+      throw const FormatException('Invalid catalog lookup fields');
+    }
+    final rawCode = switch (kind) {
+      CatalogLookupKind.brands ||
+      CatalogLookupKind.categories ||
+      CatalogLookupKind.tags => row['slug'],
+      CatalogLookupKind.colors => row['code'],
+      CatalogLookupKind.units => row['symbol'],
+      _ => row['code'],
+    };
+    return CatalogLookup(
+      id: id,
+      name: name,
+      code: rawCode is String ? rawCode : null,
+      parentId: kind == CatalogLookupKind.categories
+          ? parseInt(row['parent_id'])
+          : null,
+    );
+  }
 }
