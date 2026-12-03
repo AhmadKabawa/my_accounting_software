@@ -44,11 +44,11 @@ void main() {
     final eventsDone = Completer<void>();
     runtime.scope.previewHub!.stream.listen(
       (_) {},
-      onDone: previewDone.complete,
+      onDone: () => previewDone.complete(),
     );
     runtime.scope.events!.stream.listen(
       (_) {},
-      onDone: eventsDone.complete,
+      onDone: () => eventsDone.complete(),
     );
 
     expect(identical(runtime.scope.previewHub, runtime.previewHub), isTrue);
