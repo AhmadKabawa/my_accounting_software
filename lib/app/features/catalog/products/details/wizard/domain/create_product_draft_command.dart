@@ -1,3 +1,5 @@
+import 'package:accounting_software/app/core/foundation/validation/slug.dart';
+
 class CreateProductDraftCommand {
   CreateProductDraftCommand({
     required Map<String, Object?> header,
@@ -24,8 +26,25 @@ class CreateProductDraftCommand {
     }
     final name = this.header['name'];
     final typeId = this.header['product_type_id'];
-    if (name is! String || name.trim().isEmpty || typeId is! int || typeId <= 0) {
+    if (name is! String || name.trim().isEmpty || name.trim().length > 250 ||
+        typeId is! int || typeId <= 0) {
       throw ArgumentError('Product name and product type are required');
+    }
+    final modelCode = this.header['model_code'];
+    if (modelCode is String && modelCode.length > 100) {
+      throw ArgumentError('Model code exceeds the database limit');
+    }
+    final slug = this.header['slug'];
+    if (slug is! String || !Slug.isValid(slug)) {
+      throw ArgumentError('A valid product slug is required');
+    }
+    if (this.genderIds.any((id) => id <= 0)) {
+      throw ArgumentError('Gender identifiers must be positive');
+    }
+    if (this.categories.any((item) =>
+        item['category_id'] is! int || (item['category_id'] as int) <= 0 ||
+        item['is_primary'] is! bool)) {
+      throw ArgumentError('Invalid category payload');
     }
     if (this.categories.where((item) => item['is_primary'] == true).length > 1) {
       throw ArgumentError('Only one primary category is allowed');
