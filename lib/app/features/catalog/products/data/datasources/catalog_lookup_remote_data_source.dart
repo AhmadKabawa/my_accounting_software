@@ -55,7 +55,7 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
     AppEndpoint('/rest/v1/${kind.table}'),
     queryParameters: {
       'select': _selectFor(kind),
-      'order': 'name.asc,id.asc',
+      'order': _orderFor(kind),
       if (activeOnly) 'is_active': 'eq.true',
     },
     fromJsonList: (rows) => rows.map((row) => _parseRow(row, kind)).toList(),
@@ -76,7 +76,7 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
     final search = query.search.trim();
     final filters = <String, dynamic>{
       'select': _selectFor(kind),
-      'order': 'name.asc,id.asc',
+      'order': _orderFor(kind),
       if (query.activeOnly) 'is_active': 'eq.true',
       if (search.isNotEmpty) 'or': _searchFilter(kind, search),
       if (kind == CatalogLookupKind.categories && query.parentId != null)
@@ -93,28 +93,38 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
 
   String _selectFor(CatalogLookupKind kind) => switch (kind) {
     CatalogLookupKind.brands => 'id,name,slug',
-    CatalogLookupKind.categories => 'id,name,slug,parent_id',
-    CatalogLookupKind.colors => 'id,name,code,hex_code',
+    CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order',
+    CatalogLookupKind.colors => 'id,name,code,hex_code,sort_order',
     CatalogLookupKind.units => 'id,name,symbol,unit_type',
-    CatalogLookupKind.ageGroups => 'id,name,min_age,max_age',
+    CatalogLookupKind.ageGroups => 'id,name,min_age,max_age,sort_order',
     CatalogLookupKind.seasons => 'id,name,code,season_type',
     CatalogLookupKind.collections => 'id,name,code',
-    CatalogLookupKind.sports => 'id,name,code',
+    CatalogLookupKind.sports => 'id,name,code,sort_order',
     CatalogLookupKind.tags => 'id,name,slug',
     CatalogLookupKind.materials => 'id,name,code,material_type',
     CatalogLookupKind.fabricTypes => 'id,name,code,fabric_category',
-    CatalogLookupKind.careInstructions => 'id,name,code,care_type',
+    CatalogLookupKind.careInstructions => 'id,name,code,care_type,sort_order',
     CatalogLookupKind.countries => 'id,name,code',
-    CatalogLookupKind.genders => 'id,name,code',
-    CatalogLookupKind.productTypes => 'id,name,code',
+    CatalogLookupKind.genders => 'id,name,code,sort_order',
+    CatalogLookupKind.productTypes => 'id,name,code,sort_order',
+  };
+
+  String _orderFor(CatalogLookupKind kind) => switch (kind) {
+    CatalogLookupKind.categories ||
+    CatalogLookupKind.colors ||
+    CatalogLookupKind.ageGroups ||
+    CatalogLookupKind.sports ||
+    CatalogLookupKind.careInstructions ||
+    CatalogLookupKind.genders ||
+    CatalogLookupKind.productTypes => 'sort_order.asc.nullslast,name.asc,id.asc',
+    _ => 'name.asc,id.asc',
   };
 
   String _searchFilter(CatalogLookupKind kind, String value) {
     final escaped = PostgrestValue.escapeLike(value);
     final columns = switch (kind) {
       CatalogLookupKind.brands ||
-      CatalogLookupKind.categories ||
-      CatalogLookupKind.tags => ['name', 'slug'],
+      CatalogLookupKind.categories => ['name', 'slug'],
       _ => ['name', 'code'],
     };
     return '(${columns.map((column) => '$column.ilike."%$escaped%"').join(',')})';
@@ -132,9 +142,7 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
       throw const FormatException('Invalid catalog lookup fields');
     }
     final rawCode = switch (kind) {
-      CatalogLookupKind.brands ||
-      CatalogLookupKind.categories ||
-      CatalogLookupKind.tags => row['slug'],
+      CatalogLookupKind.brands || CatalogLookupKind.categories => row['slug'],
       CatalogLookupKind.colors => row['code'],
       CatalogLookupKind.units => row['symbol'],
       _ => row['code'],
@@ -146,6 +154,7 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
       parentId: kind == CatalogLookupKind.categories
           ? parseInt(row['parent_id'])
           : null,
+      sortOrder: parseInt(row['sort_order']),
     );
   }
 }
