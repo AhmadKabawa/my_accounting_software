@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -142,6 +143,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                 controller: _name,
                 enabled: !widget.scope.readOnly,
                 labelKey: ProductBasicKeys.nameLabel,
+                inputFormatters: [LengthLimitingTextInputFormatter(250)],
                 onChanged: _sections.header.updateName,
               ),
               SizedBox(height: context.ui.spacing.md),
@@ -188,6 +190,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                   controller: _modelCode,
                   enabled: !widget.scope.readOnly,
                   labelKey: ProductBasicKeys.modelCodeLabel,
+                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   textDirection: TextDirection.ltr,
                   onChanged: _sections.header.updateModelCode,
                 ),
