@@ -6,9 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_multi_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_single_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
-import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
-import '../../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/localized_app.dart';
 
 void main() {
   const options = [
