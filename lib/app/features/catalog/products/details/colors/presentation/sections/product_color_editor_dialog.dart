@@ -55,10 +55,10 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
             ProductColorPartDraft(
               components: widget.composite
                   ? [
-                      ProductColorComponentDraft(percentage: 50),
+                      ProductColorComponentDraft(percentage: 50, isPrimary: true),
                       ProductColorComponentDraft(percentage: 50),
                     ]
-                  : [ProductColorComponentDraft()],
+                  : [ProductColorComponentDraft(isPrimary: true)],
             ),
           ]
         : [
@@ -93,6 +93,7 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
   }
 
   void _mutate(VoidCallback mutation) {
+    if (!mounted) return;
     setState(() {
       mutation();
       _dirty = true;
@@ -106,6 +107,7 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
   }
 
   void _suggestName() {
+    if (!mounted) return;
     final suggestion = const ProductColorNameSuggester().suggest(
       currentName: _nameController.text,
       previousSuggestion: _lastSuggestedName,
