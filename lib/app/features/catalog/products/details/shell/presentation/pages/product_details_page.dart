@@ -22,7 +22,6 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_block_frame.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 class ProductDetailsPage extends StatefulWidget {
