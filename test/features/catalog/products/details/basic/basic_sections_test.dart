@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/get_basic_sections_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -143,6 +144,21 @@ void main() {
     await subscription.cancel();
   });
 
+
+
+  test('header validates required name and Slug.pattern', () async {
+    final header = BasicSections.ensure(scope).header;
+    await header.loader.load();
+    await Future<void>.delayed(Duration.zero);
+
+    header.updateName('  ');
+    expect(header.validate().single.messageKey, ProductBasicKeys.nameRequired);
+    header.updateName('Training shirt');
+    header.updateSlug('not a valid slug');
+    expect(header.validate().single.messageKey, ProductBasicKeys.slugInvalid);
+    header.updateSlug('training-shirt');
+    expect(header.validate(), isEmpty);
+  });
 
   test('refreshes type-lock counts after SaveCompleted', () async {
     final header = BasicSections.ensure(scope).header;
