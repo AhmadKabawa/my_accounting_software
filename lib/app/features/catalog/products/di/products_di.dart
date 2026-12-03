@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/reposit
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
@@ -47,6 +48,9 @@ void initProductsDI() {
   );
   sl.registerLazySingleton(
     () => GetCatalogLookupUseCase(sl<CatalogLookupRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => SearchCatalogLookupUseCase(sl<CatalogLookupRepository>()),
   );
   sl.registerLazySingleton<ProductsRemoteDataSource>(
     () => ProductsRemoteDataSourceImpl(sl<IApiClient>()),
