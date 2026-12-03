@@ -216,3 +216,31 @@ The three text values are always present, including as empty strings during edit
 One P4-owned aggregator publishes StepStatusSlice for R10 step **1** (basic identity; complete when `name` exists) and step **2** (catalog placement and product type; complete when `product_type_id` exists). `missingCount` counts only these confirmed NOT NULL requirements: missing name for step 1 and missing product type for step 2. Categories and genders are optional and do not increase missingCount. Do not use visual-stage numbers as progress indices.
 
 Block ownership and mapping: 01.1 and 01.6 both use the same page-scoped `ProductHeaderSection` registered under `header`; 01.2 uses `ProductCategoriesSection` registered under `categories` and emits both top-level B-57 keys `categories` and `genders`. The shared loader is page-scoped and supplies both sections from one initial GET. Every preview publication is null-safe through `scope.previewHub?.publish(...)`.
+
+## P5 — ColorsPreviewSlice (R10 step 3)
+
+```text
+ColorsPreviewSlice.values[]:
+  key: String        // "id:<id>" for persisted colors; "temp:<temp_id>" otherwise
+  id: int?
+  temp_id: String?
+  name: String
+  is_composite: bool
+  parts[]:
+    part_name: String?
+    components[]:
+      color_id: int   // public.colors reference ID, never product_color_id
+      color_name: String
+      hex: String?
+      percentage: int // integer percentage, 1..100; each part totals exactly 100
+      is_primary: bool
+```
+
+P5 publishes this immutable slice after every color-state change and after ID mapping in onSaved. A simple color is one unnamed whole-item part with one 100% reference component. Composite colors may describe the whole item or independently named parts; each part is validated and sent as one complete component set. The preview must show the product-color name and component percentages; it must not derive an averaged HEX value. R10 status is StepStatusSlice(3, colors.isNotEmpty, 0); colors are optional for saving, and the step's completion indicator follows the agreed non-empty display rule.
+
+The VariantsPreviewSlice subscription is a read-only safety signal for removal controls. P5 consumes `product_color_id: int?` and `product_color_temp_id: String?` from each variant map, matching the B-57 variant payload names; P7 must publish these keys without renaming them. Persisted variant usage is also queried from product_variants.product_color_id; either source is sufficient to disable removal. The backend FK remains the final race-safe guard. Existing inactive reference-color links remain unchanged and visible as inactive; only active references can be newly selected.
+
+
+**P5 integration note:** the existing `catalog_details_boundaries_test` rejects imports from sibling `details/pickers` owners. P5 therefore uses the Core `SearchableDropdown` with active `CatalogLookup` options and a colors-owned `ProductColorQuickAddCoordinator` adapter over `QuickCreateLauncher` (including the `/catalog/colors` owner-route fallback). This preserves the permission/refresh/returned-ID behavior without crossing the detail-owner boundary. Direct reuse of P2's picker/coordinator remains blocked until that API is promoted into `details/shared`.
+
+Component `sort_order` is assigned monotonically across all parts of a product color, not reset for each part, so nested reads and full-section saves retain deterministic component order.
