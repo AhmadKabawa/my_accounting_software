@@ -19,20 +19,14 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_state.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_add_coordinator.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/category_selection_picker.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_multi_picker.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_single_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
-import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_routes.dart';
 
 class ProductWizardPage extends StatefulWidget {
   const ProductWizardPage({super.key});
@@ -138,7 +132,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
           ? sl<QuickCreateLauncher>()
           : null,
       openOwnerRoute: (_) async {
-        await context.push(CatalogRoutes.hub.path);
+        await context.push('/catalog');
       },
       refreshAfterReturn: cubit.refresh,
     );
@@ -318,7 +312,9 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
                             ),
                           if (state.failure != null)
                             InlineBanner(
-                              messageKey: state.failure!.messageKey,
+                              messageKey: state.failure is ProductSlugConflictFailure
+                                  ? ProductWizardKeys.slugConflict
+                                  : state.failure!.messageKey,
                               variant: InlineBannerVariant.error,
                             ),
                           AppCard(
