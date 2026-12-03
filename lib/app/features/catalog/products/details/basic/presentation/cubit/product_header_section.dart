@@ -1,100 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/entities/basic_sections_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
-
-class ProductHeaderState {
-  const ProductHeaderState({
-    this.loading = true,
-    this.failure,
-    this.name = '',
-    this.slug = '',
-    this.modelCode = '',
-    this.description = '',
-    this.authenticityStatus = 'unknown',
-    this.productTypeId = 0,
-    this.productTypeName,
-    this.brandId,
-    this.brandName,
-    this.brandSlug,
-    this.originCountryId,
-    this.originCountryName,
-    this.variantCount = 0,
-    this.attributeValueCount = 0,
-    this.optionValueCount = 0,
-  });
-
-  final bool loading;
-  final Failure? failure;
-  final String name;
-  final String slug;
-  final String modelCode;
-  final String description;
-  final String authenticityStatus;
-  final int productTypeId;
-  final String? productTypeName;
-  final int? brandId;
-  final String? brandName;
-  final String? brandSlug;
-  final int? originCountryId;
-  final String? originCountryName;
-  final int variantCount;
-  final int attributeValueCount;
-  final int optionValueCount;
-
-  bool get typeLocked =>
-      variantCount > 0 || attributeValueCount > 0 || optionValueCount > 0;
-
-  ProductHeaderState copyWith({
-    bool? loading,
-    Failure? failure,
-    bool clearFailure = false,
-    String? name,
-    String? slug,
-    String? modelCode,
-    String? description,
-    String? authenticityStatus,
-    int? productTypeId,
-    String? productTypeName,
-    bool clearProductTypeName = false,
-    int? brandId,
-    bool clearBrand = false,
-    String? brandName,
-    bool clearBrandName = false,
-    String? brandSlug,
-    bool clearBrandSlug = false,
-    int? originCountryId,
-    bool clearOriginCountry = false,
-    String? originCountryName,
-    bool clearOriginCountryName = false,
-    int? variantCount,
-    int? attributeValueCount,
-    int? optionValueCount,
-  }) => ProductHeaderState(
-    loading: loading ?? this.loading,
-    failure: clearFailure ? null : failure ?? this.failure,
-    name: name ?? this.name,
-    slug: slug ?? this.slug,
-    modelCode: modelCode ?? this.modelCode,
-    description: description ?? this.description,
-    authenticityStatus: authenticityStatus ?? this.authenticityStatus,
-    productTypeId: productTypeId ?? this.productTypeId,
-    productTypeName: clearProductTypeName ? null : productTypeName ?? this.productTypeName,
-    brandId: clearBrand ? null : brandId ?? this.brandId,
-    brandName: clearBrandName ? null : brandName ?? this.brandName,
-    brandSlug: clearBrandSlug ? null : brandSlug ?? this.brandSlug,
-    originCountryId: clearOriginCountry ? null : originCountryId ?? this.originCountryId,
-    originCountryName: clearOriginCountryName ? null : originCountryName ?? this.originCountryName,
-    variantCount: variantCount ?? this.variantCount,
-    attributeValueCount: attributeValueCount ?? this.attributeValueCount,
-    optionValueCount: optionValueCount ?? this.optionValueCount,
-  );
-}
 
 class ProductHeaderSection extends Cubit<ProductHeaderState>
     implements ProductSection {
