@@ -133,6 +133,31 @@ void main() {
       expect(registry.dirtyCount, 0);
     });
 
+
+    test('a fresh scope starts clean and creates new section instances', () {
+      final original = scope.ensure(
+        ProductSectionKey.header,
+        () => _Section(ProductSectionKey.header, dirty: true),
+      );
+      expect(registry.dirtyKeys, {ProductSectionKey.header});
+
+      final refreshedRegistry = ProductDraftRegistry();
+      final refreshedScope = ProductDetailsScope(
+        productId: 42,
+        readOnly: false,
+        canManage: true,
+        registry: refreshedRegistry,
+      );
+      final refreshed = refreshedScope.ensure(
+        ProductSectionKey.header,
+        () => _Section(ProductSectionKey.header),
+      );
+
+      expect(refreshed, isNot(same(original)));
+      expect(refreshed.isDirty, isFalse);
+      expect(refreshedRegistry.dirtyKeys, isEmpty);
+    });
+
     test('same-key ensure is stable even when the second factory throws', () {
       final original = scope.ensure(
         ProductSectionKey.header,
