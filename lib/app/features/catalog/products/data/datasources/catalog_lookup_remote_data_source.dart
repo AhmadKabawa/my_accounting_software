@@ -23,7 +23,7 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
       _apiClient.get<List<CatalogLookup>>(
         AppEndpoint('/rest/v1/${kind.table}'),
         queryParameters: {
-          'select': _selectFor(kind),
+          'select': 'id,name',
           'order': 'name.asc,id.asc',
           'is_active': 'eq.true',
         },
