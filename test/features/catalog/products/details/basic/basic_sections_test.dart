@@ -1,0 +1,186 @@
+import 'dart:async';
+
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/domain/entities/basic_sections_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/domain/get_basic_sections_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+
+class _FakeBasicSectionsRepository implements BasicSectionsRepository {
+  int calls = 0;
+  final BasicSectionsData data = BasicSectionsData(
+    id: 91,
+    name: 'Training shirt',
+    slug: 'training-shirt',
+    modelCode: 'TS-01',
+    description: 'Training',
+    authenticityStatus: 'original',
+    productTypeId: 4,
+    productTypeName: 'Shirt',
+    brandId: 7,
+    brandName: 'VAUDE',
+    brandSlug: 'vaude',
+    originCountryId: 3,
+    originCountryName: 'Germany',
+    categories: const [
+      CatalogLookup(id: 11, name: 'Clothing'),
+      CatalogLookup(id: 12, name: 'Shirts', parentId: 11),
+    ],
+    genders: const [CatalogLookup(id: 21, name: 'Men')],
+    primaryCategoryId: 11,
+    variantCount: 1,
+    attributeValueCount: 0,
+    optionValueCount: 0,
+  );
+
+  @override
+  Future<Either<Failure, BasicSectionsData>> getProduct(int productId) async {
+    calls++;
+    return Right(data);
+  }
+}
+
+ProductDefinitionSaveResult _savedResult() => ProductDefinitionSaveResult(
+  productId: 91,
+  updatedAt: DateTime.utc(2026, 12, 3),
+  colorIdMap: const {},
+  variantIdMap: const {},
+  barcodeIdMap: const {},
+  generatedBarcodeMap: const {},
+  productImageIdMap: const {},
+  colorImageIdMap: const {},
+  appliedSections: const ['header'],
+  storageCleanupPaths: const [],
+);
+
+void main() {
+  late _FakeBasicSectionsRepository repository;
+  late ProductDetailsScope scope;
+  late ProductPreviewHub previewHub;
+
+  setUp(() async {
+    await sl.reset();
+    repository = _FakeBasicSectionsRepository();
+    previewHub = ProductPreviewHub();
+    scope = ProductDetailsScope(
+      productId: 91,
+      readOnly: false,
+      canManage: true,
+      registry: ProductDraftRegistry(),
+      previewHub: previewHub,
+    );
+    sl.registerFactoryParam<BasicSectionsLoader, int, void>(
+      (id, _) => BasicSectionsLoader(
+        productId: id,
+        getSections: GetBasicSectionsUseCase(repository),
+      ),
+    );
+  });
+
+  tearDown(() async {
+    for (final section in scope.loadedSections) {
+      if (section is ProductHeaderSection) {
+        await section.close();
+      } else if (section is ProductCategoriesSection) {
+        await section.close();
+      }
+    }
+    await previewHub.close();
+    await sl.reset();
+  });
+
+  test('header and categories share one loader and one GET', () async {
+    final first = BasicSections.ensure(scope);
+    final second = BasicSections.ensure(scope);
+    await first.header.loader.load();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(identical(first.header, second.header), isTrue);
+    expect(identical(first.categories, second.categories), isTrue);
+    expect(identical(first.header.loader, first.categories.loader), isTrue);
+    expect(repository.calls, 1);
+  });
+
+  test('identity preview publishes the exact P4 keys and R10 steps 1 and 2', () async {
+    final slices = <ProductPreviewSlice>[];
+    final subscription = previewHub.stream.listen(slices.add);
+    final sections = BasicSections.ensure(scope);
+    await sections.header.loader.load();
+    await Future<void>.delayed(Duration.zero);
+
+    final identity = slices.whereType<IdentityPreviewSlice>().last.values;
+    expect(
+      identity.keys.toSet(),
+      {
+        'name',
+        'model_code',
+        'description',
+        'product_type_id',
+        'product_type_name',
+        'brand_name',
+        'gender_ids',
+        'category_ids',
+        'primary_category_id',
+      },
+    );
+    final steps = slices.whereType<StepStatusSlice>().map((slice) => slice.step);
+    expect(steps, containsAll([1, 2]));
+    expect(sections.header.state.typeLocked, isTrue);
+    await subscription.cancel();
+  });
+
+  test('header payload excludes server-owned fields and retains edits during save', () async {
+    final header = BasicSections.ensure(scope).header;
+    await header.loader.load();
+    await Future<void>.delayed(Duration.zero);
+    header.updateName('Submitted name');
+    final submitted = header.buildPayload();
+    final headerPayload = submitted['header']! as Map<String, Object?>;
+
+    expect(headerPayload.keys.toSet(), {
+      'name',
+      'slug',
+      'product_type_id',
+      'brand_id',
+      'origin_country_id',
+      'authenticity_status',
+      'description',
+      'model_code',
+    });
+    expect(headerPayload.keys, isNot(contains('status')));
+    expect(headerPayload.keys, isNot(contains('variant_key')));
+    expect(headerPayload.keys, isNot(contains('updated_at')));
+
+    header.updateName('Edited during save');
+    header.onSaved(_savedResult(), submittedPayload: submitted);
+    expect(header.isDirty, isTrue);
+    expect(header.state.name, 'Edited during save');
+  });
+
+  test('categories section emits both required top-level payload keys', () async {
+    final categories = BasicSections.ensure(scope).categories;
+    await categories.loader.load();
+    await Future<void>.delayed(Duration.zero);
+    categories.setCategories(
+      {11, 12},
+      {11: 'Clothing', 12: 'Shirts'},
+      12,
+    );
+    categories.setGenders({21});
+
+    final payload = categories.buildPayload();
+    expect(payload.keys.toSet(), {'categories', 'genders'});
+    final rows = payload['categories']! as List<Map<String, Object>>;
+    expect(rows.where((row) => row['is_primary'] == true), hasLength(1));
+    expect(payload['genders'], [21]);
+  });
+}
