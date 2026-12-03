@@ -22,7 +22,11 @@ class QuickAddCoordinator {
     final quickKind = _quickCreateKind(kind);
     if (quickKind == null) return null;
     final currentLauncher = launcher;
-    if (currentLauncher != null) return currentLauncher.launch(quickKind);
+    if (currentLauncher != null) {
+      final id = await currentLauncher.launch(quickKind);
+      if (id != null) await refreshAfterReturn();
+      return id;
+    }
     await openOwnerRoute(kind);
     await refreshAfterReturn();
     return null;
