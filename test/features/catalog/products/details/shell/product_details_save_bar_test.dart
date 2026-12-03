@@ -146,7 +146,7 @@ void main() {
 
     expect(find.text('Save'), findsOneWidget);
     expect(find.text('Discard changes'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.textContaining('Changes: 2'), findsOneWidget);
 
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
