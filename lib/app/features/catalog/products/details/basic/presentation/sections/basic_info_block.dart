@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -15,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_lookup_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -87,60 +87,13 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
       titleKey: ProductBasicKeys.confirmTypeChangeTitle,
       messageKey: ProductBasicKeys.confirmTypeChangeMessage,
       severity: ConfirmDialogSeverity.warning,
-      confirmLabelKey: TemplateKeys.confirm,
-      cancelLabelKey: TemplateKeys.cancel,
+      confirmLabelKey: ProductBasicKeys.confirmTypeChangeAction,
+      cancelLabelKey: ProductBasicKeys.keepCurrentType,
     );
     if (confirmed && mounted) {
       _sections.header.updateProductType(value.id, value.name);
     }
   }
-
-  Widget _singlePicker({
-    required AppKey label,
-    required LookupPickerCubit cubit,
-    required int? id,
-    required String? name,
-    required ValueChanged<CatalogLookup?> onChanged,
-    bool enabled = true,
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppText(label, type: AppTextType.labelMedium),
-      SizedBox(height: context.ui.spacing.xs),
-      BlocBuilder<LookupPickerCubit, LookupPickerState>(
-        bloc: cubit,
-        builder: (context, pickerState) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (pickerState.status == LookupPickerStatus.error)
-              InlineBanner(
-                messageKey: pickerState.failure?.messageKey ?? PickersKeys.loadFailed,
-                variant: InlineBannerVariant.error,
-              ),
-            LookupSinglePicker(
-              options: pickerState.items,
-              value: _selected(pickerState.items, id, name),
-              loading: pickerState.status == LookupPickerStatus.loading ||
-                  pickerState.status == LookupPickerStatus.loadingMore,
-              enabled: enabled && !widget.scope.readOnly,
-              errorKey: pickerState.status == LookupPickerStatus.error
-                  ? PickersKeys.loadFailed
-                  : null,
-              onChanged: onChanged,
-              onQueryChanged: cubit.searchImmediately,
-            ),
-            if (pickerState.status == LookupPickerStatus.error)
-              AppButton(
-                PickersKeys.retry,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.text,
-                onPressed: widget.scope.readOnly ? null : cubit.load,
-              ),
-          ],
-        ),
-      ),
-    ],
-  );
 
   Widget _pair(Widget first, Widget second) => LayoutBuilder(
     builder: (context, constraints) => constraints.maxWidth < 640
@@ -194,19 +147,20 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               ),
               SizedBox(height: context.ui.spacing.md),
               _pair(
-                _singlePicker(
-                  label: ProductBasicKeys.productTypeLabel,
+                BasicLookupField(
+                  labelKey: ProductBasicKeys.productTypeLabel,
                   cubit: _types,
-                  id: state.productTypeId,
-                  name: state.productTypeName,
+                  value: _selected(_types.state.items, state.productTypeId, state.productTypeName),
                   enabled: !state.typeLocked,
+                  readOnly: widget.scope.readOnly,
                   onChanged: _changeType,
                 ),
-                _singlePicker(
-                  label: ProductBasicKeys.brandLabel,
+                BasicLookupField(
+                  labelKey: ProductBasicKeys.brandLabel,
                   cubit: _brands,
-                  id: state.brandId,
-                  name: state.brandName,
+                  value: _selected(_brands.state.items, state.brandId, state.brandName),
+                  enabled: true,
+                  readOnly: widget.scope.readOnly,
                   onChanged: (value) => _sections.header.updateBrand(
                     value?.id,
                     value?.name,
@@ -220,11 +174,12 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               ],
               SizedBox(height: context.ui.spacing.md),
               _pair(
-                _singlePicker(
-                  label: ProductBasicKeys.originCountryLabel,
+                BasicLookupField(
+                  labelKey: ProductBasicKeys.originCountryLabel,
                   cubit: _countries,
-                  id: state.originCountryId,
-                  name: state.originCountryName,
+                  value: _selected(_countries.state.items, state.originCountryId, state.originCountryName),
+                  enabled: true,
+                  readOnly: widget.scope.readOnly,
                   onChanged: (value) => _sections.header.updateOriginCountry(
                     value?.id,
                     value?.name,
