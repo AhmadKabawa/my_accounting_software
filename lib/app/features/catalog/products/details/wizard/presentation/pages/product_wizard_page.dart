@@ -358,6 +358,11 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
           selectedId: state.productTypeId,
           selectedName: state.productTypeName,
           onChanged: (value) => _wizard.selectProductType(value?.id, value?.name),
+          onAddNew: _addAction(
+            CatalogLookupKind.productTypes,
+            _types,
+            (value) => _wizard.selectProductType(value?.id, value?.name),
+          ),
         ),
         _singlePicker(
           labelKey: ProductWizardKeys.brand,
@@ -427,6 +432,22 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     ],
   );
 
+  Map<int, String> _categoryPaths(
+    List<CatalogLookup> options,
+    List<CatalogLookup> selected,
+  ) {
+    final byId = <int, CatalogLookup>{
+      for (final item in options) item.id: item,
+      for (final item in selected) item.id: item,
+    };
+    return {
+      for (final item in byId.values)
+        item.id: byId[item.parentId]?.name == null
+            ? item.name
+            : '${byId[item.parentId]!.name} › ${item.name}',
+    };
+  }
+
   Widget _buildCatalog(ProductWizardState state) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -444,9 +465,10 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
             options: lookupState.items,
             selectedIds: state.categoryIds,
             selectedItems: selectedItems,
-            categoryPaths: {
-              for (final item in lookupState.items) item.id: item.name,
-            },
+            categoryPaths: _categoryPaths(
+              lookupState.items,
+              selectedItems,
+            ),
             primaryId: state.primaryCategoryId,
             onPrimaryChanged: _wizard.setPrimaryCategory,
             onChanged: (ids) {
@@ -482,6 +504,13 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
           selectedIds: state.genderIds,
           onChanged: _wizard.setGenders,
           enabled: !state.isBusy,
+          addAction: _addAction(
+            CatalogLookupKind.genders,
+            _genders,
+            (value) {
+              if (value != null) _wizard.setGenders({...state.genderIds, value.id});
+            },
+          )?.call(context),
         ),
       ),
       SizedBox(height: context.ui.spacing.md),
