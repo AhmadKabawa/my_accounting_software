@@ -10,12 +10,18 @@ void registerPickersDi() {
       searchLookup: sl<SearchCatalogLookupUseCase>(),
       kind: params.kind,
       selectedIds: params.selectedIds,
+      parentId: params.parentId,
     ),
   );
 }
 
 class CatalogLookupPickerParams {
-  const CatalogLookupPickerParams(this.kind, {this.selectedIds = const {}});
+  const CatalogLookupPickerParams(
+    this.kind, {
+    this.selectedIds = const {},
+    this.parentId,
+  });
   final CatalogLookupKind kind;
   final Set<int> selectedIds;
+  final int? parentId;
 }
