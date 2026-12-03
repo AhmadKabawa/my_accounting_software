@@ -140,7 +140,7 @@ void registerProductDetailBlocks() {
       tab: ProductDetailsTab.sizes,
       section: null,
       order: 30,
-      builder: (_, _) => const SizesSelectionBlock(),
+      builder: (_, scope) => SizesSelectionBlock(scope: scope),
       titleKey: ProductSizesKeys.selectionTitle,
       descriptionKey: ProductSizesKeys.selectionDescription,
       anchorId: 'block-02-3',
