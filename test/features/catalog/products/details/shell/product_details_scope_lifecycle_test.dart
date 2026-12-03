@@ -107,7 +107,6 @@ void main() {
       },
     );
 
-
     test('registry aggregates dirty state across all loaded sections', () {
       final header = scope.ensure(
         ProductSectionKey.header,
@@ -132,7 +131,6 @@ void main() {
       expect(registry.dirtyKeys, isEmpty);
       expect(registry.dirtyCount, 0);
     });
-
 
     test('a fresh scope starts clean and creates new section instances', () {
       final original = scope.ensure(

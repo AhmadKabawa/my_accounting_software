@@ -59,7 +59,10 @@ enum ProductDetailsShellKeys implements AppKey {
     ar: 'سيتم فقد جميع التعديلات غير المحفوظة في الأقسام المفتوحة.',
     en: 'All unsaved changes in the open sections will be lost.',
   ),
-  conflictTitle(ar: 'تم تعديل المنتج في مكان آخر', en: 'Product changed elsewhere'),
+  conflictTitle(
+    ar: 'تم تعديل المنتج في مكان آخر',
+    en: 'Product changed elsewhere',
+  ),
   conflictMessage(
     ar: 'لا يمكن حفظ تعديلاتك فوق إصدار أحدث. أعد تحميل بيانات المنتج وتجاهل تعديلاتك الحالية؟',
     en: 'Your changes cannot overwrite a newer version. Reload the product and discard your current edits?',

@@ -5,7 +5,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 class ProductDetailsNavigationMapper {
   const ProductDetailsNavigationMapper._();
 
-
   static void navigate(BuildContext context, ProductDetailsLocation location) {
     final uri = GoRouterState.of(context).uri;
     context.replace(
@@ -103,10 +102,8 @@ class ProductDetailsNavigationMapper {
         ProductSectionKey.header ||
         ProductSectionKey.categories ||
         ProductSectionKey.genders => const ProductDetailsLocation(),
-        ProductSectionKey.sizeGroups ||
-        ProductSectionKey.sizes => const ProductDetailsLocation(
-          tab: ProductDetailsTab.sizes,
-        ),
+        ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
+          const ProductDetailsLocation(tab: ProductDetailsTab.sizes),
         ProductSectionKey.colors => const ProductDetailsLocation(
           tab: ProductDetailsTab.colors,
         ),

@@ -55,7 +55,8 @@ class _Repository implements ProductDefinitionRepository {
 
   final Future<Either<Failure, ProductDefinitionSaveResult>> Function(
     ProductDefinitionSaveCommand command,
-  ) handler;
+  )
+  handler;
 
   @override
   Future<Either<Failure, ProductDefinitionSaveResult>> save(
@@ -188,40 +189,41 @@ void main() {
     await events.close();
   });
 
-  testWidgets('validation issues are shown inline and linked to their section', (
-    tester,
-  ) async {
-    final section = _Section(
-      issues: const [
-        SectionIssue(
-          sectionKey: ProductSectionKey.header,
-          fieldKey: 'name',
-          messageKey: ErrorKeys.validation,
+  testWidgets(
+    'validation issues are shown inline and linked to their section',
+    (tester) async {
+      final section = _Section(
+        issues: const [
+          SectionIssue(
+            sectionKey: ProductSectionKey.header,
+            fieldKey: 'name',
+            messageKey: ErrorKeys.validation,
+          ),
+        ],
+      );
+      final registry = ProductDraftRegistry()..register(section);
+      final events = ProductDetailsEvents();
+      final coordinator = ProductDraftCoordinatorCubit(
+        productId: 7,
+        saveProductDefinition: SaveProductDefinitionUseCase(
+          _Repository((_) async => Right(_saved())),
         ),
-      ],
-    );
-    final registry = ProductDraftRegistry()..register(section);
-    final events = ProductDetailsEvents();
-    final coordinator = ProductDraftCoordinatorCubit(
-      productId: 7,
-      saveProductDefinition: SaveProductDefinitionUseCase(
-        _Repository((_) async => Right(_saved())),
-      ),
-      registry: registry,
-      events: events,
-      cleanupStoragePaths: (_) async {},
-    );
-    coordinator.setBaseline(DateTime.utc(2026, 12, 1));
-    await coordinator.save();
-    await _pumpSaveBar(tester, coordinator: coordinator);
+        registry: registry,
+        events: events,
+        cleanupStoragePaths: (_) async {},
+      );
+      coordinator.setBaseline(DateTime.utc(2026, 12, 1));
+      await coordinator.save();
+      await _pumpSaveBar(tester, coordinator: coordinator);
 
-    expect(find.text('Go to section'), findsOneWidget);
-    expect(find.text(ErrorKeys.validation.en), findsOneWidget);
+      expect(find.text('Go to section'), findsOneWidget);
+      expect(find.text(ErrorKeys.validation.en), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await coordinator.close();
-    await events.close();
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await coordinator.close();
+      await events.close();
+    },
+  );
 
   testWidgets('discard asks for confirmation and cancel keeps dirty edits', (
     tester,
@@ -353,7 +355,9 @@ void main() {
             );
             expect(
               find.text(
-                locale.languageCode == 'ar' ? 'تجاهل التعديلات' : 'Discard changes',
+                locale.languageCode == 'ar'
+                    ? 'تجاهل التعديلات'
+                    : 'Discard changes',
               ),
               findsOneWidget,
             );
@@ -366,7 +370,6 @@ void main() {
       }
     }
   });
-
 
   testWidgets('ERP30 reload failure keeps edits and confirmation open', (
     tester,
@@ -413,5 +416,4 @@ void main() {
     await coordinator.close();
     await events.close();
   });
-
 }

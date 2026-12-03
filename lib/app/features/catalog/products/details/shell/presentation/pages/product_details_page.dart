@@ -122,26 +122,23 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         widget.productId,
       );
       if (!mounted) return ProductDetailsShellKeys.loadErrorDescription;
-      return result.fold(
-        (failure) => failure.messageKey,
-        (summary) {
-          final previousRuntime = _runtime;
-          final previousSubscription = _coordinatorSubscription;
+      return result.fold((failure) => failure.messageKey, (summary) {
+        final previousRuntime = _runtime;
+        final previousSubscription = _coordinatorSubscription;
 
-          unawaited(previousSubscription?.cancel() ?? Future<void>.value());
-          setState(() {
-            _anchorKeys.clear();
-            _anchorScheduler.reset();
-            _initializeRuntime();
-            _coordinator.setBaseline(summary.updatedAt);
-            _summaryFuture = Future.value(Right(summary));
-          });
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            unawaited(previousRuntime.close());
-          });
-          return null;
-        },
-      );
+        unawaited(previousSubscription?.cancel() ?? Future<void>.value());
+        setState(() {
+          _anchorKeys.clear();
+          _anchorScheduler.reset();
+          _initializeRuntime();
+          _coordinator.setBaseline(summary.updatedAt);
+          _summaryFuture = Future.value(Right(summary));
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unawaited(previousRuntime.close());
+        });
+        return null;
+      });
     } catch (_) {
       return ProductDetailsShellKeys.loadErrorDescription;
     }
@@ -203,8 +200,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       isMounted: () => mounted,
     );
 
-    return BlocBuilder<ProductDraftCoordinatorCubit,
-        ProductDraftCoordinatorState>(
+    return BlocBuilder<
+      ProductDraftCoordinatorCubit,
+      ProductDraftCoordinatorState
+    >(
       bloc: _coordinator,
       builder: (context, _) => ProductDetailsPageContent(
         summary: summary,
@@ -216,7 +215,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         coordinator: _coordinator,
         dirtyStages: ProductDetailsNavigationMapper.dirtyStages(_registry),
         anchorKeys: _anchorKeys,
-        onNavigate: (value) => ProductDetailsNavigationMapper.navigate(context, value),
+        onNavigate: (value) =>
+            ProductDetailsNavigationMapper.navigate(context, value),
         locationForStage: ProductDetailsNavigationMapper.locationForStage,
         groupFor: ProductDetailsNavigationMapper.groupFor,
         onSave: _coordinator.save,
@@ -229,6 +229,4 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       ),
     );
   }
-
-
 }

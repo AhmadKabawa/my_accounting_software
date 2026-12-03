@@ -74,8 +74,10 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
   Widget build(BuildContext context) {
     if (widget.readOnly) return const SizedBox.shrink();
 
-    return BlocListener<ProductDraftCoordinatorCubit,
-        ProductDraftCoordinatorState>(
+    return BlocListener<
+      ProductDraftCoordinatorCubit,
+      ProductDraftCoordinatorState
+    >(
       bloc: widget.coordinator,
       listenWhen: (previous, current) =>
           previous.status != SaveStatus.saved &&
@@ -86,134 +88,144 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
         messageKey: ProductDetailsShellKeys.saved,
         type: MessageType.success,
       ),
-      child: BlocBuilder<ProductDraftCoordinatorCubit,
-          ProductDraftCoordinatorState>(
-      bloc: widget.coordinator,
-      builder: (context, state) {
-        final issue = state.issues.isEmpty ? null : state.issues.first;
-        final hasDirtyChanges = state.dirtyCount > 0;
-        final show = hasDirtyChanges ||
-            state.status == SaveStatus.conflict ||
-            state.status == SaveStatus.error ||
-            issue != null;
-        if (!show) return const SizedBox.shrink();
+      child: BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+        bloc: widget.coordinator,
+        builder: (context, state) {
+          final issue = state.issues.isEmpty ? null : state.issues.first;
+          final hasDirtyChanges = state.dirtyCount > 0;
+          final show =
+              hasDirtyChanges ||
+              state.status == SaveStatus.conflict ||
+              state.status == SaveStatus.error ||
+              issue != null;
+          if (!show) return const SizedBox.shrink();
 
-        final statusKey = switch (state.status) {
-          SaveStatus.saving => ProductDetailsShellKeys.saving,
-          SaveStatus.saved => hasDirtyChanges
-              ? ProductDetailsShellKeys.unsavedChanges
-              : ProductDetailsShellKeys.saved,
-          SaveStatus.conflict => ProductDetailsShellKeys.conflict,
-          SaveStatus.error => ProductDetailsShellKeys.saveFailed,
-          SaveStatus.idle => ProductDetailsShellKeys.unsavedChanges,
-        };
-        final updatedAt = state.updatedAt;
-        final localizations = MaterialLocalizations.of(context);
-        final lastSavedText = updatedAt == null
-            ? null
-            : '${localizations.formatMediumDate(updatedAt.toLocal())} ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(updatedAt.toLocal()))}';
-        final canSave = hasDirtyChanges &&
-            state.status != SaveStatus.saving &&
-            state.status != SaveStatus.conflict;
+          final statusKey = switch (state.status) {
+            SaveStatus.saving => ProductDetailsShellKeys.saving,
+            SaveStatus.saved =>
+              hasDirtyChanges
+                  ? ProductDetailsShellKeys.unsavedChanges
+                  : ProductDetailsShellKeys.saved,
+            SaveStatus.conflict => ProductDetailsShellKeys.conflict,
+            SaveStatus.error => ProductDetailsShellKeys.saveFailed,
+            SaveStatus.idle => ProductDetailsShellKeys.unsavedChanges,
+          };
+          final updatedAt = state.updatedAt;
+          final localizations = MaterialLocalizations.of(context);
+          final lastSavedText = updatedAt == null
+              ? null
+              : '${localizations.formatMediumDate(updatedAt.toLocal())} ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(updatedAt.toLocal()))}';
+          final canSave =
+              hasDirtyChanges &&
+              state.status != SaveStatus.saving &&
+              state.status != SaveStatus.conflict;
 
-        return SafeArea(
-          top: false,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.ui.theme.colors.surface,
-              border: Border(
-                top: BorderSide(
-                  color: context.ui.theme.colors.outlineVariant,
+          return SafeArea(
+            top: false,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.ui.theme.colors.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: context.ui.theme.colors.outlineVariant,
+                  ),
+                ),
+              ),
+              child: Padding(
+                padding: context.ui.padding.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (issue != null) ...[
+                      InlineBanner(
+                        messageKey: issue.messageKey,
+                        variant: InlineBannerVariant.error,
+                      ),
+                      context.ui.spacing.gap(
+                        AppSpacing.sm,
+                        axis: Axis.vertical,
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: AppButton(
+                          ProductDetailsShellKeys.goToSection,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () =>
+                              widget.onNavigateToIssue(issue.sectionKey),
+                        ),
+                      ),
+                    ] else if (state.failure != null) ...[
+                      InlineBanner(
+                        messageKey: state.failure!.messageKey,
+                        variant: InlineBannerVariant.error,
+                      ),
+                      context.ui.spacing.gap(
+                        AppSpacing.sm,
+                        axis: Axis.vertical,
+                      ),
+                    ],
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: context.ui.spacing.sm,
+                      spacing: context.ui.spacing.sm,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppText(statusKey, type: AppTextType.labelLarge),
+                            if (hasDirtyChanges)
+                              AppText.raw(
+                                '${ProductDetailsShellKeys.pendingChanges.tr(context: context)}: ${state.dirtyCount}',
+                                type: AppTextType.bodySmall,
+                              ),
+                            if (updatedAt != null)
+                              AppText.raw(
+                                '${ProductDetailsShellKeys.lastSaved.tr(context: context)}: $lastSavedText',
+                                type: AppTextType.bodySmall,
+                              ),
+                          ],
+                        ),
+                        Wrap(
+                          spacing: context.ui.spacing.sm,
+                          runSpacing: context.ui.spacing.sm,
+                          children: [
+                            if (state.status == SaveStatus.conflict)
+                              AppButton(
+                                ProductDetailsShellKeys.reloadAndDiscard,
+                                variant: AppButtonVariant.secondary,
+                                onPressed: _dialogOpen ? null : _reloadConflict,
+                              )
+                            else ...[
+                              AppButton(
+                                ProductDetailsShellKeys.discardChanges,
+                                variant: AppButtonVariant.secondary,
+                                onPressed:
+                                    hasDirtyChanges &&
+                                        state.status != SaveStatus.saving
+                                    ? () => _discard(state)
+                                    : null,
+                              ),
+                              if (hasDirtyChanges)
+                                AppButton(
+                                  CommonKeys.save,
+                                  onPressed: canSave ? widget.onSave : null,
+                                  isLoading: state.status == SaveStatus.saving,
+                                ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-            child: Padding(
-              padding: context.ui.padding.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (issue != null) ...[
-                    InlineBanner(
-                      messageKey: issue.messageKey,
-                      variant: InlineBannerVariant.error,
-                    ),
-                    context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AppButton(
-                        ProductDetailsShellKeys.goToSection,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: () => widget.onNavigateToIssue(issue.sectionKey),
-                      ),
-                    ),
-                  ] else if (state.failure != null) ...[
-                    InlineBanner(
-                      messageKey: state.failure!.messageKey,
-                      variant: InlineBannerVariant.error,
-                    ),
-                    context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-                  ],
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: context.ui.spacing.sm,
-                    spacing: context.ui.spacing.sm,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AppText(statusKey, type: AppTextType.labelLarge),
-                          if (hasDirtyChanges)
-                            AppText.raw(
-                              '${ProductDetailsShellKeys.pendingChanges.tr(context: context)}: ${state.dirtyCount}',
-                              type: AppTextType.bodySmall,
-                            ),
-                          if (updatedAt != null)
-                            AppText.raw(
-                              '${ProductDetailsShellKeys.lastSaved.tr(context: context)}: $lastSavedText',
-                              type: AppTextType.bodySmall,
-                            ),
-                        ],
-                      ),
-                      Wrap(
-                        spacing: context.ui.spacing.sm,
-                        runSpacing: context.ui.spacing.sm,
-                        children: [
-                          if (state.status == SaveStatus.conflict)
-                            AppButton(
-                              ProductDetailsShellKeys.reloadAndDiscard,
-                              variant: AppButtonVariant.secondary,
-                              onPressed: _dialogOpen ? null : _reloadConflict,
-                            )
-                          else ...[
-                            AppButton(
-                              ProductDetailsShellKeys.discardChanges,
-                              variant: AppButtonVariant.secondary,
-                              onPressed: hasDirtyChanges &&
-                                      state.status != SaveStatus.saving
-                                  ? () => _discard(state)
-                                  : null,
-                            ),
-                            if (hasDirtyChanges)
-                              AppButton(
-                                CommonKeys.save,
-                                onPressed: canSave ? widget.onSave : null,
-                                isLoading: state.status == SaveStatus.saving,
-                              ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    ),
+          );
+        },
+      ),
     );
   }
 }
