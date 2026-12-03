@@ -15,7 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 class _FakeBasicSectionsRepository implements BasicSectionsRepository {
   int calls = 0;
-  final BasicSectionsData data = BasicSectionsData(
+  BasicSectionsData data = BasicSectionsData(
     id: 91,
     name: 'Training shirt',
     slug: 'training-shirt',
@@ -64,17 +64,20 @@ void main() {
   late _FakeBasicSectionsRepository repository;
   late ProductDetailsScope scope;
   late ProductPreviewHub previewHub;
+  late ProductDetailsEvents events;
 
   setUp(() async {
     await sl.reset();
     repository = _FakeBasicSectionsRepository();
     previewHub = ProductPreviewHub();
+    events = ProductDetailsEvents();
     scope = ProductDetailsScope(
       productId: 91,
       readOnly: false,
       canManage: true,
       registry: ProductDraftRegistry(),
       previewHub: previewHub,
+      events: events,
     );
     sl.registerFactoryParam<BasicSectionsLoader, int, void>(
       (id, _) => BasicSectionsLoader(
@@ -92,6 +95,7 @@ void main() {
         await section.close();
       }
     }
+    await events.close();
     await previewHub.close();
     await sl.reset();
   });
@@ -137,6 +141,42 @@ void main() {
     sections.header.updateProductType(99, 'Changed type');
     expect(sections.header.state.productTypeId, originalType);
     await subscription.cancel();
+  });
+
+
+  test('refreshes type-lock counts after SaveCompleted', () async {
+    final header = BasicSections.ensure(scope).header;
+    await header.loader.load();
+    await Future<void>.delayed(Duration.zero);
+    expect(header.state.typeLocked, isTrue);
+
+    repository.data = BasicSectionsData(
+      id: 91,
+      name: 'Training shirt',
+      slug: 'training-shirt',
+      modelCode: 'TS-01',
+      description: 'Training',
+      authenticityStatus: 'original',
+      productTypeId: 4,
+      productTypeName: 'Shirt',
+      brandId: 7,
+      brandName: 'VAUDE',
+      brandSlug: 'vaude',
+      originCountryId: 3,
+      originCountryName: 'Germany',
+      categories: const [CatalogLookup(id: 11, name: 'Clothing')],
+      genders: const [CatalogLookup(id: 21, name: 'Men')],
+      primaryCategoryId: 11,
+      variantCount: 0,
+      attributeValueCount: 0,
+      optionValueCount: 0,
+    );
+    events.publish(SaveCompleted(_savedResult()));
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repository.calls, 2);
+    expect(header.state.typeLocked, isFalse);
   });
 
   test('header payload excludes server-owned fields and retains edits during save', () async {
