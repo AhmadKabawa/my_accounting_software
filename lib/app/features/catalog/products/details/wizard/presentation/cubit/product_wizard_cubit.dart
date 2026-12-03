@@ -20,16 +20,17 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   final GetProductBrandSlugUseCase _getBrandSlug;
   final ProductSlugGenerator _slugGenerator;
 
-  void updateName(String value) => emit(state.copyWith(name: value, clearFailure: true));
-  void updateModelCode(String value) => emit(state.copyWith(modelCode: value, clearFailure: true));
-  void updateDescription(String value) => emit(state.copyWith(description: value, clearFailure: true));
-  void updateAuthenticityStatus(String value) => emit(state.copyWith(authenticityStatus: value, clearFailure: true));
+  void updateName(String value) => emit(state.copyWith(name: value, status: ProductWizardStatus.initial, clearFailure: true));
+  void updateModelCode(String value) => emit(state.copyWith(modelCode: value, status: ProductWizardStatus.initial, clearFailure: true));
+  void updateDescription(String value) => emit(state.copyWith(description: value, status: ProductWizardStatus.initial, clearFailure: true));
+  void updateAuthenticityStatus(String value) => emit(state.copyWith(authenticityStatus: value, status: ProductWizardStatus.initial, clearFailure: true));
 
   void selectProductType(int? id, String? name) => emit(
     state.copyWith(
       productTypeId: id,
       productTypeName: name,
       clearProductType: id == null,
+      status: ProductWizardStatus.initial,
       clearFailure: true,
     ),
   );
@@ -83,8 +84,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     if (state.name.trim().isEmpty ||
         state.name.trim().length > 250 ||
         state.productTypeId == null) {
-      emit(state.copyWith(status: ProductWizardStatus.validating));
-      emit(state.copyWith(status: ProductWizardStatus.initial));
+      emit(state.copyWith(status: ProductWizardStatus.validationError));
       return false;
     }
     emit(state.copyWith(step: 1, status: ProductWizardStatus.initial, clearFailure: true));
