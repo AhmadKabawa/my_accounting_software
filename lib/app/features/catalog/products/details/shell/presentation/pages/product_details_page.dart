@@ -143,7 +143,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         onSelected: (section, anchor) => _navigate(
                           context,
                           ProductDetailsLocation(
-                            tab: ProductDetailsTab.details,
+                            tab: section == null
+                                ? ProductDetailsTab.basic
+                                : ProductDetailsTab.details,
                             section: section,
                             anchor: anchor,
                           ),
@@ -221,32 +223,32 @@ class _ProductStageNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stages = ProductDetailsShellKeys.stageKeys;
-    final mobile = ScreenEngine.isMobile(context);
-    return Wrap(
-      spacing: context.ui.spacing.sm,
-      runSpacing: context.ui.spacing.sm,
+    final columns = ScreenEngine.isMobile(context) ? 2 : 5;
+    return GridView.count(
+      crossAxisCount: columns,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: context.ui.spacing.sm,
+      crossAxisSpacing: context.ui.spacing.sm,
+      childAspectRatio: 3.8,
       children: [
         for (final stage in ProductStage.values)
-          SizedBox(
-            width: mobile ? (MediaQuery.sizeOf(context).width - 56) / 2 : null,
-            child: OutlinedButton(
-              onPressed: () => onSelected(stage),
-              child: AppText(
-                stages[stage.index],
-                type: AppTextType.labelLarge,
-              ),
+          OutlinedButton(
+            onPressed: () => onSelected(stage),
+            child: AppText(
+              stages[stage.index],
+              type: AppTextType.labelLarge,
             ),
           ),
       ],
     );
   }
-}
 
 class _ProductStageGroups extends StatelessWidget {
   const _ProductStageGroups({required this.selected, required this.onSelected});
 
   final ProductDetailsSection? selected;
-  final void Function(ProductDetailsSection section, String anchor) onSelected;
+  final void Function(ProductDetailsSection? section, String anchor) onSelected;
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -254,6 +256,7 @@ class _ProductStageGroups extends StatelessWidget {
     child: Row(
       children: [
         for (final entry in [
+          (null, 'identity', 'block-01-1'),
           (ProductDetailsSection.descriptive, 'classification', 'block-01-3'),
           (ProductDetailsSection.attributes, 'advanced', 'block-01-6'),
         ])
@@ -261,7 +264,9 @@ class _ProductStageGroups extends StatelessWidget {
             padding: context.ui.padding.only(end: AppSpacing.sm),
             child: ChoiceChip(
               label: AppText(
-                entry.$2 == 'classification'
+                entry.$2 == 'identity'
+                    ? ProductDetailsShellKeys.identityGroup
+                    : entry.$2 == 'classification'
                     ? ProductDetailsShellKeys.classificationGroup
                     : ProductDetailsShellKeys.advancedGroup,
               ),
