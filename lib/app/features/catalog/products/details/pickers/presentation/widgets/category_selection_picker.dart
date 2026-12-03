@@ -7,7 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 /// Flat server-searched category results with multiple selections and one
 /// primary item. Full parent paths are supplied by the owning page.
-class CategorySelectionPicker extends StatelessWidget {
+class CategorySelectionPicker extends StatefulWidget {
   const CategorySelectionPicker({
     super.key,
     required this.options,
@@ -30,13 +30,27 @@ class CategorySelectionPicker extends StatelessWidget {
   final bool enabled;
 
   @override
+  State<CategorySelectionPicker> createState() =>
+      _CategorySelectionPickerState();
+}
+
+class _CategorySelectionPickerState extends State<CategorySelectionPicker> {
+  late final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final selectedOptions = options
-        .where((item) => selectedIds.contains(item.id))
+    final selectedOptions = widget.options
+        .where((item) => widget.selectedIds.contains(item.id))
         .toList(growable: false);
     CatalogLookup? primary;
     for (final item in selectedOptions) {
-      if (item.id == primaryId) {
+      if (item.id == widget.primaryId) {
         primary = item;
         break;
       }
@@ -46,31 +60,32 @@ class CategorySelectionPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppTextField(
+          controller: _searchController,
           labelKey: PickersKeys.search,
-          enabled: enabled,
-          onChanged: onQueryChanged,
+          enabled: widget.enabled,
+          onChanged: widget.onQueryChanged,
         ),
         AppChipSelect<int>(
-          options: options
+          options: widget.options
               .map(
                 (item) => AppChipOption<int>(
                   value: item.id,
-                  label: categoryPaths[item.id] ?? item.name,
+                  label: widget.categoryPaths[item.id] ?? item.name,
                 ),
               )
               .toList(),
-          selected: selectedIds,
-          onChanged: onChanged,
-          enabled: enabled,
+          selected: widget.selectedIds,
+          onChanged: widget.onChanged,
+          enabled: widget.enabled,
         ),
         SearchableDropdown<CatalogLookup>(
           options: selectedOptions,
           labelKey: PickersKeys.primaryCategory,
           optionLabel: (item) => item.name,
-          optionSubtitle: (item) => categoryPaths[item.id],
+          optionSubtitle: (item) => widget.categoryPaths[item.id],
           value: primary,
-          onChanged: (item) => onPrimaryChanged(item?.id),
-          enabled: enabled && selectedOptions.isNotEmpty,
+          onChanged: (item) => widget.onPrimaryChanged(item?.id),
+          enabled: widget.enabled && selectedOptions.isNotEmpty,
           filterLocally: true,
           clearable: true,
         ),
