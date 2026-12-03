@@ -2,6 +2,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductDetailsShellKeys implements AppKey {
   pageTitle(ar: 'تفاصيل المنتج', en: 'Product details'),
+  catalogLabel(ar: 'الكتالوج', en: 'Catalog'),
+  productsLabel(ar: 'المنتجات', en: 'Products'),
   productNumber(ar: 'رقم المنتج:', en: 'Product ID:'),
   identityStage(ar: 'الهوية', en: 'Identity'),
   configurationStage(ar: 'الإعداد', en: 'Configuration'),
