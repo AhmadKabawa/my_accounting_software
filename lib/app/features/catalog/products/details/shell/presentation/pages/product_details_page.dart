@@ -30,11 +30,11 @@ class ProductDetailsPage extends StatefulWidget {
 }
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
-  late final ProductDraftRegistry _registry;
-  late final ProductDetailsEvents _events;
-  late final ProductPreviewHub _previewHub;
-  late final ProductDetailsScope _scope;
-  late final ProductDraftCoordinatorCubit _coordinator;
+  late ProductDraftRegistry _registry;
+  late ProductDetailsEvents _events;
+  late ProductPreviewHub _previewHub;
+  late ProductDetailsScope _scope;
+  late ProductDraftCoordinatorCubit _coordinator;
   late Future<Either<Failure, ProductHeaderSummary>> _summaryFuture;
   final Map<String, GlobalKey> _anchorKeys = {};
   String? _lastScheduledAnchor;
@@ -46,6 +46,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   @override
   void initState() {
     super.initState();
+    _initializeRuntime();
+    _summaryFuture = _loadSummary();
+  }
+
+  void _initializeRuntime() {
     _registry = ProductDraftRegistry();
     _events = ProductDetailsEvents();
     _previewHub = ProductPreviewHub();
@@ -64,7 +69,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
     });
-    _summaryFuture = _loadSummary();
   }
 
   Future<Either<Failure, ProductHeaderSummary>> _loadSummary() async {
@@ -134,18 +138,38 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   }
 
   Future<AppKey?> _reloadAfterConflict() async {
-    final result = await sl<GetProductHeaderSummaryUseCase>()(widget.productId);
-    return result.fold(
-      (failure) => failure.messageKey,
-      (summary) {
-        _coordinator.setBaseline(summary.updatedAt);
-        _coordinator.discard();
-        if (mounted) {
-          setState(() => _summaryFuture = Future.value(Right(summary)));
-        }
-        return null;
-      },
-    );
+    try {
+      final result = await sl<GetProductHeaderSummaryUseCase>()(
+        widget.productId,
+      );
+      if (!mounted) return ProductDetailsShellKeys.loadErrorDescription;
+      return result.fold(
+        (failure) => failure.messageKey,
+        (summary) {
+          final previousCoordinator = _coordinator;
+          final previousEvents = _events;
+          final previousPreviewHub = _previewHub;
+          final previousSubscription = _coordinatorSubscription;
+
+          unawaited(previousSubscription?.cancel() ?? Future<void>.value());
+          setState(() {
+            _anchorKeys.clear();
+            _lastScheduledAnchor = null;
+            _initializeRuntime();
+            _coordinator.setBaseline(summary.updatedAt);
+            _summaryFuture = Future.value(Right(summary));
+          });
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            unawaited(previousCoordinator.close());
+            unawaited(previousEvents.close());
+            unawaited(previousPreviewHub.close());
+          });
+          return null;
+        },
+      );
+    } catch (_) {
+      return ProductDetailsShellKeys.loadErrorDescription;
+    }
   }
 
   ProductDetailsLocation _locationForIssue(ProductSectionKey key) => switch (key) {
