@@ -321,23 +321,27 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               .toList();
     _scheduleAnchor(location.anchor);
 
-    return ProductDetailsPageContent(
-      summary: summary,
-      location: location,
-      stage: stage,
-      blocks: blocks,
-      stageBlocks: stageBlocks,
-      scope: _scope,
-      coordinator: _coordinator,
-      dirtyStages: _dirtyStages(),
-      anchorKeys: _anchorKeys,
-      onNavigate: (value) => _navigate(context, value),
-      locationForStage: _locationForStage,
-      groupFor: _groupFor,
-      onSave: _coordinator.save,
-      onDiscard: _coordinator.discard,
-      onReloadConflict: _reloadAfterConflict,
-      onNavigateToIssue: (key) => _navigate(context, _locationForIssue(key)),
+    return BlocBuilder<ProductDraftCoordinatorCubit,
+        ProductDraftCoordinatorState>(
+      bloc: _coordinator,
+      builder: (context, state) => ProductDetailsPageContent(
+        summary: summary,
+        location: location,
+        stage: stage,
+        blocks: blocks,
+        stageBlocks: stageBlocks,
+        scope: _scope,
+        coordinator: _coordinator,
+        dirtyStages: _dirtyStages(),
+        anchorKeys: _anchorKeys,
+        onNavigate: (value) => _navigate(context, value),
+        locationForStage: _locationForStage,
+        groupFor: _groupFor,
+        onSave: _coordinator.save,
+        onDiscard: _coordinator.discard,
+        onReloadConflict: _reloadAfterConflict,
+        onNavigateToIssue: (key) => _navigate(context, _locationForIssue(key)),
+      ),
     );
   }
 
