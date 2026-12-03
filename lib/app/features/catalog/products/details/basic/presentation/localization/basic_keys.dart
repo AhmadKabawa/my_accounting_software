@@ -39,7 +39,9 @@ enum ProductBasicKeys implements AppKey {
     en: 'Changing the type affects attributes and suggested size groups. Existing data will not be removed automatically.',
   ),
   nameRequired(ar: 'اسم المنتج مطلوب.', en: 'Product name is required.'),
-  slugInvalid(ar: 'صيغة الرابط المختصر غير صالحة.', en: 'Slug format is invalid.');
+  slugInvalid(ar: 'صيغة الرابط المختصر غير صالحة.', en: 'Slug format is invalid.'),
+  confirmTypeChangeAction(ar: 'تغيير النوع', en: 'Change type'),
+  keepCurrentType(ar: 'إبقاء النوع الحالي', en: 'Keep current type');
 
   const ProductBasicKeys({required this.ar, required this.en});
   @override
