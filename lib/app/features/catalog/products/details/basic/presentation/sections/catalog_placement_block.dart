@@ -137,7 +137,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                         onChanged: (ids) {
                           final names = <int, String>{
                             ...state.categoryNames,
-                            for (final item in options)
+                            for (final item in _categories.state.items)
                               if (ids.contains(item.id)) item.id: item.name,
                           }..removeWhere((id, _) => !ids.contains(id));
                           _sections.categories.setCategories(
