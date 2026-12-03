@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -74,6 +75,7 @@ class _AdvancedSettingsBlockState extends State<AdvancedSettingsBlock> {
                 controller: _slug,
                 enabled: !widget.scope.readOnly,
                 labelKey: ProductBasicKeys.slugLabel,
+                inputFormatters: [LengthLimitingTextInputFormatter(250)],
                 textDirection: TextDirection.ltr,
                 onChanged: _header.updateSlug,
               ),
