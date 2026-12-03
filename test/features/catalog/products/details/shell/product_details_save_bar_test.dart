@@ -13,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/reposit
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 
 import '../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/screen_matrix.dart';
 
 class _Section implements ProductSection {
   _Section({this.dirty = true, this.issues = const []});
@@ -305,4 +306,64 @@ void main() {
     await coordinator.close();
     await events.close();
   });
+
+  testWidgets('save bar supports locale, direction, theme and screen matrix', (
+    tester,
+  ) async {
+    for (final locale in [const Locale('en'), const Locale('ar')]) {
+      for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+        for (final dark in [false, true]) {
+          for (final width in [360.0, 900.0, 1200.0]) {
+            useTranslations(locale);
+            final section = _Section();
+            final registry = ProductDraftRegistry()..register(section);
+            final events = ProductDetailsEvents();
+            final coordinator = ProductDraftCoordinatorCubit(
+              productId: 7,
+              saveProductDefinition: SaveProductDefinitionUseCase(
+                _Repository((_) async => Right(_saved())),
+              ),
+              registry: registry,
+              events: events,
+              cleanupStoragePaths: (_) async {},
+            );
+            coordinator.setBaseline(DateTime.utc(2026, 12, 1));
+
+            await pumpScreenMatrix(
+              tester,
+              width: width,
+              direction: direction,
+              dark: dark,
+              home: Scaffold(
+                bottomNavigationBar: ProductDetailsSaveBar(
+                  coordinator: coordinator,
+                  readOnly: false,
+                  onSave: coordinator.save,
+                  onDiscard: coordinator.discard,
+                  onReloadConflict: () async => null,
+                  onNavigateToIssue: (_) {},
+                ),
+              ),
+            );
+
+            expect(
+              find.text(locale.languageCode == 'ar' ? 'حفظ' : 'Save'),
+              findsOneWidget,
+            );
+            expect(
+              find.text(
+                locale.languageCode == 'ar' ? 'تجاهل التعديلات' : 'Discard changes',
+              ),
+              findsOneWidget,
+            );
+
+            await tester.pumpWidget(const SizedBox.shrink());
+            await coordinator.close();
+            await events.close();
+          }
+        }
+      }
+    }
+  });
+
 }
