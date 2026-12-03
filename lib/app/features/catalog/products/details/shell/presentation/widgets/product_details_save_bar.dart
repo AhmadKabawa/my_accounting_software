@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -74,14 +75,25 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
   Widget build(BuildContext context) {
     if (widget.readOnly) return const SizedBox.shrink();
 
-    return BlocBuilder<ProductDraftCoordinatorCubit,
+    return BlocListener<ProductDraftCoordinatorCubit,
         ProductDraftCoordinatorState>(
+      bloc: widget.coordinator,
+      listenWhen: (previous, current) =>
+          previous.status != SaveStatus.saved &&
+          current.status == SaveStatus.saved &&
+          current.dirtyCount == 0,
+      listener: (context, state) => MessageViewWidgets.showMessage(
+        context,
+        messageKey: ProductDetailsShellKeys.saved,
+        type: MessageType.success,
+      ),
+      child: BlocBuilder<ProductDraftCoordinatorCubit,
+          ProductDraftCoordinatorState>(
       bloc: widget.coordinator,
       builder: (context, state) {
         final issue = state.issues.isEmpty ? null : state.issues.first;
         final hasDirtyChanges = state.dirtyCount > 0;
         final show = hasDirtyChanges ||
-            state.status == SaveStatus.saved ||
             state.status == SaveStatus.conflict ||
             state.status == SaveStatus.error ||
             issue != null;
@@ -89,7 +101,9 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
 
         final statusKey = switch (state.status) {
           SaveStatus.saving => ProductDetailsShellKeys.saving,
-          SaveStatus.saved => ProductDetailsShellKeys.saved,
+          SaveStatus.saved => hasDirtyChanges
+              ? ProductDetailsShellKeys.unsavedChanges
+              : ProductDetailsShellKeys.saved,
           SaveStatus.conflict => ProductDetailsShellKeys.conflict,
           SaveStatus.error => ProductDetailsShellKeys.saveFailed,
           SaveStatus.idle => ProductDetailsShellKeys.unsavedChanges,
@@ -197,6 +211,7 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
           ),
         );
       },
+    ),
     );
   }
 }
