@@ -5,6 +5,14 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 class ProductDetailsNavigationMapper {
   const ProductDetailsNavigationMapper._();
 
+
+  static void navigate(BuildContext context, ProductDetailsLocation location) {
+    final uri = GoRouterState.of(context).uri;
+    context.replace(
+      uri.replace(queryParameters: location.toQuery()).toString(),
+    );
+  }
+
   static ProductDetailsLocation location(BuildContext context) {
     final uri = GoRouterState.of(context).uri;
     final location = ProductDetailsLocation.fromUri(uri);
