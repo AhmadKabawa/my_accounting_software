@@ -13,7 +13,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
-import '../../../../helpers/localized_app.dart';
+import '../../../../../helpers/localized_app.dart';
 
 class _AccessRepository implements AccessRepository {
   @override
