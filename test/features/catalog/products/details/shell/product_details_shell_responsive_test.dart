@@ -22,17 +22,25 @@ void main() {
                 width: width,
                 direction: direction,
                 dark: dark,
-                textScale: locale.languageCode == 'ar' && width <= 600 ? 1.5 : 1,
+                textScale: locale.languageCode == 'ar' && width <= 600
+                    ? 1.5
+                    : 1,
                 home: Scaffold(
                   body: ProductDetailsStageNavigation(
                     selected: ProductStage.configuration,
-                    dirtyStages: const {ProductStage.identity, ProductStage.salesUnits},
+                    dirtyStages: const {
+                      ProductStage.identity,
+                      ProductStage.salesUnits,
+                    },
                     onSelected: (stage) => selected = stage,
                   ),
                 ),
               );
 
-              expect(find.byType(ProductDetailsStageNavigation), findsOneWidget);
+              expect(
+                find.byType(ProductDetailsStageNavigation),
+                findsOneWidget,
+              );
               expect(find.byType(FilledButton), findsOneWidget);
               expect(find.byType(OutlinedButton), findsNWidgets(4));
               expect(tester.takeException(), isNull);
@@ -45,7 +53,9 @@ void main() {
     }
   }
 
-  testWidgets('loading state is safe across light and dark themes', (tester) async {
+  testWidgets('loading state is safe across light and dark themes', (
+    tester,
+  ) async {
     for (final dark in [false, true]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -61,7 +71,9 @@ void main() {
     }
   });
 
-  testWidgets('load error retries while permission and not-found go back', (tester) async {
+  testWidgets('load error retries while permission and not-found go back', (
+    tester,
+  ) async {
     var retries = 0;
     var backs = 0;
 

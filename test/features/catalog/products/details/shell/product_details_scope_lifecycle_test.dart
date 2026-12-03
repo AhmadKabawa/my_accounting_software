@@ -90,17 +90,20 @@ void main() {
       expect(registry.sections, hasLength(2));
     });
 
-    test('rejects a factory returning a different key without registration', () {
-      expect(
-        () => scope.ensure(
-          ProductSectionKey.colors,
-          () => _Section(ProductSectionKey.sizes),
-        ),
-        throwsStateError,
-      );
-      expect(scope.loadedSections, isEmpty);
-      expect(registry.sections, isEmpty);
-    });
+    test(
+      'rejects a factory returning a different key without registration',
+      () {
+        expect(
+          () => scope.ensure(
+            ProductSectionKey.colors,
+            () => _Section(ProductSectionKey.sizes),
+          ),
+          throwsStateError,
+        );
+        expect(scope.loadedSections, isEmpty);
+        expect(registry.sections, isEmpty);
+      },
+    );
 
     test('same-key ensure is stable even when the second factory throws', () {
       final original = scope.ensure(
@@ -141,18 +144,22 @@ void main() {
       ..register(block('descriptive', ProductDetailsSection.descriptive, 3));
 
     expect(
-      registry.forLocation(
-        const ProductDetailsLocation(
-          tab: ProductDetailsTab.details,
-          section: ProductDetailsSection.images,
-        ),
-      ).map((item) => item.id),
+      registry
+          .forLocation(
+            const ProductDetailsLocation(
+              tab: ProductDetailsTab.details,
+              section: ProductDetailsSection.images,
+            ),
+          )
+          .map((item) => item.id),
       ['images'],
     );
     expect(
-      registry.forLocation(
-        const ProductDetailsLocation(tab: ProductDetailsTab.details),
-      ).map((item) => item.id),
+      registry
+          .forLocation(
+            const ProductDetailsLocation(tab: ProductDetailsTab.details),
+          )
+          .map((item) => item.id),
       ['barcodes', 'images', 'descriptive'],
     );
   });
