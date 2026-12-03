@@ -107,7 +107,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
   Widget _fieldPair(BuildContext context, Widget first, Widget second) =>
       LayoutBuilder(
         builder: (context, constraints) {
-          if (constraints.maxWidth < 640) {
+          if (context.ui.screen.isMobile) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
