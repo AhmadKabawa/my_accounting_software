@@ -67,7 +67,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                   variant: InlineBannerVariant.error,
                 ),
                 AppButton(
-                  ProductBasicKeys.retry,
+                  PickersKeys.retry,
                   variant: AppButtonVariant.text,
                   onPressed: _sections.categories.reload,
                 ),
