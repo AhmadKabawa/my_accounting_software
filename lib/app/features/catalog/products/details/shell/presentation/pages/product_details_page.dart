@@ -35,8 +35,6 @@ class ProductDetailsPage extends StatefulWidget {
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late ProductDetailsRuntime _runtime;
   ProductDraftRegistry get _registry => _runtime.registry;
-  ProductDetailsEvents get _events => _runtime.events;
-  ProductPreviewHub get _previewHub => _runtime.previewHub;
   ProductDetailsScope get _scope => _runtime.scope;
   ProductDraftCoordinatorCubit get _coordinator => _runtime.coordinator;
   late Future<Either<Failure, ProductHeaderSummary>> _summaryFuture;
