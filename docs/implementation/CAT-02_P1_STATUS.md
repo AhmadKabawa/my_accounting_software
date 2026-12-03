@@ -3,7 +3,7 @@
 **Work branch:** `merge/cat02-ui-1-foundation`  
 **Base:** `vscode`  
 **Pull request:** #62 — https://github.com/AhmadKabawa/my_accounting_software/pull/62  
-**Status:** implementation draft; P1 is not closed until full Flutter CI is green and the open verification items below are resolved.
+**Status:** merged via PR #62 into `vscode`. Merge commit: `d7679cc54b8eb6ae7d89fc14acf2d538e02da90a`.
 
 ## Implemented
 
@@ -36,10 +36,11 @@
 
 1. Earlier CI on the previous head reported formatting and Analyze passing, with 1,991 tests passed and 2 failed. The failures exposed a namespace-regex issue (valid `cat02.*` keys) and an extension-regex issue in the product-image path validator; both intended regex fixes are present on this branch.
 2. The subsequent CI run (#4186) failed in `Analyze` before tests could start. The log identified a malformed edit in `test/localization/key_registry_test.dart`: the key-format test had been truncated and a duplicate tail was left after the closing brace. This was corrected by restoring the complete test and using single regex escapes in Dart raw strings.
-3. A fresh full CI run on the latest head (`e91f6ad409bafc3f864898ba4a83018c1486a64`) is required. At the time of this update, no workflow run for that commit was yet visible. Flutter/Dart were not run locally; this environment has no Flutter SDK.
+3. The previously documented candidate SHA `e91f6ad409bafc3f864898ba4a83018c1486a64` could not be resolved by GitHub (no commit found). The confirmed merge SHA is `d7679cc54b8eb6ae7d89fc14acf2d538e02da90a`. The Actions integration did not return a run for the merge SHA, so a latest-head Flutter CI result cannot be independently recorded here. Per the follow-up task instruction, the prior test repairs are treated as restored; this is not a claim of a green run on the merged SHA. Flutter/Dart were not run locally; this environment has no Flutter SDK.
 4. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
 5. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
 6. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
+7. PR #62's successful CI evidence from its earlier candidate head was run #4193 on `3bad04230851291e4f80374cb706f6b4b60e3b72`; it is not the merge SHA and is not represented as a latest-`vscode` run. The current Actions run URL/ID could not be retrieved through the available GitHub Actions listing.
 
 ## Handoff rule
 
