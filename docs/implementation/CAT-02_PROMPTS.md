@@ -16,13 +16,13 @@
 
 ## 2. التسلسل والتوازي
 
-| #   | البرومت                                                                                 | الخطوة     | الحالة / يعتمد على                                                                                              | يتوازى مع                  |
-| --- | --------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| #   | البرومت                                                                                 | مرجع المرحلة في التصميم | الحالة / يعتمد على                                                                                              | يتوازى مع                  |
+| --- | --------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | P1  | العقود والهيكل التأسيسي                                                                 | 3 (معماري) | **نُفِّذ ودُمج في `vscode` عبر PR #62 بتاريخ 2026-12-02، وتنتظر تأكيد CI أخضر. المرجع: `CAT-02_P1_STATUS.md`.** | —                          |
 | P2  | Lookups والمنتقيات المشتركة                                                             | 2          | P1 مدمج؛ يحتاج هيكل `pickers`                                                                                   | P3أ                        |
 | P3أ | إطار الصفحة Shell: الصفحة والمراحل والمجموعات والمحتوى والتخطيط والموقع والرأس والحالات | 3          | P1 مدمج                                                                                                         | P2                         |
 | P3ب | إطار الصفحة Shell: الحفظ والتعارض والخروج                                               | 3          | P3أ                                                                                                             | P4–P13 وفق تبعيات كل برومت |
-| P4  | المعالج W1/W2 + تبويب الأساسي                                                           | 3          | P1، P2؛ يتضمن شرط صلاحية صفحة المعالج الموضح بعد P3                                                             | P3أ، P3ب، P5–P13           |
+| P4  | المعالج W1/W2 + تبويب الأساسي                                                           | 3          | P1، P2؛ يتضمن شرط صلاحية صفحة المعالج الموضح قبل P4                                                             | P3أ، P3ب، P5–P13           |
 | P5  | الألوان البسيطة والمركبة                                                                | 4 و4ب      | P1، P2                                                                                                          | البقية                     |
 | P6  | مجموعات المقاسات والمقاسات                                                              | 4          | P1، P2                                                                                                          | البقية                     |
 | P7  | المتغيرات (مولد، SKU، قائمة)                                                            | 5          | P1                                                                                                              | البقية                     |
@@ -35,6 +35,8 @@
 | P14 | مصفوفة لون × مقاس                                                                       | 5ب         | P5، P7، P13                                                                                                     | P15                        |
 | P15 | طباعة ملصقات الباركود                                                                   | آخر تسليم  | P7، P8                                                                                                          | P14                        |
 | P16 | التحصين والإغلاق                                                                        | 10         | الكل                                                                                                            | —                          |
+
+**تنبيه ترقيم:** عمود «مرجع المرحلة في التصميم» في الجدول أعلاه يطابق مراحل/مراجع UI Build Spec، وليس رقم `StepStatusSlice`. مؤشر التقدم الوحيد هو R10 ذو الخطوات الثماني، كما يثبته قرار 16 وقسم R10 في `CAT-02_UI_CONTRACTS.md`. لا تغيّر أرقام مراحل التصميم لمجرد اختلافها عن R10.
 
 **الموجات:** 0 = P1 (منفّذ ومُدمج؛ إغلاقه النهائي مرتبط بتأكيد CI الأخضر). 1 = P2 وP3أ بالتوازي بعد اعتماد عقود P1. 2 = P3ب بعد P3أ؛ ويمكن أن يتوازى مع P4–P13 متى اكتملت تبعيات كل منها. P4 وP5 وP6 وP9 تنتظر P2 حيث تعتمد على منتقياته؛ بقية البرومتات تتبع تبعيات الجدول. 3 = P14 ∥ P15 بعد اكتمال متطلباتهما. 4 = P16 بعد الكل. لكل برومت فرعه وPR مستقل؛ لا يتشاركون إلا العقود المشتركة المسلّمة في P1.
 
@@ -64,7 +66,7 @@
    - بعد كل push انتظر انتهاء الـrun، اقرأ الخطوة الفاشلة، صحّح وكرّر. الحد 8 دورات؛ إن تعذّرت قراءة السجلات أو تكرر الفشل نفسه 3 مرات فتوقف واكتب في PR رابط الـrun والخطوة ونص الخطأ.
    - `analyze` يفشل عند warning/error (info مسموح). لا تدّعِ نجاحاً إلا إذا ظهر أخضر في CI؛ اذكر SHA ورابط الـrun.
 3. **الكتابة دون مُصرِّف:** انسخ بنية ميزة مرجعية موجودة (brands/colors للـCRUD، catalog/products للبيانات) بدل الابتكار؛ أنواع صريحة، بلا dynamic وبلا generics معقدة، ملفات صغيرة، imports لما تستعمله فقط. ممنوع: freezed/json_serializable/hive_generator/build_runner وأي ملف مولَّد؛ ممنوع إضافة حزم أو لمس pubspec.yaml/pubspec.lock إلا إذا نص البرومت صراحة؛ الكيانات Equatable مكتوبة يدوياً وfromJson يدوي. لا تعدّل ملفات لا تخصك.
-4. **قواعد المشروع:** Core أولاً (CORE_MAP ثم الكود)؛ `context.ui` للألوان والمقاسات (لا أرقام ولا Colors.\* ولا Icon/TextFormField خام)؛ كل نص AppKey بعربي وإنجليزي (أضف قيماً إلى enum مجلدك المهيَّأ؛ لا تنشئ enum جديداً ولا تلمس key_registry خارج موضع CAT-02 المحدد في P1)؛ الشرطة «—» عبر مفتاح Core موجود لا نص حرفي؛ أخطاء ExceptionMapper ← Failure ← AppKey؛ لا BuildContext بعد await؛ أغلق الاشتراكات؛ لا Dio داخل Feature ولا شبكة داخل Widget؛ RTL/LTR وفاتح/داكن؛ SKU والباركود وslug LTR. كل بلوك ينشر إلى ProductPreviewHub شريحته وStepStatusSlice لخطوته وفق عقد P1.
+4. **قواعد المشروع:** Core أولاً (CORE_MAP ثم الكود)؛ `context.ui` للألوان والمقاسات (لا أرقام ولا Colors.\* ولا Icon/TextFormField خام)؛ كل نص AppKey بعربي وإنجليزي (أضف قيماً إلى enum مجلدك المهيَّأ؛ لا تنشئ enum جديداً ولا تلمس key_registry خارج موضع CAT-02 المحدد في P1)؛ الشرطة «—» عبر مفتاح Core موجود لا نص حرفي؛ أخطاء ExceptionMapper ← Failure ← AppKey؛ لا BuildContext بعد await؛ أغلق الاشتراكات؛ لا Dio داخل Feature ولا شبكة داخل Widget؛ RTL/LTR وفاتح/داكن؛ SKU والباركود وslug LTR. كل بلوك ينشر شريحته إلى `ProductPreviewHub` وفق مفاتيح `CAT-02_UI_CONTRACTS.md`، وينشر حالة الخطوة وفق R10؛ لا تعِد تعريف مفاتيح شريحة موجودة أو تغيّر معناها في برومت لاحق.
 5. **حدود الاستيراد الفعلية (مطابقة لـ`test/architecture/catalog_details_boundaries_test.dart`):**
    - يجوز لملفات `details/<مالك>/**` استيراد `details/shared/**`، و`products/domain/**`، و`products/di/**`، و`products/presentation/routing/**`، وCore.
    - يمنع استيراد مالك شقيق داخل `details/<مالك>/**`، كما يمنع استيراد `products/data/**` أو `products/presentation/**` خارج `presentation/routing/**` أو أي ميزة أخرى تحت `features/catalog/**`.
@@ -205,7 +207,7 @@
 
 ### شرط إلزامي لـP4 — صلاحية صفحة المعالج
 
-عند كتابة/تنفيذ P4، يجب أن تتحقق `ProductWizardPage` من `scope.canManage`. إذا كانت القيمة `false`، اعرض حالة صلاحية باستخدام `AppEmptyState` ولا تعرض نموذج الإنشاء أو أي عناصر كتابة. المسار `/catalog/products/new` يسمح حالياً بالوصول للمستخدم authenticated للقراءة؛ هذا السماح بالوصول لا يمنح صلاحية الإنشاء ولا يتجاوز فحص `canManage`. أضف اختباراً يثبت أن المستخدم الذي لا يملك `catalog.manage` يرى حالة الصلاحية ولا يرى النموذج.
+المسار `/catalog/products/new` هو مسار إنشاء ويتطلب صلاحية الخادم `Permission('catalog.manage')`؛ غياب لقطة الصلاحيات أو فشل تحميلها أو عدم توفرها يؤدي إلى الرفض والتحويل إلى `AccessRoutes.denied.path` وفق `CAT-02_UI_CONTRACTS.md`. بالإضافة إلى حارس المسار، يجب أن تتحقق `ProductWizardPage` دفاعياً من `scope.canManage`: إذا كانت `false`، اعرض حالة صلاحية باستخدام `AppEmptyState` ولا تعرض نموذج الإنشاء أو أي عنصر كتابة. هذا الفحص داخل الصفحة طبقة دفاعية ثانية ولا يعني أن المسار يسمح للمستخدم authenticated بلا صلاحية. أضف اختباراً يثبت أن المستخدم الذي لا يملك `catalog.manage` يرى حالة الصلاحية ولا يرى النموذج.
 
 ### P4 — المعالج W1/W2 وتبويب الأساسي (الخطوة 3)
 
@@ -213,7 +215,7 @@
 - **اقرأ:** CAT-02 §1 (صفوف W1 وW2 وT1 وN5 وN6) و§2 (D-02-01 وD-02-03 وD-02-07 وD-02-09 وD-02-15) و§11.7 و§11.7.1 و§12؛ UI Build Spec §8.0 و§8.1 و§8.2 (الكتلة 01.6) و§8.9؛ `docs/backend/DATA_MODEL.md` (جدول products وطول الأعمدة وقيم authenticity_status وproduct_categories وproduct_genders و§17 الخاص بـ`create_product_draft`)؛ `CAT-02_UI_CONTRACTS.md`؛ `CAT-02_DEV03_client_integration.md`؛ كود: `ProductDefinitionSaveCommand` (رفض `status` و`variant_key`)، وbarrel المنتقيات `details/pickers/presentation/pickers.dart` وما صدّره P2 فعلاً، و`QuickCreateLauncher`، و`Slug`، وAppStepper وAppChipSelect وAppEmptyState وshowConfirmDialog وUnsavedChangesGuard، وميزة brands كمرجع بنية فقط.
 - **الهدف:** معالج إنشاء المسودة بخطوتين، ومحررو بيانات الهوية بعد الإنشاء (الكتل 01.1 و01.2 و01.6) كأقسام حفظ تتصل بالمنسق. المعالج يملك التقاط حقوله عند الإنشاء فقط؛ بعد الإنشاء يصبح لكل حقل محرر واحد في الاستوديو.
 - **نفّذ:**
-  1. **صفحة المعالج وصلاحيتها:** استبدل placeholder `ProductWizardPage` في `details/wizard/presentation/pages/` بصفحة `/catalog/products/new`. أنشئ `ProductDetailsScope.fromAccess(productId: null, …)`؛ إن كانت `canManage` تساوي false فاعرض `AppEmptyState` للصلاحية ولا تبنِ النموذج ولا أي عنصر كتابة (الشرط الإلزامي أسفل P3ب). المسار نفسه يرفض من لا يملك `catalog.manage` (راجع «Product route access» في UI_CONTRACTS)؛ فحص الصفحة طبقة دفاعية ثانية لا تُحذف.
+  1. **صفحة المعالج وصلاحيتها:** استبدل placeholder `ProductWizardPage` في `details/wizard/presentation/pages/` بصفحة `/catalog/products/new`. أنشئ `ProductDetailsScope.fromAccess(productId: null, …)`؛ إن كانت `canManage` تساوي false فاعرض `AppEmptyState` للصلاحية ولا تبنِ النموذج ولا أي عنصر كتابة (شرط P4 الإلزامي الموضح قبل البرومت). المسار نفسه يرفض من لا يملك `catalog.manage` (راجع «Product route access» في UI_CONTRACTS)؛ فحص الصفحة طبقة دفاعية ثانية لا تُحذف.
   2. **W1:** `AppStepper` بخطوتين (المكتملة فقط قابلة للضغط). الحقول: name (إلزامي)، product_type_id (إلزامي)، model_code (LTR)، brand_id، origin_country_id، authenticity_status، description. الأطوال والقيود من DATA_MODEL لا من الذاكرة. المنتقيات من P2 (`LookupSinglePicker` و`LookupPickerCubit` من DI؛ brands خادمياً بترقيم وبقية المراجع محلياً)، وزر الإضافة عبر `QuickAddCoordinator` فقط عند `canManage`. لا يظهر slug في W1.
   3. **W2:** التصنيفات عبر `CategorySelectionPicker` (قائمة بحث مسطحة بمسار «أب › ابن»، تصنيف أساسي واحد على الأكثر؛ أول اختيار يصبح أساسياً ويمكن تغييره)، والأجناس عبر `LookupMultiPicker`. لا إلزام بتصنيف ولا بجنس (لا قاعدة إلزام معتمدة؛ غيابهما يظهر لاحقاً كتنبيه جاهزية). اعرض تلميحاً بأن النوع والجنس يحددان مجموعة المقاسات المقترحة.
   4. **مولّد slug:** `ProductSlugGenerator` في `details/wizard/domain`، كلاس نقي بـRandom قابل للحقن: `<brand.slug أو p>-<model_code بعد ترشيح ASCII أو فارغ>-<6 رموز base36>` مطابق لـ`Slug.pattern`. slug الماركة يُقرأ بقارئ صغير في `details/wizard/data` (GET عبر `IApiClient`) لأن `CatalogLookup` لا يحمله؛ تحقق من اسم العمود في DATA_MODEL، وإن لم يوجد فاستعمل `p` ودوّن ذلك في PR. لا يُنقل الاسم العربي إلى لاتينية.
@@ -230,7 +232,7 @@
 
 ---
 
-### P5 — الألوان البسيطة والمركبة (الخطوتان 4 و4ب)
+### P5 — الألوان البسيطة والمركبة (مرحلتَا التصميم 4 و4ب؛ مؤشر R10: الخطوة 3)
 
 - **يعتمد:** P1 وP2 المدمجان. **يتوازى مع:** P3أ وP3ب وP4 وP6–P13. **يملك:** `details/colors/` فقط (الكتلتان 02.1 و02.2 ومحرر اللون المركّب). **يحجب:** P7 وP14 وP11 (يقرؤون عقد `ColorsPreviewSlice`)، وP13.
 - **اقرأ:** CAT-02 §1 (صفوف T2 وN1) و§2 (D-02-11 وD-02-18 وD-02-22) و§11.6 (R2) و§11.7؛ UI Build Spec §8.3 وصف الأجزاء والحالات؛ `CAT-07_colors.md`؛ `docs/backend/DATA_MODEL.md` (جداول colors وproduct_colors وproduct_color_components وtriggers `trg_check_color_components` وB-60 و`v_color_usage`)؛ BACKEND_REQUESTS (B-42 وB-57: شكل عنصر `colors` وtemp_id و`color_id_map`)؛ `CAT-02_DEV03_client_integration.md`؛ `CAT-02_UI_CONTRACTS.md`؛ كود: `ProductDefinitionSaveCommand` و`ProductDefinitionSaveResult`، وAppColorSwatch (و`.split`) وAppFormDialog وAppChipSelect، وbarrel المنتقيات من P2 و`QuickAddCoordinator`.
@@ -251,7 +253,7 @@
 
 ---
 
-### P6 — مجموعات المقاسات والمقاسات (الخطوة 4)
+### P6 — مجموعات المقاسات والمقاسات (مرحلة التصميم 4؛ مؤشر R10: الخطوة 4)
 
 - **يعتمد:** P1 وP2 المدمجان (للاتساق في نمط المنتقيات و`QuickAddCoordinator`؛ بيانات المقاسات ليست من P2 فهو لم يضفها إلى `CatalogLookupKind` عمداً). **يتوازى مع:** P3أ وP3ب وP4 وP5 وP7–P13. **يملك:** `details/sizes/` فقط (الكتلة 02.3). **يحجب:** P7 وP14 (يقرؤون `SizesPreviewSlice`)، وP13.
 - **اقرأ:** CAT-02 §1 (صف T3) و§2 (D-02-07 وD-02-22) و§11.10 و§11.17 (قرار UI-02: لا حذف ولا استبدال ولا نسخ تلقائي) وسجل R4؛ UI Build Spec §8.4؛ `CAT-07_size_systems.md`؛ `docs/backend/DATA_MODEL.md` (size_systems وsize_groups وsizes وproduct_type_size_groups بما فيها `gender_id` وproduct_size_groups وproduct_sizes والـFK المركّب `(product_id,size_id)` وقواعد `create_product_draft` في §17 لاختيار المجموعة المطابقة للجنس)؛ BACKEND_REQUESTS (B-42 وB-57: أقسام `size_groups` و`sizes`)؛ `CAT-02_DEV03_client_integration.md`؛ `CAT-02_UI_CONTRACTS.md`؛ كود: `ProductDefinitionSaveCommand`، وAppChipSelect وSearchableDropdown، وملفات routes المسموح استيرادها.
