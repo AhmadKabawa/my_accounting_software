@@ -109,6 +109,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
+    final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
+    await cubit.close();
     await hub.close();
     await Future<void>.delayed(Duration.zero);
     await sl.reset();
