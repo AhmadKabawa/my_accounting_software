@@ -1,7 +1,7 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/data/basic_sections_endpoint.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/data/basic_sections_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/domain/entities/basic_sections_data.dart';
 
 abstract interface class BasicSectionsRemoteDataSource {
   Future<ApiResult<BasicSectionsData?>> getProduct(int productId);
