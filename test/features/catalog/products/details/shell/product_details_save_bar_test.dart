@@ -47,92 +47,6 @@ class _Section implements ProductSection {
 
   @override
   void discard() => dirty = false;
-  testWidgets('discard asks for confirmation and cancel keeps dirty edits', (
-    tester,
-  ) async {
-    final section = _Section();
-    final registry = ProductDraftRegistry()..register(section);
-    final events = ProductDetailsEvents();
-    final coordinator = ProductDraftCoordinatorCubit(
-      productId: 7,
-      saveProductDefinition: SaveProductDefinitionUseCase(
-        _Repository((_) async => Right(_saved())),
-      ),
-      registry: registry,
-      events: events,
-      cleanupStoragePaths: (_) async {},
-    );
-    coordinator.setBaseline(DateTime.utc(2026, 12, 1));
-    await _pumpSaveBar(tester, coordinator: coordinator);
-
-    await tester.tap(find.text('Discard changes'));
-    await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(section.isDirty, isTrue);
-
-    await tester.tap(find.text('Discard changes'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Discard changes').last);
-    await tester.pumpAndSettle();
-    expect(section.isDirty, isFalse);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await coordinator.close();
-    await events.close();
-  });
-
-  testWidgets('ERP30 conflict offers reload and keeps edits until confirmed', (
-    tester,
-  ) async {
-    final section = _Section();
-    final registry = ProductDraftRegistry()..register(section);
-    final events = ProductDetailsEvents();
-    final coordinator = ProductDraftCoordinatorCubit(
-      productId: 7,
-      saveProductDefinition: SaveProductDefinitionUseCase(
-        _Repository(
-          (_) async => Left(
-            const ServerFailure(
-              messageKey: ErpErrorKeys.productVersionConflict,
-            ),
-          ),
-        ),
-      ),
-      registry: registry,
-      events: events,
-      cleanupStoragePaths: (_) async {},
-    );
-    coordinator.setBaseline(DateTime.utc(2026, 12, 1));
-    var reloads = 0;
-    await coordinator.save();
-    await _pumpSaveBar(
-      tester,
-      coordinator: coordinator,
-      onReloadConflict: () async {
-        reloads++;
-        return null;
-      },
-    );
-
-    expect(coordinator.state.status, SaveStatus.conflict);
-    expect(section.isDirty, isTrue);
-    await tester.tap(find.text('Reload and discard my changes'));
-    await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsOneWidget);
-    expect(section.isDirty, isTrue);
-
-    await tester.tap(find.text('Reload and discard my changes').last);
-    await tester.pumpAndSettle();
-    expect(reloads, 1);
-    expect(section.isDirty, isTrue);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await coordinator.close();
-    await events.close();
-  });
-
 }
 
 class _Repository implements ProductDefinitionRepository {
@@ -228,7 +142,6 @@ void main() {
       cleanupStoragePaths: (_) async {},
     );
     coordinator.setBaseline(DateTime.utc(2026, 12, 1));
-    coordinator.refreshDirtyCount();
     await _pumpSaveBar(tester, coordinator: coordinator);
 
     expect(find.text('Save'), findsOneWidget);
@@ -239,9 +152,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(section.isDirty, isFalse);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(coordinator.state.status, SaveStatus.saved);
     expect(find.text('Save'), findsNothing);
+    expect(find.text('Discard changes'), findsNothing);
 
+    await tester.pumpWidget(const SizedBox.shrink());
     await coordinator.close();
     await events.close();
   });
@@ -260,12 +175,12 @@ void main() {
       cleanupStoragePaths: (_) async {},
     );
     coordinator.setBaseline(DateTime.utc(2026, 12, 1));
-    coordinator.refreshDirtyCount();
     await _pumpSaveBar(tester, coordinator: coordinator, readOnly: true);
 
     expect(find.text('Save'), findsNothing);
     expect(find.text('Discard changes'), findsNothing);
 
+    await tester.pumpWidget(const SizedBox.shrink());
     await coordinator.close();
     await events.close();
   });
@@ -294,13 +209,97 @@ void main() {
       cleanupStoragePaths: (_) async {},
     );
     coordinator.setBaseline(DateTime.utc(2026, 12, 1));
-    coordinator.refreshDirtyCount();
     await coordinator.save();
     await _pumpSaveBar(tester, coordinator: coordinator);
 
     expect(find.text('Go to section'), findsOneWidget);
     expect(find.text(ErrorKeys.validation.en), findsOneWidget);
 
+    await tester.pumpWidget(const SizedBox.shrink());
+    await coordinator.close();
+    await events.close();
+  });
+
+  testWidgets('discard asks for confirmation and cancel keeps dirty edits', (
+    tester,
+  ) async {
+    final section = _Section();
+    final registry = ProductDraftRegistry()..register(section);
+    final events = ProductDetailsEvents();
+    final coordinator = ProductDraftCoordinatorCubit(
+      productId: 7,
+      saveProductDefinition: SaveProductDefinitionUseCase(
+        _Repository((_) async => Right(_saved())),
+      ),
+      registry: registry,
+      events: events,
+      cleanupStoragePaths: (_) async {},
+    );
+    coordinator.setBaseline(DateTime.utc(2026, 12, 1));
+    await _pumpSaveBar(tester, coordinator: coordinator);
+
+    await tester.tap(find.text('Discard changes'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(section.isDirty, isTrue);
+
+    await tester.tap(find.text('Discard changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard changes').last);
+    await tester.pumpAndSettle();
+    expect(section.isDirty, isFalse);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await coordinator.close();
+    await events.close();
+  });
+
+  testWidgets('ERP30 conflict offers reload and keeps edits until confirmed', (
+    tester,
+  ) async {
+    final section = _Section();
+    final registry = ProductDraftRegistry()..register(section);
+    final events = ProductDetailsEvents();
+    final coordinator = ProductDraftCoordinatorCubit(
+      productId: 7,
+      saveProductDefinition: SaveProductDefinitionUseCase(
+        _Repository(
+          (_) async => Left(
+            ServerFailure(messageKey: ErpErrorKeys.productVersionConflict),
+          ),
+        ),
+      ),
+      registry: registry,
+      events: events,
+      cleanupStoragePaths: (_) async {},
+    );
+    coordinator.setBaseline(DateTime.utc(2026, 12, 1));
+    var reloads = 0;
+    await coordinator.save();
+    await _pumpSaveBar(
+      tester,
+      coordinator: coordinator,
+      onReloadConflict: () async {
+        reloads++;
+        return null;
+      },
+    );
+
+    expect(coordinator.state.status, SaveStatus.conflict);
+    expect(section.isDirty, isTrue);
+    await tester.tap(find.text('Reload and discard my changes'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(section.isDirty, isTrue);
+
+    await tester.tap(find.text('Reload and discard my changes').last);
+    await tester.pumpAndSettle();
+    expect(reloads, 1);
+    expect(section.isDirty, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
     await coordinator.close();
     await events.close();
   });
