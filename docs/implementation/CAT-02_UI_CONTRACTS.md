@@ -193,3 +193,26 @@ A list of maps. Every selected size item has:
 ### Open contract gap — aggregation of R10 step 7
 
 The current P1 `StepStatusSlice` contains only `step`, `isComplete`, and `missingCount`; it has no source/owner discriminator. Decision 16 requires step 7 to aggregate three independent owners (P9, P10, P11). P12 cannot safely retain or replace each owner's latest status using `step` alone. Therefore P12 must not implement a last-write-wins or order-dependent aggregation until the shared contract is extended with a stable source identity (or an equivalent typed aggregation contract) and that change is documented. This is a known contract gap, not permission to infer source identity from event order. Resolve it in a dedicated shared-contract change before implementing P12's step-7 aggregation.
+
+
+## P4 — identity preview and R10 steps 1–2
+
+P4 owns the immutable IdentityPreviewSlice map. Publish it from current section state (not from a network request) whenever the header or categories section changes. The exact keys and types are:
+
+| Key | Type |
+|---|---|
+| `name` | `String` |
+| `model_code` | `String` |
+| `description` | `String` |
+| `product_type_id` | `int?` |
+| `product_type_name` | `String?` |
+| `brand_name` | `String?` |
+| `gender_ids` | `List<int>` |
+| `category_ids` | `List<int>` |
+| `primary_category_id` | `int?` |
+
+The three text values are always present, including as empty strings during editing. The two ID lists are always present, including as empty lists. Nullable values may be null when not selected.
+
+One P4-owned aggregator publishes StepStatusSlice for R10 step **1** (basic identity; complete when `name` exists) and step **2** (catalog placement and product type; complete when `product_type_id` exists). `missingCount` counts only these confirmed NOT NULL requirements: missing name for step 1 and missing product type for step 2. Categories and genders are optional and do not increase missingCount. Do not use visual-stage numbers as progress indices.
+
+Block ownership and mapping: 01.1 and 01.6 both use the same page-scoped `ProductHeaderSection` registered under `header`; 01.2 uses `ProductCategoriesSection` registered under `categories` and emits both top-level B-57 keys `categories` and `genders`. The shared loader is page-scoped and supplies both sections from one initial GET. Every preview publication is null-safe through `scope.previewHub?.publish(...)`.
