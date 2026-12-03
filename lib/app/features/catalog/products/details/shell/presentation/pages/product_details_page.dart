@@ -98,7 +98,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
   void _navigate(BuildContext context, ProductDetailsLocation location) {
     final uri = GoRouterState.of(context).uri;
-    context.go(uri.replace(queryParameters: location.toQuery()).toString());
+    context.replace(uri.replace(queryParameters: location.toQuery()).toString());
   }
 
   ProductStage _stageFor(ProductDetailsLocation location) {
@@ -353,10 +353,22 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                                 ),
                               ],
                             )
-                          : _BlockList(
-                              blocks: blocks,
-                              scope: _scope,
-                              anchorKeys: _anchorKeys,
+                          : Column(
+                              children: [
+                                Expanded(
+                                  child: _BlockList(
+                                    blocks: blocks,
+                                    scope: _scope,
+                                    anchorKeys: _anchorKeys,
+                                  ),
+                                ),
+                                SizedBox(
+                                  height: context.ui.size.height(
+                                    AppComponentSize.cardHeight,
+                                  ),
+                                  child: const _PreviewPlaceholder(),
+                                ),
+                              ],
                             ),
                     ),
                   ],
