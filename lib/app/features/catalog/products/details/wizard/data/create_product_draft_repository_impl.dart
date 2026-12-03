@@ -27,8 +27,7 @@ class CreateProductDraftRepositoryImpl
         Right<Failure, CreateProductDraftResult>(data.toEntity()),
       ApiFailure<CreateProductDraftModel>(:final exception) =>
         Left<Failure, CreateProductDraftResult>(
-          exception is ApiException && exception.statusCode == 409 ||
-                  exception is ApiException && exception.errorCode == '23505'
+          exception is ApiException && exception.errorCode == '23505'
               ? const ProductSlugConflictFailure()
               : ExceptionMapper.map(exception),
         ),
