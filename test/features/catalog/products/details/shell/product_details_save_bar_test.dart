@@ -371,6 +371,7 @@ void main() {
   testWidgets('ERP30 reload failure keeps edits and confirmation open', (
     tester,
   ) async {
+    useTranslations(const Locale('en'));
     final section = _Section();
     final registry = ProductDraftRegistry()..register(section);
     final events = ProductDetailsEvents();
