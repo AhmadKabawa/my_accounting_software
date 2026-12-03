@@ -117,9 +117,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                       titleKey: ProductDetailsShellKeys.pageTitle,
                       breadcrumb: AppBreadcrumb(
                         items: [
-                          AppBreadcrumbItem.text(label: 'الكتالوج'),
-                          AppBreadcrumbItem.text(label: 'المنتجات'),
-                          AppBreadcrumbItem.text(label: ' ${widget.productId}'),
+                          AppBreadcrumbItem(label: ProductDetailsShellKeys.catalogLabel),
+                          AppBreadcrumbItem(label: ProductDetailsShellKeys.productsLabel),
+                          AppBreadcrumbItem.text(label: widget.productId.toString()),
                         ],
                       ),
                       subtitle: Row(
@@ -233,7 +233,12 @@ class _ProductStageNavigation extends StatelessWidget {
       childAspectRatio: 3.8,
       children: [
         for (final stage in ProductStage.values)
-          OutlinedButton(
+          stage == selected
+              ? FilledButton(
+                  onPressed: () => onSelected(stage),
+                  child: AppText(stages[stage.index], type: AppTextType.labelLarge),
+                )
+              : OutlinedButton(
             onPressed: () => onSelected(stage),
             child: AppText(
               stages[stage.index],
@@ -243,6 +248,7 @@ class _ProductStageNavigation extends StatelessWidget {
       ],
     );
   }
+}
 
 class _ProductStageGroups extends StatelessWidget {
   const _ProductStageGroups({required this.selected, required this.onSelected});
