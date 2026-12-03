@@ -25,7 +25,6 @@ enum ProductWizardKeys implements AppKey {
   permissionTitle(ar: 'لا تملك صلاحية إنشاء المنتجات', en: 'You cannot create products'),
   permissionDescription(ar: 'تتطلب هذه العملية صلاحية إدارة الكتالوج.', en: 'This action requires catalog management permission.'),
   validationRequired(ar: 'أدخل اسم المنتج واختر نوع المنتج للمتابعة.', en: 'Enter a product name and select a product type to continue.'),
-  slugConflict(ar: 'تعذر إنشاء رمز رابط فريد بعد عدة محاولات. حاول مرة أخرى.', en: 'Could not generate a unique product slug after several attempts. Try again.'),
   addNew(ar: 'إضافة جديد', en: 'Add new'),
   lockedType(ar: 'لا يمكن تغيير النوع بعد ربط متغيرات أو قيم خصائص بالمنتج.', en: 'The type cannot change after variants or attribute values are linked.'),
   creating(ar: 'جارٍ إنشاء المسودة…', en: 'Creating draft…');
