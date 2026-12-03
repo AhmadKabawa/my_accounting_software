@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_stepper/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
@@ -47,8 +48,10 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   late final TextEditingController _modelCode = TextEditingController();
   late final TextEditingController _description = TextEditingController();
   ProductDetailsScope? _scope;
-  bool _showValidation = false;
   bool _allowPop = false;
+  UnsavedChangesGuard? _unsavedGuard;
+  int _guardBranchIndex = 0;
+  final Object _guardKey = Object();
 
   bool get _hasInput => _initialized && (
     _wizard.state.name.trim().isNotEmpty ||
@@ -61,9 +64,9 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     _wizard.state.genderIds.isNotEmpty
   );
 
-  Future<void> _confirmLeave() async {
-    if (!_hasInput || _allowPop) return;
-    final confirmed = await showConfirmDialog(
+  Future<bool> _confirmDiscard() async {
+    if (!_hasInput) return true;
+    return showConfirmDialog(
       context,
       titleKey: TemplateKeys.ignoreChangesQuestion,
       messageKey: TemplateKeys.unsavedChanges,
@@ -71,10 +74,42 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       confirmLabelKey: TemplateKeys.discardChanges,
       cancelLabelKey: TemplateKeys.continueEditing,
     );
-    if (confirmed && mounted) {
+  }
+
+  Future<void> _confirmLeave() async {
+    if (!_hasInput || _allowPop) return;
+    if (await _confirmDiscard() && mounted) {
       setState(() => _allowPop = true);
       context.pop();
     }
+  }
+
+  void _discardInputs() {
+    if (!_initialized) return;
+    _name.clear();
+    _modelCode.clear();
+    _description.clear();
+    _wizard
+      ..updateName('')
+      ..updateModelCode('')
+      ..updateDescription('')
+      ..selectProductType(null, null)
+      ..selectBrand(null, null)
+      ..selectOriginCountry(null, null)
+      ..setCategories({}, {}, null)
+      ..setGenders({});
+  }
+
+  void _syncUnsavedGuard() {
+    final guard = _unsavedGuard;
+    if (guard == null) return;
+    guard.updateForm(
+      key: _guardKey,
+      branchIndex: _guardBranchIndex,
+      dirty: _hasInput && _wizard.state.status != ProductWizardStatus.success,
+      confirm: _confirmDiscard,
+      discard: _discardInputs,
+    );
   }
 
   LookupPickerCubit _picker(CatalogLookupKind kind) => sl<LookupPickerCubit>(
@@ -84,6 +119,12 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final guardScope = UnsavedChangesGuardScope.maybeOf(context);
+    if (!identical(_unsavedGuard, guardScope?.guard)) {
+      _unsavedGuard?.unregister(_guardKey);
+      _unsavedGuard = guardScope?.guard;
+    }
+    _guardBranchIndex = guardScope?.activeBranchIndex ?? 0;
     _scope ??= ProductDetailsScope.fromAccess(
       productId: null,
       accessCubit: sl<AccessCubit>(),
@@ -103,10 +144,12 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       _categories.load();
       _genders.load();
     }
+    _syncUnsavedGuard();
   }
 
   @override
   void dispose() {
+    _unsavedGuard?.unregister(_guardKey);
     if (_initialized) {
       _wizard.close();
       _types.close();
@@ -270,6 +313,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       value: _wizard,
       child: BlocListener<ProductWizardCubit, ProductWizardState>(
         listener: (context, state) {
+          _syncUnsavedGuard();
           final productId = state.productId;
           if (state.status == ProductWizardStatus.success && productId != null) {
             context.go(
@@ -305,7 +349,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
                             },
                           ),
                           SizedBox(height: context.ui.spacing.lg),
-                          if (_showValidation && step == 0)
+                          if (state.status == ProductWizardStatus.validationError && step == 0)
                             InlineBanner(
                               messageKey: ProductWizardKeys.validationRequired,
                               variant: InlineBannerVariant.warning,
@@ -341,7 +385,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
                                     ? null
                                     : () {
                                         if (step == 0) {
-                                          setState(() => _showValidation = !_wizard.continueToCategories());
+                                          _wizard.continueToCategories();
                                         } else {
                                           _wizard.create();
                                         }
