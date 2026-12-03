@@ -14,6 +14,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_empty_stat
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
@@ -466,10 +467,32 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       BlocBuilder<LookupPickerCubit, LookupPickerState>(
         bloc: _categories,
         builder: (context, lookupState) {
+          if (lookupState.status == LookupPickerStatus.loading &&
+              lookupState.items.isEmpty) {
+            return const AppSkeleton.tableRow(columns: 3);
+          }
           final selectedItems = state.categoryNames.entries
               .map((entry) => CatalogLookup(id: entry.key, name: entry.value))
               .toList(growable: false);
-          return CategorySelectionPicker(
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (lookupState.status == LookupPickerStatus.error)
+                InlineBanner(
+                  messageKey: lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
+                  variant: InlineBannerVariant.error,
+                ),
+              if (lookupState.status == LookupPickerStatus.error)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppButton(
+                    PickersKeys.retry,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.text,
+                    onPressed: _categories.load,
+                  ),
+                ),
+              CategorySelectionPicker(
             options: lookupState.items,
             selectedIds: state.categoryIds,
             selectedItems: selectedItems,
@@ -499,6 +522,8 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
                 _wizard.setCategories(ids, names, state.primaryCategoryId);
               },
             )?.call(context),
+              ),
+            ],
           );
         },
       ),
@@ -507,19 +532,47 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       SizedBox(height: context.ui.spacing.xs),
       BlocBuilder<LookupPickerCubit, LookupPickerState>(
         bloc: _genders,
-        builder: (context, lookupState) => LookupMultiPicker(
-          options: lookupState.items,
-          selectedIds: state.genderIds,
-          onChanged: _wizard.setGenders,
-          enabled: !state.isBusy,
-          addAction: _addAction(
-            CatalogLookupKind.genders,
-            _genders,
-            (value) {
-              if (value != null) _wizard.setGenders({...state.genderIds, value.id});
-            },
-          )?.call(context),
-        ),
+        builder: (context, lookupState) {
+          if (lookupState.status == LookupPickerStatus.loading &&
+              lookupState.items.isEmpty) {
+            return const AppSkeleton.tableRow(columns: 3);
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (lookupState.status == LookupPickerStatus.error)
+                InlineBanner(
+                  messageKey: lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
+                  variant: InlineBannerVariant.error,
+                ),
+              if (lookupState.status == LookupPickerStatus.error)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppButton(
+                    PickersKeys.retry,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.text,
+                    onPressed: _genders.load,
+                  ),
+                ),
+              LookupMultiPicker(
+                options: lookupState.items,
+                selectedIds: state.genderIds,
+                onChanged: _wizard.setGenders,
+                enabled: !state.isBusy,
+                addAction: _addAction(
+                  CatalogLookupKind.genders,
+                  _genders,
+                  (value) {
+                    if (value != null) {
+                      _wizard.setGenders({...state.genderIds, value.id});
+                    }
+                  },
+                )?.call(context),
+              ),
+            ],
+          );
+        },
       ),
       SizedBox(height: context.ui.spacing.md),
       AppText(ProductWizardKeys.sizingHint, type: AppTextType.bodySmall),
