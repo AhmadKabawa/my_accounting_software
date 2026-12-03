@@ -136,7 +136,11 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull);
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'W1 width=$width direction=$direction theme=${theme.brightness}',
+            );
             expect(find.byType(ProductWizardBasicsStep), findsOneWidget);
 
             wizard.updateName('Training shirt');
@@ -144,7 +148,11 @@ void main() {
             expect(wizard.continueToCategories(), isTrue);
             await tester.pumpAndSettle();
             expect(find.byType(ProductWizardCatalogStep), findsOneWidget);
-            expect(tester.takeException(), isNull);
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'W2 width=$width direction=$direction theme=${theme.brightness}',
+            );
 
             await tester.pumpWidget(const SizedBox.shrink());
             await tester.pumpAndSettle();
