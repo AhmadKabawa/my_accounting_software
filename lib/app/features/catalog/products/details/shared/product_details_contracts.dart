@@ -499,12 +499,16 @@ class ProductDetailsScope {
     required this.readOnly,
     required this.canManage,
     required this.registry,
+    this.previewHub,
+    this.events,
   });
 
   factory ProductDetailsScope.fromAccess({
     required int? productId,
     required AccessCubit accessCubit,
     required ProductDraftRegistry registry,
+    ProductPreviewHub? previewHub,
+    ProductDetailsEvents? events,
   }) {
     final canManage = accessCubit.can(const Permission('catalog.manage'));
     return ProductDetailsScope(
@@ -512,6 +516,8 @@ class ProductDetailsScope {
       readOnly: !canManage,
       canManage: canManage,
       registry: registry,
+      previewHub: previewHub,
+      events: events,
     );
   }
 
@@ -519,6 +525,8 @@ class ProductDetailsScope {
   final bool readOnly;
   final bool canManage;
   final ProductDraftRegistry registry;
+  final ProductPreviewHub? previewHub;
+  final ProductDetailsEvents? events;
   final Map<ProductSectionKey, ProductSection> _sections = {};
 
   ProductSection ensure(
