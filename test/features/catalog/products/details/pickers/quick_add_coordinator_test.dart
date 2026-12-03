@@ -4,11 +4,11 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_add_coordinator.dart';
 
 void main() {
-  test('does not expose quick add without catalog.manage', () async {
+  test('maps only existing QuickCreate kinds', () async {\n    final launched = <QuickCreateKind>[];\n    final coordinator = QuickAddCoordinator(\n      canManage: true,\n      launcher: _Launcher((kind) async {\n        launched.add(kind);\n        return 1;\n      }),\n      openOwnerRoute: (_) async {},\n      refreshAfterReturn: () async {},\n    );\n\n    for (final kind in CatalogLookupKind.values) {\n      await coordinator.add(kind);\n    }\n\n    expect(launched, [\n      QuickCreateKind.productType,\n      QuickCreateKind.brand,\n      QuickCreateKind.country,\n      QuickCreateKind.category,\n      QuickCreateKind.gender,\n      QuickCreateKind.color,\n    ]);\n  });\n\n  test('does not expose quick add without catalog.manage', () async {
     var launched = false;
     final coordinator = QuickAddCoordinator(
       canManage: false,
-      launcher: _Launcher(() async {
+      launcher: _Launcher((_) async {
         launched = true;
         return 12;
       }),
@@ -24,7 +24,7 @@ void main() {
     var refreshed = false;
     final coordinator = QuickAddCoordinator(
       canManage: true,
-      launcher: _Launcher(() async => 12),
+      launcher: _Launcher((_) async => 12),
       openOwnerRoute: (_) async {},
       refreshAfterReturn: () async { refreshed = true; },
     );
