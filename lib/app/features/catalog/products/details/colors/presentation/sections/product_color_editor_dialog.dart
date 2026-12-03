@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_issue_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -125,7 +126,7 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
         _busy = false;
         _errorKey = duplicateName
             ? ProductColorsKeys.nameDuplicate
-            : _keyFor(issues.first.code);
+            : productColorIssueKey(issues.first.code);
       });
       return;
     }
@@ -176,19 +177,7 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
     );
   }
 
-  AppKey _keyFor(ProductColorIssueCode code) => switch (code) {
-    ProductColorIssueCode.emptyName => ProductColorsKeys.nameRequired,
-    ProductColorIssueCode.missingReferenceColor => ProductColorsKeys.referenceRequired,
-    ProductColorIssueCode.emptyParts => ProductColorsKeys.partRequired,
-    ProductColorIssueCode.unnamedPart => ProductColorsKeys.partNameRequired,
-    ProductColorIssueCode.duplicatePartName => ProductColorsKeys.partNameDuplicate,
-    ProductColorIssueCode.emptyComponents => ProductColorsKeys.componentRequired,
-    ProductColorIssueCode.invalidPercentage => ProductColorsKeys.percentageInvalid,
-    ProductColorIssueCode.percentagesDoNotTotalOneHundred => ProductColorsKeys.percentageTotalInvalid,
-    ProductColorIssueCode.duplicateComponent => ProductColorsKeys.componentDuplicate,
-    ProductColorIssueCode.inactiveColor => ProductColorsKeys.inactiveColor,
-    ProductColorIssueCode.multiplePrimaryComponents => ProductColorsKeys.primaryInvalid,
-  };
+
 
   @override
   Widget build(BuildContext context) => AppFormDialog(
