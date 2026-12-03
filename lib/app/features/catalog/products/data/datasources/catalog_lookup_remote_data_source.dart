@@ -117,7 +117,7 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
       CatalogLookupKind.tags => ['name', 'slug'],
       _ => ['name', 'code'],
     };
-    return columns.map((column) => '$column.ilike."%$escaped%"').join(',');
+    return '(${columns.map((column) => '$column.ilike."%$escaped%"').join(',')})';
   }
 
   CatalogLookup _parseRow(dynamic row, CatalogLookupKind kind) {
