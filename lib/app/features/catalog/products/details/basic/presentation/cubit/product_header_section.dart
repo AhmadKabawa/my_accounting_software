@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/foundation/validation/slug.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -162,27 +160,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       );
 
   @override
-  List<SectionIssue> validate() {
-    if (state.name.trim().isEmpty) {
-      return [
-        SectionIssue(
-          sectionKey: ProductSectionKey.header,
-          fieldKey: 'name',
-          messageKey: ProductBasicKeys.nameRequired,
-        ),
-      ];
-    }
-    if (!Slug.pattern.hasMatch(state.slug)) {
-      return [
-        SectionIssue(
-          sectionKey: ProductSectionKey.header,
-          fieldKey: 'slug',
-          messageKey: ProductBasicKeys.slugInvalid,
-        ),
-      ];
-    }
-    return const [];
-  }
+  List<SectionIssue> validate() => ProductHeaderMapper.validate(state);
 
   @override
   Map<String, Object?> buildPayload() {
@@ -210,26 +188,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     if (baseline == null) return;
     final display = _baselineDisplay ?? const <String, String?>{};
     _submittedDisplay = null;
-    emit(
-      ProductHeaderState(
-        loading: false,
-        name: baseline['name'] as String? ?? '',
-        slug: baseline['slug'] as String? ?? '',
-        modelCode: baseline['model_code'] as String? ?? '',
-        description: baseline['description'] as String? ?? '',
-        authenticityStatus: baseline['authenticity_status'] as String? ?? 'unknown',
-        productTypeId: baseline['product_type_id'] as int? ?? state.productTypeId,
-        productTypeName: display['productTypeName'],
-        brandId: baseline['brand_id'] as int?,
-        brandName: display['brandName'],
-        brandSlug: display['brandSlug'],
-        originCountryId: baseline['origin_country_id'] as int?,
-        originCountryName: display['originCountryName'],
-        variantCount: state.variantCount,
-        attributeValueCount: state.attributeValueCount,
-        optionValueCount: state.optionValueCount,
-      ),
-    );
+    emit(ProductHeaderMapper.restoreState(state, baseline, display));
     onChanged?.call();
   }
 
