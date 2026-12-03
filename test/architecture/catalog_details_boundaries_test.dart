@@ -107,9 +107,10 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
     final sources = {
       'lib/app/features/catalog/products/details/wizard/example.dart': """
 import 'package:accounting_software/app/features/catalog/products/details/pickers/data/picker_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
 """,
     };
-    expect(catalogDetailsBoundaryViolations(sources), hasLength(1));
+    expect(catalogDetailsBoundaryViolations(sources), hasLength(2));
   });
 
   test('the boundary rule detects sibling imports', () {
