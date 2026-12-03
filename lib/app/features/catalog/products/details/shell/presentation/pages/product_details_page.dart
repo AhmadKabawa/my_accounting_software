@@ -229,7 +229,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           ProductDetailsNavigationMapper.locationForIssue(key),
         ),
         ),
-        ),
       ),
     );
   }
