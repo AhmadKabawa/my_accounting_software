@@ -5,16 +5,18 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 class _Section implements ProductSection {
-  _Section(this.sectionKey);
+  _Section(this.sectionKey, {this.dirty = false});
+
+  bool dirty;
 
   @override
   final ProductSectionKey sectionKey;
 
   @override
-  bool get isDirty => false;
+  bool get isDirty => dirty;
 
   @override
-  int get dirtyChanges => 0;
+  int get dirtyChanges => dirty ? 2 : 0;
 
   @override
   List<SectionIssue> validate() => const [];
@@ -29,7 +31,7 @@ class _Section implements ProductSection {
   }) {}
 
   @override
-  void discard() {}
+  void discard() => dirty = false;
 }
 
 void main() {
@@ -104,6 +106,57 @@ void main() {
         expect(registry.sections, isEmpty);
       },
     );
+
+
+    test('registry aggregates dirty state across all loaded sections', () {
+      final header = scope.ensure(
+        ProductSectionKey.header,
+        () => _Section(ProductSectionKey.header, dirty: true),
+      );
+      final colors = scope.ensure(
+        ProductSectionKey.colors,
+        () => _Section(ProductSectionKey.colors, dirty: true),
+      );
+
+      expect(registry.dirtyKeys, {
+        ProductSectionKey.header,
+        ProductSectionKey.colors,
+      });
+      expect(registry.dirtyCount, 4);
+
+      header.discard();
+      expect(registry.dirtyKeys, {ProductSectionKey.colors});
+      expect(registry.dirtyCount, 2);
+
+      colors.discard();
+      expect(registry.dirtyKeys, isEmpty);
+      expect(registry.dirtyCount, 0);
+    });
+
+
+    test('a fresh scope starts clean and creates new section instances', () {
+      final original = scope.ensure(
+        ProductSectionKey.header,
+        () => _Section(ProductSectionKey.header, dirty: true),
+      );
+      expect(registry.dirtyKeys, {ProductSectionKey.header});
+
+      final refreshedRegistry = ProductDraftRegistry();
+      final refreshedScope = ProductDetailsScope(
+        productId: 42,
+        readOnly: false,
+        canManage: true,
+        registry: refreshedRegistry,
+      );
+      final refreshed = refreshedScope.ensure(
+        ProductSectionKey.header,
+        () => _Section(ProductSectionKey.header),
+      );
+
+      expect(refreshed, isNot(same(original)));
+      expect(refreshed.isDirty, isFalse);
+      expect(refreshedRegistry.dirtyKeys, isEmpty);
+    });
 
     test('same-key ensure is stable even when the second factory throws', () {
       final original = scope.ensure(

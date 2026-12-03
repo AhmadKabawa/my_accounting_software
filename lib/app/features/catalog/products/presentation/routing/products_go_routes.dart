@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_route_guard.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart';
@@ -31,6 +32,14 @@ List<RouteBase> buildProductsGoRoutes({
   ),
   GoRoute(
     path: ProductsRoutes.productDetails.path,
+    onExit: (context, state) async {
+      final scope = UnsavedChangesGuardScope.maybeOf(context);
+      if (scope == null) return true;
+      final allowed = await scope.guard.confirmBranch(scope.activeBranchIndex);
+      if (!allowed || !context.mounted) return false;
+      scope.guard.discardBranch(scope.activeBranchIndex);
+      return true;
+    },
     name: ProductsRoutes.productDetails.name,
     redirect: (context, state) {
       final productId = int.tryParse(state.pathParameters['id'] ?? '');

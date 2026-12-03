@@ -1,8 +1,13 @@
-import 'package:dartz/dartz.dart' show Either;
+import 'dart:async';
+
+import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
@@ -10,6 +15,11 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_unsaved_changes_handler.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
@@ -23,34 +33,43 @@ class ProductDetailsPage extends StatefulWidget {
 }
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
-  late final ProductDraftRegistry _registry;
-  late final ProductDetailsEvents _events;
-  late final ProductPreviewHub _previewHub;
-  late final ProductDetailsScope _scope;
-  late final ProductDraftCoordinatorCubit _coordinator;
+  late ProductDetailsRuntime _runtime;
+  ProductDraftRegistry get _registry => _runtime.registry;
+  ProductDetailsScope get _scope => _runtime.scope;
+  ProductDraftCoordinatorCubit get _coordinator => _runtime.coordinator;
   late Future<Either<Failure, ProductHeaderSummary>> _summaryFuture;
   final Map<String, GlobalKey> _anchorKeys = {};
-  String? _lastScheduledAnchor;
+  final ProductDetailsAnchorScheduler _anchorScheduler =
+      ProductDetailsAnchorScheduler();
+  UnsavedChangesGuard? _guard;
+  int? _guardBranchIndex;
+  StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
+  late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
 
   @override
   void initState() {
     super.initState();
-    _registry = ProductDraftRegistry();
-    _events = ProductDetailsEvents();
-    _previewHub = ProductPreviewHub();
-    _scope = ProductDetailsScope.fromAccess(
-      productId: widget.productId,
-      accessCubit: sl<AccessCubit>(),
-      registry: _registry,
-    );
-    _coordinator = ProductDraftCoordinatorCubit(
-      productId: widget.productId,
-      saveProductDefinition: sl<SaveProductDefinitionUseCase>(),
-      registry: _registry,
-      events: _events,
-      cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
+    _initializeRuntime();
+    _unsavedChangesHandler = ProductDetailsUnsavedChangesHandler(
+      context: () => context,
+      hasUnsavedChanges: () => _registry.dirtyKeys.isNotEmpty,
+      discard: () {
+        if (!_coordinator.isClosed) _coordinator.discard();
+      },
     );
     _summaryFuture = _loadSummary();
+  }
+
+  void _initializeRuntime() {
+    _runtime = ProductDetailsRuntime(
+      productId: widget.productId,
+      accessCubit: sl<AccessCubit>(),
+      saveProductDefinition: sl<SaveProductDefinitionUseCase>(),
+      cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
+    );
+    _coordinatorSubscription = _coordinator.stream.listen((_) {
+      _syncGuardRegistration();
+    });
   }
 
   Future<Either<Failure, ProductHeaderSummary>> _loadSummary() async {
@@ -65,102 +84,75 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   }
 
   @override
-  void dispose() {
-    _coordinator.close();
-    _events.close();
-    _previewHub.close();
-    super.dispose();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = UnsavedChangesGuardScope.maybeOf(context);
+    if (scope == null) {
+      _guard?.unregister(this);
+      _guard = null;
+      _guardBranchIndex = null;
+      return;
+    }
+    if (!identical(_guard, scope.guard)) {
+      _guard?.unregister(this);
+      _guard = scope.guard;
+      _guardBranchIndex = scope.activeBranchIndex;
+    } else {
+      _guardBranchIndex ??= scope.activeBranchIndex;
+    }
+    _syncGuardRegistration();
   }
 
-  ProductDetailsLocation _location(BuildContext context) {
-    final uri = GoRouterState.of(context).uri;
-    final location = ProductDetailsLocation.fromUri(uri);
-    final rawTab = uri.queryParameters['tab'];
-    final rawSection = uri.queryParameters['section'];
-    final invalidTab =
-        rawTab != null &&
-        !ProductDetailsTab.values.any((value) => value.name == rawTab);
-    final invalidSection =
-        rawSection != null &&
-        !ProductDetailsSection.values.any((value) => value.name == rawSection);
-    if (invalidTab || invalidSection) return const ProductDetailsLocation();
-    return location;
-  }
-
-  void _navigate(BuildContext context, ProductDetailsLocation location) {
-    final uri = GoRouterState.of(context).uri;
-    context.replace(
-      uri.replace(queryParameters: location.toQuery()).toString(),
+  void _syncGuardRegistration() {
+    final guard = _guard;
+    final branchIndex = _guardBranchIndex;
+    if (guard == null || branchIndex == null) return;
+    guard.updateForm(
+      key: this,
+      branchIndex: branchIndex,
+      dirty: _registry.dirtyKeys.isNotEmpty,
+      confirm: _unsavedChangesHandler.confirmLeave,
+      discard: _unsavedChangesHandler.discardForGuard,
     );
   }
 
-  ProductStage _stageFor(ProductDetailsLocation location) {
-    if (location.tab == ProductDetailsTab.details) {
-      return switch (location.section) {
-        ProductDetailsSection.barcodes => ProductStage.salesUnits,
-        ProductDetailsSection.images => ProductStage.visualContent,
-        _ => ProductStage.identity,
-      };
+  Future<AppKey?> _reloadAfterConflict() async {
+    try {
+      final result = await sl<GetProductHeaderSummaryUseCase>()(
+        widget.productId,
+      );
+      if (!mounted) return ProductDetailsShellKeys.loadErrorDescription;
+      return result.fold(
+        (failure) => failure.messageKey,
+        (summary) {
+          final previousRuntime = _runtime;
+          final previousSubscription = _coordinatorSubscription;
+
+          unawaited(previousSubscription?.cancel() ?? Future<void>.value());
+          setState(() {
+            _anchorKeys.clear();
+            _anchorScheduler.reset();
+            _initializeRuntime();
+            _coordinator.setBaseline(summary.updatedAt);
+            _summaryFuture = Future.value(Right(summary));
+          });
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            unawaited(previousRuntime.close());
+          });
+          return null;
+        },
+      );
+    } catch (_) {
+      return ProductDetailsShellKeys.loadErrorDescription;
     }
-    return switch (location.tab) {
-      ProductDetailsTab.basic => ProductStage.identity,
-      ProductDetailsTab.colors ||
-      ProductDetailsTab.sizes => ProductStage.configuration,
-      ProductDetailsTab.variants => ProductStage.salesUnits,
-      ProductDetailsTab.details => ProductStage.identity,
-      ProductDetailsTab.review => ProductStage.review,
-    };
   }
 
-  ProductDetailsLocation _locationForStage(ProductStage stage) =>
-      switch (stage) {
-        ProductStage.identity => const ProductDetailsLocation(
-          tab: ProductDetailsTab.basic,
-        ),
-        ProductStage.configuration => const ProductDetailsLocation(
-          tab: ProductDetailsTab.colors,
-        ),
-        ProductStage.salesUnits => const ProductDetailsLocation(
-          tab: ProductDetailsTab.variants,
-        ),
-        ProductStage.visualContent => const ProductDetailsLocation(
-          tab: ProductDetailsTab.details,
-          section: ProductDetailsSection.images,
-        ),
-        ProductStage.review => const ProductDetailsLocation(
-          tab: ProductDetailsTab.review,
-        ),
-      };
-
-  ProductStageGroup? _groupFor(ProductDetailsLocation location) {
-    if (location.tab == ProductDetailsTab.basic)
-      return ProductStageGroup.identity;
-    return switch (location.section) {
-      ProductDetailsSection.descriptive => ProductStageGroup.classification,
-      ProductDetailsSection.attributes => ProductStageGroup.advanced,
-      _ => null,
-    };
-  }
-
-  Set<ProductStage> _dirtyStages() {
-    final stages = <ProductStage>{};
-    for (final key in _registry.dirtyKeys) {
-      stages.add(switch (key) {
-        ProductSectionKey.header ||
-        ProductSectionKey.categories ||
-        ProductSectionKey.genders ||
-        ProductSectionKey.sizeGroups ||
-        ProductSectionKey.descriptive ||
-        ProductSectionKey.attributes => ProductStage.identity,
-        ProductSectionKey.colors ||
-        ProductSectionKey.sizes => ProductStage.configuration,
-        ProductSectionKey.variants ||
-        ProductSectionKey.barcodes => ProductStage.salesUnits,
-        ProductSectionKey.productImages ||
-        ProductSectionKey.colorImages => ProductStage.visualContent,
-      });
-    }
-    return stages;
+  @override
+  void dispose() {
+    _guard?.unregister(this);
+    _coordinatorSubscription?.cancel();
+    unawaited(_runtime.close());
+    super.dispose();
   }
 
   @override
@@ -190,8 +182,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       );
 
   Widget _buildPage(BuildContext context, ProductHeaderSummary summary) {
-    final location = _location(context);
-    final stage = _stageFor(location);
+    final location = ProductDetailsNavigationMapper.location(context);
+    final stage = ProductDetailsNavigationMapper.stageFor(location);
     final stageBlocks = sl<ProductBlockRegistry>().all.toList()
       ..sort((left, right) {
         final stageOrder = left.stage.index.compareTo(right.stage.index);
@@ -205,38 +197,38 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         : tabBlocks
               .where((block) => block.section == location.section)
               .toList();
-    _scheduleAnchor(location.anchor);
-
-    return ProductDetailsPageContent(
-      summary: summary,
-      location: location,
-      stage: stage,
-      blocks: blocks,
-      stageBlocks: stageBlocks,
-      scope: _scope,
-      coordinator: _coordinator,
-      dirtyStages: _dirtyStages(),
+    _anchorScheduler.schedule(
+      anchor: location.anchor,
       anchorKeys: _anchorKeys,
-      onNavigate: (value) => _navigate(context, value),
-      locationForStage: _locationForStage,
-      groupFor: _groupFor,
+      isMounted: () => mounted,
+    );
+
+    return BlocBuilder<ProductDraftCoordinatorCubit,
+        ProductDraftCoordinatorState>(
+      bloc: _coordinator,
+      builder: (context, _) => ProductDetailsPageContent(
+        summary: summary,
+        location: location,
+        stage: stage,
+        blocks: blocks,
+        stageBlocks: stageBlocks,
+        scope: _scope,
+        coordinator: _coordinator,
+        dirtyStages: ProductDetailsNavigationMapper.dirtyStages(_registry),
+        anchorKeys: _anchorKeys,
+        onNavigate: (value) => ProductDetailsNavigationMapper.navigate(context, value),
+        locationForStage: ProductDetailsNavigationMapper.locationForStage,
+        groupFor: ProductDetailsNavigationMapper.groupFor,
+        onSave: _coordinator.save,
+        onDiscard: _coordinator.discard,
+        onReloadConflict: _reloadAfterConflict,
+        onNavigateToIssue: (key) => ProductDetailsNavigationMapper.navigate(
+          context,
+          ProductDetailsNavigationMapper.locationForIssue(key),
+        ),
+      ),
     );
   }
 
-  void _scheduleAnchor(String? anchor) {
-    if (anchor == null || anchor.isEmpty || anchor == _lastScheduledAnchor) {
-      return;
-    }
-    _lastScheduledAnchor = anchor;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _anchorKeys[anchor]?.currentContext;
-      if (mounted && target != null) {
-        Scrollable.ensureVisible(
-          target,
-          duration: const Duration(milliseconds: 250),
-          alignment: 0.08,
-        );
-      }
-    });
-  }
+
 }

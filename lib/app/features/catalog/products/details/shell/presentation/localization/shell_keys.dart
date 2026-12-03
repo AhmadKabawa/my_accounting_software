@@ -45,7 +45,35 @@ enum ProductDetailsShellKeys implements AppKey {
   previewPending(
     ar: 'ستظهر المعاينة هنا عند تنفيذ مرحلة المعاينة.',
     en: 'The preview will appear here when the preview stage is implemented.',
-  );
+  ),
+  unsavedChanges(ar: 'تغييرات غير محفوظة', en: 'Unsaved changes'),
+  pendingChanges(ar: 'التغييرات', en: 'Changes'),
+  saving(ar: 'جارٍ الحفظ', en: 'Saving'),
+  saved(ar: 'تم الحفظ', en: 'Saved'),
+  conflict(ar: 'تعارض في إصدار المنتج', en: 'Product version conflict'),
+  saveFailed(ar: 'تعذر حفظ التغييرات', en: 'Could not save changes'),
+  lastSaved(ar: 'آخر حفظ', en: 'Last saved'),
+  discardChanges(ar: 'تجاهل التعديلات', en: 'Discard changes'),
+  discardTitle(ar: 'تجاهل التعديلات؟', en: 'Discard changes?'),
+  discardMessage(
+    ar: 'سيتم فقد جميع التعديلات غير المحفوظة في الأقسام المفتوحة.',
+    en: 'All unsaved changes in the open sections will be lost.',
+  ),
+  conflictTitle(ar: 'تم تعديل المنتج في مكان آخر', en: 'Product changed elsewhere'),
+  conflictMessage(
+    ar: 'لا يمكن حفظ تعديلاتك فوق إصدار أحدث. أعد تحميل بيانات المنتج وتجاهل تعديلاتك الحالية؟',
+    en: 'Your changes cannot overwrite a newer version. Reload the product and discard your current edits?',
+  ),
+  reloadAndDiscard(
+    ar: 'إعادة التحميل وتجاهل تعديلاتي',
+    en: 'Reload and discard my changes',
+  ),
+  goToSection(ar: 'الانتقال إلى القسم', en: 'Go to section'),
+  leaveWithUnsavedChanges(
+    ar: 'لديك تغييرات غير محفوظة. هل تريد تجاهلها ومغادرة الصفحة؟',
+    en: 'You have unsaved changes. Discard them and leave this page?',
+  ),
+  discardAndLeave(ar: 'تجاهل ومغادرة', en: 'Discard and leave');
 
   const ProductDetailsShellKeys({required this.ar, required this.en});
   @override
