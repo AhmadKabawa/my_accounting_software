@@ -2,10 +2,16 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductDetailsShellKeys implements AppKey {
   pageTitle(ar: 'تفاصيل المنتج', en: 'Product details'),
-  pageDescription(
-    ar: 'سيظهر إطار تفاصيل المنتج هنا بعد اكتمال خطوة الإطار.',
-    en: 'The product details shell will be available when the shell step is implemented.',
-  );
+  productNumber(ar: 'رقم المنتج:', en: 'Product ID:'),
+  identityStage(ar: 'الهوية', en: 'Identity'),
+  configurationStage(ar: 'الإعداد', en: 'Configuration'),
+  salesUnitsStage(ar: 'وحدات البيع', en: 'Sales units'),
+  visualContentStage(ar: 'المحتوى المرئي', en: 'Visual content'),
+  reviewStage(ar: 'المراجعة', en: 'Review'),
+  classificationGroup(ar: 'التصنيف والوصف', en: 'Classification'),
+  advancedGroup(ar: 'إعدادات متقدمة', en: 'Advanced settings'),
+  saveWithDefinition(ar: 'يُحفظ مع تعريف المنتج', en: 'Saved with product definition'),
+  previewPending(ar: 'ستظهر المعاينة هنا عند تنفيذ مرحلة المعاينة.', en: 'The preview will appear here when the preview stage is implemented.');
 
   const ProductDetailsShellKeys({required this.ar, required this.en});
   @override
@@ -14,4 +20,12 @@ enum ProductDetailsShellKeys implements AppKey {
   final String en;
   @override
   String get key => 'cat02.shell.$name';
+
+  static const stageKeys = [
+    identityStage,
+    configurationStage,
+    salesUnitsStage,
+    visualContentStage,
+    reviewStage,
+  ];
 }
