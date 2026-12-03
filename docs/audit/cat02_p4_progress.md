@@ -1,7 +1,6 @@
 # CAT-02 P4 implementation progress
 
 Branch under review: `feat/cat02-p4-wizard-basic`
-Formatting/verification branch: `merge/cat02-p4-format`
 Base: `vscode` at `0f07954e4105c04b0ae02cb91a1cb0e7dcf2107a`
 Draft PR: #73
 
