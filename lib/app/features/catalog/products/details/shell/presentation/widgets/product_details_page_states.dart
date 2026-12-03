@@ -16,17 +16,19 @@ class ProductDetailsLoadingView extends StatelessWidget {
     body: SafeArea(
       child: Padding(
         padding: context.ui.padding.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AppSkeleton.line(),
-            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
-            const AppSkeleton.block(),
-            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
-            const AppSkeleton.block(),
-            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
-            const AppSkeleton.block(),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AppSkeleton.line(),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+              const AppSkeleton.block(),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+              const AppSkeleton.block(),
+              context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+              const AppSkeleton.block(),
+            ],
+          ),
         ),
       ),
     ),
