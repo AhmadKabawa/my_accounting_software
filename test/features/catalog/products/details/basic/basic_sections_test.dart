@@ -135,6 +135,9 @@ void main() {
     final steps = slices.whereType<StepStatusSlice>().map((slice) => slice.step);
     expect(steps, containsAll([1, 2]));
     expect(sections.header.state.typeLocked, isTrue);
+    final originalType = sections.header.state.productTypeId;
+    sections.header.updateProductType(99, 'Changed type');
+    expect(sections.header.state.productTypeId, originalType);
     await subscription.cancel();
   });
 
