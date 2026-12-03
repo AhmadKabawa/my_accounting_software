@@ -1,0 +1,73 @@
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+
+class BasicSections {
+  const BasicSections._({
+    required this.scope,
+    required this.header,
+    required this.categories,
+  });
+
+  final ProductDetailsScope scope;
+  final ProductHeaderSection header;
+  final ProductCategoriesSection categories;
+
+  static BasicSections ensure(ProductDetailsScope scope) {
+    final productId = scope.productId;
+    if (productId == null) {
+      throw StateError('Basic product sections require a persisted product');
+    }
+
+    final header = scope.ensure(
+      ProductSectionKey.header,
+      () => ProductHeaderSection(
+        loader: sl<BasicSectionsLoader>(param1: productId),
+        scope: scope,
+      ),
+    ) as ProductHeaderSection;
+    final categories = scope.ensure(
+      ProductSectionKey.categories,
+      () => ProductCategoriesSection(loader: header.loader),
+    ) as ProductCategoriesSection;
+    final sections = BasicSections._(
+      scope: scope,
+      header: header,
+      categories: categories,
+    );
+    header.onChanged = sections.publish;
+    categories.onChanged = sections.publish;
+    sections.publish();
+    return sections;
+  }
+
+  void publish() {
+    final identity = header.state;
+    final placement = categories.state;
+    scope.previewHub?.publish(
+      IdentityPreviewSlice({
+        'name': identity.name,
+        'model_code': identity.modelCode,
+        'description': identity.description,
+        'product_type_id': identity.productTypeId > 0
+            ? identity.productTypeId
+            : null,
+        'product_type_name': identity.productTypeName,
+        'brand_name': identity.brandName,
+        'gender_ids': placement.genderIds.toList(growable: false),
+        'category_ids': placement.categoryIds.toList(growable: false),
+        'primary_category_id': placement.primaryCategoryId,
+      }),
+    );
+    final basicMissing = identity.name.trim().isEmpty ? 1 : 0;
+    final placementMissing = identity.productTypeId > 0 ? 0 : 1;
+    scope.previewHub?.publish(
+      StepStatusSlice(1, basicMissing == 0, basicMissing),
+    );
+    scope.previewHub?.publish(
+      StepStatusSlice(2, placementMissing == 0, placementMissing),
+    );
+  }
+}
