@@ -294,9 +294,14 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
     if (existing != null) return existing;
     final subscription = _previewSubscription;
     _previewSubscription = null;
-    final closing = subscription == null
-        ? super.close()
-        : subscription.cancel().then((_) => super.close());
+    // Detach the listener immediately, but do not make Cubit shutdown wait
+    // for the stream's cancellation future. Broadcast stream cancellation can
+    // remain pending while its controller is completing; awaiting it here
+    // prevents the Cubit from ever reaching super.close().
+    if (subscription != null) {
+      unawaited(subscription.cancel());
+    }
+    final closing = super.close();
     _closeFuture = closing;
     return closing;
   }
