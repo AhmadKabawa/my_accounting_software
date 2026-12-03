@@ -12,8 +12,11 @@ class LookupPickerState extends Equatable {
     this.query = '',
     this.page = 1,
     this.hasMore = false,
+    this.activeOnly = true,
+    this.parentId,
     this.failure,
-  }) : items = List.unmodifiable(items), selectedIds = Set.unmodifiable(selectedIds);
+  }) : items = List.unmodifiable(items),
+       selectedIds = Set.unmodifiable(selectedIds);
 
   final LookupPickerStatus status;
   final List<CatalogLookup> items;
@@ -21,6 +24,8 @@ class LookupPickerState extends Equatable {
   final String query;
   final int page;
   final bool hasMore;
+  final bool activeOnly;
+  final int? parentId;
   final Failure? failure;
 
   LookupPickerState copyWith({
@@ -30,6 +35,9 @@ class LookupPickerState extends Equatable {
     String? query,
     int? page,
     bool? hasMore,
+    bool? activeOnly,
+    int? parentId,
+    bool clearParent = false,
     Failure? failure,
     bool clearFailure = false,
   }) => LookupPickerState(
@@ -39,9 +47,21 @@ class LookupPickerState extends Equatable {
     query: query ?? this.query,
     page: page ?? this.page,
     hasMore: hasMore ?? this.hasMore,
+    activeOnly: activeOnly ?? this.activeOnly,
+    parentId: clearParent ? null : parentId ?? this.parentId,
     failure: clearFailure ? null : failure ?? this.failure,
   );
 
   @override
-  List<Object?> get props => [status, items, selectedIds, query, page, hasMore, failure];
+  List<Object?> get props => [
+    status,
+    items,
+    selectedIds,
+    query,
+    page,
+    hasMore,
+    activeOnly,
+    parentId,
+    failure,
+  ];
 }
