@@ -39,3 +39,8 @@ P2 is already present on `vscode` (merged PR #65). `SearchCatalogLookupUseCase` 
 ## Scope guard
 
 No direct changes were made to `vscode`. No P5 color files, `ProductBlockSpec`, block registration, or `key_registry.dart` were changed. The only shared contract change is the two explicitly approved optional scope fields and the runtime pass-through.
+
+
+## Formatting verification
+
+The push-only Dart formatter in `flutter-ci.yml` is the formatter of record for this branch. Formatting is being applied through the CI workflow; no local Flutter or Dart commands are used.
