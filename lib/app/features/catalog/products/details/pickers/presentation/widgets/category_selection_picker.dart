@@ -17,6 +17,8 @@ class CategorySelectionPicker extends StatefulWidget {
     required this.onPrimaryChanged,
     required this.onQueryChanged,
     this.categoryPaths = const {},
+    this.selectedItems = const [],
+    this.addAction,
     this.enabled = true,
   });
 
@@ -27,6 +29,8 @@ class CategorySelectionPicker extends StatefulWidget {
   final ValueChanged<int?> onPrimaryChanged;
   final ValueChanged<String> onQueryChanged;
   final Map<int, String> categoryPaths;
+  final List<CatalogLookup> selectedItems;
+  final Widget? addAction;
   final bool enabled;
 
   @override
@@ -45,7 +49,11 @@ class _CategorySelectionPickerState extends State<CategorySelectionPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedOptions = widget.options
+    final allOptions = <int, CatalogLookup>{
+      for (final item in widget.options) item.id: item,
+      for (final item in widget.selectedItems) item.id: item,
+    };
+    final selectedOptions = allOptions.values
         .where((item) => widget.selectedIds.contains(item.id))
         .toList(growable: false);
     CatalogLookup? primary;
@@ -65,8 +73,9 @@ class _CategorySelectionPickerState extends State<CategorySelectionPicker> {
           enabled: widget.enabled,
           onChanged: widget.onQueryChanged,
         ),
+        if (widget.addAction != null) widget.addAction!,
         AppChipSelect<int>(
-          options: widget.options
+          options: allOptions.values
               .map(
                 (item) => AppChipOption<int>(
                   value: item.id,
