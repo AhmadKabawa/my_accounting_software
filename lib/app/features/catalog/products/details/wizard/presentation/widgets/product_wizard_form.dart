@@ -1,0 +1,174 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_quick_add.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+
+class ProductWizardForm extends StatelessWidget {
+  const ProductWizardForm({
+    super.key,
+    required this.wizard,
+    required this.canManage,
+    required this.nameController,
+    required this.modelCodeController,
+    required this.descriptionController,
+    required this.types,
+    required this.brands,
+    required this.countries,
+    required this.categories,
+    required this.genders,
+    required this.onStateChanged,
+    required this.onCreated,
+  });
+
+  final ProductWizardCubit wizard;
+  final bool canManage;
+  final TextEditingController nameController;
+  final TextEditingController modelCodeController;
+  final TextEditingController descriptionController;
+  final LookupPickerCubit types;
+  final LookupPickerCubit brands;
+  final LookupPickerCubit countries;
+  final LookupPickerCubit categories;
+  final LookupPickerCubit genders;
+  final VoidCallback onStateChanged;
+  final void Function(BuildContext context, int productId) onCreated;
+
+  Widget _basics(ProductWizardState state) => ProductWizardBasicsStep(
+    state: state,
+    wizard: wizard,
+    nameController: nameController,
+    modelCodeController: modelCodeController,
+    descriptionController: descriptionController,
+    types: types,
+    brands: brands,
+    countries: countries,
+    addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
+      canManage: canManage,
+      isBusy: state.isBusy,
+      kind: kind,
+      cubit: cubit,
+      onSelected: onSelected,
+    ),
+  );
+
+  Widget _catalog(ProductWizardState state) => ProductWizardCatalogStep(
+    state: state,
+    wizard: wizard,
+    categories: categories,
+    genders: genders,
+    addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
+      canManage: canManage,
+      isBusy: state.isBusy,
+      kind: kind,
+      cubit: cubit,
+      onSelected: onSelected,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => BlocProvider.value(
+    value: wizard,
+    child: BlocListener<ProductWizardCubit, ProductWizardState>(
+      listener: (context, state) {
+        onStateChanged();
+        final id = state.productId;
+        if (state.status == ProductWizardStatus.success && id != null) {
+          onCreated(context, id);
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: ScreenEngine.maxContentWidth(context),
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(context.ui.spacing.lg),
+                child: BlocBuilder<ProductWizardCubit, ProductWizardState>(
+                  builder: (context, state) {
+                    final step = state.step;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppText(ProductWizardKeys.pageTitle, type: AppTextType.titleLarge),
+                        SizedBox(height: context.ui.spacing.xs),
+                        AppText(ProductWizardKeys.pageDescription, type: AppTextType.bodyMedium),
+                        SizedBox(height: context.ui.spacing.lg),
+                        AppStepper(
+                          currentIndex: step,
+                          steps: const [
+                            AppStep(label: ProductWizardKeys.basicStep),
+                            AppStep(label: ProductWizardKeys.catalogStep),
+                          ],
+                          onStepTap: (index) {
+                            if (index == 0) wizard.backToBasics();
+                          },
+                        ),
+                        SizedBox(height: context.ui.spacing.lg),
+                        if (state.status == ProductWizardStatus.validationError && step == 0)
+                          InlineBanner(
+                            messageKey: ProductWizardKeys.validationRequired,
+                            variant: InlineBannerVariant.warning,
+                          ),
+                        if (state.failure != null)
+                          InlineBanner(
+                            messageKey: state.failure is ProductSlugConflictFailure
+                                ? ProductWizardKeys.slugConflict
+                                : state.failure!.messageKey,
+                            variant: InlineBannerVariant.error,
+                          ),
+                        AppCard(child: step == 0 ? _basics(state) : _catalog(state)),
+                        SizedBox(height: context.ui.spacing.lg),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (step == 1) ...[
+                              AppButton(
+                                ProductWizardKeys.back,
+                                variant: AppButtonVariant.outlined,
+                                onPressed: state.isBusy ? null : wizard.backToBasics,
+                              ),
+                              SizedBox(width: context.ui.spacing.sm),
+                            ],
+                            AppButton(
+                              step == 0 ? ProductWizardKeys.next : ProductWizardKeys.create,
+                              isLoading: state.isBusy,
+                              onPressed: state.isBusy
+                                  ? null
+                                  : () {
+                                      if (step == 0) {
+                                        wizard.continueToCategories();
+                                      } else {
+                                        wizard.create();
+                                      }
+                                    },
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
