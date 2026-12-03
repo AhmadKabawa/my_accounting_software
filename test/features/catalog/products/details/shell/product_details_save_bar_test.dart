@@ -150,6 +150,8 @@ void main() {
 
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
 
     expect(section.isDirty, isFalse);
     expect(coordinator.state.status, SaveStatus.saved);
