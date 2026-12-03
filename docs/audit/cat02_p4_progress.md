@@ -43,4 +43,4 @@ No direct changes were made to `vscode`. No P5 color files, `ProductBlockSpec`, 
 
 ## Formatting verification
 
-The push-only Dart formatter in `flutter-ci.yml` is the formatter of record for this branch. Formatting is being applied through the CI workflow; no local Flutter or Dart commands are used.
+The PR formatting check is non-blocking. Run 47212798110 reported 33 files that `dart format` would change; the check did not modify the branch. No local Flutter or Dart formatter was run, so final formatting remains NOT_VERIFIED. The push-only formatter workflow did not produce a run for the connector-created branch commits.
