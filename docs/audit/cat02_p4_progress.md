@@ -23,11 +23,16 @@ The database contract in `docs/backend/DATA_MODEL.md` describes `create_product_
 
 ## Not complete / not verified
 
-- The three product-detail blocks 01.1, 01.2 and 01.6 are still placeholders; the shared page-scoped section cubit, B-57 payload integration and preview publication have not been completed.
+- The shared `ProductDetailsScope` now exposes optional `previewHub` and `events`; the runtime passes its owned instances through `fromAccess`, and the 01.1/01.2/01.6 builders pass `scope` without changing `ProductBlockSpec` or the block registry inventory. Runtime identity/close coverage was added. The three blocks remain placeholders; `BasicSections.ensure(scope)`, one-GET header/categories loading, B-57 section payloads and preview publication remain incomplete.
 - Product-type locking based on existing variant/attribute-value counts and the pre-change confirmation flow are not implemented yet.
 - Category path enrichment is best-effort from currently loaded lookup rows; full parent-chain loading is not complete.
 - No live REST/JWT request has been performed against Supabase.
-- No local Flutter/Dart commands were run. GitHub Actions run results remain the source of truth.
+- The wizard page, W1 widget, W2 widget and unsaved-guard unit have been split into files under 250 lines. Raw `DropdownButtonFormField` and the literal max-width were removed; the width now uses `ScreenEngine.maxContentWidth`.
+- The boundary test allows only the two explicitly approved picker entry points for wizard imports and includes a negative test for all other picker files.
+- Quick-create add buttons are hidden when `QuickCreateLauncher` is not registered; the CAT-07 route handoff is recorded in `docs/OPEN_DECISIONS.md` and no guessed `/catalog` route remains.
+- The wizard localization enum's `name` member shadowed the enum-name interpolation, producing duplicate keys. Its key getter now derives the constant suffix from `toString()`; `key_registry.dart` remains untouched and `basic_keys.dart` was restored to `vscode`.
+- CI run `47207590107` failed (2,121 passed, 7 failed); the known failure causes were addressed on this branch. New CI run `47210246972` is in progress. No success is claimed until it completes.
+- No local Flutter/Dart commands were run. GitHub Actions is the source of truth.
 - PR #73 is draft and must not be merged until the remaining P4 work and CI verification are complete.
 
 ## Scope guard
