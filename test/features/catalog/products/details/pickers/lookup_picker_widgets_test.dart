@@ -58,6 +58,7 @@ void main() {
             onChanged: (value) => selected = value,
             primaryId: 2,
             onPrimaryChanged: (_) {},
+            onQueryChanged: (_) {},
           ),
         ),
       ),
