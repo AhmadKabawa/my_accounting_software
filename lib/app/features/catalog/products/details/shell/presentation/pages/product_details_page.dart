@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -324,7 +325,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     return BlocBuilder<ProductDraftCoordinatorCubit,
         ProductDraftCoordinatorState>(
       bloc: _coordinator,
-      builder: (context, state) => ProductDetailsPageContent(
+      builder: (context, _) => ProductDetailsPageContent(
         summary: summary,
         location: location,
         stage: stage,
