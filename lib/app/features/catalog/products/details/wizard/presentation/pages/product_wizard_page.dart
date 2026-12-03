@@ -1,30 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_quick_add.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_form.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_unsaved_guard.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 class ProductWizardPage extends StatefulWidget {
@@ -47,9 +35,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   late final TextEditingController _description = TextEditingController();
   ProductDetailsScope? _scope;
   bool _allowPop = false;
-  UnsavedChangesGuard? _unsavedGuard;
-  int _guardBranchIndex = 0;
-  final Object _guardKey = Object();
+  final ProductWizardUnsavedGuard _guard = ProductWizardUnsavedGuard();
 
   bool get _hasInput => _initialized && (
     _wizard.state.name.trim().isNotEmpty ||
@@ -100,17 +86,11 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       ..updateAuthenticityStatus('unknown');
   }
 
-  void _syncUnsavedGuard() {
-    final guard = _unsavedGuard;
-    if (guard == null) return;
-    guard.updateForm(
-      key: _guardKey,
-      branchIndex: _guardBranchIndex,
-      dirty: _hasInput && _wizard.state.status != ProductWizardStatus.success,
-      confirm: _confirmDiscard,
-      discard: _discardInputs,
-    );
-  }
+  void _syncUnsavedGuard() => _guard.updateForm(
+    dirty: _hasInput && _wizard.state.status != ProductWizardStatus.success,
+    confirm: _confirmDiscard,
+    discard: _discardInputs,
+  );
 
   LookupPickerCubit _picker(CatalogLookupKind kind) => sl<LookupPickerCubit>(
     param1: CatalogLookupPickerParams(kind),
@@ -119,12 +99,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final guardScope = UnsavedChangesGuardScope.maybeOf(context);
-    if (!identical(_unsavedGuard, guardScope?.guard)) {
-      _unsavedGuard?.unregister(_guardKey);
-      _unsavedGuard = guardScope?.guard;
-    }
-    _guardBranchIndex = guardScope?.activeBranchIndex ?? 0;
+    _guard.updateScope(UnsavedChangesGuardScope.maybeOf(context));
     _scope ??= ProductDetailsScope.fromAccess(
       productId: null,
       accessCubit: sl<AccessCubit>(),
@@ -149,7 +124,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
 
   @override
   void dispose() {
-    _unsavedGuard?.unregister(_guardKey);
+    _guard.dispose();
     if (_initialized) {
       _wizard.close();
       _types.close();
@@ -182,137 +157,24 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _confirmLeave();
       },
-      child: BlocProvider.value(
-      value: _wizard,
-      child: BlocListener<ProductWizardCubit, ProductWizardState>(
-        listener: (context, state) {
-          _syncUnsavedGuard();
-          final productId = state.productId;
-          if (state.status == ProductWizardStatus.success && productId != null) {
-            context.go(
-              '${ProductsRoutes.productDetailsPath(productId)}?tab=colors',
-            );
-          }
-        },
-        child: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: ScreenEngine.maxContentWidth(context),
-                ),
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.all(context.ui.spacing.lg),
-                  child: BlocBuilder<ProductWizardCubit, ProductWizardState>(
-                    builder: (context, state) {
-                      final step = state.step;
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          AppText(ProductWizardKeys.pageTitle, type: AppTextType.titleLarge),
-                          SizedBox(height: context.ui.spacing.xs),
-                          AppText(ProductWizardKeys.pageDescription, type: AppTextType.bodyMedium),
-                          SizedBox(height: context.ui.spacing.lg),
-                          AppStepper(
-                            currentIndex: step,
-                            steps: const [
-                              AppStep(label: ProductWizardKeys.basicStep),
-                              AppStep(label: ProductWizardKeys.catalogStep),
-                            ],
-                            onStepTap: (index) {
-                              if (index == 0) _wizard.backToBasics();
-                            },
-                          ),
-                          SizedBox(height: context.ui.spacing.lg),
-                          if (state.status == ProductWizardStatus.validationError && step == 0)
-                            InlineBanner(
-                              messageKey: ProductWizardKeys.validationRequired,
-                              variant: InlineBannerVariant.warning,
-                            ),
-                          if (state.failure != null)
-                            InlineBanner(
-                              messageKey: state.failure is ProductSlugConflictFailure
-                                  ? ProductWizardKeys.slugConflict
-                                  : state.failure!.messageKey,
-                              variant: InlineBannerVariant.error,
-                            ),
-                          AppCard(
-                            child: step == 0
-                                ? _buildBasics(state)
-                                : _buildCatalog(state),
-                          ),
-                          SizedBox(height: context.ui.spacing.lg),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              if (step == 1) ...[
-                                AppButton(
-                                  ProductWizardKeys.back,
-                                  variant: AppButtonVariant.outlined,
-                                  onPressed: state.isBusy ? null : _wizard.backToBasics,
-                                ),
-                                SizedBox(width: context.ui.spacing.sm),
-                              ],
-                              AppButton(
-                                step == 0 ? ProductWizardKeys.next : ProductWizardKeys.create,
-                                isLoading: state.isBusy,
-                                onPressed: state.isBusy
-                                    ? null
-                                    : () {
-                                        if (step == 0) {
-                                          _wizard.continueToCategories();
-                                        } else {
-                                          _wizard.create();
-                                        }
-                                      },
-                              ),
-                            ],
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      ),
-    );
-  }
-
-  Widget _buildBasics(ProductWizardState state) =>
-      ProductWizardBasicsStep(
-        state: state,
+      child: ProductWizardForm(
         wizard: _wizard,
+        canManage: scope.canManage,
         nameController: _name,
         modelCodeController: _modelCode,
         descriptionController: _description,
         types: _types,
         brands: _brands,
         countries: _countries,
-        addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
-          canManage: _scope?.canManage ?? false,
-          isBusy: state.isBusy,
-          kind: kind,
-          cubit: cubit,
-          onSelected: onSelected,
-        ),
-      );
-
-  Widget _buildCatalog(ProductWizardState state) =>
-      ProductWizardCatalogStep(
-        state: state,
-        wizard: _wizard,
         categories: _categories,
         genders: _genders,
-        addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
-          canManage: _scope?.canManage ?? false,
-          isBusy: state.isBusy,
-          kind: kind,
-          cubit: cubit,
-          onSelected: onSelected,
-        ),
-      );
+        onStateChanged: _syncUnsavedGuard,
+        onCreated: (context, productId) {
+          context.go(
+            '${ProductsRoutes.productDetailsPath(productId)}?tab=colors',
+          );
+        },
+      ),
+    );
+  }
 }
