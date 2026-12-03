@@ -165,6 +165,22 @@ void main() {
     header.onSaved(_savedResult(), submittedPayload: submitted);
     expect(header.isDirty, isTrue);
     expect(header.state.name, 'Edited during save');
+
+    header.updateBrand(8, 'New brand', 'new-brand');
+    header.updateOriginCountry(9, 'France');
+    final submittedWithReferences = header.buildPayload();
+    header.updateBrand(10, 'Changed during save', 'changed');
+    header.updateOriginCountry(10, 'Italy');
+    header.onSaved(
+      _savedResult(),
+      submittedPayload: submittedWithReferences,
+    );
+    header.discard();
+    expect(header.state.brandId, 8);
+    expect(header.state.brandName, 'New brand');
+    expect(header.state.brandSlug, 'new-brand');
+    expect(header.state.originCountryId, 9);
+    expect(header.state.originCountryName, 'France');
   });
 
   test('categories section emits both required top-level payload keys', () async {
@@ -183,5 +199,14 @@ void main() {
     final rows = payload['categories']! as List<Map<String, Object>>;
     expect(rows.where((row) => row['is_primary'] == true), hasLength(1));
     expect(payload['genders'], [21]);
+
+    categories.setCategories({11}, {11: 'Clothing'}, 11);
+    categories.setGenders({});
+    categories.onSaved(_savedResult(), submittedPayload: payload);
+    categories.discard();
+    expect(categories.state.categoryIds, {11, 12});
+    expect(categories.state.categoryNames, {11: 'Clothing', 12: 'Shirts'});
+    expect(categories.state.primaryCategoryId, 12);
+    expect(categories.state.genderIds, {21});
   });
 }
