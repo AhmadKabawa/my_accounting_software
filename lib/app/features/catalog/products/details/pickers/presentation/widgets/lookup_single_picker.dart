@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -12,6 +13,7 @@ class LookupSinglePicker extends StatelessWidget {
     required this.onQueryChanged,
     this.loading = false,
     this.enabled = true,
+    this.errorKey,
   });
 
   final List<CatalogLookup> options;
@@ -20,6 +22,7 @@ class LookupSinglePicker extends StatelessWidget {
   final ValueChanged<String> onQueryChanged;
   final bool loading;
   final bool enabled;
+  final AppKey? errorKey;
 
   @override
   Widget build(BuildContext context) => SearchableDropdown<CatalogLookup>(
@@ -32,6 +35,8 @@ class LookupSinglePicker extends StatelessWidget {
     onQueryChanged: onQueryChanged,
     filterLocally: false,
     loading: loading,
+    errorKey: errorKey,
+    emptyKey: PickersKeys.noOptions,
     enabled: enabled,
   );
 }
