@@ -15,7 +15,8 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/quick_add/product_color_quick_add_coordinator.dart';
-import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_composition.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_drafts.dart';
 
 class ProductColorEditorComponentFields extends StatelessWidget {
   const ProductColorEditorComponentFields({
@@ -93,10 +94,7 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                       );
                       return;
                     }
-                    if (id == null) {
-                      onMutate(() {});
-                      return;
-                    }
+                    if (id == null) return;
                     ProductColorReference? added;
                     for (final reference in cubit.state.references) {
                       if (reference.id == id) {
