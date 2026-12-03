@@ -36,5 +36,5 @@ enum ProductWizardKeys implements AppKey {
   @override
   final String en;
   @override
-  String get key => 'cat02.wizard.$name';
+  String get key => 'cat02.wizard.${toString().split('.').last}';
 }
