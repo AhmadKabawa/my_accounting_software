@@ -151,7 +151,11 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull);
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'Basic blocks width=$width direction=$direction theme=${theme.brightness}',
+            );
 
             await tester.pumpWidget(const SizedBox.shrink());
             await tester.pumpAndSettle();
