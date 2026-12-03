@@ -15,6 +15,7 @@ enum ProductDetailsShellKeys implements AppKey {
   loadErrorTitle(ar: 'تعذر تحميل المنتج', en: 'Could not load product'),
   loadErrorDescription(ar: 'تحقق من الاتصال ثم حاول مرة أخرى.', en: 'Check your connection and try again.'),
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
+  backToProducts(ar: 'العودة إلى المنتجات', en: 'Back to products'),
   brandLabel(ar: 'الماركة', en: 'Brand'),
   variantsLabel(ar: 'المتغيرات', en: 'Variants'),
   noBrand(ar: 'بدون ماركة', en: 'No brand'),
