@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
@@ -90,7 +91,22 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Retry'), findsNothing);
+    await tester.tap(find.text('Back to products'));
     expect(backs, 1);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        locale: const Locale('en'),
+        home: ProductDetailsFailureView(
+          failure: const NotFoundFailure(),
+          onRetry: () => retries++,
+          onBack: () => backs++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back to products'));
+    expect(backs, 2);
     expect(tester.takeException(), isNull);
   });
 }
