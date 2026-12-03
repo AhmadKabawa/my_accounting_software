@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-/// Flat category results with a multi-selection and exactly one primary item.
-/// The caller supplies full parent paths so this widget never builds a local tree.
+/// Flat server-searched category results with multiple selections and one
+/// primary item. Full parent paths are supplied by the owning page.
 class CategorySelectionPicker extends StatelessWidget {
   const CategorySelectionPicker({
     super.key,
@@ -14,6 +15,7 @@ class CategorySelectionPicker extends StatelessWidget {
     required this.onChanged,
     required this.primaryId,
     required this.onPrimaryChanged,
+    required this.onQueryChanged,
     this.categoryPaths = const {},
     this.enabled = true,
   });
@@ -23,6 +25,7 @@ class CategorySelectionPicker extends StatelessWidget {
   final ValueChanged<Set<int>> onChanged;
   final int? primaryId;
   final ValueChanged<int?> onPrimaryChanged;
+  final ValueChanged<String> onQueryChanged;
   final Map<int, String> categoryPaths;
   final bool enabled;
 
@@ -42,6 +45,11 @@ class CategorySelectionPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        AppTextField(
+          labelKey: PickersKeys.search,
+          enabled: enabled,
+          onChanged: onQueryChanged,
+        ),
         AppChipSelect<int>(
           options: options
               .map(
@@ -54,7 +62,6 @@ class CategorySelectionPicker extends StatelessWidget {
           selected: selectedIds,
           onChanged: onChanged,
           enabled: enabled,
-          searchable: true,
         ),
         SearchableDropdown<CatalogLookup>(
           options: selectedOptions,
