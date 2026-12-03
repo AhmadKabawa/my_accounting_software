@@ -2,7 +2,15 @@ import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-enum LookupPickerStatus { initial, loading, content, empty, noResults, error, loadingMore }
+enum LookupPickerStatus {
+  initial,
+  loading,
+  content,
+  empty,
+  noResults,
+  error,
+  loadingMore,
+}
 
 class LookupPickerState extends Equatable {
   LookupPickerState({

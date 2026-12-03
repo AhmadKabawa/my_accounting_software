@@ -46,39 +46,45 @@ void main() {
     expect(launched, isFalse);
   });
 
-  test('uses the existing Core launcher and refreshes after creation', () async {
-    var refreshed = false;
-    final coordinator = QuickAddCoordinator(
-      canManage: true,
-      launcher: _Launcher((_) async => 12),
-      openOwnerRoute: (_) async {},
-      refreshAfterReturn: () async {
-        refreshed = true;
-      },
-    );
+  test(
+    'uses the existing Core launcher and refreshes after creation',
+    () async {
+      var refreshed = false;
+      final coordinator = QuickAddCoordinator(
+        canManage: true,
+        launcher: _Launcher((_) async => 12),
+        openOwnerRoute: (_) async {},
+        refreshAfterReturn: () async {
+          refreshed = true;
+        },
+      );
 
-    expect(await coordinator.add(CatalogLookupKind.brands), 12);
-    expect(refreshed, isTrue);
-  });
+      expect(await coordinator.add(CatalogLookupKind.brands), 12);
+      expect(refreshed, isTrue);
+    },
+  );
 
-  test('routes to the owning feature and refreshes when no adapter exists', () async {
-    CatalogLookupKind? opened;
-    var refreshed = false;
-    final coordinator = QuickAddCoordinator(
-      canManage: true,
-      launcher: null,
-      openOwnerRoute: (kind) async {
-        opened = kind;
-      },
-      refreshAfterReturn: () async {
-        refreshed = true;
-      },
-    );
+  test(
+    'routes to the owning feature and refreshes when no adapter exists',
+    () async {
+      CatalogLookupKind? opened;
+      var refreshed = false;
+      final coordinator = QuickAddCoordinator(
+        canManage: true,
+        launcher: null,
+        openOwnerRoute: (kind) async {
+          opened = kind;
+        },
+        refreshAfterReturn: () async {
+          refreshed = true;
+        },
+      );
 
-    expect(await coordinator.add(CatalogLookupKind.categories), isNull);
-    expect(opened, CatalogLookupKind.categories);
-    expect(refreshed, isTrue);
-  });
+      expect(await coordinator.add(CatalogLookupKind.categories), isNull);
+      expect(opened, CatalogLookupKind.categories);
+      expect(refreshed, isTrue);
+    },
+  );
 
   test('does not invent QuickCreate kinds for derived lookups', () async {
     var opened = false;

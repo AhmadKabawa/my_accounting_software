@@ -7,7 +7,8 @@ class LookupQuery extends Equatable {
     this.pageSize = 25,
     this.parentId,
     this.activeOnly = true,
-  }) : assert(page > 0), assert(pageSize > 0);
+  }) : assert(page > 0),
+       assert(pageSize > 0);
 
   final String search;
   final int page;

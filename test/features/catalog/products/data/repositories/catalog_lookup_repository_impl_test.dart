@@ -23,14 +23,13 @@ void main() {
       const LookupQuery(search: 'TS', pageSize: 1),
     );
 
-    result.fold(
-      (failure) => fail('Unexpected failure: $failure'),
-      (page) {
-        expect(page.items, const [CatalogLookup(id: 3, name: 'Shirts', code: 'TS', sortOrder: 2)]);
-        expect(page.totalCount, 1);
-        expect(page.hasMore, isFalse);
-      },
-    );
+    result.fold((failure) => fail('Unexpected failure: $failure'), (page) {
+      expect(page.items, const [
+        CatalogLookup(id: 3, name: 'Shirts', code: 'TS', sortOrder: 2),
+      ]);
+      expect(page.totalCount, 1);
+      expect(page.hasMore, isFalse);
+    });
   });
 
   test('server lookup returns a paged result and stable ordering', () async {
@@ -48,14 +47,14 @@ void main() {
       const LookupQuery(search: 'nor', page: 1, pageSize: 10),
     );
 
-    result.fold(
-      (failure) => fail('Unexpected failure: $failure'),
-      (page) {
-        expect(page.items.single, const CatalogLookup(id: 7, name: 'North', code: 'north'));
-        expect(page.totalCount, 30);
-        expect(page.hasMore, isTrue);
-      },
-    );
+    result.fold((failure) => fail('Unexpected failure: $failure'), (page) {
+      expect(
+        page.items.single,
+        const CatalogLookup(id: 7, name: 'North', code: 'north'),
+      );
+      expect(page.totalCount, 30);
+      expect(page.hasMore, isTrue);
+    });
     expect(api.lastRequest.query['order'], 'name.asc,id.asc');
     expect(api.lastRequest.page, 1);
     expect(api.lastRequest.limit, 10);

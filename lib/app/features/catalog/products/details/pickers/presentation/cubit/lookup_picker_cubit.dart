@@ -137,10 +137,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     if (isClosed || version != _requestVersion) return;
     result.fold(
       (failure) => emit(
-        state.copyWith(
-          status: LookupPickerStatus.error,
-          failure: failure,
-        ),
+        state.copyWith(status: LookupPickerStatus.error, failure: failure),
       ),
       (LookupPage value) {
         final items = append ? [...state.items, ...value.items] : value.items;

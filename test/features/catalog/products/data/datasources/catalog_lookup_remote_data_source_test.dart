@@ -12,7 +12,9 @@ void main() {
         ..rows = [
           {'id': 12, 'name': 'Swimwear'},
         ];
-      final result = await CatalogLookupRemoteDataSourceImpl(api).getLookup(kind);
+      final result = await CatalogLookupRemoteDataSourceImpl(
+        api,
+      ).getLookup(kind);
 
       expect(result, isA<ApiSuccess<List<CatalogLookup>>>());
       if (result case ApiSuccess<List<CatalogLookup>>(:final data)) {
@@ -57,10 +59,9 @@ void main() {
       ..rows = [
         {'id': 12, 'name': 'North', 'slug': 'north'},
       ];
-    final result = await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
-      CatalogLookupKind.brands,
-      const LookupQuery(search: 'a_b%'),
-    );
+    final result = await CatalogLookupRemoteDataSourceImpl(
+      api,
+    ).searchLookup(CatalogLookupKind.brands, const LookupQuery(search: 'a_b%'));
 
     expect(result, isA<ApiSuccess<dynamic>>());
     expect(api.lastRequest.method, 'GET_PAGE');
@@ -71,41 +72,52 @@ void main() {
     expect(api.lastRequest.query['or'], contains(r'\%'));
   });
 
-  test('categories apply parent filter only when a parent is selected', () async {
-    final api = FakeCatalogApiClient()..totalCount = 1;
-    await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
-      CatalogLookupKind.categories,
-      const LookupQuery(parentId: 7, page: 2),
-    );
+  test(
+    'categories apply parent filter only when a parent is selected',
+    () async {
+      final api = FakeCatalogApiClient()..totalCount = 1;
+      await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
+        CatalogLookupKind.categories,
+        const LookupQuery(parentId: 7, page: 2),
+      );
 
-    expect(api.lastRequest.query['parent_id'], 'eq.7');
-    expect(api.lastRequest.page, 2);
-    expect(api.lastRequest.query['order'], 'sort_order.asc.nullslast,name.asc,id.asc');
-  });
+      expect(api.lastRequest.query['parent_id'], 'eq.7');
+      expect(api.lastRequest.page, 2);
+      expect(
+        api.lastRequest.query['order'],
+        'sort_order.asc.nullslast,name.asc,id.asc',
+      );
+    },
+  );
 
   test('local product type lookups use sort_order before name', () async {
     final api = FakeCatalogApiClient()
       ..rows = [
         {'id': 12, 'name': 'Swimwear', 'code': 'SW', 'sort_order': 3},
       ];
-    await CatalogLookupRemoteDataSourceImpl(api).getLookupForSearch(
-      CatalogLookupKind.productTypes,
-      activeOnly: true,
-    );
+    await CatalogLookupRemoteDataSourceImpl(
+      api,
+    ).getLookupForSearch(CatalogLookupKind.productTypes, activeOnly: true);
     expect(api.lastRequest.query['select'], contains('sort_order'));
-    expect(api.lastRequest.query['order'], 'sort_order.asc.nullslast,name.asc,id.asc');
+    expect(
+      api.lastRequest.query['order'],
+      'sort_order.asc.nullslast,name.asc,id.asc',
+    );
   });
 
-  test('rejects malformed legacy lookup rows instead of inventing labels', () async {
-    final api = FakeCatalogApiClient()
-      ..rows = [
-        {'id': 'not-an-id', 'name': null},
-      ];
-    await expectLater(
-      CatalogLookupRemoteDataSourceImpl(
-        api,
-      ).getLookup(CatalogLookupKind.brands),
-      throwsA(isA<FormatException>()),
-    );
-  });
+  test(
+    'rejects malformed legacy lookup rows instead of inventing labels',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {'id': 'not-an-id', 'name': null},
+        ];
+      await expectLater(
+        CatalogLookupRemoteDataSourceImpl(
+          api,
+        ).getLookup(CatalogLookupKind.brands),
+        throwsA(isA<FormatException>()),
+      );
+    },
+  );
 }

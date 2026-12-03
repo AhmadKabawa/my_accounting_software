@@ -18,7 +18,8 @@ abstract interface class CatalogLookupRemoteDataSource {
   );
 }
 
-class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource {
+class CatalogLookupRemoteDataSourceImpl
+    implements CatalogLookupRemoteDataSource {
   const CatalogLookupRemoteDataSourceImpl(this._apiClient);
   final IApiClient _apiClient;
 
@@ -116,7 +117,8 @@ class CatalogLookupRemoteDataSourceImpl implements CatalogLookupRemoteDataSource
     CatalogLookupKind.sports ||
     CatalogLookupKind.careInstructions ||
     CatalogLookupKind.genders ||
-    CatalogLookupKind.productTypes => 'sort_order.asc.nullslast,name.asc,id.asc',
+    CatalogLookupKind.productTypes =>
+      'sort_order.asc.nullslast,name.asc,id.asc',
     _ => 'name.asc,id.asc',
   };
 

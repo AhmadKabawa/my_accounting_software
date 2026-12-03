@@ -24,12 +24,7 @@ class LookupMultiPicker extends StatelessWidget {
     children: [
       AppChipSelect<int>(
         options: options
-            .map(
-              (item) => AppChipOption<int>(
-                value: item.id,
-                label: item.name,
-              ),
-            )
+            .map((item) => AppChipOption<int>(value: item.id, label: item.name))
             .toList(),
         selected: selectedIds,
         onChanged: onChanged,
