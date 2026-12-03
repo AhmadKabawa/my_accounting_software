@@ -122,10 +122,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           AppBreadcrumbItem.text(label: ' ${widget.productId}'),
                         ],
                       ),
-                      subtitle: AppText.raw(
-                        '${ProductDetailsShellKeys.productNumber.tr(context: context)} ${widget.productId}',
-                        type: AppTextType.bodySmall,
-                        color: context.ui.theme.colors.onSurfaceVariant,
+                      subtitle: Row(
+                        children: [
+                          AppText(ProductDetailsShellKeys.productNumber, type: AppTextType.bodySmall),
+                          SizedBox(width: context.ui.spacing.xs),
+                          AppText.raw(widget.productId.toString(), type: AppTextType.bodySmall),
+                        ],
                       ),
                     ),
                     _ProductStageNavigation(
@@ -164,7 +166,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                                 ),
                                 SizedBox(
                                   width: context.ui.size.width(
-                                    AppComponentSize.sidebarWidth,
+                                    AppComponentSize.detailsPanelWidth,
                                     mode: ResponsiveMode.adaptiveOnly,
                                   ),
                                   child: const _PreviewPlaceholder(),
