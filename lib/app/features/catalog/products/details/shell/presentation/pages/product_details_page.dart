@@ -1,7 +1,12 @@
-import 'package:dartz/dartz.dart' show Either;
+import 'dart:async';
+
+import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -10,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
@@ -31,6 +37,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late Future<Either<Failure, ProductHeaderSummary>> _summaryFuture;
   final Map<String, GlobalKey> _anchorKeys = {};
   String? _lastScheduledAnchor;
+  UnsavedChangesGuard? _guard;
+  int? _guardBranchIndex;
+  StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
+  bool _confirmingLeave = false;
 
   @override
   void initState() {
@@ -50,6 +60,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       events: _events,
       cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
     );
+    _coordinatorSubscription = _coordinator.stream.listen((_) {
+      _syncGuardRegistration();
+    });
     _summaryFuture = _loadSummary();
   }
 
@@ -65,7 +78,108 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scope = UnsavedChangesGuardScope.maybeOf(context);
+    if (scope == null) {
+      _guard?.unregister(this);
+      _guard = null;
+      _guardBranchIndex = null;
+      return;
+    }
+    if (!identical(_guard, scope.guard)) {
+      _guard?.unregister(this);
+      _guard = scope.guard;
+      _guardBranchIndex = scope.activeBranchIndex;
+    } else {
+      _guardBranchIndex ??= scope.activeBranchIndex;
+    }
+    _syncGuardRegistration();
+  }
+
+  void _syncGuardRegistration() {
+    final guard = _guard;
+    final branchIndex = _guardBranchIndex;
+    if (guard == null || branchIndex == null) return;
+    guard.updateForm(
+      key: this,
+      branchIndex: branchIndex,
+      dirty: _registry.dirtyKeys.isNotEmpty,
+      confirm: _confirmLeave,
+      discard: _discardForGuard,
+    );
+  }
+
+  Future<bool> _confirmLeave() async {
+    if (_registry.dirtyKeys.isEmpty) return true;
+    if (_confirmingLeave || !mounted) return false;
+    _confirmingLeave = true;
+    try {
+      return await showConfirmDialog(
+        context,
+        titleKey: ProductDetailsShellKeys.pageTitle,
+        messageKey: ProductDetailsShellKeys.leaveWithUnsavedChanges,
+        severity: ConfirmDialogSeverity.warning,
+        confirmLabelKey: ProductDetailsShellKeys.discardAndLeave,
+      );
+    } finally {
+      _confirmingLeave = false;
+    }
+  }
+
+  void _discardForGuard() {
+    if (_registry.dirtyKeys.isEmpty || _coordinator.isClosed) return;
+    _coordinator.discard();
+  }
+
+  Future<AppKey?> _reloadAfterConflict() async {
+    final result = await sl<GetProductHeaderSummaryUseCase>()(widget.productId);
+    return result.fold(
+      (failure) => failure.messageKey,
+      (summary) {
+        _coordinator.setBaseline(summary.updatedAt);
+        _coordinator.discard();
+        if (mounted) {
+          setState(() => _summaryFuture = Future.value(Right(summary)));
+        }
+        return null;
+      },
+    );
+  }
+
+  ProductDetailsLocation _locationForIssue(ProductSectionKey key) => switch (key) {
+    ProductSectionKey.header ||
+    ProductSectionKey.categories ||
+    ProductSectionKey.genders => const ProductDetailsLocation(),
+    ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
+      const ProductDetailsLocation(tab: ProductDetailsTab.sizes),
+    ProductSectionKey.colors =>
+      const ProductDetailsLocation(tab: ProductDetailsTab.colors),
+    ProductSectionKey.descriptive => const ProductDetailsLocation(
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.descriptive,
+    ),
+    ProductSectionKey.attributes => const ProductDetailsLocation(
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.attributes,
+    ),
+    ProductSectionKey.variants =>
+      const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+    ProductSectionKey.barcodes => const ProductDetailsLocation(
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.barcodes,
+    ),
+    ProductSectionKey.productImages || ProductSectionKey.colorImages =>
+      const ProductDetailsLocation(
+        tab: ProductDetailsTab.details,
+        section: ProductDetailsSection.images,
+      ),
+  };
+
+  @override
   void dispose() {
+    _guard?.unregister(this);
+    _coordinatorSubscription?.cancel();
     _coordinator.close();
     _events.close();
     _previewHub.close();
@@ -220,6 +334,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       onNavigate: (value) => _navigate(context, value),
       locationForStage: _locationForStage,
       groupFor: _groupFor,
+      onSave: _coordinator.save,
+      onDiscard: _coordinator.discard,
+      onReloadConflict: _reloadAfterConflict,
+      onNavigateToIssue: (key) => _navigate(context, _locationForIssue(key)),
     );
   }
 
