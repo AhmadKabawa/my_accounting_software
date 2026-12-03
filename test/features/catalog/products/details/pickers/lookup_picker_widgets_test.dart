@@ -56,6 +56,8 @@ void main() {
             options: options,
             selectedIds: selected,
             onChanged: (value) => selected = value,
+            primaryId: 2,
+            onPrimaryChanged: (_) {},
           ),
         ),
       ),
