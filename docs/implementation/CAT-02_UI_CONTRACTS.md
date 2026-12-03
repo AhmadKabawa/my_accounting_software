@@ -101,7 +101,7 @@ Each owner adds its own `AppKey` enum under its `presentation/localization` fold
 
 ## Page-scoped event and preview lifecycle
 
-`ProductDetailsEvents` and `ProductPreviewHub` are runtime objects owned by one product-details page instance, created for that page and closed from its owning State's `dispose`. They must not be registered as GetIt singletons or shared across product pages. Their `publish` methods ignore calls after close and do not throw.
+`ProductDetailsEvents`, `ProductPreviewHub`, and `ProductDraftCoordinatorCubit` are required to be runtime objects owned by one product-details page instance: create them for that page, close them from its owning State's `dispose`, and never register them as GetIt singletons or share them across product pages. Their current P1 implementations support close/dispose; the P1 `ProductDetailsPage` is still an honest placeholder, so the page-level creation/disposal wiring is a shell/orchestrator implementation responsibility, not a claim that the placeholder page already instantiates them. `ProductDetailsEvents.publish` and `ProductPreviewHub.publish` ignore calls after close and do not throw.
 
 ## Details-tab ordering and block placement
 
