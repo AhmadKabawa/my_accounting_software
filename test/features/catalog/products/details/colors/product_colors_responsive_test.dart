@@ -82,7 +82,9 @@ void main() {
       for (final direction in directions) {
         for (final theme in themes) {
           setScreenSize(tester, Size(width, 900));
+          debugPrint('[P5 responsive] before sl.reset width=$width direction=$direction');
           await sl.reset();
+          debugPrint('[P5 responsive] after sl.reset');
           final hub = ProductPreviewHub();
           final repository = _ColorRepository();
           sl.registerFactoryParam<ProductColorsCubit, int, ProductPreviewHub>(
@@ -101,6 +103,7 @@ void main() {
             registry: ProductDraftRegistry(),
           );
 
+          debugPrint('[P5 responsive] before pumpWidget');
           await tester.pumpWidget(
             buildTestApp(
               theme: theme,
@@ -120,7 +123,9 @@ void main() {
             ),
           );
           await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+          debugPrint('[P5 responsive] after first pump');
+          await tester.pump(const Duration(milliseconds: 500));
+          debugPrint('[P5 responsive] after 500ms pump');
 
           expect(
             find.text('Very long product color composition name for responsive layout'),
@@ -129,12 +134,20 @@ void main() {
           );
           expect(tester.takeException(), isNull);
 
+          debugPrint('[P5 responsive] before widget teardown');
           await tester.pumpWidget(const SizedBox.shrink());
+          debugPrint('[P5 responsive] after widget teardown');
           final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
+          debugPrint('[P5 responsive] before cubit.close');
           await cubit.close();
+          debugPrint('[P5 responsive] after cubit.close');
+          debugPrint('[P5 responsive] before hub.close');
           await hub.close();
+          debugPrint('[P5 responsive] after hub.close');
           await Future<void>.delayed(Duration.zero);
+          debugPrint('[P5 responsive] before final sl.reset');
           await sl.reset();
+          debugPrint('[P5 responsive] after final sl.reset');
         }
       }
     }

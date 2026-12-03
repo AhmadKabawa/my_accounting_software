@@ -60,7 +60,11 @@ void main() {
 
   testWidgets('archived read-only product hides color edit, remove, and add actions', (tester) async {
     setScreenSize(tester, const Size(900, 900));
+    debugPrint('[P5 read-only] before initial sl.reset');
+    debugPrint('[P5 read-only] before final sl.reset');
     await sl.reset();
+    debugPrint('[P5 read-only] after final sl.reset');
+    debugPrint('[P5 read-only] after initial sl.reset');
     final hub = ProductPreviewHub();
     final repository = _ReadOnlyColorRepository();
     sl.registerFactoryParam<ProductColorsCubit, int, ProductPreviewHub>(
@@ -79,6 +83,7 @@ void main() {
       registry: ProductDraftRegistry(),
     );
 
+    debugPrint('[P5 read-only] before pumpWidget');
     await tester.pumpWidget(
       buildTestApp(
         theme: AppTheme.light(),
@@ -100,7 +105,9 @@ void main() {
       ),
     );
     await tester.pump();
+    debugPrint('[P5 read-only] after first pump');
     await tester.pump(const Duration(milliseconds: 500));
+    debugPrint('[P5 read-only] after 500ms pump');
 
     expect(find.text('Edit'), findsNothing);
     expect(find.text('Remove'), findsNothing);
@@ -108,10 +115,16 @@ void main() {
     expect(find.text('Composite color'), findsNothing);
     expect(tester.takeException(), isNull);
 
+    debugPrint('[P5 read-only] before widget teardown');
     await tester.pumpWidget(const SizedBox.shrink());
+    debugPrint('[P5 read-only] after widget teardown');
     final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
+    debugPrint('[P5 read-only] before cubit.close');
     await cubit.close();
+    debugPrint('[P5 read-only] after cubit.close');
+    debugPrint('[P5 read-only] before hub.close');
     await hub.close();
+    debugPrint('[P5 read-only] after hub.close');
     await Future<void>.delayed(Duration.zero);
     await sl.reset();
   });
