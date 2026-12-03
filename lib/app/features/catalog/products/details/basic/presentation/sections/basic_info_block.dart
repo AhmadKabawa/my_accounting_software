@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -11,13 +12,12 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_lookup_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -31,16 +31,16 @@ class BasicInfoBlock extends StatefulWidget {
 
 class _BasicInfoBlockState extends State<BasicInfoBlock> {
   late final BasicSections _sections = BasicSections.ensure(widget.scope);
-  late final LookupPickerCubit _types = _picker(CatalogLookupKind.productTypes);
-  late final LookupPickerCubit _brands = _picker(CatalogLookupKind.brands);
-  late final LookupPickerCubit _countries = _picker(CatalogLookupKind.countries);
+  late final BasicLookupCubit _types = _picker(CatalogLookupKind.productTypes);
+  late final BasicLookupCubit _brands = _picker(CatalogLookupKind.brands);
+  late final BasicLookupCubit _countries = _picker(CatalogLookupKind.countries);
   final _name = TextEditingController();
   final _modelCode = TextEditingController();
   final _description = TextEditingController();
   StreamSubscription<ProductHeaderState>? _subscription;
 
-  LookupPickerCubit _picker(CatalogLookupKind kind) =>
-      sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(kind));
+  BasicLookupCubit _picker(CatalogLookupKind kind) =>
+      sl<BasicLookupCubit>(param1: BasicLookupParams(kind));
 
   @override
   void initState() {
@@ -129,7 +129,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                   variant: InlineBannerVariant.error,
                 ),
                 AppButton(
-                  PickersKeys.retry,
+                  TemplateKeys.retry,
                   variant: AppButtonVariant.text,
                   onPressed: _sections.header.reload,
                 ),
