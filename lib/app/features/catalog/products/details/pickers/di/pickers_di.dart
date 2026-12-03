@@ -11,6 +11,7 @@ void registerPickersDi() {
       kind: params.kind,
       selectedIds: params.selectedIds,
       parentId: params.parentId,
+      activeOnly: params.activeOnly,
     ),
   );
 }
@@ -20,8 +21,10 @@ class CatalogLookupPickerParams {
     this.kind, {
     this.selectedIds = const {},
     this.parentId,
+    this.activeOnly = true,
   });
   final CatalogLookupKind kind;
   final Set<int> selectedIds;
   final int? parentId;
+  final bool activeOnly;
 }
