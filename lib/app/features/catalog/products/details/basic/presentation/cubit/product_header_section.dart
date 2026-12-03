@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/slug.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/domain/entities/basic_sections_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_mapper.dart';
@@ -28,6 +29,8 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
   final BasicSectionsLoader loader;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   Map<String, Object?>? _baseline;
+  Map<String, String?>? _baselineDisplay;
+  Map<String, String?>? _submittedDisplay;
   VoidCallback? onChanged;
 
   @override
@@ -57,6 +60,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       (failure) => emit(state.copyWith(loading: false, failure: failure)),
       (data) {
         _baseline = ProductHeaderMapper.payloadFromData(data);
+        _baselineDisplay = _displayFromData(data);
         emit(ProductHeaderMapper.fromData(data));
         onChanged?.call();
       },
@@ -94,6 +98,20 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       },
     );
   }
+
+  Map<String, String?> _display() => {
+    'productTypeName': state.productTypeName,
+    'brandName': state.brandName,
+    'brandSlug': state.brandSlug,
+    'originCountryName': state.originCountryName,
+  };
+
+  Map<String, String?> _displayFromData(BasicSectionsData data) => {
+    'productTypeName': data.productTypeName,
+    'brandName': data.brandName,
+    'brandSlug': data.brandSlug,
+    'originCountryName': data.originCountryName,
+  };
 
   Map<String, Object?> _payload() => {
     'name': state.name,
@@ -162,7 +180,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
         ),
       ];
     }
-    if (!Slug.isValid(state.slug)) {
+    if (!Slug.pattern.hasMatch(state.slug)) {
       return [
         SectionIssue(
           sectionKey: ProductSectionKey.header,
@@ -175,7 +193,10 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
   }
 
   @override
-  Map<String, Object?> buildPayload() => {'header': _payload()};
+  Map<String, Object?> buildPayload() {
+    _submittedDisplay = _display();
+    return {'header': _payload()};
+  }
 
   @override
   void onSaved(
@@ -185,7 +206,9 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     final submitted = submittedPayload['header'];
     if (submitted is Map<String, Object?>) {
       _baseline = Map<String, Object?>.from(submitted);
+      _baselineDisplay = _submittedDisplay ?? _baselineDisplay;
     }
+    _submittedDisplay = null;
     onChanged?.call();
   }
 
@@ -193,6 +216,8 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
   void discard() {
     final baseline = _baseline;
     if (baseline == null) return;
+    final display = _baselineDisplay ?? const <String, String?>{};
+    _submittedDisplay = null;
     emit(
       ProductHeaderState(
         loading: false,
@@ -202,12 +227,12 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
         description: baseline['description'] as String? ?? '',
         authenticityStatus: baseline['authenticity_status'] as String? ?? 'unknown',
         productTypeId: baseline['product_type_id'] as int? ?? state.productTypeId,
-        productTypeName: state.productTypeName,
+        productTypeName: display['productTypeName'],
         brandId: baseline['brand_id'] as int?,
-        brandName: state.brandName,
-        brandSlug: state.brandSlug,
+        brandName: display['brandName'],
+        brandSlug: display['brandSlug'],
         originCountryId: baseline['origin_country_id'] as int?,
-        originCountryName: state.originCountryName,
+        originCountryName: display['originCountryName'],
         variantCount: state.variantCount,
         attributeValueCount: state.attributeValueCount,
         optionValueCount: state.optionValueCount,
