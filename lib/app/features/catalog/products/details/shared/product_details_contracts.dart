@@ -405,7 +405,9 @@ class ProductDetailsEvents {
   Stream<ProductDetailsEvent> get stream => _controller.stream;
 
   void publish(ProductDetailsEvent event) {
-    if (!_controller.isClosed) _controller.add(event);
+    if (!_controller.isClosed) {
+      _controller.add(event);
+    }
   }
 
   Future<void> close() => _controller.close();
@@ -482,7 +484,9 @@ class ProductPreviewHub {
   Stream<ProductPreviewSlice> get stream => _controller.stream;
 
   void publish(ProductPreviewSlice slice) {
-    if (!_controller.isClosed) _controller.add(slice);
+    if (!_controller.isClosed) {
+      _controller.add(slice);
+    }
   }
 
   Future<void> close() => _controller.close();
@@ -522,7 +526,9 @@ class ProductDetailsScope {
     ProductSection Function() factory,
   ) {
     final existing = _sections[key];
-    if (existing != null) return existing;
+    if (existing != null) {
+      return existing;
+    }
     final section = factory();
     if (section.sectionKey != key) {
       throw StateError('Section factory returned a different section key');
