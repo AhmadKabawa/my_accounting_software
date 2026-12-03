@@ -12,10 +12,17 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     required CatalogLookupKind kind,
     Set<int> selectedIds = const {},
     int? parentId,
+    bool activeOnly = true,
   }) : _parentId = parentId,
        _searchLookup = searchLookup,
        _kind = kind,
-       super(LookupPickerState(selectedIds: selectedIds));
+       super(
+         LookupPickerState(
+           selectedIds: selectedIds,
+           parentId: parentId,
+           activeOnly: activeOnly,
+         ),
+       );
 
   final SearchCatalogLookupUseCase _searchLookup;
   final CatalogLookupKind _kind;
@@ -25,17 +32,63 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
 
   Future<void> load() => _fetch(page: 1, search: state.query, append: false);
 
+  /// Debounced entry point for text fields that do not debounce themselves.
   void search(String value) {
     _requestVersion++;
     _debounce?.cancel();
-    emit(state.copyWith(query: value, status: LookupPickerStatus.loading, clearFailure: true));
+    emit(
+      state.copyWith(
+        query: value,
+        status: LookupPickerStatus.loading,
+        clearFailure: true,
+      ),
+    );
     _debounce = Timer(const Duration(milliseconds: 300), () {
       _fetch(page: 1, search: value, append: false);
     });
   }
 
+  /// Use with Core SearchableDropdown, which already debounces query changes.
+  Future<void> searchImmediately(String value) {
+    _debounce?.cancel();
+    emit(
+      state.copyWith(
+        query: value,
+        status: LookupPickerStatus.loading,
+        clearFailure: true,
+      ),
+    );
+    return _fetch(page: 1, search: value, append: false);
+  }
+
+  Future<void> setActiveOnly(bool activeOnly) {
+    emit(
+      state.copyWith(
+        activeOnly: activeOnly,
+        status: LookupPickerStatus.loading,
+        clearFailure: true,
+      ),
+    );
+    return _fetch(page: 1, search: state.query, append: false);
+  }
+
+  Future<void> setParentId(int? parentId) {
+    _parentId = parentId;
+    emit(
+      state.copyWith(
+        parentId: parentId,
+        clearParent: parentId == null,
+        status: LookupPickerStatus.loading,
+        clearFailure: true,
+      ),
+    );
+    return _fetch(page: 1, search: state.query, append: false);
+  }
+
   Future<void> loadMore() async {
-    if (!state.hasMore || state.status == LookupPickerStatus.loadingMore) return;
+    if (!state.hasMore || state.status == LookupPickerStatus.loadingMore) {
+      return;
+    }
     await _fetch(page: state.page + 1, search: state.query, append: true);
   }
 
@@ -47,40 +100,56 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
 
   void setSelected(Set<int> ids) => emit(state.copyWith(selectedIds: ids));
 
-  Future<void> setParentId(int? parentId) {
-    _parentId = parentId;
-    return _fetch(page: 1, search: state.query, append: false);
-  }
+  Future<void> refresh() =>
+      _fetch(page: 1, search: state.query, append: false);
 
-  Future<void> refresh() => _fetch(page: 1, search: state.query, append: false);
-
-  Future<void> _fetch({required int page, required String search, required bool append}) async {
+  Future<void> _fetch({
+    required int page,
+    required String search,
+    required bool append,
+  }) async {
     final version = ++_requestVersion;
-    emit(state.copyWith(
-      status: append ? LookupPickerStatus.loadingMore : LookupPickerStatus.loading,
-      clearFailure: true,
-    ));
+    emit(
+      state.copyWith(
+        status: append
+            ? LookupPickerStatus.loadingMore
+            : LookupPickerStatus.loading,
+        clearFailure: true,
+      ),
+    );
     final result = await _searchLookup(
       _kind,
-      LookupQuery(search: search, page: page, pageSize: 25, parentId: _parentId),
+      LookupQuery(
+        search: search,
+        page: page,
+        pageSize: 25,
+        parentId: _parentId,
+        activeOnly: state.activeOnly,
+      ),
     );
     if (isClosed || version != _requestVersion) return;
     result.fold(
-      (failure) => emit(state.copyWith(
-        status: LookupPickerStatus.error,
-        failure: failure,
-      )),
+      (failure) => emit(
+        state.copyWith(
+          status: LookupPickerStatus.error,
+          failure: failure,
+        ),
+      ),
       (LookupPage value) {
         final items = append ? [...state.items, ...value.items] : value.items;
-        emit(state.copyWith(
-          status: items.isEmpty
-              ? (search.trim().isEmpty ? LookupPickerStatus.empty : LookupPickerStatus.noResults)
-              : LookupPickerStatus.content,
-          items: items,
-          page: value.page,
-          hasMore: value.hasMore,
-          clearFailure: true,
-        ));
+        emit(
+          state.copyWith(
+            status: items.isEmpty
+                ? (search.trim().isEmpty
+                      ? LookupPickerStatus.empty
+                      : LookupPickerStatus.noResults)
+                : LookupPickerStatus.content,
+            items: items,
+            page: value.page,
+            hasMore: value.hasMore,
+            clearFailure: true,
+          ),
+        );
       },
     );
   }
