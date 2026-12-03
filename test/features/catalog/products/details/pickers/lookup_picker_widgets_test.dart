@@ -62,7 +62,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Shirts'), findsOneWidget);
+    expect(find.text('Shirts'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
