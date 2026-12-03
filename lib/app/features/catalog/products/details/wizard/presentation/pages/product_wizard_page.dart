@@ -149,7 +149,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       child: AppButton(
         ProductWizardKeys.addNew,
         size: AppButtonSize.small,
-        variant: AppButtonVariant.outlined,
+        variant: AppButtonVariant.outlinedd,
         icon: AppIcons.add,
         onPressed: () async {
           final id = await coordinator.add(kind);
@@ -306,7 +306,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
                               if (step == 1) ...[
                                 AppButton(
                                   ProductWizardKeys.back,
-                                  variant: AppButtonVariant.outline,
+                                  variant: AppButtonVariant.outlined,
                                   onPressed: state.isBusy ? null : _wizard.backToBasics,
                                 ),
                                 SizedBox(width: context.ui.spacing.sm),
