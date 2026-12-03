@@ -67,7 +67,13 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
 
   void setPrimaryCategory(int? id) {
     if (id != null && !state.categoryIds.contains(id)) return;
-    emit(state.copyWith(primaryCategoryId: id, clearPrimaryCategory: id == null));
+    final resolved = id ?? (state.categoryIds.isEmpty ? null : state.categoryIds.first);
+    emit(
+      state.copyWith(
+        primaryCategoryId: resolved,
+        clearPrimaryCategory: resolved == null,
+      ),
+    );
   }
 
   void setGenders(Set<int> ids) => emit(state.copyWith(genderIds: ids, clearFailure: true));
