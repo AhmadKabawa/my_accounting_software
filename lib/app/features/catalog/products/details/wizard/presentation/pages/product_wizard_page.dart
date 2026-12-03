@@ -167,10 +167,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     super.dispose();
   }
 
-  QuickAddCoordinator? _quickAdd(
-    BuildContext context,
-    LookupPickerCubit cubit,
-  ) {
+  QuickAddCoordinator? _quickAdd(LookupPickerCubit cubit) {
     if (!(_scope?.canManage ?? false) ||
         !sl.isRegistered<QuickCreateLauncher>()) return null;
     return QuickAddCoordinator(
@@ -186,7 +183,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     LookupPickerCubit cubit,
     ValueChanged<CatalogLookup?> onSelected,
   ) {
-    final coordinator = _quickAdd(context, cubit);
+    final coordinator = _quickAdd(cubit);
     if (coordinator == null) return null;
     return (context) => Padding(
       padding: EdgeInsets.only(top: context.ui.spacing.xs),
