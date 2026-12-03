@@ -1,58 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
-
-class ProductCategoriesState {
-  const ProductCategoriesState({
-    this.loading = true,
-    this.failure,
-    this.categories = const [],
-    this.genders = const [],
-    this.categoryIds = const {},
-    this.categoryNames = const {},
-    this.genderIds = const {},
-    this.primaryCategoryId,
-  });
-
-  final bool loading;
-  final Failure? failure;
-  final List<CatalogLookup> categories;
-  final List<CatalogLookup> genders;
-  final Set<int> categoryIds;
-  final Map<int, String> categoryNames;
-  final Set<int> genderIds;
-  final int? primaryCategoryId;
-
-  ProductCategoriesState copyWith({
-    bool? loading,
-    Failure? failure,
-    bool clearFailure = false,
-    List<CatalogLookup>? categories,
-    List<CatalogLookup>? genders,
-    Set<int>? categoryIds,
-    Map<int, String>? categoryNames,
-    Set<int>? genderIds,
-    int? primaryCategoryId,
-    bool clearPrimary = false,
-  }) => ProductCategoriesState(
-    loading: loading ?? this.loading,
-    failure: clearFailure ? null : failure ?? this.failure,
-    categories: categories ?? this.categories,
-    genders: genders ?? this.genders,
-    categoryIds: categoryIds ?? this.categoryIds,
-    categoryNames: categoryNames ?? this.categoryNames,
-    genderIds: genderIds ?? this.genderIds,
-    primaryCategoryId: clearPrimary
-        ? null
-        : primaryCategoryId ?? this.primaryCategoryId,
-  );
-}
 
 class ProductCategoriesSection extends Cubit<ProductCategoriesState>
     implements ProductSection {
