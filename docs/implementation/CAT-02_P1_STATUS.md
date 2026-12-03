@@ -40,7 +40,7 @@
 4. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
 5. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
 6. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
-7. PR #62's successful CI evidence from its earlier candidate head was run #4193 on `3bad04230851291e4f80374cb706f6b4b60e3b72`; it is not the merge SHA and is not represented as a latest-`vscode` run. The current Actions run URL/ID could not be retrieved through the available GitHub Actions listing.
+7. PR #62's successful CI evidence from its earlier candidate head is [Flutter CI run #4193](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46992654267) on `3bad04230851291e4f80374cb706f6b4b60e3b72` (conclusion: success); push run #4192 on the same SHA also succeeded. These runs predate the final format-only child commit and the PR merge; they are not the merge SHA and are not represented as a latest-`vscode` run. The Actions integration returned no workflow run for the merge SHA.
 
 ## Handoff rule
 
