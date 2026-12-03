@@ -7,6 +7,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -60,7 +62,8 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     _wizard.state.brandId != null ||
     _wizard.state.originCountryId != null ||
     _wizard.state.categoryIds.isNotEmpty ||
-    _wizard.state.genderIds.isNotEmpty
+    _wizard.state.genderIds.isNotEmpty ||
+    _wizard.state.authenticityStatus != 'unknown'
   );
 
   Future<bool> _confirmDiscard() async {
@@ -96,7 +99,8 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       ..selectBrand(null, null)
       ..selectOriginCountry(null, null)
       ..setCategories({}, {}, null)
-      ..setGenders({});
+      ..setGenders({})
+      ..updateAuthenticityStatus('unknown');
   }
 
   void _syncUnsavedGuard() {
@@ -167,15 +171,12 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     BuildContext context,
     LookupPickerCubit cubit,
   ) {
-    if (!(_scope?.canManage ?? false)) return null;
+    if (!(_scope?.canManage ?? false) ||
+        !sl.isRegistered<QuickCreateLauncher>()) return null;
     return QuickAddCoordinator(
       canManage: true,
-      launcher: sl.isRegistered<QuickCreateLauncher>()
-          ? sl<QuickCreateLauncher>()
-          : null,
-      openOwnerRoute: (_) async {
-        await context.push('/catalog');
-      },
+      launcher: sl<QuickCreateLauncher>(),
+      openOwnerRoute: (_) async {},
       refreshAfterReturn: cubit.refresh,
     );
   }
@@ -194,7 +195,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
         size: AppButtonSize.small,
         variant: AppButtonVariant.outlined,
         icon: AppIcons.add,
-        onPressed: () async {
+        onPressed: _wizard.state.isBusy ? null : () async {
           final id = await coordinator.add(kind);
           if (!context.mounted || id == null) return;
           final found = cubit.state.items.where((item) => item.id == id);
@@ -324,7 +325,9 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1040),
+                constraints: BoxConstraints(
+                  maxWidth: ScreenEngine.maxContentWidth(context),
+                ),
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(context.ui.spacing.lg),
                   child: BlocBuilder<ProductWizardCubit, ProductWizardState>(
@@ -412,6 +415,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       AppText(ProductWizardKeys.basicStep, type: AppTextType.titleMedium),
       SizedBox(height: context.ui.spacing.md),
       AppTextField(
+        enabled: !state.isBusy,
         controller: _name,
         labelKey: ProductWizardKeys.name,
         inputFormatters: [LengthLimitingTextInputFormatter(250)],
@@ -459,6 +463,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
           ),
         ),
         AppTextField(
+          enabled: !state.isBusy,
           controller: _modelCode,
           labelKey: ProductWizardKeys.modelCode,
           textDirection: TextDirection.ltr,
@@ -467,31 +472,24 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
         ),
       ),
       SizedBox(height: context.ui.spacing.md),
-      DropdownButtonFormField<String>(
-        initialValue: state.authenticityStatus,
-        decoration: InputDecoration(
-          labelText: ProductWizardKeys.authenticity.tr(context: context),
-        ),
-        items: [
-          DropdownMenuItem(
-            value: 'original',
-            child: AppText(ProductWizardKeys.original),
-          ),
-          DropdownMenuItem(
-            value: 'non_original',
-            child: AppText(ProductWizardKeys.nonOriginal),
-          ),
-          DropdownMenuItem(
-            value: 'unknown',
-            child: AppText(ProductWizardKeys.unknown),
-          ),
+      AppText(ProductWizardKeys.authenticity, type: AppTextType.labelMedium),
+      SizedBox(height: context.ui.spacing.xs),
+      AppChipSelect<String>(
+        multiple: false,
+        enabled: !state.isBusy,
+        selected: {state.authenticityStatus},
+        options: [
+          AppChipOption(value: 'original', label: ProductWizardKeys.original.tr(context: context)),
+          AppChipOption(value: 'non_original', label: ProductWizardKeys.nonOriginal.tr(context: context)),
+          AppChipOption(value: 'unknown', label: ProductWizardKeys.unknown.tr(context: context)),
         ],
-        onChanged: (value) {
-          if (value != null) _wizard.updateAuthenticityStatus(value);
+        onChanged: (values) {
+          if (values.isNotEmpty) _wizard.updateAuthenticityStatus(values.first);
         },
       ),
       SizedBox(height: context.ui.spacing.md),
       AppTextField(
+        enabled: !state.isBusy,
         controller: _description,
         labelKey: ProductWizardKeys.description,
         maxLines: 3,
