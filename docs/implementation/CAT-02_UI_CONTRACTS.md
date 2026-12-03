@@ -193,3 +193,30 @@ A list of maps. Every selected size item has:
 ### Open contract gap — aggregation of R10 step 7
 
 The current P1 `StepStatusSlice` contains only `step`, `isComplete`, and `missingCount`; it has no source/owner discriminator. Decision 16 requires step 7 to aggregate three independent owners (P9, P10, P11). P12 cannot safely retain or replace each owner's latest status using `step` alone. Therefore P12 must not implement a last-write-wins or order-dependent aggregation until the shared contract is extended with a stable source identity (or an equivalent typed aggregation contract) and that change is documented. This is a known contract gap, not permission to infer source identity from event order. Resolve it in a dedicated shared-contract change before implementing P12's step-7 aggregation.
+
+
+## P5 — ColorsPreviewSlice (R10 step 3)
+
+```text
+ColorsPreviewSlice.values[]:
+  key: String        // "id:<id>" for persisted colors; "temp:<temp_id>" otherwise
+  id: int?
+  temp_id: String?
+  name: String
+  is_composite: bool
+  parts[]:
+    part_name: String?
+    components[]:
+      color_id: int   // public.colors reference ID, never product_color_id
+      color_name: String
+      hex: String?
+      percentage: int // integer percentage, 1..100; each part totals exactly 100
+      is_primary: bool
+```
+
+P5 publishes this immutable slice after every color-state change and after ID mapping in onSaved. A simple color is one unnamed whole-item part with one 100% reference component. Composite colors may describe the whole item or independently named parts; each part is validated and sent as one complete component set. The preview must show the product-color name and component percentages; it must not derive an averaged HEX value. R10 status is StepStatusSlice(3, colors.isNotEmpty, 0); colors are optional for saving, and the step's completion indicator follows the agreed non-empty display rule.
+
+The VariantsPreviewSlice subscription is a read-only safety signal for removal controls. P5 consumes `product_color_id: int?` and `product_color_temp_id: String?` from each variant map, matching the B-57 variant payload names; P7 must publish these keys without renaming them. Persisted variant usage is also queried from product_variants.product_color_id; either source is sufficient to disable removal. The backend FK remains the final race-safe guard. Existing inactive reference-color links remain unchanged and visible as inactive; only active references can be newly selected.
+
+
+**P5 integration note:** the existing `catalog_details_boundaries_test` rejects imports from sibling `details/pickers` owners. P5 therefore uses the Core `SearchableDropdown` with active `CatalogLookup` options and a colors-owned `ProductColorQuickAddCoordinator` adapter over `QuickCreateLauncher` (including the `/catalog/colors` owner-route fallback). This preserves the permission/refresh/returned-ID behavior without crossing the detail-owner boundary. Direct reuse of P2's picker/coordinator remains blocked until that API is promoted into `details/shared`.
