@@ -29,9 +29,16 @@ class SizesSectionState {
   final Failure? failure;
 }
 
-class SizesSectionCubit extends Cubit<SizesSectionState> implements ProductSection {
-  SizesSectionCubit({required int productId, required SizesRepository repository, required ProductDetailsScope scope})
-      : _productId = productId, _repository = repository, _scope = scope, super(const SizesSectionState());
+class SizesSectionCubit extends Cubit<SizesSectionState>
+    implements ProductSection {
+  SizesSectionCubit({
+    required int productId,
+    required SizesRepository repository,
+    required ProductDetailsScope scope,
+  }) : _productId = productId,
+       _repository = repository,
+       _scope = scope,
+       super(const SizesSectionState());
 
   final int _productId;
   final SizesRepository _repository;
@@ -46,18 +53,27 @@ class SizesSectionCubit extends Cubit<SizesSectionState> implements ProductSecti
     final result = await _repository.load(_productId);
     if (isClosed) return;
     result.fold(
-      (failure) => emit(SizesSectionState(status: SizesLoadStatus.error, failure: failure)),
+      (failure) => emit(
+        SizesSectionState(status: SizesLoadStatus.error, failure: failure),
+      ),
       (data) {
         _baselineGroups = {...data.selectedGroupIds};
         _baselineSizes = {...data.selectedSizeIds};
         final suggested = const SizeGroupSuggestionResolver().resolve(
-          selectedGenderIds: data.genderIds, links: data.suggestionLinks,
+          selectedGenderIds: data.genderIds,
+          links: data.suggestionLinks,
         );
-        emit(SizesSectionState(
-          status: SizesLoadStatus.ready, groups: data.groups, sizes: data.sizes,
-          selectedGroupIds: {...data.selectedGroupIds}, selectedSizeIds: {...data.selectedSizeIds},
-          variantSizeIds: {...data.variantSizeIds}, suggestedGroupIds: suggested,
-        ));
+        emit(
+          SizesSectionState(
+            status: SizesLoadStatus.ready,
+            groups: data.groups,
+            sizes: data.sizes,
+            selectedGroupIds: {...data.selectedGroupIds},
+            selectedSizeIds: {...data.selectedSizeIds},
+            variantSizeIds: {...data.variantSizeIds},
+            suggestedGroupIds: suggested,
+          ),
+        );
       },
     );
   }
@@ -65,9 +81,12 @@ class SizesSectionCubit extends Cubit<SizesSectionState> implements ProductSecti
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.sizeGroups;
   @override
-  bool get isDirty => !_same(_baselineGroups, state.selectedGroupIds) || !_same(_baselineSizes, state.selectedSizeIds);
+  bool get isDirty =>
+      !_same(_baselineGroups, state.selectedGroupIds) ||
+      !_same(_baselineSizes, state.selectedSizeIds);
   @override
-  int get dirtyChanges => _baselineGroups.difference(state.selectedGroupIds).length +
+  int get dirtyChanges =>
+      _baselineGroups.difference(state.selectedGroupIds).length +
       state.selectedGroupIds.difference(_baselineGroups).length +
       _baselineSizes.difference(state.selectedSizeIds).length +
       state.selectedSizeIds.difference(_baselineSizes).length;
@@ -92,7 +111,10 @@ class SizesSectionCubit extends Cubit<SizesSectionState> implements ProductSecti
   }
 
   @override
-  void onSaved(ProductDefinitionSaveResult result, {required Map<String, Object?> submittedPayload}) {
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
     if (_revision != _submittedRevision) return;
     _baselineGroups = {...state.selectedGroupIds};
     _baselineSizes = {...state.selectedSizeIds};
@@ -101,11 +123,17 @@ class SizesSectionCubit extends Cubit<SizesSectionState> implements ProductSecti
   @override
   void discard() {
     _revision++;
-    emit(SizesSectionState(
-      status: state.status, groups: state.groups, sizes: state.sizes,
-      selectedGroupIds: {..._baselineGroups}, selectedSizeIds: {..._baselineSizes},
-      variantSizeIds: state.variantSizeIds, suggestedGroupIds: state.suggestedGroupIds,
-    ));
+    emit(
+      SizesSectionState(
+        status: state.status,
+        groups: state.groups,
+        sizes: state.sizes,
+        selectedGroupIds: {..._baselineGroups},
+        selectedSizeIds: {..._baselineSizes},
+        variantSizeIds: state.variantSizeIds,
+        suggestedGroupIds: state.suggestedGroupIds,
+      ),
+    );
   }
 
   void toggleGroup(int id, bool selected) {
@@ -115,10 +143,14 @@ class SizesSectionCubit extends Cubit<SizesSectionState> implements ProductSecti
     if (selected) {
       groups.add(id);
     } else {
-      final protected = state.sizes.any((size) => size.groupId == id && state.variantSizeIds.contains(size.id));
+      final protected = state.sizes.any(
+        (size) => size.groupId == id && state.variantSizeIds.contains(size.id),
+      );
       if (protected) return;
       groups.remove(id);
-      sizes.removeAll(state.sizes.where((size) => size.groupId == id).map((size) => size.id));
+      sizes.removeAll(
+        state.sizes.where((size) => size.groupId == id).map((size) => size.id),
+      );
     }
     _emit(groups, sizes);
   }
@@ -142,12 +174,19 @@ class SizesSectionCubit extends Cubit<SizesSectionState> implements ProductSecti
 
   void _emit(Set<int> groups, Set<int> sizes) {
     _revision++;
-    emit(SizesSectionState(
-      status: state.status, groups: state.groups, sizes: state.sizes,
-      selectedGroupIds: groups, selectedSizeIds: sizes,
-      variantSizeIds: state.variantSizeIds, suggestedGroupIds: state.suggestedGroupIds,
-    ));
+    emit(
+      SizesSectionState(
+        status: state.status,
+        groups: state.groups,
+        sizes: state.sizes,
+        selectedGroupIds: groups,
+        selectedSizeIds: sizes,
+        variantSizeIds: state.variantSizeIds,
+        suggestedGroupIds: state.suggestedGroupIds,
+      ),
+    );
   }
 
-  static bool _same(Set<int> a, Set<int> b) => a.length == b.length && a.containsAll(b);
+  static bool _same(Set<int> a, Set<int> b) =>
+      a.length == b.length && a.containsAll(b);
 }

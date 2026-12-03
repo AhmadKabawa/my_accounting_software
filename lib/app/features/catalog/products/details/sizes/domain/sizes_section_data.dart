@@ -1,7 +1,13 @@
 import 'size_suggestion_resolver.dart';
 
 class ProductSizeGroup {
-  const ProductSizeGroup({required this.id, required this.name, required this.code, required this.genderId, required this.isActive});
+  const ProductSizeGroup({
+    required this.id,
+    required this.name,
+    required this.code,
+    required this.genderId,
+    required this.isActive,
+  });
   final int id;
   final String name;
   final String code;
@@ -10,7 +16,14 @@ class ProductSizeGroup {
 }
 
 class ProductSizeOption {
-  const ProductSizeOption({required this.id, required this.groupId, required this.name, required this.code, required this.sortOrder, required this.isActive});
+  const ProductSizeOption({
+    required this.id,
+    required this.groupId,
+    required this.name,
+    required this.code,
+    required this.sortOrder,
+    required this.isActive,
+  });
   final int id;
   final int groupId;
   final String name;
@@ -20,7 +33,16 @@ class ProductSizeOption {
 }
 
 class SizesSectionData {
-  const SizesSectionData({required this.groups, required this.sizes, required this.selectedGroupIds, required this.selectedSizeIds, required this.variantSizeIds, required this.productTypeId, required this.genderIds, required this.suggestionLinks});
+  const SizesSectionData({
+    required this.groups,
+    required this.sizes,
+    required this.selectedGroupIds,
+    required this.selectedSizeIds,
+    required this.variantSizeIds,
+    required this.productTypeId,
+    required this.genderIds,
+    required this.suggestionLinks,
+  });
   final List<ProductSizeGroup> groups;
   final List<ProductSizeOption> sizes;
   final Set<int> selectedGroupIds;

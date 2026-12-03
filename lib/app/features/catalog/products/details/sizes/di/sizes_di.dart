@@ -6,6 +6,10 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 
 void registerSizesDi() {
-  sl.registerLazySingleton<SizesRemoteDataSource>(() => SizesRemoteDataSourceImpl(sl<IApiClient>()));
-  sl.registerLazySingleton<SizesRepository>(() => SizesRepositoryImpl(sl<SizesRemoteDataSource>()));
+  sl.registerLazySingleton<SizesRemoteDataSource>(
+    () => SizesRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<SizesRepository>(
+    () => SizesRepositoryImpl(sl<SizesRemoteDataSource>()),
+  );
 }

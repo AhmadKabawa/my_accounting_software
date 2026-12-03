@@ -25,47 +25,69 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
   @override
   void initState() {
     super.initState();
-    _section = widget.scope.ensure(
-      ProductSectionKey.sizeGroups,
-      () => SizesSectionCubit(
-        productId: widget.scope.productId ?? 0,
-        repository: sl<SizesRepository>(),
-        scope: widget.scope,
-      ),
-    ) as SizesSectionCubit;
-    if (widget.scope.productId != null && _section.state.status == SizesLoadStatus.initial) {
+    _section =
+        widget.scope.ensure(
+              ProductSectionKey.sizeGroups,
+              () => SizesSectionCubit(
+                productId: widget.scope.productId ?? 0,
+                repository: sl<SizesRepository>(),
+                scope: widget.scope,
+              ),
+            )
+            as SizesSectionCubit;
+    if (widget.scope.productId != null &&
+        _section.state.status == SizesLoadStatus.initial) {
       _section.load();
     }
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<SizesSectionCubit, SizesSectionState>(
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<SizesSectionCubit, SizesSectionState>(
     bloc: _section,
     builder: (context, state) {
-      if (state.status == SizesLoadStatus.loading) return const Center(child: CircularProgressIndicator());
+      if (state.status == SizesLoadStatus.loading)
+        return const Center(child: CircularProgressIndicator());
       if (state.status == SizesLoadStatus.error) {
         return _Panel(
-          title: state.failure?.statusCode == 403 ? ProductSizesKeys.forbidden : ProductSizesKeys.loadFailed,
-          action: AppButton(ProductSizesKeys.retry, onPressed: _section.load, variant: AppButtonVariant.secondary),
+          title: state.failure?.statusCode == 403
+              ? ProductSizesKeys.forbidden
+              : ProductSizesKeys.loadFailed,
+          action: AppButton(
+            ProductSizesKeys.retry,
+            onPressed: _section.load,
+            variant: AppButtonVariant.secondary,
+          ),
         );
       }
       if (widget.scope.productId == null) {
-        return _Panel(title: ProductSizesKeys.unavailableTitle, body: ProductSizesKeys.unavailableDescription);
+        return _Panel(
+          title: ProductSizesKeys.unavailableTitle,
+          body: ProductSizesKeys.unavailableDescription,
+        );
       }
       if (state.status != SizesLoadStatus.ready) return const SizedBox.shrink();
 
-      final groups = [...state.groups]..sort((a, b) {
-        final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-        return byName == 0 ? a.id.compareTo(b.id) : byName;
-      });
+      final groups = [...state.groups]
+        ..sort((a, b) {
+          final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          return byName == 0 ? a.id.compareTo(b.id) : byName;
+        });
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(ProductSizesKeys.selectionDescription, type: AppTextType.bodyMedium),
+          AppText(
+            ProductSizesKeys.selectionDescription,
+            type: AppTextType.bodyMedium,
+          ),
           if (state.selectedSizeIds.isEmpty)
             Padding(
               padding: context.ui.padding.vertical(AppSpacing.sm),
-              child: AppText(ProductSizesKeys.noSizesSelected, type: AppTextType.bodySmall),
+              child: AppText(
+                ProductSizesKeys.noSizesSelected,
+                type: AppTextType.bodySmall,
+              ),
             ),
           for (final group in groups)
             Card(
@@ -76,11 +98,26 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                   children: [
                     CheckboxListTile(
                       value: state.selectedGroupIds.contains(group.id),
-                      onChanged: widget.scope.readOnly || (!group.isActive && !state.selectedGroupIds.contains(group.id)) || state.sizes.any((size) => size.groupId == group.id && state.variantSizeIds.contains(size.id))
+                      onChanged:
+                          widget.scope.readOnly ||
+                              (!group.isActive &&
+                                  !state.selectedGroupIds.contains(group.id)) ||
+                              state.sizes.any(
+                                (size) =>
+                                    size.groupId == group.id &&
+                                    state.variantSizeIds.contains(size.id),
+                              )
                           ? null
-                          : (value) => _section.toggleGroup(group.id, value ?? false),
-                      title: AppText.raw(group.name, type: AppTextType.titleSmall),
-                      subtitle: AppText.raw(group.code, type: AppTextType.codeMono),
+                          : (value) =>
+                                _section.toggleGroup(group.id, value ?? false),
+                      title: AppText.raw(
+                        group.name,
+                        type: AppTextType.titleSmall,
+                      ),
+                      subtitle: AppText.raw(
+                        group.code,
+                        type: AppTextType.codeMono,
+                      ),
                       controlAffinity: ListTileControlAffinity.leading,
                     ),
                     if (state.selectedGroupIds.contains(group.id))
@@ -90,19 +127,30 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                           searchable: true,
                           enabled: !widget.scope.readOnly,
                           options: [
-                            for (final size in state.sizes.where((item) => item.groupId == group.id))
+                            for (final size in state.sizes.where(
+                              (item) => item.groupId == group.id,
+                            ))
                               AppChipOption<int>(
                                 value: size.id,
                                 label: '${size.name} · ${size.code}',
-                                enabled: !state.variantSizeIds.contains(size.id) && (size.isActive || state.selectedSizeIds.contains(size.id)),
+                                enabled:
+                                    !state.variantSizeIds.contains(size.id) &&
+                                    (size.isActive ||
+                                        state.selectedSizeIds.contains(
+                                          size.id,
+                                        )),
                               ),
                           ],
                           selected: state.selectedSizeIds,
                           onChanged: (values) {
-                            for (final id in state.selectedSizeIds.difference(values)) {
+                            for (final id in state.selectedSizeIds.difference(
+                              values,
+                            )) {
                               _section.toggleSize(id, false);
                             }
-                            for (final id in values.difference(state.selectedSizeIds)) {
+                            for (final id in values.difference(
+                              state.selectedSizeIds,
+                            )) {
                               _section.toggleSize(id, true);
                             }
                           },
