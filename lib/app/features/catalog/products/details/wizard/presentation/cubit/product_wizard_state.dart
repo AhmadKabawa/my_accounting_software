@@ -4,6 +4,8 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 enum ProductWizardStatus {
   initial,
   validating,
+  validationError,
+  lookupError,
   creating,
   failure,
   success,
