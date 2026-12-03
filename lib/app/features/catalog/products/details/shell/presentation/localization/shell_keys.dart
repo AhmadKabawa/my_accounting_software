@@ -8,6 +8,8 @@ enum ProductDetailsShellKeys implements AppKey {
   statusDraft(ar: 'مسودة', en: 'Draft'),
   statusPublished(ar: 'منشور', en: 'Published'),
   statusArchived(ar: 'مؤرشف', en: 'Archived'),
+  statusOther(ar: 'حالة المنتج', en: 'Product status'),
+  reviewProduct(ar: 'مراجعة المنتج', en: 'Review product'),
   notFoundTitle(ar: 'المنتج غير موجود', en: 'Product not found'),
   notFoundDescription(ar: 'قد يكون المنتج قد حُذف أو لم يعد متاحاً.', en: 'The product may have been deleted or is no longer available.'),
   permissionTitle(ar: 'لا تملك صلاحية العرض', en: 'Access denied'),
