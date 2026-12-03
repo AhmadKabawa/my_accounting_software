@@ -14,6 +14,8 @@ abstract final class ProductsRoutes {
   );
   static const List<RouteItem> all = [products];
 
+  static String productDetailsPath(int id) => '/catalog/products/$id';
+
   static ProductListQuery fromQueryParameters(Map<String, String> parameters) {
     final page =
         int.tryParse(parameters['page'] ?? '') ?? AppConfig.defaultPage;

@@ -3,7 +3,7 @@
 **Work branch:** `merge/cat02-ui-1-foundation`  
 **Base:** `vscode`  
 **Pull request:** #62 — https://github.com/AhmadKabawa/my_accounting_software/pull/62  
-**Status:** implementation draft; P1 is not closed until full Flutter CI is green and the open verification items below are resolved.
+**Status:** merged via PR #62 into `vscode`. Merge commit: `d7679cc54b8eb6ae7d89fc14acf2d538e02da90a`.
 
 ## Implemented
 
@@ -36,10 +36,11 @@
 
 1. Earlier CI on the previous head reported formatting and Analyze passing, with 1,991 tests passed and 2 failed. The failures exposed a namespace-regex issue (valid `cat02.*` keys) and an extension-regex issue in the product-image path validator; both intended regex fixes are present on this branch.
 2. The subsequent CI run (#4186) failed in `Analyze` before tests could start. The log identified a malformed edit in `test/localization/key_registry_test.dart`: the key-format test had been truncated and a duplicate tail was left after the closing brace. This was corrected by restoring the complete test and using single regex escapes in Dart raw strings.
-3. A fresh full CI run on the latest head (`e91f6ad409bafc3f864898ba4a83018c1486a64`) is required. At the time of this update, no workflow run for that commit was yet visible. Flutter/Dart were not run locally; this environment has no Flutter SDK.
+3. The previously documented candidate SHA `e91f6ad409bafc3f864898ba4a83018c1486a64` could not be resolved by GitHub (no commit found). The confirmed merge SHA is `d7679cc54b8eb6ae7d89fc14acf2d538e02da90a`. The Actions integration did not return a run for the merge SHA itself. However, the current `vscode` head used as the base for follow-up PR #64 is `443a5715c8922553884b5b47820ec7f162c6a23d`; its latest completed Flutter CI run is [#4197](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46998965429), conclusion `success`, with Setup Flutter, dependencies, formatting, Analyze, and all tests successful. Run #4198 was cancelled on the same SHA and is not a failure. Per the follow-up task instruction, the prior test repairs are treated as restored; this statement is supported by run #4197 on the latest `vscode` base head, not by a run on the older merge SHA. Flutter/Dart were not run locally; this environment has no Flutter SDK.
 4. Storage cleanup adapter is implemented and unit-tested at the request-construction boundary; live Storage HTTP/RLS behavior remains unverified.
 5. All UI is placeholder-only by design. P2–P16 still implement their owned behavior.
 6. No REST/JWT, Storage HTTP, RLS, or live RPC acceptance test was run or claimed.
+7. PR #62's successful CI evidence from its earlier candidate head is [Flutter CI run #4193](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/46992654267) on `3bad04230851291e4f80374cb706f6b4b60e3b72` (conclusion: success); push run #4192 on the same SHA also succeeded. These runs predate the final format-only child commit and the PR merge; they are not the merge SHA and are not represented as a latest-`vscode` run. The Actions integration returned no workflow run for the merge SHA.
 
 ## Handoff rule
 

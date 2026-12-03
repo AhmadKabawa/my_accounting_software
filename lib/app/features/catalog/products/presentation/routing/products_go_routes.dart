@@ -24,12 +24,8 @@ List<RouteBase> buildProductsGoRoutes({
   GoRoute(
     path: ProductsRoutes.newProduct.path,
     name: ProductsRoutes.newProduct.name,
-    redirect: (context, state) => productDetailsReadRedirect(
-      accessCubit,
-      isAuthenticated,
-      context,
-      state,
-    ),
+    redirect: (context, state) =>
+        productCreateRedirect(accessCubit, isAuthenticated, context, state),
     pageBuilder: (context, state) =>
         const NoTransitionPage(child: ProductWizardPage()),
   ),

@@ -15,6 +15,7 @@ void main() {
       expect(protectedRoutes, contains(ProductsRoutes.productDetails.path));
       expect(ProductsRoutes.newProduct.path, '/catalog/products/new');
       expect(ProductsRoutes.productDetails.path, '/catalog/products/:id');
+      expect(ProductsRoutes.productDetailsPath(42), '/catalog/products/42');
     },
   );
 

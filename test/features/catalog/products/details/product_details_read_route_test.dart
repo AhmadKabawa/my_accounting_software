@@ -20,13 +20,15 @@ class _AccessRepository implements AccessRepository {
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => result;
 }
 
-AccessSnapshot _snapshot() => const AccessSnapshot(
+AccessSnapshot _snapshot({
+  Set<Permission> permissions = const <Permission>{},
+}) => AccessSnapshot(
   userId: 'test-user',
   username: 'test-user',
   email: null,
   isSuperAdmin: false,
   roles: [],
-  permissions: <Permission>{},
+  permissions: permissions,
   branches: [],
   warehouses: [],
   posTerminals: [],
@@ -35,9 +37,18 @@ AccessSnapshot _snapshot() => const AccessSnapshot(
 AccessCubit _access(Either<Failure, AccessSnapshot> result) =>
     AccessCubit(getMyAccess: GetMyAccessUseCase(_AccessRepository(result)));
 
-GoRouter _router(AccessCubit access) => GoRouter(
-  initialLocation: '/catalog/products/7',
+GoRouter _router(
+  AccessCubit access, {
+  String initialLocation = '/catalog/products/7',
+}) => GoRouter(
+  initialLocation: initialLocation,
   routes: [
+    GoRoute(
+      path: '/catalog/products/new',
+      redirect: (context, state) =>
+          productCreateRedirect(access, () => true, context, state),
+      builder: (context, state) => const Scaffold(body: Text('create product')),
+    ),
     GoRoute(
       path: '/catalog/products/:id',
       redirect: (context, state) =>
@@ -53,6 +64,62 @@ GoRouter _router(AccessCubit access) => GoRouter(
 );
 
 void main() {
+  testWidgets('catalog.manage user can enter product creation', (tester) async {
+    final access = _access(
+      Right(_snapshot(permissions: {const Permission('catalog.manage')})),
+    );
+    final router = _router(access, initialLocation: '/catalog/products/new');
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('create product'), findsOneWidget);
+    expect(find.text('access denied'), findsNothing);
+
+    router.dispose();
+    await access.close();
+  });
+
+  testWidgets('read-only user is denied creation but can read a product', (
+    tester,
+  ) async {
+    final access = _access(Right(_snapshot()));
+    final createRouter = _router(
+      access,
+      initialLocation: '/catalog/products/new',
+    );
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: createRouter));
+    await tester.pumpAndSettle();
+
+    expect(find.text('access denied'), findsOneWidget);
+    createRouter.dispose();
+
+    final detailsRouter = _router(access);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: detailsRouter));
+    await tester.pumpAndSettle();
+
+    expect(find.text('readable product'), findsOneWidget);
+    expect(find.text('access denied'), findsNothing);
+
+    detailsRouter.dispose();
+    await access.close();
+  });
+
+  testWidgets('failed access snapshot denies product creation', (tester) async {
+    final access = _access(const Left(ServerFailure()));
+    final router = _router(access, initialLocation: '/catalog/products/new');
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('access denied'), findsOneWidget);
+    expect(find.text('create product'), findsNothing);
+
+    router.dispose();
+    await access.close();
+  });
+
   testWidgets('authenticated user without catalog.manage can read details', (
     tester,
   ) async {

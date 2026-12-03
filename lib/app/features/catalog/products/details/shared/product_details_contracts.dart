@@ -99,7 +99,9 @@ class ProductDraftRegistry {
     final sectionPayloads = <ProductSectionKey, Map<String, Object?>>{};
     for (final key in ProductSectionKey.values) {
       final section = _sections[key];
-      if (section == null || !section.isDirty) continue;
+      if (section == null || !section.isDirty) {
+        continue;
+      }
 
       final sectionPayload = Map<String, Object?>.unmodifiable(
         section.buildPayload(),
@@ -142,7 +144,9 @@ class ProductDraftRegistry {
   ) {
     for (final entry in snapshot.sectionPayloads.entries) {
       final section = _sections[entry.key];
-      if (section == null) continue;
+      if (section == null) {
+        continue;
+      }
       if (entry.value.keys.any(result.appliedSections.contains)) {
         section.onSaved(result, submittedPayload: entry.value);
       }
@@ -215,8 +219,9 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
   void refreshDirtyCount() => _emitStatus(status: state.status);
 
   Future<void> save() async {
-    if (state.status == SaveStatus.saving || _registry.dirtyKeys.isEmpty)
+    if (state.status == SaveStatus.saving || _registry.dirtyKeys.isEmpty) {
       return;
+    }
     final baseline = _baseline;
     if (baseline == null) {
       emit(
@@ -256,7 +261,9 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       return;
     }
     final payload = snapshot.payload;
-    if (payload.isEmpty) return;
+    if (payload.isEmpty) {
+      return;
+    }
     emit(
       ProductDraftCoordinatorState(
         status: SaveStatus.saving,
@@ -275,7 +282,9 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
         ),
       );
     } on ArgumentError {
-      if (isClosed) return;
+      if (isClosed) {
+        return;
+      }
       emit(
         ProductDraftCoordinatorState(
           status: SaveStatus.error,
@@ -286,7 +295,9 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       );
       return;
     } catch (_) {
-      if (isClosed) return;
+      if (isClosed) {
+        return;
+      }
       emit(
         ProductDraftCoordinatorState(
           status: SaveStatus.error,
@@ -297,7 +308,9 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
       );
       return;
     }
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
 
     await result.fold<Future<void>>(
       (failure) async {
@@ -340,7 +353,9 @@ class ProductDraftCoordinatorCubit extends Cubit<ProductDraftCoordinatorState> {
   }
 
   void _emitStatus({required SaveStatus status}) {
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
     emit(
       ProductDraftCoordinatorState(
         status: status,
@@ -390,7 +405,9 @@ class ProductDetailsEvents {
   Stream<ProductDetailsEvent> get stream => _controller.stream;
 
   void publish(ProductDetailsEvent event) {
-    if (!_controller.isClosed) _controller.add(event);
+    if (!_controller.isClosed) {
+      _controller.add(event);
+    }
   }
 
   Future<void> close() => _controller.close();
@@ -467,7 +484,9 @@ class ProductPreviewHub {
   Stream<ProductPreviewSlice> get stream => _controller.stream;
 
   void publish(ProductPreviewSlice slice) {
-    if (!_controller.isClosed) _controller.add(slice);
+    if (!_controller.isClosed) {
+      _controller.add(slice);
+    }
   }
 
   Future<void> close() => _controller.close();
@@ -507,7 +526,9 @@ class ProductDetailsScope {
     ProductSection Function() factory,
   ) {
     final existing = _sections[key];
-    if (existing != null) return existing;
+    if (existing != null) {
+      return existing;
+    }
     final section = factory();
     if (section.sectionKey != key) {
       throw StateError('Section factory returned a different section key');

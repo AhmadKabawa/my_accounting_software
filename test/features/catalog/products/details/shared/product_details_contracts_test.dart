@@ -144,6 +144,32 @@ void main() {
       expect(registry.dirtyKeys, {ProductSectionKey.colors});
     });
 
+    test('keeps a submitted section dirty when applied omits its key', () {
+      final registry = ProductDraftRegistry();
+      final header = _FakeSection(ProductSectionKey.header);
+      registry.register(header);
+      final snapshot = registry.snapshot();
+
+      registry.applySaved(
+        ProductDefinitionSaveResult(
+          productId: 7,
+          updatedAt: DateTime.utc(2026, 12, 2),
+          colorIdMap: const {},
+          variantIdMap: const {},
+          barcodeIdMap: const {},
+          generatedBarcodeMap: const {},
+          productImageIdMap: const {},
+          colorImageIdMap: const {},
+          appliedSections: const [],
+          storageCleanupPaths: const [],
+        ),
+        snapshot,
+      );
+
+      expect(header.savedCount, 0);
+      expect(registry.dirtyKeys, {ProductSectionKey.header});
+    });
+
     test('discard is explicit and clears all loaded sections', () {
       final registry = ProductDraftRegistry();
       final section = _FakeSection(ProductSectionKey.header);
@@ -200,6 +226,11 @@ void main() {
   test('closed preview and event buses ignore later publishes', () async {
     final preview = ProductPreviewHub();
     final events = ProductDetailsEvents();
+    final previewReceived = <ProductPreviewSlice>[];
+    final eventsReceived = <ProductDetailsEvent>[];
+    final previewSubscription = preview.stream.listen(previewReceived.add);
+    final eventsSubscription = events.stream.listen(eventsReceived.add);
+
     await preview.close();
     await events.close();
 
@@ -208,6 +239,12 @@ void main() {
       returnsNormally,
     );
     expect(() => events.publish(const ImagesChanged()), returnsNormally);
+    await Future<void>.delayed(Duration.zero);
+    expect(previewReceived, isEmpty);
+    expect(eventsReceived, isEmpty);
+
+    await previewSubscription.cancel();
+    await eventsSubscription.cancel();
   });
 
   group('ProductDetailsLocation', () {

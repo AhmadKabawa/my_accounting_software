@@ -20,7 +20,9 @@ Future<String?> catalogAccessRedirect(
   BuildContext context,
   GoRouterState state,
 ) async {
-  if (!isAuthenticated()) return null;
+  if (!isAuthenticated()) {
+    return null;
+  }
 
   if (accessCubit.state.status == AccessStatus.initial) {
     await accessCubit.load();
@@ -32,7 +34,9 @@ Future<String?> catalogAccessRedirect(
     );
   }
 
-  if (!context.mounted) return null;
+  if (!context.mounted) {
+    return null;
+  }
 
   return AccessRoutingLogic.require(
     const Permission('catalog.manage'),
@@ -49,7 +53,9 @@ Future<String?> productDetailsReadRedirect(
   BuildContext context,
   GoRouterState _,
 ) async {
-  if (!isAuthenticated()) return null;
+  if (!isAuthenticated()) {
+    return null;
+  }
 
   if (accessCubit.state.status == AccessStatus.initial) {
     await accessCubit.load();
@@ -61,6 +67,41 @@ Future<String?> productDetailsReadRedirect(
     );
   }
 
-  if (!context.mounted) return null;
+  if (!context.mounted) {
+    return null;
+  }
   return accessCubit.state.isReady ? null : AccessRoutes.denied.path;
+}
+
+/// Product creation is a write operation and requires the explicit catalog
+/// management grant. An unavailable or failed access snapshot is denied.
+Future<String?> productCreateRedirect(
+  AccessCubit accessCubit,
+  bool Function() isAuthenticated,
+  BuildContext context,
+  GoRouterState state,
+) async {
+  if (!isAuthenticated()) {
+    return null;
+  }
+
+  if (accessCubit.state.status == AccessStatus.initial) {
+    await accessCubit.load();
+  } else if (accessCubit.state.status == AccessStatus.loading) {
+    await accessCubit.stream.firstWhere(
+      (access) =>
+          access.status != AccessStatus.initial &&
+          access.status != AccessStatus.loading,
+    );
+  }
+
+  if (!context.mounted) {
+    return null;
+  }
+
+  return AccessRoutingLogic.require(
+    const Permission('catalog.manage'),
+    can: (_) => accessCubit.can(const Permission('catalog.manage')),
+    fallback: AccessRoutes.denied,
+  )(context, state);
 }
