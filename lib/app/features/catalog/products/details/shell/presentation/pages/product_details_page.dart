@@ -119,12 +119,15 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     };
   }
 
-  ProductDetailsTab _tabFor(ProductStage stage) => switch (stage) {
-    ProductStage.identity => ProductDetailsTab.basic,
-    ProductStage.configuration => ProductDetailsTab.colors,
-    ProductStage.salesUnits => ProductDetailsTab.variants,
-    ProductStage.visualContent => ProductDetailsTab.details,
-    ProductStage.review => ProductDetailsTab.review,
+  ProductDetailsLocation _locationForStage(ProductStage stage) => switch (stage) {
+    ProductStage.identity => const ProductDetailsLocation(tab: ProductDetailsTab.basic),
+    ProductStage.configuration => const ProductDetailsLocation(tab: ProductDetailsTab.colors),
+    ProductStage.salesUnits => const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+    ProductStage.visualContent => const ProductDetailsLocation(
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.images,
+    ),
+    ProductStage.review => const ProductDetailsLocation(tab: ProductDetailsTab.review),
   };
 
   ProductStageGroup? _groupFor(ProductDetailsLocation location) {
@@ -179,14 +182,14 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         padding: context.ui.padding.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: const [
-            AppSkeleton.line(width: 180),
-            SizedBox(height: 20),
-            AppSkeleton.block(height: 64),
-            SizedBox(height: 16),
-            AppSkeleton.block(height: 120),
-            SizedBox(height: 16),
-            AppSkeleton.block(height: 220),
+          children: [
+            const AppSkeleton.line(),
+            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+            const AppSkeleton.block(),
+            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+            const AppSkeleton.block(),
+            context.ui.spacing.gap(AppSpacing.md, axis: Axis.vertical),
+            const AppSkeleton.block(),
           ],
         ),
       ),
@@ -286,6 +289,14 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         ],
                       ),
                       subtitle: _headerSummary(context, summary),
+                      primaryAction: AppButton(
+                        ProductDetailsShellKeys.reviewProduct,
+                        onPressed: () => _navigate(
+                          context,
+                          const ProductDetailsLocation(tab: ProductDetailsTab.review),
+                        ),
+                        variant: AppButtonVariant.secondary,
+                      ),
                     ),
                     BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
                       bloc: _coordinator,
@@ -294,14 +305,20 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         dirtyStages: _dirtyStages(),
                         onSelected: (value) => _navigate(
                           context,
-                          ProductDetailsLocation(tab: _tabFor(value)),
+                          _locationForStage(value),
                         ),
                       ),
                     ),
                     if (stage == ProductStage.identity)
                       _ProductStageGroups(
                         selected: _groupFor(location),
-                        blocks: sl<ProductBlockRegistry>().all.toList(),
+                        blocks: sl<ProductBlockRegistry>().all.toList()
+                          ..sort((left, right) {
+                            final stageOrder = left.stage.index.compareTo(right.stage.index);
+                            return stageOrder == 0
+                                ? left.order.compareTo(right.order)
+                                : stageOrder;
+                          }),
                         onSelected: (section, anchor) => _navigate(
                           context,
                           ProductDetailsLocation(
@@ -364,7 +381,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       'draft' => ProductDetailsShellKeys.statusDraft,
       'published' => ProductDetailsShellKeys.statusPublished,
       'archived' => ProductDetailsShellKeys.statusArchived,
-      _ => ProductDetailsShellKeys.statusDraft,
+      _ => ProductDetailsShellKeys.statusOther,
     };
     final tone = switch (summary.status) {
       'published' => AppBadgeTone.success,
@@ -457,31 +474,32 @@ class _ProductStageNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final stages = ProductDetailsShellKeys.stageKeys;
     final columns = ScreenEngine.isMobile(context) ? 2 : 5;
-    return GridView.count(
-      crossAxisCount: columns,
+    return GridView.builder(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        mainAxisSpacing: context.ui.spacing.sm,
+        crossAxisSpacing: context.ui.spacing.sm,
+        mainAxisExtent: context.ui.size.height(AppComponentSize.hitArea),
+      ),
+      itemCount: ProductStage.values.length,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: context.ui.spacing.sm,
-      crossAxisSpacing: context.ui.spacing.sm,
-      childAspectRatio: 3.8,
-      children: [
-        for (final stage in ProductStage.values)
-          stage == selected
-              ? FilledButton(
-                  onPressed: () => onSelected(stage),
-                  child: _StageLabel(
-                    label: stages[stage.index],
-                    dirty: dirtyStages.contains(stage),
-                  ),
-                )
-              : OutlinedButton(
-                  onPressed: () => onSelected(stage),
-                  child: _StageLabel(
-                    label: stages[stage.index],
-                    dirty: dirtyStages.contains(stage),
-                  ),
-                ),
-      ],
+      itemBuilder: (context, index) {
+        final stage = ProductStage.values[index];
+        final label = _StageLabel(
+          label: stages[stage.index],
+          dirty: dirtyStages.contains(stage),
+        );
+        return stage == selected
+            ? FilledButton(
+                onPressed: () => onSelected(stage),
+                child: label,
+              )
+            : OutlinedButton(
+                onPressed: () => onSelected(stage),
+                child: label,
+              );
+      },
     );
   }
 }
