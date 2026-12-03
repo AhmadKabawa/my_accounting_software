@@ -9,7 +9,8 @@ enum PickersKeys implements AppKey {
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   addNew(ar: 'إضافة جديد', en: 'Add new'),
   parentCategory(ar: 'التصنيف الأب', en: 'Parent category'),
-  allCategories(ar: 'كل التصنيفات', en: 'All categories');
+  allCategories(ar: 'كل التصنيفات', en: 'All categories'),
+  primaryCategory(ar: 'التصنيف الأساسي', en: 'Primary category');
 
   const PickersKeys({required this.ar, required this.en});
   @override
