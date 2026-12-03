@@ -193,20 +193,40 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       AppText(labelKey, type: AppTextType.labelMedium),
       SizedBox(height: context.ui.spacing.xs),
       BlocBuilder<LookupPickerCubit, LookupPickerState>(
-    bloc: cubit,
-    builder: (context, state) => LookupSinglePicker(
-      options: state.items,
-      value: _selected(state.items, selectedId, selectedName),
-      loading: state.status == LookupPickerStatus.loading ||
-          state.status == LookupPickerStatus.loadingMore,
-      enabled: !_wizard.state.isBusy,
-      errorKey: state.status == LookupPickerStatus.error
-          ? PickersKeys.loadFailed
-          : null,
-      onChanged: onChanged,
-      onQueryChanged: cubit.searchImmediately,
-      onAddNew: onAddNew,
-    ),
+        bloc: cubit,
+        builder: (context, state) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (state.status == LookupPickerStatus.error)
+              InlineBanner(
+                messageKey: state.failure?.messageKey ?? PickersKeys.loadFailed,
+                variant: InlineBannerVariant.error,
+              ),
+            LookupSinglePicker(
+              options: state.items,
+              value: _selected(state.items, selectedId, selectedName),
+              loading: state.status == LookupPickerStatus.loading ||
+                  state.status == LookupPickerStatus.loadingMore,
+              enabled: !_wizard.state.isBusy,
+              errorKey: state.status == LookupPickerStatus.error
+                  ? PickersKeys.loadFailed
+                  : null,
+              onChanged: onChanged,
+              onQueryChanged: cubit.searchImmediately,
+              onAddNew: onAddNew,
+            ),
+            if (state.status == LookupPickerStatus.error)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(
+                  PickersKeys.retry,
+                  size: AppButtonSize.small,
+                  variant: AppButtonVariant.text,
+                  onPressed: cubit.load,
+                ),
+              ),
+          ],
+        ),
       ),
     ],
   );
