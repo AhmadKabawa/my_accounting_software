@@ -133,15 +133,34 @@ class ProductWizardForm extends StatelessWidget {
                           ),
                         AppCard(child: step == 0 ? _basics(state) : _catalog(state)),
                         SizedBox(height: context.ui.spacing.lg),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: context.ui.spacing.sm,
+                          runSpacing: context.ui.spacing.sm,
                           children: [
-                            if (step == 1) ...[
+                            if (step == 1)
                               AppButton(
                                 ProductWizardKeys.back,
                                 variant: AppButtonVariant.outlined,
                                 onPressed: state.isBusy ? null : wizard.backToBasics,
                               ),
+                            AppButton(
+                              step == 0
+                                  ? ProductWizardKeys.next
+                                  : ProductWizardKeys.create,
+                              isLoading: state.isBusy,
+                              onPressed: state.isBusy
+                                  ? null
+                                  : () {
+                                      if (step == 0) {
+                                        wizard.continueToCategories();
+                                      } else {
+                                        wizard.create();
+                                      }
+                                    },
+                            ),
+                          ],
+                        ),
                               SizedBox(width: context.ui.spacing.sm),
                             ],
                             AppButton(
