@@ -8,6 +8,7 @@ enum ProductSizesKeys implements AppKey {
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   unavailableTitle(ar: 'المقاسات غير متاحة الآن', en: 'Sizes are not available yet'),
   unavailableDescription(ar: 'يتطلب اختيار المقاسات وجود مسودة محفوظة للمنتج أولاً.', en: 'A saved product draft is required before selecting sizes.'),
+  forbidden(ar: 'ليست لديك صلاحية قراءة بيانات المقاسات.', en: 'You are not allowed to read size data.'),
   usedSize(ar: 'لا يمكن إزالة هذا المقاس لأنه مستخدم في متغير.', en: 'This size cannot be removed because it is used by a variant.'),
   usedGroup(ar: 'لا يمكن إزالة هذه المجموعة لاحتوائها على مقاس مستخدم.', en: 'This group cannot be removed because it contains a size used by a variant.');
 
