@@ -220,3 +220,5 @@ The VariantsPreviewSlice subscription is a read-only safety signal for removal c
 
 
 **P5 integration note:** the existing `catalog_details_boundaries_test` rejects imports from sibling `details/pickers` owners. P5 therefore uses the Core `SearchableDropdown` with active `CatalogLookup` options and a colors-owned `ProductColorQuickAddCoordinator` adapter over `QuickCreateLauncher` (including the `/catalog/colors` owner-route fallback). This preserves the permission/refresh/returned-ID behavior without crossing the detail-owner boundary. Direct reuse of P2's picker/coordinator remains blocked until that API is promoted into `details/shared`.
+
+Component `sort_order` is assigned monotonically across all parts of a product color, not reset for each part, so nested reads and full-section saves retain deterministic component order.
