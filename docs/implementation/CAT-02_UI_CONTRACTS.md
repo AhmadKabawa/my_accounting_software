@@ -35,17 +35,17 @@ A block must not implement its own save call. Product metadata, variants, barcod
 | Block | Owner folder | Prompt owner | ProductSectionKey | StepStatusSlice |
 |---|---|---:|---|---|
 | 01.1 BasicInfoBlock | `basic` | P4 | `header` | 1 |
-| 01.2 CatalogPlacementBlock | `basic` | P4 | `categories`, `genders` | 1 |
+| 01.2 CatalogPlacementBlock | `basic` | P4 | `categories`, `genders` | 2 |
 | 01.6 AdvancedSettingsBlock | `basic` | P4 | `header` | 1 |
-| 01.3 DescriptiveClassificationBlock | `descriptive` | P9 | `descriptive` | 6 |
-| 01.4 MaterialsCompositionBlock | `descriptive` | P9 | `descriptive` | 6 |
+| 01.3 DescriptiveClassificationBlock | `descriptive` | P9 | `descriptive` | 7 |
+| 01.4 MaterialsCompositionBlock | `descriptive` | P9 | `descriptive` | 7 |
 | 01.5 TypeAttributesBlock | `attributes` | P10 | `attributes` | 7 |
-| 02.1 ColorPaletteBlock | `colors` | P5 | `colors` | 4 |
-| 02.2 AddColorBlock | `colors` | P5 | `colors` | 4 |
+| 02.1 ColorPaletteBlock | `colors` | P5 | `colors` | 3 |
+| 02.2 AddColorBlock | `colors` | P5 | `colors` | 3 |
 | 02.3 SizesSelectionBlock | `sizes` | P6 | `sizeGroups`, `sizes` | 4 |
 | 03.1 VariantsBlock | `variants` | P7 | `variants` | 5 |
-| 03.2 BarcodesBlock | `barcodes` | P8 | `barcodes` | 5 |
-| 04.1 ImagesBlock | `images` | P11 | `productImages`, `colorImages` | 9 |
+| 03.2 BarcodesBlock | `barcodes` | P8 | `barcodes` | 6 |
+| 04.1 ImagesBlock | `images` | P11 | `productImages`, `colorImages` | 7 |
 | 05.1 ReviewBlock | `publish` | P12 | all loaded sections (read-only aggregation) | 8 |
 | ProductPreviewColumn | `preview` | P13 | none (subscribes to preview slices) | derives all eight steps |
 
@@ -118,3 +118,78 @@ Each owner adds its own `AppKey` enum under its `presentation/localization` fold
 
 - `/catalog/products/new` is a write/create route and requires the server-backed `Permission('catalog.manage')`; missing, failed, or unavailable permission snapshots are denied to `AccessRoutes.denied.path`.
 - `/catalog/products/:id` remains readable by any authenticated user with a successfully loaded access snapshot. Write controls inside the page continue to derive from `catalog.manage`.
+
+## R10 progress-step and preview-slice contract
+
+The `StepStatusSlice.step` value is the R10 progress index, not the visual-stage number shown in the UI Build Spec or in the prompt schedule. The only valid progress indices are 1–8:
+
+| R10 step | Progress meaning | Prompt owner(s) | Preview input(s) |
+|---:|---|---|---|
+| 1 | Basic identity | P4 | `IdentityPreviewSlice` |
+| 2 | Catalog placement and product type | P4 | `IdentityPreviewSlice` |
+| 3 | Colors | P5 | `ColorsPreviewSlice` |
+| 4 | Sizes | P6 | `SizesPreviewSlice` |
+| 5 | Variants | P7 | `VariantsPreviewSlice` (shape to be defined by P7 before implementation) |
+| 6 | Barcodes and SKU | P8 | `BarcodesPreviewSlice` (shape to be defined by P8 before implementation) |
+| 7 | Images, descriptive classification/materials, and attributes | P9, P10, P11 | Owner-specific preview slices; P12 aggregates the three sources |
+| 8 | Review | P12 | Read-only aggregation of the loaded sections and step statuses |
+
+The following payload keys are established by P4–P6 and are stable inputs for later prompts. Owners must publish these exact keys and types; consumers must not rename, reinterpret, or duplicate them.
+
+### `IdentityPreviewSlice` — P4 owner
+
+A `Map<String, Object?>` with these keys:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `name` | `String` | Product name |
+| `model_code` | `String` | Model code, kept LTR |
+| `description` | `String` | Product description |
+| `product_type_id` | `int?` | Selected product type |
+| `product_type_name` | `String?` | Display name of the selected type |
+| `brand_name` | `String?` | Display name of the selected brand |
+| `gender_ids` | `List<int>` | Selected gender IDs |
+| `category_ids` | `List<int>` | Selected category IDs |
+| `primary_category_id` | `int?` | Selected primary category |
+
+The map may omit a nullable key only if the producer's documented state has no value for it; list keys are always present, including as empty lists. `name`, `model_code`, and `description` are non-null strings (empty string is allowed while editing).
+
+### `ColorsPreviewSlice` — P5 owner
+
+A list of maps. Every color item has:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `key` | `String` | Stable identity: `id:<n>` for persisted colors or `temp:<temp_id>` for new colors |
+| `id` | `int?` | Persisted product-color ID |
+| `temp_id` | `String?` | Temporary ID for a not-yet-persisted color |
+| `name` | `String` | Product color name |
+| `is_composite` | `bool` | Whether the product color is composite |
+| `parts` | `List<Map<String, Object?>>` | Parts and their components |
+
+Each `parts` item contains `part_name: String?` and `components: List<Map<String, Object?>>`. Each component contains `color_id: int`, `color_name: String`, `hex: String?`, `percentage: int`, and `is_primary: bool`. `color_id` is the reference color ID, not `product_color_id`.
+
+### `SizesPreviewSlice` — P6 owner
+
+A list of maps. Every selected size item has:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `size_id` | `int` | Selected size ID |
+| `name` | `String` | Size display name, kept LTR |
+| `code` | `String?` | Optional size code |
+| `group_id` | `int` | Central size-group ID |
+| `group_name` | `String` | Size-group display name |
+| `sort_order` | `int?` | Stable display order |
+
+### Future-prompt consumption rules
+
+- P7 consumes `IdentityPreviewSlice`, `ColorsPreviewSlice`, and `SizesPreviewSlice` when deriving variant options; it owns and defines `VariantsPreviewSlice` before P8/P12/P13/P14 consume it.
+- P8 owns and defines `BarcodesPreviewSlice`; P12/P13 consume it without changing its meaning.
+- P9, P10, and P11 each own their own preview payload contract for descriptive/materials, attributes, and images respectively. All three contribute to R10 step 7; none may assign 6, 7, or 9 based on a visual-stage number.
+- P12 consumes the established P4–P11 preview contracts, aggregates review/readiness, and owns R10 step 8. P13 is read-only and consumes the same published slices/statuses; it does not redefine them.
+- P14 is a cross-step color × size matrix, not a ninth R10 step. It consumes the P5 color and P6 size contracts, plus P7 variants, and must not change their payload keys or publish a conflicting step index.
+
+### Open contract gap — aggregation of R10 step 7
+
+The current P1 `StepStatusSlice` contains only `step`, `isComplete`, and `missingCount`; it has no source/owner discriminator. Decision 16 requires step 7 to aggregate three independent owners (P9, P10, P11). P12 cannot safely retain or replace each owner's latest status using `step` alone. Therefore P12 must not implement a last-write-wins or order-dependent aggregation until the shared contract is extended with a stable source identity (or an equivalent typed aggregation contract) and that change is documented. This is a known contract gap, not permission to infer source identity from event order. Resolve it in a dedicated shared-contract change before implementing P12's step-7 aggregation.
