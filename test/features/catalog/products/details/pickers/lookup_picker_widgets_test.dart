@@ -136,7 +136,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text(PickersKeys.search.en), findsOneWidget);
+    // Core renders the label and the focused field with the same text.
+    expect(find.text(PickersKeys.search.en), findsWidgets);
     expect(selected, isNull);
     await tester.tap(find.byType(TextFormField));
     await tester.enterText(find.byType(TextFormField), 'Shoes');
