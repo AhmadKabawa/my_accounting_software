@@ -12,6 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
