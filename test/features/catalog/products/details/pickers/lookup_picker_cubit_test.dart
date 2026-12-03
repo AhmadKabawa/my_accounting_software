@@ -62,6 +62,25 @@ void main() {
     await cubit.close();
   });
 
+  test('applies active-only and parent filters without dropping selections', () async {
+    final repository = _LookupRepository();
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.categories,
+      selectedIds: {7},
+    );
+
+    await cubit.setActiveOnly(false);
+    await cubit.setParentId(4);
+    expect(repository.queries.last.activeOnly, isFalse);
+    expect(repository.queries.last.parentId, 4);
+    expect(cubit.state.selectedIds, {7});
+    await cubit.setParentId(null);
+    expect(repository.queries.last.parentId, isNull);
+    expect(cubit.state.selectedIds, {7});
+    await cubit.close();
+  });
+
   test('exposes an error and retry recovers', () async {
     final repository = _LookupRepository()..failNext = true;
     final cubit = LookupPickerCubit(
