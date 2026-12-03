@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_issue_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_draft_builder.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -125,7 +126,13 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
       _busy = true;
       _errorKey = null;
     });
-    final color = _buildColor();
+    final color = buildProductColorDraft(
+      name: _nameController.text.trim(),
+      tempId: _tempId,
+      sortOrder: widget.initial?.sortOrder ?? widget.cubit.state.colors.length,
+      parts: _parts,
+      initialId: widget.initial?.id,
+    );
     final issues = const ProductColorValidator().validate(color);
     final duplicateName = widget.cubit.state.colors.any((existing) =>
         existing.name.trim() == color.name.trim() &&
@@ -146,45 +153,6 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
       widget.cubit.update(color);
     }
     if (mounted) Navigator.of(context).pop(true);
-  }
-
-  ProductColor _buildColor() {
-    var componentOrder = 0;
-    return ProductColor(
-      id: widget.initial?.id,
-      tempId: _tempId,
-      name: _nameController.text.trim(),
-      sortOrder: widget.initial?.sortOrder ?? widget.cubit.state.colors.length,
-      parts: List.unmodifiable([
-        for (final part in _parts)
-          ProductColorPart(
-            partName: part.nameController.text.trim().isEmpty
-                ? null
-                : part.nameController.text.trim(),
-            components: List.unmodifiable([
-              for (final component in part.components)
-                _componentValue(component, componentOrder++),
-            ]),
-          ),
-      ]),
-    );
-  }
-
-  ProductColorComponent _componentValue(ProductColorComponentDraft draft, int index) {
-    final reference = draft.reference;
-    return ProductColorComponent(
-      colorId: reference?.id ?? draft.original?.colorId ?? 0,
-      colorName: reference?.name ?? draft.original?.colorName ?? '',
-      code: reference?.code ?? draft.original?.code,
-      percentage: int.tryParse(draft.percentageController.text.trim()) ?? 0,
-      isPrimary: draft.isPrimary,
-      sortOrder: index,
-      isActive: reference?.isActive ?? false,
-      hex: reference?.hex ?? draft.original?.hex,
-      persistedColorId: reference?.id == draft.original?.colorId
-          ? draft.original?.persistedColorId ?? draft.original?.colorId
-          : null,
-    );
   }
 
 
