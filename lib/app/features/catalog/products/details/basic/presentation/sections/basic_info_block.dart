@@ -96,7 +96,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   }
 
   Widget _pair(Widget first, Widget second) => LayoutBuilder(
-    builder: (context, constraints) => constraints.maxWidth < 640
+    builder: (context, constraints) => context.ui.screen.isMobile
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
