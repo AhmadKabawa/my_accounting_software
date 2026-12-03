@@ -8,12 +8,14 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_state.dart';
@@ -49,6 +51,34 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   late final TextEditingController _description = TextEditingController();
   ProductDetailsScope? _scope;
   bool _showValidation = false;
+  bool _allowPop = false;
+
+  bool get _hasInput => _initialized && (
+    _wizard.state.name.trim().isNotEmpty ||
+    _wizard.state.modelCode.trim().isNotEmpty ||
+    _wizard.state.description.trim().isNotEmpty ||
+    _wizard.state.productTypeId != null ||
+    _wizard.state.brandId != null ||
+    _wizard.state.originCountryId != null ||
+    _wizard.state.categoryIds.isNotEmpty ||
+    _wizard.state.genderIds.isNotEmpty
+  );
+
+  Future<void> _confirmLeave() async {
+    if (!_hasInput || _allowPop) return;
+    final confirmed = await showConfirmDialog(
+      context,
+      titleKey: TemplateKeys.ignoreChangesQuestion,
+      messageKey: TemplateKeys.unsavedChanges,
+      severity: ConfirmDialogSeverity.warning,
+      confirmLabelKey: TemplateKeys.discardChanges,
+      cancelLabelKey: TemplateKeys.continueEditing,
+    );
+    if (confirmed && mounted) {
+      setState(() => _allowPop = true);
+      context.pop();
+    }
+  }
 
   LookupPickerCubit _picker(CatalogLookupKind kind) => sl<LookupPickerCubit>(
     param1: CatalogLookupPickerParams(kind),
@@ -210,7 +240,12 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       );
     }
 
-    return BlocProvider.value(
+    return PopScope(
+      canPop: _allowPop || !_hasInput,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _confirmLeave();
+      },
+      child: BlocProvider.value(
       value: _wizard,
       child: BlocListener<ProductWizardCubit, ProductWizardState>(
         listener: (context, state) {
@@ -300,6 +335,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
