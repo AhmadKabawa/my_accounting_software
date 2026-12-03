@@ -80,7 +80,20 @@ void main() {
 
     expect(api.lastRequest.query['parent_id'], 'eq.7');
     expect(api.lastRequest.page, 2);
-    expect(api.lastRequest.query['order'], 'name.asc,id.asc');
+    expect(api.lastRequest.query['order'], 'sort_order.asc.nullslast,name.asc,id.asc');
+  });
+
+  test('local product type lookups use sort_order before name', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 12, 'name': 'Swimwear', 'code': 'SW', 'sort_order': 3},
+      ];
+    await CatalogLookupRemoteDataSourceImpl(api).getLookupForSearch(
+      CatalogLookupKind.productTypes,
+      activeOnly: true,
+    );
+    expect(api.lastRequest.query['select'], contains('sort_order'));
+    expect(api.lastRequest.query['order'], 'sort_order.asc.nullslast,name.asc,id.asc');
   });
 
   test('rejects malformed legacy lookup rows instead of inventing labels', () async {
