@@ -4,19 +4,18 @@ import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
@@ -31,14 +30,16 @@ class ProductDetailsPage extends StatefulWidget {
 }
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
-  late ProductDraftRegistry _registry;
-  late ProductDetailsEvents _events;
-  late ProductPreviewHub _previewHub;
-  late ProductDetailsScope _scope;
-  late ProductDraftCoordinatorCubit _coordinator;
+  late ProductDetailsRuntime _runtime;
+  ProductDraftRegistry get _registry => _runtime.registry;
+  ProductDetailsEvents get _events => _runtime.events;
+  ProductPreviewHub get _previewHub => _runtime.previewHub;
+  ProductDetailsScope get _scope => _runtime.scope;
+  ProductDraftCoordinatorCubit get _coordinator => _runtime.coordinator;
   late Future<Either<Failure, ProductHeaderSummary>> _summaryFuture;
   final Map<String, GlobalKey> _anchorKeys = {};
-  String? _lastScheduledAnchor;
+  final ProductDetailsAnchorScheduler _anchorScheduler =
+      ProductDetailsAnchorScheduler();
   UnsavedChangesGuard? _guard;
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
@@ -52,20 +53,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   }
 
   void _initializeRuntime() {
-    _registry = ProductDraftRegistry();
-    _events = ProductDetailsEvents();
-    _previewHub = ProductPreviewHub();
-    _scope = ProductDetailsScope.fromAccess(
+    _runtime = ProductDetailsRuntime(
       productId: widget.productId,
-      accessCubit: sl<AccessCubit>(),
-      registry: _registry,
-    );
-    _coordinator = ProductDraftCoordinatorCubit(
-      productId: widget.productId,
-      saveProductDefinition: sl<SaveProductDefinitionUseCase>(),
-      registry: _registry,
-      events: _events,
-      cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
+      accessCubit: sl(),
+      saveProductDefinition: sl(),
+      cleanupStoragePaths: sl().deletePaths,
     );
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
@@ -147,23 +139,19 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       return result.fold(
         (failure) => failure.messageKey,
         (summary) {
-          final previousCoordinator = _coordinator;
-          final previousEvents = _events;
-          final previousPreviewHub = _previewHub;
+          final previousRuntime = _runtime;
           final previousSubscription = _coordinatorSubscription;
 
           unawaited(previousSubscription?.cancel() ?? Future<void>.value());
           setState(() {
             _anchorKeys.clear();
-            _lastScheduledAnchor = null;
+            _anchorScheduler.reset();
             _initializeRuntime();
             _coordinator.setBaseline(summary.updatedAt);
             _summaryFuture = Future.value(Right(summary));
           });
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            unawaited(previousCoordinator.close());
-            unawaited(previousEvents.close());
-            unawaited(previousPreviewHub.close());
+            unawaited(previousRuntime.close());
           });
           return null;
         },
@@ -177,9 +165,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   void dispose() {
     _guard?.unregister(this);
     _coordinatorSubscription?.cancel();
-    _coordinator.close();
-    _events.close();
-    _previewHub.close();
+    unawaited(_runtime.close());
     super.dispose();
   }
 
@@ -232,7 +218,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         : tabBlocks
               .where((block) => block.section == location.section)
               .toList();
-    _scheduleAnchor(location.anchor);
+    _anchorScheduler.schedule(
+      anchor: location.anchor,
+      anchorKeys: _anchorKeys,
+      isMounted: () => mounted,
+    );
 
     return BlocBuilder<ProductDraftCoordinatorCubit,
         ProductDraftCoordinatorState>(
@@ -261,20 +251,5 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
   }
 
-  void _scheduleAnchor(String? anchor) {
-    if (anchor == null || anchor.isEmpty || anchor == _lastScheduledAnchor) {
-      return;
-    }
-    _lastScheduledAnchor = anchor;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _anchorKeys[anchor]?.currentContext;
-      if (mounted && target != null) {
-        Scrollable.ensureVisible(
-          target,
-          duration: const Duration(milliseconds: 250),
-          alignment: 0.08,
-        );
-      }
-    });
-  }
+
 }
