@@ -89,7 +89,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
     super.didChangeDependencies();
     _scope ??= ProductDetailsScope.fromAccess(
       productId: null,
-      accessCubit: context.read<AccessCubit>(),
+      accessCubit: sl<AccessCubit>(),
       registry: ProductDraftRegistry(),
     );
     if (_scope!.canManage && !_initialized) {
