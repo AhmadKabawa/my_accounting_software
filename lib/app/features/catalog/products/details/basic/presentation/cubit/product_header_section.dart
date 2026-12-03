@@ -82,19 +82,16 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
   Future<void> refreshTypeLock() async {
     final result = await loader.reload();
     if (isClosed) return;
-    result.fold(
-      (_) {},
-      (data) {
-        emit(
-          state.copyWith(
-            variantCount: data.variantCount,
-            attributeValueCount: data.attributeValueCount,
-            optionValueCount: data.optionValueCount,
-          ),
-        );
-        onChanged?.call();
-      },
-    );
+    result.fold((_) {}, (data) {
+      emit(
+        state.copyWith(
+          variantCount: data.variantCount,
+          attributeValueCount: data.attributeValueCount,
+          optionValueCount: data.optionValueCount,
+        ),
+      );
+      onChanged?.call();
+    });
   }
 
   Map<String, String?> _display() => {
@@ -122,8 +119,10 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
 
   void updateName(String value) => _changed(state.copyWith(name: value));
   void updateSlug(String value) => _changed(state.copyWith(slug: value));
-  void updateModelCode(String value) => _changed(state.copyWith(modelCode: value));
-  void updateDescription(String value) => _changed(state.copyWith(description: value));
+  void updateModelCode(String value) =>
+      _changed(state.copyWith(modelCode: value));
+  void updateDescription(String value) =>
+      _changed(state.copyWith(description: value));
   void updateAuthenticityStatus(String value) =>
       _changed(state.copyWith(authenticityStatus: value));
 
@@ -138,27 +137,25 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     );
   }
 
-  void updateBrand(int? id, String? name, String? slug) =>
-      _changed(
-        state.copyWith(
-          brandId: id,
-          clearBrand: id == null,
-          brandName: name,
-          clearBrandName: name == null,
-          brandSlug: slug,
-          clearBrandSlug: slug == null,
-        ),
-      );
+  void updateBrand(int? id, String? name, String? slug) => _changed(
+    state.copyWith(
+      brandId: id,
+      clearBrand: id == null,
+      brandName: name,
+      clearBrandName: name == null,
+      brandSlug: slug,
+      clearBrandSlug: slug == null,
+    ),
+  );
 
-  void updateOriginCountry(int? id, String? name) =>
-      _changed(
-        state.copyWith(
-          originCountryId: id,
-          clearOriginCountry: id == null,
-          originCountryName: name,
-          clearOriginCountryName: name == null,
-        ),
-      );
+  void updateOriginCountry(int? id, String? name) => _changed(
+    state.copyWith(
+      originCountryId: id,
+      clearOriginCountry: id == null,
+      originCountryName: name,
+      clearOriginCountryName: name == null,
+    ),
+  );
 
   @override
   List<SectionIssue> validate() => ProductHeaderMapper.validate(state);

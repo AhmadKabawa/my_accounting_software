@@ -7,7 +7,8 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/data/basic_sections_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_repository.dart';
 
-class BasicSectionsRepositoryImpl with RepositoryExecutor
+class BasicSectionsRepositoryImpl
+    with RepositoryExecutor
     implements BasicSectionsRepository {
   const BasicSectionsRepositoryImpl(this._remote);
   final BasicSectionsRemoteDataSource _remote;
@@ -19,8 +20,9 @@ class BasicSectionsRepositoryImpl with RepositoryExecutor
         return switch (result) {
           ApiSuccess<BasicSectionsData?>(:final data) when data != null =>
             Right<Failure, BasicSectionsData>(data),
-          ApiSuccess<BasicSectionsData?>() =>
-            Left<Failure, BasicSectionsData>(const UnexpectedFailure()),
+          ApiSuccess<BasicSectionsData?>() => Left<Failure, BasicSectionsData>(
+            const UnexpectedFailure(),
+          ),
           ApiFailure<BasicSectionsData?>(:final exception) =>
             Left<Failure, BasicSectionsData>(ExceptionMapper.map(exception)),
         };

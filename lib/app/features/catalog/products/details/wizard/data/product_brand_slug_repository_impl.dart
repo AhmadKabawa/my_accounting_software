@@ -13,14 +13,15 @@ class ProductBrandSlugRepositoryImpl
   final ProductBrandSlugRemoteDataSource _remote;
 
   @override
-  Future<Either<Failure, String?>> getSlug(int brandId) =>
-      execute(() async {
-        final result = await _remote.getSlug(brandId);
-        return switch (result) {
-          ApiSuccess<List<String>>(:final data) =>
-            Right<Failure, String?>(data.isEmpty ? null : data.first),
-          ApiFailure<List<String>>(:final exception) =>
-            Left<Failure, String?>(ExceptionMapper.map(exception)),
-        };
-      });
+  Future<Either<Failure, String?>> getSlug(int brandId) => execute(() async {
+    final result = await _remote.getSlug(brandId);
+    return switch (result) {
+      ApiSuccess<List<String>>(:final data) => Right<Failure, String?>(
+        data.isEmpty ? null : data.first,
+      ),
+      ApiFailure<List<String>>(:final exception) => Left<Failure, String?>(
+        ExceptionMapper.map(exception),
+      ),
+    };
+  });
 }

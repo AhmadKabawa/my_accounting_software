@@ -24,10 +24,9 @@ void main() {
   });
 
   test('uses brand prefix and omits an empty model segment', () {
-    final value = ProductSlugGenerator(random: Random(3)).generate(
-      brandSlug: 'brand-one',
-      modelCode: '',
-    );
+    final value = ProductSlugGenerator(
+      random: Random(3),
+    ).generate(brandSlug: 'brand-one', modelCode: '');
 
     expect(value, matches(Slug.pattern));
     expect(value, startsWith('brand-one-'));

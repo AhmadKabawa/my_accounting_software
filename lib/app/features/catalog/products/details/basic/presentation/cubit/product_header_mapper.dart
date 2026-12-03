@@ -86,5 +86,4 @@ abstract final class ProductHeaderMapper {
     attributeValueCount: current.attributeValueCount,
     optionValueCount: current.optionValueCount,
   );
-
 }

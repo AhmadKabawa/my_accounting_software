@@ -43,8 +43,10 @@ Map<String, String> _readDetailsSources() => {
 
 bool _isAllowedWizardPickerImport(String importer, String target) =>
     importer.startsWith('lib/app/features/catalog/products/details/wizard/') &&
-    (target == 'lib/app/features/catalog/products/details/pickers/presentation/pickers.dart' ||
-        target == 'lib/app/features/catalog/products/details/pickers/di/pickers_di.dart');
+    (target ==
+            'lib/app/features/catalog/products/details/pickers/presentation/pickers.dart' ||
+        target ==
+            'lib/app/features/catalog/products/details/pickers/di/pickers_di.dart');
 
 Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
   final violations = <String>{};

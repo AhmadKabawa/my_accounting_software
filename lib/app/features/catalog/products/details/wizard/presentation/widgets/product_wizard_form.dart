@@ -104,9 +104,15 @@ class ProductWizardForm extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AppText(ProductWizardKeys.pageTitle, type: AppTextType.titleLarge),
+                        AppText(
+                          ProductWizardKeys.pageTitle,
+                          type: AppTextType.titleLarge,
+                        ),
                         SizedBox(height: context.ui.spacing.xs),
-                        AppText(ProductWizardKeys.pageDescription, type: AppTextType.bodyMedium),
+                        AppText(
+                          ProductWizardKeys.pageDescription,
+                          type: AppTextType.bodyMedium,
+                        ),
                         SizedBox(height: context.ui.spacing.lg),
                         AppStepper(
                           currentIndex: step,
@@ -119,19 +125,24 @@ class ProductWizardForm extends StatelessWidget {
                           },
                         ),
                         SizedBox(height: context.ui.spacing.lg),
-                        if (state.status == ProductWizardStatus.validationError && step == 0)
+                        if (state.status ==
+                                ProductWizardStatus.validationError &&
+                            step == 0)
                           InlineBanner(
                             messageKey: ProductWizardKeys.validationRequired,
                             variant: InlineBannerVariant.warning,
                           ),
                         if (state.failure != null)
                           InlineBanner(
-                            messageKey: state.failure is ProductSlugConflictFailure
+                            messageKey:
+                                state.failure is ProductSlugConflictFailure
                                 ? ProductWizardKeys.slugConflict
                                 : state.failure!.messageKey,
                             variant: InlineBannerVariant.error,
                           ),
-                        AppCard(child: step == 0 ? _basics(state) : _catalog(state)),
+                        AppCard(
+                          child: step == 0 ? _basics(state) : _catalog(state),
+                        ),
                         SizedBox(height: context.ui.spacing.lg),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -140,12 +151,16 @@ class ProductWizardForm extends StatelessWidget {
                               AppButton(
                                 ProductWizardKeys.back,
                                 variant: AppButtonVariant.outlined,
-                                onPressed: state.isBusy ? null : wizard.backToBasics,
+                                onPressed: state.isBusy
+                                    ? null
+                                    : wizard.backToBasics,
                               ),
                               SizedBox(width: context.ui.spacing.sm),
                             ],
                             AppButton(
-                              step == 0 ? ProductWizardKeys.next : ProductWizardKeys.create,
+                              step == 0
+                                  ? ProductWizardKeys.next
+                                  : ProductWizardKeys.create,
                               isLoading: state.isBusy,
                               onPressed: state.isBusy
                                   ? null

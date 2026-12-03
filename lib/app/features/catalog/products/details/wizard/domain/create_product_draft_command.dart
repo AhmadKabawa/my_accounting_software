@@ -26,8 +26,11 @@ class CreateProductDraftCommand {
     }
     final name = this.header['name'];
     final typeId = this.header['product_type_id'];
-    if (name is! String || name.trim().isEmpty || name.trim().length > 250 ||
-        typeId is! int || typeId <= 0) {
+    if (name is! String ||
+        name.trim().isEmpty ||
+        name.trim().length > 250 ||
+        typeId is! int ||
+        typeId <= 0) {
       throw ArgumentError('Product name and product type are required');
     }
     final modelCode = this.header['model_code'];
@@ -41,15 +44,24 @@ class CreateProductDraftCommand {
     if (this.genderIds.any((id) => id <= 0)) {
       throw ArgumentError('Gender identifiers must be positive');
     }
-    if (this.categories.any((item) =>
-        item['category_id'] is! int || (item['category_id'] as int) <= 0 ||
-        item['is_primary'] is! bool)) {
+    if (this.categories.any(
+      (item) =>
+          item['category_id'] is! int ||
+          (item['category_id'] as int) <= 0 ||
+          item['is_primary'] is! bool,
+    )) {
       throw ArgumentError('Invalid category payload');
     }
-    if (this.categories.where((item) => item['is_primary'] == true).length > 1) {
+    if (this.categories.where((item) => item['is_primary'] == true).length >
+        1) {
       throw ArgumentError('Only one primary category is allowed');
     }
-    if (this.categories.any((item) => item.keys.toSet().difference({'category_id', 'is_primary'}).isNotEmpty)) {
+    if (this.categories.any(
+      (item) => item.keys.toSet().difference({
+        'category_id',
+        'is_primary',
+      }).isNotEmpty,
+    )) {
       throw ArgumentError('Invalid category payload');
     }
   }

@@ -49,10 +49,16 @@ class _AccessRepository implements AccessRepository {
 
 class _CatalogLookupRepository implements CatalogLookupRepository {
   List<CatalogLookup> _items(CatalogLookupKind kind) => switch (kind) {
-    CatalogLookupKind.productTypes => const [CatalogLookup(id: 1, name: 'Shirt')],
+    CatalogLookupKind.productTypes => const [
+      CatalogLookup(id: 1, name: 'Shirt'),
+    ],
     CatalogLookupKind.brands => const [CatalogLookup(id: 2, name: 'VAUDE')],
-    CatalogLookupKind.countries => const [CatalogLookup(id: 3, name: 'Germany')],
-    CatalogLookupKind.categories => const [CatalogLookup(id: 4, name: 'Clothing')],
+    CatalogLookupKind.countries => const [
+      CatalogLookup(id: 3, name: 'Germany'),
+    ],
+    CatalogLookupKind.categories => const [
+      CatalogLookup(id: 4, name: 'Clothing'),
+    ],
     CatalogLookupKind.genders => const [CatalogLookup(id: 5, name: 'Men')],
     _ => const [],
   };

@@ -18,7 +18,9 @@ void registerWizardDi() {
     () => CreateProductDraftRemoteDataSourceImpl(sl<IApiClient>()),
   );
   sl.registerLazySingleton<CreateProductDraftRepository>(
-    () => CreateProductDraftRepositoryImpl(sl<CreateProductDraftRemoteDataSource>()),
+    () => CreateProductDraftRepositoryImpl(
+      sl<CreateProductDraftRemoteDataSource>(),
+    ),
   );
   sl.registerLazySingleton(
     () => CreateProductDraftUseCase(sl<CreateProductDraftRepository>()),
@@ -27,7 +29,8 @@ void registerWizardDi() {
     () => ProductBrandSlugRemoteDataSourceImpl(sl<IApiClient>()),
   );
   sl.registerLazySingleton<ProductBrandSlugRepository>(
-    () => ProductBrandSlugRepositoryImpl(sl<ProductBrandSlugRemoteDataSource>()),
+    () =>
+        ProductBrandSlugRepositoryImpl(sl<ProductBrandSlugRemoteDataSource>()),
   );
   sl.registerLazySingleton(
     () => GetProductBrandSlugUseCase(sl<ProductBrandSlugRepository>()),

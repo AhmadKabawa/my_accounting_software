@@ -28,34 +28,37 @@ class _UnusedSaveRepository implements ProductDefinitionRepository {
 }
 
 void main() {
-  test('scope retains the exact runtime preview hub and events closed by runtime', () async {
-    final access = AccessCubit(
-      getMyAccess: GetMyAccessUseCase(_UnusedAccessRepository()),
-    );
-    final runtime = ProductDetailsRuntime(
-      productId: 41,
-      accessCubit: access,
-      saveProductDefinition: SaveProductDefinitionUseCase(
-        _UnusedSaveRepository(),
-      ),
-      cleanupStoragePaths: (_) async {},
-    );
-    final previewDone = Completer<void>();
-    final eventsDone = Completer<void>();
-    runtime.scope.previewHub!.stream.listen(
-      (_) {},
-      onDone: () => previewDone.complete(),
-    );
-    runtime.scope.events!.stream.listen(
-      (_) {},
-      onDone: () => eventsDone.complete(),
-    );
+  test(
+    'scope retains the exact runtime preview hub and events closed by runtime',
+    () async {
+      final access = AccessCubit(
+        getMyAccess: GetMyAccessUseCase(_UnusedAccessRepository()),
+      );
+      final runtime = ProductDetailsRuntime(
+        productId: 41,
+        accessCubit: access,
+        saveProductDefinition: SaveProductDefinitionUseCase(
+          _UnusedSaveRepository(),
+        ),
+        cleanupStoragePaths: (_) async {},
+      );
+      final previewDone = Completer<void>();
+      final eventsDone = Completer<void>();
+      runtime.scope.previewHub!.stream.listen(
+        (_) {},
+        onDone: () => previewDone.complete(),
+      );
+      runtime.scope.events!.stream.listen(
+        (_) {},
+        onDone: () => eventsDone.complete(),
+      );
 
-    expect(identical(runtime.scope.previewHub, runtime.previewHub), isTrue);
-    expect(identical(runtime.scope.events, runtime.events), isTrue);
+      expect(identical(runtime.scope.previewHub, runtime.previewHub), isTrue);
+      expect(identical(runtime.scope.events, runtime.events), isTrue);
 
-    await runtime.close();
-    await Future.wait([previewDone.future, eventsDone.future]);
-    await access.close();
-  });
+      await runtime.close();
+      await Future.wait([previewDone.future, eventsDone.future]);
+      await access.close();
+    },
+  );
 }

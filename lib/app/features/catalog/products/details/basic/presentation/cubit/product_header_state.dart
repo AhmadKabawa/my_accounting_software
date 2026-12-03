@@ -76,12 +76,18 @@ class ProductHeaderState {
     description: description ?? this.description,
     authenticityStatus: authenticityStatus ?? this.authenticityStatus,
     productTypeId: productTypeId ?? this.productTypeId,
-    productTypeName: clearProductTypeName ? null : productTypeName ?? this.productTypeName,
+    productTypeName: clearProductTypeName
+        ? null
+        : productTypeName ?? this.productTypeName,
     brandId: clearBrand ? null : brandId ?? this.brandId,
     brandName: clearBrandName ? null : brandName ?? this.brandName,
     brandSlug: clearBrandSlug ? null : brandSlug ?? this.brandSlug,
-    originCountryId: clearOriginCountry ? null : originCountryId ?? this.originCountryId,
-    originCountryName: clearOriginCountryName ? null : originCountryName ?? this.originCountryName,
+    originCountryId: clearOriginCountry
+        ? null
+        : originCountryId ?? this.originCountryId,
+    originCountryName: clearOriginCountryName
+        ? null
+        : originCountryName ?? this.originCountryName,
     variantCount: variantCount ?? this.variantCount,
     attributeValueCount: attributeValueCount ?? this.attributeValueCount,
     optionValueCount: optionValueCount ?? this.optionValueCount,

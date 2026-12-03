@@ -29,37 +29,49 @@ CreateProductDraftCommand _command() => CreateProductDraftCommand(
 void main() {
   test('maps SQLSTATE 23505 to the typed slug-conflict failure', () async {
     final repository = CreateProductDraftRepositoryImpl(
-      _Remote(ApiFailure<CreateProductDraftModel>(
-        ApiException.conflict(errorCode: '23505'),
-      )),
+      _Remote(
+        ApiFailure<CreateProductDraftModel>(
+          ApiException.conflict(errorCode: '23505'),
+        ),
+      ),
     );
 
     final result = await repository.create(_command());
 
-    expect(result.fold((failure) => failure, (_) => null), isA<ProductSlugConflictFailure>());
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      isA<ProductSlugConflictFailure>(),
+    );
   });
 
   for (final code in ['ERP22', 'ERP29']) {
     test('maps $code through the shared translated error mapper', () async {
       final repository = CreateProductDraftRepositoryImpl(
-        _Remote(ApiFailure<CreateProductDraftModel>(
-          ApiException.erp(errorCode: code),
-        )),
+        _Remote(
+          ApiFailure<CreateProductDraftModel>(
+            ApiException.erp(errorCode: code),
+          ),
+        ),
       );
 
       final result = await repository.create(_command());
 
       expect(result.isLeft(), isTrue);
       expect(result.fold((failure) => failure, (_) => null), isA<Failure>());
-      expect(result.fold((failure) => failure.messageKey, (_) => null), isNotNull);
+      expect(
+        result.fold((failure) => failure.messageKey, (_) => null),
+        isNotNull,
+      );
     });
   }
 
   test('maps a non-business exception without exposing server text', () async {
     final repository = CreateProductDraftRepositoryImpl(
-      _Remote(ApiFailure<CreateProductDraftModel>(
-        ApiException.badRequest(serverMessage: 'raw database detail'),
-      )),
+      _Remote(
+        ApiFailure<CreateProductDraftModel>(
+          ApiException.badRequest(serverMessage: 'raw database detail'),
+        ),
+      ),
     );
 
     final result = await repository.create(_command());
@@ -73,13 +85,18 @@ void main() {
 
   test('does not treat an unrelated 409 as a slug collision', () async {
     final repository = CreateProductDraftRepositoryImpl(
-      _Remote(ApiFailure<CreateProductDraftModel>(
-        ApiException.conflict(errorCode: 'OTHER_CONFLICT'),
-      )),
+      _Remote(
+        ApiFailure<CreateProductDraftModel>(
+          ApiException.conflict(errorCode: 'OTHER_CONFLICT'),
+        ),
+      ),
     );
 
     final result = await repository.create(_command());
 
-    expect(result.fold((failure) => failure, (_) => null), isNot(isA<ProductSlugConflictFailure>()));
+    expect(
+      result.fold((failure) => failure, (_) => null),
+      isNot(isA<ProductSlugConflictFailure>()),
+    );
   });
 }
