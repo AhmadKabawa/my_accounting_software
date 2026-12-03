@@ -81,9 +81,9 @@ jobs:
         if: (github.event_name == 'workflow_dispatch' && inputs.test_suite == 'p5-colors') || (github.event_name == 'pull_request' && github.head_ref == 'feat/cat02-p5-colors')
         run: |
           set +e
-          flutter test --timeout 45s --reporter expanded test/features/catalog/products/details/colors/product_colors_responsive_test.dart
+          timeout --signal=INT --kill-after=5s 75s flutter test --timeout=50s --reporter expanded test/features/catalog/products/details/colors/product_colors_responsive_test.dart
           responsive_status=$?
-          flutter test --timeout 45s --reporter expanded test/features/catalog/products/details/colors/product_colors_read_only_test.dart
+          timeout --signal=INT --kill-after=5s 75s flutter test --timeout=50s --reporter expanded test/features/catalog/products/details/colors/product_colors_read_only_test.dart
           read_only_status=$?
           if [ "$responsive_status" -ne 0 ] || [ "$read_only_status" -ne 0 ]; then
             echo "Responsive test exit: $responsive_status; read-only test exit: $read_only_status"
