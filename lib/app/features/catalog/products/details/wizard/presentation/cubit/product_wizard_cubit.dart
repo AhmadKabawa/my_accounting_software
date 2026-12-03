@@ -40,6 +40,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       brandId: id,
       brandName: name,
       clearBrand: id == null,
+      status: ProductWizardStatus.initial,
       clearFailure: true,
     ),
   );
@@ -49,6 +50,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       originCountryId: id,
       originCountryName: name,
       clearOriginCountry: id == null,
+      status: ProductWizardStatus.initial,
       clearFailure: true,
     ),
   );
@@ -62,6 +64,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       categoryNames: names,
       primaryCategoryId: resolvedPrimary,
       clearPrimaryCategory: resolvedPrimary == null,
+      status: ProductWizardStatus.initial,
       clearFailure: true,
     ));
   }
@@ -73,11 +76,13 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       state.copyWith(
         primaryCategoryId: resolved,
         clearPrimaryCategory: resolved == null,
+        status: ProductWizardStatus.initial,
+        clearFailure: true,
       ),
     );
   }
 
-  void setGenders(Set<int> ids) => emit(state.copyWith(genderIds: ids, clearFailure: true));
+  void setGenders(Set<int> ids) => emit(state.copyWith(genderIds: ids, status: ProductWizardStatus.initial, clearFailure: true));
 
   bool continueToCategories() {
     if (state.isBusy) return false;
