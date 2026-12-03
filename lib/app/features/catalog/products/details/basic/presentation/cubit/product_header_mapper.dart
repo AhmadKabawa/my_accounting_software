@@ -1,5 +1,8 @@
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/entities/basic_sections_data.dart';
+import 'package:accounting_software/app/core/foundation/validation/slug.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 abstract final class ProductHeaderMapper {
   static ProductHeaderState fromData(BasicSectionsData data) =>
@@ -39,4 +42,49 @@ abstract final class ProductHeaderMapper {
     'description': data.description,
     'model_code': data.modelCode,
   };
+  static List<SectionIssue> validate(ProductHeaderState state) {
+    if (state.name.trim().isEmpty) {
+      return [
+        SectionIssue(
+          sectionKey: ProductSectionKey.header,
+          fieldKey: 'name',
+          messageKey: ProductBasicKeys.nameRequired,
+        ),
+      ];
+    }
+    if (!Slug.pattern.hasMatch(state.slug)) {
+      return [
+        SectionIssue(
+          sectionKey: ProductSectionKey.header,
+          fieldKey: 'slug',
+          messageKey: ProductBasicKeys.slugInvalid,
+        ),
+      ];
+    }
+    return const [];
+  }
+
+  static ProductHeaderState restoreState(
+    ProductHeaderState current,
+    Map<String, Object?> baseline,
+    Map<String, String?> display,
+  ) => ProductHeaderState(
+    loading: false,
+    name: baseline['name'] as String? ?? '',
+    slug: baseline['slug'] as String? ?? '',
+    modelCode: baseline['model_code'] as String? ?? '',
+    description: baseline['description'] as String? ?? '',
+    authenticityStatus: baseline['authenticity_status'] as String? ?? 'unknown',
+    productTypeId: baseline['product_type_id'] as int? ?? current.productTypeId,
+    productTypeName: display['productTypeName'],
+    brandId: baseline['brand_id'] as int?,
+    brandName: display['brandName'],
+    brandSlug: display['brandSlug'],
+    originCountryId: baseline['origin_country_id'] as int?,
+    originCountryName: display['originCountryName'],
+    variantCount: current.variantCount,
+    attributeValueCount: current.attributeValueCount,
+    optionValueCount: current.optionValueCount,
+  );
+
 }
