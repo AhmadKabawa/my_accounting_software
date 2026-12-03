@@ -108,6 +108,10 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
           SaveStatus.idle => ProductDetailsShellKeys.unsavedChanges,
         };
         final updatedAt = state.updatedAt;
+        final localizations = MaterialLocalizations.of(context);
+        final lastSavedText = updatedAt == null
+            ? null
+            : '${localizations.formatMediumDate(updatedAt.toLocal())} ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(updatedAt.toLocal()))}';
         final canSave = hasDirtyChanges &&
             state.status != SaveStatus.saving &&
             state.status != SaveStatus.conflict;
@@ -168,7 +172,7 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
                             ),
                           if (updatedAt != null)
                             AppText.raw(
-                              '${ProductDetailsShellKeys.lastSaved.tr(context: context)}: ${'${MaterialLocalizations.of(context).formatMediumDate(updatedAt.toLocal())} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(updatedAt.toLocal()))}'}',
+                              '${ProductDetailsShellKeys.lastSaved.tr(context: context)}: $lastSavedText',
                               type: AppTextType.bodySmall,
                             ),
                         ],
