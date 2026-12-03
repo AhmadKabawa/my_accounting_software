@@ -25,8 +25,11 @@ class ProductHeaderSummaryModel {
     final name = _string(json['name']);
     final status = _string(json['status']);
     final updatedAt = DateTime.tryParse(_string(json['updated_at']) ?? '');
-    if (id == null || name == null || name.trim().isEmpty ||
-        status == null || updatedAt == null) {
+    if (id == null ||
+        name == null ||
+        name.trim().isEmpty ||
+        status == null ||
+        updatedAt == null) {
       throw const FormatException('Invalid product header summary');
     }
 
@@ -45,7 +48,9 @@ class ProductHeaderSummaryModel {
 
   static Map<String, dynamic>? _firstMap(Object? value) {
     if (value is Map<String, dynamic>) return value;
-    if (value is List && value.isNotEmpty && value.first is Map<String, dynamic>) {
+    if (value is List &&
+        value.isNotEmpty &&
+        value.first is Map<String, dynamic>) {
       return value.first as Map<String, dynamic>;
     }
     return null;

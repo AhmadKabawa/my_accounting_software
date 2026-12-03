@@ -41,7 +41,10 @@ class ProductBlockFrame extends StatelessWidget {
             Expanded(
               child: AppText(spec.titleKey, type: AppTextType.titleMedium),
             ),
-            AppBadge(label: spec.badgeKey ?? ProductDetailsShellKeys.saveWithDefinition),
+            AppBadge(
+              label:
+                  spec.badgeKey ?? ProductDetailsShellKeys.saveWithDefinition,
+            ),
           ],
         ),
         SizedBox(height: context.ui.spacing.xs),

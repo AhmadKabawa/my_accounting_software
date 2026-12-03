@@ -16,7 +16,8 @@ class ProductHeaderSummaryRemoteDataSourceImpl
   ) => _apiClient.get<List<ProductHeaderSummaryModel>>(
     const AppEndpoint('/rest/v1/products'),
     queryParameters: {
-      'select': 'id,name,model_code,status,brands(name),product_variants(count),updated_at',
+      'select':
+          'id,name,model_code,status,brands(name),product_variants(count),updated_at',
       'id': 'eq.$productId',
       'limit': '1',
     },

@@ -70,7 +70,8 @@ class ProductDetailsPageContent extends StatelessWidget {
                           ),
                           AppBreadcrumbItem(
                             label: ProductDetailsShellKeys.productsLabel,
-                            onTap: () => context.go(ProductsRoutes.products.path),
+                            onTap: () =>
+                                context.go(ProductsRoutes.products.path),
                           ),
                           AppBreadcrumbItem.text(label: summary.name),
                         ],
@@ -86,8 +87,10 @@ class ProductDetailsPageContent extends StatelessWidget {
                         variant: AppButtonVariant.secondary,
                       ),
                     ),
-                    BlocBuilder<ProductDraftCoordinatorCubit,
-                        ProductDraftCoordinatorState>(
+                    BlocBuilder<
+                      ProductDraftCoordinatorCubit,
+                      ProductDraftCoordinatorState
+                    >(
                       bloc: coordinator,
                       builder: (context, _) => ProductDetailsStageNavigation(
                         selected: stage,
@@ -188,10 +191,7 @@ class ProductDetailsPageContent extends StatelessWidget {
         if (summary.modelCode != null && summary.modelCode!.isNotEmpty)
           Directionality(
             textDirection: TextDirection.ltr,
-            child: AppText.raw(
-              summary.modelCode!,
-              type: AppTextType.codeMono,
-            ),
+            child: AppText.raw(summary.modelCode!, type: AppTextType.codeMono),
           ),
         AppBadge(label: status, tone: tone),
         AppText.raw(

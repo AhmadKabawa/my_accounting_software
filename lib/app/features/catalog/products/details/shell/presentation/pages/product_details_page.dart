@@ -77,9 +77,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     final location = ProductDetailsLocation.fromUri(uri);
     final rawTab = uri.queryParameters['tab'];
     final rawSection = uri.queryParameters['section'];
-    final invalidTab = rawTab != null &&
+    final invalidTab =
+        rawTab != null &&
         !ProductDetailsTab.values.any((value) => value.name == rawTab);
-    final invalidSection = rawSection != null &&
+    final invalidSection =
+        rawSection != null &&
         !ProductDetailsSection.values.any((value) => value.name == rawSection);
     if (invalidTab || invalidSection) return const ProductDetailsLocation();
     return location;
@@ -87,7 +89,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
   void _navigate(BuildContext context, ProductDetailsLocation location) {
     final uri = GoRouterState.of(context).uri;
-    context.replace(uri.replace(queryParameters: location.toQuery()).toString());
+    context.replace(
+      uri.replace(queryParameters: location.toQuery()).toString(),
+    );
   }
 
   ProductStage _stageFor(ProductDetailsLocation location) {
@@ -100,27 +104,37 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     }
     return switch (location.tab) {
       ProductDetailsTab.basic => ProductStage.identity,
-      ProductDetailsTab.colors || ProductDetailsTab.sizes =>
-        ProductStage.configuration,
+      ProductDetailsTab.colors ||
+      ProductDetailsTab.sizes => ProductStage.configuration,
       ProductDetailsTab.variants => ProductStage.salesUnits,
       ProductDetailsTab.details => ProductStage.identity,
       ProductDetailsTab.review => ProductStage.review,
     };
   }
 
-  ProductDetailsLocation _locationForStage(ProductStage stage) => switch (stage) {
-    ProductStage.identity => const ProductDetailsLocation(tab: ProductDetailsTab.basic),
-    ProductStage.configuration => const ProductDetailsLocation(tab: ProductDetailsTab.colors),
-    ProductStage.salesUnits => const ProductDetailsLocation(tab: ProductDetailsTab.variants),
-    ProductStage.visualContent => const ProductDetailsLocation(
-      tab: ProductDetailsTab.details,
-      section: ProductDetailsSection.images,
-    ),
-    ProductStage.review => const ProductDetailsLocation(tab: ProductDetailsTab.review),
-  };
+  ProductDetailsLocation _locationForStage(ProductStage stage) =>
+      switch (stage) {
+        ProductStage.identity => const ProductDetailsLocation(
+          tab: ProductDetailsTab.basic,
+        ),
+        ProductStage.configuration => const ProductDetailsLocation(
+          tab: ProductDetailsTab.colors,
+        ),
+        ProductStage.salesUnits => const ProductDetailsLocation(
+          tab: ProductDetailsTab.variants,
+        ),
+        ProductStage.visualContent => const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.images,
+        ),
+        ProductStage.review => const ProductDetailsLocation(
+          tab: ProductDetailsTab.review,
+        ),
+      };
 
   ProductStageGroup? _groupFor(ProductDetailsLocation location) {
-    if (location.tab == ProductDetailsTab.basic) return ProductStageGroup.identity;
+    if (location.tab == ProductDetailsTab.basic)
+      return ProductStageGroup.identity;
     return switch (location.section) {
       ProductDetailsSection.descriptive => ProductStageGroup.classification,
       ProductDetailsSection.attributes => ProductStageGroup.advanced,
@@ -138,41 +152,42 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         ProductSectionKey.sizeGroups ||
         ProductSectionKey.descriptive ||
         ProductSectionKey.attributes => ProductStage.identity,
-        ProductSectionKey.colors || ProductSectionKey.sizes =>
-          ProductStage.configuration,
-        ProductSectionKey.variants || ProductSectionKey.barcodes =>
-          ProductStage.salesUnits,
-        ProductSectionKey.productImages || ProductSectionKey.colorImages =>
-          ProductStage.visualContent,
+        ProductSectionKey.colors ||
+        ProductSectionKey.sizes => ProductStage.configuration,
+        ProductSectionKey.variants ||
+        ProductSectionKey.barcodes => ProductStage.salesUnits,
+        ProductSectionKey.productImages ||
+        ProductSectionKey.colorImages => ProductStage.visualContent,
       });
     }
     return stages;
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Either<Failure, ProductHeaderSummary>>(
-    future: _summaryFuture,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const ProductDetailsLoadingView();
-      }
-      final result = snapshot.data;
-      if (result == null) {
-        return ProductDetailsFailureView(
-          onRetry: () => setState(() => _summaryFuture = _loadSummary()),
-          onBack: () => context.go(ProductsRoutes.products.path),
-        );
-      }
-      return result.fold(
-        (failure) => ProductDetailsFailureView(
-          failure: failure,
-          onRetry: () => setState(() => _summaryFuture = _loadSummary()),
-          onBack: () => context.go(ProductsRoutes.products.path),
-        ),
-        (summary) => _buildPage(context, summary),
+  Widget build(BuildContext context) =>
+      FutureBuilder<Either<Failure, ProductHeaderSummary>>(
+        future: _summaryFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const ProductDetailsLoadingView();
+          }
+          final result = snapshot.data;
+          if (result == null) {
+            return ProductDetailsFailureView(
+              onRetry: () => setState(() => _summaryFuture = _loadSummary()),
+              onBack: () => context.go(ProductsRoutes.products.path),
+            );
+          }
+          return result.fold(
+            (failure) => ProductDetailsFailureView(
+              failure: failure,
+              onRetry: () => setState(() => _summaryFuture = _loadSummary()),
+              onBack: () => context.go(ProductsRoutes.products.path),
+            ),
+            (summary) => _buildPage(context, summary),
+          );
+        },
       );
-    },
-  );
 
   Widget _buildPage(BuildContext context, ProductHeaderSummary summary) {
     final location = _location(context);
@@ -187,7 +202,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         .toList();
     final blocks = location.section == null
         ? tabBlocks
-        : tabBlocks.where((block) => block.section == location.section).toList();
+        : tabBlocks
+              .where((block) => block.section == location.section)
+              .toList();
     _scheduleAnchor(location.anchor);
 
     return ProductDetailsPageContent(
@@ -223,4 +240,3 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     });
   }
 }
-

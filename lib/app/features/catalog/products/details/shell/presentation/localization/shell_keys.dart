@@ -11,11 +11,20 @@ enum ProductDetailsShellKeys implements AppKey {
   statusOther(ar: 'حالة المنتج', en: 'Product status'),
   reviewProduct(ar: 'مراجعة المنتج', en: 'Review product'),
   notFoundTitle(ar: 'المنتج غير موجود', en: 'Product not found'),
-  notFoundDescription(ar: 'قد يكون المنتج قد حُذف أو لم يعد متاحاً.', en: 'The product may have been deleted or is no longer available.'),
+  notFoundDescription(
+    ar: 'قد يكون المنتج قد حُذف أو لم يعد متاحاً.',
+    en: 'The product may have been deleted or is no longer available.',
+  ),
   permissionTitle(ar: 'لا تملك صلاحية العرض', en: 'Access denied'),
-  permissionDescription(ar: 'ليس لديك إذن لعرض تفاصيل هذا المنتج.', en: 'You do not have permission to view this product.'),
+  permissionDescription(
+    ar: 'ليس لديك إذن لعرض تفاصيل هذا المنتج.',
+    en: 'You do not have permission to view this product.',
+  ),
   loadErrorTitle(ar: 'تعذر تحميل المنتج', en: 'Could not load product'),
-  loadErrorDescription(ar: 'تحقق من الاتصال ثم حاول مرة أخرى.', en: 'Check your connection and try again.'),
+  loadErrorDescription(
+    ar: 'تحقق من الاتصال ثم حاول مرة أخرى.',
+    en: 'Check your connection and try again.',
+  ),
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   backToProducts(ar: 'العودة إلى المنتجات', en: 'Back to products'),
   brandLabel(ar: 'الماركة', en: 'Brand'),
@@ -29,8 +38,14 @@ enum ProductDetailsShellKeys implements AppKey {
   identityGroup(ar: 'الهوية', en: 'Identity'),
   classificationGroup(ar: 'التصنيف والوصف', en: 'Classification'),
   advancedGroup(ar: 'إعدادات متقدمة', en: 'Advanced settings'),
-  saveWithDefinition(ar: 'يُحفظ مع تعريف المنتج', en: 'Saved with product definition'),
-  previewPending(ar: 'ستظهر المعاينة هنا عند تنفيذ مرحلة المعاينة.', en: 'The preview will appear here when the preview stage is implemented.');
+  saveWithDefinition(
+    ar: 'يُحفظ مع تعريف المنتج',
+    en: 'Saved with product definition',
+  ),
+  previewPending(
+    ar: 'ستظهر المعاينة هنا عند تنفيذ مرحلة المعاينة.',
+    en: 'The preview will appear here when the preview stage is implemented.',
+  );
 
   const ProductDetailsShellKeys({required this.ar, required this.en});
   @override

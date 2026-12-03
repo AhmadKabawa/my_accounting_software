@@ -23,13 +23,13 @@ class ProductDetailsBlockList extends StatelessWidget {
   Widget build(BuildContext context) => SingleChildScrollView(
     child: Column(
       children: [
-      for (final block in blocks)
-        ProductBlockFrame(
-          key: anchorKeys.putIfAbsent(block.anchorId, GlobalKey.new),
-          spec: block,
-          readOnly: scope.readOnly,
-          child: block.builder(context, scope),
-        ),
+        for (final block in blocks)
+          ProductBlockFrame(
+            key: anchorKeys.putIfAbsent(block.anchorId, GlobalKey.new),
+            spec: block,
+            readOnly: scope.readOnly,
+            child: block.builder(context, scope),
+          ),
       ],
     ),
   );
@@ -67,14 +67,8 @@ class ProductDetailsStageNavigation extends StatelessWidget {
           dirty: dirtyStages.contains(stage),
         );
         return stage == selected
-            ? FilledButton(
-                onPressed: () => onSelected(stage),
-                child: label,
-              )
-            : OutlinedButton(
-                onPressed: () => onSelected(stage),
-                child: label,
-              );
+            ? FilledButton(onPressed: () => onSelected(stage), child: label)
+            : OutlinedButton(onPressed: () => onSelected(stage), child: label);
       },
     );
   }
@@ -92,7 +86,11 @@ class _StageLabel extends StatelessWidget {
     children: [
       Flexible(child: AppText(label, type: AppTextType.labelLarge)),
       if (dirty) ...[
-        AppIcon(AppIcons.warning, size: AppIconSize.sm, tone: AppIconTone.warning),
+        AppIcon(
+          AppIcons.warning,
+          size: AppIconSize.sm,
+          tone: AppIconTone.warning,
+        ),
       ],
     ],
   );
@@ -152,7 +150,6 @@ class ProductDetailsPreviewPlaceholder extends StatelessWidget {
   const ProductDetailsPreviewPlaceholder();
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: AppText(ProductDetailsShellKeys.previewPending),
-  );
+  Widget build(BuildContext context) =>
+      Center(child: AppText(ProductDetailsShellKeys.previewPending));
 }
