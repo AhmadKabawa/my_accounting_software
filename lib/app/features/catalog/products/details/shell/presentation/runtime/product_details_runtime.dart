@@ -4,7 +4,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 
 class ProductDetailsRuntime {
   ProductDetailsRuntime({
-    required int? productId,
+    required int productId,
     required AccessCubit accessCubit,
     required SaveProductDefinitionUseCase saveProductDefinition,
     required Future<void> Function(List<String>) cleanupStoragePaths,
