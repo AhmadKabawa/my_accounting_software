@@ -8,8 +8,11 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
@@ -55,9 +58,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   void _initializeRuntime() {
     _runtime = ProductDetailsRuntime(
       productId: widget.productId,
-      accessCubit: sl(),
-      saveProductDefinition: sl(),
-      cleanupStoragePaths: sl().deletePaths,
+      accessCubit: sl<AccessCubit>(),
+      saveProductDefinition: sl<SaveProductDefinitionUseCase>(),
+      cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
     );
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
@@ -169,13 +172,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     super.dispose();
   }
 
-  void _navigate(BuildContext context, ProductDetailsLocation location) {
-    final uri = GoRouterState.of(context).uri;
-    context.replace(
-      uri.replace(queryParameters: location.toQuery()).toString(),
-    );
-  }
-
   @override
   Widget build(BuildContext context) =>
       FutureBuilder<Either<Failure, ProductHeaderSummary>>(
@@ -237,13 +233,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         coordinator: _coordinator,
         dirtyStages: ProductDetailsNavigationMapper.dirtyStages(_registry),
         anchorKeys: _anchorKeys,
-        onNavigate: (value) => _navigate(context, value),
+        onNavigate: (value) => ProductDetailsNavigationMapper.navigate(context, value),
         locationForStage: ProductDetailsNavigationMapper.locationForStage,
         groupFor: ProductDetailsNavigationMapper.groupFor,
         onSave: _coordinator.save,
         onDiscard: _coordinator.discard,
         onReloadConflict: _reloadAfterConflict,
-        onNavigateToIssue: (key) => _navigate(
+        onNavigateToIssue: (key) => ProductDetailsNavigationMapper.navigate(
           context,
           ProductDetailsNavigationMapper.locationForIssue(key),
         ),
