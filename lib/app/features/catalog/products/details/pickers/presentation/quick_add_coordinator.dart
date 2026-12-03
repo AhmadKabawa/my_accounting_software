@@ -3,18 +3,19 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 typedef QuickAddRoute = Future<void> Function(CatalogLookupKind kind);
 
-/// Coordinates only the QuickCreate kinds already supported by Core.
-/// The owner supplies the CAT-07 route fallback and refreshes after return.
+/// Coordinates only QuickCreate kinds already supported by Core.
 class QuickAddCoordinator {
   const QuickAddCoordinator({
     required this.canManage,
     required this.launcher,
-    required this.openOwnerRoute,\n    required this.refreshAfterReturn,
+    required this.openOwnerRoute,
+    required this.refreshAfterReturn,
   });
 
   final bool canManage;
   final QuickCreateLauncher? launcher;
-  final QuickAddRoute openOwnerRoute;\n  final Future<void> Function() refreshAfterReturn;
+  final QuickAddRoute openOwnerRoute;
+  final Future<void> Function() refreshAfterReturn;
 
   Future<int?> add(CatalogLookupKind kind) async {
     if (!canManage) return null;
@@ -23,6 +24,7 @@ class QuickAddCoordinator {
     final currentLauncher = launcher;
     if (currentLauncher != null) return currentLauncher.launch(quickKind);
     await openOwnerRoute(kind);
+    await refreshAfterReturn();
     return null;
   }
 
