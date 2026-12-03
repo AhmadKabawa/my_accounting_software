@@ -72,6 +72,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       (failure) => emit(state.copyWith(loading: false, failure: failure)),
       (data) {
         _baseline = ProductHeaderMapper.payloadFromData(data);
+        _baselineDisplay = ProductHeaderMapper.displayFromData(data);
         emit(ProductHeaderMapper.fromData(data));
         onChanged?.call();
       },
