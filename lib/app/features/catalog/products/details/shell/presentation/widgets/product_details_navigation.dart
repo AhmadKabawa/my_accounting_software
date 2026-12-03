@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -122,7 +123,7 @@ class ProductDetailsStageGroups extends StatelessWidget {
           for (final group in groups)
             if (blocks.any((block) => block.stageGroup == group))
               Padding(
-                padding: context.ui.padding.directional(end: context.ui.spacing.sm),
+                padding: context.ui.padding.directional(end: AppSpacing.sm),
                 child: ChoiceChip(
                   label: AppText(_groupLabel(group)),
                   selected: selected == group,
