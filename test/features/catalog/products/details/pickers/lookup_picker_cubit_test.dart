@@ -1,0 +1,135 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_state.dart';
+
+void main() {
+  test('loads results and retains selected IDs across refresh', () async {
+    final repository = _LookupRepository();
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+      selectedIds: {9},
+    );
+
+    await cubit.load();
+    expect(cubit.state.status, LookupPickerStatus.content);
+    expect(cubit.state.items, const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')]);
+    expect(cubit.state.selectedIds, {9});
+
+    cubit.setSelected({1, 9});
+    await cubit.refresh();
+    expect(cubit.state.selectedIds, {1, 9});
+    await cubit.close();
+  });
+
+  test('debounces query changes and only fetches the latest value', () async {
+    final repository = _LookupRepository();
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+    );
+
+    cubit.search('s');
+    cubit.search('sh');
+    expect(repository.searchCalls, 0);
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(repository.searchCalls, 1);
+    expect(repository.queries.single.search, 'sh');
+    await cubit.close();
+  });
+
+  test('appends pages without losing the selection', () async {
+    final repository = _LookupRepository()..totalCount = 26;
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+    );
+
+    await cubit.load();
+    cubit.setSelected({1});
+    expect(cubit.state.hasMore, isTrue);
+    await cubit.loadMore();
+    expect(cubit.state.items.map((item) => item.id), [1, 2]);
+    expect(cubit.state.selectedIds, {1});
+    expect(cubit.state.hasMore, isFalse);
+    await cubit.close();
+  });
+
+  test('applies active-only and parent filters without dropping selections', () async {
+    final repository = _LookupRepository();
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.categories,
+      selectedIds: {7},
+    );
+
+    await cubit.setActiveOnly(false);
+    await cubit.setParentId(4);
+    expect(repository.queries.last.activeOnly, isFalse);
+    expect(repository.queries.last.parentId, 4);
+    expect(cubit.state.selectedIds, {7});
+    await cubit.setParentId(null);
+    expect(repository.queries.last.parentId, isNull);
+    expect(cubit.state.selectedIds, {7});
+    await cubit.close();
+  });
+
+  test('exposes an error and retry recovers', () async {
+    final repository = _LookupRepository()..failNext = true;
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+    );
+
+    await cubit.load();
+    expect(cubit.state.status, LookupPickerStatus.error);
+    await cubit.retry();
+    expect(cubit.state.status, LookupPickerStatus.content);
+    await cubit.close();
+  });
+}
+
+class _LookupRepository implements CatalogLookupRepository {
+  int searchCalls = 0;
+  int totalCount = 1;
+  bool failNext = false;
+  final queries = <LookupQuery>[];
+
+  @override
+  Future<Either<Failure, List<CatalogLookup>>> getLookup(
+    CatalogLookupKind kind,
+  ) async => const Right([]);
+
+  @override
+  Future<Either<Failure, LookupPage>> searchLookup(
+    CatalogLookupKind kind,
+    LookupQuery query,
+  ) async {
+    searchCalls++;
+    queries.add(query);
+    if (failNext) {
+      failNext = false;
+      return const Left(PermissionFailure());
+    }
+    final item = CatalogLookup(
+      id: query.page,
+      name: query.page == 1 ? 'Shoes' : 'Shirts',
+      code: query.page == 1 ? 'SH' : 'TS',
+    );
+    return Right(
+      LookupPage(
+        items: [item],
+        totalCount: totalCount,
+        page: query.page,
+        pageSize: query.pageSize,
+      ),
+    );
+  }
+}
