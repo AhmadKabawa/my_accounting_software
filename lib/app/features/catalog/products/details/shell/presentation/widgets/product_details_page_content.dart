@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_save_bar.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
   const ProductDetailsPageContent({
@@ -30,6 +31,10 @@ class ProductDetailsPageContent extends StatelessWidget {
     required this.onNavigate,
     required this.locationForStage,
     required this.groupFor,
+    required this.onSave,
+    required this.onDiscard,
+    required this.onReloadConflict,
+    required this.onNavigateToIssue,
   });
 
   final ProductHeaderSummary summary;
@@ -44,10 +49,22 @@ class ProductDetailsPageContent extends StatelessWidget {
   final ValueChanged<ProductDetailsLocation> onNavigate;
   final ProductDetailsLocation Function(ProductStage) locationForStage;
   final ProductStageGroup? Function(ProductDetailsLocation) groupFor;
+  final VoidCallback onSave;
+  final VoidCallback onDiscard;
+  final Future<AppKey?> Function() onReloadConflict;
+  final ValueChanged<ProductSectionKey> onNavigateToIssue;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: ProductDetailsSaveBar(
+        coordinator: coordinator,
+        readOnly: scope.readOnly,
+        onSave: onSave,
+        onDiscard: onDiscard,
+        onReloadConflict: onReloadConflict,
+        onNavigateToIssue: onNavigateToIssue,
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
