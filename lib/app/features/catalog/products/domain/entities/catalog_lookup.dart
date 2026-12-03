@@ -30,13 +30,15 @@ class CatalogLookup extends Equatable {
     required this.name,
     this.code,
     this.parentId,
+    this.sortOrder,
   });
 
   final int id;
   final String name;
   final String? code;
   final int? parentId;
+  final int? sortOrder;
 
   @override
-  List<Object?> get props => [id, name, code, parentId];
+  List<Object?> get props => [id, name, code, parentId, sortOrder];
 }
