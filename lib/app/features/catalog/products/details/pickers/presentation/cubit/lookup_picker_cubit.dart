@@ -62,6 +62,8 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   }
 
   Future<void> setActiveOnly(bool activeOnly) {
+    _debounce?.cancel();
+    _requestVersion++;
     emit(
       state.copyWith(
         activeOnly: activeOnly,
@@ -73,6 +75,8 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   }
 
   Future<void> setParentId(int? parentId) {
+    _debounce?.cancel();
+    _requestVersion++;
     _parentId = parentId;
     emit(
       state.copyWith(
@@ -100,8 +104,11 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
 
   void setSelected(Set<int> ids) => emit(state.copyWith(selectedIds: ids));
 
-  Future<void> refresh() =>
-      _fetch(page: 1, search: state.query, append: false);
+  Future<void> refresh() {
+    _debounce?.cancel();
+    _requestVersion++;
+    return _fetch(page: 1, search: state.query, append: false);
+  }
 
   Future<void> _fetch({
     required int page,
