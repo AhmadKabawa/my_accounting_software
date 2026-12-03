@@ -64,8 +64,10 @@ void main() {
     var retries = 0;
     var backs = 0;
 
+    useTranslations(const Locale('en'));
     await tester.pumpWidget(
-      MaterialApp(
+      buildTestApp(
+        locale: const Locale('en'),
         home: ProductDetailsFailureView(
           onRetry: () => retries++,
           onBack: () => backs++,
@@ -77,7 +79,8 @@ void main() {
     expect(backs, 0);
 
     await tester.pumpWidget(
-      MaterialApp(
+      buildTestApp(
+        locale: const Locale('en'),
         home: ProductDetailsFailureView(
           failure: const PermissionFailure(),
           onRetry: () => retries++,
@@ -87,6 +90,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Retry'), findsNothing);
+    expect(backs, 1);
     expect(tester.takeException(), isNull);
   });
 }
