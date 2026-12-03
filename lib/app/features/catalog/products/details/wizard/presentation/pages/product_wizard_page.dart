@@ -112,7 +112,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       child: AppButton(
         ProductWizardKeys.addNew,
         size: AppButtonSize.small,
-        variant: AppButtonVariant.outline,
+        variant: AppButtonVariant.outlined,
         icon: AppIcons.add,
         onPressed: () async {
           final id = await coordinator.add(kind);
@@ -137,12 +137,18 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   }
 
   Widget _singlePicker({
+    required AppKey labelKey,
     required LookupPickerCubit cubit,
     required int? selectedId,
     required String? selectedName,
     required ValueChanged<CatalogLookup?> onChanged,
     WidgetBuilder? onAddNew,
-  }) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppText(labelKey, type: AppTextType.labelMedium),
+      SizedBox(height: context.ui.spacing.xs),
+      BlocBuilder<LookupPickerCubit, LookupPickerState>(
     bloc: cubit,
     builder: (context, state) => LookupSinglePicker(
       options: state.items,
@@ -157,6 +163,8 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       onQueryChanged: cubit.searchImmediately,
       onAddNew: onAddNew,
     ),
+      ),
+    ],
   );
 
   Widget _fieldPair(Widget first, Widget second) => LayoutBuilder(
@@ -302,12 +310,14 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       SizedBox(height: context.ui.spacing.md),
       _fieldPair(
         _singlePicker(
+          labelKey: ProductWizardKeys.productType,
           cubit: _types,
           selectedId: state.productTypeId,
           selectedName: state.productTypeName,
           onChanged: (value) => _wizard.selectProductType(value?.id, value?.name),
         ),
         _singlePicker(
+          labelKey: ProductWizardKeys.brand,
           cubit: _brands,
           selectedId: state.brandId,
           selectedName: state.brandName,
@@ -322,6 +332,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       SizedBox(height: context.ui.spacing.md),
       _fieldPair(
         _singlePicker(
+          labelKey: ProductWizardKeys.originCountry,
           cubit: _countries,
           selectedId: state.originCountryId,
           selectedName: state.originCountryName,
@@ -405,6 +416,16 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
             },
             onQueryChanged: _categories.searchImmediately,
             enabled: !state.isBusy,
+            addAction: _addAction(
+              CatalogLookupKind.categories,
+              _categories,
+              (value) {
+                if (value == null) return;
+                final ids = {...state.categoryIds, value.id};
+                final names = {...state.categoryNames, value.id: value.name};
+                _wizard.setCategories(ids, names, state.primaryCategoryId);
+              },
+            )?.call(context),
           );
         },
       ),
