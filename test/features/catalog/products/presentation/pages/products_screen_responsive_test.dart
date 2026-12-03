@@ -12,6 +12,8 @@ import 'package:accounting_software/app/core/foundation/types/paginated_result.d
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
@@ -75,6 +77,19 @@ class _LookupRepository implements CatalogLookupRepository {
     kind == CatalogLookupKind.brands
         ? const [CatalogLookup(id: 2, name: 'VAUDE')]
         : const [CatalogLookup(id: 3, name: 'Swimwear')],
+  );
+
+  @override
+  Future<Either<Failure, LookupPage>> searchLookup(
+    CatalogLookupKind kind,
+    LookupQuery query,
+  ) async => Right(
+    LookupPage(
+      items: const [],
+      totalCount: 0,
+      page: query.page,
+      pageSize: query.pageSize,
+    ),
   );
 }
 
