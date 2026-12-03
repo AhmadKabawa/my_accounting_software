@@ -15,7 +15,31 @@ enum ProductBasicKeys implements AppKey {
   advancedSettingsDescription(
     ar: 'إعدادات التعريف المتقدمة للمنتج.',
     en: 'Advanced product definition settings.',
-  );
+  ),
+  nameLabel(ar: 'اسم المنتج', en: 'Product name'),
+  modelCodeLabel(ar: 'رمز الموديل', en: 'Model code'),
+  productTypeLabel(ar: 'نوع المنتج', en: 'Product type'),
+  brandLabel(ar: 'الماركة', en: 'Brand'),
+  originCountryLabel(ar: 'بلد المنشأ', en: 'Country of origin'),
+  descriptionLabel(ar: 'الوصف', en: 'Description'),
+  slugLabel(ar: 'الرابط المختصر', en: 'Slug'),
+  authenticityLabel(ar: 'حالة الأصالة', en: 'Authenticity'),
+  original(ar: 'أصلي', en: 'Original'),
+  nonOriginal(ar: 'غير أصلي', en: 'Non-original'),
+  unknown(ar: 'غير محدد', en: 'Unknown'),
+  categoriesLabel(ar: 'التصنيفات', en: 'Categories'),
+  gendersLabel(ar: 'الأجناس', en: 'Genders'),
+  typeLockedReason(
+    ar: 'لا يمكن تغيير النوع لوجود متغيرات أو قيم خصائص مرتبطة بالمنتج.',
+    en: 'The type is locked because variants or attribute values are linked to this product.',
+  ),
+  confirmTypeChangeTitle(ar: 'تغيير نوع المنتج؟', en: 'Change product type?'),
+  confirmTypeChangeMessage(
+    ar: 'قد يؤثر تغيير النوع على الخصائص ومجموعات المقاسات المقترحة. لن تُحذف البيانات الحالية تلقائياً.',
+    en: 'Changing the type affects attributes and suggested size groups. Existing data will not be removed automatically.',
+  ),
+  nameRequired(ar: 'اسم المنتج مطلوب.', en: 'Product name is required.'),
+  slugInvalid(ar: 'صيغة الرابط المختصر غير صالحة.', en: 'Slug format is invalid.');
 
   const ProductBasicKeys({required this.ar, required this.en});
   @override
