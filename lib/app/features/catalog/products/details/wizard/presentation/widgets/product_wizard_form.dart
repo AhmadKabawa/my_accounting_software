@@ -161,23 +161,6 @@ class ProductWizardForm extends StatelessWidget {
                             ),
                           ],
                         ),
-                              SizedBox(width: context.ui.spacing.sm),
-                            ],
-                            AppButton(
-                              step == 0 ? ProductWizardKeys.next : ProductWizardKeys.create,
-                              isLoading: state.isBusy,
-                              onPressed: state.isBusy
-                                  ? null
-                                  : () {
-                                      if (step == 0) {
-                                        wizard.continueToCategories();
-                                      } else {
-                                        wizard.create();
-                                      }
-                                    },
-                            ),
-                          ],
-                        ),
                       ],
                     );
                   },
