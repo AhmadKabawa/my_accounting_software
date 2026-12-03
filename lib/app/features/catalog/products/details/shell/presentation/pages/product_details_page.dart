@@ -267,7 +267,7 @@ class _ProductStageGroups extends StatelessWidget {
           (ProductDetailsSection.attributes, 'advanced', 'block-01-6'),
         ])
           Padding(
-            padding: context.ui.padding.only(end: AppSpacing.sm),
+            padding: context.ui.padding.directional(end: AppSpacing.sm),
             child: ChoiceChip(
               label: AppText(
                 entry.$2 == 'identity'
