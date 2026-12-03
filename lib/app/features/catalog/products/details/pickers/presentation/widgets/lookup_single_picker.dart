@@ -14,6 +14,7 @@ class LookupSinglePicker extends StatelessWidget {
     this.loading = false,
     this.enabled = true,
     this.errorKey,
+    this.onAddNew,
   });
 
   final List<CatalogLookup> options;
@@ -23,6 +24,7 @@ class LookupSinglePicker extends StatelessWidget {
   final bool loading;
   final bool enabled;
   final AppKey? errorKey;
+  final WidgetBuilder? onAddNew;
 
   @override
   Widget build(BuildContext context) => SearchableDropdown<CatalogLookup>(
@@ -36,6 +38,7 @@ class LookupSinglePicker extends StatelessWidget {
     filterLocally: false,
     loading: loading,
     errorKey: errorKey,
+    onAddNew: onAddNew,
     emptyKey: PickersKeys.noOptions,
     enabled: enabled,
   );
