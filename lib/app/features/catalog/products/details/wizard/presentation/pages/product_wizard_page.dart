@@ -11,7 +11,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -193,7 +192,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       child: AppButton(
         ProductWizardKeys.addNew,
         size: AppButtonSize.small,
-        variant: AppButtonVariant.outlinedd,
+        variant: AppButtonVariant.outlined,
         icon: AppIcons.add,
         onPressed: () async {
           final id = await coordinator.add(kind);
