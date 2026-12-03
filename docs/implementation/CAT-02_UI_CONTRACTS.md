@@ -24,7 +24,7 @@ The file is intentionally the only shared contract dependency between sibling de
 4. The registry collects only dirty sections and flattens each section's `buildPayload()` into the overall B-57 payload. A section may own more than one top-level key (for example `attributes` plus `option_values`); its primary `ProductSectionKey.payloadKey` must be present, and duplicate top-level keys are rejected. Omitted sections are not sent.
 5. The coordinator blocks save when there are validation issues, no dirty sections, or no baseline timestamp. It captures the submitted payload snapshot before the RPC so edits made during the request are not mistaken for saved data. It sends one `ProductDefinitionSaveCommand` through the existing `SaveProductDefinitionUseCase`.
 6. The command carries the exact `DateTime` baseline. The existing data source alone converts it to UTC ISO-8601.
-7. On success, the registry calls `onSaved(result, submittedPayload: snapshot)` only for sections/keys included in the submitted snapshot and listed in `result.appliedSections`; the result exposes ID maps and generated barcode mappings. The submitted snapshot lets each owner preserve edits made while the RPC was in flight. Storage cleanup paths are handed to the injected cleanup callback only after the RPC succeeds; products DI provides the authenticated `ProductStorageCleanupImpl` adapter for the `product-images` bucket.
+7. On success, the registry calls `onSaved(result, submittedPayload: sectionSnapshot)` for a submitted section when at least one of its submitted top-level keys appears in `result.appliedSections`; the actual callback signature is `void onSaved(ProductDefinitionSaveResult result, {required Map<String, Object?> submittedPayload})`. The submitted snapshot lets each owner preserve edits made while the RPC was in flight. Storage cleanup paths are handed to the injected cleanup callback only after the RPC succeeds; products DI provides the authenticated `ProductStorageCleanupImpl` adapter for the `product-images` bucket.
 8. ERP30 maps to `SaveStatus.conflict`; all dirty section instances remain alive. Other failures map to `SaveStatus.error`.
 9. `discard()` is explicit and local; it does not issue a backend write.
 
@@ -97,3 +97,24 @@ Each owner adds its own `AppKey` enum under its `presentation/localization` fold
 - No new RPC, product-definition repository/command/result, generated code, package, or Supabase migration is introduced by this contract. The Storage cleanup adapter uses the existing `IApiClient.delete` endpoint.
 - SQL tests for B-57/B-60 are not REST/JWT or Storage API acceptance tests.
 - Flutter format/analyze/test are verified only by the GitHub Actions run linked from the P1 PR.
+
+
+## Page-scoped event and preview lifecycle
+
+`ProductDetailsEvents` and `ProductPreviewHub` are runtime objects owned by one product-details page instance, created for that page and closed from its owning State's `dispose`. They must not be registered as GetIt singletons or shared across product pages. Their `publish` methods ignore calls after close and do not throw.
+
+## Details-tab ordering and block placement
+
+- For `tab=details` with no `section` query parameter, P3A renders blocks in visual-stage order, not by the raw `ProductBlockSpec.order` value. This ordering is applied by P3A; it is not implemented by P1's generic registry ordering.
+- Block `01.6` (`AdvancedSettingsBlock`) is registered at `tab=details`, `section=attributes`, with `stageGroup=advanced`. It remains part of the advanced navigation group even though it is owned by the `basic` folder.
+
+## B-57 `applied` response semantics
+
+- `docs/implementation/CAT-02_DEV03_client_integration.md` states that B-57 `applied` includes every supplied section. `docs/backend/DATA_MODEL.md` records the applied migration `b57_include_all_sections_in_applied_response` alongside the B-57 migration set. Therefore, under the documented backend contract, every submitted top-level key should be present in `applied`.
+- P1 keeps the existing `applySaved` behavior: `appliedSections` is used as the confirmation/information list, and a section receives `onSaved` only when at least one of its submitted keys appears there. The added negative test documents fail-safe handling of a contract-violating response: an omitted key does not clear dirty state; the section remains eligible for a subsequent save/reconciliation. Such an omission is a backend response-contract violation, not an expected no-op response.
+- The backend contract evidence is documentation/migration inventory and SQL-test status reporting; it does not establish REST/JWT behavior.
+
+## Product route access
+
+- `/catalog/products/new` is a write/create route and requires the server-backed `Permission('catalog.manage')`; missing, failed, or unavailable permission snapshots are denied to `AccessRoutes.denied.path`.
+- `/catalog/products/:id` remains readable by any authenticated user with a successfully loaded access snapshot. Write controls inside the page continue to derive from `catalog.manage`.
