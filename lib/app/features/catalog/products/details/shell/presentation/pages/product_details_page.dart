@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -18,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_unsaved_changes_handler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
@@ -46,12 +46,19 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   UnsavedChangesGuard? _guard;
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
-  bool _confirmingLeave = false;
+  late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
 
   @override
   void initState() {
     super.initState();
     _initializeRuntime();
+    _unsavedChangesHandler = ProductDetailsUnsavedChangesHandler(
+      context: () => context,
+      hasUnsavedChanges: () => _registry.dirtyKeys.isNotEmpty,
+      discard: () {
+        if (!_coordinator.isClosed) _coordinator.discard();
+      },
+    );
     _summaryFuture = _loadSummary();
   }
 
@@ -106,31 +113,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       key: this,
       branchIndex: branchIndex,
       dirty: _registry.dirtyKeys.isNotEmpty,
-      confirm: _confirmLeave,
-      discard: _discardForGuard,
+      confirm: _unsavedChangesHandler.confirmLeave,
+      discard: _unsavedChangesHandler.discardForGuard,
     );
-  }
-
-  Future<bool> _confirmLeave() async {
-    if (_registry.dirtyKeys.isEmpty) return true;
-    if (_confirmingLeave || !mounted) return false;
-    _confirmingLeave = true;
-    try {
-      return await showConfirmDialog(
-        context,
-        titleKey: ProductDetailsShellKeys.pageTitle,
-        messageKey: ProductDetailsShellKeys.leaveWithUnsavedChanges,
-        severity: ConfirmDialogSeverity.warning,
-        confirmLabelKey: ProductDetailsShellKeys.discardAndLeave,
-      );
-    } finally {
-      _confirmingLeave = false;
-    }
-  }
-
-  void _discardForGuard() {
-    if (_registry.dirtyKeys.isEmpty || _coordinator.isClosed) return;
-    _coordinator.discard();
   }
 
   Future<AppKey?> _reloadAfterConflict() async {
