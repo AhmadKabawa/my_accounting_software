@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -348,6 +349,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       AppTextField(
         controller: _name,
         labelKey: ProductWizardKeys.name,
+        inputFormatters: [LengthLimitingTextInputFormatter(250)],
         onChanged: _wizard.updateName,
       ),
       SizedBox(height: context.ui.spacing.md),
@@ -395,6 +397,7 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
           controller: _modelCode,
           labelKey: ProductWizardKeys.modelCode,
           textDirection: TextDirection.ltr,
+          inputFormatters: [LengthLimitingTextInputFormatter(100)],
           onChanged: _wizard.updateModelCode,
         ),
       ),
