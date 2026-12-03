@@ -78,7 +78,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Run focused P5 colors tests
-        if: github.event_name == 'workflow_dispatch' && inputs.test_suite == 'p5-colors'
+        if: (github.event_name == 'workflow_dispatch' && inputs.test_suite == 'p5-colors') || (github.event_name == 'pull_request' && github.head_ref == 'feat/cat02-p5-colors')
         run: |
           flutter test test/features/catalog/products/details/colors
           flutter test test/features/catalog/products/details/shared/product_details_contracts_test.dart
@@ -86,5 +86,5 @@ jobs:
           flutter test test/architecture/catalog_details_boundaries_test.dart
 
       - name: Run all tests
-        if: github.event_name != 'workflow_dispatch' || inputs.test_suite == 'all'
+        if: (github.event_name == 'workflow_dispatch' && inputs.test_suite == 'all') || (github.event_name != 'workflow_dispatch' && (github.event_name != 'pull_request' || github.head_ref != 'feat/cat02-p5-colors'))
         run: flutter test
