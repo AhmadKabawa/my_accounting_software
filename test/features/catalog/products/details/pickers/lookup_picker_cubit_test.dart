@@ -28,23 +28,89 @@ void main() {
     expect(cubit.state.selectedIds, {1, 9});
     await cubit.close();
   });
+
+  test('debounces query changes and only fetches the latest value', () async {
+    final repository = _LookupRepository();
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+    );
+
+    cubit.search('s');
+    cubit.search('sh');
+    expect(repository.searchCalls, 0);
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(repository.searchCalls, 1);
+    expect(repository.queries.single.search, 'sh');
+    await cubit.close();
+  });
+
+  test('appends pages without losing the selection', () async {
+    final repository = _LookupRepository()..totalCount = 26;
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+    );
+
+    await cubit.load();
+    cubit.setSelected({1});
+    expect(cubit.state.hasMore, isTrue);
+    await cubit.loadMore();
+    expect(cubit.state.items.map((item) => item.id), [1, 2]);
+    expect(cubit.state.selectedIds, {1});
+    expect(cubit.state.hasMore, isFalse);
+    await cubit.close();
+  });
+
+  test('exposes an error and retry recovers', () async {
+    final repository = _LookupRepository()..failNext = true;
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+    );
+
+    await cubit.load();
+    expect(cubit.state.status, LookupPickerStatus.error);
+    await cubit.retry();
+    expect(cubit.state.status, LookupPickerStatus.content);
+    await cubit.close();
+  });
 }
 
 class _LookupRepository implements CatalogLookupRepository {
+  int searchCalls = 0;
+  int totalCount = 1;
+  bool failNext = false;
+  final queries = <LookupQuery>[];
+
   @override
-  Future<Either<Failure, List<CatalogLookup>>> getLookup(CatalogLookupKind kind) async =>
-      const Right([]);
+  Future<Either<Failure, List<CatalogLookup>>> getLookup(
+    CatalogLookupKind kind,
+  ) async => const Right([]);
 
   @override
   Future<Either<Failure, LookupPage>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
-  ) async => Right(
-    LookupPage(
-      items: const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')],
-      totalCount: 1,
-      page: query.page,
-      pageSize: query.pageSize,
-    ),
-  );
+  ) async {
+    searchCalls++;
+    queries.add(query);
+    if (failNext) {
+      failNext = false;
+      return const Left(PermissionFailure());
+    }
+    final item = CatalogLookup(
+      id: query.page,
+      name: query.page == 1 ? 'Shoes' : 'Shirts',
+      code: query.page == 1 ? 'SH' : 'TS',
+    );
+    return Right(
+      LookupPage(
+        items: [item],
+        totalCount: totalCount,
+        page: query.page,
+        pageSize: query.pageSize,
+      ),
+    );
+  }
 }
