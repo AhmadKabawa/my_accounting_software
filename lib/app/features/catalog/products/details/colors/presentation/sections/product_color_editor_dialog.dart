@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_composition.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_drafts.dart';
 
 class ProductColorEditorDialog extends StatefulWidget {
   const ProductColorEditorDialog({
@@ -49,7 +50,16 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
     _tempId = initial?.tempId ?? (initial == null ? widget.cubit.createTempId() : null);
     _nameController = TextEditingController(text: initial?.name ?? '');
     _parts = initial == null
-        ? [ProductColorPartDraft(components: [ProductColorComponentDraft()])]
+        ? [
+            ProductColorPartDraft(
+              components: widget.composite
+                  ? [
+                      ProductColorComponentDraft(percentage: 50),
+                      ProductColorComponentDraft(percentage: 50),
+                    ]
+                  : [ProductColorComponentDraft()],
+            ),
+          ]
         : [
             for (final part in initial.parts)
               ProductColorPartDraft(
