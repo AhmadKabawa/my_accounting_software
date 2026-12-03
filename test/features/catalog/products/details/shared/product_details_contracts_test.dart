@@ -229,6 +229,11 @@ void main() {
   test('closed preview and event buses ignore later publishes', () async {
     final preview = ProductPreviewHub();
     final events = ProductDetailsEvents();
+    final previewReceived = <ProductPreviewSlice>[];
+    final eventsReceived = <ProductDetailsEvent>[];
+    final previewSubscription = preview.stream.listen(previewReceived.add);
+    final eventsSubscription = events.stream.listen(eventsReceived.add);
+
     await preview.close();
     await events.close();
 
@@ -236,7 +241,16 @@ void main() {
       () => preview.publish(IdentityPreviewSlice({'name': 'ignored'})),
       returnsNormally,
     );
-    expect(() => events.publish(const ImagesChanged()), returnsNormally);
+    expect(
+      () => events.publish(const ImagesChanged()),
+      returnsNormally,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(previewReceived, isEmpty);
+    expect(eventsReceived, isEmpty);
+
+    await previewSubscription.cancel();
+    await eventsSubscription.cancel();
   });
 
   group('ProductDetailsLocation', () {
