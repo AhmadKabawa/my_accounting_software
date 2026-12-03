@@ -77,25 +77,23 @@ void main() {
     const widths = [360.0, 600.0, 900.0, 1200.0];
     const directions = [TextDirection.ltr, TextDirection.rtl];
     final themes = [AppTheme.light(), AppTheme.dark()];
+    final repository = _ColorRepository();
+    sl.registerFactoryParam<ProductColorsCubit, int, ProductPreviewHub>(
+      (productId, previewHub) => ProductColorsCubit(
+        productId: productId,
+        getProductColors: GetProductColorsUseCase(repository),
+        getReferences: GetActiveReferenceColorsUseCase(repository),
+        getUsedColors: GetColorIdsUsedByVariantsUseCase(repository),
+        previewHub: previewHub,
+      ),
+    );
+    addTearDown(() => sl.unregister<ProductColorsCubit>());
 
     for (final width in widths) {
       for (final direction in directions) {
         for (final theme in themes) {
           setScreenSize(tester, Size(width, 900));
-          debugPrint('[P5 responsive] before sl.reset width=$width direction=$direction');
-          await sl.reset();
-          debugPrint('[P5 responsive] after sl.reset');
           final hub = ProductPreviewHub();
-          final repository = _ColorRepository();
-          sl.registerFactoryParam<ProductColorsCubit, int, ProductPreviewHub>(
-            (productId, previewHub) => ProductColorsCubit(
-              productId: productId,
-              getProductColors: GetProductColorsUseCase(repository),
-              getReferences: GetActiveReferenceColorsUseCase(repository),
-              getUsedColors: GetColorIdsUsedByVariantsUseCase(repository),
-              previewHub: previewHub,
-            ),
-          );
           final scope = ProductDetailsScope(
             productId: 7,
             readOnly: false,
@@ -103,7 +101,6 @@ void main() {
             registry: ProductDraftRegistry(),
           );
 
-          debugPrint('[P5 responsive] before pumpWidget');
           await tester.pumpWidget(
             buildTestApp(
               theme: theme,
@@ -123,9 +120,7 @@ void main() {
             ),
           );
           await tester.pump();
-          debugPrint('[P5 responsive] after first pump');
           await tester.pump(const Duration(milliseconds: 500));
-          debugPrint('[P5 responsive] after 500ms pump');
 
           expect(
             find.text('Very long product color composition name for responsive layout'),
@@ -134,20 +129,11 @@ void main() {
           );
           expect(tester.takeException(), isNull);
 
-          debugPrint('[P5 responsive] before widget teardown');
           await tester.pumpWidget(const SizedBox.shrink());
-          debugPrint('[P5 responsive] after widget teardown');
           final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
-          debugPrint('[P5 responsive] before cubit.close');
           await cubit.close();
-          debugPrint('[P5 responsive] after cubit.close');
-          debugPrint('[P5 responsive] before hub.close');
           await hub.close();
-          debugPrint('[P5 responsive] after hub.close');
           await Future<void>.delayed(Duration.zero);
-          debugPrint('[P5 responsive] before final sl.reset');
-          await sl.reset();
-          debugPrint('[P5 responsive] after final sl.reset');
         }
       }
     }
