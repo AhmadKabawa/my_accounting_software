@@ -1,0 +1,160 @@
+import 'dart:math';
+
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_command.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_result.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/get_product_brand_slug_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_brand_slug_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_generator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
+import 'package:accounting_software/test/helpers/localized_app.dart';
+
+class _AccessRepository implements AccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
+    const AccessSnapshot(
+      userId: 'test-user',
+      username: 'test',
+      email: null,
+      isSuperAdmin: false,
+      roles: [],
+      permissions: {Permission('catalog.manage')},
+      branches: [],
+      warehouses: [],
+      posTerminals: [],
+    ),
+  );
+}
+
+class _CatalogLookupRepository implements CatalogLookupRepository {
+  List<CatalogLookup> _items(CatalogLookupKind kind) => switch (kind) {
+    CatalogLookupKind.productTypes => const [CatalogLookup(id: 1, name: 'Shirt')],
+    CatalogLookupKind.brands => const [CatalogLookup(id: 2, name: 'VAUDE')],
+    CatalogLookupKind.countries => const [CatalogLookup(id: 3, name: 'Germany')],
+    CatalogLookupKind.categories => const [CatalogLookup(id: 4, name: 'Clothing')],
+    CatalogLookupKind.genders => const [CatalogLookup(id: 5, name: 'Men')],
+    _ => const [],
+  };
+
+  @override
+  Future<Either<Failure, List<CatalogLookup>>> getLookup(
+    CatalogLookupKind kind,
+  ) async => Right(_items(kind));
+
+  @override
+  Future<Either<Failure, LookupPage>> searchLookup(
+    CatalogLookupKind kind,
+    LookupQuery query,
+  ) async {
+    final items = _items(kind);
+    return Right(
+      LookupPage(
+        items: items,
+        totalCount: items.length,
+        page: query.page,
+        pageSize: query.pageSize,
+      ),
+    );
+  }
+}
+
+class _DraftRepository implements CreateProductDraftRepository {
+  @override
+  Future<Either<Failure, CreateProductDraftResult>> create(
+    CreateProductDraftCommand command,
+  ) async => Left(const UnexpectedFailure());
+}
+
+class _BrandSlugRepository implements ProductBrandSlugRepository {
+  @override
+  Future<Either<Failure, String?>> getSlug(int brandId) async =>
+      const Right('vaude');
+}
+
+void main() {
+  testWidgets(
+    'wizard W1 and W2 survive the full responsive, direction and theme matrix',
+    (tester) async {
+      const widths = [360.0, 600.0, 900.0, 1200.0];
+      const directions = [TextDirection.ltr, TextDirection.rtl];
+      final themes = [AppTheme.light(), AppTheme.dark()];
+
+      for (final width in widths) {
+        for (final direction in directions) {
+          for (final theme in themes) {
+            final locale = direction == TextDirection.rtl
+                ? const Locale('ar')
+                : const Locale('en');
+            setScreenSize(tester, Size(width, 900));
+            useTranslations(locale);
+            await sl.reset();
+
+            final access = AccessCubit(
+              getMyAccess: GetMyAccessUseCase(_AccessRepository()),
+            );
+            await access.load();
+            final lookups = _CatalogLookupRepository();
+            final wizard = ProductWizardCubit(
+              createDraft: CreateProductDraftUseCase(_DraftRepository()),
+              getBrandSlug: GetProductBrandSlugUseCase(_BrandSlugRepository()),
+              slugGenerator: ProductSlugGenerator(random: Random(1)),
+            );
+            sl.registerSingleton<AccessCubit>(access);
+            sl.registerSingleton<ProductWizardCubit>(wizard);
+            sl.registerSingleton<SearchCatalogLookupUseCase>(
+              SearchCatalogLookupUseCase(lookups),
+            );
+            registerPickersDi();
+
+            await tester.pumpWidget(
+              buildTestApp(
+                home: ProductWizardPage(),
+                theme: theme,
+                direction: direction,
+                locale: locale,
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            expect(find.byType(ProductWizardBasicsStep), findsOneWidget);
+
+            wizard.updateName('Training shirt');
+            wizard.selectProductType(1, 'Shirt');
+            expect(wizard.continueToCategories(), isTrue);
+            await tester.pumpAndSettle();
+            expect(find.byType(ProductWizardCatalogStep), findsOneWidget);
+            expect(tester.takeException(), isNull);
+
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pumpAndSettle();
+            if (!wizard.isClosed) await wizard.close();
+            await access.close();
+            await sl.reset();
+          }
+        }
+      }
+    },
+  );
+}
