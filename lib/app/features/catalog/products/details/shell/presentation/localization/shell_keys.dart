@@ -8,6 +8,7 @@ enum ProductDetailsShellKeys implements AppKey {
   salesUnitsStage(ar: 'وحدات البيع', en: 'Sales units'),
   visualContentStage(ar: 'المحتوى المرئي', en: 'Visual content'),
   reviewStage(ar: 'المراجعة', en: 'Review'),
+  identityGroup(ar: 'الهوية', en: 'Identity'),
   classificationGroup(ar: 'التصنيف والوصف', en: 'Classification'),
   advancedGroup(ar: 'إعدادات متقدمة', en: 'Advanced settings'),
   saveWithDefinition(ar: 'يُحفظ مع تعريف المنتج', en: 'Saved with product definition'),
