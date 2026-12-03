@@ -17,6 +17,8 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
   final BasicSectionsLoader loader;
   Set<int> _baselineCategoryIds = const {};
   Set<int> _baselineGenderIds = const {};
+  Map<int, String> _baselineCategoryNames = const {};
+  Map<int, String>? _submittedCategoryNames;
   int? _baselinePrimaryId;
   VoidCallback? onChanged;
 
@@ -46,6 +48,7 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
         final genderIds = data.genders.map((item) => item.id).toSet();
         _baselineCategoryIds = ids;
         _baselineGenderIds = genderIds;
+        _baselineCategoryNames = Map.unmodifiable(names);
         _baselinePrimaryId = data.primaryCategoryId;
         emit(
           ProductCategoriesState(
@@ -128,22 +131,19 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
   }
 
   @override
-  List<SectionIssue> validate() {
-    final primary = state.primaryCategoryId;
-    if (primary != null && !state.categoryIds.contains(primary)) {
-      return const [];
-    }
-    return const [];
-  }
+  List<SectionIssue> validate() => const [];
 
   @override
-  Map<String, Object?> buildPayload() => {
-    'categories': [
-      for (final id in state.categoryIds)
-        {'category_id': id, 'is_primary': id == state.primaryCategoryId},
-    ],
-    'genders': state.genderIds.toList(growable: false),
-  };
+  Map<String, Object?> buildPayload() {
+    _submittedCategoryNames = Map.unmodifiable(state.categoryNames);
+    return {
+      'categories': [
+        for (final id in state.categoryIds)
+          {'category_id': id, 'is_primary': id == state.primaryCategoryId},
+      ],
+      'genders': state.genderIds.toList(growable: false),
+    };
+  }
 
   @override
   void onSaved(
@@ -157,6 +157,7 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
           if (row is Map<String, Object?> && row['category_id'] is int)
             row['category_id'] as int,
       };
+      _baselineCategoryNames = _submittedCategoryNames ?? state.categoryNames;
       _baselinePrimaryId = null;
       for (final row in categoryRows) {
         if (row is Map<String, Object?> && row['is_primary'] == true) {
@@ -169,6 +170,7 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
     if (genderRows is List) {
       _baselineGenderIds = genderRows.whereType<int>().toSet();
     }
+    _submittedCategoryNames = null;
     onChanged?.call();
   }
 
@@ -176,9 +178,10 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
   void discard() {
     final ids = Set<int>.from(_baselineCategoryIds);
     final names = <int, String>{
-      for (final item in state.categories)
-        if (ids.contains(item.id)) item.id: item.name,
+      for (final entry in _baselineCategoryNames.entries)
+        if (ids.contains(entry.key)) entry.key: entry.value,
     };
+    _submittedCategoryNames = null;
     emit(
       state.copyWith(
         categoryIds: ids,
