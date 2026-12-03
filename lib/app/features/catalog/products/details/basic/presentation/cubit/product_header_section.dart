@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/slug.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/domain/entities/basic_sections_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_mapper.dart';
@@ -60,7 +59,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       (failure) => emit(state.copyWith(loading: false, failure: failure)),
       (data) {
         _baseline = ProductHeaderMapper.payloadFromData(data);
-        _baselineDisplay = _displayFromData(data);
+        _baselineDisplay = ProductHeaderMapper.displayFromData(data);
         emit(ProductHeaderMapper.fromData(data));
         onChanged?.call();
       },
@@ -104,13 +103,6 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     'brandName': state.brandName,
     'brandSlug': state.brandSlug,
     'originCountryName': state.originCountryName,
-  };
-
-  Map<String, String?> _displayFromData(BasicSectionsData data) => {
-    'productTypeName': data.productTypeName,
-    'brandName': data.brandName,
-    'brandSlug': data.brandSlug,
-    'originCountryName': data.originCountryName,
   };
 
   Map<String, Object?> _payload() => {
