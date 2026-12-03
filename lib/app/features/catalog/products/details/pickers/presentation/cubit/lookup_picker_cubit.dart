@@ -13,18 +13,22 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     required SearchCatalogLookupUseCase searchLookup,
     required CatalogLookupKind kind,
     Set<int> selectedIds = const {},
-  }) : _searchLookup = searchLookup,
+    int? parentId,
+  }) : _parentId = parentId,
+       _searchLookup = searchLookup,
        _kind = kind,
        super(LookupPickerState(selectedIds: selectedIds));
 
   final SearchCatalogLookupUseCase _searchLookup;
   final CatalogLookupKind _kind;
+  int? _parentId;
   Timer? _debounce;
   int _requestVersion = 0;
 
   Future<void> load() => _fetch(page: 1, search: state.query, append: false);
 
   void search(String value) {
+    _requestVersion++;
     _debounce?.cancel();
     emit(state.copyWith(query: value, status: LookupPickerStatus.loading, clearFailure: true));
     _debounce = Timer(const Duration(milliseconds: 300), () {
@@ -45,6 +49,11 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
 
   void setSelected(Set<int> ids) => emit(state.copyWith(selectedIds: ids));
 
+  Future<void> setParentId(int? parentId) {
+    _parentId = parentId;
+    return _fetch(page: 1, search: state.query, append: false);
+  }
+
   Future<void> refresh() => _fetch(page: 1, search: state.query, append: false);
 
   Future<void> _fetch({required int page, required String search, required bool append}) async {
@@ -55,7 +64,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     ));
     final result = await _searchLookup(
       _kind,
-      LookupQuery(search: search, page: page, pageSize: 25),
+      LookupQuery(search: search, page: page, pageSize: 25, parentId: _parentId),
     );
     if (isClosed || version != _requestVersion) return;
     result.fold(
