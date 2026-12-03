@@ -37,12 +37,13 @@ class ProductWizardPage extends StatefulWidget {
 }
 
 class _ProductWizardPageState extends State<ProductWizardPage> {
-  late final ProductWizardCubit _wizard = sl<ProductWizardCubit>();
-  late final LookupPickerCubit _types = _picker(CatalogLookupKind.productTypes);
-  late final LookupPickerCubit _brands = _picker(CatalogLookupKind.brands);
-  late final LookupPickerCubit _countries = _picker(CatalogLookupKind.countries);
-  late final LookupPickerCubit _categories = _picker(CatalogLookupKind.categories);
-  late final LookupPickerCubit _genders = _picker(CatalogLookupKind.genders);
+  late final ProductWizardCubit _wizard;
+  late final LookupPickerCubit _types;
+  late final LookupPickerCubit _brands;
+  late final LookupPickerCubit _countries;
+  late final LookupPickerCubit _categories;
+  late final LookupPickerCubit _genders;
+  bool _initialized = false;
   late final TextEditingController _name = TextEditingController();
   late final TextEditingController _modelCode = TextEditingController();
   late final TextEditingController _description = TextEditingController();
@@ -54,16 +55,6 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
   );
 
   @override
-  void initState() {
-    super.initState();
-    _types.load();
-    _brands.load();
-    _countries.load();
-    _categories.load();
-    _genders.load();
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _scope ??= ProductDetailsScope.fromAccess(
@@ -71,16 +62,32 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       accessCubit: context.read<AccessCubit>(),
       registry: ProductDraftRegistry(),
     );
+    if (_scope!.canManage && !_initialized) {
+      _wizard = sl<ProductWizardCubit>();
+      _types = _picker(CatalogLookupKind.productTypes);
+      _brands = _picker(CatalogLookupKind.brands);
+      _countries = _picker(CatalogLookupKind.countries);
+      _categories = _picker(CatalogLookupKind.categories);
+      _genders = _picker(CatalogLookupKind.genders);
+      _initialized = true;
+      _types.load();
+      _brands.load();
+      _countries.load();
+      _categories.load();
+      _genders.load();
+    }
   }
 
   @override
   void dispose() {
-    _wizard.close();
-    _types.close();
-    _brands.close();
-    _countries.close();
-    _categories.close();
-    _genders.close();
+    if (_initialized) {
+      _wizard.close();
+      _types.close();
+      _brands.close();
+      _countries.close();
+      _categories.close();
+      _genders.close();
+    }
     _name.dispose();
     _modelCode.dispose();
     _description.dispose();
