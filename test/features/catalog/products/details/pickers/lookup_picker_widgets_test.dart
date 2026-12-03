@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/category_selection_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_multi_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_single_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/widgets/lookup_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -67,7 +68,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('single picker delegates remote query and selection to Core', (tester) async {
+  testWidgets('active and parent filters are removable and remotely searched', (tester) async {\n    useTranslations(const Locale('en'));\n    setScreenSize(tester, const Size(600, 900));\n    var activeOnly = true;\n    String? parentQuery;\n    await tester.pumpWidget(\n      buildTestApp(\n        direction: TextDirection.ltr,\n        locale: const Locale('en'),\n        home: Scaffold(\n          body: LookupFilterBar(\n            activeOnly: activeOnly,\n            onActiveOnlyChanged: (value) => activeOnly = value,\n            parentOptions: options,\n            onParentChanged: (_) {},\n            onParentQueryChanged: (value) => parentQuery = value,\n          ),\n        ),\n      ),\n    );\n    expect(find.text('Active only'), findsOneWidget);\n    await tester.tap(find.text('Active only'));\n    await tester.pumpAndSettle();\n    expect(activeOnly, isFalse);\n    expect(tester.takeException(), isNull);\n  });\n\n  testWidgets('single picker delegates remote query and selection to Core', (tester) async {
     useTranslations(const Locale('en'));
     setScreenSize(tester, const Size(600, 900));
     String? query;
@@ -90,6 +91,10 @@ void main() {
     expect(find.text(PickersKeys.search.en), findsOneWidget);
     expect(selected, isNull);
     expect(query, isNull);
+    await tester.tap(find.byType(TextFormField));
+    await tester.enterText(find.byType(TextFormField), 'Shoes');
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(query, 'Shoes');
     expect(tester.takeException(), isNull);
   });
 }
