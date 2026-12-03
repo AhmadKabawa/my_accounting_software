@@ -20,7 +20,9 @@ class _AccessRepository implements AccessRepository {
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => result;
 }
 
-AccessSnapshot _snapshot({Set<Permission> permissions = const <Permission>{}}) => AccessSnapshot(
+AccessSnapshot _snapshot({
+  Set<Permission> permissions = const <Permission>{},
+}) => AccessSnapshot(
   userId: 'test-user',
   username: 'test-user',
   email: null,
@@ -45,8 +47,7 @@ GoRouter _router(
       path: '/catalog/products/new',
       redirect: (context, state) =>
           productCreateRedirect(access, () => true, context, state),
-      builder: (context, state) =>
-          const Scaffold(body: Text('create product')),
+      builder: (context, state) => const Scaffold(body: Text('create product')),
     ),
     GoRoute(
       path: '/catalog/products/:id',

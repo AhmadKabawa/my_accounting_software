@@ -73,7 +73,6 @@ Future<String?> productDetailsReadRedirect(
   return accessCubit.state.isReady ? null : AccessRoutes.denied.path;
 }
 
-
 /// Product creation is a write operation and requires the explicit catalog
 /// management grant. An unavailable or failed access snapshot is denied.
 Future<String?> productCreateRedirect(

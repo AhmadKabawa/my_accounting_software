@@ -217,7 +217,9 @@ class ProductsScreen extends StatelessWidget {
               onRowTap: (product) {
                 final rowContext = data.context;
                 if (rowContext != null) {
-                  rowContext.push(ProductsRoutes.productDetailsPath(product.id));
+                  rowContext.push(
+                    ProductsRoutes.productDetailsPath(product.id),
+                  );
                 }
               },
             ),
