@@ -21,8 +21,8 @@ class ProductCatalogStats extends StatelessWidget {
             (ProductsKeys.archived, state.archived),
           ];
           return Wrap(
-            spacing: context.ui.spacing.md,
-            runSpacing: context.ui.spacing.md,
+            spacing: 12,
+            runSpacing: 12,
             children: [
               for (final entry in values)
                 SizedBox(
@@ -37,7 +37,7 @@ class ProductCatalogStats extends StatelessWidget {
                           state.loading
                               ? '—'
                               : entry.$2?.toString() ?? '—',
-                          type: AppTextType.titleLarge,
+                          type: AppTextType.titleSmall,
                           weight: FontWeight.w700,
                         ),
                       ],
