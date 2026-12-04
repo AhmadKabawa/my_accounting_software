@@ -37,6 +37,7 @@ class AppLookupPicker<T extends Object> extends StatefulWidget {
     this.readOnly = false,
     this.maxSelected,
     this.onRetry,
+    this.onAddNew,
   });
 
   final List<T> options;
@@ -57,6 +58,7 @@ class AppLookupPicker<T extends Object> extends StatefulWidget {
   final bool readOnly;
   final int? maxSelected;
   final VoidCallback? onRetry;
+  final WidgetBuilder? onAddNew;
 
   @override
   State<AppLookupPicker<T>> createState() => _AppLookupPickerState<T>();
@@ -132,6 +134,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
             errorKey: widget.errorKey,
             maxSelected: widget.maxSelected,
             onRetry: widget.onRetry,
+            addAction: widget.onAddNew,
             onCancel: () => Navigator.of(sheetContext).pop(),
             onDone: (values) => Navigator.of(sheetContext).pop(values),
           ),
@@ -186,6 +189,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
                   errorKey: widget.errorKey,
                   maxSelected: widget.maxSelected,
                   onRetry: widget.onRetry,
+                  addAction: widget.onAddNew,
                   onCancel: _closePanel,
                   onDone: (values) {
                     widget.onMultiChanged?.call(values);
@@ -242,6 +246,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         enabled: widget.enabled,
         readOnly: widget.readOnly,
         onRetry: widget.onRetry,
+        onAddNew: widget.onAddNew,
         mode: SearchableDropdownMode.panel,
         showAllOption: false,
       );
@@ -290,6 +295,7 @@ class _AppLookupMultiPanel<T extends Object> extends StatefulWidget {
     required this.errorKey,
     required this.maxSelected,
     required this.onRetry,
+    required this.addAction,
     required this.onCancel,
     required this.onDone,
   });
@@ -305,6 +311,7 @@ class _AppLookupMultiPanel<T extends Object> extends StatefulWidget {
   final AppKey? errorKey;
   final int? maxSelected;
   final VoidCallback? onRetry;
+  final WidgetBuilder? addAction;
   final VoidCallback onCancel;
   final ValueChanged<Set<T>> onDone;
 
@@ -372,6 +379,7 @@ class _AppLookupMultiPanelState<T extends Object>
               setState(() {});
             },
           ),
+          if (widget.addAction != null) widget.addAction!(context),
           SizedBox(height: context.ui.spacing.sm),
           if (widget.errorKey != null)
             InlineBanner(
