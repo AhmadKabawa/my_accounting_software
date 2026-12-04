@@ -45,6 +45,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
     this.deferPanelRefresh = false,
     this.searchable,
     this.showAllOption = true,
+    this.showLabel = true,
   });
 
   final List<T> options;
@@ -80,6 +81,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
 
   /// Whether panel mode includes a null/All selection at the top.
   final bool showAllOption;
+  final bool showLabel;
 
   @override
   State<SearchableDropdown<T>> createState() => _SearchableDropdownState<T>();
@@ -403,6 +405,7 @@ class _SearchableDropdownState<T extends Object>
       key: ValueKey(label),
       label: label,
       labelKey: widget.labelKey,
+      showLabel: widget.showLabel,
       enabled: widget.enabled,
       readOnly: widget.readOnly,
       style: style,
@@ -1128,6 +1131,7 @@ class _PanelTrigger extends StatefulWidget {
     super.key,
     required this.label,
     required this.labelKey,
+    required this.showLabel,
     required this.enabled,
     required this.readOnly,
     required this.style,
@@ -1138,6 +1142,7 @@ class _PanelTrigger extends StatefulWidget {
 
   final String label;
   final AppKey labelKey;
+  final bool showLabel;
   final bool enabled;
   final bool readOnly;
   final SearchableDropdownStyle style;
@@ -1185,6 +1190,7 @@ class _PanelTriggerState extends State<_PanelTrigger> {
               labelKey: widget.labelKey,
               readOnly: true,
               enabled: widget.enabled,
+              hideLabel: !widget.showLabel,
               suffix: const AppIcon(AppIcons.expand),
             ),
           ),
