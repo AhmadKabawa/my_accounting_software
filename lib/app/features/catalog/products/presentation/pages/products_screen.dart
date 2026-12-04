@@ -193,7 +193,7 @@ class ProductsScreen extends StatelessWidget {
                         Directionality(
                           textDirection: TextDirection.ltr,
                           child: AppText.raw(
-                            modelCode,
+                            '${ProductsKeys.modelCode.tr(context: context)}: $modelCode',
                             type: AppTextType.labelSmall,
                           ),
                         ),
