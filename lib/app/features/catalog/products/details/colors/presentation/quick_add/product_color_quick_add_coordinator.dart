@@ -1,10 +1,7 @@
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 
-/// CAT-02 colors adapter for the QuickCreate contract.
-///
-/// The detail-owner import boundary keeps this feature independent of the
-/// sibling P2 picker implementation while preserving its permission, route
-/// fallback, refresh, and returned-ID behavior.
+/// CAT-02 colors adapter for the shared Core quick-create contract.
+/// The composite color editor remains owned by the product colors tab.
 class ProductColorQuickAddCoordinator {
   const ProductColorQuickAddCoordinator({
     required this.canManage,

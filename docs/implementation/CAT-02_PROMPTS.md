@@ -8,7 +8,7 @@
 - طبقة CAT-01 (قائمة المنتجات: data/domain/presentation ومسار بـquery params) موجودة فعلاً رغم قرار 2أ بتأجيلها ← لا نبنيها، نربط التنقل فقط. وحدة الحفظ الحالية لـB-57 (command/result/repository/use case + DI) موجودة ← ننسّق فوق `SaveProductDefinitionUseCase` ولا نكرر command/result/repository.
 - **Lookups موجودة:** `CatalogLookupRepository.getLookup(kind)` و`CatalogLookup(id, name, code)` و`CatalogLookupKind` (productTypes, brands, countries, categories, genders) و`GetCatalogLookupUseCase` داخل `catalog/products` (domain + data). قراءتها كاملة بلا ترقيم ولا بحث خادمي. **P2 يمدّدها ولا يبني بديلاً موازياً ولا مجلد `catalog/shared`.**
 - **وحدة الحفظ جاهزة لـB-57:** `ProductDefinitionSaveCommand` تقبل الأقسام الثلاثة عشر وترفض `header.status` و`header.variant_key`، و`ProductDefinitionSaveResult` تحمل خرائط الـID و`storageCleanupPaths`، والمصدر البعيد يرسل `p_expected_updated_at` بصيغة ISO UTC. لذلك يستعمل P1 `SaveProductDefinitionUseCase` الموجود ولا ينشئ command/result/repository ثانياً.
-- غير موجود: `catalog/shared`، مجلد `details/`، مسارا `/new` و`/:id`، وأي مستهلك لـQuickCreate.
+- غير موجود: `catalog/shared` ومسارا `/new` و`/:id`. موجود بالفعل مجلد `details/` وطبقة QuickCreate في Core؛ يجب توسيع الموجود وفق ADR-0007/0008 بدلاً من إنشاء بديل موازٍ.
 - B-42 محفوظ للتوافق؛ B-57 `save_product_definition_full` وB-60 trigger مطبقان ومختبران SQL على مشروع الاختبار `mgtkjmkaydqrugvhplci`. REST/JWT غير متحقق، فلا تدّعِ أن التكامل API-verified.
 - CI: push إلى `merge/**` أو `integration/**` ينسّق Dart ويدفع commit بوت `[skip ci]` ثم `analyze --no-fatal-infos` ثم `flutter test` كاملاً (بما فيه test/architecture). PR يفحص التنسيق دون إلزام. لا Flutter محلياً ← CI هو المُصرِّف الوحيد.
 - `feature_imports_test` يعدّ `catalog` ميزة واحدة فلا يمنع الاستيراد بين catalog/products وcatalog/brands، لكن ADR-0004 وCAT-02 §1.1 يمنعانه ← يُفرض بالمراجعة وبنص البرومتات.
@@ -95,7 +95,7 @@
 | 5   | تعارض ERP30: تبقى تعديلات المستخدم، يتوقف الحفظ، وزر وحيد «إعادة تحميل وتجاهل تعديلاتي» بتأكيد                                            | لا كتابة فوق نسخة أحدث                                    |
 | 6   | المعالج عبر create_product_draft (المسار A) مع p_copy_size_groups=true وp_copy_sizes=false                                                | تُنسخ مجموعات النوع فقط؛ المستخدم يختار المقاسات صراحةً   |
 | 7   | UI-02: بعد الإنشاء لا نسخ ولا حذف تلقائي للمقاسات أبداً                                                                                   | لوحة «الحالي مقابل المقترح» في P6                         |
-| 8   | الإضافة السريعة: Adapter مسجَّل إن وُجد، وإلا push إلى شاشة CAT-07 المالكة وrefresh عند العودة؛ لا Adapters جديدة قبل اعتماد Step 0       | الحالة محفوظة لأن صفحة المنتج تبقى تحت المكدس             |
+| 8   | الإضافة السريعة للكيانات البسيطة: حوار Core داخل الشاشة عبر QuickCreateLauncher؛ لا fallback إلى Route مالك الكيان. المقاسات ومجموعاتها فقط عبر Route مستقل إلى CAT-07 مع إبقاء draft المنتج dirty واختيار العنصر الجديد بعد العودة. | يبقى المستخدم في تدفق المنتج للكيانات البسيطة، وتبقى المقاسات في شاشة إدارتها المستقلة |
 | 9   | المنتقيات: brands وcategories خادمياً بترقيم؛ types وgenders وcountries محلياً؛ التصنيفات قائمة بحث مسطحة بمسار «أب › ابن» + أساسي واحد   | لا شجرة في v1                                             |
 | 10  | SKU، سقف التوليد (200 \[يُتحقق\])، ومنفذ إلزام الوحدة (افتراضيه اختياري) كما في P7                                                        | يُسجَّل بند مفتوح للوحدة                                  |
 | 11  | المسح = إدخال لوحة مفاتيح + Enter؛ الكاميرا خارج النطاق                                                                                   | بلا adapter منصة                                          |
@@ -175,7 +175,7 @@
   10. **الصلاحية والمفاتيح وDI:** زر الإضافة السريعة داخل الحوار يظهر فقط عند `scope.canManage` وصلاحية `catalog.manage`، ويختفي في `readOnly`؛ كل النصوص في PickersKeys عربي/إنجليزي؛ سجّل من `registerPickersDi()`، ووفّر Barrel واحداً.
   11. **حدود data:** إن احتاجت المنتقيات طبقة data خاصة بها فلتكن داخل `details/pickers/data/**`، ولا تستورد من `products/data/**`. توسيع lookup الموجود نفسه يتم في ملفات `products/domain/**` و`products/data/**` مباشرة، مع إبقاء CAT-01 متوافقة؛ هذه التوسعة ليست إذناً لملفات details باستيراد products/data.
 - **اختبارات:** Repository للاستعلام والتهريب والترتيب والفلاتر والفشل؛ Cubit للـdebounce والصفحات والاختيار والـretry؛ QuickAddCoordinator للمسارات والصلاحيات؛ Widgets عبر RTL/LTR والثيمين والأحجام ولوحة المفاتيح. أضف اختباراً يغطي **كل قيمة جديدة** في تعيين الجدول/مصدر lookup المناسب. اختبار ثبات CAT-01 يثبت أن التوقيعات القديمة لم تتغير.
-- **ممنوع:** إنشاء `catalog/shared`؛ إضافة QuickCreateKind/launchers جديدة؛ بناء شاشات أو كتل المنتج؛ استيراد brands/colors/categories؛ تعديل Core إلا عند نقص لازم مع توثيق وتوافق رجعي؛ فرز أو فلترة محلية لصفحة خادمية؛ واستيراد `products/data/**` من أي ملف داخل `details/**`.
+- **ممنوع:** إنشاء `catalog/shared`؛ إضافة QuickCreateKind/launcher خارج القائمة المعتمدة في ADR-0007/0008؛ fallback إلى Route للإضافة السريعة للكيانات البسيطة؛ بناء شاشات أو كتل المنتج خارج نطاق P2؛ استيراد brands/colors/categories؛ تعديل Core خارج عقد ADR-0007/0008؛ فرز أو فلترة محلية لصفحة خادمية؛ واستيراد `products/data/**` من أي ملف داخل `details/**`.
 
 ---
 

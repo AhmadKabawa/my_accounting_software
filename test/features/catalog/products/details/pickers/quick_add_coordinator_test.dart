@@ -17,7 +17,23 @@ void main() {
     for (final kind in CatalogLookupKind.values) {
       await coordinator.add(kind);
     }
-    expect(launched, QuickCreateKind.values);
+    expect(launched, [
+      QuickCreateKind.productType,
+      QuickCreateKind.brand,
+      QuickCreateKind.country,
+      QuickCreateKind.category,
+      QuickCreateKind.gender,
+      QuickCreateKind.color,
+      QuickCreateKind.unit,
+      QuickCreateKind.ageGroup,
+      QuickCreateKind.season,
+      QuickCreateKind.collection,
+      QuickCreateKind.sport,
+      QuickCreateKind.tag,
+      QuickCreateKind.material,
+      QuickCreateKind.fabricType,
+      QuickCreateKind.careInstruction,
+    ]);
   });
 
   test('does not expose quick add without catalog.manage', () async {
