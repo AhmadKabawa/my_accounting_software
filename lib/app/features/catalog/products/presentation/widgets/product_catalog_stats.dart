@@ -52,7 +52,7 @@ class ProductCatalogStats extends StatelessWidget {
                 ],
               ),
               if (state.hasError) ...[
-                const SizedBox(height: 8),
+                context.ui.spacing.gap(AppSpacing.sm),
                 AppText(
                   ProductsKeys.statsUnavailable,
                   type: AppTextType.labelSmall,
