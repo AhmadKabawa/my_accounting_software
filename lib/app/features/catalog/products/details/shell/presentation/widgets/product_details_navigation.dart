@@ -97,7 +97,7 @@ class ProductDetailsStageNavigation extends StatelessWidget {
     );
     return SizedBox(
       height: context.ui.size.height(AppComponentSize.hitArea),
-      child: ScreenEngine.isMobile(context)
+      child: !ScreenEngine.isDesktop(context)
           ? SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: buttons,
@@ -114,6 +114,7 @@ class ProductDetailsStageNavigation extends StatelessWidget {
     final label = _StageLabel(
       label: stages[stage.index],
       dirty: dirtyStages.contains(stage),
+      selected: stage == selected,
     );
     final child = stage == selected
         ? FilledButton(onPressed: () => onSelected(stage), child: label)
@@ -128,10 +129,15 @@ class ProductDetailsStageNavigation extends StatelessWidget {
 }
 
 class _StageLabel extends StatelessWidget {
-  const _StageLabel({required this.label, required this.dirty});
+  const _StageLabel({
+    required this.label,
+    required this.dirty,
+    required this.selected,
+  });
 
   final AppKey label;
   final bool dirty;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -142,6 +148,7 @@ class _StageLabel extends StatelessWidget {
         child: AppText(
           label,
           type: AppTextType.labelLarge,
+          color: selected ? context.ui.theme.colors.onPrimary : null,
           maxLines: 1,
           useEllipsis: true,
         ),
