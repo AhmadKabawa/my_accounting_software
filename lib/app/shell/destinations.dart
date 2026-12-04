@@ -74,7 +74,7 @@ const appDestinations = [
           group: CatalogHubKeys.groupProductDefinition,
           label: ProductsKeys.title,
           icon: AppIcons.products,
-          path: ProductsRoutes.products.path,
+          path: '/catalog/products',
         ),
         NavBarChild(
           group: CatalogHubKeys.groupProductDefinition,
