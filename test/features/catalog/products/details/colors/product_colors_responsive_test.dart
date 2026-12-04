@@ -141,7 +141,7 @@ void main() {
     // Cubit closes its own stream subscription to the preview hub.
     await Future<void>.delayed(Duration.zero);
     final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
-    await cubit.close();
-    await hub.close();
+    await cubit.close().timeout(const Duration(seconds: 15));
+    await hub.close().timeout(const Duration(seconds: 15));
   });
 }
