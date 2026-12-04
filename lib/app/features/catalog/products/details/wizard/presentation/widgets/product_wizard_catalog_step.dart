@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_lookup_picker/app_lookup_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
@@ -140,18 +141,33 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     onPressed: state.isBusy ? null : genders.load,
                   ),
                 ),
-              LookupMultiPicker(
+              AppLookupPicker<CatalogLookup>(
                 options: lookupState.items,
-                selectedIds: state.genderIds,
-                onChanged: wizard.setGenders,
+                selectedValues: lookupState.items
+                    .where((item) => state.genderIds.contains(item.id))
+                    .toSet(),
+                labelKey: PickersKeys.search,
+                optionLabel: (item) => item.name,
+                optionSubtitle: (item) => item.code,
+                mode: AppLookupSelectionMode.multiple,
+                onMultiChanged: (items) =>
+                    wizard.setGenders(items.map((item) => item.id).toSet()),
+                onQueryChanged: genders.searchImmediately,
+                filterLocally: false,
+                loading:
+                    lookupState.status == LookupPickerStatus.loading ||
+                    lookupState.status == LookupPickerStatus.loadingMore,
+                errorKey: lookupState.status == LookupPickerStatus.error
+                    ? PickersKeys.loadFailed
+                    : null,
                 enabled: !state.isBusy,
-                addAction: addAction(CatalogLookupKind.genders, genders, (
+                onAddNew: addAction(CatalogLookupKind.genders, genders, (
                   value,
                 ) {
                   if (value != null) {
                     wizard.setGenders({...state.genderIds, value.id});
                   }
-                })?.call(context),
+                }),
               ),
             ],
           );
