@@ -163,8 +163,16 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
         delete: (cubit, items) => cubit.deleteBulk(items),
       ),
       flows: CrudFlowsConfig<CatalogSize, SizesListCubit>(
-        showEditor: (context, {item, duplicate = false}) =>
-            showSizeEditor(context, sizeGroupId: groupId, size: item),
+        showEditor: (context, {item, duplicate = false}) => showSizeEditor(
+          context,
+          sizeGroupId: groupId,
+          size: item,
+          onCreated: item == null || duplicate
+              ? (created) => labels?.onResult?.call(
+                  SizeManagementResult(sizeId: created.id),
+                )
+              : null,
+        ),
         onSaved: (cubit, {required isNew}) => cubit.onSaved(isNew: isNew),
         itemLabel: (size) => size.name,
         delete: (cubit, size) => cubit.delete(size),

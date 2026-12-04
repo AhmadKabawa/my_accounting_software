@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -14,6 +15,7 @@ Future<bool?> showSizeGroupEditor(
   required int sizeSystemId,
   required List<GenderOption> genders,
   SizeGroup? group,
+  ValueChanged<SizeGroup>? onCreated,
 }) => showAppFormDialog<bool>(
   context,
   (_) => BlocProvider(
@@ -22,6 +24,7 @@ Future<bool?> showSizeGroupEditor(
       sizeSystemId: sizeSystemId,
       genders: genders,
       group: group,
+      onCreated: onCreated,
     ),
   ),
 );

@@ -63,6 +63,7 @@ void _openSizes(
     extra: SizeRouteContext(
       systemName: labels?.systemName,
       groupName: group.name,
+      onResult: labels?.onResult,
     ),
   );
 }
@@ -209,6 +210,11 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
           sizeSystemId: systemId,
           genders: context.read<GenderOptionsCubit>().state.genders,
           group: item,
+          onCreated: item == null || duplicate
+              ? (created) => labels?.onResult?.call(
+                  SizeManagementResult(groupId: created.id),
+                )
+              : null,
         ),
         onSaved: (cubit, {required isNew}) => cubit.onSaved(isNew: isNew),
         itemLabel: (group) => group.name,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/entity/gender_option.dart';
@@ -15,11 +16,13 @@ class SizeGroupEditorDialog extends StatefulWidget {
     required this.sizeSystemId,
     required this.genders,
     this.group,
+    this.onCreated,
   });
 
   final int sizeSystemId;
   final List<GenderOption> genders;
   final SizeGroup? group;
+  final ValueChanged<SizeGroup>? onCreated;
 
   @override
   State<SizeGroupEditorDialog> createState() => _SizeGroupEditorDialogState();
@@ -95,6 +98,11 @@ class _SizeGroupEditorDialogState extends State<SizeGroupEditorDialog> {
           ),
         },
         onSave: _save,
+        onSuccess: (effect) {
+          if (effect case SizeGroupSavedEffect(:final group)) {
+            widget.onCreated?.call(group);
+          }
+        },
         extraDirty: _extraDirty,
         onReset: () {
           if (_extraDirty) {

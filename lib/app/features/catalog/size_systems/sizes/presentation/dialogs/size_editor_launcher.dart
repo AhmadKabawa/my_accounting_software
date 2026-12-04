@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -10,10 +11,15 @@ Future<bool?> showSizeEditor(
   BuildContext context, {
   required int sizeGroupId,
   CatalogSize? size,
+  ValueChanged<CatalogSize>? onCreated,
 }) => showAppFormDialog<bool>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<SizeFormCubit>(),
-    child: SizeEditorDialog(sizeGroupId: sizeGroupId, size: size),
+    child: SizeEditorDialog(
+      sizeGroupId: sizeGroupId,
+      size: size,
+      onCreated: onCreated,
+    ),
   ),
 );
