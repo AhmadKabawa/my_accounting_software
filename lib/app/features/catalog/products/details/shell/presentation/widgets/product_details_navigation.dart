@@ -153,9 +153,10 @@ class _StageLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Flexible(child: AppText(label, type: AppTextType.labelLarge)),
+      AppText(label, type: AppTextType.labelLarge),
       if (dirty) ...[
         AppIcon(
           AppIcons.warning,
