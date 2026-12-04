@@ -40,7 +40,6 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
     this.enabled = true,
     this.readOnly = false,
     this.clearable = true,
-    this.onAddNew,
     this.allOptionLabel,
     this.mode = SearchableDropdownMode.autocomplete,
     this.deferPanelRefresh = false,
@@ -67,7 +66,6 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
   /// Shows a clear button that calls [onChanged] with null. Set false for a
   /// field that must always hold a value.
   final bool clearable;
-  final WidgetBuilder? onAddNew;
 
   /// Optional localized label for the null selection. Panel mode defaults to
   /// [CatalogUiKeys.allOptions] when this override is omitted.
@@ -322,7 +320,6 @@ class _SearchableDropdownState<T extends Object>
               ),
             ),
           ),
-          if (widget.onAddNew != null) widget.onAddNew!(context),
         ],
       );
     }
@@ -557,8 +554,7 @@ class _SearchableDropdownState<T extends Object>
                   selectedValue: widget.value,
                   filterLocally: widget.filterLocally,
                   onQueryChanged: widget.onQueryChanged == null ? null : _query,
-                  onAddNew: widget.onAddNew,
-                  onRetry: widget.onRetry,
+                          onRetry: widget.onRetry,
                   onDismiss: _dismissDesktopPanel,
                   onSelect: (value) =>
                       _dismissDesktopPanel(_PickerSelection<T>(value: value)),
@@ -869,8 +865,6 @@ class _MobileSearchPickerState<T extends Object>
                                   ),
                                 ),
                               ),
-                            if (widget.onAddNew != null)
-                              widget.onAddNew!(context),
                           ],
                         ),
                 ),
@@ -1118,8 +1112,6 @@ class _PanelSearchPickerState<T extends Object>
                                   active: activeIndex == index + allCount,
                                   onTap: () => widget.onSelect(options[index]),
                                 ),
-                              if (widget.onAddNew != null)
-                                widget.onAddNew!(context),
                             ],
                           ),
                   ),
