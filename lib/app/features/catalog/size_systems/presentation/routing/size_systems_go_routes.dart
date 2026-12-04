@@ -19,9 +19,12 @@ List<RouteBase> buildSizeSystemsGoRoutes({
         catalogAccessRedirect(accessCubit, isAuthenticated, context, state),
     pageBuilder: (context, state) => NoTransitionPage(
       child: SizeSystemsScreen(
-        labels: state.extra is SizeRouteContext
-            ? state.extra as SizeRouteContext
-            : null,
+        labels: switch (state.extra) {
+          final CatalogSizeManagementSession session =>
+            SizeRouteContext(session: session),
+          final SizeRouteContext context => context,
+          _ => null,
+        },
       ),
     ),
   ),
