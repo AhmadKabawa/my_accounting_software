@@ -107,8 +107,8 @@ class ProductDetailsStageNavigation extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
                   end: stage == ProductStage.review
-                      ? AppSpacing.none
-                      : AppSpacing.sm,
+                      ? context.ui.spacing.none
+                      : context.ui.spacing.sm,
                 ),
                 child: _stageButton(context, stages, stage),
               ),
