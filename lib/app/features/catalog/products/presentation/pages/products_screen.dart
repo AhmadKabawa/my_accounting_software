@@ -216,15 +216,15 @@ class ProductsScreen extends StatelessWidget {
                   labelKey: ProductsKeys.createdAt,
                   sortKey: 'createdAt',
                   priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (_, item) =>
-                      AppText.raw(_dateLabel(item.createdAt)),
+                  cellBuilder: (context, item) =>
+                      AppText.raw(_dateLabel(item.createdAt, ProductsKeys.unavailable.tr(context: context))),
                 ),
                 DataTableColumn(
                   labelKey: ProductsKeys.updatedAt,
                   sortKey: 'updatedAt',
                   priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (_, item) =>
-                      AppText.raw(_dateLabel(item.updatedAt)),
+                  cellBuilder: (context, item) =>
+                      AppText.raw(_dateLabel(item.updatedAt, ProductsKeys.unavailable.tr(context: context))),
                 ),
                 DataTableColumn(
                   labelKey: ProductsKeys.variants,
@@ -279,8 +279,8 @@ ProductsKeys _productFilterStatusKey(ProductStatusFilter status) =>
       ProductStatusFilter.archived => ProductsKeys.archived,
     };
 
-String _dateLabel(DateTime? value) {
-  if (value == null) return ProductsKeys.unavailable.en;
+String _dateLabel(DateTime? value, String unavailable) {
+  if (value == null) return unavailable;
   final local = value.toLocal();
   final month = local.month.toString().padLeft(2, '0');
   final day = local.day.toString().padLeft(2, '0');
