@@ -113,6 +113,7 @@ class ProductsScreen extends StatelessWidget {
           },
         ),
         filterControls: (slot) => ProductsFilterControls.controls(
+          context: slot.context,
           query: slot.state.query,
           cubit: slot.cubit,
         ),
