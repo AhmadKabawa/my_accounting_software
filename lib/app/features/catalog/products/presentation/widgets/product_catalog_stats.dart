@@ -26,26 +26,38 @@ class ProductCatalogStats extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 12,
                 children: [
-              for (final entry in values)
-                SizedBox(
-                  width: 172,
-                  child: AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(entry.$1, type: AppTextType.labelMedium),
-                        const SizedBox(height: 8),
-                        AppText.raw(
-                          state.loading
-                              ? '—'
-                              : entry.$2?.toString() ?? '—',
-                          type: AppTextType.titleSmall,
-                          weight: FontWeight.w700,
+                  for (final entry in values)
+                    SizedBox(
+                      width: 172,
+                      child: AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppText(
+                              entry.$1,
+                              type: AppTextType.labelSmall,
+                            ),
+                            const SizedBox(height: 8),
+                            AppText.raw(
+                              state.loading
+                                  ? '—'
+                                  : entry.$2?.toString() ?? '—',
+                              type: AppTextType.titleSmall,
+                              weight: FontWeight.w700,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                ],
+              ),
+              if (state.hasError) ...[
+                const SizedBox(height: 8),
+                AppText(
+                  ProductsKeys.statsUnavailable,
+                  type: AppTextType.labelSmall,
                 ),
+              ],
             ],
           );
         },
