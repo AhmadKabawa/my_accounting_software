@@ -98,64 +98,69 @@ class AppPaginationBar extends StatelessWidget {
       runSpacing: context.ui.spacing.sm,
       children: [
         summary,
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: context.ui.spacing.xs,
-          runSpacing: context.ui.spacing.xs,
-          children: [
-            if (onPageSizeChanged != null)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppText(
-                    CatalogUiKeys.rowsPerPage,
-                    type: AppTextType.bodySmall,
-                    color: context.ui.theme.colors.onSurfaceVariant,
-                  ),
-                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                  SizedBox(
-                    width: context.ui.size.width(
-                      AppComponentSize.pageSizeControlWidth,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (onPageSizeChanged != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppText(
+                      CatalogUiKeys.rowsPerPage,
+                      type: AppTextType.bodySmall,
+                      color: context.ui.theme.colors.onSurfaceVariant,
                     ),
-                    child: SearchableDropdown<int>(
-                      options: AppConfig.pageSizeOptions,
-                      labelKey: CatalogUiKeys.rowsPerPage,
-                      optionLabel: (value) => value.toString(),
-                      value: pageSize,
-                      clearable: false,
-                      showLabel: false,
-                      showAllOption: false,
-                      searchable: false,
-                      mode: SearchableDropdownMode.panel,
-                      onChanged: (value) {
-                        if (value != null) onPageSizeChanged!(value);
-                      },
+                    context.ui.spacing.gap(
+                      AppSpacing.xs,
+                      axis: Axis.horizontal,
                     ),
-                  ),
-                ],
-              ),
-            if (showNumbers) ...[
-              _PageButton.icon(
-                icon: AppIcons.chevronStart,
-                label: CatalogUiKeys.previousPage,
-                onTap: page > 1 ? () => onPageChanged!(page - 1) : null,
-              ),
-              for (final item in paginationItems(page, _lastPage))
-                item == null
-                    ? const _Ellipsis()
-                    : _PageButton.number(
-                        number: item,
-                        selected: item == page,
-                        onTap: () => onPageChanged!(item),
+                    SizedBox(
+                      width: context.ui.size.width(
+                        AppComponentSize.pageSizeControlWidth,
                       ),
-              _PageButton.icon(
-                icon: AppIcons.chevronEnd,
-                label: CatalogUiKeys.nextPage,
-                onTap: page < _lastPage ? () => onPageChanged!(page + 1) : null,
-              ),
+                      child: SearchableDropdown<int>(
+                        options: AppConfig.pageSizeOptions,
+                        labelKey: CatalogUiKeys.rowsPerPage,
+                        optionLabel: (value) => value.toString(),
+                        value: pageSize,
+                        clearable: false,
+                        showLabel: false,
+                        showAllOption: false,
+                        searchable: false,
+                        mode: SearchableDropdownMode.panel,
+                        onChanged: (value) {
+                          if (value != null) onPageSizeChanged!(value);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              if (showNumbers) ...[
+                _PageButton.icon(
+                  icon: AppIcons.chevronStart,
+                  label: CatalogUiKeys.previousPage,
+                  onTap: page > 1 ? () => onPageChanged!(page - 1) : null,
+                ),
+                for (final item in paginationItems(page, _lastPage))
+                  item == null
+                      ? const _Ellipsis()
+                      : _PageButton.number(
+                          number: item,
+                          selected: item == page,
+                          onTap: () => onPageChanged!(item),
+                        ),
+                _PageButton.icon(
+                  icon: AppIcons.chevronEnd,
+                  label: CatalogUiKeys.nextPage,
+                  onTap: page < _lastPage ? () => onPageChanged!(page + 1) : null,
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
+        )
       ],
     );
   }
