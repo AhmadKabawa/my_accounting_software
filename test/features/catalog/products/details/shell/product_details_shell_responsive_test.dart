@@ -43,7 +43,7 @@ void main() {
               );
               expect(find.byType(FilledButton), findsOneWidget);
               expect(find.byType(OutlinedButton), findsNWidgets(4));
-              if (width < 600) {
+              if (width < 1200) {
                 expect(
                   find.byWidgetPredicate(
                     (widget) =>
