@@ -296,7 +296,7 @@ class ProductsScreen extends StatelessWidget {
             permission: const Permission('catalog.manage'),
             onRun: () => Clipboard.setData(
               ClipboardData(
-                text: selected.map((product) => product.name).join('\\n'),
+                text: selected.map((product) => product.name).join('\n'),
               ),
             ),
           ),
