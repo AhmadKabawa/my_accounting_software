@@ -43,6 +43,8 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
     this.allOptionLabel,
     this.mode = SearchableDropdownMode.autocomplete,
     this.deferPanelRefresh = false,
+    this.searchable,
+    this.showAllOption = true,
   });
 
   final List<T> options;
@@ -72,6 +74,12 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
   /// `panel` shows the selected value in a trigger and opens a dedicated picker.
   final SearchableDropdownMode mode;
   final bool deferPanelRefresh;
+
+  /// In panel mode, null shows search only when there are more than seven options.
+  final bool? searchable;
+
+  /// Whether panel mode includes a null/All selection at the top.
+  final bool showAllOption;
 
   @override
   State<SearchableDropdown<T>> createState() => _SearchableDropdownState<T>();
@@ -424,6 +432,8 @@ class _SearchableDropdownState<T extends Object>
             optionSubtitle: widget.optionSubtitle,
             emptyKey: widget.emptyKey,
             allOptionLabel: widget.allOptionLabel ?? CatalogUiKeys.allOptions,
+            showAllOption: widget.showAllOption,
+            searchable: widget.searchable ?? widget.options.length > 7,
             selectedValue: widget.value,
             filterLocally: widget.filterLocally,
             onQueryChanged: widget.onQueryChanged == null ? null : _query,
@@ -509,6 +519,8 @@ class _SearchableDropdownState<T extends Object>
                   emptyKey: widget.emptyKey,
                   allOptionLabel:
                       widget.allOptionLabel ?? CatalogUiKeys.allOptions,
+                  showAllOption: widget.showAllOption,
+                  searchable: widget.searchable ?? widget.options.length > 7,
                   selectedValue: widget.value,
                   filterLocally: widget.filterLocally,
                   onQueryChanged: widget.onQueryChanged == null ? null : _query,
@@ -854,6 +866,8 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
     required this.selectedValue,
     this.optionSubtitle,
     required this.allOptionLabel,
+    required this.showAllOption,
+    required this.searchable,
     this.onQueryChanged,
     this.onAddNew,
   });
@@ -864,6 +878,8 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
   final String? Function(T)? optionSubtitle;
   final AppKey emptyKey;
   final AppKey allOptionLabel;
+  final bool showAllOption;
+  final bool searchable;
   final T? selectedValue;
   final bool filterLocally;
   final ValueChanged<String>? onQueryChanged;
@@ -879,6 +895,7 @@ class _PanelSearchPickerState<T extends Object>
     extends State<_PanelSearchPicker<T>> {
   final _controller = TextEditingController();
   final _searchFocus = FocusNode();
+  final _panelFocus = FocusNode();
   String _query = '';
   int _activeIndex = 0;
   bool _selectionMade = false;
@@ -887,13 +904,14 @@ class _PanelSearchPickerState<T extends Object>
   void dispose() {
     _controller.dispose();
     _searchFocus.dispose();
+    _panelFocus.dispose();
     super.dispose();
   }
 
   void _selectActive(List<T> options) {
     if (_selectionMade) return;
-    const allCount = 1;
-    if (_activeIndex == 0) {
+    final allCount = widget.showAllOption ? 1 : 0;
+    if (widget.showAllOption && _activeIndex == 0) {
       _selectionMade = true;
       widget.onSelect(null);
       return;
@@ -907,7 +925,7 @@ class _PanelSearchPickerState<T extends Object>
 
   KeyEventResult _handleKey(FocusNode _, KeyEvent event, List<T> options) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final count = options.length + 1;
+    final count = options.length + (widget.showAllOption ? 1 : 0);
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       widget.onDismiss();
       return KeyEventResult.handled;
@@ -948,12 +966,14 @@ class _PanelSearchPickerState<T extends Object>
                   })
                   .toList(growable: false)
             : data.options;
-        const allCount = 1;
+        final allCount = widget.showAllOption ? 1 : 0;
         final count = options.length + allCount;
         if (_activeIndex >= count && count > 0) _activeIndex = count - 1;
 
         return Focus(
           key: const ValueKey('searchable-dropdown-panel'),
+          focusNode: _panelFocus,
+          autofocus: !widget.searchable,
           onKeyEvent: (node, event) => _handleKey(node, event, options),
           child: SafeArea(
             child: Padding(
@@ -961,7 +981,7 @@ class _PanelSearchPickerState<T extends Object>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AppTextField(
+                  if (widget.searchable) AppTextField(
                     labelKey: widget.labelKey,
                     controller: _controller,
                     focusNode: _searchFocus,
@@ -994,7 +1014,8 @@ class _PanelSearchPickerState<T extends Object>
                             },
                           ),
                   ),
-                  context.ui.spacing.gap(AppSpacing.sm),
+                  if (widget.searchable)
+                    context.ui.spacing.gap(AppSpacing.sm),
                   Expanded(
                     child: data.errorKey != null
                         ? InlineBanner(
@@ -1006,13 +1027,14 @@ class _PanelSearchPickerState<T extends Object>
                         : ListView(
                             padding: EdgeInsets.zero,
                             children: [
-                              _tile(
-                                context,
-                                widget.allOptionLabel.tr(context: context),
-                                selected: widget.selectedValue == null,
-                                active: _activeIndex == 0,
-                                onTap: () => widget.onSelect(null),
-                              ),
+                              if (widget.showAllOption)
+                                _tile(
+                                  context,
+                                  widget.allOptionLabel.tr(context: context),
+                                  selected: widget.selectedValue == null,
+                                  active: _activeIndex == 0,
+                                  onTap: () => widget.onSelect(null),
+                                ),
                               if (options.isEmpty && _query.trim().isNotEmpty)
                                 Padding(
                                   padding: context.ui.padding.all(
