@@ -56,7 +56,7 @@ void main() {
   testWidgets(
     'multi panel closes when its trigger leaves the scroll viewport',
     (tester) async {
-      setScreenSize(tester, const Size(400, 400));
+      setScreenSize(tester, const Size(1200, 900));
       const scrollKey = Key('picker-scroll');
       await tester.pumpWidget(
         buildTestApp(
