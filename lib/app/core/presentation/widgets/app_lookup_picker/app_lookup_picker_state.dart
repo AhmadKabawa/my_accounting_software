@@ -32,10 +32,17 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
     if (oldWidget.selectedValues != widget.selectedValues ||
         oldWidget.options != widget.options ||
         oldWidget.selectedItems != widget.selectedItems) {
-      _summaryController.text = widget.displaySummary(context);
-      _entry?.markNeedsBuild();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _summaryController.text = widget.displaySummary(context);
+        _entry?.markNeedsBuild();
+      });
     }
-    if (!widget.enabled || widget.readOnly) _closePanel();
+    if (!widget.enabled || widget.readOnly) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _closePanel();
+      });
+    }
   }
 
   @override
