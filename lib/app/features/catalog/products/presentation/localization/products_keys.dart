@@ -27,6 +27,7 @@ enum ProductsKeys implements AppKey {
   variants(ar: 'المتغيرات', en: 'Variants'),
   unavailable(ar: 'غير متاح', en: 'Unavailable'),
   variantCountLabel(ar: '{count} متغير', en: '{count} variants'),
+  colorCountLabel(ar: '{count} لون', en: '{count} colors'),
   draft(ar: 'مسودة', en: 'Draft'),
   published(ar: 'منشور', en: 'Published'),
   archived(ar: 'مؤرشف', en: 'Archived'),
