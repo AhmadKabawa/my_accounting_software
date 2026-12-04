@@ -30,6 +30,7 @@ class ProductFilterLookupsCubit
     emit(
       state.copyWith(
         loading: true,
+        brandsLoading: true,
         clearProductTypeError: true,
         clearBrandError: true,
       ),
@@ -65,7 +66,7 @@ class ProductFilterLookupsCubit
     emit(
       ProductFilterLookupsState(
         loading: false,
-        brandsLoading: state.brandsLoading,
+        brandsLoading: brandResultIsCurrent ? false : state.brandsLoading,
         productTypes: types,
         brands: brandResultIsCurrent ? brands : state.brands,
         productTypeError: typeError,
