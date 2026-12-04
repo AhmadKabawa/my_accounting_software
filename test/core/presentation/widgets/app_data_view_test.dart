@@ -49,6 +49,7 @@ void main() {
     VoidCallback? onRetry,
     ValueChanged<DataTableSort>? onSort,
     ValueChanged<int>? onPageChanged,
+    ValueChanged<int>? onPageSizeChanged,
     ValueChanged<Set<Object>>? onSelectionChanged,
     Set<Object> selectedIds = const {},
     ValueChanged<String>? onRowActivated,
@@ -83,6 +84,7 @@ void main() {
                     onSort: onSort,
                     sortKey: 'name',
                     onPageChanged: onPageChanged,
+                    onPageSizeChanged: onPageSizeChanged,
                     selectedIds: selectedIds,
                     onSelectionChanged: onSelectionChanged,
                     onRowActivated: onRowActivated,
@@ -181,6 +183,25 @@ void main() {
     test('near the end', () {
       expect(paginationItems(20, 20), [1, null, 19, 20]);
     });
+  });
+
+  testWidgets('rows-per-page is a compact non-searchable panel selector', (tester) async {
+    int? selectedPageSize;
+    await pump(
+      tester,
+      onPageSizeChanged: (value) => selectedPageSize = value,
+    );
+
+    expect(find.text('Rows per page'), findsOneWidget);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+
+    expect(find.text('All'), findsNothing);
+    expect(find.text('Search'), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.tap(find.text('50').last);
+    await tester.pumpAndSettle();
+    expect(selectedPageSize, 50);
   });
 
   group('responsive matrix (one source of the screen type)', () {
