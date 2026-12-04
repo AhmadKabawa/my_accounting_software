@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
@@ -9,6 +10,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -263,6 +266,15 @@ class ProductsScreen extends StatelessWidget {
               labels: const CrudLabels(edit: ProductsKeys.productName),
               cardBuilder: (_, item) => ProductCard(item),
               gridBuilder: (_, item) => ProductCard(item),
+              extraRowActions: (context, product) => [
+                AppRowAction(
+                  icon: AppIcons.visibility,
+                  labelKey: ProductsKeys.viewDetails,
+                  onPressed: () => context.push(
+                    ProductsRoutes.productDetailsPath(product.id),
+                  ),
+                ),
+              ],
               icon: AppIcons.brands,
               emptyTitleKey: ProductsKeys.empty,
               emptyDescriptionKey: ProductsKeys.emptyDescription,
@@ -277,11 +289,23 @@ class ProductsScreen extends StatelessWidget {
                 }
               },
             ),
+        extraBulkActions: (slot, selected) => [
+          BulkAction(
+            labelKey: ProductsKeys.copySelected,
+            icon: AppIcons.copy,
+            permission: const Permission('catalog.manage'),
+            onRun: () => Clipboard.setData(
+              ClipboardData(
+                text: selected.map((product) => product.name).join('\\n'),
+              ),
+            ),
+          ),
+        ],
         capabilities: const CrudCapabilities(
           showAddAction: true,
           showRowActions: false,
           duplicate: false,
-          bulkSelection: false,
+          bulkSelection: true,
         ),
       );
 
