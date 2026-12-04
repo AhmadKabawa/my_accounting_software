@@ -11,6 +11,9 @@ class ProductModel {
     this.productTypeName,
     this.primaryCategoryName,
     this.variantCount,
+    this.colorCount,
+    this.createdAt,
+    this.updatedAt,
     this.primaryImageUrl,
   });
 
@@ -22,6 +25,9 @@ class ProductModel {
   final String? productTypeName;
   final String? primaryCategoryName;
   final int? variantCount;
+  final int? colorCount;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
   final String? primaryImageUrl;
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -36,6 +42,7 @@ class ProductModel {
     final categories = _firstMap(json['product_categories']);
     final category = _firstMap(categories?['categories']);
     final variants = _firstMap(json['product_variants']);
+    final colors = _firstMap(json['product_colors']);
     final image = _firstMap(json['product_images']);
 
     return ProductModel(
@@ -47,6 +54,9 @@ class ProductModel {
       productTypeName: _string(_firstMap(json['product_types'])?['name']),
       primaryCategoryName: _string(category?['name']),
       variantCount: _integer(variants?['count']),
+      colorCount: _integer(colors?['count']),
+      createdAt: _dateTime(json['created_at']),
+      updatedAt: _dateTime(json['updated_at']),
       primaryImageUrl: ProductImageUrlResolver.resolve(
         _string(image?['image_url']),
       ),
@@ -67,6 +77,9 @@ class ProductModel {
   static int? _integer(Object? value) =>
       value is num ? value.toInt() : int.tryParse(value?.toString() ?? '');
 
+  static DateTime? _dateTime(Object? value) =>
+      value is String ? DateTime.tryParse(value) : null;
+
   static ProductStatus _status(String? value) => switch (value) {
     'draft' => ProductStatus.draft,
     'published' => ProductStatus.published,
@@ -83,6 +96,9 @@ class ProductModel {
     productTypeName: productTypeName,
     primaryCategoryName: primaryCategoryName,
     variantCount: variantCount,
+    colorCount: colorCount,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
     primaryImageUrl: primaryImageUrl,
   );
 }
