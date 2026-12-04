@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.d
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -46,6 +47,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
     this.searchable,
     this.showAllOption = true,
     this.showLabel = true,
+    this.onRetry,
   });
 
   final List<T> options;
@@ -82,6 +84,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
   /// Whether panel mode includes a null/All selection at the top.
   final bool showAllOption;
   final bool showLabel;
+  final VoidCallback? onRetry;
 
   @override
   State<SearchableDropdown<T>> createState() => _SearchableDropdownState<T>();
@@ -441,6 +444,7 @@ class _SearchableDropdownState<T extends Object>
             filterLocally: widget.filterLocally,
             onQueryChanged: widget.onQueryChanged == null ? null : _query,
             onAddNew: widget.onAddNew,
+            onRetry: widget.onRetry,
             onDismiss: () => Navigator.of(sheetContext).maybePop(),
             onSelect: (value) => Navigator.of(
               sheetContext,
@@ -528,6 +532,7 @@ class _SearchableDropdownState<T extends Object>
                   filterLocally: widget.filterLocally,
                   onQueryChanged: widget.onQueryChanged == null ? null : _query,
                   onAddNew: widget.onAddNew,
+                  onRetry: widget.onRetry,
                   onDismiss: _dismissDesktopPanel,
                   onSelect: (value) =>
                       _dismissDesktopPanel(_PickerSelection<T>(value: value)),
@@ -717,6 +722,7 @@ class _MobileSearchPicker<T extends Object> extends StatefulWidget {
     this.optionSubtitle,
     this.onQueryChanged,
     this.onAddNew,
+    this.onRetry,
   });
   final ValueListenable<_PickerData<T>> data;
   final AppKey labelKey;
@@ -887,6 +893,7 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
   final bool filterLocally;
   final ValueChanged<String>? onQueryChanged;
   final WidgetBuilder? onAddNew;
+  final VoidCallback? onRetry;
   final ValueChanged<T?> onSelect;
   final VoidCallback onDismiss;
 
@@ -1021,9 +1028,24 @@ class _PanelSearchPickerState<T extends Object>
                   if (widget.searchable) context.ui.spacing.gap(AppSpacing.sm),
                   Expanded(
                     child: data.errorKey != null
-                        ? InlineBanner(
-                            messageKey: data.errorKey!,
-                            variant: InlineBannerVariant.error,
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              InlineBanner(
+                                messageKey: data.errorKey!,
+                                variant: InlineBannerVariant.error,
+                              ),
+                              if (widget.onRetry != null)
+                                Padding(
+                                  padding: context.ui.padding.all(AppSpacing.sm),
+                                  child: AppButton(
+                                    CatalogUiKeys.retry,
+                                    size: AppButtonSize.small,
+                                    variant: AppButtonVariant.outlined,
+                                    onPressed: widget.onRetry,
+                                  ),
+                                ),
+                            ],
                           )
                         : data.loading
                         ? const AppSkeleton.block()
