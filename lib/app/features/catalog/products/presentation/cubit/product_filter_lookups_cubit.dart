@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_state.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
 class ProductFilterLookupsCubit
     extends BaseCubit<ProductFilterLookupsState, Never> {
@@ -34,65 +35,89 @@ class ProductFilterLookupsCubit
       ),
     );
 
-    final typeFuture = _getLookup(CatalogLookupKind.productTypes);
-    final brandFuture = _searchLookup(
-      CatalogLookupKind.brands,
-      const LookupQuery(),
-    );
-    final typeResult = await typeFuture;
-    final brandResult = await brandFuture;
-    if (isClosed || version != _loadVersion) return;
+    try {
+      final typeFuture = _getLookup(CatalogLookupKind.productTypes);
+      final brandFuture = _searchLookup(
+        CatalogLookupKind.brands,
+        const LookupQuery(),
+      );
+      final typeResult = await typeFuture;
+      final brandResult = await brandFuture;
+      if (isClosed || version != _loadVersion) return;
 
-    final types = typeResult.fold<List<CatalogLookup>>(
-      (_) => const [],
-      (items) => items,
-    );
-    final brands = brandResult.fold<List<CatalogLookup>>(
-      (_) => const [],
-      (page) => page.items,
-    );
-    final typeError = typeResult.fold<AppKey?>(
-      (failure) => failure.messageKey,
-      (_) => null,
-    );
-    final brandError = brandResult.fold<AppKey?>(
-      (failure) => failure.messageKey,
-      (_) => null,
-    );
-    final brandResultIsCurrent = brandVersionAtStart == _brandRequestVersion;
+      final types = typeResult.fold<List<CatalogLookup>>(
+        (_) => const [],
+        (items) => items,
+      );
+      final brands = brandResult.fold<List<CatalogLookup>>(
+        (_) => const [],
+        (page) => page.items,
+      );
+      final typeError = typeResult.fold<AppKey?>(
+        (failure) => failure.messageKey,
+        (_) => null,
+      );
+      final brandError = brandResult.fold<AppKey?>(
+        (failure) => failure.messageKey,
+        (_) => null,
+      );
+      final brandResultIsCurrent = brandVersionAtStart == _brandRequestVersion;
 
-    emit(
-      ProductFilterLookupsState(
-        loading: false,
-        brandsLoading: brandResultIsCurrent ? false : state.brandsLoading,
-        productTypes: types,
-        brands: brandResultIsCurrent ? brands : state.brands,
-        productTypeError: typeError,
-        brandError: brandResultIsCurrent ? brandError : state.brandError,
-      ),
-    );
-    _loaded = true;
+      emit(
+        ProductFilterLookupsState(
+          loading: false,
+          brandsLoading: brandResultIsCurrent ? false : state.brandsLoading,
+          productTypes: types,
+          brands: brandResultIsCurrent ? brands : state.brands,
+          productTypeError: typeError,
+          brandError: brandResultIsCurrent ? brandError : state.brandError,
+        ),
+      );
+      _loaded = true;
+    } catch (_) {
+      if (isClosed || version != _loadVersion) return;
+      emit(
+        state.copyWith(
+          loading: false,
+          brandsLoading: false,
+          productTypeError: ProductsKeys.lookupError,
+          brandError: ProductsKeys.lookupError,
+        ),
+      );
+      _loaded = true;
+    }
+
   }
 
   Future<void> searchBrands(String search) async {
     if (isClosed) return;
     final version = ++_brandRequestVersion;
     emit(state.copyWith(brandsLoading: true, clearBrandError: true));
-    final result = await _searchLookup(
-      CatalogLookupKind.brands,
-      LookupQuery(search: search),
-    );
-    if (isClosed || version != _brandRequestVersion) return;
-    emit(
-      state.copyWith(
-        brandsLoading: false,
-        brands: result.fold((_) => const [], (page) => page.items),
-        brandError: result.fold<AppKey?>(
-          (failure) => failure.messageKey,
-          (_) => null,
+    try {
+      final result = await _searchLookup(
+        CatalogLookupKind.brands,
+        LookupQuery(search: search),
+      );
+      if (isClosed || version != _brandRequestVersion) return;
+      emit(
+        state.copyWith(
+          brandsLoading: false,
+          brands: result.fold((_) => const [], (page) => page.items),
+          brandError: result.fold<AppKey?>(
+            (failure) => failure.messageKey,
+            (_) => null,
+          ),
         ),
-      ),
-    );
+      );
+    } catch (_) {
+      if (isClosed || version != _brandRequestVersion) return;
+      emit(
+        state.copyWith(
+          brandsLoading: false,
+          brandError: ProductsKeys.lookupError,
+        ),
+      );
+    }
   }
 
   Future<void> retry() => load(force: true);
