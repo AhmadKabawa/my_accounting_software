@@ -51,7 +51,6 @@ abstract final class ProductsFilterControls {
       onChanged: (value) => cubit.setStatus(value ?? ProductStatusFilter.all),
       mode: SearchableDropdownMode.panel,
       searchable: false,
-      showAllOption: false,
     ),
   ];
 
