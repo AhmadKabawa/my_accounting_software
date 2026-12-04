@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_section_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
@@ -11,14 +10,14 @@ void main() {
   test('refreshes catalog options without resetting the dirty product draft', () async {
     final repository = _SizesRepository([
       _data(
-        groups: const [_group(1), _group(2)],
-        sizes: const [_size(11, 1), _size(12, 1)],
+        groups: [_group(1), _group(2)],
+        sizes: [_size(11, 1), _size(12, 1)],
         selectedGroups: const {1},
         selectedSizes: const {11},
       ),
       _data(
-        groups: const [_group(1), _group(2), _group(3)],
-        sizes: const [_size(11, 1), _size(12, 1), _size(30, 3)],
+        groups: [_group(1), _group(2), _group(3)],
+        sizes: [_size(11, 1), _size(12, 1), _size(30, 3)],
         selectedGroups: const {1},
         selectedSizes: const {11},
       ),
@@ -75,7 +74,7 @@ SizesSectionData _data({
   suggestionLinks: const [],
 );
 
-const ProductSizeGroup _group(int id) => ProductSizeGroup(
+ProductSizeGroup _group(int id) => ProductSizeGroup(
   id: id,
   name: 'Group $id',
   code: 'G$id',
@@ -83,7 +82,7 @@ const ProductSizeGroup _group(int id) => ProductSizeGroup(
   isActive: true,
 );
 
-const ProductSizeOption _size(int id, int groupId) => ProductSizeOption(
+ProductSizeOption _size(int id, int groupId) => ProductSizeOption(
   id: id,
   groupId: groupId,
   name: 'Size $id',
