@@ -183,10 +183,20 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         _closePanel();
         return;
       }
-      final top = box.localToGlobal(Offset.zero).dy;
-      final bottom = top + box.size.height;
-      final height = MediaQuery.sizeOf(context).height;
-      if (bottom <= 0 || top >= height) {
+      final triggerRect = box.localToGlobal(Offset.zero) & box.size;
+      final viewport = _scrollPosition == null
+          ? null
+          : RenderAbstractViewport.of(box);
+      if (viewport is RenderBox) {
+        final viewportRect =
+            viewport.localToGlobal(Offset.zero) & viewport.size;
+        if (!triggerRect.overlaps(viewportRect)) {
+          _closePanel();
+          return;
+        }
+      }
+      final screen = Offset.zero & MediaQuery.sizeOf(context);
+      if (!triggerRect.overlaps(screen)) {
         _closePanel();
       } else {
         _entry?.markNeedsBuild();
