@@ -4,6 +4,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
   final _triggerKey = GlobalKey();
   final _layerLink = LayerLink();
   OverlayEntry? _entry;
+  ScrollPosition? _scrollPosition;
   late final TextEditingController _summaryController;
 
   @override
@@ -16,6 +17,12 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
   void didChangeDependencies() {
     super.didChangeDependencies();
     _summaryController.text = _summary;
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position != _scrollPosition) {
+      _scrollPosition?.removeListener(_handleScroll);
+      _scrollPosition = position;
+      _scrollPosition?.addListener(_handleScroll);
+    }
   }
 
   @override
@@ -27,6 +34,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
       _summaryController.text = _summary;
       _entry?.markNeedsBuild();
     }
+    if (!widget.enabled || widget.readOnly) _closePanel();
   }
 
   String get _summary {
@@ -44,6 +52,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
 
   @override
   void dispose() {
+    _scrollPosition?.removeListener(_handleScroll);
     _closePanel();
     _summaryController.dispose();
     super.dispose();
@@ -80,63 +89,74 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
       return;
     }
     final box = _triggerKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null) return;
-    final top = box.localToGlobal(Offset.zero).dy;
-    final height = box.size.height;
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final maxHeight = (screenHeight * 0.65).clamp(240.0, 520.0).toDouble();
-    final showAbove = screenHeight - top - height < maxHeight && top > maxHeight;
+    if (box == null || !box.attached) return;
     final entry = OverlayEntry(
-      builder: (overlayContext) => Stack(
-        children: [
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: _closePanel,
-              child: const SizedBox.expand(),
+      builder: (overlayContext) {
+        final trigger = _triggerKey.currentContext?.findRenderObject()
+            as RenderBox?;
+        if (trigger == null || !trigger.attached) {
+          return const SizedBox.shrink();
+        }
+        final screenHeight = MediaQuery.sizeOf(overlayContext).height;
+        final top = trigger.localToGlobal(Offset.zero).dy;
+        final bottom = top + trigger.size.height;
+        final below = screenHeight - bottom;
+        final above = top;
+        final showAbove = below < 320 && above > below;
+        final availableHeight = (showAbove ? above : below)
+            .clamp(160.0, 520.0)
+            .toDouble();
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _closePanel,
+                child: const SizedBox.expand(),
+              ),
             ),
-          ),
-          CompositedTransformFollower(
-            link: _layerLink,
-            showWhenUnlinked: false,
-            targetAnchor: showAbove
-                ? AlignmentDirectional.topStart
-                : AlignmentDirectional.bottomStart,
-            followerAnchor: showAbove
-                ? AlignmentDirectional.bottomStart
-                : AlignmentDirectional.topStart,
-            offset: Offset(0, showAbove ? -4 : 4),
-            child: Material(
-              elevation: 8,
-              borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
-              clipBehavior: Clip.antiAlias,
-              child: SizedBox(
-                width: box.size.width,
-                height: maxHeight,
-                child: AppLookupMultiPanel<T>(
-                  options: widget.options,
-                  selectedItems: widget.selectedItems,
-                  selectedValues: widget.selectedValues,
-                  optionLabel: widget.optionLabel,
-                  optionSubtitle: widget.optionSubtitle,
-                  onQueryChanged: widget.onQueryChanged,
-                  filterLocally: widget.filterLocally,
-                  loading: widget.loading,
-                  errorKey: widget.errorKey,
-                  maxSelected: widget.maxSelected,
-                  onRetry: widget.onRetry,
-                  addAction: widget.onAddNew,
-                  onCancel: _closePanel,
-                  onDone: (values) {
-                    widget.onMultiChanged?.call(values);
-                    _closePanel();
-                  },
+            CompositedTransformFollower(
+              link: _layerLink,
+              showWhenUnlinked: false,
+              targetAnchor: showAbove
+                  ? AlignmentDirectional.topStart
+                  : AlignmentDirectional.bottomStart,
+              followerAnchor: showAbove
+                  ? AlignmentDirectional.bottomStart
+                  : AlignmentDirectional.topStart,
+              offset: Offset(0, showAbove ? -4 : 4),
+              child: Material(
+                elevation: 8,
+                borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  width: trigger.size.width,
+                  height: availableHeight,
+                  child: AppLookupMultiPanel<T>(
+                    options: widget.options,
+                    selectedItems: widget.selectedItems,
+                    selectedValues: widget.selectedValues,
+                    optionLabel: widget.optionLabel,
+                    optionSubtitle: widget.optionSubtitle,
+                    onQueryChanged: widget.onQueryChanged,
+                    filterLocally: widget.filterLocally,
+                    loading: widget.loading,
+                    errorKey: widget.errorKey,
+                    maxSelected: widget.maxSelected,
+                    onRetry: widget.onRetry,
+                    addAction: widget.onAddNew,
+                    onCancel: _closePanel,
+                    onDone: (values) {
+                      widget.onMultiChanged?.call(values);
+                      _closePanel();
+                    },
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
     _entry = entry;
     Overlay.of(context).insert(entry);
@@ -147,8 +167,8 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
     _entry = null;
   }
 
-  bool _onScroll(ScrollNotification notification) {
-    if (_entry == null) return false;
+  void _handleScroll() {
+    if (_entry == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _entry == null) return;
       final box = _triggerKey.currentContext?.findRenderObject() as RenderBox?;
@@ -159,10 +179,12 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
       final top = box.localToGlobal(Offset.zero).dy;
       final bottom = top + box.size.height;
       final height = MediaQuery.sizeOf(context).height;
-      if (bottom <= 0 || top >= height) _closePanel();
-      else _entry?.markNeedsBuild();
+      if (bottom <= 0 || top >= height) {
+        _closePanel();
+      } else {
+        _entry?.markNeedsBuild();
+      }
     });
-    return false;
   }
 
   @override
@@ -187,28 +209,25 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         showAllOption: false,
       );
     }
-    return NotificationListener<ScrollNotification>(
-      onNotification: _onScroll,
-      child: CompositedTransformTarget(
-        link: _layerLink,
-        child: Container(
-          key: _triggerKey,
-          child: Semantics(
-            button: true,
-            enabled: widget.enabled && !widget.readOnly,
-            label: widget.labelKey.tr(context: context),
-            value: _summary,
-            child: InkWell(
-              onTap: _openPanel,
-              borderRadius: BorderRadius.circular(AppRadius.sm.of(context)),
-              child: IgnorePointer(
-                child: AppTextField(
-                  controller: _summaryController,
-                  labelKey: widget.labelKey,
-                  readOnly: true,
-                  enabled: widget.enabled,
-                  suffix: const AppIcon(AppIcons.expand),
-                ),
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: Container(
+        key: _triggerKey,
+        child: Semantics(
+          button: true,
+          enabled: widget.enabled && !widget.readOnly,
+          label: widget.labelKey.tr(context: context),
+          value: _summary,
+          child: InkWell(
+            onTap: _openPanel,
+            borderRadius: BorderRadius.circular(AppRadius.sm.of(context)),
+            child: IgnorePointer(
+              child: AppTextField(
+                controller: _summaryController,
+                labelKey: widget.labelKey,
+                readOnly: true,
+                enabled: widget.enabled,
+                suffix: const AppIcon(AppIcons.expand),
               ),
             ),
           ),
