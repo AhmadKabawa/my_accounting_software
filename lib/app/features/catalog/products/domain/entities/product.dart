@@ -12,6 +12,9 @@ class Product extends Equatable {
     this.productTypeName,
     this.primaryCategoryName,
     this.variantCount,
+    this.colorCount,
+    this.createdAt,
+    this.updatedAt,
     this.primaryImageUrl,
   });
   final int id;
@@ -22,6 +25,9 @@ class Product extends Equatable {
   final String? productTypeName;
   final String? primaryCategoryName;
   final int? variantCount;
+  final int? colorCount;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
   final String? primaryImageUrl;
   @override
   List<Object?> get props => [
@@ -33,6 +39,9 @@ class Product extends Equatable {
     productTypeName,
     primaryCategoryName,
     variantCount,
+    colorCount,
+    createdAt,
+    updatedAt,
     primaryImageUrl,
   ];
 }
