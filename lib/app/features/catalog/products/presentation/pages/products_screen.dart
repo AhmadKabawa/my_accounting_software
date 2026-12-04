@@ -55,7 +55,7 @@ class ProductsScreen extends StatelessWidget {
         searchHintKey: ProductsKeys.searchHint,
         addLabelKey: ProductsKeys.add,
         onAdd: (context) => context.push(ProductsRoutes.newProduct.path),
-        viewModes: [AppViewMode.table, AppViewMode.cards],
+        viewModes: [AppViewMode.table, AppViewMode.cards, AppViewMode.grid],
         createCubit: () => sl<ProductsListCubit>(param1: query),
         onPageSizeChanged: (cubit, pageSize) => cubit.setPageSize(pageSize),
         onQueryChanged: (context, nextQuery) {
@@ -76,12 +76,19 @@ class ProductsScreen extends StatelessWidget {
               key: 'createdAt',
               label: ProductsKeys.sortByCreated,
             ),
+            FilterBarSortOption(
+              key: 'updatedAt',
+              label: ProductsKeys.sortByUpdated,
+            ),
           ],
           current: (query) => [
             FilterBarSort(query.sortField.name, query.sortAscending),
           ],
-          tableKey: (query) =>
-              query.sortField == ProductSortField.name ? 'name' : null,
+          tableKey: (query) => switch (query.sortField) {
+            ProductSortField.name => 'name',
+            ProductSortField.createdAt => 'createdAt',
+            ProductSortField.updatedAt => 'updatedAt',
+          },
           tableAscending: (query) => query.sortAscending,
           apply: (cubit, sorts) {
             if (sorts.isEmpty) {
@@ -94,8 +101,14 @@ class ProductsScreen extends StatelessWidget {
             );
             cubit.setSort(field, sort.ascending);
           },
-          applyTable: (cubit, sort) =>
-              cubit.setSort(ProductSortField.name, sort.ascending),
+          applyTable: (cubit, sort) {
+            final field = switch (sort.key) {
+              'createdAt' => ProductSortField.createdAt,
+              'updatedAt' => ProductSortField.updatedAt,
+              _ => ProductSortField.name,
+            };
+            cubit.setSort(field, sort.ascending);
+          },
         ),
         filterControls: (slot) => ProductsFilterControls.controls(
           query: slot.state.query,
@@ -200,6 +213,20 @@ class ProductsScreen extends StatelessWidget {
                   ),
                 ),
                 DataTableColumn(
+                  labelKey: ProductsKeys.createdAt,
+                  sortKey: 'createdAt',
+                  priority: DataTableColumnPriority.hiddenOnMobile,
+                  cellBuilder: (_, item) =>
+                      AppText.raw(_dateLabel(item.createdAt)),
+                ),
+                DataTableColumn(
+                  labelKey: ProductsKeys.updatedAt,
+                  sortKey: 'updatedAt',
+                  priority: DataTableColumnPriority.hiddenOnMobile,
+                  cellBuilder: (_, item) =>
+                      AppText.raw(_dateLabel(item.updatedAt)),
+                ),
+                DataTableColumn(
                   labelKey: ProductsKeys.variants,
                   numeric: true,
                   cellBuilder: (context, item) => AppText.raw(
@@ -216,6 +243,7 @@ class ProductsScreen extends StatelessWidget {
               ],
               labels: const CrudLabels(edit: ProductsKeys.productName),
               cardBuilder: (_, item) => ProductCard(item),
+              gridBuilder: (_, item) => ProductCard(item),
               icon: AppIcons.brands,
               emptyTitleKey: ProductsKeys.empty,
               emptyDescriptionKey: ProductsKeys.emptyDescription,
@@ -250,3 +278,11 @@ ProductsKeys _productFilterStatusKey(ProductStatusFilter status) =>
       ProductStatusFilter.published => ProductsKeys.published,
       ProductStatusFilter.archived => ProductsKeys.archived,
     };
+
+String _dateLabel(DateTime? value) {
+  if (value == null) return ProductsKeys.unavailable.en;
+  final local = value.toLocal();
+  final month = local.month.toString().padLeft(2, '0');
+  final day = local.day.toString().padLeft(2, '0');
+  return '${local.year}-$month-$day';
+}
