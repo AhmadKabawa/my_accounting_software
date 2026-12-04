@@ -31,6 +31,8 @@ void main() {
     AppKey? allOptionLabel,
     SearchableDropdownMode mode = SearchableDropdownMode.autocomplete,
     bool deferPanelRefresh = false,
+    bool? searchable,
+    bool showAllOption = true,
     bool dark = false,
     double textScale = 1,
     TextDirection direction = TextDirection.rtl,
@@ -63,6 +65,8 @@ void main() {
                 allOptionLabel: allOptionLabel,
                 mode: mode,
                 deferPanelRefresh: deferPanelRefresh,
+                searchable: searchable,
+                showAllOption: showAllOption,
               ),
             ),
           ),
@@ -221,6 +225,50 @@ void main() {
       );
       expect(find.text('All'), findsNWidgets(2));
       expect(find.text('Alpha'), findsOneWidget);
+    });
+
+    testWidgets('can hide search and the All option while keeping keyboard selection', (tester) async {
+      String? selected;
+      await pumpPicker(
+        tester,
+        mode: SearchableDropdownMode.panel,
+        searchable: false,
+        showAllOption: false,
+        onChanged: (value) => selected = value,
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('searchable-dropdown-panel')), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('All'), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(selected, 'Alpha');
+      expect(find.byKey(const ValueKey('searchable-dropdown-panel')), findsNothing);
+    });
+
+    testWidgets('automatically shows search only above seven options', (tester) async {
+      await pumpPicker(
+        tester,
+        mode: SearchableDropdownMode.panel,
+        options: List.generate(7, (index) => 'Option $index'),
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      await pumpPicker(
+        tester,
+        mode: SearchableDropdownMode.panel,
+        options: List.generate(8, (index) => 'Option $index'),
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNWidgets(2));
     });
 
     testWidgets('shows no-results beneath the All option', (tester) async {
