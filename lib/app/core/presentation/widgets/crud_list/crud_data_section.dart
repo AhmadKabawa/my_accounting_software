@@ -121,7 +121,8 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       onSort: data.onSort,
       selectedIds: data.selectedIds,
       onSelectionChanged: data.onSelectionChanged,
-      rowActionsBuilder: data.showRowActions ? _rowActions : null,
+      rowActionsBuilder:
+          data.showRowActions || extraRowActions != null ? _rowActions : null,
       onRowTap: onRowTap,
       page: data.query.page,
       pageSize: data.query.pageSize,
@@ -133,6 +134,11 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
   }
 
   Widget _rowActions(BuildContext context, T row) {
+    if (!data.showRowActions) {
+      return AppRowActions(
+        overflow: extraRowActions?.call(context, row) ?? const [],
+      );
+    }
     final flows = data.flows;
     final status = statusColumn;
     final showDelete = flows == null ? labels.delete != null : flows.hasDelete;
