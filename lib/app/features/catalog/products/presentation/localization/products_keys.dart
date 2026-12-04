@@ -11,6 +11,8 @@ enum ProductsKeys implements AppKey {
   productName(ar: 'المنتج', en: 'Product'),
   imageAlt(ar: 'صورة المنتج', en: 'Product image'),
   add(ar: 'منتج جديد', en: 'New product'),
+  viewDetails(ar: 'عرض التفاصيل', en: 'View details'),
+  copySelected(ar: 'نسخ أسماء المنتجات المحددة', en: 'Copy selected product names'),
   sortByCreated(ar: 'تاريخ الإنشاء', en: 'Created date'),
   sortByUpdated(ar: 'آخر تحديث', en: 'Last updated'),
   createdAt(ar: 'تاريخ الإنشاء', en: 'Created'),
