@@ -20,11 +20,13 @@ class ProductFilterLookupsCubit
   final GetCatalogLookupUseCase _getLookup;
   final SearchCatalogLookupUseCase _searchLookup;
   bool _loaded = false;
-  int _requestVersion = 0;
+  int _loadVersion = 0;
+  int _brandRequestVersion = 0;
 
   Future<void> load({bool force = false}) async {
     if (isClosed || (state.loading && !force) || (_loaded && !force)) return;
-    final version = ++_requestVersion;
+    final version = ++_loadVersion;
+    final brandVersionAtStart = _brandRequestVersion;
     emit(
       state.copyWith(
         loading: true,
@@ -40,7 +42,7 @@ class ProductFilterLookupsCubit
     );
     final typeResult = await typeFuture;
     final brandResult = await brandFuture;
-    if (isClosed || version != _requestVersion) return;
+    if (isClosed || version != _loadVersion) return;
 
     final types = typeResult.fold<List<CatalogLookup>>(
       (_) => const [],
@@ -58,14 +60,16 @@ class ProductFilterLookupsCubit
       (failure) => failure.messageKey,
       (_) => null,
     );
+    final brandResultIsCurrent = brandVersionAtStart == _brandRequestVersion;
 
     emit(
       ProductFilterLookupsState(
         loading: false,
+        brandsLoading: state.brandsLoading,
         productTypes: types,
-        brands: brands,
+        brands: brandResultIsCurrent ? brands : state.brands,
         productTypeError: typeError,
-        brandError: brandError,
+        brandError: brandResultIsCurrent ? brandError : state.brandError,
       ),
     );
     _loaded = true;
@@ -73,10 +77,10 @@ class ProductFilterLookupsCubit
 
   Future<void> searchBrands(String search) async {
     if (isClosed) return;
-    final version = ++_requestVersion;
+    final version = ++_brandRequestVersion;
     emit(
       state.copyWith(
-        loading: true,
+        brandsLoading: true,
         clearBrandError: true,
       ),
     );
@@ -84,10 +88,10 @@ class ProductFilterLookupsCubit
       CatalogLookupKind.brands,
       LookupQuery(search: search),
     );
-    if (isClosed || version != _requestVersion) return;
+    if (isClosed || version != _brandRequestVersion) return;
     emit(
       state.copyWith(
-        loading: false,
+        brandsLoading: false,
         brands: result.fold((_) => const [], (page) => page.items),
         brandError: result.fold<AppKey?>(
           (failure) => failure.messageKey,
@@ -101,7 +105,8 @@ class ProductFilterLookupsCubit
 
   @override
   Future<void> close() {
-    _requestVersion++;
+    _loadVersion++;
+    _brandRequestVersion++;
     return super.close();
   }
 }
