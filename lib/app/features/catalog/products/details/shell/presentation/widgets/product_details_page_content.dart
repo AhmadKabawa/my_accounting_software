@@ -123,7 +123,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                       delegate: ProductDetailsPinnedStageHeader(
                         height:
                             context.ui.size.height(AppComponentSize.hitArea) +
-                            context.ui.spacing.md * 2,
+                            context.ui.spacing.xl,
                         child: stageNavigation,
                       ),
                     )
