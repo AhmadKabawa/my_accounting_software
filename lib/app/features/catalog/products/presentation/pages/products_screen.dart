@@ -275,7 +275,7 @@ class ProductsScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              icon: AppIcons.brands,
+              icon: AppIcons.products,
               emptyTitleKey: ProductsKeys.empty,
               emptyDescriptionKey: ProductsKeys.emptyDescription,
               noResultsTitleKey: ProductsKeys.noResults,
