@@ -131,8 +131,11 @@ void main() {
 
           await tester.pumpWidget(const SizedBox.shrink());
           final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
-          await cubit.close();
+          // Close the preview stream first. Its onDone callback also shuts
+          // down the section Cubit; awaiting Cubit cancellation before the
+          // source stream closes can leave the broadcast subscription pending.
           await hub.close();
+          await cubit.close();
           await Future<void>.delayed(Duration.zero);
         }
       }
