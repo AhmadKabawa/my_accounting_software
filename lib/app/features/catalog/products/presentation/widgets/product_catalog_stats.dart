@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
@@ -23,20 +25,23 @@ class ProductCatalogStats extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: context.ui.spacing.md,
+                runSpacing: context.ui.spacing.md,
                 children: [
                   for (final entry in values)
                     SizedBox(
-                      width: 172,
+                      width: context.ui.size.width(AppComponentSize.compactContentMinWidth),
                       child: AppCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             AppText(entry.$1, type: AppTextType.labelSmall),
-                            const SizedBox(height: 8),
+                            context.ui.spacing.gap(AppSpacing.sm),
                             AppText.raw(
-                              state.loading ? '—' : entry.$2?.toString() ?? '—',
+                              state.loading
+                                  ? ProductsKeys.unavailable.tr(context: context)
+                                  : entry.$2?.toString() ??
+                                        ProductsKeys.unavailable.tr(context: context),
                               type: AppTextType.titleSmall,
                               weight: FontWeight.w700,
                             ),
