@@ -289,7 +289,7 @@ class ProductsScreen extends StatelessWidget {
                 }
               },
             ),
-        extraBulkActions: (slot, selected) => [
+        extraBulkActions: (_, selected) => [
           BulkAction(
             labelKey: ProductsKeys.copySelected,
             icon: AppIcons.copy,
