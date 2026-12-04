@@ -19,10 +19,13 @@ class ProductCatalogStats extends StatelessWidget {
             (ProductsKeys.published, state.published),
             (ProductsKeys.archived, state.archived),
           ];
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
               for (final entry in values)
                 SizedBox(
                   width: 172,
