@@ -100,7 +100,6 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         final preferredHeight = SearchableDropdownStyle(
           overlayContext,
         ).maxPanelHeight;
-        final minimumHeight = AppComponentSize.cardHeight.of(overlayContext);
         final showAbove = below < preferredHeight && above > below;
         final direction = Directionality.of(overlayContext);
         final availableHeight = (showAbove ? above : below)
