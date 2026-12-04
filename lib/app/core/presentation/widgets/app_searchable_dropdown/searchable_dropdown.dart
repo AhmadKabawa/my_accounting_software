@@ -439,7 +439,7 @@ class _SearchableDropdownState<T extends Object>
             emptyKey: widget.emptyKey,
             allOptionLabel: widget.allOptionLabel ?? CatalogUiKeys.allOptions,
             showAllOption: widget.showAllOption,
-            searchable: widget.searchable ?? widget.options.length > 7,
+            searchable: widget.searchable,
             selectedValue: widget.value,
             filterLocally: widget.filterLocally,
             onQueryChanged: widget.onQueryChanged == null ? null : _query,
@@ -889,7 +889,7 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
   final AppKey emptyKey;
   final AppKey allOptionLabel;
   final bool showAllOption;
-  final bool searchable;
+  final bool? searchable;
   final T? selectedValue;
   final bool filterLocally;
   final ValueChanged<String>? onQueryChanged;
@@ -977,6 +977,7 @@ class _PanelSearchPickerState<T extends Object>
                   })
                   .toList(growable: false)
             : data.options;
+        final showSearch = widget.searchable ?? data.options.length > 7;
         final allCount = widget.showAllOption ? 1 : 0;
         final count = options.length + allCount;
         if (_activeIndex >= count && count > 0) _activeIndex = count - 1;
@@ -984,7 +985,7 @@ class _PanelSearchPickerState<T extends Object>
         return Focus(
           key: const ValueKey('searchable-dropdown-panel'),
           focusNode: _panelFocus,
-          autofocus: !widget.searchable,
+          autofocus: !showSearch,
           onKeyEvent: (node, event) => _handleKey(node, event, options),
           child: SafeArea(
             child: Padding(
@@ -992,7 +993,7 @@ class _PanelSearchPickerState<T extends Object>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.searchable)
+                  if (showSearch)
                     AppTextField(
                       labelKey: widget.labelKey,
                       controller: _controller,
@@ -1026,7 +1027,7 @@ class _PanelSearchPickerState<T extends Object>
                               },
                             ),
                     ),
-                  if (widget.searchable) context.ui.spacing.gap(AppSpacing.sm),
+                  if (showSearch) context.ui.spacing.gap(AppSpacing.sm),
                   Expanded(
                     child: data.errorKey != null
                         ? Column(
