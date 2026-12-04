@@ -183,7 +183,7 @@ class ProductsScreen extends StatelessWidget {
                         children: [
                           ProductPrimaryImage(item.primaryImageUrl),
                           context.ui.spacing.gap(
-                            AppSpacing.sm,
+                            AppSpacing.md,
                             axis: Axis.horizontal,
                           ),
                           Expanded(child: AppText.raw(item.name, maxLines: 2)),
