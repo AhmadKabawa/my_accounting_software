@@ -879,6 +879,7 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
     required this.searchable,
     this.onQueryChanged,
     this.onAddNew,
+    this.onRetry,
   });
 
   final ValueListenable<_PickerData<T>> data;
