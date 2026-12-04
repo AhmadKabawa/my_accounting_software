@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/presentation/l
 
 abstract final class ProductsFilterControls {
   static List<Widget> controls({
+    required BuildContext context,
     required ProductListQuery query,
     required ProductsListCubit cubit,
   }) => [
