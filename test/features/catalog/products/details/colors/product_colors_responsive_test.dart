@@ -89,18 +89,20 @@ void main() {
     );
     addTearDown(() => sl.unregister<ProductColorsCubit>());
 
+    final hub = ProductPreviewHub();
+    final scope = ProductDetailsScope(
+      productId: 7,
+      readOnly: false,
+      canManage: true,
+      registry: ProductDraftRegistry(),
+    );
+
+    // Reuse one scope/Cubit for the visual matrix. This test verifies layout,
+    // not preview-stream ownership; lifecycle is covered by CAT-02 lifecycle tests.
     for (final width in widths) {
       for (final direction in directions) {
         for (final theme in themes) {
           setScreenSize(tester, Size(width, 900));
-          final hub = ProductPreviewHub();
-          final scope = ProductDetailsScope(
-            productId: 7,
-            readOnly: false,
-            canManage: true,
-            registry: ProductDraftRegistry(),
-          );
-
           await tester.pumpWidget(
             buildTestApp(
               theme: theme,
@@ -129,16 +131,13 @@ void main() {
           );
           expect(tester.takeException(), isNull);
 
-          await tester.pumpWidget(const SizedBox.shrink());
-          final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
-          // Close the preview stream first. Its onDone callback also shuts
-          // down the section Cubit; awaiting Cubit cancellation before the
-          // source stream closes can leave the broadcast subscription pending.
-          await hub.close();
-          await cubit.close();
-          await Future<void>.delayed(Duration.zero);
+
         }
       }
     }
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
+    await cubit.close();
   });
 }
