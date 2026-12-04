@@ -10,6 +10,15 @@ on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
+    inputs:
+      test_suite:
+        description: 'Choose a focused test suite or the full suite'
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - p5-colors
 
 permissions:
   contents: write
@@ -23,9 +32,9 @@ env:
 
 jobs:
   quality:
-    name: Format, analyze and test
+    name: Format and analyze
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -68,5 +77,60 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Run all tests
-        run: flutter test
+  full-tests:
+    name: Full tests (shard ${{ matrix.shard }}/3)
+    if: github.event_name != 'workflow_dispatch' || inputs.test_suite == 'all'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run test shard
+        run: flutter test --total-shards 3 --shard-index ${{ matrix.shard }}
+
+  focused-p5-colors:
+    name: Focused P5 colors tests
+    if: github.event_name == 'workflow_dispatch' && inputs.test_suite == 'p5-colors'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run focused P5 colors tests
+        run: |
+          flutter test test/features/catalog/products/details/colors
+          flutter test test/features/catalog/products/details/shared/product_details_contracts_test.dart
+          flutter test test/features/catalog/products/details/shell/product_details_scope_lifecycle_test.dart
+          flutter test test/architecture/catalog_details_boundaries_test.dart

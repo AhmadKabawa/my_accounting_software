@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/option_sets/presentatio
 import 'package:accounting_software/app/features/catalog/genders/presentation/localization/genders_keys.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/localization/age_groups_keys.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
@@ -67,6 +68,12 @@ const appDestinations = [
           label: BrandsKeys.title,
           icon: AppIcons.brands,
           path: '/catalog/brands',
+        ),
+        NavBarChild(
+          group: CatalogHubKeys.groupProductDefinition,
+          label: ProductsKeys.title,
+          icon: AppIcons.products,
+          path: '/catalog/products',
         ),
         NavBarChild(
           group: CatalogHubKeys.groupProductDefinition,

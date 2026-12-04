@@ -205,7 +205,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       ProductDraftCoordinatorState
     >(
       bloc: _coordinator,
-      builder: (context, _) => ProductDetailsPageContent(
+      builder: (context, _) => RepositoryProvider<ProductPreviewHub>.value(
+        value: _runtime.previewHub,
+        child: ProductDetailsPageContent(
         summary: summary,
         location: location,
         stage: stage,
@@ -225,6 +227,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         onNavigateToIssue: (key) => ProductDetailsNavigationMapper.navigate(
           context,
           ProductDetailsNavigationMapper.locationForIssue(key),
+        ),
         ),
       ),
     );

@@ -116,6 +116,7 @@ void main() {
         .toList();
     expect(productDefinition, [
       '/catalog/brands',
+      '/catalog/products',
       '/catalog/categories',
       '/catalog/product-types',
       '/catalog/units',

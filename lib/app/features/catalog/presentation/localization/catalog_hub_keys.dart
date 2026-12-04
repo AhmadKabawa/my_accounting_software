@@ -23,6 +23,10 @@ enum CatalogHubKeys implements AppKey {
     ar: 'أدر ماركات المنتجات وشعاراتها وحالتها.',
     en: 'Manage product brands, their logos and status.',
   ),
+  productsDescription(
+    ar: 'استعرض المنتجات وأدر بياناتها وحالاتها ومتغيراتها.',
+    en: 'Browse products and manage their details, status and variants.',
+  ),
   colorsDescription(
     ar: 'أدر ألوان المنتجات ورموزها وقيمها المرئية.',
     en: 'Manage product colors, their codes and sample values.',

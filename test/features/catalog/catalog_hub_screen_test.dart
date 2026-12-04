@@ -10,6 +10,8 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/pages/catalog_hub_screen.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import '../../helpers/localized_app.dart';
 import '../../helpers/screen_matrix.dart';
 
@@ -31,7 +33,7 @@ void main() {
     expect(find.text(CatalogHubKeys.groupProductDefinition.en), findsOneWidget);
     expect(find.text(CatalogHubKeys.groupProperties.en), findsOneWidget);
     expect(find.text(CatalogHubKeys.groupClassification.en), findsOneWidget);
-    expect(find.byType(AppCard), findsNWidgets(18));
+    expect(find.byType(AppCard), findsNWidgets(19));
     expect(tester.takeException(), isNull);
 
     await pumpScreenMatrix(
@@ -41,7 +43,7 @@ void main() {
       dark: true,
       home: const Scaffold(body: CatalogHubScreen()),
     );
-    expect(find.byType(AppCard), findsNWidgets(18));
+    expect(find.byType(AppCard), findsNWidgets(19));
     expect(tester.takeException(), isNull);
   });
 
@@ -150,4 +152,35 @@ void main() {
     expect(find.text('brands-destination'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('products catalog area opens its configured route', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: CatalogHubScreen()),
+        ),
+        GoRoute(
+          path: ProductsRoutes.products.path,
+          builder: (context, state) =>
+              const Scaffold(body: Text('products-destination')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(buildTestApp(router: router));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(ProductsKeys.title.en));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ProductsKeys.title.en));
+    await tester.pumpAndSettle();
+
+    expect(find.text('products-destination'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
