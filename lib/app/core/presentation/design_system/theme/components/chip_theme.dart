@@ -25,6 +25,10 @@ class AppChipSelectionColors {
   final Color checkmark;
 }
 
+/// Resolve the shared chip palette without exposing its class name to features.
+AppChipSelectionColors appChipSelectionPalette(ColorScheme colors) =>
+    AppChipSelectionColors.from(colors);
+
 /// One selected-state palette shared by chips, list selection and checkboxes.
 ChipThemeData buildChipTheme({
   required ColorScheme colorScheme,
