@@ -16,12 +16,20 @@ void main() {
         'product_variants': [
           {'count': 4},
         ],
+        'product_colors': [
+          {'count': 3},
+        ],
+        'created_at': '2026-10-01T10:00:00Z',
+        'updated_at': '2026-11-02T12:30:00Z',
         'product_images': [],
       });
       expect(model.toEntity().id, 12);
       expect(model.brandName, isNull);
       expect(model.productTypeName, 'Clothing');
       expect(model.variantCount, 4);
+      expect(model.colorCount, 3);
+      expect(model.createdAt, DateTime.parse('2026-10-01T10:00:00Z'));
+      expect(model.updatedAt, DateTime.parse('2026-11-02T12:30:00Z'));
       expect(model.primaryCategoryName, isNull);
       expect(model.primaryImageUrl, isNull);
       expect(model.status, ProductStatus.draft);
