@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
@@ -81,6 +84,30 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
             ProductSizesKeys.selectionDescription,
             type: AppTextType.bodyMedium,
           ),
+          if (widget.scope.canManage)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                ProductSizesKeys.manageCentralSizes,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.secondary,
+                onPressed: () async {
+                  final result = await context.push<SizeManagementResult>(
+                    SizeSystemsRoutes.sizeSystems.path,
+                  );
+                  if (!context.mounted) return;
+                  await _section.refreshCatalogOptions(
+                    createdGroupId: result?.groupId,
+                    createdSizeId: result?.sizeId,
+                  );
+                },
+              ),
+            ),
+          if (state.failure != null)
+            InlineBanner(
+              messageKey: state.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
           if (state.selectedSizeIds.isEmpty)
             Padding(
               padding: context.ui.padding.vertical(AppSpacing.sm),

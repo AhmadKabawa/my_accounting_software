@@ -3,6 +3,14 @@ import 'package:accounting_software/app/core/routing/route_item.dart';
 /// Optional parent labels handed through `GoRouterState.extra` so the child
 /// screens can show the parent names. A deep link has no extra: the names are
 /// simply omitted and the screen works from the ids in the path.
+/// Optional result returned by the central size-management flow.
+class SizeManagementResult {
+  const SizeManagementResult({this.groupId, this.sizeId});
+
+  final int? groupId;
+  final int? sizeId;
+}
+
 class SizeRouteContext {
   const SizeRouteContext({this.systemName, this.groupName});
 
