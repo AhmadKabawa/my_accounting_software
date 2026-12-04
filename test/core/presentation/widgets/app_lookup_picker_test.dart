@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_lookup_picker/app_lookup_picker.dart';
+import '../../../helpers/localized_app.dart';
+
+void main() {
+  setUpAll(() => useTranslations(const Locale('en')));
+
+  testWidgets('multi picker stages changes until Done and discards on Cancel', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(400, 800));
+    const alpha = 'Alpha';
+    const beta = 'Beta';
+    const gamma = 'Gamma';
+    Set<String>? committed;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppLookupPicker<String>(
+            options: const [alpha, beta, gamma],
+            selectedItems: const [alpha],
+            selectedValues: const {alpha},
+            labelKey: CatalogUiKeys.chooseOption,
+            optionLabel: (value) => value,
+            mode: AppLookupSelectionMode.multiple,
+            filterLocally: true,
+            onMultiChanged: (values) => committed = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(find.text(alpha), findsOneWidget);
+    await tester.tap(find.text(beta).last);
+    await tester.pumpAndSettle();
+    expect(committed, isNull);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(committed, isNull);
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(beta).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(committed, {alpha, beta});
+  });
+
+  testWidgets('selected options stay visible while local search filters', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(400, 800));
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppLookupPicker<String>(
+            options: const ['Alpha', 'Beta', 'Gamma'],
+            selectedItems: const ['Alpha'],
+            selectedValues: const {'Alpha'},
+            labelKey: CatalogUiKeys.chooseOption,
+            optionLabel: (value) => value,
+            mode: AppLookupSelectionMode.multiple,
+            filterLocally: true,
+            onMultiChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Gamma');
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Gamma'), findsOneWidget);
+    expect(find.text('Beta'), findsNothing);
+  });
+}
