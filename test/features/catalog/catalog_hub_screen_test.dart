@@ -10,6 +10,8 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/countries/presentation/routing/countries_routes.dart';
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/presentation/pages/catalog_hub_screen.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import '../../helpers/localized_app.dart';
 import '../../helpers/screen_matrix.dart';
 
