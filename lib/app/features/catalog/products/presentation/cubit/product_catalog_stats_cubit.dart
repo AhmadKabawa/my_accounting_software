@@ -22,27 +22,35 @@ class ProductCatalogStatsCubit
       ProductStatusFilter.published,
       ProductStatusFilter.archived,
     ];
-    final results = await Future.wait(
-      statuses.map(
-        (status) => _getProducts(ProductListQuery(status: status, pageSize: 1)),
-      ),
-    );
-    if (isClosed || version != _requestVersion) return;
-    final counts = results
-        .map(
-          (result) => result.fold<int?>((_) => null, (page) => page.totalCount),
-        )
-        .toList(growable: false);
-    emit(
-      ProductCatalogStatsState(
-        loading: false,
-        total: counts[0],
-        drafts: counts[1],
-        published: counts[2],
-        archived: counts[3],
-        hasError: counts.any((count) => count == null),
-      ),
-    );
+    try {
+      final results = await Future.wait(
+        statuses.map(
+          (status) =>
+              _getProducts(ProductListQuery(status: status, pageSize: 1)),
+        ),
+      );
+      if (isClosed || version != _requestVersion) return;
+      final counts = results
+          .map(
+            (result) =>
+                result.fold<int?>((_) => null, (page) => page.totalCount),
+          )
+          .toList(growable: false);
+      emit(
+        ProductCatalogStatsState(
+          loading: false,
+          total: counts[0],
+          drafts: counts[1],
+          published: counts[2],
+          archived: counts[3],
+          hasError: counts.any((count) => count == null),
+        ),
+      );
+    } catch (_) {
+      if (isClosed || version != _requestVersion) return;
+      emit(const ProductCatalogStatsState(loading: false, hasError: true));
+    }
+
   }
 
   @override
