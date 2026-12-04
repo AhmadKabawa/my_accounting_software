@@ -36,7 +36,7 @@ class ProductCard extends StatelessWidget {
                   child: AppText.raw(
                     '${ProductsKeys.modelCode.tr(context: context)}: $modelCode',
                     type: AppTextType.bodySmall,
-                    color: context.ui.theme.colors.onSurfaceVariant,
+                    tone: AppIconTone.neutral,
                   ),
                 ),
               ],
