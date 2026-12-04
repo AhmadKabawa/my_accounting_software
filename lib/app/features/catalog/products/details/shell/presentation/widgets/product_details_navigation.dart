@@ -170,7 +170,7 @@ class ProductDetailsStageGroups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectionColors = AppChipSelectionColors.from(
+    final selectedPalette = AppChipSelectionColors.from(
       context.ui.theme.colors,
     );
     final groups = [
@@ -192,15 +192,15 @@ class ProductDetailsStageGroups extends StatelessWidget {
                     label: AppText(
                       _groupLabel(group),
                       color: selected == group
-                          ? selectionColors.foreground
+                          ? selectedPalette.foreground
                           : null,
                     ),
                     selected: selected == group,
-                    selectedColor: selectionColors.background,
-                    checkmarkColor: selectionColors.checkmark,
+                    selectedColor: selectedPalette.background,
+                    checkmarkColor: selectedPalette.checkmark,
                     side: BorderSide(
                       color: selected == group
-                          ? selectionColors.border
+                          ? selectedPalette.border
                           : context.ui.theme.colors.outlineVariant,
                       width:
                           (selected == group
