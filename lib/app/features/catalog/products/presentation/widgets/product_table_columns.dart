@@ -102,7 +102,7 @@ List<DataTableColumn<Product>> productTableColumns() =>
                       ),
                     ),
                   ),
-                ]
+                ];
 
 String _dateLabel(DateTime? value, String unavailable) {
   if (value == null) return unavailable;
