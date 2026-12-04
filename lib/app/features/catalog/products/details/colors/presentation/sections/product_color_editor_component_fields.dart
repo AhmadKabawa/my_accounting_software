@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -76,7 +75,7 @@ class ProductColorEditorComponentFields extends StatelessWidget {
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
         : null;
-    final WidgetBuilder? quickAdd = canManage
+    final WidgetBuilder? quickAdd = canManage && launcher != null
         ? (buttonContext) => AppButton(
             ProductColorsKeys.addReferenceColor,
             variant: AppButtonVariant.outlined,
@@ -87,9 +86,6 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                     final coordinator = ProductColorQuickAddCoordinator(
                       canManage: canManage,
                       launcher: launcher,
-                      openOwnerRoute: () async {
-                        await buttonContext.push<void>('/catalog/colors');
-                      },
                       refreshAfterReturn: cubit.refreshReferences,
                     );
                     final id = await coordinator.add();

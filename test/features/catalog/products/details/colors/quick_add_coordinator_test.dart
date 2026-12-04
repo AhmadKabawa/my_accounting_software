@@ -37,15 +37,13 @@ void main() {
   );
 
   test(
-    'permission denial prevents launch, route navigation, and refresh',
+    'permission denial prevents launch and refresh',
     () async {
       final launcher = _FakeLauncher()..result = 42;
       var refreshed = false;
-      var routeOpened = false;
       final coordinator = ProductColorQuickAddCoordinator(
         canManage: false,
         launcher: launcher,
-        openOwnerRoute: () async => routeOpened = true,
         refreshAfterReturn: () async => refreshed = true,
       );
 
@@ -54,7 +52,6 @@ void main() {
       expect(id, isNull);
       expect(launcher.calls, 0);
       expect(refreshed, isFalse);
-      expect(routeOpened, isFalse);
     },
   );
 
