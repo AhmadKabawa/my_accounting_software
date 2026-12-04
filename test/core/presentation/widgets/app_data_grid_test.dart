@@ -13,6 +13,7 @@ Future<void> _pump(
   Size size = const Size(1280, 800),
   double contentWidth = double.infinity,
   Set<Object>? selected,
+  ValueChanged<String>? onRowTap,
 }) async {
   setScreenSize(tester, size);
   await tester.pumpWidget(
@@ -32,6 +33,7 @@ Future<void> _pump(
               gridItemBuilder: (_, row) => Text(row),
               selectedIds: selected ?? const {},
               onSelectionChanged: selected == null ? null : (_) {},
+              onRowTap: onRowTap,
               rowActionsBuilder: (_, _) => const AppRowActions(
                 primary: [
                   AppRowAction(
@@ -70,6 +72,17 @@ void main() {
       tester.getSize(cards.at(0)).height,
       tester.getSize(cards.at(1)).height,
     );
+  });
+
+  testWidgets('row tap activates the tile when selection is not active', (
+    tester,
+  ) async {
+    String? tapped;
+    await _pump(tester, onRowTap: (row) => tapped = row);
+
+    await tester.tap(find.text('short'));
+
+    expect(tapped, 'short');
   });
 
   testWidgets('selection mode keeps equal and unchanged heights', (
