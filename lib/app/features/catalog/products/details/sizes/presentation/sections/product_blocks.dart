@@ -103,11 +103,21 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 },
               ),
             ),
-          if (state.failure != null)
+          if (state.failure != null) ...[
             InlineBanner(
               messageKey: state.failure!.messageKey,
               variant: InlineBannerVariant.error,
             ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                ProductSizesKeys.retry,
+                size: AppButtonSize.small,
+                onPressed: _section.refreshCatalogOptions,
+                variant: AppButtonVariant.secondary,
+              ),
+            ),
+          ],
           if (state.selectedSizeIds.isEmpty)
             Padding(
               padding: context.ui.padding.vertical(AppSpacing.sm),

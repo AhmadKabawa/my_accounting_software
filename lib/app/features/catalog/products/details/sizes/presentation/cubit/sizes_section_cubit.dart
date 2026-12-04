@@ -114,10 +114,6 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
             selectedGroups.add(created.first.groupId);
           }
         }
-        final suggested = const SizeGroupSuggestionResolver().resolve(
-          selectedGenderIds: data.genderIds,
-          links: data.suggestionLinks,
-        );
         emit(
           SizesSectionState(
             status: SizesLoadStatus.ready,
@@ -126,7 +122,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
             selectedGroupIds: selectedGroups,
             selectedSizeIds: selectedSizes,
             variantSizeIds: data.variantSizeIds,
-            suggestedGroupIds: suggested,
+            suggestedGroupIds: previous.suggestedGroupIds,
           ),
         );
       },
