@@ -104,7 +104,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         final showAbove = below < preferredHeight && above > below;
         final direction = Directionality.of(overlayContext);
         final availableHeight = (showAbove ? above : below)
-            .clamp(minimumHeight, preferredHeight)
+            .clamp(0.0, preferredHeight)
             .toDouble();
         return Stack(
           children: [
