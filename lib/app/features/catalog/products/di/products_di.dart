@@ -19,6 +19,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/di/shell_di.dart';
@@ -73,6 +74,9 @@ void initProductsDI() {
   );
   sl.registerFactory(
     () => ProductFilterLookupsCubit(getLookup: sl<GetCatalogLookupUseCase>()),
+  );
+  sl.registerFactory(
+    () => ProductCatalogStatsCubit(getProducts: sl<GetProductsUseCase>()),
   );
 
   sl.registerFactoryParam<ProductsListCubit, ProductListQuery, void>(
