@@ -3,20 +3,23 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 void main() {
-  test('round-trips updated-date sorting and product filters through the URL', () {
-    const query = ProductListQuery(
-      productTypeId: 5,
-      brandId: 7,
-      status: ProductStatusFilter.published,
-      sortField: ProductSortField.updatedAt,
-      sortAscending: false,
-      page: 2,
-      pageSize: 50,
-    );
+  test(
+    'round-trips updated-date sorting and product filters through the URL',
+    () {
+      const query = ProductListQuery(
+        productTypeId: 5,
+        brandId: 7,
+        status: ProductStatusFilter.published,
+        sortField: ProductSortField.updatedAt,
+        sortAscending: false,
+        page: 2,
+        pageSize: 50,
+      );
 
-    final parameters = ProductsRoutes.queryParameters(query);
-    final restored = ProductsRoutes.fromQueryParameters(parameters);
+      final parameters = ProductsRoutes.queryParameters(query);
+      final restored = ProductsRoutes.fromQueryParameters(parameters);
 
-    expect(restored, query);
-  });
+      expect(restored, query);
+    },
+  );
 }

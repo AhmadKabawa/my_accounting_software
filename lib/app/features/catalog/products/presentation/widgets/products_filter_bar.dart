@@ -32,7 +32,8 @@ abstract final class ProductsFilterControls {
         options: lookups.brands,
         labelKey: ProductsKeys.brand,
         optionLabel: (option) => option.name,
-        value: _lookupById(lookups.brands, query.brandId) ??
+        value:
+            _lookupById(lookups.brands, query.brandId) ??
             (query.brandId == null
                 ? null
                 : CatalogLookup(
@@ -44,9 +45,7 @@ abstract final class ProductsFilterControls {
         loading: lookups.brandsLoading,
         errorKey: lookups.brandError,
         onChanged: cubit.setBrand,
-        onQueryChanged: context
-            .read<ProductFilterLookupsCubit>()
-            .searchBrands,
+        onQueryChanged: context.read<ProductFilterLookupsCubit>().searchBrands,
         filterLocally: false,
         mode: SearchableDropdownMode.panel,
       ),

@@ -15,9 +15,7 @@ class _CatalogLookupRepository implements CatalogLookupRepository {
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
     CatalogLookupKind kind,
-  ) async => Right([
-    const CatalogLookup(id: 1, name: 'Clothing'),
-  ]);
+  ) async => Right([const CatalogLookup(id: 1, name: 'Clothing')]);
 
   @override
   Future<Either<Failure, LookupPage>> searchLookup(
@@ -38,24 +36,27 @@ class _CatalogLookupRepository implements CatalogLookupRepository {
 }
 
 void main() {
-  test('loads product types and searches brands through the paged lookup', () async {
-    final repository = _CatalogLookupRepository();
-    final cubit = ProductFilterLookupsCubit(
-      getLookup: GetCatalogLookupUseCase(repository),
-      searchLookup: SearchCatalogLookupUseCase(repository),
-    );
+  test(
+    'loads product types and searches brands through the paged lookup',
+    () async {
+      final repository = _CatalogLookupRepository();
+      final cubit = ProductFilterLookupsCubit(
+        getLookup: GetCatalogLookupUseCase(repository),
+        searchLookup: SearchCatalogLookupUseCase(repository),
+      );
 
-    await cubit.load();
-    expect(cubit.state.productTypes.single.name, 'Clothing');
-    expect(cubit.state.brands.single.name, 'Acme');
-    expect(cubit.state.loading, isFalse);
-    expect(cubit.state.brandsLoading, isFalse);
+      await cubit.load();
+      expect(cubit.state.productTypes.single.name, 'Clothing');
+      expect(cubit.state.brands.single.name, 'Acme');
+      expect(cubit.state.loading, isFalse);
+      expect(cubit.state.brandsLoading, isFalse);
 
-    await cubit.searchBrands('north');
-    expect(repository.searches.map((query) => query.search), ['', 'north']);
-    expect(cubit.state.brands.single.name, 'Acme north');
-    expect(cubit.state.brandsLoading, isFalse);
+      await cubit.searchBrands('north');
+      expect(repository.searches.map((query) => query.search), ['', 'north']);
+      expect(cubit.state.brands.single.name, 'Acme north');
+      expect(cubit.state.brandsLoading, isFalse);
 
-    await cubit.close();
-  });
+      await cubit.close();
+    },
+  );
 }

@@ -77,12 +77,7 @@ class ProductFilterLookupsCubit
   Future<void> searchBrands(String search) async {
     if (isClosed) return;
     final version = ++_brandRequestVersion;
-    emit(
-      state.copyWith(
-        brandsLoading: true,
-        clearBrandError: true,
-      ),
-    );
+    emit(state.copyWith(brandsLoading: true, clearBrandError: true));
     final result = await _searchLookup(
       CatalogLookupKind.brands,
       LookupQuery(search: search),

@@ -24,18 +24,15 @@ class ProductCatalogStatsCubit
     ];
     final results = await Future.wait(
       statuses.map(
-        (status) => _getProducts(
-          ProductListQuery(status: status, pageSize: 1),
-        ),
+        (status) => _getProducts(ProductListQuery(status: status, pageSize: 1)),
       ),
     );
     if (isClosed || version != _requestVersion) return;
-    final counts = results.map(
-      (result) => result.fold<int?>(
-        (_) => null,
-        (page) => page.totalCount,
-      ),
-    ).toList(growable: false);
+    final counts = results
+        .map(
+          (result) => result.fold<int?>((_) => null, (page) => page.totalCount),
+        )
+        .toList(growable: false);
     emit(
       ProductCatalogStatsState(
         loading: false,

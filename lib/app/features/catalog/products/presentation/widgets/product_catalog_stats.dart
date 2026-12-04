@@ -33,15 +33,10 @@ class ProductCatalogStats extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            AppText(
-                              entry.$1,
-                              type: AppTextType.labelSmall,
-                            ),
+                            AppText(entry.$1, type: AppTextType.labelSmall),
                             const SizedBox(height: 8),
                             AppText.raw(
-                              state.loading
-                                  ? '—'
-                                  : entry.$2?.toString() ?? '—',
+                              state.loading ? '—' : entry.$2?.toString() ?? '—',
                               type: AppTextType.titleSmall,
                               weight: FontWeight.w700,
                             ),

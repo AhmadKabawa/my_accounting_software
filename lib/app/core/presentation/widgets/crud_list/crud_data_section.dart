@@ -121,8 +121,9 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       onSort: data.onSort,
       selectedIds: data.selectedIds,
       onSelectionChanged: data.onSelectionChanged,
-      rowActionsBuilder:
-          data.showRowActions || extraRowActions != null ? _rowActions : null,
+      rowActionsBuilder: data.showRowActions || extraRowActions != null
+          ? _rowActions
+          : null,
       onRowTap: onRowTap,
       page: data.query.page,
       pageSize: data.query.pageSize,

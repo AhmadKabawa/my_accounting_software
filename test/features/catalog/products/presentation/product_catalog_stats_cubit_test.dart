@@ -31,20 +31,23 @@ class _ProductsRepository implements ProductsRepository {
 }
 
 void main() {
-  test('loads total and per-status counts independently of the current page', () async {
-    final cubit = ProductCatalogStatsCubit(
-      getProducts: GetProductsUseCase(_ProductsRepository()),
-    );
+  test(
+    'loads total and per-status counts independently of the current page',
+    () async {
+      final cubit = ProductCatalogStatsCubit(
+        getProducts: GetProductsUseCase(_ProductsRepository()),
+      );
 
-    await cubit.load();
+      await cubit.load();
 
-    expect(cubit.state.loading, isFalse);
-    expect(cubit.state.total, 18);
-    expect(cubit.state.drafts, 5);
-    expect(cubit.state.published, 10);
-    expect(cubit.state.archived, 3);
-    expect(cubit.state.hasError, isFalse);
+      expect(cubit.state.loading, isFalse);
+      expect(cubit.state.total, 18);
+      expect(cubit.state.drafts, 5);
+      expect(cubit.state.published, 10);
+      expect(cubit.state.archived, 3);
+      expect(cubit.state.hasError, isFalse);
 
-    await cubit.close();
-  });
+      await cubit.close();
+    },
+  );
 }
