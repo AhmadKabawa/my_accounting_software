@@ -527,7 +527,7 @@ class _SearchableDropdownState<T extends Object>
                   allOptionLabel:
                       widget.allOptionLabel ?? CatalogUiKeys.allOptions,
                   showAllOption: widget.showAllOption,
-                  searchable: widget.searchable ?? widget.options.length > 7,
+                  searchable: widget.searchable,
                   selectedValue: widget.value,
                   filterLocally: widget.filterLocally,
                   onQueryChanged: widget.onQueryChanged == null ? null : _query,
