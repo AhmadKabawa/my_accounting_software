@@ -20,19 +20,50 @@ class ProductDetailsBlockList extends StatelessWidget {
   final Map<String, GlobalKey> anchorKeys;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      children: [
-        for (final block in blocks)
-          ProductBlockFrame(
-            key: anchorKeys.putIfAbsent(block.anchorId, GlobalKey.new),
-            spec: block,
-            readOnly: scope.readOnly,
-            child: block.builder(context, scope),
-          ),
-      ],
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final block in blocks)
+        ProductBlockFrame(
+          key: anchorKeys.putIfAbsent(block.anchorId, GlobalKey.new),
+          spec: block,
+          readOnly: scope.readOnly,
+          child: block.builder(context, scope),
+        ),
+    ],
+  );
+}
+
+class ProductDetailsPinnedStageHeader extends SliverPersistentHeaderDelegate {
+  const ProductDetailsPinnedStageHeader({
+    required this.height,
+    required this.child,
+  });
+
+  final double height;
+  final Widget child;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => Material(
+    color: context.ui.theme.colors.surface,
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: context.ui.spacing.md),
+      child: child,
     ),
   );
+
+  @override
+  bool shouldRebuild(ProductDetailsPinnedStageHeader oldDelegate) =>
+      height != oldDelegate.height || child != oldDelegate.child;
 }
 
 class ProductDetailsStageNavigation extends StatelessWidget {
@@ -49,27 +80,66 @@ class ProductDetailsStageNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stages = ProductDetailsShellKeys.stageKeys;
-    final columns = ScreenEngine.isMobile(context) ? 2 : 5;
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: columns,
-        mainAxisSpacing: context.ui.spacing.sm,
-        crossAxisSpacing: context.ui.spacing.sm,
-        mainAxisExtent: context.ui.size.height(AppComponentSize.hitArea),
+    if (ScreenEngine.isMobile(context)) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final stage in ProductStage.values)
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  end: context.ui.spacing.sm,
+                ),
+                child: _stageButton(context, stages, stage),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: context.ui.size.height(AppComponentSize.hitArea),
+      child: Row(
+        children: [
+          for (final stage in ProductStage.values)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  end: stage == ProductStage.review
+                      ? 0
+                      : context.ui.spacing.sm,
+                ),
+                child: _stageButton(context, stages, stage),
+              ),
+            ),
+        ],
       ),
-      itemCount: ProductStage.values.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) {
-        final stage = ProductStage.values[index];
-        final label = _StageLabel(
-          label: stages[stage.index],
-          dirty: dirtyStages.contains(stage),
-        );
-        return stage == selected
-            ? FilledButton(onPressed: () => onSelected(stage), child: label)
-            : OutlinedButton(onPressed: () => onSelected(stage), child: label);
-      },
+    );
+  }
+
+  Widget _stageButton(
+    BuildContext context,
+    List<AppKey> stages,
+    ProductStage stage,
+  ) {
+    final label = _StageLabel(
+      label: stages[stage.index],
+      dirty: dirtyStages.contains(stage),
+    );
+    final child = stage == selected
+        ? FilledButton(
+            onPressed: () => onSelected(stage),
+            child: label,
+          )
+        : OutlinedButton(
+            onPressed: () => onSelected(stage),
+            child: label,
+          );
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: context.ui.size.height(AppComponentSize.hitArea),
+      ),
+      child: child,
     );
   }
 }
@@ -116,24 +186,27 @@ class ProductDetailsStageGroups extends StatelessWidget {
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final group in groups)
-            if (blocks.any((block) => block.stageGroup == group))
-              Padding(
-                padding: context.ui.padding.directional(end: AppSpacing.sm),
-                child: ChoiceChip(
-                  label: AppText(_groupLabel(group)),
-                  selected: selected == group,
-                  onSelected: (_) {
-                    final first = blocks.firstWhere(
-                      (block) => block.stageGroup == group,
-                    );
-                    onSelected(first.section, first.anchorId);
-                  },
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
+        child: Row(
+          children: [
+            for (final group in groups)
+              if (blocks.any((block) => block.stageGroup == group))
+                Padding(
+                  padding: context.ui.padding.directional(end: AppSpacing.sm),
+                  child: ChoiceChip(
+                    label: AppText(_groupLabel(group)),
+                    selected: selected == group,
+                    onSelected: (_) {
+                      final first = blocks.firstWhere(
+                        (block) => block.stageGroup == group,
+                      );
+                      onSelected(first.section, first.anchorId);
+                    },
+                  ),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }

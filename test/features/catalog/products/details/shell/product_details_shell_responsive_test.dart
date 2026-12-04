@@ -43,6 +43,19 @@ void main() {
               );
               expect(find.byType(FilledButton), findsOneWidget);
               expect(find.byType(OutlinedButton), findsNWidgets(4));
+              if (width < 600) {
+                expect(
+                  find.byWidgetPredicate(
+                    (widget) =>
+                        widget is SingleChildScrollView &&
+                        widget.scrollDirection == Axis.horizontal,
+                  ),
+                  findsOneWidget,
+                );
+                expect(find.byType(GridView), findsNothing);
+              } else {
+                expect(find.byType(SingleChildScrollView), findsNothing);
+              }
               expect(tester.takeException(), isNull);
               await tester.tap(find.byType(OutlinedButton).first);
               expect(selected, isNotNull);

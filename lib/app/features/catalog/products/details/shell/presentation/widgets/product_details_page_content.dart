@@ -4,13 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_page_header/app_page_header.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
@@ -56,6 +55,19 @@ class ProductDetailsPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = ScreenEngine.isDesktop(context);
+    final stageNavigation = BlocBuilder<
+      ProductDraftCoordinatorCubit,
+      ProductDraftCoordinatorState
+    >(
+      bloc: coordinator,
+      builder: (context, _) => ProductDetailsStageNavigation(
+        selected: stage,
+        dirtyStages: dirtyStages,
+        onSelected: (value) => onNavigate(locationForStage(value)),
+      ),
+    );
+
     return Scaffold(
       bottomNavigationBar: ProductDetailsSaveBar(
         coordinator: coordinator,
@@ -68,113 +80,148 @@ class ProductDetailsPageContent extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 1200;
             final content = ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: ScreenEngine.maxContentWidth(context),
               ),
-              child: Padding(
-                padding: context.ui.padding.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppPageHeader(
-                      titleKey: ProductDetailsShellKeys.pageTitle,
-                      breadcrumb: AppBreadcrumb(
-                        items: [
-                          AppBreadcrumbItem(
-                            label: ProductDetailsShellKeys.catalogLabel,
-                          ),
-                          AppBreadcrumbItem(
-                            label: ProductDetailsShellKeys.productsLabel,
-                            onTap: () =>
-                                context.go(ProductsRoutes.products.path),
-                          ),
-                          AppBreadcrumbItem.text(label: summary.name),
-                        ],
-                      ),
-                      subtitle: _headerSummary(context),
-                      primaryAction: AppButton(
-                        ProductDetailsShellKeys.reviewProduct,
-                        onPressed: () => onNavigate(
-                          const ProductDetailsLocation(
-                            tab: ProductDetailsTab.review,
-                          ),
-                        ),
-                        variant: AppButtonVariant.secondary,
-                      ),
-                    ),
-                    BlocBuilder<
-                      ProductDraftCoordinatorCubit,
-                      ProductDraftCoordinatorState
-                    >(
-                      bloc: coordinator,
-                      builder: (context, _) => ProductDetailsStageNavigation(
-                        selected: stage,
-                        dirtyStages: dirtyStages,
-                        onSelected: (value) =>
-                            onNavigate(locationForStage(value)),
-                      ),
-                    ),
-                    if (stage == ProductStage.identity)
-                      ProductDetailsStageGroups(
-                        selected: groupFor(location),
-                        blocks: stageBlocks,
-                        onSelected: (section, anchor) => onNavigate(
-                          ProductDetailsLocation(
-                            tab: section == null
-                                ? ProductDetailsTab.basic
-                                : ProductDetailsTab.details,
-                            section: section,
-                            anchor: anchor,
-                          ),
-                        ),
-                      ),
-                    SizedBox(height: context.ui.spacing.md),
-                    Expanded(
-                      child: isWide
-                          ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: ProductDetailsBlockList(
-                                    blocks: blocks,
-                                    scope: scope,
-                                    anchorKeys: anchorKeys,
-                                  ),
-                                ),
-                                SizedBox(width: context.ui.spacing.lg),
-                                SizedBox(
-                                  width: context.ui.size.width(
-                                    AppComponentSize.detailsPanelWidth,
-                                    mode: ResponsiveMode.adaptiveOnly,
-                                  ),
-                                  child:
-                                      const ProductDetailsPreviewPlaceholder(),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              children: [
-                                Expanded(
-                                  child: ProductDetailsBlockList(
-                                    blocks: blocks,
-                                    scope: scope,
-                                    anchorKeys: anchorKeys,
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: context.ui.size.height(
-                                    AppComponentSize.cardHeight,
-                                  ),
-                                  child:
-                                      const ProductDetailsPreviewPlaceholder(),
-                                ),
-                              ],
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: context.ui.padding.all(AppSpacing.lg),
+                    sliver: SliverToBoxAdapter(
+                      child: AppPageHeader(
+                        titleKey: ProductDetailsShellKeys.pageTitle,
+                        breadcrumb: AppBreadcrumb(
+                          items: [
+                            AppBreadcrumbItem(
+                              label: ProductDetailsShellKeys.catalogLabel,
                             ),
+                            AppBreadcrumbItem(
+                              label: ProductDetailsShellKeys.productsLabel,
+                              onTap: () =>
+                                  context.go(ProductsRoutes.products.path),
+                            ),
+                            AppBreadcrumbItem.text(label: summary.name),
+                          ],
+                        ),
+                        subtitle: ProductDetailsHeaderSummary(summary: summary),
+                        primaryAction: AppButton(
+                          ProductDetailsShellKeys.reviewProduct,
+                          onPressed: () => onNavigate(
+                            const ProductDetailsLocation(
+                              tab: ProductDetailsTab.review,
+                            ),
+                          ),
+                          variant: AppButtonVariant.secondary,
+                        ),
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                  if (isDesktop)
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: ProductDetailsPinnedStageHeader(
+                        height:
+                            context.ui.size.height(AppComponentSize.hitArea) +
+                            context.ui.spacing.md * 2,
+                        child: stageNavigation,
+                      ),
+                    )
+                  else
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: context.ui.spacing.md,
+                          horizontal: context.ui.spacing.lg,
+                        ),
+                        child: stageNavigation,
+                      ),
+                    ),
+                  if (stage == ProductStage.identity)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: context.ui.spacing.sm,
+                          left: context.ui.spacing.lg,
+                          right: context.ui.spacing.lg,
+                        ),
+                        child: ProductDetailsStageGroups(
+                          selected: groupFor(location),
+                          blocks: stageBlocks,
+                          onSelected: (section, anchor) => onNavigate(
+                            ProductDetailsLocation(
+                              tab: section == null
+                                  ? ProductDetailsTab.basic
+                                  : ProductDetailsTab.details,
+                              section: section,
+                              anchor: anchor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (isDesktop)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          context.ui.spacing.lg,
+                          context.ui.spacing.md,
+                          context.ui.spacing.lg,
+                          context.ui.spacing.lg,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: ProductDetailsBlockList(
+                                blocks: blocks,
+                                scope: scope,
+                                anchorKeys: anchorKeys,
+                              ),
+                            ),
+                            SizedBox(width: context.ui.spacing.lg),
+                            SizedBox(
+                              width: context.ui.size.width(
+                                AppComponentSize.detailsPanelWidth,
+                                mode: ResponsiveMode.adaptiveOnly,
+                              ),
+                              child:
+                                  const ProductDetailsPreviewPlaceholder(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          context.ui.spacing.lg,
+                          context.ui.spacing.md,
+                          context.ui.spacing.lg,
+                          context.ui.spacing.lg,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ProductDetailsBlockList(
+                              blocks: blocks,
+                              scope: scope,
+                              anchorKeys: anchorKeys,
+                            ),
+                            SizedBox(
+                              height: context.ui.size.height(
+                                AppComponentSize.cardHeight,
+                              ),
+                              child:
+                                  const ProductDetailsPreviewPlaceholder(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
             );
             return Align(
@@ -187,40 +234,4 @@ class ProductDetailsPageContent extends StatelessWidget {
     );
   }
 
-  Widget _headerSummary(BuildContext context) {
-    final status = switch (summary.status) {
-      'draft' => ProductDetailsShellKeys.statusDraft,
-      'published' => ProductDetailsShellKeys.statusPublished,
-      'archived' => ProductDetailsShellKeys.statusArchived,
-      _ => ProductDetailsShellKeys.statusOther,
-    };
-    final tone = switch (summary.status) {
-      'published' => AppBadgeTone.success,
-      'archived' => AppBadgeTone.warning,
-      _ => AppBadgeTone.neutral,
-    };
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: context.ui.spacing.sm,
-      runSpacing: context.ui.spacing.xs,
-      children: [
-        AppText.raw(summary.name, type: AppTextType.titleSmall),
-        if (summary.modelCode != null && summary.modelCode!.isNotEmpty)
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: AppText.raw(summary.modelCode!, type: AppTextType.codeMono),
-          ),
-        AppBadge(label: status, tone: tone),
-        AppText.raw(
-          summary.brandName ??
-              ProductDetailsShellKeys.noBrand.tr(context: context),
-          type: AppTextType.bodySmall,
-        ),
-        AppText.raw(
-          '${ProductDetailsShellKeys.variantsLabel.tr(context: context)}: ${summary.variantCount}',
-          type: AppTextType.bodySmall,
-        ),
-      ],
-    );
-  }
 }
