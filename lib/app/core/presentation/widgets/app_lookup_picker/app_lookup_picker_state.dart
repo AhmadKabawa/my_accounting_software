@@ -103,6 +103,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         final below = screenHeight - bottom;
         final above = top;
         final showAbove = below < 320 && above > below;
+        final direction = Directionality.of(overlayContext);
         final availableHeight = (showAbove ? above : below)
             .clamp(160.0, 520.0)
             .toDouble();
@@ -118,12 +119,14 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
             CompositedTransformFollower(
               link: _layerLink,
               showWhenUnlinked: false,
-              targetAnchor: showAbove
-                  ? AlignmentDirectional.topStart
-                  : AlignmentDirectional.bottomStart,
-              followerAnchor: showAbove
-                  ? AlignmentDirectional.bottomStart
-                  : AlignmentDirectional.topStart,
+              targetAnchor: (showAbove
+                      ? AlignmentDirectional.topStart
+                      : AlignmentDirectional.bottomStart)
+                  .resolve(direction),
+              followerAnchor: (showAbove
+                      ? AlignmentDirectional.bottomStart
+                      : AlignmentDirectional.topStart)
+                  .resolve(direction),
               offset: Offset(0, showAbove ? -4 : 4),
               child: Material(
                 elevation: 8,

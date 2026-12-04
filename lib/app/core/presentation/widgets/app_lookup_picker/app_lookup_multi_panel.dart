@@ -1,7 +1,7 @@
 part of 'app_lookup_picker.dart';
 
-class _AppLookupMultiPanel<T extends Object> extends StatefulWidget {
-  const _AppLookupMultiPanel({
+class AppLookupMultiPanel<T extends Object> extends StatefulWidget {
+  const AppLookupMultiPanel({
     required this.options,
     required this.selectedItems,
     required this.selectedValues,
