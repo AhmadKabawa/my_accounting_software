@@ -645,7 +645,6 @@ class _SearchableDropdownState<T extends Object>
             selected: widget.value == option,
             subtitle: widget.optionSubtitle?.call(option),
           ),
-        if (widget.onAddNew != null) widget.onAddNew!(context),
       ],
     );
   }
