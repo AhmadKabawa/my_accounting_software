@@ -6,7 +6,8 @@ enum ProductStatusFilter { all, draft, published, archived }
 
 enum ProductSortField {
   name('name'),
-  createdAt('created_at');
+  createdAt('created_at'),
+  updatedAt('updated_at');
 
   const ProductSortField(this.column);
   final String column;
