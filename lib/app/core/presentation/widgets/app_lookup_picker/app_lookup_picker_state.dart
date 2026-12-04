@@ -133,7 +133,7 @@ class _AppLookupPickerState<T extends Object>
                 showAbove ? -context.ui.spacing.xs : context.ui.spacing.xs,
               ),
               child: Material(
-                elevation: 8,
+                elevation: context.ui.shadow.md,
                 borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
                 clipBehavior: Clip.antiAlias,
                 child: SizedBox(
