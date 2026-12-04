@@ -13,7 +13,6 @@ class AppLookupMultiPanel<T extends Object> extends StatefulWidget {
     required this.errorKey,
     required this.maxSelected,
     required this.onRetry,
-    required this.addAction,
     required this.onCancel,
     required this.onDone,
   });
@@ -29,7 +28,6 @@ class AppLookupMultiPanel<T extends Object> extends StatefulWidget {
   final AppKey? errorKey;
   final int? maxSelected;
   final VoidCallback? onRetry;
-  final WidgetBuilder? addAction;
   final VoidCallback onCancel;
   final ValueChanged<Set<T>> onDone;
 
@@ -97,7 +95,6 @@ class _AppLookupMultiPanelState<T extends Object>
               setState(() {});
             },
           ),
-          if (widget.addAction != null) widget.addAction!(context),
           SizedBox(height: context.ui.spacing.sm),
           if (widget.errorKey != null) ...[
             InlineBanner(

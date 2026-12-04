@@ -295,27 +295,34 @@ class _SearchableDropdownState<T extends Object>
     if (isMobile) {
       // The field is only a trigger for the bottom sheet, so it is announced
       // as one button (label + current value) instead of a text input.
-      return Semantics(
-        button: true,
-        enabled: true,
-        label: widget.labelKey.tr(context: context),
-        value: _selectedLabel,
-        excludeSemantics: true,
-        onTap: () => _openMobilePicker(context),
-        child: InkWell(
-          onTap: () => _openMobilePicker(context),
-          borderRadius: style.radius,
-          child: ExcludeFocus(
-            child: IgnorePointer(
-              child: AppTextField(
-                controller: _desktopController,
-                labelKey: widget.labelKey,
-                readOnly: true,
-                suffix: const AppIcon(AppIcons.expand),
+      return Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              enabled: true,
+              label: widget.labelKey.tr(context: context),
+              value: _selectedLabel,
+              excludeSemantics: true,
+              onTap: () => _openMobilePicker(context),
+              child: InkWell(
+                onTap: () => _openMobilePicker(context),
+                borderRadius: style.radius,
+                child: ExcludeFocus(
+                  child: IgnorePointer(
+                    child: AppTextField(
+                      controller: _desktopController,
+                      labelKey: widget.labelKey,
+                      readOnly: true,
+                      suffix: const AppIcon(AppIcons.expand),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+          if (widget.onAddNew != null) widget.onAddNew!(context),
+        ],
       );
     }
 
@@ -334,31 +341,38 @@ class _SearchableDropdownState<T extends Object>
           },
           onSelected: widget.onChanged,
           fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-            return AppTextField(
-              controller: controller,
-              focusNode: focusNode,
-              labelKey: widget.labelKey,
-              hintKey: CatalogUiKeys.search,
-              textInputAction: TextInputAction.search,
-              onChanged: _query,
-              onTap: () {
-                if (widget.value != null && controller.text == _selectedLabel) {
-                  controller.clear();
-                }
-              },
-              onSubmitted: onFieldSubmitted,
-              suffix: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_showClear(controller.text))
-                    AppIconButton(
-                      AppIcons.close,
-                      tooltipKey: CatalogUiKeys.clearSelection,
-                      onPressed: _clear,
+            return Row(
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    labelKey: widget.labelKey,
+                    hintKey: CatalogUiKeys.search,
+                    textInputAction: TextInputAction.search,
+                    onChanged: _query,
+                    onTap: () {
+                      if (widget.value != null &&
+                          controller.text == _selectedLabel) {
+                        controller.clear();
+                      }
+                    },
+                    onSubmitted: onFieldSubmitted,
+                    suffix: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_showClear(controller.text))
+                          AppIconButton(
+                            AppIcons.close,
+                            tooltipKey: CatalogUiKeys.clearSelection,
+                            onPressed: _clear,
+                          ),
+                        const AppIcon(AppIcons.expand),
+                      ],
                     ),
-                  const AppIcon(AppIcons.expand),
-                ],
-              ),
+                  ),
+                ),
+              ],
             );
           },
           optionsViewBuilder: (context, onSelected, options) => _optionsPanel(
@@ -421,6 +435,7 @@ class _SearchableDropdownState<T extends Object>
       readOnly: widget.readOnly,
       clearable: widget.clearable,
       hasValue: widget.value != null,
+      onAddNew: widget.onAddNew,
       style: style,
       triggerKey: _panelTriggerKey,
       link: _panelLayerLink,
@@ -454,7 +469,6 @@ class _SearchableDropdownState<T extends Object>
             selectedValue: widget.value,
             filterLocally: widget.filterLocally,
             onQueryChanged: widget.onQueryChanged == null ? null : _query,
-            onAddNew: widget.onAddNew,
             onRetry: widget.onRetry,
             onDismiss: () => Navigator.of(sheetContext).maybePop(),
             onSelect: (value) => Navigator.of(
@@ -1178,6 +1192,7 @@ class _PanelTrigger extends StatefulWidget {
     required this.readOnly,
     required this.clearable,
     required this.hasValue,
+    required this.onAddNew,
     required this.style,
     required this.triggerKey,
     required this.link,
@@ -1192,6 +1207,7 @@ class _PanelTrigger extends StatefulWidget {
   final bool readOnly;
   final bool clearable;
   final bool hasValue;
+  final WidgetBuilder? onAddNew;
   final SearchableDropdownStyle style;
   final GlobalKey triggerKey;
   final LayerLink link;
@@ -1257,6 +1273,8 @@ class _PanelTriggerState extends State<_PanelTrigger> {
                   ? widget.onClear
                   : null,
             ),
+          if (widget.onAddNew != null && widget.enabled && !widget.readOnly)
+            widget.onAddNew!(context),
         ],
       ),
     ),

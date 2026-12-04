@@ -79,7 +79,6 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
             errorKey: widget.errorKey,
             maxSelected: widget.maxSelected,
             onRetry: widget.onRetry,
-            addAction: widget.onAddNew,
             onCancel: () => Navigator.of(sheetContext).pop(),
             onDone: (values) => Navigator.of(sheetContext).pop(values),
           ),
@@ -147,8 +146,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
                     errorKey: widget.errorKey,
                     maxSelected: widget.maxSelected,
                     onRetry: widget.onRetry,
-                    addAction: widget.onAddNew,
-                    onCancel: _closePanel,
+                      onCancel: _closePanel,
                     onDone: (values) {
                       widget.onMultiChanged?.call(values);
                       _closePanel();
