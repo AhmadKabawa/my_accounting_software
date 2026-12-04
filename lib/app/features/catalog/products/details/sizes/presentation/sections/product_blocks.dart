@@ -92,13 +92,22 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 size: AppButtonSize.small,
                 variant: AppButtonVariant.secondary,
                 onPressed: () async {
-                  final result = await context.push<SizeManagementResult>(
+                  SizeManagementResult? created;
+                  await context.push<void>(
                     SizeSystemsRoutes.sizeSystems.path,
+                    extra: SizeRouteContext(
+                      onResult: (result) {
+                        created = SizeManagementResult(
+                          groupId: result.groupId ?? created?.groupId,
+                          sizeId: result.sizeId ?? created?.sizeId,
+                        );
+                      },
+                    ),
                   );
                   if (!context.mounted) return;
                   await _section.refreshCatalogOptions(
-                    createdGroupId: result?.groupId,
-                    createdSizeId: result?.sizeId,
+                    createdGroupId: created?.groupId,
+                    createdSizeId: created?.sizeId,
                   );
                 },
               ),
