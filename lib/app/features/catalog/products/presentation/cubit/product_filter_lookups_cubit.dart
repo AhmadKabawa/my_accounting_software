@@ -19,11 +19,13 @@ class ProductFilterLookupsCubit
   Future<void> load({bool force = false}) async {
     if (isClosed || (state.loading && !force) || (_loaded && !force)) return;
     final version = ++_requestVersion;
-    emit(state.copyWith(
-      loading: true,
-      clearProductTypeError: true,
-      clearBrandError: true,
-    ));
+    emit(
+      state.copyWith(
+        loading: true,
+        clearProductTypeError: true,
+        clearBrandError: true,
+      ),
+    );
 
     final results = await Future.wait([
       _getLookup(CatalogLookupKind.productTypes),
@@ -50,13 +52,15 @@ class ProductFilterLookupsCubit
       (_) => null,
     );
 
-    emit(ProductFilterLookupsState(
-      loading: false,
-      productTypes: types,
-      brands: brands,
-      productTypeError: typeError,
-      brandError: brandError,
-    ));
+    emit(
+      ProductFilterLookupsState(
+        loading: false,
+        productTypes: types,
+        brands: brands,
+        productTypeError: typeError,
+        brandError: brandError,
+      ),
+    );
     _loaded = true;
   }
 

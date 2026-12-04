@@ -47,8 +47,7 @@ abstract final class ProductsFilterControls {
       optionLabel: (value) => _filterStatusKey(value).tr(context: context),
       value: query.status == ProductStatusFilter.all ? null : query.status,
       allOptionLabel: ProductsKeys.allStatuses,
-      onChanged: (value) =>
-          cubit.setStatus(value ?? ProductStatusFilter.all),
+      onChanged: (value) => cubit.setStatus(value ?? ProductStatusFilter.all),
       mode: SearchableDropdownMode.panel,
       searchable: false,
       showAllOption: false,

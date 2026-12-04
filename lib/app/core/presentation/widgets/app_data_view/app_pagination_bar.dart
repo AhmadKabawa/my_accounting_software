@@ -112,10 +112,7 @@ class AppPaginationBar extends StatelessWidget {
                     type: AppTextType.bodySmall,
                     color: context.ui.theme.colors.onSurfaceVariant,
                   ),
-                  context.ui.spacing.gap(
-                    AppSpacing.xs,
-                    axis: Axis.horizontal,
-                  ),
+                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
                   SizedBox(
                     width: context.ui.size.width(
                       AppComponentSize.pageSizeControlWidth,

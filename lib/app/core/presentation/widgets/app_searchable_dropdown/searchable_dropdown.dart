@@ -984,41 +984,41 @@ class _PanelSearchPickerState<T extends Object>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.searchable) AppTextField(
-                    labelKey: widget.labelKey,
-                    controller: _controller,
-                    focusNode: _searchFocus,
-                    hintKey: CatalogUiKeys.search,
-                    prefixIcon: AppIcons.search,
-                    autofocus: true,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: () => _selectActive(options),
-                    onChanged: (value) {
-                      setState(() {
-                        _query = value;
-                        _activeIndex = 0;
-                        _selectionMade = false;
-                      });
-                      widget.onQueryChanged?.call(value);
-                    },
-                    suffix: _query.isEmpty
-                        ? null
-                        : AppIconButton(
-                            AppIcons.close,
-                            tooltipKey: CatalogUiKeys.clearSearch,
-                            onPressed: () {
-                              _controller.clear();
-                              setState(() {
-                                _query = '';
-                                _activeIndex = 0;
-                                _selectionMade = false;
-                              });
-                              widget.onQueryChanged?.call('');
-                            },
-                          ),
-                  ),
                   if (widget.searchable)
-                    context.ui.spacing.gap(AppSpacing.sm),
+                    AppTextField(
+                      labelKey: widget.labelKey,
+                      controller: _controller,
+                      focusNode: _searchFocus,
+                      hintKey: CatalogUiKeys.search,
+                      prefixIcon: AppIcons.search,
+                      autofocus: true,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: () => _selectActive(options),
+                      onChanged: (value) {
+                        setState(() {
+                          _query = value;
+                          _activeIndex = 0;
+                          _selectionMade = false;
+                        });
+                        widget.onQueryChanged?.call(value);
+                      },
+                      suffix: _query.isEmpty
+                          ? null
+                          : AppIconButton(
+                              AppIcons.close,
+                              tooltipKey: CatalogUiKeys.clearSearch,
+                              onPressed: () {
+                                _controller.clear();
+                                setState(() {
+                                  _query = '';
+                                  _activeIndex = 0;
+                                  _selectionMade = false;
+                                });
+                                widget.onQueryChanged?.call('');
+                              },
+                            ),
+                    ),
+                  if (widget.searchable) context.ui.spacing.gap(AppSpacing.sm),
                   Expanded(
                     child: data.errorKey != null
                         ? InlineBanner(

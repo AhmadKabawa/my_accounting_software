@@ -185,12 +185,11 @@ void main() {
     });
   });
 
-  testWidgets('rows-per-page is a compact non-searchable panel selector', (tester) async {
+  testWidgets('rows-per-page is a compact non-searchable panel selector', (
+    tester,
+  ) async {
     int? selectedPageSize;
-    await pump(
-      tester,
-      onPageSizeChanged: (value) => selectedPageSize = value,
-    );
+    await pump(tester, onPageSizeChanged: (value) => selectedPageSize = value);
 
     expect(find.text('Rows per page'), findsOneWidget);
     await tester.tap(find.byType(TextField));

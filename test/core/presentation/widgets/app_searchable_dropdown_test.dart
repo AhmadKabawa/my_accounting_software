@@ -227,29 +227,40 @@ void main() {
       expect(find.text('Alpha'), findsOneWidget);
     });
 
-    testWidgets('can hide search and the All option while keeping keyboard selection', (tester) async {
-      String? selected;
-      await pumpPicker(
-        tester,
-        mode: SearchableDropdownMode.panel,
-        searchable: false,
-        showAllOption: false,
-        onChanged: (value) => selected = value,
-      );
-      await tester.tap(find.byType(InkWell).first);
-      await tester.pumpAndSettle();
+    testWidgets(
+      'can hide search and the All option while keeping keyboard selection',
+      (tester) async {
+        String? selected;
+        await pumpPicker(
+          tester,
+          mode: SearchableDropdownMode.panel,
+          searchable: false,
+          showAllOption: false,
+          onChanged: (value) => selected = value,
+        );
+        await tester.tap(find.byType(InkWell).first);
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('searchable-dropdown-panel')), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('All'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('searchable-dropdown-panel')),
+          findsOneWidget,
+        );
+        expect(find.byType(TextField), findsOneWidget);
+        expect(find.text('All'), findsNothing);
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(selected, 'Alpha');
-      expect(find.byKey(const ValueKey('searchable-dropdown-panel')), findsNothing);
-    });
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(selected, 'Alpha');
+        expect(
+          find.byKey(const ValueKey('searchable-dropdown-panel')),
+          findsNothing,
+        );
+      },
+    );
 
-    testWidgets('automatically shows search only above seven options', (tester) async {
+    testWidgets('automatically shows search only above seven options', (
+      tester,
+    ) async {
       await pumpPicker(
         tester,
         mode: SearchableDropdownMode.panel,
