@@ -20,6 +20,9 @@ import 'package:accounting_software/app/features/catalog/products/domain/reposit
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/products_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_products_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/pages/products_screen.dart';
 import '../../../../../helpers/localized_app.dart';
@@ -110,6 +113,17 @@ void _registerDependencies(
   );
   sl.registerFactory<GetCatalogLookupUseCase>(
     () => GetCatalogLookupUseCase(lookups),
+  );
+  sl.registerFactory(
+    () => ProductCatalogStatsCubit(
+      getProducts: GetProductsUseCase(products),
+    ),
+  );
+  sl.registerFactory(
+    () => ProductFilterLookupsCubit(
+      getLookup: GetCatalogLookupUseCase(lookups),
+      searchLookup: SearchCatalogLookupUseCase(lookups),
+    ),
   );
 }
 
