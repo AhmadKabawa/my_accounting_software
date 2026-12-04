@@ -322,6 +322,7 @@ class _SearchableDropdownState<T extends Object>
               ),
             ),
           ),
+          if (widget.onAddNew != null) widget.onAddNew!(context),
         ],
       );
     }
@@ -372,6 +373,7 @@ class _SearchableDropdownState<T extends Object>
                     ),
                   ),
                 ),
+                if (widget.onAddNew != null) widget.onAddNew!(context),
               ],
             );
           },
@@ -389,8 +391,8 @@ class _SearchableDropdownState<T extends Object>
         if (widget.loading) const AppSkeleton.block(),
         // RawAutocomplete never opens its panel for an empty option list, so
         // loading, error and "no results" are shown here, under the field.
-        // The "add new" action lives here too, otherwise it would be
-        // unreachable exactly when the user needs it (nothing matched).
+        // The add action stays beside the field; this area only reports
+        // the empty state without duplicating the action.
         // TextFieldTapRegion: a tap here must not count as "outside" the
         // field, or the field would lose focus (and reset this block) before
         // the tap completes.
