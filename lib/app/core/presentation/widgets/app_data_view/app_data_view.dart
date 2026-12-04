@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/compact_content_breakpoint.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
@@ -32,7 +31,7 @@ export 'view_mode_switcher.dart';
 ///
 /// [mode] is the user's choice (`null` = none yet). With no choice the device
 /// default follows the available content width when supplied by the page:
-/// cards below [compactContentBreakpoint], table otherwise. Without a local
+/// cards below [ScreenEngine.compactContentBreakpoint], table otherwise. Without a local
 /// width, the device default from `ScreenEngine` is used.
 ///
 /// Sorting and paging are server-driven callbacks; nothing is sorted or sliced
@@ -117,7 +116,7 @@ class AppDataView<T> extends StatelessWidget {
     double? availableWidth,
   }) {
     if (availableWidth != null) {
-      return availableWidth < compactContentBreakpoint
+      return availableWidth < ScreenEngine.compactContentBreakpoint
           ? AppViewMode.cards
           : AppViewMode.table;
     }
@@ -276,7 +275,7 @@ class AppDataView<T> extends StatelessWidget {
       mobile:
           onLoadMore != null &&
           (availableWidth != null
-              ? availableWidth < compactContentBreakpoint
+              ? availableWidth < ScreenEngine.compactContentBreakpoint
               : ScreenEngine.isMobile(context)),
       availableWidth: onLoadMore != null ? availableWidth : null,
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/compact_content_breakpoint.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
@@ -101,7 +101,7 @@ class SortPanel extends StatelessWidget {
 
     final fillWidth =
         width == double.infinity ||
-        MediaQuery.sizeOf(context).width < compactContentBreakpoint;
+        MediaQuery.sizeOf(context).width < ScreenEngine.compactContentBreakpoint;
     return SizedBox(
       width: fillWidth ? double.infinity : (width ?? maxWidth),
       child: ConstrainedBox(
