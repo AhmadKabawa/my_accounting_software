@@ -404,6 +404,7 @@ class _SearchableDropdownState<T extends Object>
   String _panelDisplayLabel(BuildContext context) {
     final value = widget.value;
     if (value != null) return widget.optionLabel(value);
+    if (!widget.showAllOption) return widget.labelKey.tr(context: context);
     return (widget.allOptionLabel ?? CatalogUiKeys.allOptions).tr(
       context: context,
     );
