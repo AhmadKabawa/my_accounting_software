@@ -62,7 +62,7 @@ abstract final class ProductsFilterControls {
       allOptionLabel: ProductsKeys.allStatuses,
       onChanged: (value) => cubit.setStatus(value ?? ProductStatusFilter.all),
       mode: SearchableDropdownMode.panel,
-      searchable: false,
+      searchable: true,
     ),
   ];
 
