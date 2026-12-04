@@ -278,9 +278,8 @@ class ProductsScreen extends StatelessWidget {
                 AppRowAction(
                   icon: AppIcons.copy,
                   labelKey: ProductsKeys.copyProduct,
-                  onPressed: () => Clipboard.setData(
-                    ClipboardData(text: product.name),
-                  ),
+                  onPressed: () =>
+                      Clipboard.setData(ClipboardData(text: product.name)),
                 ),
               ],
               icon: AppIcons.products,

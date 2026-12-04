@@ -86,7 +86,6 @@ class ProductFilterLookupsCubit
       );
       _loaded = true;
     }
-
   }
 
   Future<void> searchBrands(String search) async {

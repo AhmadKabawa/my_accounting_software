@@ -155,7 +155,9 @@ class AppPaginationBar extends StatelessWidget {
                 _PageButton.icon(
                   icon: AppIcons.chevronEnd,
                   label: CatalogUiKeys.nextPage,
-                  onTap: page < _lastPage ? () => onPageChanged!(page + 1) : null,
+                  onTap: page < _lastPage
+                      ? () => onPageChanged!(page + 1)
+                      : null,
                 ),
               ],
             ],

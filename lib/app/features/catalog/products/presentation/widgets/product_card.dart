@@ -57,7 +57,8 @@ class ProductCard extends StatelessWidget {
               _MetadataRow(
                 icon: AppIcons.brands,
                 label: ProductsKeys.brand.tr(context: context),
-                value: product.brandName ??
+                value:
+                    product.brandName ??
                     ProductsKeys.unavailable.tr(context: context),
               ),
               if (product.colorCount != null)
@@ -74,7 +75,8 @@ class ProductCard extends StatelessWidget {
                 label: ProductsKeys.variantCountLabel.tr(
                   context: context,
                   namedArgs: {
-                    'count': product.variantCount?.toString() ??
+                    'count':
+                        product.variantCount?.toString() ??
                         ProductsKeys.unavailable.tr(context: context),
                   },
                 ),

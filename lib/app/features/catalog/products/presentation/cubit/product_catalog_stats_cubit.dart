@@ -50,7 +50,6 @@ class ProductCatalogStatsCubit
       if (isClosed || version != _requestVersion) return;
       emit(const ProductCatalogStatsState(loading: false, hasError: true));
     }
-
   }
 
   @override
