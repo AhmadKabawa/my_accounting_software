@@ -1,6 +1,9 @@
 part of 'app_lookup_picker.dart';
 
 class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> {
+  static const _mobileSheetHeightFactor = 0.9;
+  static const _summaryNameLimit = 2;
+
   final _triggerKey = GlobalKey();
   final _layerLink = LayerLink();
   OverlayEntry? _entry;
@@ -43,8 +46,8 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
       ...widget.options.where(widget.selectedValues.contains),
     ];
     final unique = selected.toSet().toList(growable: false);
-    final names = unique.take(2).map(widget.optionLabel).join('، ');
-    final remaining = unique.length - 2;
+    final names = unique.take(_summaryNameLimit).map(widget.optionLabel).join('، ');
+    final remaining = unique.length - _summaryNameLimit;
     final suffix = remaining > 0 ? ' +$remaining' : '';
     return '${CatalogUiKeys.selected.tr(context: context)}: ${widget.selectedValues.length}'
         '${names.isEmpty ? '' : ' · $names$suffix'}';
@@ -66,7 +69,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         isScrollControlled: true,
         useSafeArea: true,
         builder: (sheetContext) => FractionallySizedBox(
-          heightFactor: 0.9,
+          heightFactor: _mobileSheetHeightFactor,
           child: AppLookupMultiPanel<T>(
             options: widget.options,
             selectedItems: widget.selectedItems,
@@ -101,10 +104,14 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         final bottom = top + trigger.size.height;
         final below = screenHeight - bottom;
         final above = top;
-        final showAbove = below < 320 && above > below;
+        final preferredHeight = SearchableDropdownStyle(
+          overlayContext,
+        ).maxPanelHeight;
+        final minimumHeight = AppComponentSize.cardHeight.of(overlayContext);
+        final showAbove = below < preferredHeight && above > below;
         final direction = Directionality.of(overlayContext);
         final availableHeight = (showAbove ? above : below)
-            .clamp(160.0, 520.0)
+            .clamp(minimumHeight, preferredHeight)
             .toDouble();
         return Stack(
           children: [
@@ -126,7 +133,12 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
                       ? AlignmentDirectional.bottomStart
                       : AlignmentDirectional.topStart)
                   .resolve(direction),
-              offset: Offset(0, showAbove ? -4 : 4),
+              offset: Offset(
+                0,
+                showAbove
+                    ? -context.ui.spacing.xs
+                    : context.ui.spacing.xs,
+              ),
               child: Material(
                 elevation: 8,
                 borderRadius: BorderRadius.circular(AppRadius.md.of(context)),

@@ -95,6 +95,7 @@ class _SearchableDropdownState<T extends Object>
   static const _mobileSheetHeightFactor = 0.9;
   static const _queryDebounce = Duration(milliseconds: 300);
   Timer? _debounce;
+  String _lastQuery = '';
   late final ValueNotifier<_PickerData<T>> _pickerData;
   late final TextEditingController _desktopController;
   late final FocusNode _desktopFocusNode;
