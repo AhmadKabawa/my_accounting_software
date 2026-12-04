@@ -33,8 +33,15 @@ class ProductWizardQuickAdd {
             : () async {
                 final id = await coordinator.add(kind);
                 if (!context.mounted || id == null) return;
-                final found = cubit.state.items.where((item) => item.id == id);
-                if (found.isNotEmpty) onSelected(found.first);
+                CatalogLookup? created;
+                for (final item in cubit.state.items) {
+                  if (item.id == id) {
+                    created = item;
+                    break;
+                  }
+                }
+                created ??= await cubit.loadById(id);
+                if (context.mounted && created != null) onSelected(created);
               },
       ),
     );
