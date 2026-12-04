@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -95,9 +97,14 @@ class ProductsScreen extends StatelessWidget {
           applyTable: (cubit, sort) =>
               cubit.setSort(ProductSortField.name, sort.ascending),
         ),
-        filterControls: (slot) => [
-          ProductsFilterControls(query: slot.state.query, cubit: slot.cubit),
-        ],
+        filterControls: (slot) => ProductsFilterControls.controls(
+          query: slot.state.query,
+          cubit: slot.cubit,
+        ),
+        providersWrapper: (child) => BlocProvider<ProductFilterLookupsCubit>(
+          create: (_) => sl<ProductFilterLookupsCubit>()..load(),
+          child: child,
+        ),
         activeFilters: (slot) => [
           if (slot.state.query.productTypeId != null)
             FilterBarFilter(
