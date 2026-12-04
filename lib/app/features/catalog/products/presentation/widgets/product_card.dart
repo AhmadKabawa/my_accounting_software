@@ -34,10 +34,27 @@ class ProductCard extends StatelessWidget {
                   child: AppText.raw(modelCode),
                 ),
               ProductStatusBadge(product.status),
+              if (product.productTypeName case final typeName?)
+                AppText.raw(
+                  '${ProductsKeys.productType.tr(context: context)}: $typeName',
+                  maxLines: 1,
+                ),
+              if (product.primaryCategoryName case final categoryName?)
+                AppText.raw(
+                  '${ProductsKeys.category.tr(context: context)}: $categoryName',
+                  maxLines: 1,
+                ),
               AppText.raw(
                 product.brandName ??
                     ProductsKeys.unavailable.tr(context: context),
               ),
+              if (product.colorCount != null)
+                AppText.raw(
+                  ProductsKeys.colorCountLabel.tr(
+                    context: context,
+                    namedArgs: {'count': product.colorCount.toString()},
+                  ),
+                ),
               AppText.raw(
                 ProductsKeys.variantCountLabel.tr(
                   context: context,
