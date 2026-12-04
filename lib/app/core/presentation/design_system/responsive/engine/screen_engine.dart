@@ -17,6 +17,7 @@ abstract final class ScreenEngine {
 
   static const double _mobileBreakpoint = 600;
   static const double _tabletBreakpoint = 1200;
+  static const double compactContentBreakpoint = 720;
 
   /// Used when no [MediaQuery] is above [context] (for example while the
   /// theme is built above MaterialApp). A common phone size, so the first
