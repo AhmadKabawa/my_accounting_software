@@ -226,7 +226,7 @@ class _SearchableDropdownState<T extends Object>
     }
   }
 
-  String _lastQuery = '';
+  
 
   @override
   void dispose() {
