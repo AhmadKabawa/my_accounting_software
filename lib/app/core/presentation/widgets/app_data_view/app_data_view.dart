@@ -170,6 +170,7 @@ class AppDataView<T> extends StatelessWidget {
             onSelectionChanged: onSelectionChanged,
             rowActionsBuilder: rowActionsBuilder,
             onRowActivated: onRowActivated,
+            onRowTap: onRowTap,
           ),
         };
         return Column(
