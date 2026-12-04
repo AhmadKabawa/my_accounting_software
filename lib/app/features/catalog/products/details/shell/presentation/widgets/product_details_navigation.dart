@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -179,6 +180,9 @@ class ProductDetailsStageGroups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selectionColors = AppChipSelectionColors.from(
+      context.ui.theme.colors,
+    );
     final groups = [
       ProductStageGroup.identity,
       ProductStageGroup.classification,
@@ -195,8 +199,24 @@ class ProductDetailsStageGroups extends StatelessWidget {
                 Padding(
                   padding: context.ui.padding.directional(end: AppSpacing.sm),
                   child: ChoiceChip(
-                    label: AppText(_groupLabel(group)),
+                    label: AppText(
+                      _groupLabel(group),
+                      color: selected == group
+                          ? selectionColors.foreground
+                          : null,
+                    ),
                     selected: selected == group,
+                    selectedColor: selectionColors.background,
+                    checkmarkColor: selectionColors.checkmark,
+                    side: BorderSide(
+                      color: selected == group
+                          ? selectionColors.border
+                          : context.ui.theme.colors.outlineVariant,
+                      width: (selected == group
+                              ? AppBorderWidth.thick
+                              : AppBorderWidth.thin)
+                          .of(context),
+                    ),
                     onSelected: (_) {
                       final first = blocks.firstWhere(
                         (block) => block.stageGroup == group,

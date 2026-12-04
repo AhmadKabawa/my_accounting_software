@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -88,7 +89,7 @@ class _AppChipSelectState<T> extends State<AppChipSelect<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = context.ui.theme.colors;
     final query = _search.text.trim().toLowerCase();
     final visible = [
       for (final option in widget.options)
@@ -125,6 +126,7 @@ class _AppChipSelectState<T> extends State<AppChipSelect<T>> {
                   label: option.label,
                   selected: widget.selected.contains(option.value),
                   enabled: widget.enabled && option.enabled,
+                  selectionColors: AppChipSelectionColors.from(scheme),
                   onTap: () => _toggle(option.value),
                 ),
             ],
@@ -139,23 +141,25 @@ class _ChipItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.enabled,
+    required this.selectionColors,
     required this.onTap,
   });
 
   final String label;
   final bool selected;
   final bool enabled;
+  final AppChipSelectionColors selectionColors;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final colors = context.ui.theme.colors;
     final foreground = !enabled
-        ? scheme.onSurfaceVariant
-        : (selected ? scheme.onPrimaryContainer : scheme.onSurface);
+        ? colors.onSurfaceVariant
+        : (selected ? selectionColors.foreground : colors.onSurface);
     final shape = StadiumBorder(
       side: BorderSide(
-        color: selected ? scheme.primary : scheme.outline,
+        color: selected ? selectionColors.border : colors.outlineVariant,
         width: (selected ? AppBorderWidth.thick : AppBorderWidth.thin).of(
           context,
         ),
@@ -170,7 +174,7 @@ class _ChipItem extends StatelessWidget {
       excludeSemantics: true,
       onTap: enabled ? onTap : null,
       child: Material(
-        color: selected ? scheme.primaryContainer : scheme.surface,
+        color: selected ? selectionColors.background : colors.surface,
         shape: shape,
         child: InkWell(
           customBorder: shape,
@@ -188,7 +192,7 @@ class _ChipItem extends StatelessWidget {
                     AppIcon(
                       AppIcons.check,
                       size: AppIconSize.sm,
-                      color: foreground,
+                      color: selected ? selectionColors.checkmark : foreground,
                     ),
                     SizedBox(width: context.ui.spacing.xs),
                   ],

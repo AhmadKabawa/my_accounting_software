@@ -313,7 +313,33 @@ class AppDataTable<T> extends StatelessWidget {
                 : () => onRowActivated!(row),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: style.rowHeight),
-              child: cells(row, header: false),
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  textTheme: Theme.of(context).textTheme.apply(
+                    bodyColor: selected
+                        ? style.selectedRowForeground
+                        : style.colors.onSurface,
+                    displayColor: selected
+                        ? style.selectedRowForeground
+                        : style.colors.onSurface,
+                  ),
+                ),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(
+                    color: selected
+                        ? style.selectedRowForeground
+                        : style.colors.onSurface,
+                  ),
+                  child: IconTheme(
+                    data: IconThemeData(
+                      color: selected
+                          ? style.selectedRowForeground
+                          : style.colors.onSurface,
+                    ),
+                    child: cells(row, header: false),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

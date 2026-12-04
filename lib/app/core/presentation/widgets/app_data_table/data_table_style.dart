@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
 
 /// Every visual value of the data table, resolved for the current context.
 ///
@@ -40,12 +41,15 @@ class DataTableStyle {
   Color get headerForeground => context.ui.theme.saasColors.onTableHeader;
   Color get rowHover => context.ui.theme.saasColors.tableRowHover;
   Color get surface => colors.surface;
-  Color get selectedRow => colors.primaryContainer;
+  AppChipSelectionColors get selectedColors =>
+      AppChipSelectionColors.from(colors);
+  Color get selectedRow => selectedColors.background;
+  Color get selectedRowForeground => selectedColors.foreground;
 
   /// Background of row [index] (0-based).
   Color rowColor(int index, {required bool selected}) {
     if (selected) return selectedRow;
     if (zebra && index.isOdd) return context.ui.theme.saasColors.tableZebra;
-    return Colors.transparent;
+    return colors.surface.withValues(alpha: 0);
   }
 }

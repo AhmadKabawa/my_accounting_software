@@ -2,12 +2,35 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 
-/// Chips are fully rounded. A selected chip uses primaryContainer so its label
-/// keeps a readable contrast (it is not a solid primary fill).
+@immutable
+class AppChipSelectionColors {
+  const AppChipSelectionColors({
+    required this.border,
+    required this.background,
+    required this.foreground,
+    required this.checkmark,
+  });
+
+  factory AppChipSelectionColors.from(ColorScheme colors) =>
+      AppChipSelectionColors(
+        border: colors.primary,
+        background: colors.primaryContainer,
+        foreground: colors.onPrimaryContainer,
+        checkmark: colors.onPrimaryContainer,
+      );
+
+  final Color border;
+  final Color background;
+  final Color foreground;
+  final Color checkmark;
+}
+
+/// One selected-state palette shared by chips, list selection and checkboxes.
 ChipThemeData buildChipTheme({
   required ColorScheme colorScheme,
   required TextTheme textTheme,
 }) {
+  final selected = AppChipSelectionColors.from(colorScheme);
   return ChipThemeData(
     shape: const StadiumBorder(),
     side: BorderSide(
@@ -15,12 +38,15 @@ ChipThemeData buildChipTheme({
       width: AppBorderWidth.thin.mobile,
     ),
     disabledColor: colorScheme.onSurface.withValues(alpha: 0.1),
-    labelStyle: textTheme.labelMedium,
-    selectedColor: colorScheme.primaryContainer,
+    labelStyle: textTheme.labelMedium?.copyWith(color: colorScheme.onSurface),
+    secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+      color: selected.foreground,
+    ),
+    selectedColor: selected.background,
     padding: EdgeInsets.symmetric(
       horizontal: AppSpacing.smMd.mobile,
       vertical: AppSpacing.sm.mobile,
     ),
-    checkmarkColor: colorScheme.onPrimaryContainer,
+    checkmarkColor: selected.checkmark,
   );
 }
