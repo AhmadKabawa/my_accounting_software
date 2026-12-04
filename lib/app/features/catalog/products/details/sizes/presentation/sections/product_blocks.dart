@@ -84,7 +84,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
             ProductSizesKeys.selectionDescription,
             type: AppTextType.bodyMedium,
           ),
-          if (widget.scope.canManage)
+          if (widget.scope.canManage && !widget.scope.readOnly)
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: AppButton(
