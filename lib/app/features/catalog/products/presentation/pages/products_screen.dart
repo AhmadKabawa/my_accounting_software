@@ -175,6 +175,7 @@ class ProductsScreen extends StatelessWidget {
                   labelKey: ProductsKeys.productName,
                   sortKey: 'name',
                   priority: DataTableColumnPriority.primary,
+                  flex: 3,
                   cellBuilder: (context, item) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -272,6 +273,13 @@ class ProductsScreen extends StatelessWidget {
                   labelKey: ProductsKeys.viewDetails,
                   onPressed: () => context.push(
                     ProductsRoutes.productDetailsPath(product.id),
+                  ),
+                ),
+                AppRowAction(
+                  icon: AppIcons.copy,
+                  labelKey: ProductsKeys.copyProduct,
+                  onPressed: () => Clipboard.setData(
+                    ClipboardData(text: product.name),
                   ),
                 ),
               ],
