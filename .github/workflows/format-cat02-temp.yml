@@ -22,7 +22,7 @@ jobs:
           cache: true
       - name: Format branch and remove temporary workflow
         run: |
-          dart format --write lib test
+          dart format --output=write lib test
           rm .github/workflows/format-cat02-temp.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
