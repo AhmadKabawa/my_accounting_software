@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -80,25 +81,28 @@ class ProductDetailsStageNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stages = ProductDetailsShellKeys.stageKeys;
+    final buttons = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final stage in ProductStage.values)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: stage == ProductStage.review
+                  ? context.ui.spacing.none
+                  : context.ui.spacing.sm,
+            ),
+            child: _stageButton(context, stages, stage),
+          ),
+      ],
+    );
     return SizedBox(
       height: context.ui.size.height(AppComponentSize.hitArea),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final stage in ProductStage.values)
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: stage == ProductStage.review
-                      ? context.ui.spacing.none
-                      : context.ui.spacing.sm,
-                ),
-                child: _stageButton(context, stages, stage),
-              ),
-          ],
-        ),
-      ),
+      child: ScreenEngine.isMobile(context)
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: buttons,
+            )
+          : buttons,
     );
   }
 
