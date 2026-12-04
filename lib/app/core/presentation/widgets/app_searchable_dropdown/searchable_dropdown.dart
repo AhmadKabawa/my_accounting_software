@@ -226,6 +226,7 @@ class _SearchableDropdownState<T extends Object>
   }
 
   String _lastQuery = '';
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -287,6 +288,7 @@ class _SearchableDropdownState<T extends Object>
         labelKey: widget.labelKey,
         enabled: widget.enabled,
         readOnly: widget.readOnly,
+        suffix: const AppIcon(AppIcons.expand),
       );
     }
 
@@ -345,13 +347,18 @@ class _SearchableDropdownState<T extends Object>
                 }
               },
               onSubmitted: onFieldSubmitted,
-              suffix: !_showClear(controller.text)
-                  ? null
-                  : AppIconButton(
+              suffix: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_showClear(controller.text))
+                    AppIconButton(
                       AppIcons.close,
                       tooltipKey: CatalogUiKeys.clearSelection,
                       onPressed: _clear,
                     ),
+                  const AppIcon(AppIcons.expand),
+                ],
+              ),
             );
           },
           optionsViewBuilder: (context, onSelected, options) => _optionsPanel(
@@ -910,6 +917,8 @@ class _PanelSearchPickerState<T extends Object>
   int _activeIndex = 0;
   bool _selectionMade = false;
 
+  int get _allOptionCount => widget.showAllOption ? 1 : 0;
+
   @override
   void dispose() {
     _controller.dispose();
@@ -920,13 +929,15 @@ class _PanelSearchPickerState<T extends Object>
 
   void _selectActive(List<T> options) {
     if (_selectionMade) return;
-    final allCount = widget.showAllOption ? 1 : 0;
-    if (widget.showAllOption && _activeIndex == 0) {
+    final allCount = _allOptionCount;
+    final count = options.length + allCount;
+    final activeIndex = count == 0 ? 0 : _activeIndex.clamp(0, count - 1).toInt();
+    if (widget.showAllOption && activeIndex == 0) {
       _selectionMade = true;
       widget.onSelect(null);
       return;
     }
-    final index = _activeIndex - allCount;
+    final index = activeIndex - allCount;
     if (index >= 0 && index < options.length) {
       _selectionMade = true;
       widget.onSelect(options[index]);
@@ -935,17 +946,19 @@ class _PanelSearchPickerState<T extends Object>
 
   KeyEventResult _handleKey(FocusNode _, KeyEvent event, List<T> options) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final count = options.length + (widget.showAllOption ? 1 : 0);
+    final count = options.length + _allOptionCount;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       widget.onDismiss();
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.arrowDown && count > 0) {
-      setState(() => _activeIndex = (_activeIndex + 1) % count);
+      final current = _activeIndex.clamp(0, count - 1).toInt();
+      setState(() => _activeIndex = (current + 1) % count);
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.arrowUp && count > 0) {
-      setState(() => _activeIndex = (_activeIndex - 1 + count) % count);
+      final current = _activeIndex.clamp(0, count - 1).toInt();
+      setState(() => _activeIndex = (current - 1 + count) % count);
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.enter && count > 0) {
@@ -977,9 +990,9 @@ class _PanelSearchPickerState<T extends Object>
                   .toList(growable: false)
             : data.options;
         final showSearch = widget.searchable ?? data.options.length > 7;
-        final allCount = widget.showAllOption ? 1 : 0;
+        final allCount = _allOptionCount;
         final count = options.length + allCount;
-        if (_activeIndex >= count && count > 0) _activeIndex = count - 1;
+        final activeIndex = count == 0 ? 0 : _activeIndex.clamp(0, count - 1).toInt();
 
         return Focus(
           key: const ValueKey('searchable-dropdown-panel'),
@@ -1060,7 +1073,7 @@ class _PanelSearchPickerState<T extends Object>
                                   context,
                                   widget.allOptionLabel.tr(context: context),
                                   selected: widget.selectedValue == null,
-                                  active: _activeIndex == 0,
+                                  active: activeIndex == 0,
                                   onTap: () => widget.onSelect(null),
                                 ),
                               if (options.isEmpty && _query.trim().isNotEmpty)
@@ -1083,7 +1096,7 @@ class _PanelSearchPickerState<T extends Object>
                                   ),
                                   selected:
                                       widget.selectedValue == options[index],
-                                  active: _activeIndex == index + allCount,
+                                  active: activeIndex == index + allCount,
                                   onTap: () => widget.onSelect(options[index]),
                                 ),
                               if (widget.onAddNew != null)
