@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum ProductsKeys implements AppKey {
   title(ar: 'المنتجات', en: 'Products'),
   totalProducts(ar: 'إجمالي المنتجات', en: 'Total products'),
+  statsUnavailable(ar: 'تعذر تحميل بعض الإحصائيات', en: 'Some statistics could not be loaded'),
   searchHint(
     ar: 'ابحث بالاسم أو رمز الموديل أو الباركود',
     en: 'Search by name, model code or barcode',
