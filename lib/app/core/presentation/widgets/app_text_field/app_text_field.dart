@@ -36,10 +36,12 @@ class AppTextField extends StatelessWidget {
     this.textDirection,
     this.textCapitalization = TextCapitalization.none,
     this.pill = false,
+    this.hideLabel = false,
   });
 
   /// Fully rounded (pill) shape, used by list toolbars.
   final bool pill;
+  final bool hideLabel;
 
   final TextEditingController controller;
   final AppKey labelKey;
@@ -101,7 +103,7 @@ class AppTextField extends StatelessWidget {
       // `tr(context:)` depends on Localizations, so the label follows the
       // current language without any extra listener.
       decoration: style.decoration(
-        label: labelKey.tr(context: context),
+        label: hideLabel ? null : labelKey.tr(context: context),
         hint: hintKey?.tr(context: context),
         prefix: icon == null ? null : AppIcon(icon, color: style.iconColor),
         suffix: suffix,
