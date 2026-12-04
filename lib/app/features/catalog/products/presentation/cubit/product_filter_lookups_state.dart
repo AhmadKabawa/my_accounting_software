@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 class ProductFilterLookupsState extends Equatable {
   const ProductFilterLookupsState({
     this.loading = false,
+    this.brandsLoading = false,
     this.productTypes = const [],
     this.brands = const [],
     this.productTypeError,
@@ -12,6 +13,7 @@ class ProductFilterLookupsState extends Equatable {
   });
 
   final bool loading;
+  final bool brandsLoading;
   final List<CatalogLookup> productTypes;
   final List<CatalogLookup> brands;
   final AppKey? productTypeError;
@@ -19,6 +21,7 @@ class ProductFilterLookupsState extends Equatable {
 
   ProductFilterLookupsState copyWith({
     bool? loading,
+    bool? brandsLoading,
     List<CatalogLookup>? productTypes,
     List<CatalogLookup>? brands,
     AppKey? productTypeError,
@@ -27,6 +30,7 @@ class ProductFilterLookupsState extends Equatable {
     bool clearBrandError = false,
   }) => ProductFilterLookupsState(
     loading: loading ?? this.loading,
+    brandsLoading: brandsLoading ?? this.brandsLoading,
     productTypes: productTypes ?? this.productTypes,
     brands: brands ?? this.brands,
     productTypeError: clearProductTypeError
@@ -38,6 +42,7 @@ class ProductFilterLookupsState extends Equatable {
   @override
   List<Object?> get props => [
     loading,
+    brandsLoading,
     productTypes,
     brands,
     productTypeError,
