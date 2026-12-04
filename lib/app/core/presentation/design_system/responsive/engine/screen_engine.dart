@@ -100,8 +100,8 @@ abstract final class ScreenEngine {
 
   static double maxContentWidth(BuildContext context) =>
       switch (screenType(context)) {
-        ScreenType.desktop => 1200,
-        ScreenType.tablet => 720,
+        ScreenType.desktop => _tabletBreakpoint,
+        ScreenType.tablet => compactContentBreakpoint,
         ScreenType.mobile => double.infinity,
       };
 }
