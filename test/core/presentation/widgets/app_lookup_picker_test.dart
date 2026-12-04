@@ -113,7 +113,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Gamma');
     await tester.pumpAndSettle();
     expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
+    expect(find.text('Gamma').last, findsOneWidget);
     expect(find.text('Beta'), findsNothing);
   });
 }

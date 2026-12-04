@@ -216,14 +216,10 @@ class _SearchableDropdownState<T extends Object>
       });
     }
 
-    if (widget.deferPanelRefresh) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _desktopPanelEntry?.markNeedsBuild();
-      });
-    } else {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _desktopPanelEntry?.markNeedsBuild();
-    }
+    });
   }
 
   
@@ -928,6 +924,20 @@ class _PanelSearchPickerState<T extends Object>
   bool _selectionMade = false;
 
   int get _allOptionCount => widget.showAllOption ? 1 : 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _requestPanelFocusWhenSearchIsHidden();
+  }
+
+  void _requestPanelFocusWhenSearchIsHidden() {
+    final showSearch = widget.searchable ?? widget.data.value.options.length > 7;
+    if (showSearch) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _panelFocus.requestFocus();
+    });
+  }
 
   @override
   void dispose() {
