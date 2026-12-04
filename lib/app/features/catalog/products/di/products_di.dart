@@ -73,7 +73,10 @@ void initProductsDI() {
     () => SaveProductDefinitionUseCase(sl<ProductDefinitionRepository>()),
   );
   sl.registerFactory(
-    () => ProductFilterLookupsCubit(getLookup: sl<GetCatalogLookupUseCase>()),
+    () => ProductFilterLookupsCubit(
+      getLookup: sl<GetCatalogLookupUseCase>(),
+      searchLookup: sl<SearchCatalogLookupUseCase>(),
+    ),
   );
   sl.registerFactory(
     () => ProductCatalogStatsCubit(getProducts: sl<GetProductsUseCase>()),
