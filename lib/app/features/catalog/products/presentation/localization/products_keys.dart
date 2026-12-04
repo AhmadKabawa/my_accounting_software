@@ -15,6 +15,7 @@ enum ProductsKeys implements AppKey {
   imageAlt(ar: 'صورة المنتج', en: 'Product image'),
   add(ar: 'منتج جديد', en: 'New product'),
   viewDetails(ar: 'عرض التفاصيل', en: 'View details'),
+  copyProduct(ar: 'نسخ اسم المنتج', en: 'Copy product name'),
   copySelected(
     ar: 'نسخ أسماء المنتجات المحددة',
     en: 'Copy selected product names',
