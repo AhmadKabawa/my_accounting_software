@@ -722,7 +722,6 @@ class _MobileSearchPicker<T extends Object> extends StatefulWidget {
     this.optionSubtitle,
     this.onQueryChanged,
     this.onAddNew,
-    this.onRetry,
   });
   final ValueListenable<_PickerData<T>> data;
   final AppKey labelKey;
