@@ -22,6 +22,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
+import 'package:accounting_software/app/core/routing/catalog_size_management_route.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_breadcrumbs.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/domain/entity/catalog_size.dart';
@@ -168,8 +169,8 @@ sizesListConfig(int systemId, int groupId, {SizeRouteContext? labels}) =>
           sizeGroupId: groupId,
           size: item,
           onCreated: item == null || duplicate
-              ? (created) => labels?.onResult?.call(
-                  SizeManagementResult(sizeId: created.id),
+              ? (created) => labels?.session?.onResult(
+                  CatalogSizeManagementResult(sizeId: created.id),
                 )
               : null,
         ),

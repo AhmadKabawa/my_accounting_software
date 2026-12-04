@@ -3,6 +3,7 @@ import 'package:accounting_software/app/routing/not_found_screen.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_route_guard.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
+import 'package:accounting_software/app/core/routing/catalog_size_management_route.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/systems/presentation/pages/size_systems_screen.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/groups/presentation/pages/size_groups_screen.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/pages/sizes_screen.dart';

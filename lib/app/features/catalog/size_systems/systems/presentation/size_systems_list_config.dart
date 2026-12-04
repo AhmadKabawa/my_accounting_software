@@ -50,7 +50,7 @@ void _openGroups(BuildContext? context, SizeSystem system, SizeRouteContext? lab
   if (context == null) return;
   context.go(
     SizeSystemsRoutes.groups(system.id),
-    extra: SizeRouteContext(systemName: system.name, onResult: labels?.onResult),
+    extra: SizeRouteContext(systemName: system.name, session: labels?.session),
   );
 }
 

@@ -8,7 +8,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
+import 'package:accounting_software/app/core/routing/catalog_route_paths.dart';
+import 'package:accounting_software/app/core/routing/catalog_size_management_route.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
@@ -92,12 +93,12 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 size: AppButtonSize.small,
                 variant: AppButtonVariant.secondary,
                 onPressed: () async {
-                  SizeManagementResult? created;
+                  CatalogSizeManagementResult? created;
                   await context.push<void>(
-                    SizeSystemsRoutes.sizeSystems.path,
-                    extra: SizeRouteContext(
+                    CatalogRoutePaths.sizeSystems,
+                    extra: CatalogSizeManagementSession(
                       onResult: (result) {
-                        created = SizeManagementResult(
+                        created = CatalogSizeManagementResult(
                           groupId: result.groupId ?? created?.groupId,
                           sizeId: result.sizeId ?? created?.sizeId,
                         );
