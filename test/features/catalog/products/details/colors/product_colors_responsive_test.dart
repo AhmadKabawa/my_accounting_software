@@ -15,65 +15,70 @@ import '../../../../../helpers/localized_app.dart';
 
 class _ColorRepository implements ProductColorRepository {
   @override
-  Future<Either<Failure, List<ProductColor>>> getProductColors(int productId) async =>
-      Right([
-        const ProductColor(
-          id: 31,
-          name: 'Very long product color composition name for responsive layout',
-          sortOrder: 0,
-          parts: [
-            ProductColorPart(
-              partName: 'Main panel',
-              components: [
-                ProductColorComponent(
-                  colorId: 1,
-                  colorName: 'Deep navy',
-                  percentage: 40,
-                  isPrimary: true,
-                  sortOrder: 0,
-                  isActive: true,
-                  hex: '#14243A',
-                  persistedColorId: 1,
-                ),
-                ProductColorComponent(
-                  colorId: 2,
-                  colorName: 'Warm white',
-                  percentage: 30,
-                  isPrimary: false,
-                  sortOrder: 1,
-                  isActive: true,
-                  hex: '#F5F0E6',
-                  persistedColorId: 2,
-                ),
-                ProductColorComponent(
-                  colorId: 3,
-                  colorName: 'Orange accent',
-                  percentage: 30,
-                  isPrimary: false,
-                  sortOrder: 2,
-                  isActive: true,
-                  hex: '#E46B32',
-                  persistedColorId: 3,
-                ),
-              ],
+  Future<Either<Failure, List<ProductColor>>> getProductColors(
+    int productId,
+  ) async => Right([
+    const ProductColor(
+      id: 31,
+      name: 'Very long product color composition name for responsive layout',
+      sortOrder: 0,
+      parts: [
+        ProductColorPart(
+          partName: 'Main panel',
+          components: [
+            ProductColorComponent(
+              colorId: 1,
+              colorName: 'Deep navy',
+              percentage: 40,
+              isPrimary: true,
+              sortOrder: 0,
+              isActive: true,
+              hex: '#14243A',
+              persistedColorId: 1,
+            ),
+            ProductColorComponent(
+              colorId: 2,
+              colorName: 'Warm white',
+              percentage: 30,
+              isPrimary: false,
+              sortOrder: 1,
+              isActive: true,
+              hex: '#F5F0E6',
+              persistedColorId: 2,
+            ),
+            ProductColorComponent(
+              colorId: 3,
+              colorName: 'Orange accent',
+              percentage: 30,
+              isPrimary: false,
+              sortOrder: 2,
+              isActive: true,
+              hex: '#E46B32',
+              persistedColorId: 3,
             ),
           ],
         ),
-      ]);
+      ],
+    ),
+  ]);
 
   @override
-  Future<Either<Failure, List<ProductColorReference>>> getActiveReferenceColors() async =>
+  Future<Either<Failure, List<ProductColorReference>>>
+  getActiveReferenceColors() async =>
       const Right<Failure, List<ProductColorReference>>([]);
 
   @override
-  Future<Either<Failure, Set<int>>> getColorIdsUsedByVariants(int productId) async =>
-      const Right<Failure, Set<int>>({});
+  Future<Either<Failure, Set<int>>> getColorIdsUsedByVariants(
+    int productId,
+  ) async => const Right<Failure, Set<int>>({});
 }
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('color cards render across width, direction, and theme matrix', (tester) async {
+  testWidgets('color cards render across width, direction, and theme matrix', (
+    tester,
+  ) async {
     const widths = [360.0, 600.0, 900.0, 1200.0];
     const directions = [TextDirection.ltr, TextDirection.rtl];
     final themes = [AppTheme.light(), AppTheme.dark()];
@@ -125,13 +130,13 @@ void main() {
           await tester.pump(const Duration(milliseconds: 500));
 
           expect(
-            find.text('Very long product color composition name for responsive layout'),
+            find.text(
+              'Very long product color composition name for responsive layout',
+            ),
             findsOneWidget,
             reason: 'width=$width direction=$direction theme=$theme',
           );
           expect(tester.takeException(), isNull);
-
-
         }
       }
     }

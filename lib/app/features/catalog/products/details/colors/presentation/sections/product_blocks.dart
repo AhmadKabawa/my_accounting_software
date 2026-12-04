@@ -16,22 +16,23 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart';
 
-ProductColorsCubit _colorsCubit(BuildContext context, ProductDetailsScope scope) {
+ProductColorsCubit _colorsCubit(
+  BuildContext context,
+  ProductDetailsScope scope,
+) {
   final productId = scope.productId;
   if (productId == null) {
     throw StateError('Product colors require a persisted product ID');
   }
-  return scope.ensure(
-    ProductSectionKey.colors,
-    () {
-      final cubit = sl<ProductColorsCubit>(
-        param1: productId,
-        param2: context.read<ProductPreviewHub>(),
-      );
-      unawaited(cubit.load());
-      return cubit;
-    },
-  ) as ProductColorsCubit;
+  return scope.ensure(ProductSectionKey.colors, () {
+        final cubit = sl<ProductColorsCubit>(
+          param1: productId,
+          param2: context.read<ProductPreviewHub>(),
+        );
+        unawaited(cubit.load());
+        return cubit;
+      })
+      as ProductColorsCubit;
 }
 
 class ColorPaletteBlock extends StatelessWidget {
@@ -43,7 +44,9 @@ class ColorPaletteBlock extends StatelessWidget {
     final cubit = _colorsCubit(context, scope);
     return BlocProvider.value(
       value: cubit,
-      child: _ColorPaletteContent(canManage: scope.canManage && !scope.readOnly),
+      child: _ColorPaletteContent(
+        canManage: scope.canManage && !scope.readOnly,
+      ),
     );
   }
 }
@@ -53,7 +56,9 @@ class _ColorPaletteContent extends StatelessWidget {
   final bool canManage;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<ProductColorsCubit, ProductColorsState>(
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<ProductColorsCubit, ProductColorsState>(
     builder: (context, state) {
       if (state.status == ProductColorsLoadStatus.loading ||
           state.status == ProductColorsLoadStatus.initial) {
@@ -90,9 +95,13 @@ class _ColorPaletteContent extends StatelessWidget {
       }
       return LayoutBuilder(
         builder: (context, constraints) {
-          final columns = ScreenEngine.screenTypeForWidth(constraints.maxWidth) == ScreenType.mobile ? 1 : 2;
-          final itemWidth = (constraints.maxWidth -
-                  (columns - 1) * context.ui.spacing.md) /
+          final columns =
+              ScreenEngine.screenTypeForWidth(constraints.maxWidth) ==
+                  ScreenType.mobile
+              ? 1
+              : 2;
+          final itemWidth =
+              (constraints.maxWidth - (columns - 1) * context.ui.spacing.md) /
               columns;
           return Wrap(
             spacing: context.ui.spacing.md,
@@ -113,7 +122,8 @@ class _ColorPaletteContent extends StatelessWidget {
                         initial: color,
                       ),
                     ),
-                    onRemove: () => context.read<ProductColorsCubit>().remove(color),
+                    onRemove: () =>
+                        context.read<ProductColorsCubit>().remove(color),
                   ),
                 ),
             ],
@@ -152,7 +162,8 @@ class _AddColorActions extends StatelessWidget {
     }
     return BlocBuilder<ProductColorsCubit, ProductColorsState>(
       builder: (context, state) {
-        final enabled = state.status != ProductColorsLoadStatus.loading &&
+        final enabled =
+            state.status != ProductColorsLoadStatus.loading &&
             state.status != ProductColorsLoadStatus.initial &&
             state.status != ProductColorsLoadStatus.error;
         return Wrap(

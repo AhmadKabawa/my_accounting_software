@@ -15,17 +15,19 @@ class ProductColorRemoteDataSourceImpl implements ProductColorRemoteDataSource {
   final IApiClient _apiClient;
 
   @override
-  Future<ApiResult<List<ProductColor>>> getProductColors(int productId) =>
-      _apiClient.get<List<ProductColor>>(
-        AppEndpoint('/rest/v1/product_colors'),
-        queryParameters: {
-          'select': 'id,name,sort_order,product_color_components(id,color_id,part_name,percentage,is_primary,sort_order,colors(id,name,code,hex_code,is_active))',
-          'product_id': 'eq.$productId',
-          'order': 'sort_order.asc,id.asc',
-          'product_color_components.order': 'sort_order.asc,id.asc',
-        },
-        fromJsonList: (rows) => rows.map(_parseProductColor).toList(),
-      );
+  Future<ApiResult<List<ProductColor>>> getProductColors(
+    int productId,
+  ) => _apiClient.get<List<ProductColor>>(
+    AppEndpoint('/rest/v1/product_colors'),
+    queryParameters: {
+      'select':
+          'id,name,sort_order,product_color_components(id,color_id,part_name,percentage,is_primary,sort_order,colors(id,name,code,hex_code,is_active))',
+      'product_id': 'eq.$productId',
+      'order': 'sort_order.asc,id.asc',
+      'product_color_components.order': 'sort_order.asc,id.asc',
+    },
+    fromJsonList: (rows) => rows.map(_parseProductColor).toList(),
+  );
 
   @override
   Future<ApiResult<List<ProductColorReference>>> getActiveReferenceColors() =>
@@ -73,22 +75,30 @@ class ProductColorRemoteDataSourceImpl implements ProductColorRemoteDataSource {
       final groupKey = partName ?? '';
       grouped.putIfAbsent(groupKey, () => []);
       partNames[groupKey] = partName;
-      grouped[groupKey]!.add(ProductColorComponent(
-        colorId: colorId,
-        colorName: reference['name'] is String ? reference['name'] as String : '',
-        percentage: _asInt(component['percentage']) ?? 0,
-        isPrimary: component['is_primary'] == true,
-        sortOrder: _asInt(component['sort_order']) ?? 0,
-        isActive: reference['is_active'] == true,
-        hex: reference['hex_code'] as String?,
-        code: reference['code'] as String?,
-        persistedColorId: colorId,
-      ));
+      grouped[groupKey]!.add(
+        ProductColorComponent(
+          colorId: colorId,
+          colorName: reference['name'] is String
+              ? reference['name'] as String
+              : '',
+          percentage: _asInt(component['percentage']) ?? 0,
+          isPrimary: component['is_primary'] == true,
+          sortOrder: _asInt(component['sort_order']) ?? 0,
+          isActive: reference['is_active'] == true,
+          hex: reference['hex_code'] as String?,
+          code: reference['code'] as String?,
+          persistedColorId: colorId,
+        ),
+      );
     }
-    final parts = grouped.entries.map((entry) => ProductColorPart(
-      partName: partNames[entry.key],
-      components: List.unmodifiable(entry.value),
-    )).toList(growable: false);
+    final parts = grouped.entries
+        .map(
+          (entry) => ProductColorPart(
+            partName: partNames[entry.key],
+            components: List.unmodifiable(entry.value),
+          ),
+        )
+        .toList(growable: false);
     final id = _asInt(row['id']);
     final name = row['name'];
     if (id == null || name is! String) {

@@ -29,7 +29,10 @@ ProductColor buildProductColorDraft({
   );
 }
 
-ProductColorComponent _componentValue(ProductColorComponentDraft draft, int index) {
+ProductColorComponent _componentValue(
+  ProductColorComponentDraft draft,
+  int index,
+) {
   final reference = draft.reference;
   return ProductColorComponent(
     colorId: reference?.id ?? draft.original?.colorId ?? 0,

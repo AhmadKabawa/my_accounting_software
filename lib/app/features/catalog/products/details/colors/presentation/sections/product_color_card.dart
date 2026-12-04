@@ -27,12 +27,17 @@ class ProductColorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final components = [for (final part in color.parts) ...part.components];
     final hasAnyHex = components.any((component) => component.hex != null);
-    final details = color.parts.map((part) {
-      final summary = part.components
-          .map((component) => '${component.colorName} ${component.percentage}%')
-          .join(' + ');
-      return part.partName == null ? summary : '${part.partName}: $summary';
-    }).join(' • ');
+    final details = color.parts
+        .map((part) {
+          final summary = part.components
+              .map(
+                (component) =>
+                    '${component.colorName} ${component.percentage}%',
+              )
+              .join(' + ');
+          return part.partName == null ? summary : '${part.partName}: $summary';
+        })
+        .join(' • ');
     return Card(
       child: Padding(
         padding: EdgeInsets.all(context.ui.spacing.md),
@@ -47,7 +52,9 @@ class ProductColorCard extends StatelessWidget {
                     AppColorSwatch(hex: components.single.hex)
                   else
                     AppColorSwatch.split(
-                      hexes: [for (final component in components) component.hex],
+                      hexes: [
+                        for (final component in components) component.hex,
+                      ],
                     ),
                   SizedBox(width: context.ui.spacing.sm),
                 ],
@@ -83,7 +90,8 @@ class ProductColorCard extends StatelessWidget {
                             final confirmed = await showConfirmDialog(
                               context,
                               titleKey: ProductColorsKeys.removeConfirmTitle,
-                              messageKey: ProductColorsKeys.removeConfirmMessage,
+                              messageKey:
+                                  ProductColorsKeys.removeConfirmMessage,
                               severity: ConfirmDialogSeverity.warning,
                               confirmLabelKey: ProductColorsKeys.remove,
                             );
@@ -96,11 +104,17 @@ class ProductColorCard extends StatelessWidget {
             AppText.raw(details, type: AppTextType.bodySmall),
             if (used) ...[
               SizedBox(height: context.ui.spacing.xs),
-              AppText(ProductColorsKeys.usedByVariant, type: AppTextType.labelSmall),
+              AppText(
+                ProductColorsKeys.usedByVariant,
+                type: AppTextType.labelSmall,
+              ),
             ],
             for (final component in components)
               if (!component.isActive)
-                AppText(ProductColorsKeys.inactive, type: AppTextType.labelSmall),
+                AppText(
+                  ProductColorsKeys.inactive,
+                  type: AppTextType.labelSmall,
+                ),
           ],
         ),
       ),

@@ -4,7 +4,7 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 
 class ProductColorPartDraft {
   ProductColorPartDraft({String? name, required this.components})
-      : nameController = TextEditingController(text: name ?? '');
+    : nameController = TextEditingController(text: name ?? '');
 
   final TextEditingController nameController;
   final List<ProductColorComponentDraft> components;

@@ -5,7 +5,8 @@ import '../entities/product_color.dart';
 
 abstract interface class ProductColorRepository {
   Future<Either<Failure, List<ProductColor>>> getProductColors(int productId);
-  Future<Either<Failure, List<ProductColorReference>>> getActiveReferenceColors();
+  Future<Either<Failure, List<ProductColorReference>>>
+  getActiveReferenceColors();
   Future<Either<Failure, Set<int>>> getColorIdsUsedByVariants(int productId);
 }
 

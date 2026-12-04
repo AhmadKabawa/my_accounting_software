@@ -30,7 +30,8 @@ class ProductColorEditorDialog extends StatefulWidget {
   final bool composite;
 
   @override
-  State<ProductColorEditorDialog> createState() => _ProductColorEditorDialogState();
+  State<ProductColorEditorDialog> createState() =>
+      _ProductColorEditorDialogState();
 }
 
 class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
@@ -48,14 +49,19 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
     super.initState();
     final initial = widget.initial;
     _editing = initial != null;
-    _tempId = initial?.tempId ?? (initial == null ? widget.cubit.createTempId() : null);
+    _tempId =
+        initial?.tempId ??
+        (initial == null ? widget.cubit.createTempId() : null);
     _nameController = TextEditingController(text: initial?.name ?? '');
     _parts = initial == null
         ? [
             ProductColorPartDraft(
               components: widget.composite
                   ? [
-                      ProductColorComponentDraft(percentage: 50, isPrimary: true),
+                      ProductColorComponentDraft(
+                        percentage: 50,
+                        isPrimary: true,
+                      ),
                       ProductColorComponentDraft(percentage: 50),
                     ]
                   : [ProductColorComponentDraft(isPrimary: true)],
@@ -136,10 +142,12 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
       initialId: widget.initial?.id,
     );
     final issues = const ProductColorValidator().validate(color);
-    final duplicateName = widget.cubit.state.colors.any((existing) =>
-        existing.name.trim() == color.name.trim() &&
-        existing.id != widget.initial?.id &&
-        existing.tempId != widget.initial?.tempId);
+    final duplicateName = widget.cubit.state.colors.any(
+      (existing) =>
+          existing.name.trim() == color.name.trim() &&
+          existing.id != widget.initial?.id &&
+          existing.tempId != widget.initial?.tempId,
+    );
     if (issues.isNotEmpty || duplicateName) {
       setState(() {
         _busy = false;
@@ -157,11 +165,11 @@ class _ProductColorEditorDialogState extends State<ProductColorEditorDialog> {
     if (mounted) Navigator.of(context).pop(true);
   }
 
-
-
   @override
   Widget build(BuildContext context) => AppFormDialog(
-    titleKey: _editing ? ProductColorsKeys.editColorTitle : ProductColorsKeys.addColorTitle,
+    titleKey: _editing
+        ? ProductColorsKeys.editColorTitle
+        : ProductColorsKeys.addColorTitle,
     subtitleKey: widget.initial == null
         ? ProductColorsKeys.addColorDescription
         : ProductColorsKeys.composition,

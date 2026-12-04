@@ -182,5 +182,4 @@ void main() {
     expect(find.text('products-destination'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }

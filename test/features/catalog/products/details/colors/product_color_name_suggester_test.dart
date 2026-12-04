@@ -15,16 +15,19 @@ void main() {
     );
   });
 
-  test('updates its previous suggestion when the selected components change', () {
-    expect(
-      suggester.suggest(
-        currentName: 'Navy',
-        previousSuggestion: 'Navy',
-        referenceNames: ['Navy', 'White'],
-      ),
-      'Navy + White',
-    );
-  });
+  test(
+    'updates its previous suggestion when the selected components change',
+    () {
+      expect(
+        suggester.suggest(
+          currentName: 'Navy',
+          previousSuggestion: 'Navy',
+          referenceNames: ['Navy', 'White'],
+        ),
+        'Navy + White',
+      );
+    },
+  );
 
   test('does not overwrite a manually edited product color name', () {
     expect(

@@ -10,7 +10,8 @@ import '../../domain/use_cases/product_color_use_cases.dart';
 import '../localization/colors_keys.dart';
 import 'product_colors_state.dart';
 
-class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSection {
+class ProductColorsCubit extends Cubit<ProductColorsState>
+    implements ProductSection {
   ProductColorsCubit({
     required int productId,
     required GetProductColorsUseCase getProductColors,
@@ -56,30 +57,44 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
   int get dirtyChanges => isDirty ? 1 : 0;
 
   Future<void> load() async {
-    emit(state.copyWith(status: ProductColorsLoadStatus.loading, clearFailure: true));
+    emit(
+      state.copyWith(
+        status: ProductColorsLoadStatus.loading,
+        clearFailure: true,
+      ),
+    );
     final colorsResult = await _getProductColors(_productId);
     final referencesResult = await _getReferences();
     final usedResult = await _getUsedColors(_productId);
     if (isClosed) return;
-    final failure = colorsResult.fold((value) => value, (_) => null) ??
+    final failure =
+        colorsResult.fold((value) => value, (_) => null) ??
         referencesResult.fold((value) => value, (_) => null) ??
         usedResult.fold((value) => value, (_) => null);
     if (failure != null) {
-      emit(state.copyWith(status: ProductColorsLoadStatus.error, failure: failure));
+      emit(
+        state.copyWith(status: ProductColorsLoadStatus.error, failure: failure),
+      );
       return;
     }
     final colors = colorsResult.getOrElse(() => const <ProductColor>[]);
-    final references = referencesResult.getOrElse(() => const <ProductColorReference>[]);
+    final references = referencesResult.getOrElse(
+      () => const <ProductColorReference>[],
+    );
     final used = usedResult.getOrElse(() => <int>{});
     _baseline = List.unmodifiable(colors);
     _nextTempId = 0;
-    emit(state.copyWith(
-      status: colors.isEmpty ? ProductColorsLoadStatus.empty : ProductColorsLoadStatus.content,
-      colors: List.unmodifiable(colors),
-      references: List.unmodifiable(references),
-      usedProductColorIds: Set.unmodifiable(used),
-      clearFailure: true,
-    ));
+    emit(
+      state.copyWith(
+        status: colors.isEmpty
+            ? ProductColorsLoadStatus.empty
+            : ProductColorsLoadStatus.content,
+        colors: List.unmodifiable(colors),
+        references: List.unmodifiable(references),
+        usedProductColorIds: Set.unmodifiable(used),
+        clearFailure: true,
+      ),
+    );
     _publish();
   }
 
@@ -89,17 +104,21 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
     if (isClosed) return;
     result.fold(
       (failure) => emit(state.copyWith(failure: failure)),
-      (references) => emit(state.copyWith(
-        references: List.unmodifiable(references),
-        clearFailure: true,
-      )),
+      (references) => emit(
+        state.copyWith(
+          references: List.unmodifiable(references),
+          clearFailure: true,
+        ),
+      ),
     );
   }
 
-
   bool isUsed(ProductColor color) {
     final id = color.id;
-    if (id != null && (state.usedProductColorIds.contains(id) || state.previewUsedColorIds.contains(id))) return true;
+    if (id != null &&
+        (state.usedProductColorIds.contains(id) ||
+            state.previewUsedColorIds.contains(id)))
+      return true;
     final tempId = color.tempId;
     return tempId != null && state.previewUsedTempIds.contains(tempId);
   }
@@ -112,7 +131,11 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
 
   bool remove(ProductColor color) {
     if (isUsed(color)) return false;
-    _emitColors(state.colors.where((item) => _identity(item) != _identity(color)).toList());
+    _emitColors(
+      state.colors
+          .where((item) => _identity(item) != _identity(color))
+          .toList(),
+    );
     return true;
   }
 
@@ -128,49 +151,58 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
     }
     _previewUsedIds = Set.unmodifiable(ids);
     _previewUsedTempIds = Set.unmodifiable(tempIds);
-    emit(state.copyWith(
-      previewUsedColorIds: _previewUsedIds,
-      previewUsedTempIds: _previewUsedTempIds,
-    ));
+    emit(
+      state.copyWith(
+        previewUsedColorIds: _previewUsedIds,
+        previewUsedTempIds: _previewUsedTempIds,
+      ),
+    );
   }
 
-  int? _asInt(Object? value) => value is int ? value : int.tryParse(value?.toString() ?? '');
+  int? _asInt(Object? value) =>
+      value is int ? value : int.tryParse(value?.toString() ?? '');
 
   void _emitColors(List<ProductColor> colors) {
-    emit(state.copyWith(
-      status: colors.isEmpty ? ProductColorsLoadStatus.empty : ProductColorsLoadStatus.content,
-      colors: List.unmodifiable(colors),
-    ));
+    emit(
+      state.copyWith(
+        status: colors.isEmpty
+            ? ProductColorsLoadStatus.empty
+            : ProductColorsLoadStatus.content,
+        colors: List.unmodifiable(colors),
+      ),
+    );
     _publish();
   }
 
   void _publish() {
-    _previewHub.publish(ColorsPreviewSlice([
-      for (final color in state.colors)
-        {
-          'key': color.id == null ? 'temp:${color.tempId}' : 'id:${color.id}',
-          'id': color.id,
-          'temp_id': color.tempId,
-          'name': color.name,
-          'is_composite': color.isComposite,
-          'parts': [
-            for (final part in color.parts)
-              {
-                'part_name': part.partName,
-                'components': [
-                  for (final component in part.components)
-                    {
-                      'color_id': component.colorId,
-                      'color_name': component.colorName,
-                      'hex': component.hex,
-                      'percentage': component.percentage,
-                      'is_primary': component.isPrimary,
-                    },
-                ],
-              },
-          ],
-        },
-    ]));
+    _previewHub.publish(
+      ColorsPreviewSlice([
+        for (final color in state.colors)
+          {
+            'key': color.id == null ? 'temp:${color.tempId}' : 'id:${color.id}',
+            'id': color.id,
+            'temp_id': color.tempId,
+            'name': color.name,
+            'is_composite': color.isComposite,
+            'parts': [
+              for (final part in color.parts)
+                {
+                  'part_name': part.partName,
+                  'components': [
+                    for (final component in part.components)
+                      {
+                        'color_id': component.colorId,
+                        'color_name': component.colorName,
+                        'hex': component.hex,
+                        'percentage': component.percentage,
+                        'is_primary': component.isPrimary,
+                      },
+                  ],
+                },
+            ],
+          },
+      ]),
+    );
     _previewHub.publish(StepStatusSlice(3, state.colors.isNotEmpty, 0));
   }
 
@@ -180,10 +212,22 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
     final names = <String>{};
     for (final color in state.colors) {
       if (!names.add(color.name.trim())) {
-        issues.add(SectionIssue(sectionKey: ProductSectionKey.colors, messageKey: ProductColorsKeys.nameDuplicate, fieldKey: color.tempId ?? color.id?.toString()));
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.colors,
+            messageKey: ProductColorsKeys.nameDuplicate,
+            fieldKey: color.tempId ?? color.id?.toString(),
+          ),
+        );
       }
       for (final issue in _validator.validate(color)) {
-        issues.add(SectionIssue(sectionKey: ProductSectionKey.colors, messageKey: _messageFor(issue.code), fieldKey: color.tempId ?? color.id?.toString()));
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.colors,
+            messageKey: _messageFor(issue.code),
+            fieldKey: color.tempId ?? color.id?.toString(),
+          ),
+        );
       }
     }
     return List.unmodifiable(issues);
@@ -193,14 +237,21 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
     ProductColorIssueCode.emptyName => ProductColorsKeys.nameRequired,
     ProductColorIssueCode.emptyParts => ProductColorsKeys.partRequired,
     ProductColorIssueCode.unnamedPart => ProductColorsKeys.partNameRequired,
-    ProductColorIssueCode.duplicatePartName => ProductColorsKeys.partNameDuplicate,
-    ProductColorIssueCode.emptyComponents => ProductColorsKeys.componentRequired,
-    ProductColorIssueCode.missingReferenceColor => ProductColorsKeys.referenceRequired,
-    ProductColorIssueCode.invalidPercentage => ProductColorsKeys.percentageInvalid,
-    ProductColorIssueCode.percentagesDoNotTotalOneHundred => ProductColorsKeys.percentageTotalInvalid,
-    ProductColorIssueCode.duplicateComponent => ProductColorsKeys.componentDuplicate,
+    ProductColorIssueCode.duplicatePartName =>
+      ProductColorsKeys.partNameDuplicate,
+    ProductColorIssueCode.emptyComponents =>
+      ProductColorsKeys.componentRequired,
+    ProductColorIssueCode.missingReferenceColor =>
+      ProductColorsKeys.referenceRequired,
+    ProductColorIssueCode.invalidPercentage =>
+      ProductColorsKeys.percentageInvalid,
+    ProductColorIssueCode.percentagesDoNotTotalOneHundred =>
+      ProductColorsKeys.percentageTotalInvalid,
+    ProductColorIssueCode.duplicateComponent =>
+      ProductColorsKeys.componentDuplicate,
     ProductColorIssueCode.inactiveColor => ProductColorsKeys.inactiveColor,
-    ProductColorIssueCode.multiplePrimaryComponents => ProductColorsKeys.primaryInvalid,
+    ProductColorIssueCode.multiplePrimaryComponents =>
+      ProductColorsKeys.primaryInvalid,
   };
 
   @override
@@ -231,7 +282,10 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
   }
 
   @override
-  void onSaved(ProductDefinitionSaveResult result, {required Map<String, Object?> submittedPayload}) {
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
     final submittedRows = submittedPayload['colors'];
     final submittedTempIds = <String>{};
     if (submittedRows is List<Object?>) {
@@ -275,11 +329,19 @@ class ProductColorsCubit extends Cubit<ProductColorsState> implements ProductSec
 
   @override
   void discard() {
-    emit(state.copyWith(colors: _baseline, status: _baseline.isEmpty ? ProductColorsLoadStatus.empty : ProductColorsLoadStatus.content));
+    emit(
+      state.copyWith(
+        colors: _baseline,
+        status: _baseline.isEmpty
+            ? ProductColorsLoadStatus.empty
+            : ProductColorsLoadStatus.content,
+      ),
+    );
     _publish();
   }
 
-  String _identity(ProductColor color) => color.id == null ? 'temp:${color.tempId}' : 'id:${color.id}';
+  String _identity(ProductColor color) =>
+      color.id == null ? 'temp:${color.tempId}' : 'id:${color.id}';
   bool _sameColors(List<ProductColor> left, List<ProductColor> right) {
     if (left.length != right.length) return false;
     for (var index = 0; index < left.length; index++) {

@@ -26,7 +26,9 @@ void main() {
       tempId: 'tmp-a',
       name: 'Navy',
       sortOrder: 0,
-      parts: [ProductColorPart(components: [component(1)])],
+      parts: [
+        ProductColorPart(components: [component(1)]),
+      ],
     );
     expect(validator.validate(color), isEmpty);
   });
@@ -58,23 +60,29 @@ void main() {
       name: 'Striped',
       sortOrder: 0,
       parts: [
-        ProductColorPart(components: [
-          component(1, percentage: 70),
-          component(2, percentage: 30, primary: false),
-        ]),
+        ProductColorPart(
+          components: [
+            component(1, percentage: 70),
+            component(2, percentage: 30, primary: false),
+          ],
+        ),
       ],
     );
     final mixed = ProductColor(
       name: 'Mixed',
       sortOrder: 1,
       parts: [
-        ProductColorPart(partName: 'Body', components: [
-          component(1, percentage: 50),
-          component(2, percentage: 50, primary: false),
-        ]),
-        ProductColorPart(partName: 'Sleeve', components: [
-          component(3, primary: false),
-        ]),
+        ProductColorPart(
+          partName: 'Body',
+          components: [
+            component(1, percentage: 50),
+            component(2, percentage: 50, primary: false),
+          ],
+        ),
+        ProductColorPart(
+          partName: 'Sleeve',
+          components: [component(3, primary: false)],
+        ),
       ],
     );
     expect(validator.validate(uniform), isEmpty);
@@ -111,9 +119,10 @@ void main() {
     );
     final codes = validator.validate(color).map((issue) => issue.code);
     expect(codes, contains(ProductColorIssueCode.invalidPercentage));
-    expect(codes, contains(
-      ProductColorIssueCode.percentagesDoNotTotalOneHundred,
-    ));
+    expect(
+      codes,
+      contains(ProductColorIssueCode.percentagesDoNotTotalOneHundred),
+    );
   });
 
   test('rejects duplicate components and duplicate or missing part names', () {
@@ -123,12 +132,12 @@ void main() {
       parts: [
         ProductColorPart(
           partName: 'Body',
-          components: [component(1, percentage: 50), component(1, percentage: 50, primary: false)],
+          components: [
+            component(1, percentage: 50),
+            component(1, percentage: 50, primary: false),
+          ],
         ),
-        ProductColorPart(
-          partName: 'body',
-          components: [component(2)],
-        ),
+        ProductColorPart(partName: 'body', components: [component(2)]),
       ],
     );
     final codes = validator.validate(color).map((issue) => issue.code);
@@ -141,9 +150,7 @@ void main() {
       name: 'Missing reference',
       sortOrder: 0,
       parts: [
-        ProductColorPart(
-          components: [component(0)],
-        ),
+        ProductColorPart(components: [component(0)]),
       ],
     );
     expect(
@@ -152,25 +159,30 @@ void main() {
     );
   });
 
-  test('preserves a historical inactive link but rejects a new inactive link', () {
-    ProductColor make(int? previousId) => ProductColor(
-      name: 'Historical',
-      sortOrder: 0,
-      parts: [
-        ProductColorPart(
-          components: [component(8, active: false, previousId: previousId)],
-        ),
-      ],
-    );
-    expect(
-      validator.validate(make(8)).where(
-        (issue) => issue.code == ProductColorIssueCode.inactiveColor,
-      ),
-      isEmpty,
-    );
-    expect(
-      validator.validate(make(null)).map((issue) => issue.code),
-      contains(ProductColorIssueCode.inactiveColor),
-    );
-  });
+  test(
+    'preserves a historical inactive link but rejects a new inactive link',
+    () {
+      ProductColor make(int? previousId) => ProductColor(
+        name: 'Historical',
+        sortOrder: 0,
+        parts: [
+          ProductColorPart(
+            components: [component(8, active: false, previousId: previousId)],
+          ),
+        ],
+      );
+      expect(
+        validator
+            .validate(make(8))
+            .where(
+              (issue) => issue.code == ProductColorIssueCode.inactiveColor,
+            ),
+        isEmpty,
+      );
+      expect(
+        validator.validate(make(null)).map((issue) => issue.code),
+        contains(ProductColorIssueCode.inactiveColor),
+      );
+    },
+  );
 }

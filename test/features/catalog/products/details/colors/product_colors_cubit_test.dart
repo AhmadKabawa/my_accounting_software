@@ -20,16 +20,18 @@ class _FakeProductColorRepository implements ProductColorRepository {
   final Set<int> usedIds;
 
   @override
-  Future<Either<Failure, List<ProductColor>>> getProductColors(int productId) async =>
-      Right(colors);
+  Future<Either<Failure, List<ProductColor>>> getProductColors(
+    int productId,
+  ) async => Right(colors);
 
   @override
-  Future<Either<Failure, List<ProductColorReference>>> getActiveReferenceColors() async =>
-      Right(references);
+  Future<Either<Failure, List<ProductColorReference>>>
+  getActiveReferenceColors() async => Right(references);
 
   @override
-  Future<Either<Failure, Set<int>>> getColorIdsUsedByVariants(int productId) async =>
-      Right(usedIds);
+  Future<Either<Failure, Set<int>>> getColorIdsUsedByVariants(
+    int productId,
+  ) async => Right(usedIds);
 }
 
 ProductColor _savedColor() => const ProductColor(
@@ -90,206 +92,248 @@ void main() {
     await hub.close();
   });
 
-  test('loads colors, references, and stored variant usage then publishes slices', () async {
-    final repository = _FakeProductColorRepository(
-      colors: [_savedColor()],
-      references: const [
-        ProductColorReference(id: 12, name: 'Navy', isActive: true, hex: '#112233'),
-      ],
-      usedIds: const {4},
-    );
-    cubit = createCubit(repository);
-    final slices = <ProductPreviewSlice>[];
-    final subscription = hub.stream.listen(slices.add);
+  test(
+    'loads colors, references, and stored variant usage then publishes slices',
+    () async {
+      final repository = _FakeProductColorRepository(
+        colors: [_savedColor()],
+        references: const [
+          ProductColorReference(
+            id: 12,
+            name: 'Navy',
+            isActive: true,
+            hex: '#112233',
+          ),
+        ],
+        usedIds: const {4},
+      );
+      cubit = createCubit(repository);
+      final slices = <ProductPreviewSlice>[];
+      final subscription = hub.stream.listen(slices.add);
 
-    await cubit.load();
-    await Future<void>.delayed(Duration.zero);
+      await cubit.load();
+      await Future<void>.delayed(Duration.zero);
 
-    expect(cubit.state.colors, hasLength(1));
-    expect(cubit.state.references.single.id, 12);
-    expect(cubit.isUsed(_savedColor()), isTrue);
-    expect(slices.whereType<ColorsPreviewSlice>().single.values.single['key'], 'id:4');
-    expect(
-      slices.whereType<StepStatusSlice>().last.step,
-      3,
-    );
-    await subscription.cancel();
-  });
+      expect(cubit.state.colors, hasLength(1));
+      expect(cubit.state.references.single.id, 12);
+      expect(cubit.isUsed(_savedColor()), isTrue);
+      expect(
+        slices.whereType<ColorsPreviewSlice>().single.values.single['key'],
+        'id:4',
+      );
+      expect(slices.whereType<StepStatusSlice>().last.step, 3);
+      await subscription.cancel();
+    },
+  );
 
-  test('builds full color payload with stable temp ID and grouped part label', () async {
-    cubit = createCubit(_FakeProductColorRepository());
-    await cubit.load();
-    const color = ProductColor(
-      tempId: 'tmp-stable-1',
-      name: 'Two tone',
-      sortOrder: 0,
-      parts: [
-        ProductColorPart(
-          partName: 'Body',
-          components: [
-            ProductColorComponent(
-              colorId: 12,
-              colorName: 'Navy',
-              percentage: 60,
-              isPrimary: true,
-              sortOrder: 0,
-              isActive: true,
-            ),
-            ProductColorComponent(
-              colorId: 13,
-              colorName: 'White',
-              percentage: 40,
-              isPrimary: false,
-              sortOrder: 1,
-              isActive: true,
+  test(
+    'builds full color payload with stable temp ID and grouped part label',
+    () async {
+      cubit = createCubit(_FakeProductColorRepository());
+      await cubit.load();
+      const color = ProductColor(
+        tempId: 'tmp-stable-1',
+        name: 'Two tone',
+        sortOrder: 0,
+        parts: [
+          ProductColorPart(
+            partName: 'Body',
+            components: [
+              ProductColorComponent(
+                colorId: 12,
+                colorName: 'Navy',
+                percentage: 60,
+                isPrimary: true,
+                sortOrder: 0,
+                isActive: true,
+              ),
+              ProductColorComponent(
+                colorId: 13,
+                colorName: 'White',
+                percentage: 40,
+                isPrimary: false,
+                sortOrder: 1,
+                isActive: true,
+              ),
+            ],
+          ),
+        ],
+      );
+      cubit.add(color);
+
+      final payload = cubit.buildPayload();
+      final colors = payload['colors']! as List<Map<String, Object?>>;
+      final components =
+          colors.single['components']! as List<Map<String, Object?>>;
+
+      expect(colors.single['temp_id'], 'tmp-stable-1');
+      expect(components, hasLength(2));
+      expect(components.map((row) => row['part_name']), everyElement('Body'));
+      expect(components.map((row) => row['percentage']), [60, 40]);
+    },
+  );
+
+  test(
+    'maps submitted temp IDs but keeps edits made while save was in flight dirty',
+    () async {
+      cubit = createCubit(_FakeProductColorRepository());
+      await cubit.load();
+      const submitted = ProductColor(
+        tempId: 'tmp-map',
+        name: 'Navy',
+        sortOrder: 0,
+        parts: [
+          ProductColorPart(
+            components: [
+              ProductColorComponent(
+                colorId: 12,
+                colorName: 'Navy',
+                percentage: 100,
+                isPrimary: true,
+                sortOrder: 0,
+                isActive: true,
+              ),
+            ],
+          ),
+        ],
+      );
+      cubit.add(submitted);
+      final payload = cubit.buildPayload();
+      cubit.update(
+        const ProductColor(
+          tempId: 'tmp-map',
+          name: 'Midnight navy',
+          sortOrder: 0,
+          parts: [
+            ProductColorPart(
+              components: [
+                ProductColorComponent(
+                  colorId: 12,
+                  colorName: 'Navy',
+                  percentage: 100,
+                  isPrimary: true,
+                  sortOrder: 0,
+                  isActive: true,
+                ),
+              ],
             ),
           ],
         ),
-      ],
-    );
-    cubit.add(color);
+      );
+      cubit.add(
+        const ProductColor(
+          tempId: 'tmp-added-after-submit',
+          name: 'White',
+          sortOrder: 1,
+          parts: [],
+        ),
+      );
 
-    final payload = cubit.buildPayload();
-    final colors = payload['colors']! as List<Map<String, Object?>>;
-    final components = colors.single['components']! as List<Map<String, Object?>>;
+      cubit.onSaved(
+        _saveResult(const {'tmp-map': 88}),
+        submittedPayload: payload,
+      );
 
-    expect(colors.single['temp_id'], 'tmp-stable-1');
-    expect(components, hasLength(2));
-    expect(components.map((row) => row['part_name']), everyElement('Body'));
-    expect(components.map((row) => row['percentage']), [60, 40]);
-  });
+      expect(cubit.state.colors.first.id, 88);
+      expect(cubit.state.colors.first.name, 'Midnight navy');
+      expect(cubit.state.colors.last.id, isNull);
+      expect(cubit.state.colors.last.tempId, 'tmp-added-after-submit');
+      expect(cubit.isDirty, isTrue);
+    },
+  );
 
-  test('maps submitted temp IDs but keeps edits made while save was in flight dirty', () async {
-    cubit = createCubit(_FakeProductColorRepository());
-    await cubit.load();
-    const submitted = ProductColor(
-      tempId: 'tmp-map',
-      name: 'Navy',
-      sortOrder: 0,
-      parts: [
-        ProductColorPart(components: [
-          ProductColorComponent(
-            colorId: 12,
-            colorName: 'Navy',
-            percentage: 100,
-            isPrimary: true,
-            sortOrder: 0,
-            isActive: true,
-          ),
+  test(
+    'prevents removal when stored variants or the latest preview reference a color',
+    () async {
+      cubit = createCubit(_FakeProductColorRepository());
+      await cubit.load();
+      hub.publish(
+        VariantsPreviewSlice([
+          {'product_color_id': 4},
+          {'product_color_temp_id': 'tmp-linked'},
         ]),
-      ],
-    );
-    cubit.add(submitted);
-    final payload = cubit.buildPayload();
-    cubit.update(const ProductColor(
-      tempId: 'tmp-map',
-      name: 'Midnight navy',
-      sortOrder: 0,
-      parts: [
-        ProductColorPart(components: [
-          ProductColorComponent(
-            colorId: 12,
-            colorName: 'Navy',
-            percentage: 100,
-            isPrimary: true,
-            sortOrder: 0,
-            isActive: true,
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cubit.isUsed(_savedColor()), isTrue);
+      expect(
+        cubit.remove(
+          const ProductColor(
+            tempId: 'tmp-linked',
+            name: 'Linked',
+            sortOrder: 1,
+            parts: [],
           ),
-        ]),
-      ],
-    ));
-    cubit.add(const ProductColor(
-      tempId: 'tmp-added-after-submit',
-      name: 'White',
-      sortOrder: 1,
-      parts: [],
-    ));
+        ),
+        isFalse,
+      );
+    },
+  );
 
-    cubit.onSaved(_saveResult(const {'tmp-map': 88}), submittedPayload: payload);
-
-    expect(cubit.state.colors.first.id, 88);
-    expect(cubit.state.colors.first.name, 'Midnight navy');
-    expect(cubit.state.colors.last.id, isNull);
-    expect(cubit.state.colors.last.tempId, 'tmp-added-after-submit');
-    expect(cubit.isDirty, isTrue);
-  });
-
-  test('prevents removal when stored variants or the latest preview reference a color', () async {
-    cubit = createCubit(_FakeProductColorRepository());
-    await cubit.load();
-    hub.publish(VariantsPreviewSlice([
-      {'product_color_id': 4},
-      {'product_color_temp_id': 'tmp-linked'},
-    ]));
-    await Future<void>.delayed(Duration.zero);
-
-    expect(cubit.isUsed(_savedColor()), isTrue);
-    expect(
-      cubit.remove(const ProductColor(
-        tempId: 'tmp-linked',
-        name: 'Linked',
+  test(
+    'validates duplicate product-color names before the atomic save',
+    () async {
+      cubit = createCubit(_FakeProductColorRepository());
+      await cubit.load();
+      const first = ProductColor(
+        tempId: 'tmp-one',
+        name: 'Navy',
+        sortOrder: 0,
+        parts: [
+          ProductColorPart(
+            components: [
+              ProductColorComponent(
+                colorId: 12,
+                colorName: 'Navy',
+                percentage: 100,
+                isPrimary: true,
+                sortOrder: 0,
+                isActive: true,
+              ),
+            ],
+          ),
+        ],
+      );
+      const second = ProductColor(
+        tempId: 'tmp-two',
+        name: 'Navy',
         sortOrder: 1,
-        parts: [],
-      )),
-      isFalse,
-    );
-  });
-
-  test('validates duplicate product-color names before the atomic save', () async {
-    cubit = createCubit(_FakeProductColorRepository());
-    await cubit.load();
-    const first = ProductColor(
-      tempId: 'tmp-one',
-      name: 'Navy',
-      sortOrder: 0,
-      parts: [
-        ProductColorPart(components: [
-          ProductColorComponent(
-            colorId: 12,
-            colorName: 'Navy',
-            percentage: 100,
-            isPrimary: true,
-            sortOrder: 0,
-            isActive: true,
+        parts: [
+          ProductColorPart(
+            components: [
+              ProductColorComponent(
+                colorId: 13,
+                colorName: 'Navy',
+                percentage: 100,
+                isPrimary: true,
+                sortOrder: 0,
+                isActive: true,
+              ),
+            ],
           ),
-        ]),
-      ],
-    );
-    const second = ProductColor(
-      tempId: 'tmp-two',
-      name: 'Navy',
-      sortOrder: 1,
-      parts: [
-        ProductColorPart(components: [
-          ProductColorComponent(
-            colorId: 13,
-            colorName: 'Navy',
-            percentage: 100,
-            isPrimary: true,
-            sortOrder: 0,
-            isActive: true,
-          ),
-        ]),
-      ],
-    );
-    cubit.add(first);
-    cubit.add(second);
+        ],
+      );
+      cubit.add(first);
+      cubit.add(second);
 
-    expect(
-      cubit.validate().map((issue) => issue.messageKey.key),
-      contains('cat02.colors.nameDuplicate'),
-    );
-  });
+      expect(
+        cubit.validate().map((issue) => issue.messageKey.key),
+        contains('cat02.colors.nameDuplicate'),
+      );
+    },
+  );
 
   test('discard restores the loaded baseline and clears dirty state', () async {
     cubit = createCubit(_FakeProductColorRepository(colors: [_savedColor()]));
     await cubit.load();
-    cubit.add(const ProductColor(
-      tempId: 'tmp-new',
-      name: 'White',
-      sortOrder: 1,
-      parts: [],
-    ));
+    cubit.add(
+      const ProductColor(
+        tempId: 'tmp-new',
+        name: 'White',
+        sortOrder: 1,
+        parts: [],
+      ),
+    );
 
     cubit.discard();
 

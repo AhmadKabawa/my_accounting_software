@@ -15,8 +15,8 @@ class ProductColor extends Equatable {
   final int sortOrder;
   final List<ProductColorPart> parts;
 
-  bool get isComposite => parts.length > 1 ||
-      parts.any((part) => part.components.length > 1);
+  bool get isComposite =>
+      parts.length > 1 || parts.any((part) => part.components.length > 1);
 
   @override
   List<Object?> get props => [id, tempId, name, sortOrder, parts];
@@ -58,8 +58,7 @@ class ProductColorComponent extends Equatable {
   /// Previous reference ID, used to preserve historical inactive links.
   final int? persistedColorId;
 
-  bool get preservesInactiveLink =>
-      !isActive && persistedColorId == colorId;
+  bool get preservesInactiveLink => !isActive && persistedColorId == colorId;
 
   @override
   List<Object?> get props => [

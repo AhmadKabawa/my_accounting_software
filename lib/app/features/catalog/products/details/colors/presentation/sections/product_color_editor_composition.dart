@@ -35,7 +35,8 @@ class ProductColorEditorComposition extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (var index = 0; index < parts.length; index++) _buildPart(context, index),
+      for (var index = 0; index < parts.length; index++)
+        _buildPart(context, index),
     ],
   );
 
@@ -65,7 +66,10 @@ class ProductColorEditorComposition extends StatelessWidget {
                   variant: AppButtonVariant.secondary,
                   size: AppButtonSize.small,
                   onPressed: canManage && !busy
-                      ? () => onMutate(() => part.components.add(ProductColorComponentDraft()))
+                      ? () => onMutate(
+                          () =>
+                              part.components.add(ProductColorComponentDraft()),
+                        )
                       : null,
                 ),
                 if (parts.length > 1)
@@ -88,7 +92,11 @@ class ProductColorEditorComposition extends StatelessWidget {
     );
   }
 
-  Widget _buildComponent(BuildContext context, int partIndex, int componentIndex) {
+  Widget _buildComponent(
+    BuildContext context,
+    int partIndex,
+    int componentIndex,
+  ) {
     final part = parts[partIndex];
     return ProductColorEditorComponentFields(
       parts: parts,

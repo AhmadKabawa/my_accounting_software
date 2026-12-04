@@ -47,13 +47,17 @@ class ProductColorEditorComponentFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final preserveInactive = draft.reference?.isActive == false &&
+    final preserveInactive =
+        draft.reference?.isActive == false &&
         draft.original?.isActive == false &&
         draft.reference?.id == draft.original?.colorId;
     final selected = draft.reference == null
         ? (draft.original == null
-            ? null
-            : CatalogLookup(id: draft.original!.colorId, name: draft.original!.colorName))
+              ? null
+              : CatalogLookup(
+                  id: draft.original!.colorId,
+                  name: draft.original!.colorName,
+                ))
         : CatalogLookup(
             id: draft.reference!.id,
             name: draft.reference!.name,
@@ -61,8 +65,13 @@ class ProductColorEditorComponentFields extends StatelessWidget {
           );
     final options = [
       for (final reference in references)
-        CatalogLookup(id: reference.id, name: reference.name, code: reference.code),
-      if (selected != null && !references.any((item) => item.id == selected.id)) selected,
+        CatalogLookup(
+          id: reference.id,
+          name: reference.name,
+          code: reference.code,
+        ),
+      if (selected != null && !references.any((item) => item.id == selected.id))
+        selected,
     ];
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
@@ -147,12 +156,16 @@ class ProductColorEditorComponentFields extends StatelessWidget {
               ),
             ],
           ),
-          if (draft.reference?.code != null && draft.reference!.code!.isNotEmpty)
+          if (draft.reference?.code != null &&
+              draft.reference!.code!.isNotEmpty)
             Directionality(
               textDirection: TextDirection.ltr,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: AppText.raw(draft.reference!.code!, type: AppTextType.codeMono),
+                child: AppText.raw(
+                  draft.reference!.code!,
+                  type: AppTextType.codeMono,
+                ),
               ),
             ),
           AppTextField(
@@ -170,10 +183,13 @@ class ProductColorEditorComponentFields extends StatelessWidget {
             runSpacing: context.ui.spacing.xs,
             children: [
               AppButton(
-                draft.isPrimary ? ProductColorsKeys.primary : ProductColorsKeys.makePrimary,
+                draft.isPrimary
+                    ? ProductColorsKeys.primary
+                    : ProductColorsKeys.makePrimary,
                 variant: AppButtonVariant.secondary,
                 size: AppButtonSize.small,
-                onPressed: canManage && !busy && !preserveInactive && !draft.isPrimary
+                onPressed:
+                    canManage && !busy && !preserveInactive && !draft.isPrimary
                     ? () => onMutate(() {
                         for (final currentPart in parts) {
                           for (final component in currentPart.components) {
@@ -199,10 +215,14 @@ class ProductColorEditorComponentFields extends StatelessWidget {
             ],
           ),
           if (draft.reference?.isActive == false ||
-              (draft.reference == null && draft.original?.isActive == false)) ...[
+              (draft.reference == null &&
+                  draft.original?.isActive == false)) ...[
             AppText(ProductColorsKeys.inactive, type: AppTextType.labelSmall),
             if (preserveInactive)
-              AppText(ProductColorsKeys.inactivePreserved, type: AppTextType.bodySmall),
+              AppText(
+                ProductColorsKeys.inactivePreserved,
+                type: AppTextType.bodySmall,
+              ),
           ],
         ],
       ),

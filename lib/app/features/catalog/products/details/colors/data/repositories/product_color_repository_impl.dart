@@ -6,20 +6,28 @@ import '../datasources/product_color_remote_data_source.dart';
 import '../../domain/entities/product_color.dart';
 import '../../domain/repositories/product_color_repository.dart';
 
-class ProductColorRepositoryImpl with RepositoryExecutor
+class ProductColorRepositoryImpl
+    with RepositoryExecutor
     implements ProductColorRepository {
   const ProductColorRepositoryImpl(this._remote);
   final ProductColorRemoteDataSource _remote;
 
   @override
   Future<Either<Failure, List<ProductColor>>> getProductColors(int productId) =>
-      execute(() async => (await _remote.getProductColors(productId)).toEither());
+      execute(
+        () async => (await _remote.getProductColors(productId)).toEither(),
+      );
 
   @override
-  Future<Either<Failure, List<ProductColorReference>>> getActiveReferenceColors() =>
-      execute(() async => (await _remote.getActiveReferenceColors()).toEither());
+  Future<Either<Failure, List<ProductColorReference>>>
+  getActiveReferenceColors() => execute(
+    () async => (await _remote.getActiveReferenceColors()).toEither(),
+  );
 
   @override
   Future<Either<Failure, Set<int>>> getColorIdsUsedByVariants(int productId) =>
-      execute(() async => (await _remote.getColorIdsUsedByVariants(productId)).toEither());
+      execute(
+        () async =>
+            (await _remote.getColorIdsUsedByVariants(productId)).toEither(),
+      );
 }
