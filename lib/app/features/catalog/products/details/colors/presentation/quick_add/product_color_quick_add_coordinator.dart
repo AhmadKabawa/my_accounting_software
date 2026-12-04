@@ -9,25 +9,19 @@ class ProductColorQuickAddCoordinator {
   const ProductColorQuickAddCoordinator({
     required this.canManage,
     required this.launcher,
-    required this.openOwnerRoute,
     required this.refreshAfterReturn,
   });
 
   final bool canManage;
   final QuickCreateLauncher? launcher;
-  final Future<void> Function() openOwnerRoute;
   final Future<void> Function() refreshAfterReturn;
 
   Future<int?> add() async {
     if (!canManage) return null;
     final currentLauncher = launcher;
-    if (currentLauncher != null) {
-      final id = await currentLauncher.launch(QuickCreateKind.color);
-      if (id != null) await refreshAfterReturn();
-      return id;
-    }
-    await openOwnerRoute();
-    await refreshAfterReturn();
-    return null;
+    if (currentLauncher == null) return null;
+    final id = await currentLauncher.launch(QuickCreateKind.color);
+    if (id != null) await refreshAfterReturn();
+    return id;
   }
 }

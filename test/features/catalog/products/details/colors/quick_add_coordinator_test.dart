@@ -21,11 +21,9 @@ void main() {
     () async {
       final launcher = _FakeLauncher()..result = 42;
       var refreshed = false;
-      var routeOpened = false;
       final coordinator = ProductColorQuickAddCoordinator(
         canManage: true,
         launcher: launcher,
-        openOwnerRoute: () async => routeOpened = true,
         refreshAfterReturn: () async => refreshed = true,
       );
 
@@ -35,7 +33,6 @@ void main() {
       expect(launcher.lastKind, QuickCreateKind.color);
       expect(launcher.calls, 1);
       expect(refreshed, isTrue);
-      expect(routeOpened, isFalse);
     },
   );
 
@@ -61,25 +58,16 @@ void main() {
     },
   );
 
-  test(
-    'falls back to the owner route and refreshes when no launcher is registered',
-    () async {
-      var refreshed = false;
-      var routeOpened = false;
-      final coordinator = ProductColorQuickAddCoordinator(
-        canManage: true,
-        launcher: null,
-        openOwnerRoute: () async => routeOpened = true,
-        refreshAfterReturn: () async => refreshed = true,
-      );
-
-      final id = await coordinator.add();
-
-      expect(id, isNull);
-      expect(routeOpened, isTrue);
-      expect(refreshed, isTrue);
-    },
-  );
+  test('does not navigate away when Core quick-create is unavailable', () async {
+    var refreshed = false;
+    final coordinator = ProductColorQuickAddCoordinator(
+      canManage: true,
+      launcher: null,
+      refreshAfterReturn: () async => refreshed = true,
+    );
+    expect(await coordinator.add(), isNull);
+    expect(refreshed, isFalse);
+  });
 
   test(
     'does not refresh when a launched quick-create flow is cancelled',
@@ -89,7 +77,6 @@ void main() {
       final coordinator = ProductColorQuickAddCoordinator(
         canManage: true,
         launcher: launcher,
-        openOwnerRoute: () async {},
         refreshAfterReturn: () async => refreshed = true,
       );
 

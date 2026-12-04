@@ -19,7 +19,6 @@ class ProductWizardQuickAdd {
     final coordinator = QuickAddCoordinator(
       canManage: true,
       launcher: sl<QuickCreateLauncher>(),
-      openOwnerRoute: (_) async {},
       refreshAfterReturn: cubit.refresh,
     );
     return (context) => Padding(
