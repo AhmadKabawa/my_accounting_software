@@ -26,6 +26,8 @@ import 'package:accounting_software/app/features/catalog/colors/presentation/loc
 import 'package:accounting_software/app/features/catalog/colors/presentation/routing/colors_routes.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/localization/categories_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/routing/categories_routes.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/routing/product_types_routes.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/localization/units_keys.dart';
@@ -56,6 +58,13 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 List<CatalogHubGroup> buildCatalogHubGroups(BuildContext context) {
   return [
     CatalogHubGroup(CatalogHubKeys.groupProductDefinition, [
+      CatalogHubArea(
+        AppIcons.products,
+        ProductsKeys.title,
+        CatalogHubKeys.productsDescription,
+        () => context.go(ProductsRoutes.products.path),
+        routePath: ProductsRoutes.products.path,
+      ),
       CatalogHubArea(
         AppIcons.brands,
         BrandsKeys.title,
