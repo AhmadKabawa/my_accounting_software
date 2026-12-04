@@ -5,6 +5,7 @@ on:
     branches:
       - 'merge/**'
       - 'integration/**'
+      - 'codex/**'
       - vscode
   pull_request:
   schedule:
