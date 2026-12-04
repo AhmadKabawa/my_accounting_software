@@ -1,6 +1,7 @@
 part of 'app_lookup_picker.dart';
 
-class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> {
+class _AppLookupPickerState<T extends Object>
+    extends State<AppLookupPicker<T>> {
   static const _mobileSheetHeightFactor = 0.9;
   final _triggerKey = GlobalKey();
   final _layerLink = LayerLink();
@@ -87,8 +88,8 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
     if (box == null || !box.attached) return;
     final entry = OverlayEntry(
       builder: (overlayContext) {
-        final trigger = _triggerKey.currentContext?.findRenderObject()
-            as RenderBox?;
+        final trigger =
+            _triggerKey.currentContext?.findRenderObject() as RenderBox?;
         if (trigger == null || !trigger.attached) {
           return const SizedBox.shrink();
         }
@@ -117,19 +118,19 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
             CompositedTransformFollower(
               link: _layerLink,
               showWhenUnlinked: false,
-              targetAnchor: (showAbove
-                      ? AlignmentDirectional.topStart
-                      : AlignmentDirectional.bottomStart)
-                  .resolve(direction),
-              followerAnchor: (showAbove
-                      ? AlignmentDirectional.bottomStart
-                      : AlignmentDirectional.topStart)
-                  .resolve(direction),
+              targetAnchor:
+                  (showAbove
+                          ? AlignmentDirectional.topStart
+                          : AlignmentDirectional.bottomStart)
+                      .resolve(direction),
+              followerAnchor:
+                  (showAbove
+                          ? AlignmentDirectional.bottomStart
+                          : AlignmentDirectional.topStart)
+                      .resolve(direction),
               offset: Offset(
                 0,
-                showAbove
-                    ? -context.ui.spacing.xs
-                    : context.ui.spacing.xs,
+                showAbove ? -context.ui.spacing.xs : context.ui.spacing.xs,
               ),
               child: Material(
                 elevation: 8,
@@ -151,7 +152,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
                     emptyKey: widget.emptyKey,
                     maxSelected: widget.maxSelected,
                     onRetry: widget.onRetry,
-                      onCancel: _closePanel,
+                    onCancel: _closePanel,
                     onDone: (values) {
                       widget.onMultiChanged?.call(values);
                       _closePanel();

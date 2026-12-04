@@ -56,17 +56,15 @@ class ProductDetailsPageContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDesktop = ScreenEngine.isDesktop(context);
-    final stageNavigation = BlocBuilder<
-      ProductDraftCoordinatorCubit,
-      ProductDraftCoordinatorState
-    >(
-      bloc: coordinator,
-      builder: (context, _) => ProductDetailsStageNavigation(
-        selected: stage,
-        dirtyStages: dirtyStages,
-        onSelected: (value) => onNavigate(locationForStage(value)),
-      ),
-    );
+    final stageNavigation =
+        BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+          bloc: coordinator,
+          builder: (context, _) => ProductDetailsStageNavigation(
+            selected: stage,
+            dirtyStages: dirtyStages,
+            onSelected: (value) => onNavigate(locationForStage(value)),
+          ),
+        );
 
     return Scaffold(
       bottomNavigationBar: ProductDetailsSaveBar(
@@ -186,8 +184,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                                 AppComponentSize.detailsPanelWidth,
                                 mode: ResponsiveMode.adaptiveOnly,
                               ),
-                              child:
-                                  const ProductDetailsPreviewPlaceholder(),
+                              child: const ProductDetailsPreviewPlaceholder(),
                             ),
                           ],
                         ),
@@ -214,8 +211,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                               height: context.ui.size.height(
                                 AppComponentSize.cardHeight,
                               ),
-                              child:
-                                  const ProductDetailsPreviewPlaceholder(),
+                              child: const ProductDetailsPreviewPlaceholder(),
                             ),
                           ],
                         ),
@@ -233,5 +229,4 @@ class ProductDetailsPageContent extends StatelessWidget {
       ),
     );
   }
-
 }

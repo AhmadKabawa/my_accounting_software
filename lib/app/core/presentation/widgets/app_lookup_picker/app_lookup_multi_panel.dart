@@ -55,13 +55,18 @@ class _AppLookupMultiPanelState<T extends Object>
       ...widget.selectedItems.where(_draft.contains),
       ...widget.options.where(_draft.contains),
     ].toSet().toList(growable: false);
-    final unselected = widget.options.where((item) {
-      if (_draft.contains(item)) return false;
-      if (!widget.filterLocally || query.isEmpty) return true;
-      return widget.optionLabel(item).toLowerCase().contains(query) ||
-          (widget.optionSubtitle?.call(item)?.toLowerCase().contains(query) ??
-              false);
-    }).toList(growable: false);
+    final unselected = widget.options
+        .where((item) {
+          if (_draft.contains(item)) return false;
+          if (!widget.filterLocally || query.isEmpty) return true;
+          return widget.optionLabel(item).toLowerCase().contains(query) ||
+              (widget.optionSubtitle
+                      ?.call(item)
+                      ?.toLowerCase()
+                      .contains(query) ??
+                  false);
+        })
+        .toList(growable: false);
     final items = [...selected, ...unselected];
 
     return Padding(
@@ -81,9 +86,7 @@ class _AppLookupMultiPanelState<T extends Object>
                 CatalogUiKeys.clearAll,
                 size: AppButtonSize.small,
                 variant: AppButtonVariant.text,
-                onPressed: _draft.isEmpty
-                    ? null
-                    : () => setState(_draft.clear),
+                onPressed: _draft.isEmpty ? null : () => setState(_draft.clear),
               ),
             ],
           ),
@@ -116,31 +119,34 @@ class _AppLookupMultiPanelState<T extends Object>
             child: items.isEmpty
                 ? Center(child: AppText(widget.emptyKey))
                 : ListView.builder(
-              itemCount: items.length,
-              itemBuilder: (context, index) {
-                final item = items[index];
-                final isSelected = _draft.contains(item);
-                final limit = widget.maxSelected;
-                final disabled = !isSelected &&
-                    limit != null &&
-                    _draft.length >= limit;
-                return CheckboxListTile(
-                  value: isSelected,
-                  onChanged: disabled
-                      ? null
-                      : (value) => setState(() {
-                          if (value ?? false) _draft.add(item);
-                          else _draft.remove(item);
-                        }),
-                  title: AppText.raw(widget.optionLabel(item)),
-                  subtitle: widget.optionSubtitle?.call(item) == null
-                      ? null
-                      : AppText.raw(widget.optionSubtitle!(item)!),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  dense: true,
-                );
-              },
-            ),
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      final isSelected = _draft.contains(item);
+                      final limit = widget.maxSelected;
+                      final disabled =
+                          !isSelected &&
+                          limit != null &&
+                          _draft.length >= limit;
+                      return CheckboxListTile(
+                        value: isSelected,
+                        onChanged: disabled
+                            ? null
+                            : (value) => setState(() {
+                                if (value ?? false)
+                                  _draft.add(item);
+                                else
+                                  _draft.remove(item);
+                              }),
+                        title: AppText.raw(widget.optionLabel(item)),
+                        subtitle: widget.optionSubtitle?.call(item) == null
+                            ? null
+                            : AppText.raw(widget.optionSubtitle!(item)!),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        dense: true,
+                      );
+                    },
+                  ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,

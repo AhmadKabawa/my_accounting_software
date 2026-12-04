@@ -222,8 +222,6 @@ class _SearchableDropdownState<T extends Object>
     });
   }
 
-  
-
   @override
   void dispose() {
     _debounce?.cancel();
@@ -405,7 +403,7 @@ class _SearchableDropdownState<T extends Object>
                   padding: context.ui.padding.all(AppSpacing.sm),
                   child: AppText(widget.emptyKey),
                 ),
-                      ],
+              ],
             ),
           ),
       ],
@@ -553,7 +551,7 @@ class _SearchableDropdownState<T extends Object>
                   selectedValue: widget.value,
                   filterLocally: widget.filterLocally,
                   onQueryChanged: widget.onQueryChanged == null ? null : _query,
-                          onRetry: widget.onRetry,
+                  onRetry: widget.onRetry,
                   onDismiss: _dismissDesktopPanel,
                   onSelect: (value) =>
                       _dismissDesktopPanel(_PickerSelection<T>(value: value)),
@@ -932,7 +930,8 @@ class _PanelSearchPickerState<T extends Object>
   }
 
   void _requestPanelFocusWhenSearchIsHidden() {
-    final showSearch = widget.searchable ?? widget.data.value.options.length > 7;
+    final showSearch =
+        widget.searchable ?? widget.data.value.options.length > 7;
     if (showSearch) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _panelFocus.requestFocus();
@@ -951,7 +950,9 @@ class _PanelSearchPickerState<T extends Object>
     if (_selectionMade) return;
     final allCount = _allOptionCount;
     final count = options.length + allCount;
-    final activeIndex = count == 0 ? 0 : _activeIndex.clamp(0, count - 1).toInt();
+    final activeIndex = count == 0
+        ? 0
+        : _activeIndex.clamp(0, count - 1).toInt();
     if (widget.showAllOption && activeIndex == 0) {
       _selectionMade = true;
       widget.onSelect(null);
@@ -1012,7 +1013,9 @@ class _PanelSearchPickerState<T extends Object>
         final showSearch = widget.searchable ?? data.options.length > 7;
         final allCount = _allOptionCount;
         final count = options.length + allCount;
-        final activeIndex = count == 0 ? 0 : _activeIndex.clamp(0, count - 1).toInt();
+        final activeIndex = count == 0
+            ? 0
+            : _activeIndex.clamp(0, count - 1).toInt();
 
         return Focus(
           key: const ValueKey('searchable-dropdown-panel'),

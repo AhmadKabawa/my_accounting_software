@@ -116,14 +116,8 @@ class ProductDetailsStageNavigation extends StatelessWidget {
       dirty: dirtyStages.contains(stage),
     );
     final child = stage == selected
-        ? FilledButton(
-            onPressed: () => onSelected(stage),
-            child: label,
-          )
-        : OutlinedButton(
-            onPressed: () => onSelected(stage),
-            child: label,
-          );
+        ? FilledButton(onPressed: () => onSelected(stage), child: label)
+        : OutlinedButton(onPressed: () => onSelected(stage), child: label);
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: context.ui.size.height(AppComponentSize.hitArea),
@@ -208,10 +202,11 @@ class ProductDetailsStageGroups extends StatelessWidget {
                       color: selected == group
                           ? selectionColors.border
                           : context.ui.theme.colors.outlineVariant,
-                      width: (selected == group
-                              ? AppBorderWidth.thick
-                              : AppBorderWidth.thin)
-                          .of(context),
+                      width:
+                          (selected == group
+                                  ? AppBorderWidth.thick
+                                  : AppBorderWidth.thin)
+                              .of(context),
                     ),
                     onSelected: (_) {
                       final first = blocks.firstWhere(

@@ -7,45 +7,48 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
 
 void main() {
-  test('refreshes catalog options without resetting the dirty product draft', () async {
-    final repository = _SizesRepository([
-      _data(
-        groups: [_group(1), _group(2)],
-        sizes: [_size(11, 1), _size(12, 1)],
-        selectedGroups: const {1},
-        selectedSizes: const {11},
-      ),
-      _data(
-        groups: [_group(1), _group(2), _group(3)],
-        sizes: [_size(11, 1), _size(12, 1), _size(30, 3)],
-        selectedGroups: const {1},
-        selectedSizes: const {11},
-      ),
-    ]);
-    final cubit = SizesSectionCubit(
-      productId: 7,
-      repository: repository,
-      scope: ProductDetailsScope(
+  test(
+    'refreshes catalog options without resetting the dirty product draft',
+    () async {
+      final repository = _SizesRepository([
+        _data(
+          groups: [_group(1), _group(2)],
+          sizes: [_size(11, 1), _size(12, 1)],
+          selectedGroups: const {1},
+          selectedSizes: const {11},
+        ),
+        _data(
+          groups: [_group(1), _group(2), _group(3)],
+          sizes: [_size(11, 1), _size(12, 1), _size(30, 3)],
+          selectedGroups: const {1},
+          selectedSizes: const {11},
+        ),
+      ]);
+      final cubit = SizesSectionCubit(
         productId: 7,
-        readOnly: false,
-        canManage: true,
-        registry: ProductDraftRegistry(),
-      ),
-    );
+        repository: repository,
+        scope: ProductDetailsScope(
+          productId: 7,
+          readOnly: false,
+          canManage: true,
+          registry: ProductDraftRegistry(),
+        ),
+      );
 
-    await cubit.load();
-    cubit.toggleSize(12, true);
-    expect(cubit.isDirty, isTrue);
+      await cubit.load();
+      cubit.toggleSize(12, true);
+      expect(cubit.isDirty, isTrue);
 
-    await cubit.refreshCatalogOptions(createdSizeId: 30);
+      await cubit.refreshCatalogOptions(createdSizeId: 30);
 
-    expect(cubit.state.groups.map((group) => group.id), contains(3));
-    expect(cubit.state.sizes.map((size) => size.id), contains(30));
-    expect(cubit.state.selectedGroupIds, {1, 3});
-    expect(cubit.state.selectedSizeIds, {11, 12, 30});
-    expect(cubit.isDirty, isTrue);
-    await cubit.close();
-  });
+      expect(cubit.state.groups.map((group) => group.id), contains(3));
+      expect(cubit.state.sizes.map((size) => size.id), contains(30));
+      expect(cubit.state.selectedGroupIds, {1, 3});
+      expect(cubit.state.selectedSizeIds, {11, 12, 30});
+      expect(cubit.isDirty, isTrue);
+      await cubit.close();
+    },
+  );
 }
 
 class _SizesRepository implements SizesRepository {

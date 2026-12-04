@@ -36,35 +36,35 @@ void main() {
     },
   );
 
+  test('permission denial prevents launch and refresh', () async {
+    final launcher = _FakeLauncher()..result = 42;
+    var refreshed = false;
+    final coordinator = ProductColorQuickAddCoordinator(
+      canManage: false,
+      launcher: launcher,
+      refreshAfterReturn: () async => refreshed = true,
+    );
+
+    final id = await coordinator.add();
+
+    expect(id, isNull);
+    expect(launcher.calls, 0);
+    expect(refreshed, isFalse);
+  });
+
   test(
-    'permission denial prevents launch and refresh',
+    'does not navigate away when Core quick-create is unavailable',
     () async {
-      final launcher = _FakeLauncher()..result = 42;
       var refreshed = false;
       final coordinator = ProductColorQuickAddCoordinator(
-        canManage: false,
-        launcher: launcher,
+        canManage: true,
+        launcher: null,
         refreshAfterReturn: () async => refreshed = true,
       );
-
-      final id = await coordinator.add();
-
-      expect(id, isNull);
-      expect(launcher.calls, 0);
+      expect(await coordinator.add(), isNull);
       expect(refreshed, isFalse);
     },
   );
-
-  test('does not navigate away when Core quick-create is unavailable', () async {
-    var refreshed = false;
-    final coordinator = ProductColorQuickAddCoordinator(
-      canManage: true,
-      launcher: null,
-      refreshAfterReturn: () async => refreshed = true,
-    );
-    expect(await coordinator.add(), isNull);
-    expect(refreshed, isFalse);
-  });
 
   test(
     'does not refresh when a launched quick-create flow is cancelled',

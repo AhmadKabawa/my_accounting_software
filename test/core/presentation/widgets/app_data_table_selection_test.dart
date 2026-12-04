@@ -39,10 +39,9 @@ void main() {
     );
     expect(selectedRow.color, colors.primaryContainer);
     final rowTextStyle = tester.widget<DefaultTextStyle>(
-      find.ancestor(
-        of: find.text('1'),
-        matching: find.byType(DefaultTextStyle),
-      ).first,
+      find
+          .ancestor(of: find.text('1'), matching: find.byType(DefaultTextStyle))
+          .first,
     );
     expect(rowTextStyle.style.color, colors.onPrimaryContainer);
     final selectedCheckbox = tester.widget<Checkbox>(
@@ -52,7 +51,9 @@ void main() {
     );
     expect(selectedCheckbox.value, isTrue);
     expect(
-      Theme.of(context).checkboxTheme.fillColor?.resolve({WidgetState.selected}),
+      Theme.of(
+        context,
+      ).checkboxTheme.fillColor?.resolve({WidgetState.selected}),
       colors.primaryContainer,
     );
   });

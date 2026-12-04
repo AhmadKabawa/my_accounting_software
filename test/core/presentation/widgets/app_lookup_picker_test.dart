@@ -53,53 +53,54 @@ void main() {
     expect(committed, {alpha, beta});
   });
 
-  testWidgets('multi panel closes when its trigger leaves the scroll viewport', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(400, 400));
-    const scrollKey = Key('picker-scroll');
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: SizedBox(
-            height: 300,
-            child: SingleChildScrollView(
-              key: scrollKey,
-              child: Column(
-                children: [
-                  const SizedBox(height: 700),
-                  AppLookupPicker<String>(
-                    options: const ['Alpha', 'Beta'],
-                    labelKey: CatalogUiKeys.chooseOption,
-                    optionLabel: (value) => value,
-                    mode: AppLookupSelectionMode.multiple,
-                    onMultiChanged: (_) {},
-                  ),
-                ],
+  testWidgets(
+    'multi panel closes when its trigger leaves the scroll viewport',
+    (tester) async {
+      setScreenSize(tester, const Size(400, 400));
+      const scrollKey = Key('picker-scroll');
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: SizedBox(
+              height: 300,
+              child: SingleChildScrollView(
+                key: scrollKey,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 700),
+                    AppLookupPicker<String>(
+                      options: const ['Alpha', 'Beta'],
+                      labelKey: CatalogUiKeys.chooseOption,
+                      optionLabel: (value) => value,
+                      mode: AppLookupSelectionMode.multiple,
+                      onMultiChanged: (_) {},
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    final scrollable = tester.state<ScrollableState>(
-      find.descendant(
-        of: find.byKey(scrollKey),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    expect(find.text('Beta'), findsOneWidget);
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byKey(scrollKey),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Beta'), findsOneWidget);
 
-    scrollable.position.jumpTo(0);
-    await tester.pumpAndSettle();
-    expect(find.text('Beta'), findsNothing);
-  });
+      scrollable.position.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text('Beta'), findsNothing);
+    },
+  );
 
   testWidgets('single picker clear action clears only its selected value', (
     tester,

@@ -46,7 +46,11 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: SizeSystemsKeys.systemDeactivateMessage,
 );
 
-void _openGroups(BuildContext? context, SizeSystem system, SizeRouteContext? labels) {
+void _openGroups(
+  BuildContext? context,
+  SizeSystem system,
+  SizeRouteContext? labels,
+) {
   if (context == null) return;
   context.go(
     SizeSystemsRoutes.groups(system.id),

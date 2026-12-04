@@ -7,11 +7,7 @@ import 'package:accounting_software/app/core/routing/catalog_size_management_rou
 /// simply omitted and the screen works from the ids in the path.
 /// Breadcrumb labels and the optional parent session carried through CAT-07 routes.
 class SizeRouteContext {
-  const SizeRouteContext({
-    this.systemName,
-    this.groupName,
-    this.session,
-  });
+  const SizeRouteContext({this.systemName, this.groupName, this.session});
 
   final String? systemName;
   final String? groupName;

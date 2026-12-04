@@ -129,9 +129,7 @@ void main() {
       ),
     );
 
-    final palette = Theme.of(
-      tester.element(find.text('Green')),
-    ).colorScheme;
+    final palette = Theme.of(tester.element(find.text('Green'))).colorScheme;
     final selectedMaterial = tester.widget<Material>(
       find.byWidgetPredicate(
         (widget) =>

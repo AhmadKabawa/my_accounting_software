@@ -115,9 +115,7 @@ void _registerDependencies(
     () => GetCatalogLookupUseCase(lookups),
   );
   sl.registerFactory(
-    () => ProductCatalogStatsCubit(
-      getProducts: GetProductsUseCase(products),
-    ),
+    () => ProductCatalogStatsCubit(getProducts: GetProductsUseCase(products)),
   );
   sl.registerFactory(
     () => ProductFilterLookupsCubit(

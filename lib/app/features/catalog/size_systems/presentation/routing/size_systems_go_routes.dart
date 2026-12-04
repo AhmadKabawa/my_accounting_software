@@ -20,8 +20,9 @@ List<RouteBase> buildSizeSystemsGoRoutes({
     pageBuilder: (context, state) => NoTransitionPage(
       child: SizeSystemsScreen(
         labels: switch (state.extra) {
-          final CatalogSizeManagementSession session =>
-            SizeRouteContext(session: session),
+          final CatalogSizeManagementSession session => SizeRouteContext(
+            session: session,
+          ),
           final SizeRouteContext context => context,
           _ => null,
         },

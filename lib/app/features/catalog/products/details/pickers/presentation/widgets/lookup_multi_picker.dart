@@ -44,7 +44,8 @@ class LookupMultiPicker extends StatelessWidget {
       optionLabel: (item) => item.name,
       optionSubtitle: (item) => item.code,
       mode: AppLookupSelectionMode.multiple,
-      onMultiChanged: (items) => onChanged(items.map((item) => item.id).toSet()),
+      onMultiChanged: (items) =>
+          onChanged(items.map((item) => item.id).toSet()),
       onQueryChanged: onQueryChanged,
       filterLocally: false,
       loading: loading,

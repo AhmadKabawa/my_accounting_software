@@ -40,7 +40,8 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
 
   static final Map<QuickCreateKind, QuickCreateDialogHandler> _defaultHandlers =
       {
-        QuickCreateKind.productType: (context) => showProductTypeEditor(context),
+        QuickCreateKind.productType: (context) =>
+            showProductTypeEditor(context),
         QuickCreateKind.brand: (context) => showBrandEditor(context),
         QuickCreateKind.category: (context) => showCategoryEditor(context),
         QuickCreateKind.color: (context) => showColorEditor(context),

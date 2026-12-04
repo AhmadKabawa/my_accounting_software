@@ -101,7 +101,8 @@ class SortPanel extends StatelessWidget {
 
     final fillWidth =
         width == double.infinity ||
-        MediaQuery.sizeOf(context).width < ScreenEngine.compactContentBreakpoint;
+        MediaQuery.sizeOf(context).width <
+            ScreenEngine.compactContentBreakpoint;
     return SizedBox(
       width: fillWidth ? double.infinity : (width ?? maxWidth),
       child: ConstrainedBox(

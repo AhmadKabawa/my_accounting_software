@@ -26,9 +26,8 @@ class _LookupRepository implements CatalogLookupRepository {
   Future<Either<Failure, LookupPage>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
-  ) async => Right(
-    LookupPage(items: const [], totalCount: 0, page: 1, pageSize: 20),
-  );
+  ) async =>
+      Right(LookupPage(items: const [], totalCount: 0, page: 1, pageSize: 20));
 }
 
 void main() {
