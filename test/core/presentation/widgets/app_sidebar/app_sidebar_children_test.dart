@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_navigation
 import 'package:accounting_software/app/core/presentation/widgets/app_sidebar/app_sidebar.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/routing/units_routes.dart';
 import 'package:accounting_software/app/features/catalog/option_sets/presentation/routing/option_sets_routes.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
@@ -282,6 +283,7 @@ void main() {
     expect(catalog.children.map((child) => child.path), [
       // Product definition
       BrandsRoutes.brands.path,
+      ProductsRoutes.products.path,
       CategoriesRoutes.categories.path,
       ProductTypesRoutes.productTypes.path,
       UnitsRoutes.units.path,
@@ -311,7 +313,7 @@ void main() {
       CatalogHubKeys.groupProperties,
       CatalogHubKeys.groupClassification,
     ]);
-    expect(groups.map((group) => group.children.length), [4, 6, 8]);
+    expect(groups.map((group) => group.children.length), [5, 6, 8]);
     expect(
       groups.expand((group) => group.children).length,
       appDestinations[1].item.children.length,
