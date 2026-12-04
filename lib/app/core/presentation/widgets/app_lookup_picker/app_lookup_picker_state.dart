@@ -207,7 +207,6 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
         readOnly: widget.readOnly,
         onRetry: widget.onRetry,
         onAddNew: widget.onAddNew,
-        mode: SearchableDropdownMode.panel,
         showAllOption: false,
       );
     }
