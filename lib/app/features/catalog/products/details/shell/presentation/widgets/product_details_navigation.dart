@@ -140,7 +140,14 @@ class _StageLabel extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      AppText(label, type: AppTextType.labelLarge),
+      Flexible(
+        child: AppText(
+          label,
+          type: AppTextType.labelLarge,
+          maxLines: 1,
+          useEllipsis: true,
+        ),
+      ),
       if (dirty) ...[
         AppIcon(
           AppIcons.warning,
