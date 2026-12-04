@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -25,6 +26,7 @@ import 'package:accounting_software/app/features/catalog/products/presentation/w
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_primary_image.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/products_filter_bar.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_catalog_stats.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 
@@ -114,10 +116,18 @@ class ProductsScreen extends StatelessWidget {
           query: slot.state.query,
           cubit: slot.cubit,
         ),
-        providersWrapper: (child) => BlocProvider<ProductFilterLookupsCubit>(
-          create: (_) => sl<ProductFilterLookupsCubit>()..load(),
+        providersWrapper: (child) => MultiBlocProvider(
+          providers: [
+            BlocProvider<ProductFilterLookupsCubit>(
+              create: (_) => sl<ProductFilterLookupsCubit>()..load(),
+            ),
+            BlocProvider<ProductCatalogStatsCubit>(
+              create: (_) => sl<ProductCatalogStatsCubit>()..load(),
+            ),
+          ],
           child: child,
         ),
+        statsBuilder: (_) => const ProductCatalogStats(),
         activeFilters: (slot) => [
           if (slot.state.query.productTypeId != null)
             FilterBarFilter(
@@ -216,15 +226,23 @@ class ProductsScreen extends StatelessWidget {
                   labelKey: ProductsKeys.createdAt,
                   sortKey: 'createdAt',
                   priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (context, item) =>
-                      AppText.raw(_dateLabel(item.createdAt, ProductsKeys.unavailable.tr(context: context))),
+                  cellBuilder: (context, item) => AppText.raw(
+                    _dateLabel(
+                      item.createdAt,
+                      ProductsKeys.unavailable.tr(context: context),
+                    ),
+                  ),
                 ),
                 DataTableColumn(
                   labelKey: ProductsKeys.updatedAt,
                   sortKey: 'updatedAt',
                   priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (context, item) =>
-                      AppText.raw(_dateLabel(item.updatedAt, ProductsKeys.unavailable.tr(context: context))),
+                  cellBuilder: (context, item) => AppText.raw(
+                    _dateLabel(
+                      item.updatedAt,
+                      ProductsKeys.unavailable.tr(context: context),
+                    ),
+                  ),
                 ),
                 DataTableColumn(
                   labelKey: ProductsKeys.variants,
