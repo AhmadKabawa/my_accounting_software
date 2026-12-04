@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -62,12 +66,18 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
   final _triggerKey = GlobalKey();
   final _layerLink = LayerLink();
   OverlayEntry? _entry;
-  late TextEditingController _summaryController;
+  late final TextEditingController _summaryController;
 
   @override
   void initState() {
     super.initState();
-    _summaryController = TextEditingController(text: _summary);
+    _summaryController = TextEditingController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _summaryController.text = _summary;
   }
 
   @override
@@ -256,7 +266,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
                   labelKey: widget.labelKey,
                   readOnly: true,
                   enabled: widget.enabled,
-                  suffix: const Icon(Icons.expand_more),
+                  suffix: const AppIcon(AppIcons.expand),
                 ),
               ),
             ),
@@ -345,7 +355,7 @@ class _AppLookupMultiPanelState<T extends Object>
               AppButton(
                 CatalogUiKeys.clearAll,
                 size: AppButtonSize.small,
-                variant: AppButtonVariant.ghost,
+                variant: AppButtonVariant.text,
                 onPressed: _draft.isEmpty
                     ? null
                     : () => setState(_draft.clear),
