@@ -85,10 +85,12 @@ void main() {
       );
 
       final scrollable = tester.state<ScrollableState>(
-        find.descendant(
-          of: find.byKey(scrollKey),
-          matching: find.byType(Scrollable),
-        ),
+        find
+            .descendant(
+              of: find.byKey(scrollKey),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
       await tester.pumpAndSettle();
