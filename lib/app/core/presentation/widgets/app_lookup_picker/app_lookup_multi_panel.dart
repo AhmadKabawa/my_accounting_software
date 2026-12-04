@@ -11,6 +11,7 @@ class AppLookupMultiPanel<T extends Object> extends StatefulWidget {
     required this.filterLocally,
     required this.loading,
     required this.errorKey,
+    required this.emptyKey,
     required this.maxSelected,
     required this.onRetry,
     required this.onCancel,
@@ -26,6 +27,7 @@ class AppLookupMultiPanel<T extends Object> extends StatefulWidget {
   final bool filterLocally;
   final bool loading;
   final AppKey? errorKey;
+  final AppKey emptyKey;
   final int? maxSelected;
   final VoidCallback? onRetry;
   final VoidCallback onCancel;
@@ -112,7 +114,7 @@ class _AppLookupMultiPanelState<T extends Object>
           if (widget.loading) const AppSkeleton.block(),
           Expanded(
             child: items.isEmpty
-                ? Center(child: AppText(CatalogUiKeys.noOptions))
+                ? Center(child: AppText(widget.emptyKey))
                 : ListView.builder(
               itemCount: items.length,
               itemBuilder: (context, index) {

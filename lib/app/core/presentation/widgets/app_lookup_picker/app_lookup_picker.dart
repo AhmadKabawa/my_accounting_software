@@ -38,6 +38,8 @@ class AppLookupPicker<T extends Object> extends StatefulWidget {
     this.filterLocally = false,
     this.loading = false,
     this.errorKey,
+    this.emptyKey = CatalogUiKeys.noOptions,
+    this.clearable = true,
     this.enabled = true,
     this.readOnly = false,
     this.maxSelected,
@@ -59,6 +61,8 @@ class AppLookupPicker<T extends Object> extends StatefulWidget {
   final bool filterLocally;
   final bool loading;
   final AppKey? errorKey;
+  final AppKey emptyKey;
+  final bool clearable;
   final bool enabled;
   final bool readOnly;
   final int? maxSelected;

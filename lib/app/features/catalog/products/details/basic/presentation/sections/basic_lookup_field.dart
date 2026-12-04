@@ -50,6 +50,7 @@ class BasicLookupField extends StatelessWidget {
           filterLocally: false,
           loading: state.status == BasicLookupStatus.loading,
           errorKey: state.failure?.messageKey,
+          clearable: clearable,
           enabled: enabled,
           readOnly: readOnly,
           onRetry: readOnly ? null : cubit.load,
