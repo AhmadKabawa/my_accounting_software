@@ -17,6 +17,7 @@ class AppDataGrid<T> extends StatelessWidget {
     this.onSelectionChanged,
     this.rowActionsBuilder,
     this.onRowActivated,
+    this.onRowTap,
   });
 
   final List<T> rows;
@@ -26,6 +27,7 @@ class AppDataGrid<T> extends StatelessWidget {
   final ValueChanged<Set<Object>>? onSelectionChanged;
   final Widget Function(BuildContext context, T row)? rowActionsBuilder;
   final ValueChanged<T>? onRowActivated;
+  final ValueChanged<T>? onRowTap;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +77,9 @@ class AppDataGrid<T> extends StatelessWidget {
     return AppCard(
       padding: AppSpacing.sm,
       selected: selected,
-      onTap: onSelectionChanged != null
+      onTap: onRowTap != null
+          ? () => onRowTap!(row)
+          : onSelectionChanged != null
           ? () {
               final next = Set<Object>.from(selectedIds);
               selected ? next.remove(id) : next.add(id);
