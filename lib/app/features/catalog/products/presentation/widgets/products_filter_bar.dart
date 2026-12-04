@@ -31,10 +31,22 @@ abstract final class ProductsFilterControls {
         options: lookups.brands,
         labelKey: ProductsKeys.brand,
         optionLabel: (option) => option.name,
-        value: _lookupById(lookups.brands, query.brandId),
+        value: _lookupById(lookups.brands, query.brandId) ??
+            (query.brandId == null
+                ? null
+                : CatalogLookup(
+                    id: query.brandId!,
+                    name:
+                        query.brandLabel ??
+                        ProductsKeys.unavailable.tr(context: context),
+                  )),
         loading: lookups.loading,
         errorKey: lookups.brandError,
         onChanged: cubit.setBrand,
+        onQueryChanged: context
+            .read<ProductFilterLookupsCubit>()
+            .searchBrands,
+        filterLocally: false,
         mode: SearchableDropdownMode.panel,
       ),
     ),
