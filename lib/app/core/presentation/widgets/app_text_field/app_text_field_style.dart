@@ -96,7 +96,7 @@ class AppTextFieldStyle {
 
   /// The decoration for a labelled field. [prefix] / [suffix] are optional.
   InputDecoration decoration({
-    required String label,
+    String? label,
     String? hint,
     Widget? prefix,
     Widget? suffix,
