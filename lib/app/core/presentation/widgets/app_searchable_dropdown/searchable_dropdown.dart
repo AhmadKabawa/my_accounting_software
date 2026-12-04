@@ -47,6 +47,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
     this.showAllOption = true,
     this.showLabel = true,
     this.onRetry,
+    this.onAddNew,
   });
 
   final List<T> options;
@@ -83,6 +84,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
   final bool showAllOption;
   final bool showLabel;
   final VoidCallback? onRetry;
+  final WidgetBuilder? onAddNew;
 
   @override
   State<SearchableDropdown<T>> createState() => _SearchableDropdownState<T>();
@@ -405,8 +407,7 @@ class _SearchableDropdownState<T extends Object>
                   padding: context.ui.padding.all(AppSpacing.sm),
                   child: AppText(widget.emptyKey),
                 ),
-                if (widget.onAddNew != null) widget.onAddNew!(context),
-              ],
+                      ],
             ),
           ),
       ],
@@ -709,7 +710,6 @@ class _SearchableDropdownState<T extends Object>
           emptyKey: widget.emptyKey,
           filterLocally: widget.filterLocally,
           onQueryChanged: widget.onQueryChanged == null ? null : _query,
-          onAddNew: widget.onAddNew,
           onSelect: (option) => Navigator.of(sheetContext).pop(option),
         ),
       ),
@@ -743,7 +743,6 @@ class _MobileSearchPicker<T extends Object> extends StatefulWidget {
     required this.onSelect,
     this.optionSubtitle,
     this.onQueryChanged,
-    this.onAddNew,
   });
   final ValueListenable<_PickerData<T>> data;
   final AppKey labelKey;
@@ -752,7 +751,6 @@ class _MobileSearchPicker<T extends Object> extends StatefulWidget {
   final AppKey emptyKey;
   final bool filterLocally;
   final ValueChanged<String>? onQueryChanged;
-  final WidgetBuilder? onAddNew;
   final ValueChanged<T> onSelect;
 
   @override
@@ -897,7 +895,6 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
     required this.showAllOption,
     required this.searchable,
     this.onQueryChanged,
-    this.onAddNew,
     this.onRetry,
   });
 
@@ -912,7 +909,6 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
   final T? selectedValue;
   final bool filterLocally;
   final ValueChanged<String>? onQueryChanged;
-  final WidgetBuilder? onAddNew;
   final VoidCallback? onRetry;
   final ValueChanged<T?> onSelect;
   final VoidCallback onDismiss;
