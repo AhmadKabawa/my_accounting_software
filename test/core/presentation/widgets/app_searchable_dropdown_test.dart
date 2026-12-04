@@ -501,6 +501,7 @@ void main() {
       await pumpPicker(
         tester,
         mode: SearchableDropdownMode.panel,
+        searchable: true,
         allOptionLabel: _allOptions,
         size: const Size(390, 844),
       );
