@@ -16,6 +16,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 
 part 'app_lookup_picker_state.dart';
 part 'app_lookup_multi_panel.dart';
+part 'app_lookup_picker_summary.dart';
 
 enum AppLookupSelectionMode { single, multiple }
 

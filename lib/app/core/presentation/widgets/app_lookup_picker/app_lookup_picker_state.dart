@@ -40,19 +40,6 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
     if (!widget.enabled || widget.readOnly) _closePanel();
   }
 
-  String get _summary {
-    final selected = <T>[
-      ...widget.selectedItems.where(widget.selectedValues.contains),
-      ...widget.options.where(widget.selectedValues.contains),
-    ];
-    final unique = selected.toSet().toList(growable: false);
-    final names = unique.take(_summaryNameLimit).map(widget.optionLabel).join('، ');
-    final remaining = unique.length - _summaryNameLimit;
-    final suffix = remaining > 0 ? ' +$remaining' : '';
-    return '${CatalogUiKeys.selected.tr(context: context)}: ${widget.selectedValues.length}'
-        '${names.isEmpty ? '' : ' · $names$suffix'}';
-  }
-
   @override
   void dispose() {
     _scrollPosition?.removeListener(_handleScroll);
