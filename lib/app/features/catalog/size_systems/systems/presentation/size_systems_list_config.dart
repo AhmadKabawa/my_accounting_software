@@ -46,11 +46,11 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: SizeSystemsKeys.systemDeactivateMessage,
 );
 
-void _openGroups(BuildContext? context, SizeSystem system) {
+void _openGroups(BuildContext? context, SizeSystem system, SizeRouteContext? labels) {
   if (context == null) return;
   context.go(
     SizeSystemsRoutes.groups(system.id),
-    extra: SizeRouteContext(systemName: system.name),
+    extra: SizeRouteContext(systemName: system.name, onResult: labels?.onResult),
   );
 }
 
@@ -60,7 +60,7 @@ CrudListConfig<
   SizeSystemsListCubit,
   SizeSystemsListEffect
 >
-get sizeSystemsListConfig => CrudListConfig(
+sizeSystemsListConfig({SizeRouteContext? labels}) => CrudListConfig(
   screenId: 'catalog.size_systems',
   titleKey: SizeSystemsKeys.systemsTitle,
   manageAccess: Permissions.masterData.manage,
@@ -172,12 +172,12 @@ get sizeSystemsListConfig => CrudListConfig(
   dataSection: (data) =>
       CrudDataSection<SizeSystem, SizeSystemListQuery, SizeSystemsListCubit>(
         data: data,
-        onRowTap: (system) => _openGroups(data.context, system),
+        onRowTap: (system) => _openGroups(data.context, system, labels),
         extraRowActions: (context, system) => [
           AppRowAction(
             icon: AppIcons.chevronEnd,
             labelKey: SizeSystemsKeys.openGroups,
-            onPressed: () => _openGroups(context, system),
+            onPressed: () => _openGroups(context, system, labels),
           ),
         ],
         columns: [

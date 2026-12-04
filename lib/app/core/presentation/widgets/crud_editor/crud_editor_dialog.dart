@@ -81,6 +81,7 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
     this.extraBusy = false,
     this.extraDirty = false,
     this.onReset,
+    this.onSuccess,
   });
 
   final C cubit;
@@ -96,6 +97,7 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
 
   /// Restores feature-owned values that are not held by [CrudEditorFields].
   final VoidCallback? onReset;
+  final ValueChanged<E>? onSuccess;
 
   @override
   State<CrudEditorDialog<C, S, E>> createState() =>
@@ -192,6 +194,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
         onEffect: (context, effect) {
           switch (widget.outcome(effect)) {
             case CrudEditorSuccess():
+              widget.onSuccess?.call(effect);
               Navigator.of(context).pop(true);
             case CrudEditorFailure(:final messageKey):
               if (mounted) setState(() => _failure = messageKey);

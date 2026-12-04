@@ -12,10 +12,11 @@ class SizeManagementResult {
 }
 
 class SizeRouteContext {
-  const SizeRouteContext({this.systemName, this.groupName});
+  const SizeRouteContext({this.systemName, this.groupName, this.onResult});
 
   final String? systemName;
   final String? groupName;
+  final void Function(SizeManagementResult result)? onResult;
 
   SizeRouteContext withFallback({String? systemName, String? groupName}) =>
       SizeRouteContext(
@@ -25,6 +26,7 @@ class SizeRouteContext {
         groupName: this.groupName?.isNotEmpty == true
             ? this.groupName
             : groupName,
+        onResult: onResult,
       );
 }
 
