@@ -49,6 +49,7 @@ abstract final class ProductsFilterControls {
         onChanged: cubit.setBrand,
         onQueryChanged: context.read<ProductFilterLookupsCubit>().searchBrands,
         filterLocally: false,
+        searchable: true,
         mode: SearchableDropdownMode.panel,
       ),
     ),
