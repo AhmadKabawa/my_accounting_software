@@ -16,7 +16,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 
 part 'app_lookup_picker_state.dart';
 part 'app_lookup_multi_panel.dart';
-part 'app_lookup_picker_summary.dart';
+
+const _summaryNameLimit = 2;
 
 enum AppLookupSelectionMode { single, multiple }
 
@@ -68,6 +69,19 @@ class AppLookupPicker<T extends Object> extends StatefulWidget {
   final int? maxSelected;
   final VoidCallback? onRetry;
   final WidgetBuilder? onAddNew;
+
+  String displaySummary(BuildContext context) {
+    final selected = <T>[
+      ...selectedItems.where(selectedValues.contains),
+      ...options.where(selectedValues.contains),
+    ];
+    final unique = selected.toSet().toList(growable: false);
+    final names = unique.take(_summaryNameLimit).map(optionLabel).join('، ');
+    final remaining = unique.length - _summaryNameLimit;
+    final suffix = remaining > 0 ? ' +$remaining' : '';
+    return '${CatalogUiKeys.selected.tr(context: context)}: ${selectedValues.length}'
+        '${names.isEmpty ? '' : ' · $names$suffix'}';
+  }
 
   @override
   State<AppLookupPicker<T>> createState() => _AppLookupPickerState<T>();

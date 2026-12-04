@@ -2,8 +2,6 @@ part of 'app_lookup_picker.dart';
 
 class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> {
   static const _mobileSheetHeightFactor = 0.9;
-  static const _summaryNameLimit = 2;
-
   final _triggerKey = GlobalKey();
   final _layerLink = LayerLink();
   OverlayEntry? _entry;
@@ -19,7 +17,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _summaryController.text = _summary;
+    _summaryController.text = widget.displaySummary(context);
     final position = Scrollable.maybeOf(context)?.position;
     if (position != _scrollPosition) {
       _scrollPosition?.removeListener(_handleScroll);
@@ -34,7 +32,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
     if (oldWidget.selectedValues != widget.selectedValues ||
         oldWidget.options != widget.options ||
         oldWidget.selectedItems != widget.selectedItems) {
-      _summaryController.text = _summary;
+      _summaryController.text = widget.displaySummary(context);
       _entry?.markNeedsBuild();
     }
     if (!widget.enabled || widget.readOnly) _closePanel();
@@ -221,7 +219,7 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
           button: true,
           enabled: widget.enabled && !widget.readOnly,
           label: widget.labelKey.tr(context: context),
-          value: _summary,
+          value: widget.displaySummary(context),
           child: InkWell(
             onTap: _openPanel,
             borderRadius: BorderRadius.circular(AppRadius.sm.of(context)),
