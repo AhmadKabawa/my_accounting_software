@@ -34,7 +34,7 @@ class ProductCard extends StatelessWidget {
                 Directionality(
                   textDirection: TextDirection.ltr,
                   child: AppText.raw(
-                    modelCode,
+                    '${ProductsKeys.modelCode.tr(context: context)}: $modelCode',
                     type: AppTextType.bodySmall,
                     color: context.ui.theme.colors.onSurfaceVariant,
                   ),
