@@ -13,6 +13,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 
+part 'app_lookup_picker_state.dart';
+part 'app_lookup_multi_panel.dart';
+
 enum AppLookupSelectionMode { single, multiple }
 
 /// Controlled lookup field. Multiple selection is staged until Done.
@@ -63,6 +66,3 @@ class AppLookupPicker<T extends Object> extends StatefulWidget {
   @override
   State<AppLookupPicker<T>> createState() => _AppLookupPickerState<T>();
 }
-
-part 'app_lookup_picker_state.dart';
-part 'app_lookup_multi_panel.dart';
