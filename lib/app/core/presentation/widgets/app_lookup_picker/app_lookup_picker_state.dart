@@ -39,14 +39,14 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
 
   String get _summary {
     final selected = <T>[
-      ...widget.selectedItems,
+      ...widget.selectedItems.where(widget.selectedValues.contains),
       ...widget.options.where(widget.selectedValues.contains),
     ];
     final unique = selected.toSet().toList(growable: false);
     final names = unique.take(2).map(widget.optionLabel).join('، ');
     final remaining = unique.length - 2;
     final suffix = remaining > 0 ? ' +$remaining' : '';
-    return '${CatalogUiKeys.selected.tr(context: context)}: ${unique.length}'
+    return '${CatalogUiKeys.selected.tr(context: context)}: ${widget.selectedValues.length}'
         '${names.isEmpty ? '' : ' · $names$suffix'}';
   }
 

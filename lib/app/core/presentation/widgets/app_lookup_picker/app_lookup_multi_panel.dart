@@ -71,7 +71,7 @@ class _AppLookupMultiPanelState<T extends Object>
             children: [
               Expanded(
                 child: AppText.raw(
-                  '${CatalogUiKeys.selected.tr(context: context)}: ${_draft.length}',
+                  '${CatalogUiKeys.selected.tr(context: context)}: ${_draft.length}${widget.maxSelected == null ? '' : ' / ${widget.maxSelected}'}',
                   type: AppTextType.titleSmall,
                 ),
               ),

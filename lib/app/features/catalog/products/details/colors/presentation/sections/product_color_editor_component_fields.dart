@@ -76,7 +76,7 @@ class ProductColorEditorComponentFields extends StatelessWidget {
         ? sl<QuickCreateLauncher>()
         : null;
     final WidgetBuilder? quickAdd = canManage && launcher != null
-        ? (buttonContext) => AppButton(
+        ? (_) => AppButton(
             ProductColorsKeys.addReferenceColor,
             variant: AppButtonVariant.outlined,
             size: AppButtonSize.small,

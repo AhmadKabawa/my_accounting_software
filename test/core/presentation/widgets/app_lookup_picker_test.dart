@@ -53,6 +53,40 @@ void main() {
     expect(committed, {alpha, beta});
   });
 
+  testWidgets('single picker clear action clears only its selected value', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1200, 900));
+    String? selected = 'Alpha';
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            body: Column(
+              children: [
+                AppLookupPicker<String>(
+                  options: const ['Alpha', 'Beta'],
+                  labelKey: CatalogUiKeys.chooseOption,
+                  optionLabel: (value) => value,
+                  mode: AppLookupSelectionMode.single,
+                  value: selected,
+                  onChanged: (value) => setState(() => selected = value),
+                ),
+                const Text('Other form value'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Other form value'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear selection'));
+    await tester.pumpAndSettle();
+    expect(selected, isNull);
+    expect(find.text('Other form value'), findsOneWidget);
+  });
+
   testWidgets('selected options stay visible while local search filters', (
     tester,
   ) async {
