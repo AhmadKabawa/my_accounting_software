@@ -187,9 +187,9 @@ class _AppLookupPickerState<T extends Object> extends State<AppLookupPicker<T>> 
       final viewport = _scrollPosition == null
           ? null
           : RenderAbstractViewport.of(box);
-      if (viewport is RenderBox) {
+      if (viewport case final RenderBox viewportBox) {
         final viewportRect =
-            viewport.localToGlobal(Offset.zero) & viewport.size;
+            viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
         if (!triggerRect.overlaps(viewportRect)) {
           _closePanel();
           return;
