@@ -104,20 +104,38 @@ class AppPaginationBar extends StatelessWidget {
           runSpacing: context.ui.spacing.xs,
           children: [
             if (onPageSizeChanged != null)
-              SizedBox(
-                width: context.ui.size.width(
-                  AppComponentSize.filterControlWidth,
-                ),
-                child: SearchableDropdown<int>(
-                  options: AppConfig.pageSizeOptions,
-                  labelKey: CatalogUiKeys.rowsPerPage,
-                  optionLabel: (value) => value.toString(),
-                  value: pageSize,
-                  clearable: false,
-                  onChanged: (value) {
-                    if (value != null) onPageSizeChanged!(value);
-                  },
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppText(
+                    CatalogUiKeys.rowsPerPage,
+                    type: AppTextType.bodySmall,
+                    color: context.ui.theme.colors.onSurfaceVariant,
+                  ),
+                  context.ui.spacing.gap(
+                    AppSpacing.xs,
+                    axis: Axis.horizontal,
+                  ),
+                  SizedBox(
+                    width: context.ui.size.width(
+                      AppComponentSize.pageSizeControlWidth,
+                    ),
+                    child: SearchableDropdown<int>(
+                      options: AppConfig.pageSizeOptions,
+                      labelKey: CatalogUiKeys.rowsPerPage,
+                      optionLabel: (value) => value.toString(),
+                      value: pageSize,
+                      clearable: false,
+                      showLabel: false,
+                      showAllOption: false,
+                      searchable: false,
+                      mode: SearchableDropdownMode.panel,
+                      onChanged: (value) {
+                        if (value != null) onPageSizeChanged!(value);
+                      },
+                    ),
+                  ),
+                ],
               ),
             if (showNumbers) ...[
               _PageButton.icon(
