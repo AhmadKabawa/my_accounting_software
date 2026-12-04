@@ -418,9 +418,12 @@ class _SearchableDropdownState<T extends Object>
       showLabel: widget.showLabel,
       enabled: widget.enabled,
       readOnly: widget.readOnly,
+      clearable: widget.clearable,
+      hasValue: widget.value != null,
       style: style,
       triggerKey: _panelTriggerKey,
       link: _panelLayerLink,
+      onClear: widget.clearable && widget.value != null ? _clear : null,
       onTap: widget.enabled && !widget.readOnly
           ? () => _openPanelPicker(context)
           : null,
@@ -1172,9 +1175,12 @@ class _PanelTrigger extends StatefulWidget {
     required this.showLabel,
     required this.enabled,
     required this.readOnly,
+    required this.clearable,
+    required this.hasValue,
     required this.style,
     required this.triggerKey,
     required this.link,
+    required this.onClear,
     required this.onTap,
   });
 
@@ -1183,9 +1189,12 @@ class _PanelTrigger extends StatefulWidget {
   final bool showLabel;
   final bool enabled;
   final bool readOnly;
+  final bool clearable;
+  final bool hasValue;
   final SearchableDropdownStyle style;
   final GlobalKey triggerKey;
   final LayerLink link;
+  final VoidCallback? onClear;
   final VoidCallback? onTap;
 
   @override
@@ -1218,21 +1227,36 @@ class _PanelTriggerState extends State<_PanelTrigger> {
     child: CompositedTransformTarget(
       key: widget.triggerKey,
       link: widget.link,
-      child: InkWell(
-        onTap: widget.onTap,
-        borderRadius: widget.style.radius,
-        child: ExcludeFocus(
-          child: IgnorePointer(
-            child: AppTextField(
-              controller: _controller,
-              labelKey: widget.labelKey,
-              readOnly: true,
-              enabled: widget.enabled,
-              hideLabel: !widget.showLabel,
-              suffix: const AppIcon(AppIcons.expand),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: widget.onTap,
+              borderRadius: widget.style.radius,
+              child: ExcludeFocus(
+                child: IgnorePointer(
+                  child: AppTextField(
+                    controller: _controller,
+                    labelKey: widget.labelKey,
+                    readOnly: true,
+                    enabled: widget.enabled,
+                    hideLabel: !widget.showLabel,
+                    suffix: const AppIcon(AppIcons.expand),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+          if (widget.clearable && widget.hasValue)
+            AppIconButton(
+              AppIcons.close,
+              tooltipKey: CatalogUiKeys.clearSelection,
+              onPressed: widget.enabled && !widget.readOnly
+                  ? widget.onClear
+                  : null,
+            ),
+        ],
       ),
     ),
   );
