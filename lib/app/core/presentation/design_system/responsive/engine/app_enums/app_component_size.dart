@@ -69,6 +69,9 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 200px | Tablet: 260px | Desktop: 260px
   static const filterControlWidth = AppComponentSize(200, 260, 260);
 
+  /// Compact width for numeric selectors such as rows per page.
+  static const pageSizeControlWidth = AppComponentSize(88, 96, 104);
+
   /// Minimum width for the inline details panel.
   /// Mobile: 360px | Tablet: 360px | Desktop: 360px
   static const detailsPanelWidth = AppComponentSize(360, 360, 360);
