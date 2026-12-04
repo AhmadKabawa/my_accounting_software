@@ -1038,7 +1038,9 @@ class _PanelSearchPickerState<T extends Object>
                               ),
                               if (widget.onRetry != null)
                                 Padding(
-                                  padding: context.ui.padding.all(AppSpacing.sm),
+                                  padding: context.ui.padding.all(
+                                    AppSpacing.sm,
+                                  ),
                                   child: AppButton(
                                     CatalogUiKeys.retry,
                                     size: AppButtonSize.small,
