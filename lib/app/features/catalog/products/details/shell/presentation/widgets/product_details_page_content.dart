@@ -159,8 +159,7 @@ class ProductDetailsPageContent extends StatelessWidget {
                       ),
                     ),
                   if (isDesktop)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
+                    SliverToBoxAdapter(
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(
                           context.ui.spacing.lg,
