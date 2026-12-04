@@ -40,7 +40,7 @@ abstract final class ProductsFilterControls {
                         query.brandLabel ??
                         ProductsKeys.unavailable.tr(context: context),
                   )),
-        loading: lookups.loading,
+        loading: lookups.brandsLoading,
         errorKey: lookups.brandError,
         onChanged: cubit.setBrand,
         onQueryChanged: context
