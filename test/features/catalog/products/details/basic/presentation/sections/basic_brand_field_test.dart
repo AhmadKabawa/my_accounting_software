@@ -108,6 +108,8 @@ void main() {
       final enabled = await pumpField(tester, cubit: cubit, canQuickAdd: true);
       expect(enabled.canQuickAdd, isTrue);
       expect(enabled.quickAdd, isNotNull);
+      expect(enabled.filters, hasLength(1));
+      expect(enabled.sorts, hasLength(2));
 
       final disabled = await pumpField(
         tester,
@@ -147,11 +149,8 @@ void main() {
     );
     expect(changed, isNull);
 
-    await tester.pump();
-    final updatedPicker = tester.widget<AppEntityPicker<int>>(
-      find.byType(AppEntityPicker<int>),
-    );
-    updatedPicker.onChanged([option!.value]);
+    // A callback captured before insertion must resolve from the latest Cubit state.
+    picker.onChanged([option!.value]);
     expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
   });
 
@@ -240,4 +239,61 @@ void main() {
       );
     },
   );
+
+  testWidgets('brand list scrolls to items beyond the first viewport', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final items = List.generate(
+      100,
+      (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
+    );
+    final cubit = createCubit(serverItems: items);
+    addTearDown(cubit.close);
+    await cubit.load();
+    await pumpField(tester, cubit: cubit, canQuickAdd: false);
+
+    await tester.tap(find.byType(AppEntityPicker<int>));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListView), findsOneWidget);
+
+    await tester.fling(
+      find.byType(ListView),
+      const Offset(0, -2400),
+      5000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Brand 99'), findsOneWidget);
+  });
+
+  testWidgets('open picker adapts from phone to desktop when resized', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final cubit = createCubit(
+      serverItems: const [CatalogLookup(id: 1, name: 'Brand One')],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await pumpField(tester, cubit: cubit, canQuickAdd: false);
+
+    await tester.tap(find.byType(AppEntityPicker<int>));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close'), findsNothing);
+
+    tester.view.physicalSize = const Size(1366, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Close'), findsOneWidget);
+  });
+
 }
