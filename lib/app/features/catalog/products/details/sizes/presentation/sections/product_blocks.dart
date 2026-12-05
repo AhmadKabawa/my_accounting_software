@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
@@ -15,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_suggestion_comparison_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_panel.dart';
 
 class SizesSelectionBlock extends StatefulWidget {
   const SizesSelectionBlock({super.key, required this.scope});
@@ -55,7 +55,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
       if (state.status == SizesLoadStatus.loading)
         return const Center(child: CircularProgressIndicator());
       if (state.status == SizesLoadStatus.error) {
-        return _Panel(
+        return SizesPanel(
           title: state.failure?.statusCode == 403
               ? ProductSizesKeys.forbidden
               : ProductSizesKeys.loadFailed,
@@ -244,24 +244,3 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
   );
 }
 
-class _Panel extends StatelessWidget {
-  const _Panel({required this.title, this.body, this.action});
-  final AppKey title;
-  final AppKey? body;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: context.ui.padding.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppText(title, type: AppTextType.titleSmall),
-          if (body != null) AppText(body!, type: AppTextType.bodyMedium),
-          if (action != null) action!,
-        ],
-      ),
-    ),
-  );
-}
