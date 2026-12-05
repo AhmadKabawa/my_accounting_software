@@ -49,9 +49,10 @@ class _QuickCreate implements QuickCreateContract {
   @override
   Future<Either<Failure, QuickCreateResult>> create(
     QuickCreateDraft draft,
-  ) async =>
-      pending?.future ??
-      Right(QuickCreateResult(id: 44, name: draft.name, code: draft.code));
+  ) async {
+    if (pending != null) return await pending!.future;
+    return Right(QuickCreateResult(id: 44, name: draft.name, code: draft.code));
+  }
 }
 
 void main() {
