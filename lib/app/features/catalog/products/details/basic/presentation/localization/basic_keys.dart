@@ -43,6 +43,7 @@ enum ProductBasicKeys implements AppKey {
   nonOriginal(ar: 'غير أصلي', en: 'Non-original'),
   unknown(ar: 'غير محدد', en: 'Unknown'),
   categoriesLabel(ar: 'التصنيفات', en: 'Categories'),
+  categoriesChooseHint(ar: 'اختر التصنيفات', en: 'Choose categories'),
   primaryCategoryLabel(ar: 'التصنيف الأساسي', en: 'Primary category'),
   gendersLabel(ar: 'الأجناس', en: 'Genders'),
   typeLockedReason(
