@@ -87,9 +87,11 @@ void main() {
       expect(cubit.state.showSuggestionComparison, isFalse);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      await cubit.close();
-      await snapshots.close();
-      await hub.close();
+      await tester.runAsync(() async {
+        await cubit.close();
+        await snapshots.close();
+        await hub.close();
+      });
     },
   );
 }
