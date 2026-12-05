@@ -257,7 +257,12 @@ void main() {
     await cubit.load();
     await pumpField(tester, cubit: cubit, canQuickAdd: false);
 
-    await tester.tap(find.byType(AppEntityPicker<int>));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(ListView), findsOneWidget);
 
@@ -284,20 +289,26 @@ void main() {
 
     await tester.tap(find.byType(AppEntityPicker<int>));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Close'), findsNothing);
+    final panel = find.byKey(
+      const ValueKey<String>('app-entity-picker-panel'),
+    );
+    expect(panel, findsOneWidget);
+    expect(tester.getSize(panel).width, closeTo(390, 1));
 
     tester.view.physicalSize = const Size(1366, 900);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Close'), findsOneWidget);
+    expect(panel, findsOneWidget);
+    expect(tester.getSize(panel).width, lessThan(800));
 
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Close'), findsNothing);
+    expect(tester.getSize(panel).width, closeTo(390, 1));
+    expect(find.byTooltip('Close'), findsOneWidget);
 
     tester.view.physicalSize = const Size(1366, 900);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.byType(ListView), findsNothing);
+    expect(panel, findsNothing);
   });
 }
