@@ -86,47 +86,65 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
   Future<void>? _closeFuture;
   int _revision = 0;
   int _submittedRevision = 0;
+  int _suggestionRequestId = 0;
 
   Future<void> load() async {
     emit(const SizesSectionState(status: SizesLoadStatus.loading));
     final result = await _repository.load(_productId);
     if (isClosed) return;
-    result.fold(
-      (failure) => emit(
-        SizesSectionState(status: SizesLoadStatus.error, failure: failure),
-      ),
-      (data) {
-        _baselineGroups = {...data.selectedGroupIds};
-        _baselineSizes = {...data.selectedSizeIds};
-        _databaseVariantSizeIds = {...data.variantSizeIds};
-        _suggestionLinks = data.suggestionLinks;
-
-        final identity = _latestIdentitySlice?.values;
-        final productTypeId = identity != null &&
-                identity.containsKey('product_type_id')
-            ? _asInt(identity['product_type_id'])
-            : data.productTypeId;
-        final genderIds = identity != null && identity['gender_ids'] != null
-            ? _asIntSet(identity['gender_ids'])
-            : {...data.genderIds};
-        final suggested = _resolveSuggestions(genderIds);
-
-        emit(
-          SizesSectionState(
-            status: SizesLoadStatus.ready,
-            groups: data.groups,
-            sizes: data.sizes,
-            selectedGroupIds: {...data.selectedGroupIds},
-            selectedSizeIds: {...data.selectedSizeIds},
-            variantSizeIds: _allVariantSizeIds,
-            suggestedGroupIds: suggested,
-            currentProductTypeId: productTypeId,
-            currentGenderIds: genderIds,
-          ),
-        );
-        _publish();
+    final data = result.fold<SizesSectionData?>(
+      (failure) {
+        emit(SizesSectionState(status: SizesLoadStatus.error, failure: failure));
+        return null;
       },
+      (value) => value,
     );
+    if (data == null) return;
+
+    _baselineGroups = {...data.selectedGroupIds};
+    _baselineSizes = {...data.selectedSizeIds};
+    _databaseVariantSizeIds = {...data.variantSizeIds};
+    final identity = _latestIdentitySlice?.values;
+    final productTypeId = identity != null &&
+            identity.containsKey('product_type_id')
+        ? _asInt(identity['product_type_id'])
+        : data.productTypeId;
+    final genderIds = identity != null && identity['gender_ids'] != null
+        ? _asIntSet(identity['gender_ids'])
+        : {...data.genderIds};
+
+    Failure? suggestionFailure;
+    if (productTypeId == null) {
+      _suggestionLinks = const [];
+    } else if (productTypeId == data.productTypeId) {
+      _suggestionLinks = data.suggestionLinks;
+    } else {
+      final linksResult = await _repository.getSuggestionLinks(productTypeId);
+      if (isClosed) return;
+      linksResult.fold(
+        (failure) {
+          suggestionFailure = failure;
+          _suggestionLinks = const [];
+        },
+        (links) => _suggestionLinks = links,
+      );
+    }
+
+    emit(
+      SizesSectionState(
+        status: SizesLoadStatus.ready,
+        groups: data.groups,
+        sizes: data.sizes,
+        selectedGroupIds: {...data.selectedGroupIds},
+        selectedSizeIds: {...data.selectedSizeIds},
+        variantSizeIds: _allVariantSizeIds,
+        suggestedGroupIds: _resolveSuggestions(genderIds),
+        currentProductTypeId: productTypeId,
+        currentGenderIds: genderIds,
+        failure: suggestionFailure,
+      ),
+    );
+    _publish();
   }
 
   /// Refreshes central options after the CAT-07 route without resetting edits.
@@ -138,55 +156,73 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     if (previous.status != SizesLoadStatus.ready) return;
     final result = await _repository.load(_productId);
     if (isClosed) return;
-    result.fold(
-      (failure) => emit(
-        _copyState(previous, failure: failure, clearFailure: false),
-      ),
-      (data) {
-        _suggestionLinks = data.suggestionLinks;
-        _databaseVariantSizeIds = {...data.variantSizeIds};
-        final selectedGroups = {...previous.selectedGroupIds};
-        final selectedSizes = {...previous.selectedSizeIds};
-        if (createdGroupId != null &&
-            data.groups.any((group) => group.id == createdGroupId)) {
-          selectedGroups.add(createdGroupId);
-        }
-        if (createdSizeId != null) {
-          final created = data.sizes.where((size) => size.id == createdSizeId);
-          if (created.isNotEmpty) {
-            selectedSizes.add(createdSizeId);
-            selectedGroups.add(created.first.groupId);
-          }
-        }
-        final identity = _latestIdentitySlice?.values;
-        final productTypeId = identity != null &&
-                identity.containsKey('product_type_id')
-            ? _asInt(identity['product_type_id'])
-            : data.productTypeId;
-        final genderIds = identity != null && identity['gender_ids'] != null
-            ? _asIntSet(identity['gender_ids'])
-            : {...data.genderIds};
-        emit(
-          SizesSectionState(
-            status: SizesLoadStatus.ready,
-            groups: data.groups,
-            sizes: data.sizes,
-            selectedGroupIds: selectedGroups,
-            selectedSizeIds: selectedSizes,
-            variantSizeIds: _allVariantSizeIds,
-            suggestedGroupIds: _resolveSuggestions(genderIds),
-            currentProductTypeId: productTypeId,
-            currentGenderIds: genderIds,
-            proposedGroupIds: previous.proposedGroupIds,
-            proposedSizeIds: previous.proposedSizeIds,
-            pendingGroupIds: previous.pendingGroupIds,
-            pendingSizeIds: previous.pendingSizeIds,
-            showSuggestionComparison: previous.showSuggestionComparison,
-          ),
-        );
-        _publish();
+    final data = result.fold<SizesSectionData?>(
+      (failure) {
+        emit(_copyState(previous, failure: failure));
+        return null;
       },
+      (value) => value,
     );
+    if (data == null) return;
+
+    _suggestionLinks = data.suggestionLinks;
+    _databaseVariantSizeIds = {...data.variantSizeIds};
+    final identity = _latestIdentitySlice?.values;
+    final productTypeId = identity != null &&
+            identity.containsKey('product_type_id')
+        ? _asInt(identity['product_type_id'])
+        : data.productTypeId;
+    final genderIds = identity != null && identity['gender_ids'] != null
+        ? _asIntSet(identity['gender_ids'])
+        : {...data.genderIds};
+    Failure? suggestionFailure;
+    if (productTypeId == null) {
+      _suggestionLinks = const [];
+    } else if (productTypeId != data.productTypeId) {
+      final linksResult = await _repository.getSuggestionLinks(productTypeId);
+      if (isClosed) return;
+      linksResult.fold(
+        (failure) {
+          suggestionFailure = failure;
+          _suggestionLinks = const [];
+        },
+        (links) => _suggestionLinks = links,
+      );
+    }
+
+    final selectedGroups = {...previous.selectedGroupIds};
+    final selectedSizes = {...previous.selectedSizeIds};
+    if (createdGroupId != null &&
+        data.groups.any((group) => group.id == createdGroupId)) {
+      selectedGroups.add(createdGroupId);
+    }
+    if (createdSizeId != null) {
+      final created = data.sizes.where((size) => size.id == createdSizeId);
+      if (created.isNotEmpty) {
+        selectedSizes.add(createdSizeId);
+        selectedGroups.add(created.first.groupId);
+      }
+    }
+    emit(
+      SizesSectionState(
+        status: SizesLoadStatus.ready,
+        groups: data.groups,
+        sizes: data.sizes,
+        selectedGroupIds: selectedGroups,
+        selectedSizeIds: selectedSizes,
+        variantSizeIds: _allVariantSizeIds,
+        suggestedGroupIds: _resolveSuggestions(genderIds),
+        currentProductTypeId: productTypeId,
+        currentGenderIds: genderIds,
+        proposedGroupIds: previous.proposedGroupIds,
+        proposedSizeIds: previous.proposedSizeIds,
+        pendingGroupIds: previous.pendingGroupIds,
+        pendingSizeIds: previous.pendingSizeIds,
+        showSuggestionComparison: previous.showSuggestionComparison,
+        failure: suggestionFailure,
+      ),
+    );
+    _publish();
   }
 
   @override
@@ -401,6 +437,62 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
         _same(genderIds, state.currentGenderIds)) {
       return;
     }
+    if (productTypeId != state.currentProductTypeId && productTypeId != null) {
+      final requestId = ++_suggestionRequestId;
+      unawaited(_loadSuggestionsForIdentity(
+        slice,
+        productTypeId,
+        requestId,
+      ));
+      return;
+    }
+    _suggestionRequestId++;
+    _suggestionLinks = const [];
+    _emitIdentityChanges(productTypeId, genderIds);
+  }
+
+  Future<void> _loadSuggestionsForIdentity(
+    IdentityPreviewSlice slice,
+    int productTypeId,
+    int requestId,
+  ) async {
+    final result = await _repository.getSuggestionLinks(productTypeId);
+    if (isClosed || requestId != _suggestionRequestId ||
+        !identical(_latestIdentitySlice, slice)) {
+      return;
+    }
+    result.fold(
+      (failure) {
+        _suggestionLinks = const [];
+        final values = slice.values;
+        final genderIds = _asIntSet(values['gender_ids']);
+        emit(
+          SizesSectionState(
+            status: state.status,
+            groups: state.groups,
+            sizes: state.sizes,
+            selectedGroupIds: state.selectedGroupIds,
+            selectedSizeIds: state.selectedSizeIds,
+            variantSizeIds: state.variantSizeIds,
+            suggestedGroupIds: const [],
+            currentProductTypeId: productTypeId,
+            currentGenderIds: genderIds,
+            failure: failure,
+          ),
+        );
+        _publish();
+      },
+      (links) {
+        _suggestionLinks = links;
+        _emitIdentityChanges(
+          productTypeId,
+          _asIntSet(slice.values['gender_ids']),
+        );
+      },
+    );
+  }
+
+  void _emitIdentityChanges(int? productTypeId, Set<int> genderIds) {
     final suggested = _resolveSuggestions(genderIds);
     final proposedGroups = suggested
         .where((id) => !state.selectedGroupIds.contains(id))
