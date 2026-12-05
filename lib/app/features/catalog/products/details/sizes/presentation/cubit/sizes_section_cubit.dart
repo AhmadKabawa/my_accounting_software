@@ -457,6 +457,13 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     ..._previewVariantSizeIds,
   };
 
+  String _groupName(int groupId) {
+    for (final group in state.groups) {
+      if (group.id == groupId) return group.name;
+    }
+    return '';
+  }
+
   void _publish() {
     final hub = _scope.previewHub;
     if (hub == null || hub.isClosed) return;
@@ -469,10 +476,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
               'name': size.name,
               'code': size.code,
               'group_id': size.groupId,
-              'group_name': state.groups
-                  .where((group) => group.id == size.groupId)
-                  .map((group) => group.name)
-                  .firstOrNull ?? '',
+              'group_name': _groupName(size.groupId),
               'sort_order': size.sortOrder,
             },
       ]),
