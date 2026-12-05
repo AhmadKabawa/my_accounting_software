@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_section_data.dart';
@@ -46,6 +47,8 @@ void main() {
                   isActive: true,
                 ),
             ];
+            final hub = ProductPreviewHub();
+            final snapshots = ProductPreviewSnapshotStore(hub);
             final cubit = SizesSectionCubit(
               productId: 7,
               repository: _SizesRepository(groups, sizes),
@@ -54,7 +57,9 @@ void main() {
                 readOnly: false,
                 canManage: true,
                 registry: ProductDraftRegistry(),
+                previewHub: hub,
               ),
+              previewSnapshots: snapshots,
             );
             await cubit.load();
 
@@ -99,6 +104,8 @@ void main() {
 
             await tester.pumpWidget(const SizedBox.shrink());
             await cubit.close();
+            await snapshots.close();
+            await hub.close();
           },
         );
       }
