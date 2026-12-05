@@ -96,6 +96,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
+      debugPrint('[picker] panels=${find.byType(AppLookupMultiPanel<String>).evaluate().length}');
+      debugPrint('[picker] beta(all)=${find.text('Beta', skipOffstage: false).evaluate().length}');
+      debugPrint('[picker] scroll=${scrollable.position.pixels}/${scrollable.position.maxScrollExtent}');
+      final panelFinder = find.byType(AppLookupMultiPanel<String>);
+      if (panelFinder.evaluate().isNotEmpty) {
+        debugPrint('[picker] panelSize=${tester.getSize(panelFinder)}');
+      }
       expect(find.text('Beta'), findsOneWidget);
 
       scrollable.position.jumpTo(0);
