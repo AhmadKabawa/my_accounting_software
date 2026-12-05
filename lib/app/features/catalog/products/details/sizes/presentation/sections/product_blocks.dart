@@ -102,6 +102,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 group.isActive && !state.selectedGroupIds.contains(group.id),
           )
           .toList();
+      final hasActiveGroups = groups.any((group) => group.isActive);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -166,11 +167,17 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 type: AppTextType.bodySmall,
               ),
             ),
-          SizesGroupPicker(
-            groups: availableGroups,
-            readOnly: widget.scope.readOnly,
-            onSelected: (group) => _section.toggleGroup(group.id, true),
-          ),
+          if (hasActiveGroups)
+            SizesGroupPicker(
+              groups: availableGroups,
+              readOnly: widget.scope.readOnly,
+              onSelected: (group) => _section.toggleGroup(group.id, true),
+            )
+          else
+            SizesPanel(
+              title: ProductSizesKeys.noGroupsAvailableTitle,
+              body: ProductSizesKeys.noGroupsAvailableDescription,
+            ),
           for (final group in selectedGroups)
             SizesSelectedGroupCard(
               group: group,
