@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.d
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
@@ -65,18 +66,6 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
     ];
   }
 
-  void _addCategory(CatalogLookup? item, ProductCategoriesState state) {
-    if (item == null) return;
-    final ids = {...state.categoryIds, item.id};
-    final matches = _categories.state.items.where(
-      (option) => option.id == item.id,
-    );
-    final categoryName = matches.isEmpty
-        ? item.name.split(' › ').last
-        : matches.first.name;
-    final names = {...state.categoryNames, item.id: categoryName};
-    _sections.categories.setCategories(ids, names, state.primaryCategoryId);
-  }
 
   @override
   Widget build(
@@ -126,44 +115,121 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                       messageKey: lookupState.failure!.messageKey,
                       variant: InlineBannerVariant.error,
                     ),
-                  SearchableDropdown<CatalogLookup>(
-                    options: options,
-                    labelKey: CatalogUiKeys.search,
-                    optionLabel: (item) => item.name,
-                    value: null,
-                    onChanged: (item) => _addCategory(item, state),
-                    onQueryChanged: _categories.search,
-                    filterLocally: false,
-                    loading: lookupState.status == BasicLookupStatus.loading,
-                    errorKey: lookupState.failure?.messageKey,
-                    emptyKey: CatalogUiKeys.noOptions,
-                    enabled: !widget.scope.readOnly,
-                  ),
-                  SizedBox(height: context.ui.spacing.sm),
-                  AppChipSelect<int>(
-                    options: options
-                        .map(
-                          (item) => AppChipOption<int>(
-                            value: item.id,
-                            label: item.name,
+                  AppEntityPicker<int>(
+                    options: [
+                      for (final item in options)
+                        AppEntityOption<int>(
+                          value: item.id,
+                          label: item.name,
+                          code: item.code,
+                          subtitle: item.parentId == null
+                              ? ProductBasicKeys.categoryTopLevel.tr(
+                                  context: context,
+                                )
+                              : ProductBasicKeys.categorySubcategory.tr(
+                                  context: context,
+                                ),
+                        ),
+                    ],
+                    selectionMode: AppEntitySelectionMode.multi,
+                    selected: state.categoryIds.toList(growable: false),
+                    label: ProductBasicKeys.categoriesLabel.tr(
+                      context: context,
+                    ),
+                    readOnly: widget.scope.readOnly,
+                    clearable: true,
+                    isLoading: lookupState.status == BasicLookupStatus.loading,
+                    loadError: lookupState.failure?.messageKey.tr(
+                      context: context,
+                    ),
+                    onRetry: widget.scope.readOnly ? null : _categories.load,
+                    onSearchChanged: widget.scope.readOnly
+                        ? null
+                        : _categories.search,
+                    filters: [
+                      AppEntityFilter<int>(
+                        id: 'category_level',
+                        label: ProductBasicKeys.categoryHierarchyFilter.tr(
+                          context: context,
+                        ),
+                        values: [
+                          AppEntityFilterValue<int>(
+                            id: 'top_level',
+                            label: ProductBasicKeys.categoryTopLevel.tr(
+                              context: context,
+                            ),
+                            matches: (option) =>
+                                option.subtitle ==
+                                ProductBasicKeys.categoryTopLevel.tr(
+                                  context: context,
+                                ),
                           ),
-                        )
-                        .toList(growable: false),
-                    selected: state.categoryIds,
-                    onChanged: (ids) {
-                      final names = <int, String>{
-                        ...state.categoryNames,
-                        for (final item in _categories.state.items)
-                          if (ids.contains(item.id)) item.id: item.name,
-                      }..removeWhere((id, _) => !ids.contains(id));
+                          AppEntityFilterValue<int>(
+                            id: 'subcategory',
+                            label: ProductBasicKeys.categorySubcategory.tr(
+                              context: context,
+                            ),
+                            matches: (option) =>
+                                option.subtitle ==
+                                ProductBasicKeys.categorySubcategory.tr(
+                                  context: context,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    sorts: [
+                      AppEntitySort<int>(
+                        id: 'category_name',
+                        label: ProductBasicKeys.categorySortName.tr(
+                          context: context,
+                        ),
+                        compare: (a, b) => a.label.toLowerCase().compareTo(
+                          b.label.toLowerCase(),
+                        ),
+                      ),
+                      AppEntitySort<int>(
+                        id: 'category_path',
+                        label: ProductBasicKeys.categorySortPath.tr(
+                          context: context,
+                        ),
+                        compare: (a, b) => a.label.toLowerCase().compareTo(
+                          b.label.toLowerCase(),
+                        ),
+                      ),
+                    ],
+                    onChanged: (values) {
+                      final ids = values.toSet();
+                      final names = <int, String>{};
+                      for (final id in ids) {
+                        CatalogLookup? found;
+                        for (final item in _categories.state.items) {
+                          if (item.id == id) {
+                            found = item;
+                            break;
+                          }
+                        }
+                        if (found != null) {
+                          names[id] = found.name;
+                          continue;
+                        }
+                        if (state.categoryNames[id] case final name?) {
+                          names[id] = name;
+                          continue;
+                        }
+                        for (final option in options) {
+                          if (option.id == id) {
+                            names[id] = option.name.split(' › ').last;
+                            break;
+                          }
+                        }
+                      }
                       _sections.categories.setCategories(
                         ids,
                         names,
                         state.primaryCategoryId,
                       );
                     },
-                    searchable: true,
-                    enabled: !widget.scope.readOnly,
                   ),
                   SizedBox(height: context.ui.spacing.sm),
                   SearchableDropdown<CatalogLookup>(
