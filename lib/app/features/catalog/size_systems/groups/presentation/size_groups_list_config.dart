@@ -59,14 +59,19 @@ void _openSizes(
   SizeRouteContext? labels,
 ) {
   if (context == null) return;
-  context.go(
-    SizeSystemsRoutes.sizes(systemId, group.id),
-    extra: SizeRouteContext(
-      systemName: labels?.systemName,
-      groupName: group.name,
-      session: labels?.session,
-    ),
+  final extra = SizeRouteContext(
+    systemName: labels?.systemName,
+    groupName: group.name,
+    session: labels?.session,
   );
+  if (labels?.session != null) {
+    context.push<void>(
+      SizeSystemsRoutes.sizes(systemId, group.id),
+      extra: extra,
+    );
+  } else {
+    context.go(SizeSystemsRoutes.sizes(systemId, group.id), extra: extra);
+  }
 }
 
 /// The groups of one system. [systemId] comes from the route path; [labels]
