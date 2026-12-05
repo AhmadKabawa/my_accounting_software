@@ -8,6 +8,162 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 
 void main() {
   test(
+    'uses the latest identity preview when the sizes tab opens later',
+    () async {
+      final hub = ProductPreviewHub();
+      hub.publish(
+        IdentityPreviewSlice({
+          'product_type_id': 2,
+          'gender_ids': [5],
+        }),
+      );
+      final published = <ProductPreviewSlice>[];
+      final subscription = hub.stream.listen(published.add);
+      final cubit = SizesSectionCubit(
+        productId: 7,
+        repository: _SizesRepository([
+          _data(
+            groups: [_group(1), _group(2), _group(3)],
+            sizes: [_size(11, 1), _size(22, 2), _size(33, 3)],
+            selectedGroups: const {1},
+            selectedSizes: const {11},
+            suggestionLinks: const [
+              SizeGroupSuggestionLink(sizeGroupId: 1, genderId: null, sortOrder: 1),
+              SizeGroupSuggestionLink(sizeGroupId: 2, genderId: 5, sortOrder: 2),
+              SizeGroupSuggestionLink(sizeGroupId: 3, genderId: 6, sortOrder: 3),
+            ],
+          ),
+        ]),
+        scope: ProductDetailsScope(
+          productId: 7,
+          readOnly: false,
+          canManage: true,
+          registry: ProductDraftRegistry(),
+          previewHub: hub,
+        ),
+      );
+
+      await cubit.load();
+
+      expect(cubit.state.currentProductTypeId, 2);
+      expect(cubit.state.currentGenderIds, {5});
+      expect(cubit.state.suggestedGroupIds, [2]);
+      expect(cubit.state.showSuggestionComparison, isFalse);
+      expect(cubit.state.selectedGroupIds, {1});
+      expect(cubit.state.selectedSizeIds, {11});
+      expect(
+        published.whereType<SizesPreviewSlice>().single.values.single,
+        containsPair('group_name', 'Group 1'),
+      );
+      expect(
+        published.whereType<StepStatusSlice>().any(
+          (slice) => slice.step == 4 && slice.isComplete,
+        ),
+        isTrue,
+      );
+
+      await cubit.close();
+      await subscription.cancel();
+      await hub.close();
+    },
+  );
+
+  test(
+    'shows changed suggestions without changing selections until confirmed',
+    () async {
+      final hub = ProductPreviewHub();
+      final cubit = SizesSectionCubit(
+        productId: 7,
+        repository: _SizesRepository([
+          _data(
+            groups: [_group(1), _group(2)],
+            sizes: [_size(11, 1), _size(22, 2)],
+            selectedGroups: const {1},
+            selectedSizes: const {11},
+            suggestionLinks: const [
+              SizeGroupSuggestionLink(sizeGroupId: 1, genderId: null, sortOrder: 1),
+              SizeGroupSuggestionLink(sizeGroupId: 2, genderId: 5, sortOrder: 2),
+            ],
+          ),
+        ]),
+        scope: ProductDetailsScope(
+          productId: 7,
+          readOnly: false,
+          canManage: true,
+          registry: ProductDraftRegistry(),
+          previewHub: hub,
+        ),
+      );
+      await cubit.load();
+
+      hub.publish(
+        IdentityPreviewSlice({
+          'product_type_id': 2,
+          'gender_ids': [5],
+        }),
+      );
+
+      expect(cubit.state.showSuggestionComparison, isTrue);
+      expect(cubit.state.proposedGroupIds, {2});
+      expect(cubit.state.proposedSizeIds, {22});
+      expect(cubit.state.selectedGroupIds, {1});
+      expect(cubit.state.selectedSizeIds, {11});
+
+      cubit.toggleProposedGroup(2, true);
+      cubit.toggleProposedSize(22, true);
+      expect(cubit.state.selectedGroupIds, {1});
+      expect(cubit.state.selectedSizeIds, {11});
+
+      cubit.applyProposedAdditions();
+
+      expect(cubit.state.selectedGroupIds, {1, 2});
+      expect(cubit.state.selectedSizeIds, {11, 22});
+      expect(cubit.state.showSuggestionComparison, isFalse);
+      expect(cubit.isDirty, isTrue);
+
+      await cubit.close();
+      await hub.close();
+    },
+  );
+
+  test(
+    'variant preview protects selected sizes from removal',
+    () async {
+      final hub = ProductPreviewHub();
+      final cubit = SizesSectionCubit(
+        productId: 7,
+        repository: _SizesRepository([
+          _data(
+            groups: [_group(1)],
+            sizes: [_size(11, 1)],
+            selectedGroups: const {1},
+            selectedSizes: const {11},
+          ),
+        ]),
+        scope: ProductDetailsScope(
+          productId: 7,
+          readOnly: false,
+          canManage: true,
+          registry: ProductDraftRegistry(),
+          previewHub: hub,
+        ),
+      );
+      await cubit.load();
+      hub.publish(VariantsPreviewSlice([{'size_id': 11}]));
+
+      cubit.toggleSize(11, false);
+      cubit.toggleGroup(1, false);
+
+      expect(cubit.state.selectedGroupIds, {1});
+      expect(cubit.state.selectedSizeIds, {11});
+      expect(cubit.state.variantSizeIds, {11});
+
+      await cubit.close();
+      await hub.close();
+    },
+  );
+
+  test(
     'refreshes catalog options without resetting the dirty product draft',
     () async {
       final repository = _SizesRepository([
@@ -66,6 +222,7 @@ SizesSectionData _data({
   required List<ProductSizeOption> sizes,
   required Set<int> selectedGroups,
   required Set<int> selectedSizes,
+  List<SizeGroupSuggestionLink> suggestionLinks = const [],
 }) => SizesSectionData(
   groups: groups,
   sizes: sizes,
@@ -74,7 +231,7 @@ SizesSectionData _data({
   variantSizeIds: const {},
   productTypeId: 1,
   genderIds: const {},
-  suggestionLinks: const [],
+  suggestionLinks: suggestionLinks,
 );
 
 ProductSizeGroup _group(int id) => ProductSizeGroup(
