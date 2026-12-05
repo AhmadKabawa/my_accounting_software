@@ -113,14 +113,6 @@ enum ProductTypesKeys implements AppKey {
     en: 'Could not load product types',
   ),
   required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
-  quickCreateNameRequired(
-    ar: 'أدخل اسم نوع المنتج.',
-    en: 'Enter a product type name.',
-  ),
-  quickCreateCodeInvalid(
-    ar: 'رمز نوع المنتج غير صالح. استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات، وبحد أقصى 50 حرفاً.',
-    en: 'Invalid product type code. Use lowercase English letters, numbers and hyphens, up to 50 characters.',
-  ),
   nameTooLong(
     ar: 'يجب ألا يتجاوز الاسم 150 حرفاً.',
     en: 'Name must be 150 characters or fewer.',
