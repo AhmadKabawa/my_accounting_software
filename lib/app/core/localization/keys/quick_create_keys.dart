@@ -5,8 +5,8 @@ enum QuickCreateDialogKeys implements AppKey {
   name(ar: 'الاسم', en: 'Name'),
   code(ar: 'الكود', en: 'Code'),
   codeOptional(
-    ar: 'كود اختياري (أحرف إنجليزية وأرقام وشرطات)',
-    en: 'Optional code (English letters, numbers and hyphens)',
+    ar: 'كود اختياري (أحرف إنجليزية صغيرة وأرقام وشرطات)',
+    en: 'Optional code (lowercase English letters, numbers and hyphens)',
   ),
   save(ar: 'حفظ', en: 'Save'),
   cancel(ar: 'إلغاء', en: 'Cancel'),
