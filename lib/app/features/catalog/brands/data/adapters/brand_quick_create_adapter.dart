@@ -34,6 +34,13 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
       return Left(ValidationFailure(messageKey: BrandFailureKeys.nameRequired));
     }
 
+    final enteredCode = draft.code?.trim();
+    if (enteredCode != null &&
+        enteredCode.isNotEmpty &&
+        !Slug.isValid(enteredCode)) {
+      return Left(ValidationFailure(messageKey: BrandFailureKeys.slugInvalid));
+    }
+
     final duplicateResult = await _findDuplicate(name);
     if (duplicateResult.isLeft()) {
       return duplicateResult.fold(
@@ -43,13 +50,6 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
     }
     final duplicate = duplicateResult.getOrElse(() => null);
     if (duplicate != null) return Right(_result(duplicate));
-
-    final enteredCode = draft.code?.trim();
-    if (enteredCode != null &&
-        enteredCode.isNotEmpty &&
-        !Slug.isValid(enteredCode)) {
-      return Left(ValidationFailure(messageKey: BrandFailureKeys.slugInvalid));
-    }
 
     final generated = brandSlugFrom(name);
     final slug = enteredCode?.isNotEmpty == true
