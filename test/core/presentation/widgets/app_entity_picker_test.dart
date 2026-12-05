@@ -87,4 +87,51 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('open panel refreshes when server search replaces options', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    var options = const [
+      AppEntityOption<int>(value: 1, label: 'Alpha'),
+      AppEntityOption<int>(value: 2, label: 'Beta'),
+    ];
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            body: AppEntityPicker<int>(
+              options: options,
+              label: 'Lookup',
+              onChanged: (_) {},
+              onSearchChanged: (_) {
+                setState(() {
+                  options = const [
+                    AppEntityOption<int>(value: 3, label: 'Gamma'),
+                  ];
+                });
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Gamma');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gamma'), findsOneWidget);
+    expect(find.text('Alpha'), findsNothing);
+  });
+
 }
