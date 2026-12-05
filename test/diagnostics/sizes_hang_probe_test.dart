@@ -228,16 +228,18 @@ class _Fixture {
 class _Repository implements SizesRepository {
   @override
   Future<Either<Failure, SizesSectionData>> load(int productId) async =>
-      Right(SizesSectionData(
-        groups: [_group(1), _group(2)],
-        sizes: [_size(11, 1), _size(22, 2)],
-        selectedGroupIds: const {1},
-        selectedSizeIds: const {11},
-        variantSizeIds: const {},
-        productTypeId: 1,
-        genderIds: const {},
-        suggestionLinks: const [],
-      ));
+      Right(
+        SizesSectionData(
+          groups: [_group(1), _group(2)],
+          sizes: [_size(11, 1), _size(22, 2)],
+          selectedGroupIds: const {1},
+          selectedSizeIds: const {11},
+          variantSizeIds: const {},
+          productTypeId: 1,
+          genderIds: const {},
+          suggestionLinks: const [],
+        ),
+      );
 
   @override
   Future<Either<Failure, List<SizeGroupSuggestionLink>>> getSuggestionLinks(
