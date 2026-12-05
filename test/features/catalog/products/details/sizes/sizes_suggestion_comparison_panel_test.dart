@@ -40,12 +40,7 @@ void main() {
           'gender_ids': [5],
         }),
       );
-      await pumpEventQueue().timeout(
-        const Duration(seconds: 5),
-        onTimeout: () => throw StateError(
-          'Suggestion comparison state was not emitted within 5 seconds.',
-        ),
-      );
+      await tester.pump();
       expect(cubit.state.showSuggestionComparison, isTrue);
       expect(cubit.state.proposedGroupIds, {2});
       expect(cubit.state.proposedSizeIds, {22});
