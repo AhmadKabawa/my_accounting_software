@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
