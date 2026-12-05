@@ -52,10 +52,15 @@ void _openGroups(
   SizeRouteContext? labels,
 ) {
   if (context == null) return;
-  context.go(
-    SizeSystemsRoutes.groups(system.id),
-    extra: SizeRouteContext(systemName: system.name, session: labels?.session),
+  final extra = SizeRouteContext(
+    systemName: system.name,
+    session: labels?.session,
   );
+  if (labels?.session != null) {
+    context.push<void>(SizeSystemsRoutes.groups(system.id), extra: extra);
+  } else {
+    context.go(SizeSystemsRoutes.groups(system.id), extra: extra);
+  }
 }
 
 CrudListConfig<
