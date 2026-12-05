@@ -4,6 +4,7 @@ import 'package:accounting_software/app/features/catalog/countries/presentation/
 // [catalogD:end]
 import 'package:accounting_software/app/core/access/keys/access_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/quick_create_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/badge_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/dialog_keys.dart';
@@ -81,6 +82,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_t
 
 final List<AppKey> allKeys = <AppKey>[
   ...CommonKeys.values,
+  ...QuickCreateDialogKeys.values,
   ...CatalogUiKeys.values,
   ...BadgeKeys.values,
   ...DialogKeys.values,

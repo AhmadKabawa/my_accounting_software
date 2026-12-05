@@ -1,4 +1,7 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_keys.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_resolver.dart';
+import 'package:accounting_software/app/features/catalog/brands/data/adapters/brand_quick_create_adapter.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/storage/storage_image_uploader.dart';
 import 'package:accounting_software/app/features/catalog/brands/data/datasources/brands_remote_data_source.dart';
@@ -42,6 +45,10 @@ void initBrandsDI() {
   sl.registerLazySingleton(() => SetBrandActiveUseCase(sl()));
   sl.registerLazySingleton(() => DeleteBrandUseCase(sl()));
   sl.registerLazySingleton(() => UploadBrandLogoUseCase(sl()));
+  sl<QuickCreateResolver>().register(
+    QuickCreateKeys.brand,
+    BrandQuickCreateAdapter(createBrand: sl(), getBrands: sl()),
+  );
 
   sl.registerFactory(() => BrandStatsCubit(getBrandStats: sl()));
   sl.registerFactory(

@@ -164,6 +164,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedId: state.brandId,
               selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
+              canQuickAdd: widget.scope.canManage,
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
             ),
