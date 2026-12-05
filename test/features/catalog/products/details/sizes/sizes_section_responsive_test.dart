@@ -64,7 +64,7 @@ void main() {
             try {
               await cubit.load();
 
-                setScreenSize(tester, Size(width, 900));
+              setScreenSize(tester, Size(width, 900));
               await tester.pumpWidget(
                 buildTestApp(
                   theme: theme,
@@ -108,7 +108,6 @@ void main() {
                 findsWidgets,
               );
               expect(tester.takeException(), isNull);
-
             } finally {
               await cubit.close();
               await snapshots.close();
