@@ -480,13 +480,22 @@ class ReviewPreviewSlice extends ProductPreviewSlice {
 class ProductPreviewHub {
   final StreamController<ProductPreviewSlice> _controller =
       StreamController<ProductPreviewSlice>.broadcast();
+  IdentityPreviewSlice? _latestIdentitySlice;
+  VariantsPreviewSlice? _latestVariantsSlice;
 
   Stream<ProductPreviewSlice> get stream => _controller.stream;
 
+  /// Latest identity snapshot for sections opened after P4 has published.
+  IdentityPreviewSlice? get latestIdentitySlice => _latestIdentitySlice;
+
+  /// Latest variants snapshot for sections opened after P7 has published.
+  VariantsPreviewSlice? get latestVariantsSlice => _latestVariantsSlice;
+
   void publish(ProductPreviewSlice slice) {
-    if (!_controller.isClosed) {
-      _controller.add(slice);
-    }
+    if (_controller.isClosed) return;
+    if (slice is IdentityPreviewSlice) _latestIdentitySlice = slice;
+    if (slice is VariantsPreviewSlice) _latestVariantsSlice = slice;
+    _controller.add(slice);
   }
 
   Future<void> close() => _controller.close();
