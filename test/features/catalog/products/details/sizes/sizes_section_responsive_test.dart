@@ -61,58 +61,61 @@ void main() {
               ),
               previewSnapshots: snapshots,
             );
-            await cubit.load();
+            try {
+              await cubit.load();
 
-            setScreenSize(tester, Size(width, 900));
-            await tester.pumpWidget(
-              buildTestApp(
-                theme: theme,
-                direction: direction,
-                locale: const Locale('en'),
-                home: Scaffold(
-                  body: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SizesGroupPicker(
-                            groups: groups.skip(1).toList(),
-                            readOnly: false,
-                            onSelected: (group) =>
-                                cubit.toggleGroup(group.id, true),
-                          ),
-                          SizesSelectedGroupCard(
-                            group: groups.first,
-                            state: cubit.state,
-                            cubit: cubit,
-                            readOnly: false,
-                          ),
-                        ],
+                setScreenSize(tester, Size(width, 900));
+              await tester.pumpWidget(
+                buildTestApp(
+                  theme: theme,
+                  direction: direction,
+                  locale: const Locale('en'),
+                  home: Scaffold(
+                    body: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizesGroupPicker(
+                              groups: groups.skip(1).toList(),
+                              readOnly: false,
+                              onSelected: (group) =>
+                                  cubit.toggleGroup(group.id, true),
+                            ),
+                            SizesSelectedGroupCard(
+                              group: groups.first,
+                              state: cubit.state,
+                              cubit: cubit,
+                              readOnly: false,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-            await tester.pump();
-            await tester.pump(const Duration(milliseconds: 500));
+              );
+              await tester.pump();
+              await tester.pump(const Duration(milliseconds: 500));
 
-            expect(
-              find.text('Central size group with a long name 1'),
-              findsOneWidget,
-            );
-            expect(
-              find.textContaining('SIZE-CODE-EXTREMELY-LONG-REFERENCE'),
-              findsWidgets,
-            );
-            expect(tester.takeException(), isNull);
+              expect(
+                find.text('Central size group with a long name 1'),
+                findsOneWidget,
+              );
+              expect(
+                find.textContaining('SIZE-CODE-EXTREMELY-LONG-REFERENCE'),
+                findsWidgets,
+              );
+              expect(tester.takeException(), isNull);
 
-            await tester.pumpWidget(const SizedBox.shrink());
-            await cubit.close();
-            await snapshots.close();
-            await hub.close();
+            } finally {
+              await cubit.close();
+              await snapshots.close();
+              await hub.close();
+            }
           },
+          timeout: const Timeout(Duration(seconds: 60)),
         );
       }
     }
