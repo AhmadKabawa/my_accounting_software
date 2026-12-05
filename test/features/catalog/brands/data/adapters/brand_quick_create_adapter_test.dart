@@ -31,14 +31,15 @@ class _Repository implements BrandsRepository {
     getCalls++;
     lastQuery = q;
     return Right(
-    PaginatedResult(
-      items: brands,
-      totalCount: brands.length,
-      currentPage: 1,
-      totalPages: 1,
-    ),
-  );
+      PaginatedResult(
+        items: brands,
+        totalCount: brands.length,
+        currentPage: 1,
+        totalPages: 1,
+      ),
+    );
   }
+
   @override
   Future<Either<Failure, BrandStats>> getBrandStats() async =>
       const Right(BrandStats(total: 0, active: 0, inactive: 0));
@@ -107,20 +108,23 @@ void main() {
     expect(repository.createCalls, 0);
   });
 
-  test('generates a valid non-empty fallback slug for Arabic-only names', () async {
-    final repository = _Repository();
-    final adapter = BrandQuickCreateAdapter(
-      createBrand: CreateBrandUseCase(repository),
-      getBrands: GetBrandsUseCase(repository),
-    );
+  test(
+    'generates a valid non-empty fallback slug for Arabic-only names',
+    () async {
+      final repository = _Repository();
+      final adapter = BrandQuickCreateAdapter(
+        createBrand: CreateBrandUseCase(repository),
+        getBrands: GetBrandsUseCase(repository),
+      );
 
-    await adapter.create(const QuickCreateDraft(name: 'شركة عربية'));
+      await adapter.create(const QuickCreateDraft(name: 'شركة عربية'));
 
-    final slug = repository.createdDraft?.slug;
-    expect(slug, isNotEmpty);
-    expect(Slug.isValid(slug), isTrue);
-    expect(slug, startsWith('brand-'));
-  });
+      final slug = repository.createdDraft?.slug;
+      expect(slug, isNotEmpty);
+      expect(Slug.isValid(slug), isTrue);
+      expect(slug, startsWith('brand-'));
+    },
+  );
 
   test('keeps a valid slug for a mixed Arabic and English name', () async {
     final repository = _Repository();
@@ -135,40 +139,44 @@ void main() {
     expect(Slug.isValid(repository.createdDraft?.slug), isTrue);
   });
 
-  test('rejects an invalid user-provided code before database access', () async {
-    final repository = _Repository();
-    final adapter = BrandQuickCreateAdapter(
-      createBrand: CreateBrandUseCase(repository),
-      getBrands: GetBrandsUseCase(repository),
-    );
+  test(
+    'rejects an invalid user-provided code before database access',
+    () async {
+      final repository = _Repository();
+      final adapter = BrandQuickCreateAdapter(
+        createBrand: CreateBrandUseCase(repository),
+        getBrands: GetBrandsUseCase(repository),
+      );
 
-    final result = await adapter.create(
-      const QuickCreateDraft(name: 'New Brand', code: 'كود غير صالح'),
-    );
+      final result = await adapter.create(
+        const QuickCreateDraft(name: 'New Brand', code: 'كود غير صالح'),
+      );
 
-    expect(result.isLeft(), isTrue);
-    expect(repository.getCalls, 0);
-    expect(repository.createCalls, 0);
-  });
+      expect(result.isLeft(), isTrue);
+      expect(repository.getCalls, 0);
+      expect(repository.createCalls, 0);
+    },
+  );
 
-  test('returns a failure for an inactive duplicate instead of selecting it', () async {
-    final repository = _Repository(
-      brands: const [
-        Brand(id: 8, name: 'Acme', slug: 'acme', isActive: false),
-      ],
-    );
-    final adapter = BrandQuickCreateAdapter(
-      createBrand: CreateBrandUseCase(repository),
-      getBrands: GetBrandsUseCase(repository),
-    );
+  test(
+    'returns a failure for an inactive duplicate instead of selecting it',
+    () async {
+      final repository = _Repository(
+        brands: const [
+          Brand(id: 8, name: 'Acme', slug: 'acme', isActive: false),
+        ],
+      );
+      final adapter = BrandQuickCreateAdapter(
+        createBrand: CreateBrandUseCase(repository),
+        getBrands: GetBrandsUseCase(repository),
+      );
 
-    final result = await adapter.create(
-      const QuickCreateDraft(name: 'Acme'),
-    );
+      final result = await adapter.create(const QuickCreateDraft(name: 'Acme'));
 
-    expect(result.isLeft(), isTrue);
-    expect(repository.createCalls, 0);
-  });
+      expect(result.isLeft(), isTrue);
+      expect(repository.createCalls, 0);
+    },
+  );
 
   test('uses one server-side name query for duplicate detection', () async {
     final repository = _Repository();

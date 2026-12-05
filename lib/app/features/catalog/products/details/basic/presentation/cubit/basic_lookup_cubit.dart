@@ -61,10 +61,7 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
     );
   }
 
-  List<CatalogLookup> _withItem(
-    List<CatalogLookup> items,
-    CatalogLookup item,
-  ) {
+  List<CatalogLookup> _withItem(List<CatalogLookup> items, CatalogLookup item) {
     final index = items.indexWhere((existing) => existing.id == item.id);
     if (index == -1) return [...items, item];
     final updated = List<CatalogLookup>.of(items);

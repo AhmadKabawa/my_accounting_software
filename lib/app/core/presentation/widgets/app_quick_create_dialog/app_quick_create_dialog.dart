@@ -108,10 +108,9 @@ class _AppQuickCreateDialogState extends State<AppQuickCreateDialog> {
   Widget build(BuildContext context) {
     final availableWidth =
         MediaQuery.sizeOf(context).width - context.ui.spacing.md * 2;
-    final dialogWidth = math.min(
-      AppComponentSize.formDialogWidth.of(context),
-      availableWidth,
-    ).toDouble();
+    final dialogWidth = math
+        .min(AppComponentSize.formDialogWidth.of(context), availableWidth)
+        .toDouble();
     return PopScope<QuickCreateResult>(
       canPop: !_saving,
       child: AlertDialog(
@@ -144,7 +143,8 @@ class _AppQuickCreateDialogState extends State<AppQuickCreateDialog> {
                         context: context,
                       );
                     }
-                    if (value.trim().length > QuickCreateDialogLimits.nameLength) {
+                    if (value.trim().length >
+                        QuickCreateDialogLimits.nameLength) {
                       return QuickCreateDialogKeys.nameTooLong.tr(
                         context: context,
                       );
