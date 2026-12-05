@@ -13,7 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_group_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_selected_group_card.dart';
-import '../../helpers/localized_app.dart';
+import '../helpers/localized_app.dart';
 
 // Temporary CI-only probes; remove after the root cause is isolated.
 // PR trigger provides an isolated run when API pushes do not emit push events.
