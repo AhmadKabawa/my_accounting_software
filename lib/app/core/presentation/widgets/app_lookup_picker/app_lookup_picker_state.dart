@@ -173,7 +173,9 @@ class _AppLookupPickerState<T extends Object>
   }
 
   void _closePanel() {
-    debugPrint('[picker] closePanel entry=${_entry != null}\n${StackTrace.current}');
+    debugPrint(
+      '[picker] closePanel entry=${_entry != null}\n${StackTrace.current}',
+    );
     _entry?.remove();
     _entry = null;
   }

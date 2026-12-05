@@ -107,11 +107,7 @@ class _MetadataRow extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppIcon(
-          icon,
-          size: AppIconSize.sm,
-          tone: AppIconTone.neutral,
-        ),
+        AppIcon(icon, size: AppIconSize.sm, tone: AppIconTone.neutral),
         context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
         Expanded(
           child: AppText.raw(

@@ -44,10 +44,9 @@ void main() {
               expect(find.byType(FilledButton), findsOneWidget);
               final selectedButton = find.byType(FilledButton);
               final selectedLabel = tester.widget<Text>(
-                find.descendant(
-                  of: selectedButton,
-                  matching: find.byType(Text),
-                ).first,
+                find
+                    .descendant(of: selectedButton, matching: find.byType(Text))
+                    .first,
               );
               expect(
                 selectedLabel.style?.color,

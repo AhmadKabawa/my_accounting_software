@@ -177,9 +177,7 @@ class ProductDetailsStageGroups extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedPalette = appChipSelectionPalette(
-      context.ui.theme.colors,
-    );
+    final selectedPalette = appChipSelectionPalette(context.ui.theme.colors);
     final groups = [
       ProductStageGroup.identity,
       ProductStageGroup.classification,

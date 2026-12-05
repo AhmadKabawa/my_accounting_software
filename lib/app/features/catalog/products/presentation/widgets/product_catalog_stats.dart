@@ -30,7 +30,9 @@ class ProductCatalogStats extends StatelessWidget {
                 children: [
                   for (final entry in values)
                     SizedBox(
-                      width: context.ui.size.width(AppComponentSize.compactContentMinWidth),
+                      width: context.ui.size.width(
+                        AppComponentSize.compactContentMinWidth,
+                      ),
                       child: AppCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,9 +41,13 @@ class ProductCatalogStats extends StatelessWidget {
                             context.ui.spacing.gap(AppSpacing.sm),
                             AppText.raw(
                               state.loading
-                                  ? ProductsKeys.unavailable.tr(context: context)
+                                  ? ProductsKeys.unavailable.tr(
+                                      context: context,
+                                    )
                                   : entry.$2?.toString() ??
-                                        ProductsKeys.unavailable.tr(context: context),
+                                        ProductsKeys.unavailable.tr(
+                                          context: context,
+                                        ),
                               type: AppTextType.titleSmall,
                               weight: FontWeight.w700,
                             ),

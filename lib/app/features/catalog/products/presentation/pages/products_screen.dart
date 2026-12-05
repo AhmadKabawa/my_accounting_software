@@ -231,4 +231,3 @@ ProductsKeys _productFilterStatusKey(ProductStatusFilter status) =>
       ProductStatusFilter.published => ProductsKeys.published,
       ProductStatusFilter.archived => ProductsKeys.archived,
     };
-
