@@ -10,6 +10,17 @@ on:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
+    inputs:
+      test_target:
+        description: 'Optional Dart test file path for an isolated run'
+        required: false
+        type: string
+        default: ''
+      test_name:
+        description: 'Optional --plain-name filter for the isolated test run'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -147,6 +158,44 @@ jobs:
           path: test-results-shard-${{ matrix.shard }}.json
           if-no-files-found: warn
           retention-days: 7
+
+  targeted-test:
+    name: Targeted test
+    if: github.event_name == 'workflow_dispatch' && inputs.test_target != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run targeted test
+        env:
+          TEST_TARGET: ${{ inputs.test_target }}
+          TEST_NAME: ${{ inputs.test_name }}
+        run: |
+          if [ ! -f "$TEST_TARGET" ]; then
+            echo "Test file does not exist: $TEST_TARGET"
+            exit 2
+          fi
+          if [ -n "$TEST_NAME" ]; then
+            flutter test "$TEST_TARGET" --reporter expanded --plain-name "$TEST_NAME"
+          else
+            flutter test "$TEST_TARGET" --reporter expanded
+          fi
 
   ci-gate:
     name: CI gate
