@@ -31,12 +31,16 @@ void main() {
         ),
       );
       await cubit.load();
+      final comparisonVisible = cubit.stream.firstWhere(
+        (state) => state.showSuggestionComparison,
+      );
       hub.publish(
         IdentityPreviewSlice({
           'product_type_id': 2,
           'gender_ids': [5],
         }),
       );
+      await comparisonVisible;
 
       await tester.pumpWidget(
         buildTestApp(
