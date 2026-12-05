@@ -186,13 +186,8 @@ void main() {
 
   test('option exposes its original entity data to filter predicates', () {
     final entity = <String, Object?>{'name': 'Alpha', 'rank': 7};
-    final option = AppEntityOption<int>(
-      value: 1,
-      label: 'Alpha',
-      data: entity,
-    );
+    final option = AppEntityOption<int>(value: 1, label: 'Alpha', data: entity);
 
     expect(option.data, same(entity));
   });
-
 }

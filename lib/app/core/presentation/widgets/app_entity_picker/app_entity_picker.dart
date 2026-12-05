@@ -17,12 +17,13 @@ enum AppEntitySelectionMode { single, multi }
 /// اتجاه ترتيب نتائج الاختيار.
 enum AppEntitySortDirection { ascending, descending }
 
-typedef AppEntityQueryChanged = void Function(
-  String query,
-  Map<String, Set<String>> filters,
-  String? sortId,
-  AppEntitySortDirection direction,
-);
+typedef AppEntityQueryChanged =
+    void Function(
+      String query,
+      Map<String, Set<String>> filters,
+      String? sortId,
+      AppEntitySortDirection direction,
+    );
 
 enum _AppEntityLayout { phone, tablet, desktop }
 
