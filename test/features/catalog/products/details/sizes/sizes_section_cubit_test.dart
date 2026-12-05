@@ -98,13 +98,16 @@ void main() {
       );
       await cubit.load();
 
+      final comparisonVisible = cubit.stream.firstWhere(
+        (state) => state.showSuggestionComparison,
+      );
       hub.publish(
         IdentityPreviewSlice({
           'product_type_id': 2,
           'gender_ids': [5],
         }),
       );
-      await Future<void>.delayed(Duration.zero);
+      await comparisonVisible;
 
       expect(cubit.state.showSuggestionComparison, isTrue);
       expect(cubit.state.proposedGroupIds, {2});
@@ -153,11 +156,14 @@ void main() {
         ),
       );
       await cubit.load();
+      final variantsUpdated = cubit.stream.firstWhere(
+        (state) => state.variantSizeIds.contains(12),
+      );
       hub.publish(VariantsPreviewSlice([
         {'size_id': 11},
         {'size_id': 12},
       ]));
-      await Future<void>.delayed(Duration.zero);
+      await variantsUpdated;
 
       cubit.toggleSize(11, false);
       cubit.toggleGroup(1, false);
