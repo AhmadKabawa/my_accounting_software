@@ -17,5 +17,5 @@ enum QuickCreateDialogKeys implements AppKey {
   final String en;
 
   @override
-  String get key => 'quickCreateDialog.${toString().split('.').last}';
+  String get key => 'quickcreatedialog.${toString().split('.').last}';
 }
