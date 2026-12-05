@@ -19,7 +19,7 @@
 - P6 consumes variant size IDs from both persisted data and the latest variants preview. Removal of used sizes/groups is blocked and a localized explanation is visible.
 - Added a searchable central-group picker and a selected-group card. Suggested groups are ordered by `sort_order` then group name; other central groups use a stable name order. The UI-02 comparison panel is hidden on first load; it appears only after the identity basis changes while sizes are already selected and there are new suggested additions. Suggested groups and individual sizes remain pending until the user explicitly confirms them. No existing selection is removed or replaced.
 - Session-aware CAT-07 navigation now uses `push` for systems → groups → sizes, preserving the product-details route and its dirty draft. Ordinary CAT-07 navigation without a session still uses `go`.
-- Added Cubit and widget coverage for late identity snapshots, live identity changes, explicit proposal confirmation, variant protection, and session propagation.
+- Added Cubit and widget coverage for late identity snapshots, live identity changes, explicit proposal confirmation, variant protection, full payload/save lifecycle, session propagation, and the 360/600/900/1200 × RTL/LTR × light/dark size UI matrix with many groups and long size codes.
 
 ## Files changed
 
@@ -40,6 +40,8 @@
 - `lib/app/features/catalog/size_systems/groups/presentation/size_groups_list_config.dart`
 - `test/features/catalog/products/details/sizes/sizes_section_cubit_test.dart`
 - `test/features/catalog/products/details/sizes/sizes_suggestion_comparison_panel_test.dart`
+- `test/features/catalog/products/details/sizes/sizes_section_responsive_test.dart`
+- `test/features/catalog/products/details/sizes/size_suggestion_resolver_test.dart`
 - `test/features/catalog/size_systems/size_systems_routes_test.dart`
 - `docs/implementation/CAT-02_UI_CONTRACTS.md`
 
