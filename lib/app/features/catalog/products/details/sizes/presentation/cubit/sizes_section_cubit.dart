@@ -418,16 +418,20 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
         (proposedGroups.isNotEmpty || proposedSizes.isNotEmpty);
 
     emit(
-      _copyState(
-        state,
+      SizesSectionState(
+        status: state.status,
+        groups: state.groups,
+        sizes: state.sizes,
+        selectedGroupIds: state.selectedGroupIds,
+        selectedSizeIds: state.selectedSizeIds,
+        variantSizeIds: state.variantSizeIds,
         suggestedGroupIds: suggested,
         currentProductTypeId: productTypeId,
         currentGenderIds: genderIds,
         proposedGroupIds: proposedGroups,
         proposedSizeIds: proposedSizes,
-        pendingGroupIds: const {},
-        pendingSizeIds: const {},
         showSuggestionComparison: showComparison,
+        failure: state.failure,
       ),
     );
     _publish();
@@ -468,7 +472,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
               'group_name': state.groups
                   .where((group) => group.id == size.groupId)
                   .map((group) => group.name)
-                  .firstOrNull,
+                  .firstOrNull ?? '',
               'sort_order': size.sortOrder,
             },
       ]),
