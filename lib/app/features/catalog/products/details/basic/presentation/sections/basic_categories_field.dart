@@ -14,6 +14,7 @@ class BasicCategoriesField extends StatelessWidget {
     required this.cubit,
     required this.selectedIds,
     required this.selectedNames,
+    required this.knownCategories,
     required this.primaryCategoryId,
     required this.readOnly,
     required this.onChanged,
@@ -23,6 +24,7 @@ class BasicCategoriesField extends StatelessWidget {
   final BasicLookupCubit cubit;
   final Set<int> selectedIds;
   final Map<int, String> selectedNames;
+  final List<CatalogLookup> knownCategories;
   final int? primaryCategoryId;
   final bool readOnly;
   final void Function(Set<int> ids, Map<int, String> names) onChanged;
@@ -33,6 +35,7 @@ class BasicCategoriesField extends StatelessWidget {
     Map<int, String> knownNames,
   ) {
     final byId = <int, CatalogLookup>{
+      for (final item in knownCategories) item.id: item,
       for (final item in options) item.id: item,
       for (final entry in knownNames.entries)
         if (!options.any((item) => item.id == entry.key))
