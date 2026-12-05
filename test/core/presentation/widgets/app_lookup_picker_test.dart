@@ -97,13 +97,14 @@ void main() {
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
       await tester.pumpAndSettle();
-      debugPrint('[picker] panels=${find.byType(AppLookupMultiPanel<String>).evaluate().length}');
-      debugPrint('[picker] beta(all)=${find.text('Beta', skipOffstage: false).evaluate().length}');
-      debugPrint('[picker] scroll=${scrollable.position.pixels}/${scrollable.position.maxScrollExtent}');
-      final panelFinder = find.byType(AppLookupMultiPanel<String>);
-      if (panelFinder.evaluate().isNotEmpty) {
-        debugPrint('[picker] panelSize=${tester.getSize(panelFinder)}');
-      }
+      final panel = find.byType(AppLookupMultiPanel<String>);
+      final list = find.descendant(of: panel, matching: find.byType(ListView));
+      debugPrint('[picker] panelRect=${tester.getRect(panel)}');
+      debugPrint('[picker] listRect=${tester.getRect(list)}');
+      debugPrint('[picker] alphaRect=${tester.getRect(find.text('Alpha', skipOffstage: false))}');
+      debugPrint('[picker] betaRect=${tester.getRect(find.text('Beta', skipOffstage: false))}');
+      debugPrint('[picker] alpha(default)=${find.text('Alpha').evaluate().length}');
+
       expect(find.text('Beta'), findsOneWidget);
 
       scrollable.position.jumpTo(0);
