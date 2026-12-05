@@ -231,7 +231,7 @@ void main() {
       expect(changed, const CatalogLookup(id: 5, name: 'Existing'));
 
       pending.complete(
-        const Right(QuickCreateResult(id: 44, name: 'New Brand')),
+        Right(QuickCreateResult(id: 44, name: 'New Brand')),
       );
       await tester.pumpAndSettle();
       expect((await addFuture)?.value, 44);
