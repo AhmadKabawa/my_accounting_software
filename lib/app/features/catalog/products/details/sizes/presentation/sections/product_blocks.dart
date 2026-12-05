@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/routing/catalog_route_paths.dart';
@@ -90,6 +91,15 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
           final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
           return byName == 0 ? a.id.compareTo(b.id) : byName;
         });
+      final selectedGroups = groups
+          .where((group) => state.selectedGroupIds.contains(group.id))
+          .toList();
+      final availableGroups = groups
+          .where(
+            (group) =>
+                group.isActive && !state.selectedGroupIds.contains(group.id),
+          )
+          .toList();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -154,7 +164,22 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 type: AppTextType.bodySmall,
               ),
             ),
-          for (final group in groups)
+          SearchableDropdown<ProductSizeGroup>(
+            options: availableGroups,
+            labelKey: ProductSizesKeys.addGroup,
+            optionLabel: (group) => group.name,
+            optionSubtitle: (group) => group.code,
+            value: null,
+            onChanged: (group) {
+              if (group != null) _section.toggleGroup(group.id, true);
+            },
+            enabled: !widget.scope.readOnly && availableGroups.isNotEmpty,
+            clearable: false,
+            mode: SearchableDropdownMode.panel,
+            searchable: true,
+            showAllOption: false,
+          ),
+          for (final group in selectedGroups)
             Card(
               child: Padding(
                 padding: context.ui.padding.all(AppSpacing.md),
