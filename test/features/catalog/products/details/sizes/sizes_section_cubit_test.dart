@@ -45,8 +45,8 @@ void main() {
           registry: ProductDraftRegistry(),
           previewHub: hub,
         ),
-      
-        previewSnapshots: snapshots,);
+        previewSnapshots: snapshots,
+      );
 
       await cubit.load();
       await Future<void>.delayed(Duration.zero);
@@ -101,8 +101,8 @@ void main() {
           registry: ProductDraftRegistry(),
           previewHub: hub,
         ),
-      
-        previewSnapshots: snapshots,);
+        previewSnapshots: snapshots,
+      );
       await cubit.load();
 
       final comparisonVisible = cubit.stream.firstWhere(
@@ -163,8 +163,8 @@ void main() {
           registry: ProductDraftRegistry(),
           previewHub: hub,
         ),
-      
-        previewSnapshots: snapshots,);
+        previewSnapshots: snapshots,
+      );
       await cubit.load();
       final variantsUpdated = cubit.stream.firstWhere(
         (state) => state.variantSizeIds.contains(12),
@@ -183,6 +183,7 @@ void main() {
       expect(cubit.state.variantSizeIds, {11, 12});
 
       await cubit.close();
+      await snapshots.close();
       await hub.close();
     },
   );
@@ -206,8 +207,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-    
-        previewSnapshots: snapshots,);
+        previewSnapshots: snapshots,
+      );
     await cubit.load();
 
     final payload = cubit.buildPayload();
@@ -246,8 +247,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-    
-        previewSnapshots: snapshots,);
+        previewSnapshots: snapshots,
+      );
     await cubit.load();
 
     cubit.toggleGroup(2, true);
@@ -290,8 +291,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-    
-        previewSnapshots: snapshots,);
+        previewSnapshots: snapshots,
+      );
     await cubit.load();
 
     cubit.toggleSize(12, true);
@@ -336,8 +337,8 @@ void main() {
           canManage: true,
           registry: ProductDraftRegistry(),
         ),
-      
-        previewSnapshots: snapshots,);
+        previewSnapshots: snapshots,
+      );
 
       await cubit.load();
       cubit.toggleSize(12, true);
