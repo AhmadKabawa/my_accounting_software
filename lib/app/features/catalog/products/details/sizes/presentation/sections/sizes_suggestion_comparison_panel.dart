@@ -93,7 +93,11 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
                   value: state.pendingSizeIds.contains(size.id),
                   onChanged: readOnly ||
                           !size.isActive ||
-                          state.variantSizeIds.contains(size.id)
+                          state.variantSizeIds.contains(size.id) ||
+                          !state.groups.any(
+                            (group) =>
+                                group.id == size.groupId && group.isActive,
+                          )
                       ? null
                       : (value) =>
                             cubit.toggleProposedSize(size.id, value ?? false),
