@@ -1,39 +1,38 @@
 # Quick Create Contract
 
-## Scope
+## Scope and pattern authority
 
-The current quick-create integration is intentionally enabled for the product brand field only. Adding other lookup types requires a separate feature-level decision and implementation.
+`docs/implementation/QUICK_CREATE_STEP_0_STUDY.md` is the architecture authority. It defines a mixed model: Direct quick-create for simple references, specialized editors for structured entities, derived values for computed fields, and Owner Route for centrally owned workflows. This implementation does not expand the picker UI or duplicate owner CRUD.
 
 ## Core contract
 
-- `QuickCreateDraft` carries the user-entered name and optional code.
-- `QuickCreateContract.create` returns `Either<Failure, QuickCreateResult>`.
-- `QuickCreateResult` carries the persisted entity ID, display name and optional code.
-- `QuickCreateResolver.resolve` returns a `Failure` when a contract is missing; it does not throw at field interaction time.
-- Feature contracts are registered during DI initialization. The product basic-field factory resolves the brand contract and injects it into the brand lookup Cubit.
+- `QuickCreateDraft` carries a name, optional code, and optional shallowly immutable `extras` map.
+- `QuickCreateResult` carries persisted ID, display name, optional code, and optional shallowly immutable `extras` map.
+- Both maps are copied on construction, exposed through an unmodifiable view, and included in Equatable `props`.
+- `QuickCreateSpec` centralizes the key, title/name/code localization keys, and extra-field metadata.
+- `QuickCreateResolver.resolve` returns a Failure when a contract is missing.
+- `QuickCreateKeys` contains only enabled direct adapters: brand and productType. Owner Route / specialized / derived entities have no key and no adapter.
 
-## Dialog contract
+## Dialog limitation
 
-`AppQuickCreateDialog.show` accepts entity-specific title/name/code labels and a save callback returning `Either<Failure, QuickCreateResult>`. It returns the created `QuickCreateResult` directly, or null when cancelled.
+`AppQuickCreateDialog` currently collects **name and code only**. The `extras` contract is ready for future use, but the dialog has no extra-field controls and does not collect or persist extras. No picker or product UI was changed in this task.
 
-While saving, the dialog disables Cancel, disables barrier dismissal and prevents route popping. Failure values remain visible in the dialog. The name limit is defined once by `QuickCreateDialogLimits.nameLength`; Enter submits the form.
+## Product type adapter
 
-## Brand adapter rules
+- Trims and collapses whitespace; rejects an empty name.
+- Validates a supplied code against `Slug.isValid` and the 50-character domain limit.
+- Makes one bounded server-filtered `getPage` query by name (page 1, 100 rows); it does not scan pages.
+- Uses `CatalogNameNormalizer` for Arabic normalized duplicate matching.
+- Returns an active normalized duplicate instead of creating another row; rejects an inactive duplicate with a dedicated localized failure.
+- Creates through the owning `ProductTypesRepository`; create failures pass through unchanged.
+- If code is omitted, derives an ASCII slug or generates a valid unique-shaped `product-type-` fallback.
 
-- Empty names return a validation failure.
-- A user-supplied code must pass `Slug.isValid`; the code is optional.
-- If the generated slug is empty or invalid (for example, an Arabic-only name), the adapter generates a valid `brand-` slug with a random suffix.
-- Duplicate lookup is a single server-side name query, not a page-by-page scan.
-- An active exact normalized match is returned as the existing brand.
-- An inactive exact normalized match returns a specific failure; it is never selected automatically.
-- A database duplicate failure is translated to a clear brand-specific message.
+The bounded query follows the existing Brand adapter's one-request pattern. It is not a guarantee of duplicate detection beyond the server query's returned 100 rows; the database unique constraint remains the final concurrency guard.
 
-## Selection consistency
+## Authorization evidence
 
-After successful creation, `BasicBrandField` calls `BasicLookupCubit.insertCreated` and returns the new picker option. The Cubit inserts by ID without duplication. For non-paginated lookups it also updates the local cache; a separate loaded flag prevents a pre-load insertion from suppressing the initial fetch. No reload is performed as part of quick-create.
+No Supabase migration directory or migration defining product_types/brands RLS policies was found in the repository tree reviewed for this change. The pending CAT-02 SQL artifacts are product-save function drafts, not table-policy migrations, and do not prove direct INSERT authorization for either lookup table. Therefore write protection for `product_types` and `brands` is **لم يتأكد من المستودع**. Verify the live `pg_policies`, grants, and authenticated/anon INSERT behavior in Supabase before relying on server-side protection.
 
-Name normalization is shared through `CatalogNameNormalizer`, used by both the adapter and `AppEntityPicker`.
+## Verification
 
-## Verification expectations
-
-Cover Arabic-only and mixed-language names, invalid optional codes, empty names, active/inactive duplicates, one server query, IDs outside the first 100 paged results, non-paginated cache insertion, rebuilds during save, dialog dismissal protection, failure display, and a 360px viewport.
+Run formatting, analysis, adapter tests, and the repository CI workflow. No local Flutter SDK is available in the ChatGPT execution environment; results must be read from GitHub Actions and must not be represented as locally run.

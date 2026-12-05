@@ -1,6 +1,9 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_keys.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_resolver.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/features/catalog/product_types/data/adapters/product_type_quick_create_adapter.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/datasources/product_types_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/datasources/product_types_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/product_types/data/repositories/product_types_repository_impl.dart';
@@ -33,6 +36,10 @@ void initProductTypesDI() {
   );
   sl.registerLazySingleton<ProductTypesRepository>(
     () => ProductTypesRepositoryImpl(sl<ProductTypesRemoteDataSource>()),
+  );
+  sl<QuickCreateResolver>().register(
+    QuickCreateKeys.productType,
+    ProductTypeQuickCreateAdapter(repository: sl<ProductTypesRepository>()),
   );
   sl.registerFactory(
     () => ProductTypeStatsCubit(repository: sl<ProductTypesRepository>()),

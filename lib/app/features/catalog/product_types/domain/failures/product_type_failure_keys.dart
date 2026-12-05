@@ -13,6 +13,10 @@ enum ProductTypeFailureKeys implements AppKey {
     ar: 'رمز نوع المنتج مستخدم مسبقاً. اختر رمزاً آخر.',
     en: 'This product type code is already in use. Choose another code.',
   ),
+  inactiveDuplicate(
+    ar: 'يوجد نوع منتج مطابق لكنه موقوف. أعد تفعيله من شاشة أنواع المنتجات قبل اختياره.',
+    en: 'A matching product type exists but is inactive. Reactivate it in Product Types before selecting it.',
+  ),
   defaultSizeGroupConflict(
     ar: 'توجد مجموعة مقاسات افتراضية أخرى لهذا النوع والجنس.',
     en: 'Another default size group already exists for this product type and gender.',

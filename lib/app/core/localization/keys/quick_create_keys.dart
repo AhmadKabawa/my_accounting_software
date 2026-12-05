@@ -4,6 +4,7 @@ enum QuickCreateDialogKeys implements AppKey {
   title(ar: 'إضافة عنصر', en: 'Add item'),
   brandTitle(ar: 'إضافة ماركة', en: 'Add brand'),
   brandName(ar: 'اسم الماركة', en: 'Brand name'),
+  productTypeTitle(ar: 'إضافة نوع منتج', en: 'Add product type'),
   name(ar: 'الاسم', en: 'Name'),
   code(ar: 'الكود', en: 'Code'),
   codeOptional(
