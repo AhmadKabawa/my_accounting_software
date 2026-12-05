@@ -18,6 +18,7 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_lookup_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -158,15 +159,10 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               clearable: false,
               onChanged: _changeType,
             ),
-            BasicLookupField(
-              labelKey: ProductBasicKeys.brandLabel,
+            BasicBrandField(
               cubit: _brands,
-              value: _selected(
-                _brands.state.items,
-                state.brandId,
-                state.brandName,
-              ),
-              enabled: true,
+              selectedId: state.brandId,
+              selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
