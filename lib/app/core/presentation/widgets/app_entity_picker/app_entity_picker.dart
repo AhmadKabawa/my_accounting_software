@@ -234,31 +234,18 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     if (_opening || !mounted) return;
     final box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
-    final anchor = box.localToGlobal(Offset.zero) & box.size;
-    final layout = _layoutOf(context);
 
     _opening = true;
     List<T>? result;
     try {
-      if (layout == _AppEntityLayout.phone) {
-        result = await showModalBottomSheet<List<T>>(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          showDragHandle: true,
-          builder: (_) => SizedBox(
-            height: context.ui.screen.height(rate: 0.88),
-            child: _panel(layout),
-          ),
-        );
-      } else {
-        result = await Navigator.of(context).push<List<T>>(
-          _AppEntityPopupRoute<T>(
-            anchor: anchor,
-            builder: (_) => _panel(layout),
-          ),
-        );
-      }
+      // Keep one route alive while the window changes size. The route chooses
+      // its presentation from the current constraints on every rebuild.
+      result = await Navigator.of(context).push<List<T>>(
+        _AppEntityAdaptiveRoute<T>(
+          fieldKey: _fieldKey,
+          builder: (context, layout) => _panel(layout),
+        ),
+      );
     } finally {
       _opening = false;
     }
@@ -1079,12 +1066,16 @@ class _StatusView extends StatelessWidget {
   }
 }
 
-/// مسار منبثق لتابلت وديسكتوب. يفتح تحت الحقل أو فوقه حسب المساحة المتاحة.
-class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
-  _AppEntityPopupRoute({required this.anchor, required this.builder});
+/// One adaptive route for phone, tablet and desktop.
+///
+/// Unlike choosing BottomSheet vs PopupRoute once in _open(), this route
+/// rebuilds its presentation from current window constraints. Resizing while
+/// it is visible therefore changes the panel layout without dismissing it.
+class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
+  _AppEntityAdaptiveRoute({required this.fieldKey, required this.builder});
 
-  final Rect anchor;
-  final WidgetBuilder builder;
+  final GlobalKey fieldKey;
+  final Widget Function(BuildContext context, _AppEntityLayout layout) builder;
 
   @override
   Color? get barrierColor => null;
@@ -1096,7 +1087,7 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
   String? get barrierLabel => MessageKeys.close.tr();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 150);
+  Duration get transitionDuration => const Duration(milliseconds: 180);
 
   @override
   Widget buildPage(
@@ -1104,49 +1095,94 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    final screen = context.ui.screen.size;
-    final margin = context.ui.spacing.sm;
-    final maxPanelHeight = context.ui.screen.height(rate: 0.72);
-    final spaceBelow = screen.height - anchor.bottom - margin;
-    final spaceAbove = anchor.top - margin;
-    final openBelow = spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
-    final available = math.max(0.0, openBelow ? spaceBelow : spaceAbove);
-    final height = math.min(maxPanelHeight, available);
-    final availableWidth = math.max(0.0, screen.width - margin * 2);
-    final preferredWidth = math.max(
-      anchor.width,
-      AppComponentSize.detailsPanelWidth.of(context),
-    );
-    final width = math.min(
-      availableWidth,
-      math.min(preferredWidth, AppComponentSize.formDialogWidth.of(context)),
-    );
-    final left = math.min(
-      math.max(anchor.left, margin),
-      screen.width - width - margin,
-    );
-    final gap = context.ui.spacing.xs;
-    final top = openBelow ? anchor.bottom + gap : anchor.top - gap - height;
-
-    return Stack(
-      children: [
-        Positioned(
-          left: left,
-          top: top,
-          width: width,
-          height: height,
-          child: Material(
-            elevation: AppElevation.lg.of(context),
-            color: context.ui.theme.colors.surface,
-            borderRadius: context.ui.radius.xl,
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: context.ui.padding.all(AppSpacing.md),
-              child: builder(context),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final layout = _layoutOf(context);
+        if (layout == _AppEntityLayout.phone) {
+          final height = constraints.maxHeight * 0.88;
+          return Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              width: constraints.maxWidth,
+              height: height,
+              child: Material(
+                color: context.ui.theme.colors.surface,
+                borderRadius: context.ui.radius.xl,
+                clipBehavior: Clip.antiAlias,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: context.ui.padding.all(AppSpacing.md),
+                    child: builder(context, layout),
+                  ),
+                ),
+              ),
             ),
+          );
+        }
+
+        final fieldBox =
+            fieldKey.currentContext?.findRenderObject() as RenderBox?;
+        final anchor = fieldBox == null
+            ? Rect.fromLTWH(
+                constraints.maxWidth / 2,
+                constraints.maxHeight / 2,
+                0,
+                0,
+              )
+            : fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
+        final margin = context.ui.spacing.sm;
+        final maxPanelHeight = constraints.maxHeight * 0.72;
+        final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
+        final spaceAbove = anchor.top - margin;
+        final openBelow =
+            spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+        final available = math.max(0.0, openBelow ? spaceBelow : spaceAbove);
+        final height = math.min(maxPanelHeight, available);
+        final availableWidth = math.max(
+          0.0,
+          constraints.maxWidth - margin * 2,
+        );
+        final preferredWidth = math.max(
+          anchor.width,
+          AppComponentSize.detailsPanelWidth.of(context),
+        );
+        final width = math.min(
+          availableWidth,
+          math.min(
+            preferredWidth,
+            AppComponentSize.formDialogWidth.of(context),
           ),
-        ),
-      ],
+        );
+        final left = math.min(
+          math.max(anchor.left, margin),
+          constraints.maxWidth - width - margin,
+        );
+        final top = openBelow
+            ? anchor.bottom + context.ui.spacing.xs
+            : anchor.top - context.ui.spacing.xs - height;
+
+        return Stack(
+          children: [
+            Positioned(
+              left: left,
+              top: top,
+              width: width,
+              height: height,
+              child: Material(
+                elevation: AppElevation.lg.of(context),
+                color: context.ui.theme.colors.surface,
+                borderRadius: context.ui.radius.xl,
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: context.ui.padding.all(AppSpacing.md),
+                  child: builder(context, layout),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
