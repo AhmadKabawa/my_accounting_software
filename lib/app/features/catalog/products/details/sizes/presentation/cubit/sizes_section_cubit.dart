@@ -81,6 +81,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
   Set<int> _databaseVariantSizeIds = {};
   Set<int> _previewVariantSizeIds = {};
   List<SizeGroupSuggestionLink> _suggestionLinks = const [];
+  Map<int, String> _groupNames = const {};
   IdentityPreviewSlice? _latestIdentitySlice;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
   Future<void>? _closeFuture;
@@ -104,6 +105,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     _baselineGroups = {...data.selectedGroupIds};
     _baselineSizes = {...data.selectedSizeIds};
     _databaseVariantSizeIds = {...data.variantSizeIds};
+    _groupNames = {for (final group in data.groups) group.id: group.name};
     final identity = _latestIdentitySlice?.values;
     final productTypeId = identity != null &&
             identity.containsKey('product_type_id')
@@ -167,6 +169,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
 
     _suggestionLinks = data.suggestionLinks;
     _databaseVariantSizeIds = {...data.variantSizeIds};
+    _groupNames = {for (final group in data.groups) group.id: group.name};
     final identity = _latestIdentitySlice?.values;
     final productTypeId = identity != null &&
             identity.containsKey('product_type_id')
@@ -580,6 +583,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
       const SizeGroupSuggestionResolver().resolve(
         selectedGenderIds: genderIds,
         links: _suggestionLinks,
+        groupNames: _groupNames,
       );
 
   Set<int> _readVariantSizeIds(VariantsPreviewSlice slice) {
