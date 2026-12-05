@@ -76,75 +76,76 @@ class _ColorRepository implements ProductColorRepository {
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('color cards render across width, direction, and theme matrix', (
-    tester,
-  ) async {
-    const widths = [360.0, 600.0, 900.0, 1200.0];
-    const directions = [TextDirection.ltr, TextDirection.rtl];
-    final themes = [AppTheme.light(), AppTheme.dark()];
-    final repository = _ColorRepository();
-    sl.registerFactoryParam<ProductColorsCubit, int, ProductPreviewHub>(
-      (productId, previewHub) => ProductColorsCubit(
-        productId: productId,
-        getProductColors: GetProductColorsUseCase(repository),
-        getReferences: GetActiveReferenceColorsUseCase(repository),
-        getUsedColors: GetColorIdsUsedByVariantsUseCase(repository),
-        previewHub: previewHub,
-      ),
-    );
-    addTearDown(() => sl.unregister<ProductColorsCubit>());
+  const widths = [360.0, 600.0, 900.0, 1200.0];
+  const directions = [TextDirection.ltr, TextDirection.rtl];
+  final themes = [AppTheme.light(), AppTheme.dark()];
 
-    final hub = ProductPreviewHub();
-    final scope = ProductDetailsScope(
-      productId: 7,
-      readOnly: false,
-      canManage: true,
-      registry: ProductDraftRegistry(),
-    );
+  for (final width in widths) {
+    for (final direction in directions) {
+      for (final theme in themes) {
+        testWidgets(
+          'color cards render at width $width, $direction, ${theme.brightness}',
+          (tester) async {
+            final repository = _ColorRepository();
+            sl.registerFactoryParam<ProductColorsCubit, int, ProductPreviewHub>(
+              (productId, previewHub) => ProductColorsCubit(
+                productId: productId,
+                getProductColors: GetProductColorsUseCase(repository),
+                getReferences: GetActiveReferenceColorsUseCase(repository),
+                getUsedColors: GetColorIdsUsedByVariantsUseCase(repository),
+                previewHub: previewHub,
+              ),
+            );
+            addTearDown(() => sl.unregister<ProductColorsCubit>());
 
-    // Reuse one scope/Cubit for the visual matrix. This test verifies layout,
-    // not preview-stream ownership; lifecycle is covered by CAT-02 lifecycle tests.
-    for (final width in widths) {
-      for (final direction in directions) {
-        for (final theme in themes) {
-          setScreenSize(tester, Size(width, 900));
-          await tester.pumpWidget(
-            buildTestApp(
-              theme: theme,
-              direction: direction,
-              locale: const Locale('en'),
-              home: RepositoryProvider<ProductPreviewHub>.value(
-                value: hub,
-                child: Scaffold(
-                  body: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: ColorPaletteBlock(scope: scope),
+            final hub = ProductPreviewHub();
+            final scope = ProductDetailsScope(
+              productId: 7,
+              readOnly: false,
+              canManage: true,
+              registry: ProductDraftRegistry(),
+            );
+
+            setScreenSize(tester, Size(width, 900));
+            await tester.pumpWidget(
+              buildTestApp(
+                theme: theme,
+                direction: direction,
+                locale: const Locale('en'),
+                home: RepositoryProvider<ProductPreviewHub>.value(
+                  value: hub,
+                  child: Scaffold(
+                    body: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: ColorPaletteBlock(scope: scope),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 500));
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 500));
 
-          expect(
-            find.text(
-              'Very long product color composition name for responsive layout',
-            ),
-            findsOneWidget,
-            reason: 'width=$width direction=$direction theme=$theme',
-          );
-          expect(tester.takeException(), isNull);
-        }
+            expect(
+              find.text(
+                'Very long product color composition name for responsive layout',
+              ),
+              findsOneWidget,
+            );
+            expect(tester.takeException(), isNull);
+
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump();
+            final cubit = scope.loadedSections
+                .whereType<ProductColorsCubit>()
+                .single;
+            await cubit.close().timeout(const Duration(seconds: 15));
+            await hub.close().timeout(const Duration(seconds: 15));
+          },
+        );
       }
     }
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-    final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
-    await cubit.close().timeout(const Duration(seconds: 15));
-    await hub.close().timeout(const Duration(seconds: 15));
-  });
+  }
 }
