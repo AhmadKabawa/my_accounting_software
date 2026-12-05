@@ -13,7 +13,7 @@
 
 ## Remediation on this branch
 
-- Extended `ProductPreviewHub` with a typed latest-slice cache and accessors so lazy sections can initialize from earlier P4/P7 publications.
+- Added a page-scoped `ProductPreviewSnapshotStore` adapter owned by the shell runtime. It subscribes to the unchanged P1 broadcast-only `ProductPreviewHub` before any block opens, retains typed latest slices, and forwards subsequent publications to lazy sections.
 - P6 now overlays the latest identity snapshot when it opens. If the product type changes while P6 is mounted, it requests the corresponding `product_type_size_groups` links and ignores stale responses.
 - P6 now publishes the documented size preview payload and R10 step 4 status after load and selection changes.
 - P6 consumes variant size IDs from both persisted data and the latest variants preview. Removal of used sizes/groups is blocked and a localized explanation is visible.
@@ -23,7 +23,9 @@
 
 ## Files changed
 
-- `lib/app/features/catalog/products/details/shared/product_details_contracts.dart`
+- `lib/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart`
+- `lib/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart`
+- `lib/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart`
 - `lib/app/features/catalog/products/details/sizes/domain/sizes_repository.dart`
 - `lib/app/features/catalog/products/details/sizes/data/sizes_remote_data_source.dart`
 - `lib/app/features/catalog/products/details/sizes/data/sizes_remote_data_source_impl.dart`
