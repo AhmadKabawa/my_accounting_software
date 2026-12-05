@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/routing/catalog_route_paths.dart';
@@ -16,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_suggestion_comparison_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_group_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_selected_group_card.dart';
 
 class SizesSelectionBlock extends StatefulWidget {
   const SizesSelectionBlock({super.key, required this.scope});
@@ -170,88 +170,11 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
             onSelected: (group) => _section.toggleGroup(group.id, true),
           ),
           for (final group in selectedGroups)
-            Card(
-              child: Padding(
-                padding: context.ui.padding.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (state.sizes.any(
-                      (size) =>
-                          size.groupId == group.id &&
-                          state.variantSizeIds.contains(size.id),
-                    ))
-                      Padding(
-                        padding: context.ui.padding.horizontal(AppSpacing.sm),
-                        child: AppText(
-                          ProductSizesKeys.usedGroup,
-                          type: AppTextType.bodySmall,
-                        ),
-                      ),
-                    CheckboxListTile(
-                      value: state.selectedGroupIds.contains(group.id),
-                      onChanged:
-                          widget.scope.readOnly ||
-                              (!group.isActive &&
-                                  !state.selectedGroupIds.contains(group.id)) ||
-                              state.sizes.any(
-                                (size) =>
-                                    size.groupId == group.id &&
-                                    state.variantSizeIds.contains(size.id),
-                              )
-                          ? null
-                          : (value) =>
-                                _section.toggleGroup(group.id, value ?? false),
-                      title: AppText.raw(
-                        group.name,
-                        type: AppTextType.titleSmall,
-                      ),
-                      subtitle: AppText.raw(
-                        group.code,
-                        type: AppTextType.codeMono,
-                      ),
-                      controlAffinity: ListTileControlAffinity.leading,
-                    ),
-                    if (state.selectedGroupIds.contains(group.id))
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: AppChipSelect<int>(
-                          searchable: true,
-                          enabled: !widget.scope.readOnly,
-                          options: [
-                            for (final size in state.sizes.where(
-                              (item) => item.groupId == group.id,
-                            ))
-                              AppChipOption<int>(
-                                value: size.id,
-                                label: '${size.name} · ${size.code}',
-                                enabled:
-                                    group.isActive &&
-                                    !state.variantSizeIds.contains(size.id) &&
-                                    (size.isActive ||
-                                        state.selectedSizeIds.contains(
-                                          size.id,
-                                        )),
-                              ),
-                          ],
-                          selected: state.selectedSizeIds,
-                          onChanged: (values) {
-                            for (final id in state.selectedSizeIds.difference(
-                              values,
-                            )) {
-                              _section.toggleSize(id, false);
-                            }
-                            for (final id in values.difference(
-                              state.selectedSizeIds,
-                            )) {
-                              _section.toggleSize(id, true);
-                            }
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+            SizesSelectedGroupCard(
+              group: group,
+              state: state,
+              cubit: _section,
+              readOnly: widget.scope.readOnly,
             ),
         ],
       );
