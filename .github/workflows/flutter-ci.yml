@@ -115,6 +115,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
   full-tests:
+    if: !(github.event_name == 'workflow_dispatch' && inputs.test_target != '')
     name: Full tests (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -200,7 +201,7 @@ jobs:
   ci-gate:
     name: CI gate
     if: always()
-    needs: [quality-push-format, quality, full-tests]
+    needs: [quality-push-format, quality, full-tests, targeted-test]
     runs-on: ubuntu-latest
     steps:
       - name: Require quality and all test shards
@@ -208,12 +209,19 @@ jobs:
           FORMAT_RESULT: ${{ needs.quality-push-format.result }}
           QUALITY_RESULT: ${{ needs.quality.result }}
           TESTS_RESULT: ${{ needs.full-tests.result }}
+          TARGETED_RESULT: ${{ needs.targeted-test.result }}
+          TARGETED_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.test_target != '' }}
         run: |
           if [ "$QUALITY_RESULT" != "success" ]; then
             echo "Quality job did not succeed: $QUALITY_RESULT"
             exit 1
           fi
-          if [ "$TESTS_RESULT" != "success" ]; then
+          if [ "$TARGETED_REQUESTED" = "true" ]; then
+            if [ "$TARGETED_RESULT" != "success" ]; then
+              echo "Targeted test job did not succeed: $TARGETED_RESULT"
+              exit 1
+            fi
+          elif [ "$TESTS_RESULT" != "success" ]; then
             echo "Full test matrix did not succeed: $TESTS_RESULT"
             exit 1
           fi
