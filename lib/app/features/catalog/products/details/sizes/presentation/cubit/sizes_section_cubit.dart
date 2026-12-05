@@ -571,7 +571,6 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
         proposedGroupIds: proposedGroups,
         proposedSizeIds: proposedSizes,
         showSuggestionComparison: showComparison,
-        failure: state.failure,
       ),
     );
     _publish();
