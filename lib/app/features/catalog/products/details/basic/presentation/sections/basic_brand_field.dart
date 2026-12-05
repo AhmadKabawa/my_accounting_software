@@ -58,7 +58,7 @@ class BasicBrandField extends StatelessWidget {
               : null,
           onChanged: (values) {
             final id = values.isEmpty ? null : values.first;
-            onChanged(_lookupFor(id, state.items));
+            onChanged(_lookupFor(context, id, state.items));
           },
         );
       },
@@ -112,13 +112,20 @@ class BasicBrandField extends StatelessWidget {
     return options;
   }
 
-  CatalogLookup? _lookupFor(int? id, List<CatalogLookup> items) {
+  CatalogLookup? _lookupFor(
+    BuildContext context,
+    int? id,
+    List<CatalogLookup> items,
+  ) {
     if (id == null) return null;
     for (final item in items) {
       if (item.id == id) return item;
     }
     if (id == selectedId) {
-      return CatalogLookup(id: id, name: selectedName ?? '');
+      return CatalogLookup(
+        id: id,
+        name: selectedName ?? CommonKeys.noValue.tr(context: context),
+      );
     }
     return null;
   }
