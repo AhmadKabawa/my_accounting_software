@@ -135,6 +135,22 @@ class ProductDetailsPageContent extends StatelessWidget {
                         child: stageNavigation,
                       ),
                     ),
+                  if (stage == ProductStage.configuration)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: context.ui.spacing.sm,
+                          left: context.ui.spacing.lg,
+                          right: context.ui.spacing.lg,
+                        ),
+                        child: ProductDetailsConfigurationNavigation(
+                          selected: location.tab,
+                          onSelected: (tab) => onNavigate(
+                            ProductDetailsLocation(tab: tab),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (stage == ProductStage.identity)
                     SliverToBoxAdapter(
                       child: Padding(
