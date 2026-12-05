@@ -551,76 +551,92 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final filters = _picker.filters ?? <AppEntityFilter<T>>[];
     final sorts = _picker.sorts ?? <AppEntitySort<T>>[];
     final active = _activeFilterCount;
+    final searchField = TextField(
+      controller: _searchController,
+      onChanged: _onQueryChanged,
+      decoration: InputDecoration(
+        isDense: true,
+        hintText: CatalogUiKeys.search.tr(context: context),
+        prefixIcon: const AppIcon(AppIcons.search),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                tooltip: CatalogUiKeys.clearSelection.tr(context: context),
+                icon: const AppIcon(AppIcons.close),
+                onPressed: _clearQuery,
+              ),
+        border: OutlineInputBorder(borderRadius: context.ui.radius.md),
+      ),
+    );
+    final actions = <Widget>[
+      if (_canQuickAdd)
+        IconButton(
+          tooltip: _picker.quickAdd!.label,
+          icon: const AppIcon(AppIcons.add),
+          onPressed: _quickAdd,
+        ),
+      if (filters.isNotEmpty)
+        Badge(
+          isLabelVisible: active > 0,
+          label: Text('$active'),
+          child: IconButton(
+            tooltip: CatalogUiKeys.filters.tr(context: context),
+            isSelected: _filtersOpen,
+            icon: const AppIcon(AppIcons.filter),
+            onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
+          ),
+        ),
+      if (sorts.isNotEmpty)
+        PopupMenuButton<String>(
+          tooltip: CatalogUiKeys.sortBy.tr(context: context),
+          icon: const AppIcon(AppIcons.sort),
+          onSelected: _selectSort,
+          itemBuilder: (_) => <PopupMenuEntry<String>>[
+            PopupMenuItem<String>(
+              value: '',
+              child: Text(
+                CatalogUiKeys.restoreDefaultSort.tr(context: context),
+              ),
+            ),
+            for (final s in sorts)
+              PopupMenuItem<String>(value: s.id, child: Text(s.label)),
+          ],
+        ),
+      if (sorts.isNotEmpty && _sortId != null)
+        IconButton(
+          tooltip: CatalogUiKeys.sortDirection.tr(context: context),
+          icon: AppIcon(
+            _sortDescending
+                ? AppIcons.sortDescending
+                : AppIcons.sortAscending,
+          ),
+          onPressed: _toggleDirection,
+        ),
+    ];
+
     return Padding(
       padding: context.ui.padding.only(bottom: AppSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onQueryChanged,
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: CatalogUiKeys.search.tr(context: context),
-                prefixIcon: const AppIcon(AppIcons.search),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: CatalogUiKeys.clearSelection.tr(
-                          context: context,
-                        ),
-                        icon: const AppIcon(AppIcons.close),
-                        onPressed: _clearQuery,
-                      ),
-                border: OutlineInputBorder(borderRadius: context.ui.radius.md),
-              ),
-            ),
-          ),
-          if (_canQuickAdd)
-            IconButton(
-              tooltip: _picker.quickAdd!.label,
-              icon: const AppIcon(AppIcons.add),
-              onPressed: _quickAdd,
-            ),
-          if (filters.isNotEmpty)
-            Badge(
-              isLabelVisible: active > 0,
-              label: Text('$active'),
-              child: IconButton(
-                tooltip: CatalogUiKeys.filters.tr(context: context),
-                isSelected: _filtersOpen,
-                icon: const AppIcon(AppIcons.filter),
-                onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
-              ),
-            ),
-          if (sorts.isNotEmpty)
-            PopupMenuButton<String>(
-              tooltip: CatalogUiKeys.sortBy.tr(context: context),
-              icon: const AppIcon(AppIcons.sort),
-              onSelected: _selectSort,
-              itemBuilder: (_) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: '',
-                  child: Text(
-                    CatalogUiKeys.restoreDefaultSort.tr(context: context),
+      child: context.ui.screen.isMobile
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                searchField,
+                SizedBox(height: context.ui.spacing.xs),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: actions,
                   ),
                 ),
-                for (final s in sorts)
-                  PopupMenuItem<String>(value: s.id, child: Text(s.label)),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: searchField),
+                ...actions,
               ],
             ),
-          if (sorts.isNotEmpty && _sortId != null)
-            IconButton(
-              tooltip: CatalogUiKeys.sortDirection.tr(context: context),
-              icon: AppIcon(
-                _sortDescending
-                    ? AppIcons.sortDescending
-                    : AppIcons.sortAscending,
-              ),
-              onPressed: _toggleDirection,
-            ),
-        ],
-      ),
     );
   }
 
