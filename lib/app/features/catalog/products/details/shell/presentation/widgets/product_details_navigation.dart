@@ -6,6 +6,8 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/co
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_block_frame.dart';
 
@@ -233,6 +235,59 @@ class ProductDetailsStageGroups extends StatelessWidget {
       ProductDetailsShellKeys.classificationGroup,
     ProductStageGroup.advanced => ProductDetailsShellKeys.advancedGroup,
   };
+}
+
+
+class ProductDetailsConfigurationNavigation extends StatelessWidget {
+  const ProductDetailsConfigurationNavigation({
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final ProductDetailsTab selected;
+  final ValueChanged<ProductDetailsTab> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = appChipSelectionPalette(context.ui.theme.colors);
+    final options = [
+      (tab: ProductDetailsTab.colors, label: ProductColorsKeys.paletteTitle),
+      (tab: ProductDetailsTab.sizes, label: ProductSizesKeys.selectionTitle),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
+        child: Row(
+          children: [
+            for (final option in options)
+              Padding(
+                padding: context.ui.padding.directional(end: AppSpacing.sm),
+                child: ChoiceChip(
+                  label: AppText(
+                    option.label,
+                    color: selected == option.tab ? palette.foreground : null,
+                  ),
+                  selected: selected == option.tab,
+                  selectedColor: palette.background,
+                  checkmarkColor: palette.checkmark,
+                  side: BorderSide(
+                    color: selected == option.tab
+                        ? palette.border
+                        : context.ui.theme.colors.outlineVariant,
+                    width: (selected == option.tab
+                            ? AppBorderWidth.thick
+                            : AppBorderWidth.thin)
+                        .of(context),
+                  ),
+                  onSelected: (_) => onSelected(option.tab),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class ProductDetailsPreviewPlaceholder extends StatelessWidget {
