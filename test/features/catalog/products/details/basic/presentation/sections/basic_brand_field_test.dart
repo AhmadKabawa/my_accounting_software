@@ -268,7 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ListView), findsOneWidget);
 
-    await tester.fling(find.byType(ListView), const Offset(0, -2400), 5000);
+    await tester.drag(find.byType(ListView), const Offset(0, -10000));
     await tester.pumpAndSettle();
 
     expect(find.text('Brand 99'), findsOneWidget);
