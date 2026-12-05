@@ -52,12 +52,12 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: SizeSystemsKeys.groupDeactivateMessage,
 );
 
-void _openSizes(
+Future<void> _openSizes(
   BuildContext? context,
   int systemId,
   SizeGroup group,
   SizeRouteContext? labels,
-) {
+) async {
   if (context == null) return;
   final extra = SizeRouteContext(
     systemName: labels?.systemName,
@@ -65,7 +65,7 @@ void _openSizes(
     session: labels?.session,
   );
   if (labels?.session != null) {
-    context.push<void>(
+    await context.push<void>(
       SizeSystemsRoutes.sizes(systemId, group.id),
       extra: extra,
     );
