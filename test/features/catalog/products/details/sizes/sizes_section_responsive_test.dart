@@ -109,9 +109,11 @@ void main() {
               );
               expect(tester.takeException(), isNull);
             } finally {
-              await cubit.close();
-              await snapshots.close();
-              await hub.close();
+              await tester.runAsync(() async {
+                await cubit.close();
+                await snapshots.close();
+                await hub.close();
+              });
             }
           },
           timeout: const Timeout(Duration(seconds: 60)),
