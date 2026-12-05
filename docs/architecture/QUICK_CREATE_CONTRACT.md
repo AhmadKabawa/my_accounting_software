@@ -42,6 +42,6 @@ No repository migration file specifically creating these two table policies was 
 
 ## Verification
 
-The branch push workflow owns the formatter auto-fix pass; the pull-request workflow verifies formatting without modifying files.
+The branch push workflow owns the formatter auto-fix pass across `lib/` and `test/`; the pull-request workflow verifies formatting without modifying files.
 
 Run formatting, analysis, adapter tests, and the repository CI workflow. No local Flutter SDK is available in the ChatGPT execution environment; results must be read from GitHub Actions and must not be represented as locally run.
