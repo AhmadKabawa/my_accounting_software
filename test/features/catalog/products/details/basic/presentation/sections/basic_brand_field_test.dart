@@ -292,8 +292,17 @@ void main() {
 
     tester.view.physicalSize = const Size(1366, 900);
     await tester.pumpAndSettle();
-
     expect(find.byTooltip('Close'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close'), findsNothing);
+
+    tester.view.physicalSize = const Size(1366, 900);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListView), findsNothing);
   });
 
 }
