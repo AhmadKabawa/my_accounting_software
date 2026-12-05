@@ -195,12 +195,14 @@ void main() {
     final pending = Completer<Either<Failure, QuickCreateResult>>();
     final cubit = createCubit(quickCreate: _QuickCreate(pending: pending));
     addTearDown(cubit.close);
+    CatalogLookup? changed;
     final picker = await pumpField(
       tester,
       cubit: cubit,
       canQuickAdd: true,
       selectedId: 5,
       selectedName: 'Existing',
+      onChanged: (value) => changed = value,
     );
     final context = tester.element(find.byType(AppEntityPicker<int>));
     final addFuture = picker.quickAdd!.onAdd(context, 'New Brand');
