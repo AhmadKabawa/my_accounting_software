@@ -72,6 +72,7 @@ class _AppLookupMultiPanelState<T extends Object>
     return Padding(
       padding: context.ui.padding.all(AppSpacing.md),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -115,10 +116,12 @@ class _AppLookupMultiPanelState<T extends Object>
               ),
           ],
           if (widget.loading) const AppSkeleton.block(),
-          Expanded(
+          Flexible(
+            fit: FlexFit.loose,
             child: items.isEmpty
                 ? Center(child: AppText(widget.emptyKey))
                 : ListView.builder(
+                    shrinkWrap: true,
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       final item = items[index];
