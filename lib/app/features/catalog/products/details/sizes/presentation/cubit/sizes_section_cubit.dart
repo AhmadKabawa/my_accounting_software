@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
@@ -52,30 +53,32 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     required int productId,
     required SizesRepository repository,
     required ProductDetailsScope scope,
+    required ProductPreviewSnapshotStore previewSnapshots,
   }) : _productId = productId,
        _repository = repository,
        _scope = scope,
+       _previewSnapshots = previewSnapshots,
        super(const SizesSectionState()) {
-    final hub = _scope.previewHub;
-    _latestIdentitySlice = hub?.latestIdentitySlice;
-    final latestVariants = hub?.latestVariantsSlice;
+    _latestIdentitySlice =
+        _previewSnapshots.latest<IdentityPreviewSlice>();
+    final latestVariants =
+        _previewSnapshots.latest<VariantsPreviewSlice>();
     if (latestVariants != null) {
       _previewVariantSizeIds = _readVariantSizeIds(latestVariants);
     }
-    if (hub != null) {
-      _previewSubscription = hub.stream.listen(
+    _previewSubscription = _previewSnapshots.stream.listen(
         _onPreviewSlice,
         onDone: () {
           _previewSubscription = null;
           unawaited(close());
         },
-      );
-    }
+    );
   }
 
   final int _productId;
   final SizesRepository _repository;
   final ProductDetailsScope _scope;
+  final ProductPreviewSnapshotStore _previewSnapshots;
   Set<int> _baselineGroups = {};
   Set<int> _baselineSizes = {};
   Set<int> _databaseVariantSizeIds = {};
@@ -609,7 +612,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
 
   void _publish() {
     final hub = _scope.previewHub;
-    if (hub == null || hub.isClosed) return;
+    if (hub == null) return;
     hub.publish(
       SizesPreviewSlice([
         for (final size in state.sizes)
