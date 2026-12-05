@@ -31,6 +31,7 @@ void main() {
       hub.publish(identity);
       hub.publish(variants);
       hub.publish(latestIdentity);
+      await pumpEventQueue();
 
       expect(await identityReceived, same(identity));
       expect(await variantsReceived, same(variants));

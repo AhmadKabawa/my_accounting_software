@@ -5,43 +5,46 @@ on:
     branches:
       - 'merge/**'
       - 'integration/**'
-      - 'codex/**'
       - vscode
   pull_request:
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
-      test_suite:
-        description: 'Choose a focused test suite or the full suite'
-        required: true
-        type: choice
-        default: all
-        options:
-          - all
-          - p5-colors
+      test_target:
+        description: 'Optional Dart test file path for an isolated run'
+        required: false
+        type: string
+        default: ''
+      test_name:
+        description: 'Optional --plain-name filter for the isolated test run'
+        required: false
+        type: string
+        default: ''
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: flutter-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: '3.38.1'
 
 jobs:
-  quality:
-    name: Format and analyze
+  quality-push-format:
+    name: Format and commit (push only)
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # On pushes, resolve the branch after the formatting commit (if one was made).
-          ref: ${{ github.event_name == 'push' && github.ref || github.sha }}
+          ref: ${{ github.ref }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -50,15 +53,18 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Get dependencies
-        run: flutter pub get
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
 
-      - name: Format Dart files (push only)
-        if: github.event_name == 'push'
+      - name: Format Dart files
         run: dart format lib test
 
-      - name: Commit formatting changes (push only)
-        if: github.event_name == 'push'
+      - name: Commit formatting changes
         run: |
           if ! git diff --quiet -- lib test; then
             git config user.name "github-actions[bot]"
@@ -70,24 +76,14 @@ jobs:
             echo "Dart formatting is already clean."
           fi
 
-      - name: Check Dart formatting (non-blocking on pull requests)
-        if: github.event_name == 'pull_request'
-        continue-on-error: true
-        run: dart format --output=none --set-exit-if-changed lib test
-
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-  full-tests:
-    name: Full tests (shard ${{ matrix.shard }}/3)
-    if: github.event_name != 'workflow_dispatch' || inputs.test_suite == 'all'
-    needs: quality
+  quality:
+    name: Format and analyze
+    needs: [quality-push-format]
+    if: ${{ always() && (needs.quality-push-format.result == 'success' || needs.quality-push-format.result == 'skipped') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2]
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -101,18 +97,76 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+  full-tests:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_target != '') }}
+    name: Full tests (shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
       - name: Get dependencies
         run: flutter pub get
 
       - name: Run test shard
-        run: flutter test --total-shards 3 --shard-index ${{ matrix.shard }}
+        timeout-minutes: 12
+        run: flutter test --total-shards 3 --shard-index ${{ matrix.shard }} --reporter expanded --file-reporter json:test-results-shard-${{ matrix.shard }}.json
 
-  focused-p5-colors:
-    name: Focused P5 colors tests
-    if: github.event_name == 'workflow_dispatch' && inputs.test_suite == 'p5-colors'
-    needs: quality
+      - name: Upload shard test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-shard-${{ matrix.shard }}
+          path: test-results-shard-${{ matrix.shard }}.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  targeted-test:
+    name: Targeted test
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_target != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -129,9 +183,50 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Run focused P5 colors tests
+      - name: Run targeted test
+        env:
+          TEST_TARGET: ${{ inputs.test_target }}
+          TEST_NAME: ${{ inputs.test_name }}
         run: |
-          flutter test test/features/catalog/products/details/colors
-          flutter test test/features/catalog/products/details/shared/product_details_contracts_test.dart
-          flutter test test/features/catalog/products/details/shell/product_details_scope_lifecycle_test.dart
-          flutter test test/architecture/catalog_details_boundaries_test.dart
+          if [ ! -f "$TEST_TARGET" ]; then
+            echo "Test file does not exist: $TEST_TARGET"
+            exit 2
+          fi
+          if [ -n "$TEST_NAME" ]; then
+            flutter test "$TEST_TARGET" --reporter expanded --plain-name "$TEST_NAME"
+          else
+            flutter test "$TEST_TARGET" --reporter expanded
+          fi
+
+  ci-gate:
+    name: CI gate
+    if: always()
+    needs: [quality-push-format, quality, full-tests, targeted-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require quality and all test shards
+        env:
+          FORMAT_RESULT: ${{ needs.quality-push-format.result }}
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          TESTS_RESULT: ${{ needs.full-tests.result }}
+          TARGETED_RESULT: ${{ needs.targeted-test.result }}
+          TARGETED_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.test_target != '' }}
+        run: |
+          if [ "$QUALITY_RESULT" != "success" ]; then
+            echo "Quality job did not succeed: $QUALITY_RESULT"
+            exit 1
+          fi
+          if [ "$TARGETED_REQUESTED" = "true" ]; then
+            if [ "$TARGETED_RESULT" != "success" ]; then
+              echo "Targeted test job did not succeed: $TARGETED_RESULT"
+              exit 1
+            fi
+          elif [ "$TESTS_RESULT" != "success" ]; then
+            echo "Full test matrix did not succeed: $TESTS_RESULT"
+            exit 1
+          fi
+          if [ "$FORMAT_RESULT" != "success" ] && [ "$FORMAT_RESULT" != "skipped" ]; then
+            echo "Push formatting job did not succeed or skip as expected: $FORMAT_RESULT"
+            exit 1
+          fi
+          echo "Quality and all test shards succeeded."
