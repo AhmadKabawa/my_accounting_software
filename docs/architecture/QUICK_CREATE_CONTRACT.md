@@ -31,7 +31,14 @@ The bounded query follows the existing Brand adapter's one-request pattern. It i
 
 ## Authorization evidence
 
-No Supabase migration directory or migration defining product_types/brands RLS policies was found in the repository tree reviewed for this change. The pending CAT-02 SQL artifacts are product-save function drafts, not table-policy migrations, and do not prove direct INSERT authorization for either lookup table. Therefore write protection for `product_types` and `brands` is **لم يتأكد من المستودع**. Verify the live `pg_policies`, grants, and authenticated/anon INSERT behavior in Supabase before relying on server-side protection.
+The repository contains a database-extracted policy snapshot in `docs/backend/DATA_MODEL.md` (header identifies the test project and extraction date 2026-12-02):
+- `brands`: RLS is on; read is open; write is `perm[masterdata.manage]` (§8, brands).
+- `product_types`: RLS is on; read is open; write is `perm[masterdata.manage]` (§8, product_types).
+- §12 describes the standard policy set as separate `p_insert`, `p_update`, and `p_delete` policies, with the permission predicate enforced by database policy expressions. This is server-side RLS evidence, not a UI-only check.
+
+No repository migration file specifically creating these two table policies was found in the tracked SQL files; the evidence here is the extracted `DATA_MODEL.md` snapshot, not a migration source. The pending CAT-02 SQL artifacts are product-save function drafts and do not define these lookup-table policies.
+
+**Permission mismatch to resolve:** `QUICK_CREATE_STEP_0_STUDY.md` describes the UI capability as `catalog.manage`, while the extracted table write policies require `masterdata.manage` for both brands and product_types. A user with only `catalog.manage` may see the quick-add affordance yet be rejected by RLS. This task does not weaken or alter the server policy; align the capability/role assignment or approve a policy change separately. Confirm the live policies and authenticated/anon INSERT behavior in Supabase before release.
 
 ## Verification
 
