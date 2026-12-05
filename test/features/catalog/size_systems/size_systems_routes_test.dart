@@ -1,8 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/routing/catalog_size_management_route.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
 
 void main() {
   group('SizeRouteContext', () {
+    test('keeps the management session across breadcrumb fallbacks', () {
+      final session = CatalogSizeManagementSession(onResult: (_) {});
+      final context = SizeRouteContext(session: session);
+      expect(
+        context.withFallback(systemName: 'EU', groupName: 'Shoes').session,
+        same(session),
+      );
+    });
+
     test(
       'keeps names supplied in extra and fills missing names from by-id reads',
       () {
