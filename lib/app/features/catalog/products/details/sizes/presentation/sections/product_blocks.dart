@@ -211,6 +211,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                                 value: size.id,
                                 label: '${size.name} · ${size.code}',
                                 enabled:
+                                    group.isActive &&
                                     !state.variantSizeIds.contains(size.id) &&
                                     (size.isActive ||
                                         state.selectedSizeIds.contains(
