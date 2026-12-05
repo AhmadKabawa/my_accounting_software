@@ -1,4 +1,6 @@
+import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 
 class QuickCreateResolver {
   final Map<String, QuickCreateContract> _contracts = {};
@@ -13,11 +15,9 @@ class QuickCreateResolver {
     _contracts[key] = contract;
   }
 
-  QuickCreateContract resolve(String key) {
+  Either<Failure, QuickCreateContract> resolve(String key) {
     final contract = _contracts[key];
-    if (contract == null) {
-      throw StateError('No quick-create contract registered for: $key');
-    }
-    return contract;
+    if (contract == null) return Left(NotFoundFailure());
+    return Right(contract);
   }
 }
