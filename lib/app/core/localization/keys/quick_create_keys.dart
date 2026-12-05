@@ -1,0 +1,21 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+
+enum QuickCreateDialogKeys implements AppKey {
+  title(ar: 'إضافة عنصر', en: 'Add item'),
+  name(ar: 'الاسم', en: 'Name'),
+  code(ar: 'الكود', en: 'Code'),
+  save(ar: 'حفظ', en: 'Save'),
+  cancel(ar: 'إلغاء', en: 'Cancel'),
+  nameRequired(ar: 'أدخل الاسم', en: 'Enter a name'),
+  nameTooLong(ar: 'يجب ألا يتجاوز الاسم 150 حرفاً.', en: 'Name must be 150 characters or fewer.');
+
+  const QuickCreateDialogKeys({required this.ar, required this.en});
+
+  @override
+  final String ar;
+  @override
+  final String en;
+
+  @override
+  String get key => 'quickCreateDialog.$name';
+}
