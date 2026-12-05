@@ -25,4 +25,19 @@ void main() {
   test('combines per-gender suggestions and orders by sort order then id', () {
     expect(resolver.resolve(selectedGenderIds: [1, 2], links: links), [11, 12]);
   });
+
+  test('uses group name as the stable tie-breaker for equal sort order', () {
+    const sameOrder = [
+      SizeGroupSuggestionLink(sizeGroupId: 11, genderId: 1, sortOrder: 1),
+      SizeGroupSuggestionLink(sizeGroupId: 12, genderId: 2, sortOrder: 1),
+    ];
+    expect(
+      resolver.resolve(
+        selectedGenderIds: [1, 2],
+        links: sameOrder,
+        groupNames: const {11: 'Zulu', 12: 'Alpha'},
+      ),
+      [12, 11],
+    );
+  });
 }
