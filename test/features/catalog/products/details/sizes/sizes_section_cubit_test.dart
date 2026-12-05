@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_section_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
@@ -215,6 +216,11 @@ class _SizesRepository implements SizesRepository {
   @override
   Future<Either<Failure, SizesSectionData>> load(int productId) async =>
       Right(_data[_index++]);
+
+  @override
+  Future<Either<Failure, List<SizeGroupSuggestionLink>>> getSuggestionLinks(
+    int productTypeId,
+  ) async => Right(_data.last.suggestionLinks);
 }
 
 SizesSectionData _data({
