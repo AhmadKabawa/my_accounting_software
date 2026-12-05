@@ -190,4 +190,3 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
     },
   );
 }
-

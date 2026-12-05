@@ -34,8 +34,8 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
         .where((size) => state.selectedSizeIds.contains(size.id))
         .map((size) => size.name)
         .toList();
-    final hasPending = state.pendingGroupIds.isNotEmpty ||
-        state.pendingSizeIds.isNotEmpty;
+    final hasPending =
+        state.pendingGroupIds.isNotEmpty || state.pendingSizeIds.isNotEmpty;
 
     return Card(
       child: Padding(
@@ -91,7 +91,8 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
               if (state.proposedSizeIds.contains(size.id))
                 CheckboxListTile(
                   value: state.pendingSizeIds.contains(size.id),
-                  onChanged: readOnly ||
+                  onChanged:
+                      readOnly ||
                           !size.isActive ||
                           state.variantSizeIds.contains(size.id) ||
                           !state.groups.any(

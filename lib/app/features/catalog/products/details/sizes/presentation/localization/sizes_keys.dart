@@ -1,10 +1,7 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum ProductSizesKeys implements AppKey {
-  addGroup(
-    ar: 'إضافة مجموعة مركزية',
-    en: 'Add central group',
-  ),
+  addGroup(ar: 'إضافة مجموعة مركزية', en: 'Add central group'),
   noGroupsAvailableTitle(
     ar: 'لا توجد مجموعات مقاسات متاحة',
     en: 'No size groups available',
@@ -61,7 +58,10 @@ enum ProductSizesKeys implements AppKey {
   ),
   currentSelection(ar: 'المحدد حالياً', en: 'Currently selected'),
   proposedSelection(ar: 'اقتراحات للإضافة', en: 'Suggested additions'),
-  noCurrentSelection(ar: 'لا توجد مجموعات أو مقاسات محددة.', en: 'No groups or sizes selected.'),
+  noCurrentSelection(
+    ar: 'لا توجد مجموعات أو مقاسات محددة.',
+    en: 'No groups or sizes selected.',
+  ),
   applySuggestedAdditions(ar: 'إضافة المحدد', en: 'Add selected'),
   dismissSuggestedChanges(ar: 'ليس الآن', en: 'Not now');
 

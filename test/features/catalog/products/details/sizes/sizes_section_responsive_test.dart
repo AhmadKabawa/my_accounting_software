@@ -98,8 +98,14 @@ void main() {
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 500));
 
-            expect(find.text('Central size group with a long name 1'), findsOneWidget);
-            expect(find.textContaining('SIZE-CODE-EXTREMELY-LONG-REFERENCE'), findsWidgets);
+            expect(
+              find.text('Central size group with a long name 1'),
+              findsOneWidget,
+            );
+            expect(
+              find.textContaining('SIZE-CODE-EXTREMELY-LONG-REFERENCE'),
+              findsWidgets,
+            );
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
@@ -120,19 +126,18 @@ class _SizesRepository implements SizesRepository {
   final List<ProductSizeOption> sizes;
 
   @override
-  Future<Either<Failure, SizesSectionData>> load(int productId) async =>
-      Right(
-        SizesSectionData(
-          groups: groups,
-          sizes: sizes,
-          selectedGroupIds: const {1},
-          selectedSizeIds: {for (final size in sizes) size.id},
-          variantSizeIds: const {},
-          productTypeId: 1,
-          genderIds: const {},
-          suggestionLinks: const [],
-        ),
-      );
+  Future<Either<Failure, SizesSectionData>> load(int productId) async => Right(
+    SizesSectionData(
+      groups: groups,
+      sizes: sizes,
+      selectedGroupIds: const {1},
+      selectedSizeIds: {for (final size in sizes) size.id},
+      variantSizeIds: const {},
+      productTypeId: 1,
+      genderIds: const {},
+      suggestionLinks: const [],
+    ),
+  );
 
   @override
   Future<Either<Failure, List<SizeGroupSuggestionLink>>> getSuggestionLinks(

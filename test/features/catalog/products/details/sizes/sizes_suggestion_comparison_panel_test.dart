@@ -96,36 +96,21 @@ void main() {
 
 class _SizesRepository implements SizesRepository {
   @override
-  Future<Either<Failure, SizesSectionData>> load(int productId) async =>
-      Right(
-        SizesSectionData(
-          groups: [
-            _group(1),
-            _group(2),
-          ],
-          sizes: [
-            _size(11, 1),
-            _size(22, 2),
-          ],
-          selectedGroupIds: const {1},
-          selectedSizeIds: const {11},
-          variantSizeIds: const {},
-          productTypeId: 1,
-          genderIds: const {},
-          suggestionLinks: const [
-            SizeGroupSuggestionLink(
-              sizeGroupId: 1,
-              genderId: null,
-              sortOrder: 1,
-            ),
-            SizeGroupSuggestionLink(
-              sizeGroupId: 2,
-              genderId: 5,
-              sortOrder: 2,
-            ),
-          ],
-        ),
-      );
+  Future<Either<Failure, SizesSectionData>> load(int productId) async => Right(
+    SizesSectionData(
+      groups: [_group(1), _group(2)],
+      sizes: [_size(11, 1), _size(22, 2)],
+      selectedGroupIds: const {1},
+      selectedSizeIds: const {11},
+      variantSizeIds: const {},
+      productTypeId: 1,
+      genderIds: const {},
+      suggestionLinks: const [
+        SizeGroupSuggestionLink(sizeGroupId: 1, genderId: null, sortOrder: 1),
+        SizeGroupSuggestionLink(sizeGroupId: 2, genderId: 5, sortOrder: 2),
+      ],
+    ),
+  );
 
   @override
   Future<Either<Failure, List<SizeGroupSuggestionLink>>> getSuggestionLinks(

@@ -44,9 +44,9 @@ class SizeGroupSuggestionResolver {
     return selected.toList()..sort((a, b) {
       final byOrder = (order[a] ?? 0).compareTo(order[b] ?? 0);
       if (byOrder != 0) return byOrder;
-      final byName = (groupNames[a] ?? '')
-          .toLowerCase()
-          .compareTo((groupNames[b] ?? '').toLowerCase());
+      final byName = (groupNames[a] ?? '').toLowerCase().compareTo(
+        (groupNames[b] ?? '').toLowerCase(),
+      );
       return byName == 0 ? a.compareTo(b) : byName;
     });
   }

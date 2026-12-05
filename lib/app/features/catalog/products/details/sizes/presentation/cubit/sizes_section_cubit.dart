@@ -59,19 +59,17 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
        _scope = scope,
        _previewSnapshots = previewSnapshots,
        super(const SizesSectionState()) {
-    _latestIdentitySlice =
-        _previewSnapshots.latest<IdentityPreviewSlice>();
-    final latestVariants =
-        _previewSnapshots.latest<VariantsPreviewSlice>();
+    _latestIdentitySlice = _previewSnapshots.latest<IdentityPreviewSlice>();
+    final latestVariants = _previewSnapshots.latest<VariantsPreviewSlice>();
     if (latestVariants != null) {
       _previewVariantSizeIds = _readVariantSizeIds(latestVariants);
     }
     _previewSubscription = _previewSnapshots.stream.listen(
-        _onPreviewSlice,
-        onDone: () {
-          _previewSubscription = null;
-          unawaited(close());
-        },
+      _onPreviewSlice,
+      onDone: () {
+        _previewSubscription = null;
+        unawaited(close());
+      },
     );
   }
 
@@ -96,13 +94,10 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     emit(const SizesSectionState(status: SizesLoadStatus.loading));
     final result = await _repository.load(_productId);
     if (isClosed) return;
-    final data = result.fold<SizesSectionData?>(
-      (failure) {
-        emit(SizesSectionState(status: SizesLoadStatus.error, failure: failure));
-        return null;
-      },
-      (value) => value,
-    );
+    final data = result.fold<SizesSectionData?>((failure) {
+      emit(SizesSectionState(status: SizesLoadStatus.error, failure: failure));
+      return null;
+    }, (value) => value);
     if (data == null) return;
 
     _baselineGroups = {...data.selectedGroupIds};
@@ -110,8 +105,8 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     _databaseVariantSizeIds = {...data.variantSizeIds};
     _groupNames = {for (final group in data.groups) group.id: group.name};
     final identity = _latestIdentitySlice?.values;
-    final productTypeId = identity != null &&
-            identity.containsKey('product_type_id')
+    final productTypeId =
+        identity != null && identity.containsKey('product_type_id')
         ? _asInt(identity['product_type_id'])
         : data.productTypeId;
     final genderIds = identity != null && identity['gender_ids'] != null
@@ -126,13 +121,10 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     } else {
       final linksResult = await _repository.getSuggestionLinks(productTypeId);
       if (isClosed) return;
-      linksResult.fold(
-        (failure) {
-          suggestionFailure = failure;
-          _suggestionLinks = const [];
-        },
-        (links) => _suggestionLinks = links,
-      );
+      linksResult.fold((failure) {
+        suggestionFailure = failure;
+        _suggestionLinks = const [];
+      }, (links) => _suggestionLinks = links);
     }
 
     emit(
@@ -161,21 +153,18 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     if (previous.status != SizesLoadStatus.ready) return;
     final result = await _repository.load(_productId);
     if (isClosed) return;
-    final data = result.fold<SizesSectionData?>(
-      (failure) {
-        emit(_copyState(previous, failure: failure));
-        return null;
-      },
-      (value) => value,
-    );
+    final data = result.fold<SizesSectionData?>((failure) {
+      emit(_copyState(previous, failure: failure));
+      return null;
+    }, (value) => value);
     if (data == null) return;
 
     _suggestionLinks = data.suggestionLinks;
     _databaseVariantSizeIds = {...data.variantSizeIds};
     _groupNames = {for (final group in data.groups) group.id: group.name};
     final identity = _latestIdentitySlice?.values;
-    final productTypeId = identity != null &&
-            identity.containsKey('product_type_id')
+    final productTypeId =
+        identity != null && identity.containsKey('product_type_id')
         ? _asInt(identity['product_type_id'])
         : data.productTypeId;
     final genderIds = identity != null && identity['gender_ids'] != null
@@ -187,13 +176,10 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     } else if (productTypeId != data.productTypeId) {
       final linksResult = await _repository.getSuggestionLinks(productTypeId);
       if (isClosed) return;
-      linksResult.fold(
-        (failure) {
-          suggestionFailure = failure;
-          _suggestionLinks = const [];
-        },
-        (links) => _suggestionLinks = links,
-      );
+      linksResult.fold((failure) {
+        suggestionFailure = failure;
+        _suggestionLinks = const [];
+      }, (links) => _suggestionLinks = links);
     }
 
     final selectedGroups = {...previous.selectedGroupIds};
@@ -350,15 +336,12 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
       pending.remove(id);
     }
     final pendingSizes = {...state.pendingSizeIds}
-      ..removeWhere((sizeId) => state.sizes.any(
-        (size) => size.id == sizeId && size.groupId == id,
-      ));
+      ..removeWhere(
+        (sizeId) =>
+            state.sizes.any((size) => size.id == sizeId && size.groupId == id),
+      );
     emit(
-      _copyState(
-        state,
-        pendingGroupIds: pending,
-        pendingSizeIds: pendingSizes,
-      ),
+      _copyState(state, pendingGroupIds: pending, pendingSizeIds: pendingSizes),
     );
   }
 
@@ -392,9 +375,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     final groups = {...state.selectedGroupIds};
     final sizes = {...state.selectedSizeIds};
     for (final groupId in state.pendingGroupIds) {
-      if (state.groups.any(
-        (group) => group.id == groupId && group.isActive,
-      )) {
+      if (state.groups.any((group) => group.id == groupId && group.isActive)) {
         groups.add(groupId);
       }
     }
@@ -479,11 +460,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     }
     if (productTypeId != state.currentProductTypeId && productTypeId != null) {
       final requestId = ++_suggestionRequestId;
-      unawaited(_loadSuggestionsForIdentity(
-        slice,
-        productTypeId,
-        requestId,
-      ));
+      unawaited(_loadSuggestionsForIdentity(slice, productTypeId, requestId));
       return;
     }
     _suggestionRequestId++;
@@ -560,7 +537,8 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
         )
         .map((size) => size.id)
         .toSet();
-    final showComparison = state.selectedSizeIds.isNotEmpty &&
+    final showComparison =
+        state.selectedSizeIds.isNotEmpty &&
         (proposedGroups.isNotEmpty || proposedSizes.isNotEmpty);
 
     emit(

@@ -45,20 +45,15 @@ class SizesSelectedGroupCard extends StatelessWidget {
               ),
             CheckboxListTile(
               value: state.selectedGroupIds.contains(group.id),
-              onChanged: readOnly ||
+              onChanged:
+                  readOnly ||
                       (!group.isActive &&
                           !state.selectedGroupIds.contains(group.id)) ||
                       hasUsedSize
                   ? null
                   : (value) => cubit.toggleGroup(group.id, value ?? false),
-              title: AppText.raw(
-                group.name,
-                type: AppTextType.titleSmall,
-              ),
-              subtitle: AppText.raw(
-                group.code,
-                type: AppTextType.codeMono,
-              ),
+              title: AppText.raw(group.name, type: AppTextType.titleSmall),
+              subtitle: AppText.raw(group.code, type: AppTextType.codeMono),
               controlAffinity: ListTileControlAffinity.leading,
             ),
             if (state.selectedGroupIds.contains(group.id))

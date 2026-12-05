@@ -32,9 +32,21 @@ void main() {
             selectedGroups: const {1},
             selectedSizes: const {11},
             suggestionLinks: const [
-              SizeGroupSuggestionLink(sizeGroupId: 1, genderId: null, sortOrder: 1),
-              SizeGroupSuggestionLink(sizeGroupId: 2, genderId: 5, sortOrder: 2),
-              SizeGroupSuggestionLink(sizeGroupId: 3, genderId: 6, sortOrder: 3),
+              SizeGroupSuggestionLink(
+                sizeGroupId: 1,
+                genderId: null,
+                sortOrder: 1,
+              ),
+              SizeGroupSuggestionLink(
+                sizeGroupId: 2,
+                genderId: 5,
+                sortOrder: 2,
+              ),
+              SizeGroupSuggestionLink(
+                sizeGroupId: 3,
+                genderId: 6,
+                sortOrder: 3,
+              ),
             ],
           ),
         ]),
@@ -95,8 +107,16 @@ void main() {
             selectedGroups: const {1},
             selectedSizes: const {11},
             suggestionLinks: const [
-              SizeGroupSuggestionLink(sizeGroupId: 1, genderId: null, sortOrder: 1),
-              SizeGroupSuggestionLink(sizeGroupId: 2, genderId: 5, sortOrder: 2),
+              SizeGroupSuggestionLink(
+                sizeGroupId: 1,
+                genderId: null,
+                sortOrder: 1,
+              ),
+              SizeGroupSuggestionLink(
+                sizeGroupId: 2,
+                genderId: 5,
+                sortOrder: 2,
+              ),
             ],
           ),
         ]),
@@ -146,53 +166,56 @@ void main() {
     },
   );
 
-  test(
-    'variant preview protects selected sizes from removal',
-    () async {
-      final hub = ProductPreviewHub();
-      final snapshots = ProductPreviewSnapshotStore(hub);
-      hub.publish(VariantsPreviewSlice([{'size_id': 11}]));
-      final cubit = SizesSectionCubit(
-        productId: 7,
-        repository: _SizesRepository([
-          _data(
-            groups: [_group(1)],
-            sizes: [_size(11, 1), _size(12, 1)],
-            selectedGroups: const {1},
-            selectedSizes: const {11, 12},
-          ),
-        ]),
-        scope: ProductDetailsScope(
-          productId: 7,
-          readOnly: false,
-          canManage: true,
-          registry: ProductDraftRegistry(),
-          previewHub: hub,
+  test('variant preview protects selected sizes from removal', () async {
+    final hub = ProductPreviewHub();
+    final snapshots = ProductPreviewSnapshotStore(hub);
+    hub.publish(
+      VariantsPreviewSlice([
+        {'size_id': 11},
+      ]),
+    );
+    final cubit = SizesSectionCubit(
+      productId: 7,
+      repository: _SizesRepository([
+        _data(
+          groups: [_group(1)],
+          sizes: [_size(11, 1), _size(12, 1)],
+          selectedGroups: const {1},
+          selectedSizes: const {11, 12},
         ),
-        previewSnapshots: snapshots,
-      );
-      await cubit.load();
-      final variantsUpdated = cubit.stream.firstWhere(
-        (state) => state.variantSizeIds.contains(12),
-      );
-      hub.publish(VariantsPreviewSlice([
+      ]),
+      scope: ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+        previewHub: hub,
+      ),
+      previewSnapshots: snapshots,
+    );
+    await cubit.load();
+    final variantsUpdated = cubit.stream.firstWhere(
+      (state) => state.variantSizeIds.contains(12),
+    );
+    hub.publish(
+      VariantsPreviewSlice([
         {'size_id': 11},
         {'size_id': 12},
-      ]));
-      await variantsUpdated;
+      ]),
+    );
+    await variantsUpdated;
 
-      cubit.toggleSize(11, false);
-      cubit.toggleGroup(1, false);
+    cubit.toggleSize(11, false);
+    cubit.toggleGroup(1, false);
 
-      expect(cubit.state.selectedGroupIds, {1});
-      expect(cubit.state.selectedSizeIds, {11, 12});
-      expect(cubit.state.variantSizeIds, {11, 12});
+    expect(cubit.state.selectedGroupIds, {1});
+    expect(cubit.state.selectedSizeIds, {11, 12});
+    expect(cubit.state.variantSizeIds, {11, 12});
 
-      await cubit.close();
-      await snapshots.close();
-      await hub.close();
-    },
-  );
+    await cubit.close();
+    await snapshots.close();
+    await hub.close();
+  });
 
   test('builds the complete size_groups and sizes payload', () async {
     final hub = ProductPreviewHub();
@@ -213,8 +236,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-        previewSnapshots: snapshots,
-      );
+      previewSnapshots: snapshots,
+    );
     await cubit.load();
 
     final payload = cubit.buildPayload();
@@ -253,8 +276,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-        previewSnapshots: snapshots,
-      );
+      previewSnapshots: snapshots,
+    );
     await cubit.load();
 
     cubit.toggleGroup(2, true);
@@ -269,10 +292,7 @@ void main() {
 
     cubit.toggleSize(22, true);
     final submitted = cubit.buildPayload();
-    cubit.onSaved(
-      _saveResult(),
-      submittedPayload: submitted,
-    );
+    cubit.onSaved(_saveResult(), submittedPayload: submitted);
     expect(cubit.isDirty, isFalse);
 
     await cubit.close();
@@ -299,17 +319,14 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-        previewSnapshots: snapshots,
-      );
+      previewSnapshots: snapshots,
+    );
     await cubit.load();
 
     cubit.toggleSize(12, true);
     final submitted = cubit.buildPayload();
     cubit.toggleSize(13, true);
-    cubit.onSaved(
-      _saveResult(),
-      submittedPayload: submitted,
-    );
+    cubit.onSaved(_saveResult(), submittedPayload: submitted);
 
     expect(cubit.state.selectedSizeIds, {11, 12, 13});
     expect(cubit.isDirty, isTrue);
