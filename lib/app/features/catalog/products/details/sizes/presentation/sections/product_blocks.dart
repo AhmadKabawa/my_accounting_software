@@ -67,7 +67,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
         );
       }
       if (widget.scope.productId == null) {
-        return _Panel(
+        return SizesPanel(
           title: ProductSizesKeys.unavailableTitle,
           body: ProductSizesKeys.unavailableDescription,
         );
