@@ -490,9 +490,14 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     int productTypeId,
     int requestId,
   ) async {
+    final requestedGenderIds = _asIntSet(slice.values['gender_ids']);
     final result = await _repository.getSuggestionLinks(productTypeId);
-    if (isClosed || requestId != _suggestionRequestId ||
-        !identical(_latestIdentitySlice, slice)) {
+    final latestValues = _latestIdentitySlice?.values;
+    if (isClosed ||
+        requestId != _suggestionRequestId ||
+        latestValues == null ||
+        _asInt(latestValues['product_type_id']) != productTypeId ||
+        !_same(_asIntSet(latestValues['gender_ids']), requestedGenderIds)) {
       return;
     }
     result.fold(
