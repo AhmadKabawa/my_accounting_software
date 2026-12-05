@@ -59,11 +59,7 @@ class BasicBrandField extends StatelessWidget {
   ) {
     final options = <AppEntityOption<int>>[
       for (final item in items)
-        AppEntityOption<int>(
-          value: item.id,
-          label: item.name,
-          code: item.code,
-        ),
+        AppEntityOption<int>(value: item.id, label: item.name, code: item.code),
     ];
     final id = selectedId;
     final inItems = id != null && items.any((item) => item.id == id);
