@@ -484,6 +484,7 @@ class ProductPreviewHub {
   VariantsPreviewSlice? _latestVariantsSlice;
 
   Stream<ProductPreviewSlice> get stream => _controller.stream;
+  bool get isClosed => _controller.isClosed;
 
   /// Latest identity snapshot for sections opened after P4 has published.
   IdentityPreviewSlice? get latestIdentitySlice => _latestIdentitySlice;
