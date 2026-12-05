@@ -27,10 +27,9 @@ void registerBasicDi() {
       getLookup: sl<GetCatalogLookupUseCase>(),
       searchLookup: sl<SearchCatalogLookupUseCase>(),
       quickCreateContract: params.kind == CatalogLookupKind.brands
-          ? sl<QuickCreateResolver>().resolve(QuickCreateKeys.brand).fold(
-              (_) => null,
-              (contract) => contract,
-            )
+          ? sl<QuickCreateResolver>()
+                .resolve(QuickCreateKeys.brand)
+                .fold((_) => null, (contract) => contract)
           : null,
     ),
   );

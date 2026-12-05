@@ -62,8 +62,7 @@ void main() {
     await openDialog(
       tester,
       initialName: '',
-      onSave: (_) async =>
-          const Right(QuickCreateResult(id: 1, name: 'Acme')),
+      onSave: (_) async => const Right(QuickCreateResult(id: 1, name: 'Acme')),
     );
 
     final nameField = find.byType(TextFormField).first;
@@ -166,9 +165,9 @@ void main() {
   testWidgets('shows a returned save failure', (tester) async {
     await openDialog(
       tester,
-      onSave: (_) async => Left(ValidationFailure(
-        messageKey: QuickCreateDialogKeys.nameRequired,
-      )),
+      onSave: (_) async => Left(
+        ValidationFailure(messageKey: QuickCreateDialogKeys.nameRequired),
+      ),
     );
 
     await tester.tap(find.text('Save'));
@@ -186,8 +185,7 @@ void main() {
 
     await openDialog(
       tester,
-      onSave: (_) async =>
-          const Right(QuickCreateResult(id: 1, name: 'Acme')),
+      onSave: (_) async => const Right(QuickCreateResult(id: 1, name: 'Acme')),
     );
 
     expect(tester.takeException(), isNull);

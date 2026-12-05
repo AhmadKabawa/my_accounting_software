@@ -100,28 +100,25 @@ void main() {
     );
   }
 
-  testWidgets('shows quick-add only when permission and contract are available', (
-    tester,
-  ) async {
-    final cubit = createCubit(quickCreate: _QuickCreate());
-    addTearDown(cubit.close);
-    final enabled = await pumpField(
-      tester,
-      cubit: cubit,
-      canQuickAdd: true,
-    );
-    expect(enabled.canQuickAdd, isTrue);
-    expect(enabled.quickAdd, isNotNull);
+  testWidgets(
+    'shows quick-add only when permission and contract are available',
+    (tester) async {
+      final cubit = createCubit(quickCreate: _QuickCreate());
+      addTearDown(cubit.close);
+      final enabled = await pumpField(tester, cubit: cubit, canQuickAdd: true);
+      expect(enabled.canQuickAdd, isTrue);
+      expect(enabled.quickAdd, isNotNull);
 
-    final disabled = await pumpField(
-      tester,
-      cubit: cubit,
-      canQuickAdd: true,
-      readOnly: true,
-    );
-    expect(disabled.canQuickAdd, isFalse);
-    expect(disabled.quickAdd, isNull);
-  });
+      final disabled = await pumpField(
+        tester,
+        cubit: cubit,
+        canQuickAdd: true,
+        readOnly: true,
+      );
+      expect(disabled.canQuickAdd, isFalse);
+      expect(disabled.quickAdd, isNull);
+    },
+  );
 
   testWidgets('quick-created brand is inserted and remains selectable', (
     tester,
@@ -144,7 +141,10 @@ void main() {
     final option = await addFuture;
 
     expect(option?.value, 44);
-    expect(cubit.state.items, contains(const CatalogLookup(id: 44, name: 'Acme')));
+    expect(
+      cubit.state.items,
+      contains(const CatalogLookup(id: 44, name: 'Acme')),
+    );
     expect(changed, isNull);
 
     await tester.pump();
@@ -155,75 +155,89 @@ void main() {
     expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
   });
 
-  test('created brand outside the first 100 server results is retained', () async {
-    final initial = List.generate(
-      100,
-      (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
-    );
-    final cubit = createCubit(serverItems: initial);
-    addTearDown(cubit.close);
+  test(
+    'created brand outside the first 100 server results is retained',
+    () async {
+      final initial = List.generate(
+        100,
+        (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
+      );
+      final cubit = createCubit(serverItems: initial);
+      addTearDown(cubit.close);
 
-    await cubit.load();
-    expect(cubit.state.items, hasLength(100));
+      await cubit.load();
+      expect(cubit.state.items, hasLength(100));
 
-    cubit.insertCreated(const CatalogLookup(id: 999, name: 'New Brand'));
+      cubit.insertCreated(const CatalogLookup(id: 999, name: 'New Brand'));
 
-    expect(cubit.state.items, hasLength(101));
-    expect(
-      cubit.state.items.where((item) => item.id == 999),
-      hasLength(1),
-    );
-  });
+      expect(cubit.state.items, hasLength(101));
+      expect(cubit.state.items.where((item) => item.id == 999), hasLength(1));
+    },
+  );
 
-  test('created unit is retained in a non-paginated cache before first load', () async {
-    final cubit = createCubit(kind: CatalogLookupKind.units);
-    addTearDown(cubit.close);
+  test(
+    'created unit is retained in a non-paginated cache before first load',
+    () async {
+      final cubit = createCubit(kind: CatalogLookupKind.units);
+      addTearDown(cubit.close);
 
-    cubit.insertCreated(const CatalogLookup(id: 77, name: 'New Unit'));
-    expect(
-      cubit.state.items,
-      contains(const CatalogLookup(id: 77, name: 'New Unit')),
-    );
-    await cubit.load();
+      cubit.insertCreated(const CatalogLookup(id: 77, name: 'New Unit'));
+      expect(
+        cubit.state.items,
+        contains(const CatalogLookup(id: 77, name: 'New Unit')),
+      );
+      await cubit.load();
 
-    expect(cubit.state.items, contains(const CatalogLookup(id: 77, name: 'New Unit')));
-  });
+      expect(
+        cubit.state.items,
+        contains(const CatalogLookup(id: 77, name: 'New Unit')),
+      );
+    },
+  );
 
-  testWidgets('rebuilding the field while quick-create saves preserves selection', (
-    tester,
-  ) async {
-    final pending = Completer<Either<Failure, QuickCreateResult>>();
-    final cubit = createCubit(quickCreate: _QuickCreate(pending: pending));
-    addTearDown(cubit.close);
-    CatalogLookup? changed;
-    final picker = await pumpField(
-      tester,
-      cubit: cubit,
-      canQuickAdd: true,
-      selectedId: 5,
-      selectedName: 'Existing',
-      onChanged: (value) => changed = value,
-    );
-    final context = tester.element(find.byType(AppEntityPicker<int>));
-    final addFuture = picker.quickAdd!.onAdd(context, 'New Brand');
+  testWidgets(
+    'rebuilding the field while quick-create saves preserves selection',
+    (tester) async {
+      final pending = Completer<Either<Failure, QuickCreateResult>>();
+      final cubit = createCubit(quickCreate: _QuickCreate(pending: pending));
+      addTearDown(cubit.close);
+      CatalogLookup? changed;
+      final picker = await pumpField(
+        tester,
+        cubit: cubit,
+        canQuickAdd: true,
+        selectedId: 5,
+        selectedName: 'Existing',
+        onChanged: (value) => changed = value,
+      );
+      final context = tester.element(find.byType(AppEntityPicker<int>));
+      final addFuture = picker.quickAdd!.onAdd(context, 'New Brand');
 
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pump();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pump();
 
-    cubit.insertCreated(const CatalogLookup(id: 6, name: 'Concurrent update'));
-    await tester.pump();
+      cubit.insertCreated(
+        const CatalogLookup(id: 6, name: 'Concurrent update'),
+      );
+      await tester.pump();
 
-    final rebuilt = tester.widget<AppEntityPicker<int>>(
-      find.byType(AppEntityPicker<int>),
-    );
-    expect(rebuilt.selected, [5]);
-    rebuilt.onChanged([5]);
-    expect(changed, const CatalogLookup(id: 5, name: 'Existing'));
+      final rebuilt = tester.widget<AppEntityPicker<int>>(
+        find.byType(AppEntityPicker<int>),
+      );
+      expect(rebuilt.selected, [5]);
+      rebuilt.onChanged([5]);
+      expect(changed, const CatalogLookup(id: 5, name: 'Existing'));
 
-    pending.complete(const Right(QuickCreateResult(id: 44, name: 'New Brand')));
-    await tester.pumpAndSettle();
-    expect((await addFuture)?.value, 44);
-    expect(cubit.state.items, contains(const CatalogLookup(id: 44, name: 'New Brand')));
-  });
+      pending.complete(
+        const Right(QuickCreateResult(id: 44, name: 'New Brand')),
+      );
+      await tester.pumpAndSettle();
+      expect((await addFuture)?.value, 44);
+      expect(
+        cubit.state.items,
+        contains(const CatalogLookup(id: 44, name: 'New Brand')),
+      );
+    },
+  );
 }

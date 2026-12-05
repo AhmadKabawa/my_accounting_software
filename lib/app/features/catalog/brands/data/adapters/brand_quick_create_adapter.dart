@@ -68,20 +68,17 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
     final result = await _getBrands(
       BrandListQuery(search: name, page: 1, pageSize: 100),
     );
-    return result.fold(
-      (failure) => Left(failure),
-      (page) {
-        for (final brand in page.items) {
-          if (CatalogNameNormalizer.normalize(brand.name) !=
-              CatalogNameNormalizer.normalize(name)) {
-            continue;
-          }
-          if (!brand.isActive) return Left(BrandInactiveDuplicateFailure());
-          return Right(brand);
+    return result.fold((failure) => Left(failure), (page) {
+      for (final brand in page.items) {
+        if (CatalogNameNormalizer.normalize(brand.name) !=
+            CatalogNameNormalizer.normalize(name)) {
+          continue;
         }
-        return const Right(null);
-      },
-    );
+        if (!brand.isActive) return Left(BrandInactiveDuplicateFailure());
+        return Right(brand);
+      }
+      return const Right(null);
+    });
   }
 
   String _fallbackSlug() {

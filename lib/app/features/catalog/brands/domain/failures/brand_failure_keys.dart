@@ -10,10 +10,7 @@ enum BrandFailureKeys implements AppKey {
     ar: 'لا يمكن حذف الماركة لأنها مرتبطة بمنتجات أو قواعد خصم. يمكنك إيقافها بدلاً من ذلك.',
     en: 'This brand is referenced by products or discount rules. Deactivate it instead.',
   ),
-  nameRequired(
-    ar: 'أدخل اسم الماركة.',
-    en: 'Enter a brand name.',
-  ),
+  nameRequired(ar: 'أدخل اسم الماركة.', en: 'Enter a brand name.'),
   slugInvalid(
     ar: 'الكود اختياري، ويجب أن يحتوي على أحرف إنجليزية صغيرة وأرقام وشرطات فقط.',
     en: 'The optional code must use lowercase English letters, numbers and hyphens only.',
