@@ -17,7 +17,7 @@
 - P6 now overlays the latest identity snapshot when it opens. If the product type changes while P6 is mounted, it requests the corresponding `product_type_size_groups` links and ignores stale responses.
 - P6 now publishes the documented size preview payload and R10 step 4 status after load and selection changes.
 - P6 consumes variant size IDs from both persisted data and the latest variants preview. Removal of used sizes/groups is blocked and a localized explanation is visible.
-- Added the UI-02 comparison panel. It is hidden on first load; it appears only after the identity basis changes while sizes are already selected and there are new suggested additions. Suggested groups and individual sizes remain pending until the user explicitly confirms them. No existing selection is removed or replaced.
+- Added a searchable central-group picker and a selected-group card. Suggested groups are ordered by `sort_order` then group name; other central groups use a stable name order. The UI-02 comparison panel is hidden on first load; it appears only after the identity basis changes while sizes are already selected and there are new suggested additions. Suggested groups and individual sizes remain pending until the user explicitly confirms them. No existing selection is removed or replaced.
 - Session-aware CAT-07 navigation now uses `push` for systems → groups → sizes, preserving the product-details route and its dirty draft. Ordinary CAT-07 navigation without a session still uses `go`.
 - Added Cubit and widget coverage for late identity snapshots, live identity changes, explicit proposal confirmation, variant protection, and session propagation.
 
@@ -32,6 +32,10 @@
 - `lib/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart`
 - `lib/app/features/catalog/products/details/sizes/presentation/sections/product_blocks.dart`
 - `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_suggestion_comparison_panel.dart`
+- `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_group_picker.dart`
+- `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_selected_group_card.dart`
+- `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_panel.dart`
+- `lib/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart`
 - `lib/app/features/catalog/size_systems/systems/presentation/size_systems_list_config.dart`
 - `lib/app/features/catalog/size_systems/groups/presentation/size_groups_list_config.dart`
 - `test/features/catalog/products/details/sizes/sizes_section_cubit_test.dart`
