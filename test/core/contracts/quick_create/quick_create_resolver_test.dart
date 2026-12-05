@@ -20,7 +20,10 @@ void main() {
       final resolver = QuickCreateResolver();
       final contract = _Contract();
       resolver.register('brand', contract);
-      expect(resolver.resolve('brand'), same(contract));
+      expect(
+        resolver.resolve('brand').getOrElse(() => throw StateError('missing')),
+        same(contract),
+      );
     });
 
     test('rejects duplicate registration', () {
@@ -29,7 +32,7 @@ void main() {
     });
 
     test('rejects an unknown key', () {
-      expect(() => QuickCreateResolver().resolve('brand'), throwsStateError);
+      expect(QuickCreateResolver().resolve('brand').isLeft(), isTrue);
     });
   });
 }

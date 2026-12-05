@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
@@ -9,26 +12,46 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 
-typedef QuickCreateSave = Future<Failure?> Function(QuickCreateDraft draft);
+abstract final class QuickCreateDialogLimits {
+  static const nameLength = 150;
+}
+
+typedef QuickCreateSave =
+    Future<Either<Failure, QuickCreateResult>> Function(QuickCreateDraft draft);
 
 class AppQuickCreateDialog extends StatefulWidget {
   const AppQuickCreateDialog({
     super.key,
     required this.initialName,
+    required this.titleKey,
+    required this.nameLabelKey,
+    required this.codeLabelKey,
     required this.onSave,
   });
 
   final String initialName;
+  final AppKey titleKey;
+  final AppKey nameLabelKey;
+  final AppKey codeLabelKey;
   final QuickCreateSave onSave;
 
-  static Future<QuickCreateDraft?> show(
+  static Future<QuickCreateResult?> show(
     BuildContext context, {
     required String initialName,
+    required AppKey titleKey,
+    required AppKey nameLabelKey,
+    required AppKey codeLabelKey,
     required QuickCreateSave onSave,
-  }) => showDialog<QuickCreateDraft>(
+  }) => showDialog<QuickCreateResult>(
     context: context,
-    builder: (_) =>
-        AppQuickCreateDialog(initialName: initialName, onSave: onSave),
+    barrierDismissible: false,
+    builder: (_) => AppQuickCreateDialog(
+      initialName: initialName,
+      titleKey: titleKey,
+      nameLabelKey: nameLabelKey,
+      codeLabelKey: codeLabelKey,
+      onSave: onSave,
+    ),
   );
 
   @override
@@ -65,71 +88,107 @@ class _AppQuickCreateDialogState extends State<AppQuickCreateDialog> {
       name: _name.text.trim(),
       code: _code.text.trim().isEmpty ? null : _code.text.trim(),
     );
-    final failure = await widget.onSave(draft);
+    final result = await widget.onSave(draft);
     if (!mounted) return;
-    setState(() {
-      _saving = false;
-      _failure = failure;
-    });
-    if (failure == null) Navigator.of(context).pop(draft);
+    result.fold(
+      (failure) {
+        setState(() {
+          _saving = false;
+          _failure = failure;
+        });
+      },
+      (created) {
+        setState(() => _saving = false);
+        Navigator.of(context).pop(created);
+      },
+    );
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: AppText(QuickCreateDialogKeys.title, type: AppTextType.titleMedium),
-    content: Form(
-      key: _formKey,
-      child: SizedBox(
-        width: context.ui.screen.width(rate: 0.42),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppTextField(
-              controller: _name,
-              labelKey: QuickCreateDialogKeys.name,
-              autofocus: true,
-              inputFormatters: [LengthLimitingTextInputFormatter(150)],
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return QuickCreateDialogKeys.nameRequired.tr(
-                    context: context,
-                  );
-                }
-                if (value.trim().length > 150) {
-                  return QuickCreateDialogKeys.nameTooLong.tr(context: context);
-                }
-                return null;
-              },
-            ),
-            context.ui.spacing.gap(AppSpacing.md),
-            AppTextField(
-              controller: _code,
-              labelKey: QuickCreateDialogKeys.code,
-              inputFormatters: [LengthLimitingTextInputFormatter(150)],
-            ),
-            if (_failure != null) ...[
-              context.ui.spacing.gap(AppSpacing.sm),
-              AppText.raw(
-                _failure!.messageKey.tr(context: context),
-                type: AppTextType.bodySmall,
-                color: context.ui.theme.colors.error,
-              ),
-            ],
-          ],
+  Widget build(BuildContext context) {
+    final availableWidth =
+        MediaQuery.sizeOf(context).width - context.ui.spacing.md * 2;
+    final dialogWidth = math
+        .min(AppComponentSize.formDialogWidth.of(context), availableWidth)
+        .toDouble();
+    return PopScope<QuickCreateResult>(
+      canPop: !_saving,
+      child: AlertDialog(
+        insetPadding: context.ui.padding.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
         ),
+        title: AppText(widget.titleKey, type: AppTextType.titleMedium),
+        content: Form(
+          key: _formKey,
+          child: SizedBox(
+            width: dialogWidth,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppTextField(
+                  controller: _name,
+                  labelKey: widget.nameLabelKey,
+                  autofocus: true,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: _submit,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(
+                      QuickCreateDialogLimits.nameLength,
+                    ),
+                  ],
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return QuickCreateDialogKeys.nameRequired.tr(
+                        context: context,
+                      );
+                    }
+                    if (value.trim().length >
+                        QuickCreateDialogLimits.nameLength) {
+                      return QuickCreateDialogKeys.nameTooLong.tr(
+                        context: context,
+                      );
+                    }
+                    return null;
+                  },
+                ),
+                context.ui.spacing.gap(AppSpacing.md),
+                AppTextField(
+                  controller: _code,
+                  labelKey: widget.codeLabelKey,
+                  textDirection: TextDirection.ltr,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(
+                      QuickCreateDialogLimits.nameLength,
+                    ),
+                  ],
+                  onSubmitted: _submit,
+                ),
+                if (_failure != null) ...[
+                  context.ui.spacing.gap(AppSpacing.sm),
+                  AppText.raw(
+                    _failure!.messageKey.tr(context: context),
+                    type: AppTextType.bodySmall,
+                    color: context.ui.theme.colors.error,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          AppButton(
+            QuickCreateDialogKeys.cancel,
+            variant: AppButtonVariant.text,
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          ),
+          AppButton(
+            QuickCreateDialogKeys.save,
+            isLoading: _saving,
+            onPressed: _saving ? null : _submit,
+          ),
+        ],
       ),
-    ),
-    actions: [
-      AppButton(
-        QuickCreateDialogKeys.cancel,
-        variant: AppButtonVariant.text,
-        onPressed: _saving ? null : () => Navigator.of(context).pop(),
-      ),
-      AppButton(
-        QuickCreateDialogKeys.save,
-        isLoading: _saving,
-        onPressed: _saving ? null : _submit,
-      ),
-    ],
-  );
+    );
+  }
 }

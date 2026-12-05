@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_keys.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_resolver.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/quick_create_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
@@ -37,7 +34,8 @@ class BasicBrandField extends StatelessWidget {
     return BlocBuilder<BasicLookupCubit, BasicLookupState>(
       bloc: cubit,
       builder: (context, state) {
-        QuickCreateResult? quickAdded;
+        final quickAddEnabled =
+            canQuickAdd && !readOnly && cubit.quickCreateContract != null;
         return AppEntityPicker<int>(
           options: _options(context, state.items),
           selectionMode: AppEntitySelectionMode.single,
@@ -49,34 +47,17 @@ class BasicBrandField extends StatelessWidget {
           loadError: state.failure?.messageKey.tr(context: context),
           onRetry: readOnly ? null : cubit.load,
           onSearchChanged: readOnly ? null : cubit.search,
-          canQuickAdd: canQuickAdd && !readOnly,
-          quickAdd: canQuickAdd && !readOnly
+          canQuickAdd: quickAddEnabled,
+          quickAdd: quickAddEnabled
               ? AppEntityQuickAdd<int>(
                   label:
                       '${ProductBasicKeys.brandLabel.tr(context: context)} +',
-                  onAdd: (context, name) async {
-                    final option = await _quickAdd(context, name);
-                    if (option != null) {
-                      quickAdded = QuickCreateResult(
-                        id: option.value,
-                        name: option.label,
-                        code: option.code,
-                      );
-                    }
-                    return option;
-                  },
+                  onAdd: _quickAdd,
                 )
               : null,
           onChanged: (values) {
             final id = values.isEmpty ? null : values.first;
-            final lookup = _lookupFor(id, state.items);
-            final created = quickAdded;
-            onChanged(
-              lookup ??
-                  (created != null && created.id == id
-                      ? CatalogLookup(id: created.id, name: created.name)
-                      : null),
-            );
+            onChanged(_lookupFor(context, id, state.items));
           },
         );
       },
@@ -87,27 +68,25 @@ class BasicBrandField extends StatelessWidget {
     BuildContext context,
     String name,
   ) async {
-    QuickCreateResult? created;
-    final resolver = sl<QuickCreateResolver>();
-    final contract = resolver.resolve(QuickCreateKeys.brand);
-    final draft = await AppQuickCreateDialog.show(
+    final contract = cubit.quickCreateContract;
+    if (contract == null) return null;
+
+    final created = await AppQuickCreateDialog.show(
       context,
       initialName: name,
-      onSave: (value) async {
-        final result = await contract.create(value);
-        return result.fold((failure) => failure, (success) {
-          created = success;
-          return null;
-        });
-      },
+      titleKey: QuickCreateDialogKeys.brandTitle,
+      nameLabelKey: QuickCreateDialogKeys.brandName,
+      codeLabelKey: QuickCreateDialogKeys.codeOptional,
+      onSave: contract.create,
     );
-    if (draft == null || created == null) return null;
+    if (created == null) return null;
 
-    await cubit.load();
+    final lookup = CatalogLookup(id: created.id, name: created.name);
+    cubit.insertCreated(lookup);
     return AppEntityOption<int>(
-      value: created!.id,
-      label: created!.name,
-      code: created!.code,
+      value: created.id,
+      label: created.name,
+      code: created.code,
     );
   }
 
@@ -132,13 +111,20 @@ class BasicBrandField extends StatelessWidget {
     return options;
   }
 
-  CatalogLookup? _lookupFor(int? id, List<CatalogLookup> items) {
+  CatalogLookup? _lookupFor(
+    BuildContext context,
+    int? id,
+    List<CatalogLookup> items,
+  ) {
     if (id == null) return null;
     for (final item in items) {
       if (item.id == id) return item;
     }
-    if (id == selectedId && selectedName != null) {
-      return CatalogLookup(id: id, name: selectedName!);
+    if (id == selectedId) {
+      return CatalogLookup(
+        id: id,
+        name: selectedName ?? CommonKeys.noValue.tr(context: context),
+      );
     }
     return null;
   }

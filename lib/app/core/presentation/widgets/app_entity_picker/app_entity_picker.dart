@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/foundation/text/catalog_name_normalizer.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/message_keys.dart';
@@ -1194,15 +1195,7 @@ bool _sameValues<V>(List<V> a, List<V> b) {
   return true;
 }
 
-String _normalize(String input) {
-  return input
-      .toLowerCase()
-      .replaceAll('ـ', '')
-      .replaceAll(RegExp('[أإآ]'), 'ا')
-      .replaceAll('ى', 'ي')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
-}
+String _normalize(String input) => CatalogNameNormalizer.normalize(input);
 
 /// 0 تطابق كامل، 1 بداية، 2 جزء من الاسم، 3 جزء من الكود، 4 لا تطابق في الحقول الأساسية.
 int _matchScore<V>(AppEntityOption<V> o, String q) {

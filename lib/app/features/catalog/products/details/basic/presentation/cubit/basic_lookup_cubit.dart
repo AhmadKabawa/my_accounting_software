@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -29,6 +30,7 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
     required this.kind,
     required GetCatalogLookupUseCase getLookup,
     required SearchCatalogLookupUseCase searchLookup,
+    this.quickCreateContract,
   }) : _getLookup = getLookup,
        _searchLookup = searchLookup,
        super(const BasicLookupState());
@@ -36,10 +38,36 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
   final CatalogLookupKind kind;
   final GetCatalogLookupUseCase _getLookup;
   final SearchCatalogLookupUseCase _searchLookup;
+  final QuickCreateContract? quickCreateContract;
   List<CatalogLookup> _allItems = const [];
+  bool _hasLoadedAllItems = false;
   int _request = 0;
 
   Future<void> load() => search('');
+
+  /// Adds a just-created lookup to the visible state without another request.
+  /// The complete local cache is updated only for non-paginated lookups.
+  void insertCreated(CatalogLookup item) {
+    if (isClosed) return;
+    if (!kind.isServerPaged) {
+      _allItems = _withItem(_allItems, item);
+    }
+    emit(
+      BasicLookupState(
+        status: state.status,
+        items: _withItem(state.items, item),
+        failure: state.failure,
+      ),
+    );
+  }
+
+  List<CatalogLookup> _withItem(List<CatalogLookup> items, CatalogLookup item) {
+    final index = items.indexWhere((existing) => existing.id == item.id);
+    if (index == -1) return [...items, item];
+    final updated = List<CatalogLookup>.of(items);
+    updated[index] = item;
+    return updated;
+  }
 
   Future<void> search(String query) async {
     final request = ++_request;
@@ -70,7 +98,7 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
       return;
     }
 
-    if (_allItems.isEmpty) {
+    if (!_hasLoadedAllItems) {
       final result = await _getLookup(kind);
       if (isClosed || request != _request) return;
       final failure = result.fold<Failure?>((value) => value, (_) => null);
@@ -84,7 +112,13 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
         );
         return;
       }
-      _allItems = result.getOrElse(() => const []);
+      final fetched = result.getOrElse(() => const <CatalogLookup>[]);
+      _allItems = [
+        ...fetched,
+        for (final item in _allItems)
+          if (!fetched.any((loaded) => loaded.id == item.id)) item,
+      ];
+      _hasLoadedAllItems = true;
     }
     final term = query.trim().toLowerCase();
     emit(
