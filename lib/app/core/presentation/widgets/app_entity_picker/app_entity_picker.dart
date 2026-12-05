@@ -1113,20 +1113,20 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
                 width: constraints.maxWidth,
                 height: height,
                 child: Material(
-                color: context.ui.theme.colors.surface,
-                borderRadius: context.ui.radius.xl,
-                clipBehavior: Clip.antiAlias,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: context.ui.padding.all(AppSpacing.md),
-                    child: builder(context, layout),
+                  color: context.ui.theme.colors.surface,
+                  borderRadius: context.ui.radius.xl,
+                  clipBehavior: Clip.antiAlias,
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: context.ui.padding.all(AppSpacing.md),
+                      child: builder(context, layout),
+                    ),
                   ),
                 ),
               ),
             ),
           );
-        }
 
         final fieldBox =
             fieldKey.currentContext?.findRenderObject() as RenderBox?;
