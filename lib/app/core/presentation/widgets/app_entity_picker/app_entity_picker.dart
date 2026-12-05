@@ -357,7 +357,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                       ),
                     if (canClear)
                       IconButton(
-                        tooltip: CatalogUiKeys.clearSelection.tr(
+                        tooltip: CatalogUiKeys.clearSearch.tr(
                           context: context,
                         ),
                         icon: const AppIcon(AppIcons.close),
