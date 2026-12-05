@@ -29,7 +29,7 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
   Future<Either<Failure, QuickCreateResult>> create(
     QuickCreateDraft draft,
   ) async {
-    final name = draft.name.trim().replaceAll(RegExp(r'\\s+'), ' ');
+    final name = draft.name.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (name.isEmpty) {
       return Left(ValidationFailure(messageKey: BrandFailureKeys.nameRequired));
     }
