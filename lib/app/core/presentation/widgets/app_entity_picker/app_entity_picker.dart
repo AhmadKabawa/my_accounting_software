@@ -474,8 +474,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
 class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   late List<T> _draft = List<T>.of(widget.initialSelected);
   late Map<String, Set<String>> _filters = <String, Set<String>>{
-    for (final e in widget.filterState.entries)
-      e.key: Set<String>.of(e.value),
+    for (final e in widget.filterState.entries) e.key: Set<String>.of(e.value),
   };
   late String? _sortId = widget.sortId;
   late bool _sortDescending = widget.sortDescending;
@@ -609,10 +608,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               icon: const Icon(Icons.sort),
               onSelected: _selectSort,
               itemBuilder: (_) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: '',
-                  child: Text(_s.sortDefault),
-                ),
+                PopupMenuItem<String>(value: '', child: Text(_s.sortDefault)),
                 for (final s in sorts)
                   PopupMenuItem<String>(value: s.id, child: Text(s.label)),
               ],
@@ -684,7 +680,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   ) {
     final scheme = Theme.of(context).colorScheme;
     final max = _picker.maxSelected;
-    final remaining = max == null ? visible.length : math.max(0, max - _draft.length);
+    final remaining = max == null
+        ? visible.length
+        : math.max(0, max - _draft.length);
     final selectableVisible = math.min(
       remaining,
       visible.where((o) => o.isActive && !_draft.contains(o.value)).length,
@@ -710,10 +708,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                 child: Text('${_s.selectVisible} ($selectableVisible)'),
               ),
             if (_draft.isNotEmpty)
-              TextButton(
-                onPressed: _clearDraft,
-                child: Text(_s.clearAll),
-              ),
+              TextButton(onPressed: _clearDraft, child: Text(_s.clearAll)),
           ],
         ),
         if (_draft.isNotEmpty)
@@ -727,8 +722,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                   for (final v in _draft)
                     InputChip(
                       label: Text(
-                        _findOption(v, all)?.label ??
-                            _picker.unknownItemLabel,
+                        _findOption(v, all)?.label ?? _picker.unknownItemLabel,
                       ),
                       onDeleted: () => _removeDraft(v),
                     ),
@@ -741,10 +735,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     );
   }
 
-  Widget _body(
-    List<AppEntityOption<T>> all,
-    List<AppEntityOption<T>> visible,
-  ) {
+  Widget _body(List<AppEntityOption<T>> all, List<AppEntityOption<T>> visible) {
     if (all.isEmpty) {
       if (_picker.isLoading) {
         return const Center(child: CircularProgressIndicator());
@@ -760,7 +751,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     }
 
     final trimmed = _query.trim();
-    final canAddNew = _canQuickAdd &&
+    final canAddNew =
+        _canQuickAdd &&
         trimmed.isNotEmpty &&
         !all.any((o) => _normalize(o.label) == _normalize(trimmed));
     if (visible.isEmpty && !canAddNew) {
