@@ -128,7 +128,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
-    expect(find.text('Gamma'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.text('Gamma'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Alpha'), findsNothing);
   });
 }
