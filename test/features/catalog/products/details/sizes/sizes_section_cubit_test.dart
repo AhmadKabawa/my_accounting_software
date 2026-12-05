@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_section_data.dart';
@@ -13,6 +14,7 @@ void main() {
     'uses the latest identity preview when the sizes tab opens later',
     () async {
       final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
       hub.publish(
         IdentityPreviewSlice({
           'product_type_id': 2,
@@ -43,7 +45,8 @@ void main() {
           registry: ProductDraftRegistry(),
           previewHub: hub,
         ),
-      );
+      
+        previewSnapshots: snapshots,);
 
       await cubit.load();
       await Future<void>.delayed(Duration.zero);
@@ -67,6 +70,7 @@ void main() {
 
       await cubit.close();
       await subscription.cancel();
+      await snapshots.close();
       await hub.close();
     },
   );
@@ -75,6 +79,7 @@ void main() {
     'shows changed suggestions without changing selections until confirmed',
     () async {
       final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
       final cubit = SizesSectionCubit(
         productId: 7,
         repository: _SizesRepository([
@@ -96,7 +101,8 @@ void main() {
           registry: ProductDraftRegistry(),
           previewHub: hub,
         ),
-      );
+      
+        previewSnapshots: snapshots,);
       await cubit.load();
 
       final comparisonVisible = cubit.stream.firstWhere(
@@ -129,6 +135,7 @@ void main() {
       expect(cubit.isDirty, isTrue);
 
       await cubit.close();
+      await snapshots.close();
       await hub.close();
     },
   );
@@ -137,6 +144,7 @@ void main() {
     'variant preview protects selected sizes from removal',
     () async {
       final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
       hub.publish(VariantsPreviewSlice([{'size_id': 11}]));
       final cubit = SizesSectionCubit(
         productId: 7,
@@ -155,7 +163,8 @@ void main() {
           registry: ProductDraftRegistry(),
           previewHub: hub,
         ),
-      );
+      
+        previewSnapshots: snapshots,);
       await cubit.load();
       final variantsUpdated = cubit.stream.firstWhere(
         (state) => state.variantSizeIds.contains(12),
@@ -179,6 +188,8 @@ void main() {
   );
 
   test('builds the complete size_groups and sizes payload', () async {
+    final hub = ProductPreviewHub();
+    final snapshots = ProductPreviewSnapshotStore(hub);
     final cubit = SizesSectionCubit(
       productId: 7,
       repository: _SizesRepository([
@@ -195,7 +206,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-    );
+    
+        previewSnapshots: snapshots,);
     await cubit.load();
 
     final payload = cubit.buildPayload();
@@ -211,9 +223,13 @@ void main() {
     ]);
 
     await cubit.close();
+    await snapshots.close();
+    await hub.close();
   });
 
   test('dirty, discard, and onSaved update only the saved baseline', () async {
+    final hub = ProductPreviewHub();
+    final snapshots = ProductPreviewSnapshotStore(hub);
     final cubit = SizesSectionCubit(
       productId: 7,
       repository: _SizesRepository([
@@ -230,7 +246,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-    );
+    
+        previewSnapshots: snapshots,);
     await cubit.load();
 
     cubit.toggleGroup(2, true);
@@ -255,6 +272,8 @@ void main() {
   });
 
   test('edits made during B-57 remain dirty after onSaved', () async {
+    final hub = ProductPreviewHub();
+    final snapshots = ProductPreviewSnapshotStore(hub);
     final cubit = SizesSectionCubit(
       productId: 7,
       repository: _SizesRepository([
@@ -271,7 +290,8 @@ void main() {
         canManage: true,
         registry: ProductDraftRegistry(),
       ),
-    );
+    
+        previewSnapshots: snapshots,);
     await cubit.load();
 
     cubit.toggleSize(12, true);
@@ -291,6 +311,8 @@ void main() {
   test(
     'refreshes catalog options without resetting the dirty product draft',
     () async {
+      final hub = ProductPreviewHub();
+      final snapshots = ProductPreviewSnapshotStore(hub);
       final repository = _SizesRepository([
         _data(
           groups: [_group(1), _group(2)],
@@ -314,7 +336,8 @@ void main() {
           canManage: true,
           registry: ProductDraftRegistry(),
         ),
-      );
+      
+        previewSnapshots: snapshots,);
 
       await cubit.load();
       cubit.toggleSize(12, true);
@@ -328,6 +351,8 @@ void main() {
       expect(cubit.state.selectedSizeIds, {11, 12, 30});
       expect(cubit.isDirty, isTrue);
       await cubit.close();
+      await snapshots.close();
+      await hub.close();
     },
   );
 }
