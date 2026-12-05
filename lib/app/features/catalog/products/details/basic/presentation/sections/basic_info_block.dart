@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -146,18 +147,92 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
           ),
           SizedBox(height: context.ui.spacing.md),
           _pair(
-            BasicLookupField(
-              labelKey: ProductBasicKeys.productTypeLabel,
-              cubit: _types,
-              value: _selected(
-                _types.state.items,
-                state.productTypeId,
-                state.productTypeName,
-              ),
+            AppEntityPicker<int>(
+              options: [
+                for (final item in _types.state.items)
+                  AppEntityOption<int>(
+                    value: item.id,
+                    label: item.name,
+                    code: item.code,
+                  ),
+                if (state.productTypeId > 0 &&
+                    !_types.state.items.any(
+                      (item) => item.id == state.productTypeId,
+                    ))
+                  AppEntityOption<int>(
+                    value: state.productTypeId,
+                    label: state.productTypeName ?? '',
+                  ),
+              ],
+              selectionMode: AppEntitySelectionMode.single,
+              selected: state.productTypeId > 0
+                  ? [state.productTypeId]
+                  : null,
+              label: ProductBasicKeys.productTypeLabel.tr(context: context),
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
               clearable: false,
-              onChanged: _changeType,
+              isLoading: _types.state.status == BasicLookupStatus.loading,
+              loadError: _types.state.failure?.messageKey.tr(
+                context: context,
+              ),
+              onRetry: widget.scope.readOnly ? null : _types.load,
+              onSearchChanged: widget.scope.readOnly ? null : _types.search,
+              filters: [
+                AppEntityFilter<int>(
+                  id: 'product_type_code',
+                  label: ProductBasicKeys.productTypeCodeFilter.tr(
+                    context: context,
+                  ),
+                  values: [
+                    AppEntityFilterValue<int>(
+                      id: 'with_code',
+                      label: ProductBasicKeys.lookupHasCode.tr(
+                        context: context,
+                      ),
+                      matches: (option) =>
+                          option.code?.trim().isNotEmpty ?? false,
+                    ),
+                    AppEntityFilterValue<int>(
+                      id: 'without_code',
+                      label: ProductBasicKeys.lookupWithoutCode.tr(
+                        context: context,
+                      ),
+                      matches: (option) => option.code?.trim().isNotEmpty != true,
+                    ),
+                  ],
+                ),
+              ],
+              sorts: [
+                AppEntitySort<int>(
+                  id: 'product_type_name',
+                  label: ProductBasicKeys.productTypeSortName.tr(
+                    context: context,
+                  ),
+                  compare: (a, b) =>
+                      a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+                ),
+                AppEntitySort<int>(
+                  id: 'product_type_code',
+                  label: ProductBasicKeys.productTypeSortCode.tr(
+                    context: context,
+                  ),
+                  compare: (a, b) =>
+                      (a.code ?? '').toLowerCase().compareTo(
+                        (b.code ?? '').toLowerCase(),
+                      ),
+                ),
+              ],
+              onChanged: (values) {
+                if (values.isEmpty) return;
+                _changeType(
+                  _selected(
+                    _types.state.items,
+                    values.first,
+                    state.productTypeName,
+                  ),
+                );
+              },
             ),
             BasicBrandField(
               cubit: _brands,
