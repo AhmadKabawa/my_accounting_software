@@ -611,9 +611,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         IconButton(
           tooltip: CatalogUiKeys.sortDirection.tr(context: context),
           icon: AppIcon(
-            _sortDescending
-                ? AppIcons.sortDescending
-                : AppIcons.sortAscending,
+            _sortDescending ? AppIcons.sortDescending : AppIcons.sortAscending,
           ),
           onPressed: _toggleDirection,
         ),
@@ -629,10 +627,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                 SizedBox(height: context.ui.spacing.xs),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions,
-                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: actions),
                 ),
               ],
             )
@@ -737,10 +732,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           if (actions.isNotEmpty)
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                spacing: context.ui.spacing.xs,
-                children: actions,
-              ),
+              child: Wrap(spacing: context.ui.spacing.xs, children: actions),
             ),
         ] else
           Row(
