@@ -48,7 +48,13 @@ void main() {
         previewSnapshots: snapshots,
       );
 
+      final identityApplied = cubit.stream.firstWhere(
+        (state) =>
+            state.status == SizesLoadStatus.ready &&
+            state.currentProductTypeId == 2,
+      );
       await cubit.load();
+      await identityApplied;
       await Future<void>.delayed(Duration.zero);
 
       expect(cubit.state.currentProductTypeId, 2);
