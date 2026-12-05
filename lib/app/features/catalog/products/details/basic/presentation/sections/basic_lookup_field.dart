@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
-import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_lookup_picker/app_lookup_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -21,6 +18,7 @@ class BasicLookupField extends StatelessWidget {
     required this.readOnly,
     required this.onChanged,
     this.clearable = true,
+    this.onAddNew,
   });
 
   final AppKey labelKey;
@@ -29,6 +27,7 @@ class BasicLookupField extends StatelessWidget {
   final bool enabled;
   final bool readOnly;
   final bool clearable;
+  final WidgetBuilder? onAddNew;
   final ValueChanged<CatalogLookup?> onChanged;
 
   @override
@@ -39,37 +38,23 @@ class BasicLookupField extends StatelessWidget {
       SizedBox(height: context.ui.spacing.xs),
       BlocBuilder<BasicLookupCubit, BasicLookupState>(
         bloc: cubit,
-        builder: (context, state) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (state.failure != null)
-              InlineBanner(
-                messageKey: state.failure!.messageKey,
-                variant: InlineBannerVariant.error,
-              ),
-            SearchableDropdown<CatalogLookup>(
-              options: state.items,
-              labelKey: CatalogUiKeys.search,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => item.code,
-              value: value,
-              clearable: clearable,
-              onChanged: onChanged,
-              onQueryChanged: cubit.search,
-              filterLocally: false,
-              loading: state.status == BasicLookupStatus.loading,
-              errorKey: state.failure?.messageKey,
-              emptyKey: CatalogUiKeys.noOptions,
-              enabled: enabled && !readOnly,
-            ),
-            if (state.status == BasicLookupStatus.error)
-              AppButton(
-                TemplateKeys.retry,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.text,
-                onPressed: readOnly ? null : cubit.load,
-              ),
-          ],
+        builder: (context, state) => AppLookupPicker<CatalogLookup>(
+          options: state.items,
+          labelKey: CatalogUiKeys.search,
+          optionLabel: (item) => item.name,
+          optionSubtitle: (item) => item.code,
+          mode: AppLookupSelectionMode.single,
+          value: value,
+          onChanged: onChanged,
+          onQueryChanged: cubit.search,
+          filterLocally: false,
+          loading: state.status == BasicLookupStatus.loading,
+          errorKey: state.failure?.messageKey,
+          clearable: clearable,
+          enabled: enabled,
+          readOnly: readOnly,
+          onRetry: readOnly ? null : cubit.load,
+          onAddNew: onAddNew,
         ),
       ),
     ],

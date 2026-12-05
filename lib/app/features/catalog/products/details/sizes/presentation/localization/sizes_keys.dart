@@ -18,6 +18,7 @@ enum ProductSizesKeys implements AppKey {
     en: 'Could not load size data.',
   ),
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
+  manageCentralSizes(ar: 'إدارة المقاسات المركزية', en: 'Manage central sizes'),
   unavailableTitle(
     ar: 'المقاسات غير متاحة الآن',
     en: 'Sizes are not available yet',

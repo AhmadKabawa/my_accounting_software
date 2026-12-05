@@ -4,17 +4,20 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'lookup_picker_state.dart';
 
 class LookupPickerCubit extends Cubit<LookupPickerState> {
   LookupPickerCubit({
     required SearchCatalogLookupUseCase searchLookup,
+    GetCatalogLookupUseCase? getLookup,
     required CatalogLookupKind kind,
     Set<int> selectedIds = const {},
     int? parentId,
     bool activeOnly = true,
   }) : _parentId = parentId,
        _searchLookup = searchLookup,
+       _getLookup = getLookup,
        _kind = kind,
        super(
          LookupPickerState(
@@ -25,6 +28,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
        );
 
   final SearchCatalogLookupUseCase _searchLookup;
+  final GetCatalogLookupUseCase? _getLookup;
   final CatalogLookupKind _kind;
   int? _parentId;
   Timer? _debounce;
@@ -108,6 +112,38 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     _debounce?.cancel();
     _requestVersion++;
     return _fetch(page: 1, search: state.query, append: false);
+  }
+
+  /// Resolves a newly created lookup even when server paging excludes it from
+  /// the currently loaded page, then pins it in the local options.
+  Future<CatalogLookup?> loadById(int id) async {
+    final getLookup = _getLookup;
+    if (getLookup == null || isClosed) return null;
+    final result = await getLookup(_kind);
+    if (isClosed) return null;
+    return result.fold((_) => null, (items) {
+      CatalogLookup? found;
+      for (final item in items) {
+        if (item.id == id) {
+          found = item;
+          break;
+        }
+      }
+      if (found == null) return null;
+      final merged = <int, CatalogLookup>{
+        for (final item in state.items) item.id: item,
+        found.id: found,
+      };
+      emit(
+        state.copyWith(
+          items: merged.values.toList(growable: false),
+          selectedIds: {...state.selectedIds, id},
+          status: LookupPickerStatus.content,
+          clearFailure: true,
+        ),
+      );
+      return found;
+    });
   }
 
   Future<void> _fetch({

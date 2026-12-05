@@ -283,7 +283,11 @@ void main() {
     });
 
     testWidgets('shows no-results beneath the All option', (tester) async {
-      await pumpPicker(tester, mode: SearchableDropdownMode.panel);
+      await pumpPicker(
+        tester,
+        mode: SearchableDropdownMode.panel,
+        searchable: true,
+      );
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'missing');
@@ -389,6 +393,7 @@ void main() {
         tester,
         mode: SearchableDropdownMode.panel,
         allOptionLabel: _allOptions,
+        searchable: true,
       );
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
@@ -496,6 +501,7 @@ void main() {
       await pumpPicker(
         tester,
         mode: SearchableDropdownMode.panel,
+        searchable: true,
         allOptionLabel: _allOptions,
         size: const Size(390, 844),
       );
@@ -736,7 +742,7 @@ void main() {
 
   testWidgets('"add new" stays reachable when nothing matches', (tester) async {
     await pumpPicker(tester, onAddNew: (_) => const Text('Add new'));
-    expect(find.text('Add new'), findsNothing);
+    expect(find.text('Add new'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'no-match');
     await tester.pumpAndSettle();

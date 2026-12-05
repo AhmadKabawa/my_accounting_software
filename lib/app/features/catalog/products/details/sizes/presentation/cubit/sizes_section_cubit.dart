@@ -78,6 +78,57 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     );
   }
 
+  /// Refreshes catalog options without resetting the user's dirty product draft.
+  Future<void> refreshCatalogOptions({
+    int? createdGroupId,
+    int? createdSizeId,
+  }) async {
+    final previous = state;
+    if (previous.status != SizesLoadStatus.ready) return;
+    final result = await _repository.load(_productId);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        SizesSectionState(
+          status: SizesLoadStatus.ready,
+          groups: previous.groups,
+          sizes: previous.sizes,
+          selectedGroupIds: previous.selectedGroupIds,
+          selectedSizeIds: previous.selectedSizeIds,
+          variantSizeIds: previous.variantSizeIds,
+          suggestedGroupIds: previous.suggestedGroupIds,
+          failure: failure,
+        ),
+      ),
+      (data) {
+        final selectedGroups = {...previous.selectedGroupIds};
+        final selectedSizes = {...previous.selectedSizeIds};
+        if (createdGroupId != null &&
+            data.groups.any((group) => group.id == createdGroupId)) {
+          selectedGroups.add(createdGroupId);
+        }
+        if (createdSizeId != null) {
+          final created = data.sizes.where((size) => size.id == createdSizeId);
+          if (created.isNotEmpty) {
+            selectedSizes.add(createdSizeId);
+            selectedGroups.add(created.first.groupId);
+          }
+        }
+        emit(
+          SizesSectionState(
+            status: SizesLoadStatus.ready,
+            groups: data.groups,
+            sizes: data.sizes,
+            selectedGroupIds: selectedGroups,
+            selectedSizeIds: selectedSizes,
+            variantSizeIds: data.variantSizeIds,
+            suggestedGroupIds: previous.suggestedGroupIds,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.sizeGroups;
   @override

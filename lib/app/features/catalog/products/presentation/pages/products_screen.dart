@@ -5,31 +5,27 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_screen.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_list_query.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_card.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_primary_image.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_status_badge.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/products_filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_catalog_stats.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_table_columns.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 
@@ -170,100 +166,7 @@ class ProductsScreen extends StatelessWidget {
         dataSection: (data) =>
             CrudDataSection<Product, ProductListQuery, ProductsListCubit>(
               data: data,
-              columns: [
-                DataTableColumn(
-                  labelKey: ProductsKeys.productName,
-                  sortKey: 'name',
-                  priority: DataTableColumnPriority.primary,
-                  flex: 3,
-                  cellBuilder: (context, item) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          ProductPrimaryImage(item.primaryImageUrl),
-                          context.ui.spacing.gap(
-                            AppSpacing.md,
-                            axis: Axis.horizontal,
-                          ),
-                          Expanded(child: AppText.raw(item.name, maxLines: 2)),
-                        ],
-                      ),
-                      if (item.modelCode case final modelCode?)
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: AppText.raw(
-                            '${ProductsKeys.modelCode.tr(context: context)}: $modelCode',
-                            type: AppTextType.labelSmall,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                DataTableColumn(
-                  labelKey: ProductsKeys.status,
-                  cellBuilder: (_, item) => ProductStatusBadge(item.status),
-                ),
-                DataTableColumn(
-                  labelKey: ProductsKeys.brand,
-                  cellBuilder: (context, item) => AppText.raw(
-                    item.brandName ??
-                        ProductsKeys.unavailable.tr(context: context),
-                  ),
-                ),
-                DataTableColumn(
-                  labelKey: ProductsKeys.productType,
-                  priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (context, item) => AppText.raw(
-                    item.productTypeName ??
-                        ProductsKeys.unavailable.tr(context: context),
-                  ),
-                ),
-                DataTableColumn(
-                  labelKey: ProductsKeys.category,
-                  priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (context, item) => AppText.raw(
-                    item.primaryCategoryName ??
-                        ProductsKeys.unavailable.tr(context: context),
-                  ),
-                ),
-                DataTableColumn(
-                  labelKey: ProductsKeys.createdAt,
-                  sortKey: 'createdAt',
-                  priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (context, item) => AppText.raw(
-                    _dateLabel(
-                      item.createdAt,
-                      ProductsKeys.unavailable.tr(context: context),
-                    ),
-                  ),
-                ),
-                DataTableColumn(
-                  labelKey: ProductsKeys.updatedAt,
-                  sortKey: 'updatedAt',
-                  priority: DataTableColumnPriority.hiddenOnMobile,
-                  cellBuilder: (context, item) => AppText.raw(
-                    _dateLabel(
-                      item.updatedAt,
-                      ProductsKeys.unavailable.tr(context: context),
-                    ),
-                  ),
-                ),
-                DataTableColumn(
-                  labelKey: ProductsKeys.variants,
-                  numeric: true,
-                  cellBuilder: (context, item) => AppText.raw(
-                    ProductsKeys.variantCountLabel.tr(
-                      context: context,
-                      namedArgs: {
-                        'count':
-                            item.variantCount?.toString() ??
-                            ProductsKeys.unavailable.tr(context: context),
-                      },
-                    ),
-                  ),
-                ),
-              ],
+              columns: productTableColumns(),
               labels: const CrudLabels(edit: ProductsKeys.productName),
               cardBuilder: (_, item) => ProductCard(item),
               gridBuilder: (_, item) => ProductCard(item),
@@ -329,10 +232,3 @@ ProductsKeys _productFilterStatusKey(ProductStatusFilter status) =>
       ProductStatusFilter.archived => ProductsKeys.archived,
     };
 
-String _dateLabel(DateTime? value, String unavailable) {
-  if (value == null) return unavailable;
-  final local = value.toLocal();
-  final month = local.month.toString().padLeft(2, '0');
-  final day = local.day.toString().padLeft(2, '0');
-  return '${local.year}-$month-$day';
-}

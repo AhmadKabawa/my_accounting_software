@@ -142,9 +142,7 @@ void main() {
     }
 
     await tester.pumpWidget(const SizedBox.shrink());
-    // Let BlocBuilder finish cancelling its state subscription before the
-    // Cubit closes its own stream subscription to the preview hub.
-    await Future<void>.delayed(Duration.zero);
+    await tester.pump();
     final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
     await cubit.close().timeout(const Duration(seconds: 15));
     await hub.close().timeout(const Duration(seconds: 15));

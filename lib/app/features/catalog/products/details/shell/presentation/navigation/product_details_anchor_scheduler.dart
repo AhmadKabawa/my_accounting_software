@@ -10,9 +10,11 @@ class ProductDetailsAnchorScheduler {
     required Map<String, GlobalKey> anchorKeys,
     required bool Function() isMounted,
   }) {
-    if (anchor == null || anchor.isEmpty || anchor == _lastScheduledAnchor) {
+    if (anchor == null || anchor.isEmpty) {
+      _lastScheduledAnchor = null;
       return;
     }
+    if (anchor == _lastScheduledAnchor) return;
     _lastScheduledAnchor = anchor;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = anchorKeys[anchor]?.currentContext;

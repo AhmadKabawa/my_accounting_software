@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/compact_content_breakpoint.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/sort_panel.dart';
 export 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/sort_panel.dart'
@@ -367,7 +367,7 @@ class _FilterBarState extends State<FilterBar> {
       final width = constraints.hasBoundedWidth
           ? constraints.maxWidth
           : MediaQuery.sizeOf(context).width;
-      final compact = width < compactContentBreakpoint;
+      final compact = width < ScreenEngine.compactContentBreakpoint;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

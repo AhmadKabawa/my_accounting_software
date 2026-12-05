@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_state.dart';
 
@@ -86,6 +87,30 @@ void main() {
     },
   );
 
+  test('loads a newly created item outside the current server page', () async {
+    final repository = _LookupRepository()
+      ..totalCount = 30
+      ..allItems = const [
+        CatalogLookup(id: 1, name: 'First page item'),
+        CatalogLookup(id: 29, name: 'Newly created item'),
+      ];
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.categories,
+    );
+
+    await cubit.load();
+    expect(cubit.state.items.map((item) => item.id), [1]);
+
+    final created = await cubit.loadById(29);
+
+    expect(created, const CatalogLookup(id: 29, name: 'Newly created item'));
+    expect(cubit.state.items.map((item) => item.id), [1, 29]);
+    expect(cubit.state.selectedIds, {29});
+    await cubit.close();
+  });
+
   test('exposes an error and retry recovers', () async {
     final repository = _LookupRepository()..failNext = true;
     final cubit = LookupPickerCubit(
@@ -104,13 +129,14 @@ void main() {
 class _LookupRepository implements CatalogLookupRepository {
   int searchCalls = 0;
   int totalCount = 1;
+  List<CatalogLookup> allItems = const [];
   bool failNext = false;
   final queries = <LookupQuery>[];
 
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
     CatalogLookupKind kind,
-  ) async => const Right([]);
+  ) async => Right(allItems);
 
   @override
   Future<Either<Failure, LookupPage>> searchLookup(

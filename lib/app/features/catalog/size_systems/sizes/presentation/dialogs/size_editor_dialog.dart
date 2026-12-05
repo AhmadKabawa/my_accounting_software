@@ -10,10 +10,16 @@ import 'package:accounting_software/app/features/catalog/size_systems/sizes/pres
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/widgets/size_editor_fields.dart';
 
 class SizeEditorDialog extends StatefulWidget {
-  const SizeEditorDialog({super.key, required this.sizeGroupId, this.size});
+  const SizeEditorDialog({
+    super.key,
+    required this.sizeGroupId,
+    this.size,
+    this.onCreated,
+  });
 
   final int sizeGroupId;
   final CatalogSize? size;
+  final ValueChanged<CatalogSize>? onCreated;
 
   @override
   State<SizeEditorDialog> createState() => _SizeEditorDialogState();
@@ -81,6 +87,11 @@ class _SizeEditorDialogState extends State<SizeEditorDialog> {
           ),
         },
         onSave: _save,
+        onSuccess: (effect) {
+          if (effect case SizeSavedEffect(:final size)) {
+            widget.onCreated?.call(size);
+          }
+        },
         extraDirty: _active != _initialActive,
         onReset: () {
           if (_active != _initialActive) {

@@ -35,6 +35,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/groups/pre
 import 'package:accounting_software/app/features/catalog/size_systems/groups/domain/usecase/size_groups_use_cases.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/localization/size_systems_keys.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/routing/size_systems_routes.dart';
+import 'package:accounting_software/app/core/routing/catalog_size_management_route.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_breadcrumbs.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/presentation/widgets/size_filter_bar.dart';
 
@@ -63,6 +64,7 @@ void _openSizes(
     extra: SizeRouteContext(
       systemName: labels?.systemName,
       groupName: group.name,
+      session: labels?.session,
     ),
   );
 }
@@ -209,6 +211,11 @@ sizeGroupsListConfig(int systemId, {SizeRouteContext? labels}) =>
           sizeSystemId: systemId,
           genders: context.read<GenderOptionsCubit>().state.genders,
           group: item,
+          onCreated: item == null || duplicate
+              ? (created) => labels?.session?.onResult(
+                  CatalogSizeManagementResult(groupId: created.id),
+                )
+              : null,
         ),
         onSaved: (cubit, {required isNew}) => cubit.onSaved(isNew: isNew),
         itemLabel: (group) => group.name,

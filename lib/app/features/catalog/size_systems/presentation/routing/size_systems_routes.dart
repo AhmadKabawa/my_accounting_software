@@ -1,13 +1,17 @@
 import 'package:accounting_software/app/core/routing/route_item.dart';
+import 'package:accounting_software/app/core/routing/catalog_route_paths.dart';
+import 'package:accounting_software/app/core/routing/catalog_size_management_route.dart';
 
 /// Optional parent labels handed through `GoRouterState.extra` so the child
 /// screens can show the parent names. A deep link has no extra: the names are
 /// simply omitted and the screen works from the ids in the path.
+/// Breadcrumb labels and the optional parent session carried through CAT-07 routes.
 class SizeRouteContext {
-  const SizeRouteContext({this.systemName, this.groupName});
+  const SizeRouteContext({this.systemName, this.groupName, this.session});
 
   final String? systemName;
   final String? groupName;
+  final CatalogSizeManagementSession? session;
 
   SizeRouteContext withFallback({String? systemName, String? groupName}) =>
       SizeRouteContext(
@@ -17,12 +21,13 @@ class SizeRouteContext {
         groupName: this.groupName?.isNotEmpty == true
             ? this.groupName
             : groupName,
+        session: session,
       );
 }
 
 abstract final class SizeSystemsRoutes {
   static const sizeSystems = RouteItem(
-    '/catalog/size-systems',
+    CatalogRoutePaths.sizeSystems,
     'catalog.sizeSystems',
   );
 

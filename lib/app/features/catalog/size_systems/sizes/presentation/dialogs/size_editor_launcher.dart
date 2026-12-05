@@ -10,10 +10,15 @@ Future<bool?> showSizeEditor(
   BuildContext context, {
   required int sizeGroupId,
   CatalogSize? size,
+  ValueChanged<CatalogSize>? onCreated,
 }) => showAppFormDialog<bool>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<SizeFormCubit>(),
-    child: SizeEditorDialog(sizeGroupId: sizeGroupId, size: size),
+    child: SizeEditorDialog(
+      sizeGroupId: sizeGroupId,
+      size: size,
+      onCreated: onCreated,
+    ),
   ),
 );

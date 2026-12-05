@@ -14,6 +14,7 @@ Future<bool?> showSizeGroupEditor(
   required int sizeSystemId,
   required List<GenderOption> genders,
   SizeGroup? group,
+  ValueChanged<SizeGroup>? onCreated,
 }) => showAppFormDialog<bool>(
   context,
   (_) => BlocProvider(
@@ -22,6 +23,7 @@ Future<bool?> showSizeGroupEditor(
       sizeSystemId: sizeSystemId,
       genders: genders,
       group: group,
+      onCreated: onCreated,
     ),
   ),
 );

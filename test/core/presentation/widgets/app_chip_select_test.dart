@@ -116,6 +116,33 @@ void main() {
     expect(find.byIcon(Icons.check_outlined), findsOneWidget);
   });
 
+  testWidgets('selected chip uses the shared primary container palette', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        AppChipSelect<int>(
+          options: options,
+          selected: const {2},
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    final palette = Theme.of(tester.element(find.text('Green'))).colorScheme;
+    final selectedMaterial = tester.widget<Material>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Material && widget.color == palette.primaryContainer,
+      ),
+    );
+    expect(selectedMaterial.color, palette.primaryContainer);
+    final selectedText = tester.widget<Text>(find.text('Green'));
+    expect(selectedText.style?.color, palette.onPrimaryContainer);
+    final check = tester.widget<Icon>(find.byIcon(Icons.check_outlined));
+    expect(check.color, palette.onPrimaryContainer);
+  });
+
   testWidgets('search filters locally and shows the empty text', (
     tester,
   ) async {

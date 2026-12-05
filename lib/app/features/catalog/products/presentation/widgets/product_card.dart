@@ -110,7 +110,7 @@ class _MetadataRow extends StatelessWidget {
         AppIcon(
           icon,
           size: AppIconSize.sm,
-          color: context.ui.theme.colors.onSurfaceVariant,
+          tone: AppIconTone.neutral,
         ),
         context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
         Expanded(

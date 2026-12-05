@@ -26,12 +26,13 @@ void main() {
         testWidgets(
           'multi picker renders and selects at $size / $direction / dark=$dark',
           (tester) async {
-            useTranslations(const Locale('ar'));
+            useTranslations(const Locale('en'));
             setScreenSize(tester, size);
             Set<int> selected = {};
             await tester.pumpWidget(
               buildTestApp(
                 direction: direction,
+                locale: const Locale('en'),
                 theme: dark ? AppTheme.dark() : AppTheme.light(),
                 home: Scaffold(
                   body: LookupMultiPicker(
@@ -43,8 +44,13 @@ void main() {
               ),
             );
 
+            await tester.tap(find.byType(InkWell).first);
+            await tester.pumpAndSettle();
             expect(find.text('Shoes'), findsOneWidget);
             await tester.tap(find.text('Shoes'));
+            await tester.pumpAndSettle();
+            expect(selected, isEmpty);
+            await tester.tap(find.text('Done'));
             await tester.pumpAndSettle();
             expect(selected, {1});
             expect(tester.takeException(), isNull);

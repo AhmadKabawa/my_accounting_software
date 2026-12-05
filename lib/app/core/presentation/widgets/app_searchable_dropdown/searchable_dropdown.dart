@@ -40,7 +40,6 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
     this.enabled = true,
     this.readOnly = false,
     this.clearable = true,
-    this.onAddNew,
     this.allOptionLabel,
     this.mode = SearchableDropdownMode.autocomplete,
     this.deferPanelRefresh = false,
@@ -48,6 +47,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
     this.showAllOption = true,
     this.showLabel = true,
     this.onRetry,
+    this.onAddNew,
   });
 
   final List<T> options;
@@ -67,7 +67,6 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
   /// Shows a clear button that calls [onChanged] with null. Set false for a
   /// field that must always hold a value.
   final bool clearable;
-  final WidgetBuilder? onAddNew;
 
   /// Optional localized label for the null selection. Panel mode defaults to
   /// [CatalogUiKeys.allOptions] when this override is omitted.
@@ -85,6 +84,7 @@ class SearchableDropdown<T extends Object> extends StatefulWidget {
   final bool showAllOption;
   final bool showLabel;
   final VoidCallback? onRetry;
+  final WidgetBuilder? onAddNew;
 
   @override
   State<SearchableDropdown<T>> createState() => _SearchableDropdownState<T>();
@@ -95,6 +95,7 @@ class _SearchableDropdownState<T extends Object>
   static const _mobileSheetHeightFactor = 0.9;
   static const _queryDebounce = Duration(milliseconds: 300);
   Timer? _debounce;
+  String _lastQuery = '';
   late final ValueNotifier<_PickerData<T>> _pickerData;
   late final TextEditingController _desktopController;
   late final FocusNode _desktopFocusNode;
@@ -215,17 +216,12 @@ class _SearchableDropdownState<T extends Object>
       });
     }
 
-    if (widget.deferPanelRefresh) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        _desktopPanelEntry?.markNeedsBuild();
-      });
-    } else {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       _desktopPanelEntry?.markNeedsBuild();
-    }
+    });
   }
 
-  String _lastQuery = '';
   @override
   void dispose() {
     _debounce?.cancel();
@@ -287,33 +283,41 @@ class _SearchableDropdownState<T extends Object>
         labelKey: widget.labelKey,
         enabled: widget.enabled,
         readOnly: widget.readOnly,
+        suffix: const AppIcon(AppIcons.expand),
       );
     }
 
     if (isMobile) {
       // The field is only a trigger for the bottom sheet, so it is announced
       // as one button (label + current value) instead of a text input.
-      return Semantics(
-        button: true,
-        enabled: true,
-        label: widget.labelKey.tr(context: context),
-        value: _selectedLabel,
-        excludeSemantics: true,
-        onTap: () => _openMobilePicker(context),
-        child: InkWell(
-          onTap: () => _openMobilePicker(context),
-          borderRadius: style.radius,
-          child: ExcludeFocus(
-            child: IgnorePointer(
-              child: AppTextField(
-                controller: _desktopController,
-                labelKey: widget.labelKey,
-                readOnly: true,
-                suffix: const AppIcon(AppIcons.expand),
+      return Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              enabled: true,
+              label: widget.labelKey.tr(context: context),
+              value: _selectedLabel,
+              excludeSemantics: true,
+              onTap: () => _openMobilePicker(context),
+              child: InkWell(
+                onTap: () => _openMobilePicker(context),
+                borderRadius: style.radius,
+                child: ExcludeFocus(
+                  child: IgnorePointer(
+                    child: AppTextField(
+                      controller: _desktopController,
+                      labelKey: widget.labelKey,
+                      readOnly: true,
+                      suffix: const AppIcon(AppIcons.expand),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+          if (widget.onAddNew != null) widget.onAddNew!(context),
+        ],
       );
     }
 
@@ -332,26 +336,39 @@ class _SearchableDropdownState<T extends Object>
           },
           onSelected: widget.onChanged,
           fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-            return AppTextField(
-              controller: controller,
-              focusNode: focusNode,
-              labelKey: widget.labelKey,
-              hintKey: CatalogUiKeys.search,
-              textInputAction: TextInputAction.search,
-              onChanged: _query,
-              onTap: () {
-                if (widget.value != null && controller.text == _selectedLabel) {
-                  controller.clear();
-                }
-              },
-              onSubmitted: onFieldSubmitted,
-              suffix: !_showClear(controller.text)
-                  ? null
-                  : AppIconButton(
-                      AppIcons.close,
-                      tooltipKey: CatalogUiKeys.clearSelection,
-                      onPressed: _clear,
+            return Row(
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    labelKey: widget.labelKey,
+                    hintKey: CatalogUiKeys.search,
+                    textInputAction: TextInputAction.search,
+                    onChanged: _query,
+                    onTap: () {
+                      if (widget.value != null &&
+                          controller.text == _selectedLabel) {
+                        controller.clear();
+                      }
+                    },
+                    onSubmitted: onFieldSubmitted,
+                    suffix: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_showClear(controller.text))
+                          AppIconButton(
+                            AppIcons.close,
+                            tooltipKey: CatalogUiKeys.clearSelection,
+                            onPressed: _clear,
+                          ),
+                        const AppIcon(AppIcons.expand),
+                      ],
                     ),
+                  ),
+                ),
+                if (widget.onAddNew != null) widget.onAddNew!(context),
+              ],
             );
           },
           optionsViewBuilder: (context, onSelected, options) => _optionsPanel(
@@ -368,8 +385,8 @@ class _SearchableDropdownState<T extends Object>
         if (widget.loading) const AppSkeleton.block(),
         // RawAutocomplete never opens its panel for an empty option list, so
         // loading, error and "no results" are shown here, under the field.
-        // The "add new" action lives here too, otherwise it would be
-        // unreachable exactly when the user needs it (nothing matched).
+        // The add action stays beside the field; this area only reports
+        // the empty state without duplicating the action.
         // TextFieldTapRegion: a tap here must not count as "outside" the
         // field, or the field would lose focus (and reset this block) before
         // the tap completes.
@@ -386,7 +403,6 @@ class _SearchableDropdownState<T extends Object>
                   padding: context.ui.padding.all(AppSpacing.sm),
                   child: AppText(widget.emptyKey),
                 ),
-                if (widget.onAddNew != null) widget.onAddNew!(context),
               ],
             ),
           ),
@@ -397,6 +413,7 @@ class _SearchableDropdownState<T extends Object>
   String _panelDisplayLabel(BuildContext context) {
     final value = widget.value;
     if (value != null) return widget.optionLabel(value);
+    if (!widget.showAllOption) return widget.labelKey.tr(context: context);
     return (widget.allOptionLabel ?? CatalogUiKeys.allOptions).tr(
       context: context,
     );
@@ -411,9 +428,13 @@ class _SearchableDropdownState<T extends Object>
       showLabel: widget.showLabel,
       enabled: widget.enabled,
       readOnly: widget.readOnly,
+      clearable: widget.clearable,
+      hasValue: widget.value != null,
+      onAddNew: widget.onAddNew,
       style: style,
       triggerKey: _panelTriggerKey,
       link: _panelLayerLink,
+      onClear: widget.clearable && widget.value != null ? _clear : null,
       onTap: widget.enabled && !widget.readOnly
           ? () => _openPanelPicker(context)
           : null,
@@ -443,7 +464,6 @@ class _SearchableDropdownState<T extends Object>
             selectedValue: widget.value,
             filterLocally: widget.filterLocally,
             onQueryChanged: widget.onQueryChanged == null ? null : _query,
-            onAddNew: widget.onAddNew,
             onRetry: widget.onRetry,
             onDismiss: () => Navigator.of(sheetContext).maybePop(),
             onSelect: (value) => Navigator.of(
@@ -531,7 +551,6 @@ class _SearchableDropdownState<T extends Object>
                   selectedValue: widget.value,
                   filterLocally: widget.filterLocally,
                   onQueryChanged: widget.onQueryChanged == null ? null : _query,
-                  onAddNew: widget.onAddNew,
                   onRetry: widget.onRetry,
                   onDismiss: _dismissDesktopPanel,
                   onSelect: (value) =>
@@ -622,7 +641,6 @@ class _SearchableDropdownState<T extends Object>
             selected: widget.value == option,
             subtitle: widget.optionSubtitle?.call(option),
           ),
-        if (widget.onAddNew != null) widget.onAddNew!(context),
       ],
     );
   }
@@ -687,7 +705,6 @@ class _SearchableDropdownState<T extends Object>
           emptyKey: widget.emptyKey,
           filterLocally: widget.filterLocally,
           onQueryChanged: widget.onQueryChanged == null ? null : _query,
-          onAddNew: widget.onAddNew,
           onSelect: (option) => Navigator.of(sheetContext).pop(option),
         ),
       ),
@@ -721,7 +738,6 @@ class _MobileSearchPicker<T extends Object> extends StatefulWidget {
     required this.onSelect,
     this.optionSubtitle,
     this.onQueryChanged,
-    this.onAddNew,
   });
   final ValueListenable<_PickerData<T>> data;
   final AppKey labelKey;
@@ -730,7 +746,6 @@ class _MobileSearchPicker<T extends Object> extends StatefulWidget {
   final AppKey emptyKey;
   final bool filterLocally;
   final ValueChanged<String>? onQueryChanged;
-  final WidgetBuilder? onAddNew;
   final ValueChanged<T> onSelect;
 
   @override
@@ -843,8 +858,6 @@ class _MobileSearchPickerState<T extends Object>
                                   ),
                                 ),
                               ),
-                            if (widget.onAddNew != null)
-                              widget.onAddNew!(context),
                           ],
                         ),
                 ),
@@ -877,7 +890,6 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
     required this.showAllOption,
     required this.searchable,
     this.onQueryChanged,
-    this.onAddNew,
     this.onRetry,
   });
 
@@ -892,7 +904,6 @@ class _PanelSearchPicker<T extends Object> extends StatefulWidget {
   final T? selectedValue;
   final bool filterLocally;
   final ValueChanged<String>? onQueryChanged;
-  final WidgetBuilder? onAddNew;
   final VoidCallback? onRetry;
   final ValueChanged<T?> onSelect;
   final VoidCallback onDismiss;
@@ -910,6 +921,23 @@ class _PanelSearchPickerState<T extends Object>
   int _activeIndex = 0;
   bool _selectionMade = false;
 
+  int get _allOptionCount => widget.showAllOption ? 1 : 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _requestPanelFocusWhenSearchIsHidden();
+  }
+
+  void _requestPanelFocusWhenSearchIsHidden() {
+    final showSearch =
+        widget.searchable ?? widget.data.value.options.length > 7;
+    if (showSearch) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _panelFocus.requestFocus();
+    });
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -920,13 +948,17 @@ class _PanelSearchPickerState<T extends Object>
 
   void _selectActive(List<T> options) {
     if (_selectionMade) return;
-    final allCount = widget.showAllOption ? 1 : 0;
-    if (widget.showAllOption && _activeIndex == 0) {
+    final allCount = _allOptionCount;
+    final count = options.length + allCount;
+    final activeIndex = count == 0
+        ? 0
+        : _activeIndex.clamp(0, count - 1).toInt();
+    if (widget.showAllOption && activeIndex == 0) {
       _selectionMade = true;
       widget.onSelect(null);
       return;
     }
-    final index = _activeIndex - allCount;
+    final index = activeIndex - allCount;
     if (index >= 0 && index < options.length) {
       _selectionMade = true;
       widget.onSelect(options[index]);
@@ -935,17 +967,19 @@ class _PanelSearchPickerState<T extends Object>
 
   KeyEventResult _handleKey(FocusNode _, KeyEvent event, List<T> options) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final count = options.length + (widget.showAllOption ? 1 : 0);
+    final count = options.length + _allOptionCount;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       widget.onDismiss();
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.arrowDown && count > 0) {
-      setState(() => _activeIndex = (_activeIndex + 1) % count);
+      final current = _activeIndex.clamp(0, count - 1).toInt();
+      setState(() => _activeIndex = (current + 1) % count);
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.arrowUp && count > 0) {
-      setState(() => _activeIndex = (_activeIndex - 1 + count) % count);
+      final current = _activeIndex.clamp(0, count - 1).toInt();
+      setState(() => _activeIndex = (current - 1 + count) % count);
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.enter && count > 0) {
@@ -977,9 +1011,11 @@ class _PanelSearchPickerState<T extends Object>
                   .toList(growable: false)
             : data.options;
         final showSearch = widget.searchable ?? data.options.length > 7;
-        final allCount = widget.showAllOption ? 1 : 0;
+        final allCount = _allOptionCount;
         final count = options.length + allCount;
-        if (_activeIndex >= count && count > 0) _activeIndex = count - 1;
+        final activeIndex = count == 0
+            ? 0
+            : _activeIndex.clamp(0, count - 1).toInt();
 
         return Focus(
           key: const ValueKey('searchable-dropdown-panel'),
@@ -1060,7 +1096,7 @@ class _PanelSearchPickerState<T extends Object>
                                   context,
                                   widget.allOptionLabel.tr(context: context),
                                   selected: widget.selectedValue == null,
-                                  active: _activeIndex == 0,
+                                  active: activeIndex == 0,
                                   onTap: () => widget.onSelect(null),
                                 ),
                               if (options.isEmpty && _query.trim().isNotEmpty)
@@ -1083,11 +1119,9 @@ class _PanelSearchPickerState<T extends Object>
                                   ),
                                   selected:
                                       widget.selectedValue == options[index],
-                                  active: _activeIndex == index + allCount,
+                                  active: activeIndex == index + allCount,
                                   onTap: () => widget.onSelect(options[index]),
                                 ),
-                              if (widget.onAddNew != null)
-                                widget.onAddNew!(context),
                             ],
                           ),
                   ),
@@ -1159,9 +1193,13 @@ class _PanelTrigger extends StatefulWidget {
     required this.showLabel,
     required this.enabled,
     required this.readOnly,
+    required this.clearable,
+    required this.hasValue,
+    required this.onAddNew,
     required this.style,
     required this.triggerKey,
     required this.link,
+    required this.onClear,
     required this.onTap,
   });
 
@@ -1170,9 +1208,13 @@ class _PanelTrigger extends StatefulWidget {
   final bool showLabel;
   final bool enabled;
   final bool readOnly;
+  final bool clearable;
+  final bool hasValue;
+  final WidgetBuilder? onAddNew;
   final SearchableDropdownStyle style;
   final GlobalKey triggerKey;
   final LayerLink link;
+  final VoidCallback? onClear;
   final VoidCallback? onTap;
 
   @override
@@ -1205,21 +1247,38 @@ class _PanelTriggerState extends State<_PanelTrigger> {
     child: CompositedTransformTarget(
       key: widget.triggerKey,
       link: widget.link,
-      child: InkWell(
-        onTap: widget.onTap,
-        borderRadius: widget.style.radius,
-        child: ExcludeFocus(
-          child: IgnorePointer(
-            child: AppTextField(
-              controller: _controller,
-              labelKey: widget.labelKey,
-              readOnly: true,
-              enabled: widget.enabled,
-              hideLabel: !widget.showLabel,
-              suffix: const AppIcon(AppIcons.expand),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: widget.onTap,
+              borderRadius: widget.style.radius,
+              child: ExcludeFocus(
+                child: IgnorePointer(
+                  child: AppTextField(
+                    controller: _controller,
+                    labelKey: widget.labelKey,
+                    readOnly: true,
+                    enabled: widget.enabled,
+                    hideLabel: !widget.showLabel,
+                    suffix: const AppIcon(AppIcons.expand),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+          if (widget.clearable && widget.hasValue)
+            AppIconButton(
+              AppIcons.close,
+              tooltipKey: CatalogUiKeys.clearSelection,
+              onPressed: widget.enabled && !widget.readOnly
+                  ? widget.onClear
+                  : null,
+            ),
+          if (widget.onAddNew != null && widget.enabled && !widget.readOnly)
+            widget.onAddNew!(context),
+        ],
       ),
     ),
   );

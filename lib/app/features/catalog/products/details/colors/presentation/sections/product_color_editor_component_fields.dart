@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -8,7 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_lookup_picker/app_lookup_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/domain/repositories/product_color_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
@@ -76,8 +75,8 @@ class ProductColorEditorComponentFields extends StatelessWidget {
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
         : null;
-    final WidgetBuilder? quickAdd = canManage
-        ? (buttonContext) => AppButton(
+    final WidgetBuilder? quickAdd = canManage && launcher != null
+        ? (_) => AppButton(
             ProductColorsKeys.addReferenceColor,
             variant: AppButtonVariant.outlined,
             size: AppButtonSize.small,
@@ -87,9 +86,6 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                     final coordinator = ProductColorQuickAddCoordinator(
                       canManage: canManage,
                       launcher: launcher,
-                      openOwnerRoute: () async {
-                        await buttonContext.push<void>('/catalog/colors');
-                      },
                       refreshAfterReturn: cubit.refreshReferences,
                     );
                     final id = await coordinator.add();
@@ -129,11 +125,12 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                 SizedBox(width: context.ui.spacing.sm),
               ],
               Expanded(
-                child: SearchableDropdown<CatalogLookup>(
+                child: AppLookupPicker<CatalogLookup>(
                   options: options,
                   labelKey: ProductColorsKeys.referenceColorLabel,
                   optionLabel: (item) => item.name,
                   value: selected,
+                  mode: AppLookupSelectionMode.single,
                   filterLocally: true,
                   emptyKey: ProductColorsKeys.noReferenceColors,
                   enabled: canManage && !busy,

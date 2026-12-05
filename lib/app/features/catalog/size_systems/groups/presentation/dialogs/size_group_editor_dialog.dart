@@ -15,11 +15,13 @@ class SizeGroupEditorDialog extends StatefulWidget {
     required this.sizeSystemId,
     required this.genders,
     this.group,
+    this.onCreated,
   });
 
   final int sizeSystemId;
   final List<GenderOption> genders;
   final SizeGroup? group;
+  final ValueChanged<SizeGroup>? onCreated;
 
   @override
   State<SizeGroupEditorDialog> createState() => _SizeGroupEditorDialogState();
@@ -95,6 +97,11 @@ class _SizeGroupEditorDialogState extends State<SizeGroupEditorDialog> {
           ),
         },
         onSave: _save,
+        onSuccess: (effect) {
+          if (effect case SizeGroupSavedEffect(:final group)) {
+            widget.onCreated?.call(group);
+          }
+        },
         extraDirty: _extraDirty,
         onReset: () {
           if (_extraDirty) {
