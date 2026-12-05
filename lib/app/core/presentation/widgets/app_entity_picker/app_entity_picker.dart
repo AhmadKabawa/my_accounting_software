@@ -927,7 +927,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     });
     _notifyRemoteQuery();
     _debounce?.cancel();
-    final callback = _picker.onSearchChanged;
+    final callback = _picker.onQueryChanged == null
+        ? _picker.onSearchChanged
+        : null;
     if (callback == null) return;
     _debounce = Timer(_picker.searchDebounce, () => callback(value.trim()));
   }
