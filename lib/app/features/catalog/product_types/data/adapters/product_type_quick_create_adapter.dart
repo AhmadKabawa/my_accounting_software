@@ -12,7 +12,6 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/en
 import 'package:accounting_software/app/features/catalog/product_types/domain/failures/product_type_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/failures/product_type_failures.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/repositories/product_types_repository.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 
 class ProductTypeQuickCreateAdapter implements QuickCreateContract {
   ProductTypeQuickCreateAdapter({required ProductTypesRepository repository})
@@ -28,7 +27,7 @@ class ProductTypeQuickCreateAdapter implements QuickCreateContract {
     if (name.isEmpty) {
       return Left(
         ValidationFailure(
-          messageKey: ProductTypesKeys.quickCreateNameRequired,
+          messageKey: ProductTypeFailureKeys.quickCreateNameRequired,
         ),
       );
     }
@@ -39,7 +38,7 @@ class ProductTypeQuickCreateAdapter implements QuickCreateContract {
         (!Slug.isValid(enteredCode) || enteredCode.length > 50)) {
       return Left(
         ValidationFailure(
-          messageKey: ProductTypesKeys.quickCreateCodeInvalid,
+          messageKey: ProductTypeFailureKeys.quickCreateCodeInvalid,
         ),
       );
     }
