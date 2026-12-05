@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_suggestion_comparison_panel.dart';
 
 class SizesSelectionBlock extends StatefulWidget {
   const SizesSelectionBlock({super.key, required this.scope});
@@ -85,6 +86,12 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
             ProductSizesKeys.selectionDescription,
             type: AppTextType.bodyMedium,
           ),
+          if (state.showSuggestionComparison)
+            SizesSuggestionComparisonPanel(
+              state: state,
+              cubit: _section,
+              readOnly: widget.scope.readOnly,
+            ),
           if (widget.scope.canManage && !widget.scope.readOnly)
             Align(
               alignment: AlignmentDirectional.centerEnd,
