@@ -88,9 +88,6 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
         .toRadixString(16)
         .padLeft(8, '0');
     final slug = 'brand-$suffix';
-    if (!Slug.isValid(slug)) {
-      throw StateError('Generated brand slug did not satisfy Slug rules.');
-    }
     return slug;
   }
 
