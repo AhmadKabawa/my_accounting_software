@@ -2,6 +2,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum QuickCreateDialogKeys implements AppKey {
   title(ar: 'إضافة عنصر', en: 'Add item'),
+  brandTitle(ar: 'إضافة ماركة', en: 'Add brand'),
+  brandName(ar: 'اسم الماركة', en: 'Brand name'),
   name(ar: 'الاسم', en: 'Name'),
   code(ar: 'الكود', en: 'Code'),
   codeOptional(
