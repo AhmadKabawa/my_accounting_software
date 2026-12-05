@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -17,8 +19,16 @@ class SizesSectionState {
     this.selectedSizeIds = const {},
     this.variantSizeIds = const {},
     this.suggestedGroupIds = const [],
+    this.currentProductTypeId,
+    this.currentGenderIds = const {},
+    this.proposedGroupIds = const {},
+    this.proposedSizeIds = const {},
+    this.pendingGroupIds = const {},
+    this.pendingSizeIds = const {},
+    this.showSuggestionComparison = false,
     this.failure,
   });
+
   final SizesLoadStatus status;
   final List<ProductSizeGroup> groups;
   final List<ProductSizeOption> sizes;
@@ -26,6 +36,13 @@ class SizesSectionState {
   final Set<int> selectedSizeIds;
   final Set<int> variantSizeIds;
   final List<int> suggestedGroupIds;
+  final int? currentProductTypeId;
+  final Set<int> currentGenderIds;
+  final Set<int> proposedGroupIds;
+  final Set<int> proposedSizeIds;
+  final Set<int> pendingGroupIds;
+  final Set<int> pendingSizeIds;
+  final bool showSuggestionComparison;
   final Failure? failure;
 }
 
@@ -38,13 +55,35 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
   }) : _productId = productId,
        _repository = repository,
        _scope = scope,
-       super(const SizesSectionState());
+       super(const SizesSectionState()) {
+    final hub = _scope.previewHub;
+    _latestIdentitySlice = hub?.latestIdentitySlice;
+    final latestVariants = hub?.latestVariantsSlice;
+    if (latestVariants != null) {
+      _previewVariantSizeIds = _readVariantSizeIds(latestVariants);
+    }
+    if (hub != null) {
+      _previewSubscription = hub.stream.listen(
+        _onPreviewSlice,
+        onDone: () {
+          _previewSubscription = null;
+          unawaited(close());
+        },
+      );
+    }
+  }
 
   final int _productId;
   final SizesRepository _repository;
   final ProductDetailsScope _scope;
   Set<int> _baselineGroups = {};
   Set<int> _baselineSizes = {};
+  Set<int> _databaseVariantSizeIds = {};
+  Set<int> _previewVariantSizeIds = {};
+  List<SizeGroupSuggestionLink> _suggestionLinks = const [];
+  IdentityPreviewSlice? _latestIdentitySlice;
+  StreamSubscription<ProductPreviewSlice>? _previewSubscription;
+  Future<void>? _closeFuture;
   int _revision = 0;
   int _submittedRevision = 0;
 
@@ -59,10 +98,19 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
       (data) {
         _baselineGroups = {...data.selectedGroupIds};
         _baselineSizes = {...data.selectedSizeIds};
-        final suggested = const SizeGroupSuggestionResolver().resolve(
-          selectedGenderIds: data.genderIds,
-          links: data.suggestionLinks,
-        );
+        _databaseVariantSizeIds = {...data.variantSizeIds};
+        _suggestionLinks = data.suggestionLinks;
+
+        final identity = _latestIdentitySlice?.values;
+        final productTypeId = identity != null &&
+                identity.containsKey('product_type_id')
+            ? _asInt(identity['product_type_id'])
+            : data.productTypeId;
+        final genderIds = identity != null && identity['gender_ids'] != null
+            ? _asIntSet(identity['gender_ids'])
+            : {...data.genderIds};
+        final suggested = _resolveSuggestions(genderIds);
+
         emit(
           SizesSectionState(
             status: SizesLoadStatus.ready,
@@ -70,15 +118,18 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
             sizes: data.sizes,
             selectedGroupIds: {...data.selectedGroupIds},
             selectedSizeIds: {...data.selectedSizeIds},
-            variantSizeIds: {...data.variantSizeIds},
+            variantSizeIds: _allVariantSizeIds,
             suggestedGroupIds: suggested,
+            currentProductTypeId: productTypeId,
+            currentGenderIds: genderIds,
           ),
         );
+        _publish();
       },
     );
   }
 
-  /// Refreshes catalog options without resetting the user's dirty product draft.
+  /// Refreshes central options after the CAT-07 route without resetting edits.
   Future<void> refreshCatalogOptions({
     int? createdGroupId,
     int? createdSizeId,
@@ -89,18 +140,11 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     if (isClosed) return;
     result.fold(
       (failure) => emit(
-        SizesSectionState(
-          status: SizesLoadStatus.ready,
-          groups: previous.groups,
-          sizes: previous.sizes,
-          selectedGroupIds: previous.selectedGroupIds,
-          selectedSizeIds: previous.selectedSizeIds,
-          variantSizeIds: previous.variantSizeIds,
-          suggestedGroupIds: previous.suggestedGroupIds,
-          failure: failure,
-        ),
+        _copyState(previous, failure: failure, clearFailure: false),
       ),
       (data) {
+        _suggestionLinks = data.suggestionLinks;
+        _databaseVariantSizeIds = {...data.variantSizeIds};
         final selectedGroups = {...previous.selectedGroupIds};
         final selectedSizes = {...previous.selectedSizeIds};
         if (createdGroupId != null &&
@@ -114,6 +158,14 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
             selectedGroups.add(created.first.groupId);
           }
         }
+        final identity = _latestIdentitySlice?.values;
+        final productTypeId = identity != null &&
+                identity.containsKey('product_type_id')
+            ? _asInt(identity['product_type_id'])
+            : data.productTypeId;
+        final genderIds = identity != null && identity['gender_ids'] != null
+            ? _asIntSet(identity['gender_ids'])
+            : {...data.genderIds};
         emit(
           SizesSectionState(
             status: SizesLoadStatus.ready,
@@ -121,26 +173,37 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
             sizes: data.sizes,
             selectedGroupIds: selectedGroups,
             selectedSizeIds: selectedSizes,
-            variantSizeIds: data.variantSizeIds,
-            suggestedGroupIds: previous.suggestedGroupIds,
+            variantSizeIds: _allVariantSizeIds,
+            suggestedGroupIds: _resolveSuggestions(genderIds),
+            currentProductTypeId: productTypeId,
+            currentGenderIds: genderIds,
+            proposedGroupIds: previous.proposedGroupIds,
+            proposedSizeIds: previous.proposedSizeIds,
+            pendingGroupIds: previous.pendingGroupIds,
+            pendingSizeIds: previous.pendingSizeIds,
+            showSuggestionComparison: previous.showSuggestionComparison,
           ),
         );
+        _publish();
       },
     );
   }
 
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.sizeGroups;
+
   @override
   bool get isDirty =>
       !_same(_baselineGroups, state.selectedGroupIds) ||
       !_same(_baselineSizes, state.selectedSizeIds);
+
   @override
   int get dirtyChanges =>
       _baselineGroups.difference(state.selectedGroupIds).length +
       state.selectedGroupIds.difference(_baselineGroups).length +
       _baselineSizes.difference(state.selectedSizeIds).length +
       state.selectedSizeIds.difference(_baselineSizes).length;
+
   @override
   List<SectionIssue> validate() => const [];
 
@@ -169,22 +232,23 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     if (_revision != _submittedRevision) return;
     _baselineGroups = {...state.selectedGroupIds};
     _baselineSizes = {...state.selectedSizeIds};
+    _publish();
   }
 
   @override
   void discard() {
     _revision++;
     emit(
-      SizesSectionState(
-        status: state.status,
-        groups: state.groups,
-        sizes: state.sizes,
+      _copyState(
+        state,
         selectedGroupIds: {..._baselineGroups},
         selectedSizeIds: {..._baselineSizes},
-        variantSizeIds: state.variantSizeIds,
-        suggestedGroupIds: state.suggestedGroupIds,
+        pendingGroupIds: const {},
+        pendingSizeIds: const {},
+        showSuggestionComparison: false,
       ),
     );
+    _publish();
   }
 
   void toggleGroup(int id, bool selected) {
@@ -195,7 +259,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
       groups.add(id);
     } else {
       final protected = state.sizes.any(
-        (size) => size.groupId == id && state.variantSizeIds.contains(size.id),
+        (size) => size.groupId == id && _allVariantSizeIds.contains(size.id),
       );
       if (protected) return;
       groups.remove(id);
@@ -203,7 +267,7 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
         state.sizes.where((size) => size.groupId == id).map((size) => size.id),
       );
     }
-    _emit(groups, sizes);
+    _emitSelection(groups, sizes);
   }
 
   void toggleSize(int id, bool selected) {
@@ -217,27 +281,263 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
       groups.add(option.groupId);
       sizes.add(id);
     } else {
-      if (state.variantSizeIds.contains(id)) return;
+      if (_allVariantSizeIds.contains(id)) return;
       sizes.remove(id);
     }
-    _emit(groups, sizes);
+    _emitSelection(groups, sizes);
   }
 
-  void _emit(Set<int> groups, Set<int> sizes) {
-    _revision++;
+  void toggleProposedGroup(int id, bool selected) {
+    if (_scope.readOnly ||
+        !state.showSuggestionComparison ||
+        !state.proposedGroupIds.contains(id)) {
+      return;
+    }
+    final pending = {...state.pendingGroupIds};
+    if (selected) {
+      pending.add(id);
+    } else {
+      pending.remove(id);
+    }
+    final pendingSizes = {...state.pendingSizeIds}
+      ..removeWhere((sizeId) => state.sizes.any(
+        (size) => size.id == sizeId && size.groupId == id,
+      ));
     emit(
-      SizesSectionState(
-        status: state.status,
-        groups: state.groups,
-        sizes: state.sizes,
-        selectedGroupIds: groups,
-        selectedSizeIds: sizes,
-        variantSizeIds: state.variantSizeIds,
-        suggestedGroupIds: state.suggestedGroupIds,
+      _copyState(
+        state,
+        pendingGroupIds: pending,
+        pendingSizeIds: pendingSizes,
       ),
     );
   }
 
+  void toggleProposedSize(int id, bool selected) {
+    if (_scope.readOnly ||
+        !state.showSuggestionComparison ||
+        !state.proposedSizeIds.contains(id) ||
+        _allVariantSizeIds.contains(id)) {
+      return;
+    }
+    final pending = {...state.pendingSizeIds};
+    if (selected) {
+      pending.add(id);
+    } else {
+      pending.remove(id);
+    }
+    emit(_copyState(state, pendingSizeIds: pending));
+  }
+
+  /// Applies only the additions explicitly checked by the user.
+  void applyProposedAdditions() {
+    if (_scope.readOnly || !state.showSuggestionComparison) return;
+    final groups = {...state.selectedGroupIds, ...state.pendingGroupIds};
+    final sizes = {...state.selectedSizeIds, ...state.pendingSizeIds};
+    for (final sizeId in state.pendingSizeIds) {
+      final matches = state.sizes.where((size) => size.id == sizeId);
+      if (matches.isNotEmpty) groups.add(matches.first.groupId);
+    }
+    _revision++;
+    emit(
+      _copyState(
+        state,
+        selectedGroupIds: groups,
+        selectedSizeIds: sizes,
+        pendingGroupIds: const {},
+        pendingSizeIds: const {},
+        showSuggestionComparison: false,
+      ),
+    );
+    _publish();
+  }
+
+  void dismissSuggestionComparison() {
+    emit(
+      _copyState(
+        state,
+        pendingGroupIds: const {},
+        pendingSizeIds: const {},
+        showSuggestionComparison: false,
+      ),
+    );
+  }
+
+  void _emitSelection(Set<int> groups, Set<int> sizes) {
+    _revision++;
+    emit(
+      _copyState(
+        state,
+        selectedGroupIds: groups,
+        selectedSizeIds: sizes,
+        clearFailure: true,
+      ),
+    );
+    _publish();
+  }
+
+  void _onPreviewSlice(ProductPreviewSlice slice) {
+    if (slice is IdentityPreviewSlice) {
+      _latestIdentitySlice = slice;
+      if (state.status == SizesLoadStatus.ready) {
+        _applyIdentity(slice);
+      }
+    } else if (slice is VariantsPreviewSlice) {
+      _previewVariantSizeIds = _readVariantSizeIds(slice);
+      if (state.status == SizesLoadStatus.ready) {
+        emit(_copyState(state, variantSizeIds: _allVariantSizeIds));
+      }
+    }
+  }
+
+  void _applyIdentity(IdentityPreviewSlice slice) {
+    final values = slice.values;
+    if (!values.containsKey('product_type_id') ||
+        !values.containsKey('gender_ids')) {
+      return;
+    }
+    final productTypeId = _asInt(values['product_type_id']);
+    final genderIds = _asIntSet(values['gender_ids']);
+    if (productTypeId == state.currentProductTypeId &&
+        _same(genderIds, state.currentGenderIds)) {
+      return;
+    }
+    final suggested = _resolveSuggestions(genderIds);
+    final proposedGroups = suggested
+        .where((id) => !state.selectedGroupIds.contains(id))
+        .toSet();
+    final proposedSizes = state.sizes
+        .where(
+          (size) =>
+              suggested.contains(size.groupId) &&
+              size.isActive &&
+              !state.selectedSizeIds.contains(size.id),
+        )
+        .map((size) => size.id)
+        .toSet();
+    final showComparison = state.selectedSizeIds.isNotEmpty &&
+        (proposedGroups.isNotEmpty || proposedSizes.isNotEmpty);
+
+    emit(
+      _copyState(
+        state,
+        suggestedGroupIds: suggested,
+        currentProductTypeId: productTypeId,
+        currentGenderIds: genderIds,
+        proposedGroupIds: proposedGroups,
+        proposedSizeIds: proposedSizes,
+        pendingGroupIds: const {},
+        pendingSizeIds: const {},
+        showSuggestionComparison: showComparison,
+      ),
+    );
+    _publish();
+  }
+
+  List<int> _resolveSuggestions(Set<int> genderIds) =>
+      const SizeGroupSuggestionResolver().resolve(
+        selectedGenderIds: genderIds,
+        links: _suggestionLinks,
+      );
+
+  Set<int> _readVariantSizeIds(VariantsPreviewSlice slice) {
+    final ids = <int>{};
+    for (final variant in slice.values) {
+      final id = _asInt(variant['size_id']);
+      if (id != null) ids.add(id);
+    }
+    return ids;
+  }
+
+  Set<int> get _allVariantSizeIds => {
+    ..._databaseVariantSizeIds,
+    ..._previewVariantSizeIds,
+  };
+
+  void _publish() {
+    final hub = _scope.previewHub;
+    if (hub == null || hub.isClosed) return;
+    hub.publish(
+      SizesPreviewSlice([
+        for (final size in state.sizes)
+          if (state.selectedSizeIds.contains(size.id))
+            {
+              'size_id': size.id,
+              'name': size.name,
+              'code': size.code,
+              'group_id': size.groupId,
+              'group_name': state.groups
+                  .where((group) => group.id == size.groupId)
+                  .map((group) => group.name)
+                  .firstOrNull,
+              'sort_order': size.sortOrder,
+            },
+      ]),
+    );
+    hub.publish(StepStatusSlice(4, state.selectedSizeIds.isNotEmpty, 0));
+  }
+
+  SizesSectionState _copyState(
+    SizesSectionState source, {
+    SizesLoadStatus? status,
+    List<ProductSizeGroup>? groups,
+    List<ProductSizeOption>? sizes,
+    Set<int>? selectedGroupIds,
+    Set<int>? selectedSizeIds,
+    Set<int>? variantSizeIds,
+    List<int>? suggestedGroupIds,
+    int? currentProductTypeId,
+    Set<int>? currentGenderIds,
+    Set<int>? proposedGroupIds,
+    Set<int>? proposedSizeIds,
+    Set<int>? pendingGroupIds,
+    Set<int>? pendingSizeIds,
+    bool? showSuggestionComparison,
+    Failure? failure,
+    bool clearFailure = false,
+  }) => SizesSectionState(
+    status: status ?? source.status,
+    groups: groups ?? source.groups,
+    sizes: sizes ?? source.sizes,
+    selectedGroupIds: selectedGroupIds ?? source.selectedGroupIds,
+    selectedSizeIds: selectedSizeIds ?? source.selectedSizeIds,
+    variantSizeIds: variantSizeIds ?? source.variantSizeIds,
+    suggestedGroupIds: suggestedGroupIds ?? source.suggestedGroupIds,
+    currentProductTypeId: currentProductTypeId ?? source.currentProductTypeId,
+    currentGenderIds: currentGenderIds ?? source.currentGenderIds,
+    proposedGroupIds: proposedGroupIds ?? source.proposedGroupIds,
+    proposedSizeIds: proposedSizeIds ?? source.proposedSizeIds,
+    pendingGroupIds: pendingGroupIds ?? source.pendingGroupIds,
+    pendingSizeIds: pendingSizeIds ?? source.pendingSizeIds,
+    showSuggestionComparison:
+        showSuggestionComparison ?? source.showSuggestionComparison,
+    failure: clearFailure ? null : failure ?? source.failure,
+  );
+
+  int? _asInt(Object? value) =>
+      value is int ? value : int.tryParse(value?.toString() ?? '');
+
+  Set<int> _asIntSet(Object? value) {
+    if (value is! Iterable<Object?>) return {};
+    return {
+      for (final item in value)
+        if (_asInt(item) case final id?) id,
+    };
+  }
+
   static bool _same(Set<int> a, Set<int> b) =>
       a.length == b.length && a.containsAll(b);
+
+  @override
+  Future<void> close() {
+    final existing = _closeFuture;
+    if (existing != null) return existing;
+    final subscription = _previewSubscription;
+    _previewSubscription = null;
+    if (subscription != null) {
+      unawaited(subscription.cancel());
+    }
+    final closing = super.close();
+    _closeFuture = closing;
+    return closing;
+  }
 }
