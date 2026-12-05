@@ -179,6 +179,10 @@ void main() {
     addTearDown(cubit.close);
 
     cubit.insertCreated(const CatalogLookup(id: 77, name: 'New Unit'));
+    expect(
+      cubit.state.items,
+      contains(const CatalogLookup(id: 77, name: 'New Unit')),
+    );
     await cubit.load();
 
     expect(cubit.state.items, contains(const CatalogLookup(id: 77, name: 'New Unit')));
@@ -211,6 +215,8 @@ void main() {
       find.byType(AppEntityPicker<int>),
     );
     expect(rebuilt.selected, [5]);
+    rebuilt.onChanged([5]);
+    expect(changed, const CatalogLookup(id: 5, name: 'Existing'));
 
     pending.complete(const Right(QuickCreateResult(id: 44, name: 'New Brand')));
     await tester.pumpAndSettle();
