@@ -1195,15 +1195,8 @@ bool _sameValues<V>(List<V> a, List<V> b) {
   return true;
 }
 
-String _normalize(String input) {
-  return input
-      .toLowerCase()
-      .replaceAll('ـ', '')
-      .replaceAll(RegExp('[أإآ]'), 'ا')
-      .replaceAll('ى', 'ي')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
-}
+String _normalize(String input) =>
+    CatalogNameNormalizer.normalize(input);
 
 /// 0 تطابق كامل، 1 بداية، 2 جزء من الاسم، 3 جزء من الكود، 4 لا تطابق في الحقول الأساسية.
 int _matchScore<V>(AppEntityOption<V> o, String q) {
