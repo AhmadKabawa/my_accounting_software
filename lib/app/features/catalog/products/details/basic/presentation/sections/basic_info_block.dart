@@ -19,6 +19,7 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_lookup_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -75,8 +76,8 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
     return name == null ? null : CatalogLookup(id: id, name: name);
   }
 
-  Future<void> _changeType(CatalogLookup? value) async {
-    if (value == null || widget.scope.readOnly) return;
+  Future<void> _changeType(CatalogLookup value) async {
+    if (widget.scope.readOnly) return;
     final state = _sections.header.state;
     if (state.typeLocked || value.id == state.productTypeId) return;
     final confirmed = await showConfirmDialog(
@@ -146,17 +147,12 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
           ),
           SizedBox(height: context.ui.spacing.md),
           _pair(
-            BasicLookupField(
-              labelKey: ProductBasicKeys.productTypeLabel,
+            BasicProductTypeField(
               cubit: _types,
-              value: _selected(
-                _types.state.items,
-                state.productTypeId,
-                state.productTypeName,
-              ),
+              selectedId: state.productTypeId,
+              selectedName: state.productTypeName,
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
-              clearable: false,
               onChanged: _changeType,
             ),
             BasicBrandField(

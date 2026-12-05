@@ -9,6 +9,8 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -25,7 +27,7 @@ class _LookupRepository implements CatalogLookupRepository {
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
     CatalogLookupKind kind,
-  ) async => const Right([]);
+  ) async => Right(serverItems);
 
   @override
   Future<Either<Failure, LookupPage>> searchLookup(
@@ -108,6 +110,8 @@ void main() {
       final enabled = await pumpField(tester, cubit: cubit, canQuickAdd: true);
       expect(enabled.canQuickAdd, isTrue);
       expect(enabled.quickAdd, isNotNull);
+      expect(enabled.filters, hasLength(1));
+      expect(enabled.sorts, hasLength(2));
 
       final disabled = await pumpField(
         tester,
@@ -147,11 +151,8 @@ void main() {
     );
     expect(changed, isNull);
 
-    await tester.pump();
-    final updatedPicker = tester.widget<AppEntityPicker<int>>(
-      find.byType(AppEntityPicker<int>),
-    );
-    updatedPicker.onChanged([option!.value]);
+    // A callback captured before insertion must resolve from the latest Cubit state.
+    picker.onChanged([option!.value]);
     expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
   });
 
@@ -240,4 +241,177 @@ void main() {
       );
     },
   );
+
+  testWidgets('brand list scrolls to items beyond the first viewport', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final items = List.generate(
+      100,
+      (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
+    );
+    final cubit = createCubit(serverItems: items);
+    addTearDown(cubit.close);
+    await cubit.load();
+    await pumpField(tester, cubit: cubit, canQuickAdd: false);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ListView), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -10000));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Brand 99'), findsOneWidget);
+  });
+
+  testWidgets('open picker adapts from phone to desktop when resized', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final cubit = createCubit(
+      serverItems: const [CatalogLookup(id: 1, name: 'Brand One')],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    await pumpField(tester, cubit: cubit, canQuickAdd: false);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    expect(panel, findsOneWidget);
+    expect(tester.getSize(panel).width, closeTo(390, 1));
+
+    tester.view.physicalSize = const Size(1366, 900);
+    await tester.pumpAndSettle();
+    expect(panel, findsOneWidget);
+    expect(tester.getSize(panel).width, lessThan(800));
+
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(panel).width, closeTo(390, 1));
+    expect(find.byTooltip('Close'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(1366, 900);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+  });
+
+  testWidgets('product type picker selects one item with the shared pattern', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    final cubit = createCubit(
+      kind: CatalogLookupKind.productTypes,
+      serverItems: const [
+        CatalogLookup(id: 1, name: 'Type A', code: 'A'),
+        CatalogLookup(id: 2, name: 'Type B', code: 'B'),
+      ],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    CatalogLookup? changed;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicProductTypeField(
+            cubit: cubit,
+            selectedId: 1,
+            selectedName: 'Type A',
+            enabled: true,
+            readOnly: false,
+            onChanged: (value) => changed = value,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Type B'));
+    await tester.pumpAndSettle();
+
+    expect(changed, const CatalogLookup(id: 2, name: 'Type B', code: 'B'));
+  });
+
+  testWidgets('categories picker commits two categories and preserves names', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    final cubit = createCubit(
+      kind: CatalogLookupKind.categories,
+      serverItems: const [
+        CatalogLookup(id: 10, name: 'Clothing'),
+        CatalogLookup(id: 11, name: 'Shirts', parentId: 10),
+      ],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    Set<int>? changedIds;
+    Map<int, String>? changedNames;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicCategoriesField(
+            cubit: cubit,
+            selectedIds: const {},
+            selectedNames: const {},
+            knownCategories: const [],
+            primaryCategoryId: null,
+            readOnly: false,
+            onChanged: (ids, names) {
+              changedIds = ids;
+              changedNames = names;
+            },
+            onPrimaryChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clothing').first);
+    await tester.tap(find.text('Clothing › Shirts').first);
+    await tester.pumpAndSettle();
+    expect(changedIds, isNull);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(changedIds, {10, 11});
+    expect(changedNames, {10: 'Clothing', 11: 'Shirts'});
+  });
 }
