@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
@@ -177,6 +178,116 @@ void main() {
     },
   );
 
+  test('builds the complete size_groups and sizes payload', () async {
+    final cubit = SizesSectionCubit(
+      productId: 7,
+      repository: _SizesRepository([
+        _data(
+          groups: [_group(1), _group(2)],
+          sizes: [_size(11, 1), _size(22, 2)],
+          selectedGroups: const {1, 2},
+          selectedSizes: const {11, 22},
+        ),
+      ]),
+      scope: ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+      ),
+    );
+    await cubit.load();
+
+    final payload = cubit.buildPayload();
+
+    expect(payload.keys, containsAll(['size_groups', 'sizes']));
+    expect(payload['size_groups'], [
+      {'size_group_id': 1, 'is_default': true, 'sort_order': 0},
+      {'size_group_id': 2, 'is_default': false, 'sort_order': 1},
+    ]);
+    expect(payload['sizes'], [
+      {'size_id': 11, 'is_additional': false, 'sort_order': 0},
+      {'size_id': 22, 'is_additional': false, 'sort_order': 1},
+    ]);
+
+    await cubit.close();
+  });
+
+  test('dirty, discard, and onSaved update only the saved baseline', () async {
+    final cubit = SizesSectionCubit(
+      productId: 7,
+      repository: _SizesRepository([
+        _data(
+          groups: [_group(1), _group(2)],
+          sizes: [_size(11, 1), _size(22, 2)],
+          selectedGroups: const {1},
+          selectedSizes: const {11},
+        ),
+      ]),
+      scope: ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+      ),
+    );
+    await cubit.load();
+
+    cubit.toggleGroup(2, true);
+    cubit.toggleSize(22, true);
+    expect(cubit.isDirty, isTrue);
+    expect(cubit.dirtyChanges, 2);
+
+    cubit.discard();
+    expect(cubit.isDirty, isFalse);
+    expect(cubit.state.selectedGroupIds, {1});
+    expect(cubit.state.selectedSizeIds, {11});
+
+    cubit.toggleSize(22, true);
+    final submitted = cubit.buildPayload();
+    cubit.onSaved(
+      _saveResult(),
+      submittedPayload: submitted,
+    );
+    expect(cubit.isDirty, isFalse);
+
+    await cubit.close();
+  });
+
+  test('edits made during B-57 remain dirty after onSaved', () async {
+    final cubit = SizesSectionCubit(
+      productId: 7,
+      repository: _SizesRepository([
+        _data(
+          groups: [_group(1)],
+          sizes: [_size(11, 1), _size(12, 1), _size(13, 1)],
+          selectedGroups: const {1},
+          selectedSizes: const {11},
+        ),
+      ]),
+      scope: ProductDetailsScope(
+        productId: 7,
+        readOnly: false,
+        canManage: true,
+        registry: ProductDraftRegistry(),
+      ),
+    );
+    await cubit.load();
+
+    cubit.toggleSize(12, true);
+    final submitted = cubit.buildPayload();
+    cubit.toggleSize(13, true);
+    cubit.onSaved(
+      _saveResult(),
+      submittedPayload: submitted,
+    );
+
+    expect(cubit.state.selectedSizeIds, {11, 12, 13});
+    expect(cubit.isDirty, isTrue);
+
+    await cubit.close();
+  });
+
   test(
     'refreshes catalog options without resetting the dirty product draft',
     () async {
@@ -251,6 +362,19 @@ SizesSectionData _data({
   productTypeId: 1,
   genderIds: const {},
   suggestionLinks: suggestionLinks,
+);
+
+ProductDefinitionSaveResult _saveResult() => ProductDefinitionSaveResult(
+  productId: 7,
+  updatedAt: DateTime.utc(2026, 12, 4),
+  colorIdMap: const {},
+  variantIdMap: const {},
+  barcodeIdMap: const {},
+  generatedBarcodeMap: const {},
+  productImageIdMap: const {},
+  colorImageIdMap: const {},
+  appliedSections: const ['size_groups', 'sizes'],
+  storageCleanupPaths: const [],
 );
 
 ProductSizeGroup _group(int id) => ProductSizeGroup(
