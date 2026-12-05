@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 
 class ProductDetailsRuntime {
@@ -25,17 +26,20 @@ class ProductDetailsRuntime {
       events: events,
       cleanupStoragePaths: cleanupStoragePaths,
     );
+    previewSnapshots = ProductPreviewSnapshotStore(previewHub);
   }
 
   final ProductDraftRegistry registry;
   final ProductDetailsEvents events;
   final ProductPreviewHub previewHub;
+  late final ProductPreviewSnapshotStore previewSnapshots;
   late final ProductDetailsScope scope;
   late final ProductDraftCoordinatorCubit coordinator;
 
   Future<void> close() async {
     await coordinator.close();
     await events.close();
+    await previewSnapshots.close();
     await previewHub.close();
   }
 }

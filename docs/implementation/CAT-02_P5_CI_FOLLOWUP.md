@@ -45,3 +45,13 @@ Investigate the responsive test independently before treating P5 as fully verifi
 ## Merge record
 
 This PR was merged into `vscode` at the user's explicit request despite the known failing test. This is an integration decision, **not** a claim that CI is green or that the responsive-test defect is resolved. Keep the failure visible and address it in a follow-up branch/PR.
+
+
+## PR #78 — isolation remediation (2026-12-05)
+
+The ten-minute timeout was reproduced in the prior P5 integration run, but the log still does not identify the exact awaited operation. The root cause therefore remains **not proven**.
+
+On branch `fix/cat02-p6-preview-route-p5-ci-vscode` / PR #78, the one matrix test was split into 16 independent widget tests (4 widths × 2 text directions × 2 themes). Each case now receives a fresh repository, Cubit registration, scope, and preview hub, then explicitly tears down the widget, Cubit, and hub. All cases and assertions remain; no skip, reduced coverage, or timeout increase was introduced.
+
+Latest PR-head Flutter CI run: **pending** at the time of this update. P5 must remain unverified until the latest full-test shards complete successfully. A passing Format/Analyze job alone is insufficient.
+

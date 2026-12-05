@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -205,9 +206,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       ProductDraftCoordinatorState
     >(
       bloc: _coordinator,
-      builder: (context, _) => RepositoryProvider<ProductPreviewHub>.value(
-        value: _runtime.previewHub,
-        child: ProductDetailsPageContent(
+      builder: (context, _) =>
+          RepositoryProvider<ProductPreviewSnapshotStore>.value(
+            value: _runtime.previewSnapshots,
+            child: RepositoryProvider<ProductPreviewHub>.value(
+              value: _runtime.previewHub,
+              child: ProductDetailsPageContent(
           summary: summary,
           location: location,
           stage: stage,
@@ -228,8 +232,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             context,
             ProductDetailsNavigationMapper.locationForIssue(key),
           ),
-        ),
-      ),
+              ),
+            ),
+          ),
     );
   }
 }

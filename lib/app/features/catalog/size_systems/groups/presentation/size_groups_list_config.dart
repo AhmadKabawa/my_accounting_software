@@ -52,21 +52,26 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: SizeSystemsKeys.groupDeactivateMessage,
 );
 
-void _openSizes(
+Future<void> _openSizes(
   BuildContext? context,
   int systemId,
   SizeGroup group,
   SizeRouteContext? labels,
-) {
+) async {
   if (context == null) return;
-  context.go(
-    SizeSystemsRoutes.sizes(systemId, group.id),
-    extra: SizeRouteContext(
-      systemName: labels?.systemName,
-      groupName: group.name,
-      session: labels?.session,
-    ),
+  final extra = SizeRouteContext(
+    systemName: labels?.systemName,
+    groupName: group.name,
+    session: labels?.session,
   );
+  if (labels?.session != null) {
+    await context.push<void>(
+      SizeSystemsRoutes.sizes(systemId, group.id),
+      extra: extra,
+    );
+  } else {
+    context.go(SizeSystemsRoutes.sizes(systemId, group.id), extra: extra);
+  }
 }
 
 /// The groups of one system. [systemId] comes from the route path; [labels]

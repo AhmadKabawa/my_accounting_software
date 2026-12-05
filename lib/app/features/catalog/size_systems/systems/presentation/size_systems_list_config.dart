@@ -46,16 +46,21 @@ const _labels = CrudLabels(
   deactivateConfirmationMessage: SizeSystemsKeys.systemDeactivateMessage,
 );
 
-void _openGroups(
+Future<void> _openGroups(
   BuildContext? context,
   SizeSystem system,
   SizeRouteContext? labels,
-) {
+) async {
   if (context == null) return;
-  context.go(
-    SizeSystemsRoutes.groups(system.id),
-    extra: SizeRouteContext(systemName: system.name, session: labels?.session),
+  final extra = SizeRouteContext(
+    systemName: system.name,
+    session: labels?.session,
   );
+  if (labels?.session != null) {
+    await context.push<void>(SizeSystemsRoutes.groups(system.id), extra: extra);
+  } else {
+    context.go(SizeSystemsRoutes.groups(system.id), extra: extra);
+  }
 }
 
 CrudListConfig<

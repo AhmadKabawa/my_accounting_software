@@ -15,6 +15,7 @@ class SizeGroupSuggestionResolver {
   List<int> resolve({
     required Iterable<int> selectedGenderIds,
     required Iterable<SizeGroupSuggestionLink> links,
+    Map<int, String> groupNames = const {},
   }) {
     final rows = links.toList();
     final genders = selectedGenderIds.toSet().toList()..sort();
@@ -42,7 +43,11 @@ class SizeGroupSuggestionResolver {
     }
     return selected.toList()..sort((a, b) {
       final byOrder = (order[a] ?? 0).compareTo(order[b] ?? 0);
-      return byOrder == 0 ? a.compareTo(b) : byOrder;
+      if (byOrder != 0) return byOrder;
+      final byName = (groupNames[a] ?? '')
+          .toLowerCase()
+          .compareTo((groupNames[b] ?? '').toLowerCase());
+      return byName == 0 ? a.compareTo(b) : byName;
     });
   }
 }
