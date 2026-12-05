@@ -1,6 +1,10 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum ProductSizesKeys implements AppKey {
+  addGroup(
+    ar: 'إضافة مجموعة مركزية',
+    en: 'Add central group',
+  ),
   selectionTitle(
     ar: 'مجموعات ومقاسات المنتج',
     en: 'Product size groups and sizes',
