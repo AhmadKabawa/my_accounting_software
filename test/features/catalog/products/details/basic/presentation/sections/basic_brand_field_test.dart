@@ -9,6 +9,8 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -311,4 +313,102 @@ void main() {
     await tester.pumpAndSettle();
     expect(panel, findsNothing);
   });
+
+  testWidgets('product type picker selects one item with the shared pattern', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    final cubit = createCubit(
+      kind: CatalogLookupKind.productTypes,
+      serverItems: const [
+        CatalogLookup(id: 1, name: 'Type A', code: 'A'),
+        CatalogLookup(id: 2, name: 'Type B', code: 'B'),
+      ],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    CatalogLookup? changed;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicProductTypeField(
+            cubit: cubit,
+            selectedId: 1,
+            selectedName: 'Type A',
+            enabled: true,
+            readOnly: false,
+            onChanged: (value) => changed = value,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Type B'));
+    await tester.pumpAndSettle();
+
+    expect(changed, const CatalogLookup(id: 2, name: 'Type B', code: 'B'));
+  });
+
+  testWidgets('categories picker commits two categories and preserves names', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    final cubit = createCubit(
+      kind: CatalogLookupKind.categories,
+      serverItems: const [
+        CatalogLookup(id: 10, name: 'Clothing'),
+        CatalogLookup(id: 11, name: 'Shirts', parentId: 10),
+      ],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    Set<int>? changedIds;
+    Map<int, String>? changedNames;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicCategoriesField(
+            cubit: cubit,
+            selectedIds: const {},
+            selectedNames: const {},
+            primaryCategoryId: null,
+            readOnly: false,
+            onChanged: (ids, names) {
+              changedIds = ids;
+              changedNames = names;
+            },
+            onPrimaryChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clothing').first);
+    await tester.tap(find.text('Clothing › Shirts').first);
+    await tester.pumpAndSettle();
+    expect(changedIds, isNull);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(changedIds, {10, 11});
+    expect(changedNames, {10: 'Clothing', 11: 'Shirts'});
+  });
+
 }
