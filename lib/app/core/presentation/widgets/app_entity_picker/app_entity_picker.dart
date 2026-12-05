@@ -1127,6 +1127,7 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
               ),
             ),
           );
+        }
 
         final fieldBox =
             fieldKey.currentContext?.findRenderObject() as RenderBox?;
