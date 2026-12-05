@@ -150,6 +150,18 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (state.sizes.any(
+                      (size) =>
+                          size.groupId == group.id &&
+                          state.variantSizeIds.contains(size.id),
+                    ))
+                      Padding(
+                        padding: context.ui.padding.horizontal(AppSpacing.sm),
+                        child: AppText(
+                          ProductSizesKeys.usedGroup,
+                          type: AppTextType.bodySmall,
+                        ),
+                      ),
                     CheckboxListTile(
                       value: state.selectedGroupIds.contains(group.id),
                       onChanged:
