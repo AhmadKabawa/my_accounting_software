@@ -6,6 +6,11 @@ on:
       - fix/ci-hang-and-structure
     paths:
       - 'test/diagnostics/**'
+  pull_request:
+    branches:
+      - vscode
+    paths:
+      - 'test/diagnostics/**'
 
 permissions:
   contents: read
