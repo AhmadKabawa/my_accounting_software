@@ -13,6 +13,10 @@ void main() {
     final variants = VariantsPreviewSlice([
       {'variant_id': 10, 'size_id': 21},
     ]);
+    final latestIdentity = IdentityPreviewSlice({
+      'product_type_id': 4,
+      'gender_ids': [2],
+    });
     final identityReceived = snapshots.stream
         .where((slice) => slice is IdentityPreviewSlice)
         .cast<IdentityPreviewSlice>()
@@ -24,10 +28,14 @@ void main() {
 
     hub.publish(identity);
     hub.publish(variants);
+    hub.publish(latestIdentity);
 
     expect(await identityReceived, same(identity));
     expect(await variantsReceived, same(variants));
-    expect(snapshots.latest<IdentityPreviewSlice>(), same(identity));
+    expect(
+      snapshots.latest<IdentityPreviewSlice>(),
+      same(latestIdentity),
+    );
     expect(snapshots.latest<VariantsPreviewSlice>(), same(variants));
 
     await snapshots.close();
