@@ -180,6 +180,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   final GlobalKey _fieldKey = GlobalKey();
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
+  late final ValueNotifier<AppEntityPicker<T>> _pickerWidget;
 
   Map<String, Set<String>> _filterState = <String, Set<String>>{};
   String? _sortId;
@@ -191,18 +192,21 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   void initState() {
     super.initState();
+    _pickerWidget = ValueNotifier<AppEntityPicker<T>>(widget);
     _scheduleDefaultIfEmpty();
   }
 
   @override
   void didUpdateWidget(covariant AppEntityPicker<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _pickerWidget.value = widget;
     _scheduleDefaultIfEmpty();
   }
 
   @override
   void dispose() {
     _extra.dispose();
+    _pickerWidget.dispose();
     super.dispose();
   }
 
@@ -253,22 +257,25 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   }
 
   Widget _panel(_AppEntityLayout layout) {
-    return _AppEntityPanel<T>(
-      picker: widget,
-      initialSelected: _selected,
-      extraOptions: _extra,
-      filterState: _filterState,
-      sortId: _sortId,
-      sortDescending: _sortDescending,
-      layout: layout,
-      onFilterStateChanged: (value) => _filterState = value,
-      onSortChanged: (id, descending) {
-        _sortId = id;
-        _sortDescending = descending;
-      },
-      onOptionAdded: (option) {
-        _extra.value = <AppEntityOption<T>>[..._extra.value, option];
-      },
+    return ValueListenableBuilder<AppEntityPicker<T>>(
+      valueListenable: _pickerWidget,
+      builder: (context, picker, _) => _AppEntityPanel<T>(
+        picker: picker,
+        initialSelected: _selected,
+        extraOptions: _extra,
+        filterState: _filterState,
+        sortId: _sortId,
+        sortDescending: _sortDescending,
+        layout: layout,
+        onFilterStateChanged: (value) => _filterState = value,
+        onSortChanged: (id, descending) {
+          _sortId = id;
+          _sortDescending = descending;
+        },
+        onOptionAdded: (option) {
+          _extra.value = <AppEntityOption<T>>[..._extra.value, option];
+        },
+      ),
     );
   }
 
