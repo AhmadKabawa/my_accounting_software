@@ -141,12 +141,17 @@ void main() {
       }
     }
 
+    debugPrint('[colors] matrix done');
     await tester.pumpWidget(const SizedBox.shrink());
+    debugPrint('[colors] unmounted');
     // Let BlocBuilder finish cancelling its state subscription before the
     // Cubit closes its own stream subscription to the preview hub.
     await Future<void>.delayed(Duration.zero);
+    debugPrint('[colors] after delayed');
     final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
     await cubit.close().timeout(const Duration(seconds: 15));
+    debugPrint('[colors] cubit closed');
     await hub.close().timeout(const Duration(seconds: 15));
+    debugPrint('[colors] hub closed');
   });
 }
