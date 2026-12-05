@@ -230,9 +230,7 @@ void main() {
       rebuilt.onChanged([5]);
       expect(changed, const CatalogLookup(id: 5, name: 'Existing'));
 
-      pending.complete(
-        Right(QuickCreateResult(id: 44, name: 'New Brand')),
-      );
+      pending.complete(Right(QuickCreateResult(id: 44, name: 'New Brand')));
       await tester.pumpAndSettle();
       expect((await addFuture)?.value, 44);
       expect(

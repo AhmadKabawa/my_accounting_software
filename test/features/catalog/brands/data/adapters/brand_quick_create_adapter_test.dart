@@ -98,9 +98,7 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    final result = await adapter.create(
-      QuickCreateDraft(name: 'افاق للتجاره'),
-    );
+    final result = await adapter.create(QuickCreateDraft(name: 'افاق للتجاره'));
 
     expect(result.getOrElse(() => throw StateError('expected result')).id, 3);
     expect(repository.createCalls, 0);
@@ -212,9 +210,7 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    final result = await adapter.create(
-      QuickCreateDraft(name: 'New Brand'),
-    );
+    final result = await adapter.create(QuickCreateDraft(name: 'New Brand'));
 
     expect(
       result.swap().getOrElse(() => throw StateError('expected failure')),
