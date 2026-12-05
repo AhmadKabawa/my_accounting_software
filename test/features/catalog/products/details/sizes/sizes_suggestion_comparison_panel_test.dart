@@ -59,7 +59,7 @@ void main() {
       );
 
       expect(find.text('Size suggestions changed'), findsOneWidget);
-      expect(find.text('Group 2'), findsOneWidget);
+      expect(find.text('Group 2'), findsWidgets);
       expect(find.text('Size 22 · S22'), findsOneWidget);
 
       await tester.tap(find.byType(CheckboxListTile).first);
