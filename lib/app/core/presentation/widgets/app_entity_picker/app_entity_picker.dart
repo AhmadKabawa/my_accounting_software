@@ -3,42 +3,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-
-/// نقاط التكيف. مؤقتاً مطابقة لقيم ScreenEngine الحالية (600 / 1200).
-/// TODO(integration): استبدالها بـ ScreenEngine عند الربط.
-/// المواصفة تذكر 900 للتابلت، وهذا قرار مفتوح يجب حسمه قبل الربط.
-class AppEntityBreakpoints {
-  AppEntityBreakpoints._();
-
-  static const double tablet = 600;
-  static const double desktop = 1200;
-}
-
-/// نص مؤقت. يجب نقله إلى نظام الترجمة (AppKey) قبل الإصدار.
-class _AppEntityStrings {
-  const _AppEntityStrings();
-
-  final String placeholder = 'اختر';
-  final String searchHint = 'ابحث...';
-  final String empty = 'لا توجد عناصر بعد';
-  final String noResults = 'لا توجد نتائج مطابقة';
-  final String retry = 'إعادة المحاولة';
-  final String filters = 'فلاتر';
-  final String clearFilters = 'مسح الفلاتر';
-  final String sort = 'ترتيب';
-  final String sortDefault = 'الترتيب الافتراضي';
-  final String sortDirection = 'تبديل الاتجاه';
-  final String clear = 'مسح';
-  final String clearAll = 'مسح الكل';
-  final String selectVisible = 'تحديد الظاهر';
-  final String selectedWord = 'محدد';
-  final String inactive = 'غير فعال';
-  final String done = 'تم';
-  final String cancel = 'إلغاء';
-  final String close = 'إغلاق';
-}
-
-const _AppEntityStrings _s = _AppEntityStrings();
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/message_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 
 /// طريقة الاختيار.
 enum AppEntitySelectionMode { single, multi }
@@ -151,7 +121,8 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.onLoadMore,
     this.onSearchChanged,
     this.searchDebounce = const Duration(milliseconds: 300),
-    this.unknownItemLabel = 'عنصر غير متوفر',
+    this.unknownItemLabel,
+    this.inactiveItemLabelKey,
   }) : assert(
          maxSelected == null || selectionMode == AppEntitySelectionMode.multi,
          'maxSelected يصلح للاختيار المتعدد فقط',
@@ -197,7 +168,8 @@ class AppEntityPicker<T> extends StatefulWidget {
   final Duration searchDebounce;
 
   /// يظهر عندما تشير قيمة محفوظة إلى عنصر لم يعد موجوداً.
-  final String unknownItemLabel;
+  final String? unknownItemLabel;
+  final AppKey? inactiveItemLabelKey;
 
   @override
   State<AppEntityPicker<T>> createState() => _AppEntityPickerState<T>();
@@ -274,7 +246,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           useSafeArea: true,
           showDragHandle: true,
           builder: (_) => SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.88,
+            height: context.ui.screen.height(rate: 0.88),
             child: _panel(layout),
           ),
         );
@@ -315,8 +287,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   Widget build(BuildContext context) {
     final picker = widget;
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final text = context.ui.theme.textTheme;
+    final scheme = context.ui.theme.colors;
     final interactive = widget.enabled && !widget.readOnly;
     final hasError = widget.errorText != null;
 
@@ -335,57 +307,57 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           children: [
             if (label != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(label, style: text.labelLarge),
+                padding: context.ui.padding.only(bottom: AppSpacing.xs),
+                child: Text(label, style: context.ui.text.of(AppTextType.labelLarge)),
               ),
             InkWell(
               key: _fieldKey,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.ui.radius.md,
               onTap: interactive ? _open : null,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                constraints: const BoxConstraints(minHeight: 52),
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
+                constraints: AppComponentSize.large.constraints(context, isWidth: false),
+                padding: context.ui.padding.directional(start: AppSpacing.smMd, end: AppSpacing.xs, top: AppSpacing.xs, bottom: AppSpacing.xs),
                 decoration: BoxDecoration(
                   color: widget.enabled
                       ? scheme.surface
                       : scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.ui.radius.md,
                   border: Border.all(
                     color: hasError ? scheme.error : scheme.outline,
-                    width: hasError ? 2 : 1,
+                    width: (hasError ? AppBorderWidth.thick : AppBorderWidth.thin).of(context),
                   ),
                 ),
                 child: Row(
                   children: [
-                    Expanded(child: _valueView(all, text, scheme)),
+                    Expanded(child: _valueView(context, all, scheme)),
                     if (widget.isLoading)
-                      const Padding(
-                        padding: EdgeInsetsDirectional.only(end: 4),
+                      Padding(
+                        padding: context.ui.padding.directional(end: AppSpacing.xs),
                         child: SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          width: context.ui.icon.size(AppIconSize.sm),
+                          height: context.ui.icon.size(AppIconSize.sm),
+                          child: CircularProgressIndicator(strokeWidth: AppBorderWidth.thick.of(context)),
                         ),
                       ),
                     if (canClear)
                       IconButton(
-                        tooltip: _s.clear,
-                        icon: const Icon(Icons.close),
+                        tooltip: CatalogUiKeys.clearSelection.tr(context: context),
+                        icon: const AppIcon(AppIcons.close),
                         onPressed: () => _commit(<T>[]),
                       ),
                     if (interactive)
-                      Icon(Icons.expand_more, color: scheme.onSurfaceVariant),
+                      AppIcon(AppIcons.expand, color: scheme.onSurfaceVariant),
                   ],
                 ),
               ),
             ),
             if (hasError || widget.helperText != null)
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: 12, top: 6),
+                padding: context.ui.padding.directional(start: AppSpacing.smMd, top: AppSpacing.xs),
                 child: Text(
                   widget.errorText ?? widget.helperText!,
-                  style: text.bodySmall?.copyWith(
+                  style: context.ui.text.of(AppTextType.bodySmall)?.copyWith(
                     color: hasError ? scheme.error : scheme.onSurfaceVariant,
                   ),
                 ),
@@ -396,43 +368,40 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     );
   }
 
-  Widget _valueView(
-    List<AppEntityOption<T>> all,
-    TextTheme text,
-    ColorScheme scheme,
-  ) {
+  Widget _valueView(BuildContext context, List<AppEntityOption<T>> all, ColorScheme scheme) {
     final selected = _selected;
     if (selected.isEmpty) {
       return Text(
-        widget.hint ?? _s.placeholder,
-        style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        widget.hint ?? CatalogUiKeys.chooseOption.tr(context: context),
+        style: context.ui.text.of(AppTextType.bodyLarge)?.copyWith(color: scheme.onSurfaceVariant),
         overflow: TextOverflow.ellipsis,
       );
     }
     if (widget.selectionMode == AppEntitySelectionMode.single) {
       final option = _findOption(selected.first, all);
-      final suffix = option != null && !option.isActive
-          ? ' · ${_s.inactive}'
+      final inactiveLabel = widget.inactiveItemLabelKey?.tr(context: context);
+      final suffix = option != null && !option.isActive && inactiveLabel != null
+          ? ' · $inactiveLabel'
           : '';
       return Text(
-        '${option?.label ?? widget.unknownItemLabel}$suffix',
-        style: text.bodyLarge,
+        '${option?.label ?? widget.unknownItemLabel ?? CommonKeys.noValue.tr(context: context)}$suffix',
+        style: context.ui.text.of(AppTextType.bodyLarge),
         overflow: TextOverflow.ellipsis,
       );
     }
     final labels = <String>[
       for (final v in selected)
-        _findOption(v, all)?.label ?? widget.unknownItemLabel,
+        _findOption(v, all)?.label ?? widget.unknownItemLabel ?? CommonKeys.noValue.tr(context: context),
     ];
     final rest = labels.length - 2;
     return Wrap(
-      spacing: 6,
-      runSpacing: 4,
+      spacing: context.ui.spacing.xs,
+      runSpacing: context.ui.spacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          '${selected.length} ${_s.selectedWord}',
-          style: text.labelLarge?.copyWith(color: scheme.primary),
+          '${selected.length} ${CatalogUiKeys.selected.tr(context: context)}',
+          style: context.ui.text.of(AppTextType.labelLarge)?.copyWith(color: scheme.primary),
         ),
         for (final l in labels.take(2)) _MiniChip(label: l),
         if (rest > 0) _MiniChip(label: '+$rest'),
@@ -515,7 +484,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = context.ui.theme.textTheme;
     return ValueListenableBuilder<List<AppEntityOption<T>>>(
       valueListenable: widget.extraOptions,
       builder: (context, extra, _) {
@@ -524,10 +493,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(text),
+            _header(),
             _toolbar(),
-            if (_filtersOpen) _filtersSection(text),
-            if (_multi) _selectionBar(text, all, visible),
+            if (_filtersOpen) _filtersSection(),
+            if (_multi) _selectionBar(all, visible),
             Expanded(child: _body(all, visible)),
             if (_multi) _footer(),
           ],
@@ -536,20 +505,20 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     );
   }
 
-  Widget _header(TextTheme text) {
+  Widget _header() {
     return Row(
       children: [
         Expanded(
           child: Text(
             _picker.label ?? _picker.hint ?? '',
-            style: text.titleMedium,
+            style: context.ui.text.of(AppTextType.titleMedium),
             overflow: TextOverflow.ellipsis,
           ),
         ),
         if (widget.layout != _AppEntityLayout.phone)
           IconButton(
-            tooltip: _s.close,
-            icon: const Icon(Icons.close),
+            tooltip: MessageKeys.close.tr(context: context),
+            icon: const AppIcon(AppIcons.close),
             onPressed: () => Navigator.of(context).pop<List<T>>(null),
           ),
       ],
@@ -561,7 +530,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final sorts = _picker.sorts ?? <AppEntitySort<T>>[];
     final active = _activeFilterCount;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const context.ui.padding.only(bottom: AppSpacing.sm),
       child: Row(
         children: [
           Expanded(
@@ -570,17 +539,17 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               onChanged: _onQueryChanged,
               decoration: InputDecoration(
                 isDense: true,
-                hintText: _s.searchHint,
-                prefixIcon: const Icon(Icons.search),
+                hintText: CatalogUiKeys.search.tr(context: context),
+                prefixIcon: const AppIcon(AppIcons.search),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: _s.clear,
-                        icon: const Icon(Icons.close),
+                        tooltip: CatalogUiKeys.clearSelection.tr(context: context),
+                        icon: const AppIcon(AppIcons.close),
                         onPressed: _clearQuery,
                       ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.ui.radius.md,
                 ),
               ),
             ),
@@ -588,7 +557,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           if (_canQuickAdd)
             IconButton(
               tooltip: _picker.quickAdd!.label,
-              icon: const Icon(Icons.add),
+              icon: const AppIcon(AppIcons.add),
               onPressed: _quickAdd,
             ),
           if (filters.isNotEmpty)
@@ -596,28 +565,28 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               isLabelVisible: active > 0,
               label: Text('$active'),
               child: IconButton(
-                tooltip: _s.filters,
+                tooltip: CatalogUiKeys.filters.tr(context: context),
                 isSelected: _filtersOpen,
-                icon: const Icon(Icons.tune),
+                icon: const AppIcon(AppIcons.filter),
                 onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
               ),
             ),
           if (sorts.isNotEmpty)
             PopupMenuButton<String>(
-              tooltip: _s.sort,
-              icon: const Icon(Icons.sort),
+              tooltip: CatalogUiKeys.sortBy.tr(context: context),
+              icon: const AppIcon(AppIcons.sort),
               onSelected: _selectSort,
               itemBuilder: (_) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(value: '', child: Text(_s.sortDefault)),
+                PopupMenuItem<String>(value: '', child: Text(CatalogUiKeys.restoreDefaultSort.tr(context: context))),
                 for (final s in sorts)
                   PopupMenuItem<String>(value: s.id, child: Text(s.label)),
               ],
             ),
           if (sorts.isNotEmpty && _sortId != null)
             IconButton(
-              tooltip: _s.sortDirection,
-              icon: Icon(
-                _sortDescending ? Icons.arrow_downward : Icons.arrow_upward,
+              tooltip: CatalogUiKeys.sortDirection.tr(context: context),
+              icon: AppIcon(
+                _sortDescending ? AppIcons.sortDescending : AppIcons.sortAscending,
               ),
               onPressed: _toggleDirection,
             ),
@@ -626,25 +595,25 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     );
   }
 
-  Widget _filtersSection(TextTheme text) {
-    final scheme = Theme.of(context).colorScheme;
+  Widget _filtersSection() {
+    final scheme = context.ui.theme.colors;
     final filters = _picker.filters ?? <AppEntityFilter<T>>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final f in filters)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const context.ui.padding.only(bottom: AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   f.label,
-                  style: text.labelMedium?.copyWith(
+                  style: context.ui.text.of(AppTextType.labelMedium)?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.ui.spacing.xs),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -665,20 +634,19 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               onPressed: _clearFilters,
-              child: Text(_s.clearFilters),
+              child: Text(CatalogUiKeys.clearAll.tr(context: context)),
             ),
           ),
-        const Divider(height: 16),
+        Divider(height: 16),
       ],
     );
   }
 
   Widget _selectionBar(
-    TextTheme text,
     List<AppEntityOption<T>> all,
     List<AppEntityOption<T>> visible,
   ) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = context.ui.theme.colors;
     final max = _picker.maxSelected;
     final remaining = max == null
         ? visible.length
@@ -688,7 +656,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       visible.where((o) => o.isActive && !_draft.contains(o.value)).length,
     );
     final countLabel = max == null
-        ? '${_draft.length} ${_s.selectedWord}'
+        ? '${_draft.length} ${CatalogUiKeys.selected.tr(context: context)}'
         : '${_draft.length} / $max';
 
     return Column(
@@ -699,30 +667,30 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             Expanded(
               child: Text(
                 countLabel,
-                style: text.labelLarge?.copyWith(color: scheme.primary),
+                style: context.ui.text.of(AppTextType.labelLarge)?.copyWith(color: scheme.primary),
               ),
             ),
             if (selectableVisible > 0)
               TextButton(
                 onPressed: () => _selectVisible(visible),
-                child: Text('${_s.selectVisible} ($selectableVisible)'),
+                child: Text('${CatalogUiKeys.selectPage.tr(context: context)} ($selectableVisible)'),
               ),
             if (_draft.isNotEmpty)
-              TextButton(onPressed: _clearDraft, child: Text(_s.clearAll)),
+              TextButton(onPressed: _clearDraft, child: Text(CatalogUiKeys.clearAll.tr(context: context))),
           ],
         ),
         if (_draft.isNotEmpty)
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 96),
+            constraints: const BoxConstraints(maxHeight: AppComponentSize.medium.of(context) * 2),
             child: SingleChildScrollView(
               child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: context.ui.spacing.xs,
+                runSpacing: context.ui.spacing.xs,
                 children: [
                   for (final v in _draft)
                     InputChip(
                       label: Text(
-                        _findOption(v, all)?.label ?? _picker.unknownItemLabel,
+                        _findOption(v, all)?.label ?? _picker.unknownItemLabel ?? CommonKeys.noValue.tr(context: context),
                       ),
                       onDeleted: () => _removeDraft(v),
                     ),
@@ -730,7 +698,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               ),
             ),
           ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.ui.spacing.sm),
       ],
     );
   }
@@ -743,11 +711,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       if (_picker.loadError != null) {
         return _StatusView(
           message: _picker.loadError!,
-          actionLabel: _s.retry,
+          actionLabel: CatalogUiKeys.retry.tr(context: context),
           onAction: _picker.onRetry,
         );
       }
-      return _StatusView(message: _s.empty);
+      return _StatusView(message: CatalogUiKeys.emptyTitle.tr(context: context));
     }
 
     final trimmed = _query.trim();
@@ -756,7 +724,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         trimmed.isNotEmpty &&
         !all.any((o) => _normalize(o.label) == _normalize(trimmed));
     if (visible.isEmpty && !canAddNew) {
-      return _StatusView(message: _s.noResults);
+      return _StatusView(message: CatalogUiKeys.noOptions.tr(context: context));
     }
 
     final count = visible.length + (canAddNew ? 1 : 0);
@@ -776,8 +744,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         itemBuilder: (context, index) {
           if (index < visible.length) return _optionRow(visible[index]);
           if (index < count) return _addNewRow(trimmed);
-          return const Padding(
-            padding: EdgeInsets.all(12),
+          return Padding(
+            padding: context.ui.padding.all(AppSpacing.smMd),
             child: Center(child: CircularProgressIndicator()),
           );
         },
@@ -786,8 +754,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   }
 
   Widget _optionRow(AppEntityOption<T> o) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final text = context.ui.theme.textTheme;
+    final scheme = context.ui.theme.colors;
     final selected = _draft.contains(o.value);
     final disabled = !selected && (!o.isActive || _maxReached);
     final single = _picker.selectionMode == AppEntitySelectionMode.single;
@@ -800,11 +768,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       selectedColor: scheme.onPrimaryContainer,
       onTap: disabled ? null : () => _toggle(o),
       leading: single
-          ? Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-            )
+          ? (selected ? const AppIcon(AppIcons.check, tone: AppIconTone.primary) : null)
           : IgnorePointer(
               child: Checkbox(
                 value: selected,
@@ -813,28 +777,28 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             ),
       title: Text(
         o.label,
-        style: text.bodyLarge,
+        style: context.ui.text.of(AppTextType.bodyLarge),
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: subtitle == null
           ? null
           : Text(
               subtitle,
-              style: text.bodySmall,
+              style: context.ui.text.of(AppTextType.bodySmall),
               overflow: TextOverflow.ellipsis,
             ),
-      trailing: o.isActive
+      trailing: o.isActive || _picker.inactiveItemLabelKey == null
           ? null
           : Text(
-              _s.inactive,
-              style: text.labelSmall?.copyWith(color: scheme.error),
+              _picker.inactiveItemLabelKey!.tr(context: context),
+              style: context.ui.text.of(AppTextType.labelSmall).copyWith(color: scheme.error),
             ),
     );
   }
 
   Widget _addNewRow(String name) {
     return ListTile(
-      leading: const Icon(Icons.add),
+      leading: const AppIcon(AppIcons.add),
       title: Text('${_picker.quickAdd!.label}: $name'),
       onTap: _quickAdd,
     );
@@ -842,19 +806,19 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _footer() {
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const context.ui.padding.only(top: AppSpacing.smMd),
       child: Row(
         children: [
           const Spacer(),
           TextButton(
             onPressed: () => Navigator.of(context).pop<List<T>>(null),
-            child: Text(_s.cancel),
+            child: Text(CommonKeys.cancel.tr(context: context)),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: context.ui.spacing.sm),
           FilledButton(
             onPressed: () =>
                 Navigator.of(context).pop<List<T>>(List<T>.of(_draft)),
-            child: Text(_s.done),
+            child: Text(CatalogUiKeys.done.tr(context: context)),
           ),
         ],
       ),
@@ -1007,17 +971,17 @@ class _MiniChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
+    final scheme = context.ui.theme.colors;
+    final text = context.ui.theme.textTheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const context.ui.padding.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: context.ui.radius.sm,
       ),
       child: Text(
         label,
-        style: text.labelMedium,
+        style: context.ui.text.of(AppTextType.labelMedium),
         overflow: TextOverflow.ellipsis,
       ),
     );
@@ -1033,21 +997,21 @@ class _StatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final text = context.ui.theme.textTheme;
+    final scheme = context.ui.theme.colors;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const context.ui.padding.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               message,
               textAlign: TextAlign.center,
-              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              style: context.ui.text.of(AppTextType.bodyMedium).copyWith(color: scheme.onSurfaceVariant),
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: context.ui.spacing.smMd),
               OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
@@ -1064,20 +1028,14 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
   final Rect anchor;
   final WidgetBuilder builder;
 
-  static const double _margin = 8;
-  static const double _maxHeight = 480;
-  static const double _minHeight = 160;
-  static const double _minWidth = 360;
-  static const double _maxWidth = 520;
-
-  @override
+    @override
   Color? get barrierColor => null;
 
   @override
   bool get barrierDismissible => true;
 
   @override
-  String? get barrierLabel => _s.close;
+  String? get barrierLabel => MessageKeys.close.tr();
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 150);
@@ -1088,21 +1046,20 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    final screen = MediaQuery.sizeOf(context);
-    final spaceBelow = screen.height - anchor.bottom - _margin;
-    final spaceAbove = anchor.top - _margin;
-    final openBelow = spaceBelow >= _maxHeight || spaceBelow >= spaceAbove;
-    final available = openBelow ? spaceBelow : spaceAbove;
-    final height = math.max(_minHeight, math.min(_maxHeight, available));
-
-    final maxWidth = math.max(0.0, screen.width - _margin * 2);
-    final preferred = math.max(anchor.width, _minWidth);
-    final width = math.min(math.min(maxWidth, preferred), _maxWidth);
-    final left = math.min(
-      math.max(anchor.left, _margin),
-      screen.width - width - _margin,
-    );
-    final top = openBelow ? anchor.bottom + 4 : anchor.top - 4 - height;
+    final screen = context.ui.screen.size;
+    final margin = context.ui.spacing.sm;
+    final maxPanelHeight = context.ui.screen.height(rate: 0.72);
+    final spaceBelow = screen.height - anchor.bottom - margin;
+    final spaceAbove = anchor.top - margin;
+    final openBelow = spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+    final available = math.max(0.0, openBelow ? spaceBelow : spaceAbove);
+    final height = math.min(maxPanelHeight, available);
+    final availableWidth = math.max(0.0, screen.width - margin * 2);
+    final preferredWidth = math.max(anchor.width, AppComponentSize.detailsPanelWidth.of(context));
+    final width = math.min(availableWidth, math.min(preferredWidth, AppComponentSize.formDialogWidth.of(context)));
+    final left = math.min(math.max(anchor.left, margin), screen.width - width - margin);
+    final gap = context.ui.spacing.xs;
+    final top = openBelow ? anchor.bottom + gap : anchor.top - gap - height;
 
     return Stack(
       children: [
@@ -1112,12 +1069,12 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
           width: width,
           height: height,
           child: Material(
-            elevation: 8,
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(16),
+            elevation: AppElevation.lg.of(context),
+            color: context.ui.theme.colors.surface,
+            borderRadius: context.ui.radius.xl,
             clipBehavior: Clip.antiAlias,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const context.ui.padding.all(AppSpacing.md),
               child: builder(context),
             ),
           ),
@@ -1138,7 +1095,7 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
 }
 
 _AppEntityLayout _layoutOf(BuildContext context) {
-  final width = MediaQuery.sizeOf(context).width;
+  final width = context.ui.screen.size.width;
   if (width < AppEntityBreakpoints.tablet) return _AppEntityLayout.phone;
   if (width < AppEntityBreakpoints.desktop) return _AppEntityLayout.tablet;
   return _AppEntityLayout.desktop;
