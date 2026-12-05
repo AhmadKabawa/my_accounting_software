@@ -95,7 +95,10 @@ class BasicCategoriesField extends StatelessWidget {
     bloc: cubit,
     builder: (context, state) {
       final options = _pathOptions(state.items, selectedNames);
-      final selectedPrimary = options.where(
+      final selectedOptions = options
+          .where((item) => selectedIds.contains(item.id))
+          .toList(growable: false);
+      final selectedPrimary = selectedOptions.where(
         (item) => item.id == primaryCategoryId,
       );
       return Column(
@@ -178,7 +181,7 @@ class BasicCategoriesField extends StatelessWidget {
           ),
           SizedBox(height: context.ui.spacing.sm),
           SearchableDropdown<CatalogLookup>(
-            options: options,
+            options: selectedOptions,
             labelKey: ProductBasicKeys.primaryCategoryLabel,
             optionLabel: (item) => item.name,
             value: selectedPrimary.isEmpty ? null : selectedPrimary.first,
