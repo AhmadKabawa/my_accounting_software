@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(committed, isNull);
-    expect(find.text('2 selected'), findsOneWidget);
+    expect(find.text('2 Selected'), findsOneWidget);
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
