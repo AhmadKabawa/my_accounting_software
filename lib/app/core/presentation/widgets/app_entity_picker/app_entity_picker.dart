@@ -534,12 +534,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        if (widget.layout != _AppEntityLayout.phone)
-          IconButton(
-            tooltip: MessageKeys.close.tr(context: context),
-            icon: const AppIcon(AppIcons.close),
-            onPressed: () => Navigator.of(context).pop<List<T>>(null),
-          ),
+        IconButton(
+          tooltip: MessageKeys.close.tr(context: context),
+          icon: const AppIcon(AppIcons.close),
+          onPressed: () => Navigator.of(context).pop<List<T>>(null),
+        ),
       ],
     );
   }
@@ -1113,6 +1112,7 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
                 width: constraints.maxWidth,
                 height: height,
                 child: Material(
+                  key: const ValueKey<String>('app-entity-picker-panel'),
                   color: context.ui.theme.colors.surface,
                   borderRadius: context.ui.radius.xl,
                   clipBehavior: Clip.antiAlias,
@@ -1175,6 +1175,7 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
               width: width,
               height: height,
               child: Material(
+                key: const ValueKey<String>('app-entity-picker-panel'),
                 elevation: AppElevation.lg.of(context),
                 color: context.ui.theme.colors.surface,
                 borderRadius: context.ui.radius.xl,
