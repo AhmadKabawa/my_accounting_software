@@ -26,7 +26,7 @@ While saving, the dialog disables Cancel, disables barrier dismissal and prevent
 - Duplicate lookup is a single server-side name query, not a page-by-page scan.
 - An active exact normalized match is returned as the existing brand.
 - An inactive exact normalized match returns a specific failure; it is never selected automatically.
-- A database duplicate failure is translated to a clear brand-specific message.
+- A database duplicate failure (`BrandDuplicateFailure`) is translated to a clear brand-specific message.
 
 ## Selection consistency
 
