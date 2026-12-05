@@ -117,8 +117,8 @@ class BasicBrandField extends StatelessWidget {
     for (final item in items) {
       if (item.id == id) return item;
     }
-    if (id == selectedId && selectedName != null) {
-      return CatalogLookup(id: id, name: selectedName!);
+    if (id == selectedId) {
+      return CatalogLookup(id: id, name: selectedName ?? '');
     }
     return null;
   }
