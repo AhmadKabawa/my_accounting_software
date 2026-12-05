@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/routing/catalog_route_paths.dart';
 import 'package:accounting_software/app/core/routing/catalog_size_management_route.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
@@ -38,6 +39,7 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
                 productId: widget.scope.productId ?? 0,
                 repository: sl<SizesRepository>(),
                 scope: widget.scope,
+                previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
               ),
             )
             as SizesSectionCubit;
