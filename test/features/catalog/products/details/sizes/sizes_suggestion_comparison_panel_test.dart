@@ -34,16 +34,21 @@ void main() {
         previewSnapshots: snapshots,
       );
       await cubit.load();
-      final comparisonVisible = cubit.stream.firstWhere(
-        (state) => state.showSuggestionComparison,
-      );
       hub.publish(
         IdentityPreviewSlice({
           'product_type_id': 2,
           'gender_ids': [5],
         }),
       );
-      await comparisonVisible;
+      await pumpEventQueue().timeout(
+        const Duration(seconds: 5),
+        onTimeout: () => throw StateError(
+          'Suggestion comparison state was not emitted within 5 seconds.',
+        ),
+      );
+      expect(cubit.state.showSuggestionComparison, isTrue);
+      expect(cubit.state.proposedGroupIds, {2});
+      expect(cubit.state.proposedSizeIds, {22});
 
       await tester.pumpWidget(
         buildTestApp(
