@@ -77,9 +77,8 @@ class BasicBrandField extends StatelessWidget {
             AppEntitySort<int>(
               id: 'brand_name',
               label: ProductBasicKeys.brandSortName.tr(context: context),
-              compare: (a, b) => a.label.toLowerCase().compareTo(
-                b.label.toLowerCase(),
-              ),
+              compare: (a, b) =>
+                  a.label.toLowerCase().compareTo(b.label.toLowerCase()),
             ),
             AppEntitySort<int>(
               id: 'brand_code',

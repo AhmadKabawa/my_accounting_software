@@ -1147,10 +1147,7 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
             spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
         final available = math.max(0.0, openBelow ? spaceBelow : spaceAbove);
         final height = math.min(maxPanelHeight, available);
-        final availableWidth = math.max(
-          0.0,
-          constraints.maxWidth - margin * 2,
-        );
+        final availableWidth = math.max(0.0, constraints.maxWidth - margin * 2);
         final preferredWidth = math.max(
           anchor.width,
           AppComponentSize.detailsPanelWidth.of(context),
