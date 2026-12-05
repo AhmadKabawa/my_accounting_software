@@ -1099,13 +1099,20 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
       builder: (context, constraints) {
         final layout = _layoutOf(context);
         if (layout == _AppEntityLayout.phone) {
-          final height = constraints.maxHeight * 0.88;
-          return Align(
-            alignment: Alignment.bottomCenter,
-            child: SizedBox(
-              width: constraints.maxWidth,
-              height: height,
-              child: Material(
+          final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+          final availableHeight = math.max(
+            0.0,
+            constraints.maxHeight - bottomInset,
+          );
+          final height = availableHeight * 0.88;
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: constraints.maxWidth,
+                height: height,
+                child: Material(
                 color: context.ui.theme.colors.surface,
                 borderRadius: context.ui.radius.xl,
                 clipBehavior: Clip.antiAlias,
