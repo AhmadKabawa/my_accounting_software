@@ -34,11 +34,15 @@ class ProductPreviewSnapshotStore {
   Future<void> close() {
     final existing = _closeFuture;
     if (existing != null) return existing;
-    final subscription = _subscription;
-    _subscription = null;
-    if (subscription != null) unawaited(subscription.cancel());
-    final closing = _controller.close();
+    final closing = _close();
     _closeFuture = closing;
     return closing;
+  }
+
+  Future<void> _close() async {
+    final subscription = _subscription;
+    _subscription = null;
+    if (subscription != null) await subscription.cancel();
+    await _controller.close();
   }
 }
