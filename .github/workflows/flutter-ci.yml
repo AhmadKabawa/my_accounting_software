@@ -85,7 +85,7 @@ jobs:
         if: steps.commit-format.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run flutter-ci.yml --ref "$GITHUB_REF_NAME"
+        run: gh workflow run flutter-ci.yml --ref "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
 
   quality:
     name: Format and analyze
