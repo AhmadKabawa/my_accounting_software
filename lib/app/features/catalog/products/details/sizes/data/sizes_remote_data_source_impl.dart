@@ -177,6 +177,31 @@ class SizesRemoteDataSourceImpl implements SizesRemoteDataSource {
     );
   }
 
+  @override
+  Future<ApiResult<List<SizeGroupSuggestionLink>>> getSuggestionLinks(
+    int productTypeId,
+  ) async {
+    final result = await _rows(ProductSizesEndpoint.typeGroups, {
+      'select': 'size_group_id,gender_id,sort_order',
+      'product_type_id': 'eq.$productTypeId',
+      'order': 'sort_order.asc,id.asc',
+    });
+    if (result case ApiFailure<List<Map<String, dynamic>>>(:final exception)) {
+      return ApiFailure<List<SizeGroupSuggestionLink>>(exception);
+    }
+    final links = (result as ApiSuccess<List<Map<String, dynamic>>>).data
+        .map(
+          (row) => SizeGroupSuggestionLink(
+            sizeGroupId: _int(row['size_group_id']) ?? 0,
+            genderId: _int(row['gender_id']),
+            sortOrder: _int(row['sort_order']) ?? 0,
+          ),
+        )
+        .where((link) => link.sizeGroupId > 0)
+        .toList(growable: false);
+    return ApiSuccess(links);
+  }
+
   static int? _int(Object? value) {
     if (value is int) return value;
     if (value is num) return value.toInt();
