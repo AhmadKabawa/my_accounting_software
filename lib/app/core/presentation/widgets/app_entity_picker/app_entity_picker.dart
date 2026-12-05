@@ -286,7 +286,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final picker = widget;
         final scheme = context.ui.theme.colors;
     final interactive = widget.enabled && !widget.readOnly;
     final hasError = widget.errorText != null;
