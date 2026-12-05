@@ -129,10 +129,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(
-        of: find.byType(ListTile),
-        matching: find.text('Gamma'),
-      ),
+      find.descendant(of: find.byType(ListTile), matching: find.text('Gamma')),
       findsOneWidget,
     );
     expect(find.text('Alpha'), findsNothing);
