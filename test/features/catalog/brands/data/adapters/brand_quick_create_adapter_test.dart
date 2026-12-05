@@ -80,7 +80,7 @@ void main() {
     );
 
     final result = await adapter.create(
-      const QuickCreateDraft(name: 'New Brand'),
+      QuickCreateDraft(name: 'New Brand'),
     );
 
     expect(result.getOrElse(() => throw StateError('expected result')).id, 9);
