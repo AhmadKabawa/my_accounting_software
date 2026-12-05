@@ -147,16 +147,18 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
           ),
           SizedBox(height: context.ui.spacing.md),
           _pair(
-            AppEntityPicker<int>(
+            BlocBuilder<BasicLookupCubit, BasicLookupState>(
+              bloc: _types,
+              builder: (context, typeLookupState) => AppEntityPicker<int>(
               options: [
-                for (final item in _types.state.items)
+                for (final item in typeLookupState.items)
                   AppEntityOption<int>(
                     value: item.id,
                     label: item.name,
                     code: item.code,
                   ),
                 if (state.productTypeId > 0 &&
-                    !_types.state.items.any(
+                    !typeLookupState.items.any(
                       (item) => item.id == state.productTypeId,
                     ))
                   AppEntityOption<int>(
@@ -172,8 +174,8 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
               clearable: false,
-              isLoading: _types.state.status == BasicLookupStatus.loading,
-              loadError: _types.state.failure?.messageKey.tr(
+              isLoading: typeLookupState.status == BasicLookupStatus.loading,
+              loadError: typeLookupState.failure?.messageKey.tr(
                 context: context,
               ),
               onRetry: widget.scope.readOnly ? null : _types.load,
@@ -227,12 +229,13 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                 if (values.isEmpty) return;
                 _changeType(
                   _selected(
-                    _types.state.items,
+                    typeLookupState.items,
                     values.first,
                     state.productTypeName,
                   ),
                 );
               },
+              ),
             ),
             BasicBrandField(
               cubit: _brands,
