@@ -74,8 +74,19 @@ class _SizesSelectionBlockState extends State<SizesSelectionBlock> {
       }
       if (state.status != SizesLoadStatus.ready) return const SizedBox.shrink();
 
+      final suggestionOrder = {
+        for (var index = 0; index < state.suggestedGroupIds.length; index++)
+          state.suggestedGroupIds[index]: index,
+      };
       final groups = [...state.groups]
         ..sort((a, b) {
+          final aOrder = suggestionOrder[a.id];
+          final bOrder = suggestionOrder[b.id];
+          if (aOrder != null && bOrder != null) {
+            return aOrder.compareTo(bOrder);
+          }
+          if (aOrder != null) return -1;
+          if (bOrder != null) return 1;
           final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
           return byName == 0 ? a.id.compareTo(b.id) : byName;
         });
