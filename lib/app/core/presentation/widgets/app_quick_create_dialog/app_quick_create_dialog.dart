@@ -111,7 +111,7 @@ class _AppQuickCreateDialogState extends State<AppQuickCreateDialog> {
     final dialogWidth = math.min(
       AppComponentSize.formDialogWidth.of(context),
       availableWidth,
-    );
+    ).toDouble();
     return PopScope<QuickCreateResult>(
       canPop: !_saving,
       child: AlertDialog(
