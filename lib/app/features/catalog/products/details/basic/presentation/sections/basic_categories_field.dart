@@ -96,9 +96,6 @@ class BasicCategoriesField extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (state.failure != null)
-                // The parent block owns the full-width error banner.
-                const SizedBox.shrink(),
               AppEntityPicker<int>(
                 options: [
                   for (final item in options)
