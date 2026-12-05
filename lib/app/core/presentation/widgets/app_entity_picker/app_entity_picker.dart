@@ -247,7 +247,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       result = await Navigator.of(context).push<List<T>>(
         _AppEntityAdaptiveRoute<T>(
           fieldKey: _fieldKey,
-          builder: (context, layout) => _panel(layout),
+          builder: (context) => _panel(),
         ),
       );
     } finally {
@@ -256,7 +256,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     if (result != null && mounted) _commit(result);
   }
 
-  Widget _panel(_AppEntityLayout layout) {
+  Widget _panel() {
     return ValueListenableBuilder<AppEntityPicker<T>>(
       valueListenable: _pickerWidget,
       builder: (context, picker, _) => _AppEntityPanel<T>(
@@ -266,7 +266,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         filterState: _filterState,
         sortId: _sortId,
         sortDescending: _sortDescending,
-        layout: layout,
         onFilterStateChanged: (value) => _filterState = value,
         onSortChanged: (id, descending) {
           _sortId = id;
@@ -446,7 +445,6 @@ class _AppEntityPanel<T> extends StatefulWidget {
     required this.filterState,
     required this.sortId,
     required this.sortDescending,
-    required this.layout,
     required this.onFilterStateChanged,
     required this.onSortChanged,
     required this.onOptionAdded,
@@ -458,7 +456,6 @@ class _AppEntityPanel<T> extends StatefulWidget {
   final Map<String, Set<String>> filterState;
   final String? sortId;
   final bool sortDescending;
-  final _AppEntityLayout layout;
   final ValueChanged<Map<String, Set<String>>> onFilterStateChanged;
   final void Function(String? id, bool descending) onSortChanged;
   final ValueChanged<AppEntityOption<T>> onOptionAdded;
@@ -1081,7 +1078,7 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
   _AppEntityAdaptiveRoute({required this.fieldKey, required this.builder});
 
   final GlobalKey fieldKey;
-  final Widget Function(BuildContext context, _AppEntityLayout layout) builder;
+  final WidgetBuilder builder;
 
   @override
   Color? get barrierColor => null;
@@ -1127,7 +1124,7 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
                     top: false,
                     child: Padding(
                       padding: context.ui.padding.all(AppSpacing.md),
-                      child: builder(context, layout),
+                      child: builder(context),
                     ),
                   ),
                 ),
@@ -1189,7 +1186,7 @@ class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
                 clipBehavior: Clip.antiAlias,
                 child: Padding(
                   padding: context.ui.padding.all(AppSpacing.md),
-                  child: builder(context, layout),
+                  child: builder(context),
                 ),
               ),
             ),
