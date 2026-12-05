@@ -289,7 +289,12 @@ void main() {
     await cubit.load();
     await pumpField(tester, cubit: cubit, canQuickAdd: false);
 
-    await tester.tap(find.byType(AppEntityPicker<int>));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
     await tester.pumpAndSettle();
     final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
@@ -378,6 +383,7 @@ void main() {
             cubit: cubit,
             selectedIds: const {},
             selectedNames: const {},
+            knownCategories: const [],
             primaryCategoryId: null,
             readOnly: false,
             onChanged: (ids, names) {
