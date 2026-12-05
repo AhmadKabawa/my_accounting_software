@@ -134,4 +134,65 @@ void main() {
     );
     expect(find.text('Alpha'), findsNothing);
   });
+  testWidgets('server query callback owns filtering and sorting', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    String? query;
+    Map<String, Set<String>>? filters;
+    String? sortId;
+    AppEntitySortDirection? direction;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'Alpha'),
+              AppEntityOption<int>(value: 2, label: 'Beta'),
+            ],
+            label: 'Remote lookup',
+            onChanged: (_) {},
+            onQueryChanged: (q, f, sort, order) {
+              query = q;
+              filters = f;
+              sortId = sort;
+              direction = order;
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Gamma');
+    await tester.pumpAndSettle();
+
+    expect(query, 'Gamma');
+    expect(filters, isEmpty);
+    expect(sortId, isNull);
+    expect(direction, AppEntitySortDirection.ascending);
+    // Remote results are authoritative; local text filtering is disabled.
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsOneWidget);
+  });
+
+  test('option exposes its original entity data to filter predicates', () {
+    final entity = <String, Object?>{'name': 'Alpha', 'rank': 7};
+    final option = AppEntityOption<int>(
+      value: 1,
+      label: 'Alpha',
+      data: entity,
+    );
+
+    expect(option.data, same(entity));
+  });
+
 }
