@@ -270,6 +270,8 @@ void main() {
     expect(cubit.isDirty, isFalse);
 
     await cubit.close();
+    await snapshots.close();
+    await hub.close();
   });
 
   test('edits made during B-57 remain dirty after onSaved', () async {
@@ -307,6 +309,8 @@ void main() {
     expect(cubit.isDirty, isTrue);
 
     await cubit.close();
+    await snapshots.close();
+    await hub.close();
   });
 
   test(
