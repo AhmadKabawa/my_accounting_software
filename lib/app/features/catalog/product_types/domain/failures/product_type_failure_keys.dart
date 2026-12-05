@@ -13,6 +13,14 @@ enum ProductTypeFailureKeys implements AppKey {
     ar: 'رمز نوع المنتج مستخدم مسبقاً. اختر رمزاً آخر.',
     en: 'This product type code is already in use. Choose another code.',
   ),
+  quickCreateNameRequired(
+    ar: 'أدخل اسم نوع المنتج.',
+    en: 'Enter a product type name.',
+  ),
+  quickCreateCodeInvalid(
+    ar: 'رمز نوع المنتج غير صالح. استخدم أحرفاً إنجليزية صغيرة وأرقاماً وشرطات، وبحد أقصى 50 حرفاً.',
+    en: 'Invalid product type code. Use lowercase English letters, numbers and hyphens, up to 50 characters.',
+  ),
   inactiveDuplicate(
     ar: 'يوجد نوع منتج مطابق لكنه موقوف. أعد تفعيله من شاشة أنواع المنتجات قبل اختياره.',
     en: 'A matching product type exists but is inactive. Reactivate it in Product Types before selecting it.',
