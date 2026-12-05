@@ -27,7 +27,7 @@ class _LookupRepository implements CatalogLookupRepository {
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
     CatalogLookupKind kind,
-  ) async => const Right([]);
+  ) async => Right(serverItems);
 
   @override
   Future<Either<Failure, LookupPage>> searchLookup(
