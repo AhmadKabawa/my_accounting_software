@@ -35,7 +35,7 @@ env:
 jobs:
   quality-push-format:
     name: Format and commit (push only)
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -44,7 +44,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref }}
+          ref: ${{ github.ref }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -71,7 +71,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add lib test
             git commit -m "style: apply Dart formatting [skip ci]"
-            git push origin HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}
+            git push
           else
             echo "Dart formatting is already clean."
           fi
