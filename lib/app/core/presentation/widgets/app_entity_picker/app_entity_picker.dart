@@ -287,8 +287,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   Widget build(BuildContext context) {
     final picker = widget;
-    final text = context.ui.theme.textTheme;
-    final scheme = context.ui.theme.colors;
+        final scheme = context.ui.theme.colors;
     final interactive = widget.enabled && !widget.readOnly;
     final hasError = widget.errorText != null;
 
@@ -357,7 +356,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                 padding: context.ui.padding.directional(start: AppSpacing.smMd, top: AppSpacing.xs),
                 child: Text(
                   widget.errorText ?? widget.helperText!,
-                  style: context.ui.text.of(AppTextType.bodySmall)?.copyWith(
+                  style: context.ui.text.of(AppTextType.bodySmall).copyWith(
                     color: hasError ? scheme.error : scheme.onSurfaceVariant,
                   ),
                 ),
@@ -373,7 +372,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     if (selected.isEmpty) {
       return Text(
         widget.hint ?? CatalogUiKeys.chooseOption.tr(context: context),
-        style: context.ui.text.of(AppTextType.bodyLarge)?.copyWith(color: scheme.onSurfaceVariant),
+        style: context.ui.text.of(AppTextType.bodyLarge).copyWith(color: scheme.onSurfaceVariant),
         overflow: TextOverflow.ellipsis,
       );
     }
@@ -401,7 +400,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       children: [
         Text(
           '${selected.length} ${CatalogUiKeys.selected.tr(context: context)}',
-          style: context.ui.text.of(AppTextType.labelLarge)?.copyWith(color: scheme.primary),
+          style: context.ui.text.of(AppTextType.labelLarge).copyWith(color: scheme.primary),
         ),
         for (final l in labels.take(2)) _MiniChip(label: l),
         if (rest > 0) _MiniChip(label: '+$rest'),
@@ -484,8 +483,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.ui.theme.textTheme;
-    return ValueListenableBuilder<List<AppEntityOption<T>>>(
+        return ValueListenableBuilder<List<AppEntityOption<T>>>(
       valueListenable: widget.extraOptions,
       builder: (context, extra, _) {
         final all = _mergeOptions(_picker.options, extra);
@@ -530,7 +528,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final sorts = _picker.sorts ?? <AppEntitySort<T>>[];
     final active = _activeFilterCount;
     return Padding(
-      padding: const context.ui.padding.only(bottom: AppSpacing.sm),
+      padding: context.ui.padding.only(bottom: AppSpacing.sm),
       child: Row(
         children: [
           Expanded(
@@ -603,13 +601,13 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       children: [
         for (final f in filters)
           Padding(
-            padding: const context.ui.padding.only(bottom: AppSpacing.sm),
+            padding: context.ui.padding.only(bottom: AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   f.label,
-                  style: context.ui.text.of(AppTextType.labelMedium)?.copyWith(
+                  style: context.ui.text.of(AppTextType.labelMedium).copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -667,7 +665,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             Expanded(
               child: Text(
                 countLabel,
-                style: context.ui.text.of(AppTextType.labelLarge)?.copyWith(color: scheme.primary),
+                style: context.ui.text.of(AppTextType.labelLarge).copyWith(color: scheme.primary),
               ),
             ),
             if (selectableVisible > 0)
@@ -754,8 +752,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   }
 
   Widget _optionRow(AppEntityOption<T> o) {
-    final text = context.ui.theme.textTheme;
-    final scheme = context.ui.theme.colors;
+        final scheme = context.ui.theme.colors;
     final selected = _draft.contains(o.value);
     final disabled = !selected && (!o.isActive || _maxReached);
     final single = _picker.selectionMode == AppEntitySelectionMode.single;
@@ -806,7 +803,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _footer() {
     return Padding(
-      padding: const context.ui.padding.only(top: AppSpacing.smMd),
+      padding: context.ui.padding.only(top: AppSpacing.smMd),
       child: Row(
         children: [
           const Spacer(),
@@ -972,9 +969,8 @@ class _MiniChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ui.theme.colors;
-    final text = context.ui.theme.textTheme;
-    return Container(
-      padding: const context.ui.padding.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        return Container(
+      padding: context.ui.padding.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
         borderRadius: context.ui.radius.sm,
@@ -997,11 +993,10 @@ class _StatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = context.ui.theme.textTheme;
-    final scheme = context.ui.theme.colors;
+        final scheme = context.ui.theme.colors;
     return Center(
       child: Padding(
-        padding: const context.ui.padding.all(AppSpacing.lg),
+        padding: context.ui.padding.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1074,7 +1069,7 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
             borderRadius: context.ui.radius.xl,
             clipBehavior: Clip.antiAlias,
             child: Padding(
-              padding: const context.ui.padding.all(AppSpacing.md),
+              padding: context.ui.padding.all(AppSpacing.md),
               child: builder(context),
             ),
           ),
@@ -1095,10 +1090,11 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
 }
 
 _AppEntityLayout _layoutOf(BuildContext context) {
-  final width = context.ui.screen.size.width;
-  if (width < AppEntityBreakpoints.tablet) return _AppEntityLayout.phone;
-  if (width < AppEntityBreakpoints.desktop) return _AppEntityLayout.tablet;
-  return _AppEntityLayout.desktop;
+  return switch (context.ui.screen.type) {
+    ScreenType.mobile => _AppEntityLayout.phone,
+    ScreenType.tablet => _AppEntityLayout.tablet,
+    ScreenType.desktop => _AppEntityLayout.desktop,
+  };
 }
 
 List<AppEntityOption<V>> _mergeOptions<V>(
