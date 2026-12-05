@@ -703,34 +703,47 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final countLabel = max == null
         ? '${_draft.length} ${CatalogUiKeys.selected.tr(context: context)}'
         : '${_draft.length} / $max';
+    final counter = Text(
+      countLabel,
+      style: context.ui.text
+          .of(AppTextType.labelLarge)
+          .copyWith(color: scheme.primary),
+    );
+    final actions = <Widget>[
+      if (selectableVisible > 0)
+        TextButton(
+          onPressed: () => _selectVisible(visible),
+          child: Text(
+            '${CatalogUiKeys.selectPage.tr(context: context)} ($selectableVisible)',
+          ),
+        ),
+      if (_draft.isNotEmpty)
+        TextButton(
+          onPressed: _clearDraft,
+          child: Text(CatalogUiKeys.clearAll.tr(context: context)),
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                countLabel,
-                style: context.ui.text
-                    .of(AppTextType.labelLarge)
-                    .copyWith(color: scheme.primary),
+        if (context.ui.screen.isMobile) ...[
+          counter,
+          if (actions.isNotEmpty)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Wrap(
+                spacing: context.ui.spacing.xs,
+                children: actions,
               ),
             ),
-            if (selectableVisible > 0)
-              TextButton(
-                onPressed: () => _selectVisible(visible),
-                child: Text(
-                  '${CatalogUiKeys.selectPage.tr(context: context)} ($selectableVisible)',
-                ),
-              ),
-            if (_draft.isNotEmpty)
-              TextButton(
-                onPressed: _clearDraft,
-                child: Text(CatalogUiKeys.clearAll.tr(context: context)),
-              ),
-          ],
-        ),
+        ] else
+          Row(
+            children: [
+              Expanded(child: counter),
+              ...actions,
+            ],
+          ),
         if (_draft.isNotEmpty)
           ConstrainedBox(
             constraints: BoxConstraints(
