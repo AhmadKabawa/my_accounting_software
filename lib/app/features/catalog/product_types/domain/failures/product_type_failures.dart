@@ -16,8 +16,7 @@ class ProductTypeDuplicateFailure extends Failure {
     : super(messageKey: ProductTypeFailureKeys.duplicate, statusCode: 409);
 }
 
-class ProductTypeInactiveDuplicateFailure extends Failure
-{
+class ProductTypeInactiveDuplicateFailure extends Failure {
   const ProductTypeInactiveDuplicateFailure()
     : super(
         messageKey: ProductTypeFailureKeys.inactiveDuplicate,

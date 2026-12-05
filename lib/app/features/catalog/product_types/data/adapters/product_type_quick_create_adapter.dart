@@ -95,9 +95,6 @@ class ProductTypeQuickCreateAdapter implements QuickCreateContract {
     return 'product-type-$suffix';
   }
 
-  QuickCreateResult _result(ProductType value) => QuickCreateResult(
-    id: value.id,
-    name: value.name,
-    code: value.code,
-  );
+  QuickCreateResult _result(ProductType value) =>
+      QuickCreateResult(id: value.id, name: value.name, code: value.code);
 }

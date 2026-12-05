@@ -105,20 +105,23 @@ void main() {
     expect(repository.createdDraft?.code, 'new-type');
   });
 
-  test('returns Arabic normalized duplicate for alef, ya and ta marbuta', () async {
-    final repository = _ProductTypesRepository(
-      items: [_productType(name: 'آفاق هدى مدرسة')],
-    );
-    final adapter = ProductTypeQuickCreateAdapter(repository: repository);
+  test(
+    'returns Arabic normalized duplicate for alef, ya and ta marbuta',
+    () async {
+      final repository = _ProductTypesRepository(
+        items: [_productType(name: 'آفاق هدى مدرسة')],
+      );
+      final adapter = ProductTypeQuickCreateAdapter(repository: repository);
 
-    final result = await adapter.create(
-      QuickCreateDraft(name: 'افاق هدي مدرسه'),
-    );
+      final result = await adapter.create(
+        QuickCreateDraft(name: 'افاق هدي مدرسه'),
+      );
 
-    expect(result.getOrElse(() => throw StateError('expected result')).id, 1);
-    expect(repository.getCalls, 1);
-    expect(repository.createCalls, 0);
-  });
+      expect(result.getOrElse(() => throw StateError('expected result')).id, 1);
+      expect(repository.getCalls, 1);
+      expect(repository.createCalls, 0);
+    },
+  );
 
   test('rejects an inactive normalized duplicate', () async {
     final repository = _ProductTypesRepository(
@@ -166,9 +169,7 @@ void main() {
     final repository = _ProductTypesRepository(createFailure: failure);
     final adapter = ProductTypeQuickCreateAdapter(repository: repository);
 
-    final result = await adapter.create(
-      QuickCreateDraft(name: 'New Type'),
-    );
+    final result = await adapter.create(QuickCreateDraft(name: 'New Type'));
 
     expect(
       result.swap().getOrElse(() => throw StateError('expected failure')),

@@ -79,9 +79,7 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    final result = await adapter.create(
-      QuickCreateDraft(name: 'New Brand'),
-    );
+    final result = await adapter.create(QuickCreateDraft(name: 'New Brand'));
 
     expect(result.getOrElse(() => throw StateError('expected result')).id, 9);
     expect(repository.createCalls, 1);
