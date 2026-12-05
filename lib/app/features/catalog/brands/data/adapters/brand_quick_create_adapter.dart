@@ -11,7 +11,6 @@ import 'package:accounting_software/app/features/catalog/brands/domain/entity/br
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/failures/brand_failures.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/failures/brand_failure_keys.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/usecase/create_brand_use_case.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/usecase/get_brands_use_case.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/utility/brand_slug_from.dart';
@@ -35,20 +34,23 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
       return Left(ValidationFailure(messageKey: BrandFailureKeys.nameRequired));
     }
 
-    final existing = await _findDuplicate(name);
-    final duplicate = existing.fold<Brand?>(
-      (failure) => null,
-      (brand) => brand,
-    );
-    if (existing.isLeft()) {
-      return existing.fold((failure) => Left(failure), (_) => Left(UnexpectedFailure()));
+    final duplicateResult = await _findDuplicate(name);
+    if (duplicateResult.isLeft()) {
+      return duplicateResult.fold(
+        (failure) => Left(failure),
+        (_) => Left(UnexpectedFailure()),
+      );
     }
+    final duplicate = duplicateResult.getOrElse(() => null);
     if (duplicate != null) return Right(_result(duplicate));
 
     final enteredCode = draft.code?.trim();
-    if (enteredCode != null && enteredCode.isNotEmpty && !Slug.isValid(enteredCode)) {
+    if (enteredCode != null &&
+        enteredCode.isNotEmpty &&
+        !Slug.isValid(enteredCode)) {
       return Left(ValidationFailure(messageKey: BrandFailureKeys.slugInvalid));
     }
+
     final generated = brandSlugFrom(name);
     final slug = enteredCode?.isNotEmpty == true
         ? enteredCode!
@@ -87,8 +89,7 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
         .nextInt(0x100000000)
         .toRadixString(16)
         .padLeft(8, '0');
-    final slug = 'brand-$suffix';
-    return slug;
+    return 'brand-$suffix';
   }
 
   QuickCreateResult _result(Brand brand) =>
