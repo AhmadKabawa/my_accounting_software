@@ -115,7 +115,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
   full-tests:
-    if: !(github.event_name == 'workflow_dispatch' && inputs.test_target != '')
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_target != '') }}
     name: Full tests (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -162,7 +162,7 @@ jobs:
 
   targeted-test:
     name: Targeted test
-    if: github.event_name == 'workflow_dispatch' && inputs.test_target != ''
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_target != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
