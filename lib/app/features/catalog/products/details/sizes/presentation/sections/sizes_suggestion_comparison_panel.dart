@@ -101,7 +101,9 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     child: AppText.raw('${size.name} · ${size.code}'),
                   ),
-                  subtitle: AppText.raw(_groupName(size.groupId)),
+                  subtitle: state.variantSizeIds.contains(size.id)
+                      ? AppText(ProductSizesKeys.usedSize)
+                      : AppText.raw(_groupName(size.groupId)),
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                 ),
