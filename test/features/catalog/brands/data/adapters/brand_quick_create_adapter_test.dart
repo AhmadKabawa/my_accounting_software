@@ -147,6 +147,7 @@ void main() {
     );
 
     expect(result.isLeft(), isTrue);
+    expect(repository.getCalls, 0);
     expect(repository.createCalls, 0);
   });
 
