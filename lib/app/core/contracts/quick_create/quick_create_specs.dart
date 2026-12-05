@@ -43,4 +43,7 @@ abstract final class QuickCreateSpecs {
     nameLabelKey: 'producttypes.nameLabel',
     codeLabelKey: 'producttypes.codeLabel',
   );
+
+  /// Every enabled specification; keep this list in sync when adding one.
+  static const values = <QuickCreateSpec>[brand, productType];
 }
