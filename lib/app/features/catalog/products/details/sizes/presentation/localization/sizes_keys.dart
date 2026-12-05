@@ -5,6 +5,14 @@ enum ProductSizesKeys implements AppKey {
     ar: 'إضافة مجموعة مركزية',
     en: 'Add central group',
   ),
+  noGroupsAvailableTitle(
+    ar: 'لا توجد مجموعات مقاسات متاحة',
+    en: 'No size groups available',
+  ),
+  noGroupsAvailableDescription(
+    ar: 'أنشئ مجموعة مقاسات من الإدارة المركزية ثم ارجع إلى المنتج لاختيارها.',
+    en: 'Create a size group in central management, then return here to select it.',
+  ),
   selectionTitle(
     ar: 'مجموعات ومقاسات المنتج',
     en: 'Product size groups and sizes',
