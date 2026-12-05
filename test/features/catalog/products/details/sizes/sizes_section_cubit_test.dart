@@ -133,14 +133,15 @@ void main() {
     'variant preview protects selected sizes from removal',
     () async {
       final hub = ProductPreviewHub();
+      hub.publish(VariantsPreviewSlice([{'size_id': 11}]));
       final cubit = SizesSectionCubit(
         productId: 7,
         repository: _SizesRepository([
           _data(
             groups: [_group(1)],
-            sizes: [_size(11, 1)],
+            sizes: [_size(11, 1), _size(12, 1)],
             selectedGroups: const {1},
-            selectedSizes: const {11},
+            selectedSizes: const {11, 12},
           ),
         ]),
         scope: ProductDetailsScope(
@@ -152,15 +153,18 @@ void main() {
         ),
       );
       await cubit.load();
-      hub.publish(VariantsPreviewSlice([{'size_id': 11}]));
+      hub.publish(VariantsPreviewSlice([
+        {'size_id': 11},
+        {'size_id': 12},
+      ]));
       await Future<void>.delayed(Duration.zero);
 
       cubit.toggleSize(11, false);
       cubit.toggleGroup(1, false);
 
       expect(cubit.state.selectedGroupIds, {1});
-      expect(cubit.state.selectedSizeIds, {11});
-      expect(cubit.state.variantSizeIds, {11});
+      expect(cubit.state.selectedSizeIds, {11, 12});
+      expect(cubit.state.variantSizeIds, {11, 12});
 
       await cubit.close();
       await hub.close();
