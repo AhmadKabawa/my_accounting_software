@@ -61,9 +61,7 @@ void main() {
         direction: TextDirection.ltr,
         home: Scaffold(
           body: AppEntityPicker<int>(
-            options: const [
-              AppEntityOption<int>(value: 1, label: 'One'),
-            ],
+            options: const [AppEntityOption<int>(value: 1, label: 'One')],
             label: 'Test picker',
             onChanged: (_) {},
           ),
@@ -133,5 +131,4 @@ void main() {
     expect(find.text('Gamma'), findsOneWidget);
     expect(find.text('Alpha'), findsNothing);
   });
-
 }

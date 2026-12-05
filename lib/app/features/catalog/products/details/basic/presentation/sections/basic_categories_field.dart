@@ -88,118 +88,109 @@ class BasicCategoriesField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<BasicLookupCubit, BasicLookupState>(
-        bloc: cubit,
-        builder: (context, state) {
-          final options = _pathOptions(state.items, selectedNames);
-          final selectedPrimary = options.where(
-            (item) => item.id == primaryCategoryId,
-          );
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppEntityPicker<int>(
-                options: [
-                  for (final item in options)
-                    AppEntityOption<int>(
-                      value: item.id,
-                      label: item.name,
-                      code: item.code,
-                      subtitle: item.parentId == null
-                          ? ProductBasicKeys.categoryTopLevel.tr(
-                              context: context,
-                            )
-                          : ProductBasicKeys.categorySubcategory.tr(
-                              context: context,
-                            ),
-                    ),
-                ],
-                selectionMode: AppEntitySelectionMode.multi,
-                selected: selectedIds.toList(growable: false),
-                hint: ProductBasicKeys.categoriesChooseHint.tr(
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<BasicLookupCubit, BasicLookupState>(
+    bloc: cubit,
+    builder: (context, state) {
+      final options = _pathOptions(state.items, selectedNames);
+      final selectedPrimary = options.where(
+        (item) => item.id == primaryCategoryId,
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppEntityPicker<int>(
+            options: [
+              for (final item in options)
+                AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
+                  subtitle: item.parentId == null
+                      ? ProductBasicKeys.categoryTopLevel.tr(context: context)
+                      : ProductBasicKeys.categorySubcategory.tr(
+                          context: context,
+                        ),
+                ),
+            ],
+            selectionMode: AppEntitySelectionMode.multi,
+            selected: selectedIds.toList(growable: false),
+            hint: ProductBasicKeys.categoriesChooseHint.tr(context: context),
+            readOnly: readOnly,
+            clearable: true,
+            isLoading: state.status == BasicLookupStatus.loading,
+            loadError: state.failure?.messageKey.tr(context: context),
+            onRetry: readOnly ? null : cubit.load,
+            onSearchChanged: readOnly ? null : cubit.search,
+            filters: [
+              AppEntityFilter<int>(
+                id: 'category_level',
+                label: ProductBasicKeys.categoryHierarchyFilter.tr(
                   context: context,
                 ),
-                readOnly: readOnly,
-                clearable: true,
-                isLoading: state.status == BasicLookupStatus.loading,
-                loadError: state.failure?.messageKey.tr(context: context),
-                onRetry: readOnly ? null : cubit.load,
-                onSearchChanged: readOnly ? null : cubit.search,
-                filters: [
-                  AppEntityFilter<int>(
-                    id: 'category_level',
-                    label: ProductBasicKeys.categoryHierarchyFilter.tr(
+                values: [
+                  AppEntityFilterValue<int>(
+                    id: 'top_level',
+                    label: ProductBasicKeys.categoryTopLevel.tr(
                       context: context,
                     ),
-                    values: [
-                      AppEntityFilterValue<int>(
-                        id: 'top_level',
-                        label: ProductBasicKeys.categoryTopLevel.tr(
+                    matches: (option) =>
+                        option.subtitle ==
+                        ProductBasicKeys.categoryTopLevel.tr(context: context),
+                  ),
+                  AppEntityFilterValue<int>(
+                    id: 'subcategory',
+                    label: ProductBasicKeys.categorySubcategory.tr(
+                      context: context,
+                    ),
+                    matches: (option) =>
+                        option.subtitle ==
+                        ProductBasicKeys.categorySubcategory.tr(
                           context: context,
                         ),
-                        matches: (option) =>
-                            option.subtitle ==
-                            ProductBasicKeys.categoryTopLevel.tr(
-                              context: context,
-                            ),
-                      ),
-                      AppEntityFilterValue<int>(
-                        id: 'subcategory',
-                        label: ProductBasicKeys.categorySubcategory.tr(
-                          context: context,
-                        ),
-                        matches: (option) =>
-                            option.subtitle ==
-                            ProductBasicKeys.categorySubcategory.tr(
-                              context: context,
-                            ),
-                      ),
-                    ],
                   ),
                 ],
-                sorts: [
-                  AppEntitySort<int>(
-                    id: 'category_name',
-                    label: ProductBasicKeys.categorySortName.tr(
-                      context: context,
-                    ),
-                    compare: (a, b) => a.label
-                        .split(' › ')
-                        .last
-                        .toLowerCase()
-                        .compareTo(b.label.split(' › ').last.toLowerCase()),
-                  ),
-                  AppEntitySort<int>(
-                    id: 'category_path',
-                    label: ProductBasicKeys.categorySortPath.tr(
-                      context: context,
-                    ),
-                    compare: (a, b) =>
-                        a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-                  ),
-                ],
-                onChanged: (values) {
-                  final ids = values.toSet();
-                  onChanged(ids, _namesFor(ids, cubit.state.items, options));
-                },
-              ),
-              SizedBox(height: context.ui.spacing.sm),
-              SearchableDropdown<CatalogLookup>(
-                options: options,
-                labelKey: ProductBasicKeys.primaryCategoryLabel,
-                optionLabel: (item) => item.name,
-                value: selectedPrimary.isEmpty ? null : selectedPrimary.first,
-                onChanged: (item) => onPrimaryChanged(item?.id),
-                onQueryChanged: cubit.search,
-                filterLocally: false,
-                loading: state.status == BasicLookupStatus.loading,
-                emptyKey: CatalogUiKeys.noOptions,
-                enabled: !readOnly && selectedIds.isNotEmpty,
-                clearable: false,
               ),
             ],
-          );
-        },
+            sorts: [
+              AppEntitySort<int>(
+                id: 'category_name',
+                label: ProductBasicKeys.categorySortName.tr(context: context),
+                compare: (a, b) => a.label
+                    .split(' › ')
+                    .last
+                    .toLowerCase()
+                    .compareTo(b.label.split(' › ').last.toLowerCase()),
+              ),
+              AppEntitySort<int>(
+                id: 'category_path',
+                label: ProductBasicKeys.categorySortPath.tr(context: context),
+                compare: (a, b) =>
+                    a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+              ),
+            ],
+            onChanged: (values) {
+              final ids = values.toSet();
+              onChanged(ids, _namesFor(ids, cubit.state.items, options));
+            },
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+          SearchableDropdown<CatalogLookup>(
+            options: options,
+            labelKey: ProductBasicKeys.primaryCategoryLabel,
+            optionLabel: (item) => item.name,
+            value: selectedPrimary.isEmpty ? null : selectedPrimary.first,
+            onChanged: (item) => onPrimaryChanged(item?.id),
+            onQueryChanged: cubit.search,
+            filterLocally: false,
+            loading: state.status == BasicLookupStatus.loading,
+            emptyKey: CatalogUiKeys.noOptions,
+            enabled: !readOnly && selectedIds.isNotEmpty,
+            clearable: false,
+          ),
+        ],
       );
+    },
+  );
 }

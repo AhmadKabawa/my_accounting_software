@@ -291,9 +291,7 @@ void main() {
 
     await tester.tap(find.byType(AppEntityPicker<int>));
     await tester.pumpAndSettle();
-    final panel = find.byKey(
-      const ValueKey<String>('app-entity-picker-panel'),
-    );
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
     expect(tester.getSize(panel).width, closeTo(390, 1));
 
@@ -410,5 +408,4 @@ void main() {
     expect(changedIds, {10, 11});
     expect(changedNames, {10: 'Clothing', 11: 'Shirts'});
   });
-
 }
