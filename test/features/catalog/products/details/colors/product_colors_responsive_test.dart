@@ -141,17 +141,10 @@ void main() {
       }
     }
 
-    debugPrint('[colors] matrix done');
     await tester.pumpWidget(const SizedBox.shrink());
-    debugPrint('[colors] unmounted');
     await tester.pump();
-    debugPrint('[colors] after pump');
     final cubit = scope.loadedSections.whereType<ProductColorsCubit>().single;
-    debugPrint('[colors] closing cubit');
     await cubit.close().timeout(const Duration(seconds: 15));
-    debugPrint('[colors] cubit closed');
-    debugPrint('[colors] closing hub');
     await hub.close().timeout(const Duration(seconds: 15));
-    debugPrint('[colors] hub closed');
   });
 }
