@@ -499,6 +499,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   String _query = '';
   Timer? _debounce;
   bool _filtersOpen = false;
+  List<AppEntityOption<T>>? _cachedBase;
+  List<AppEntityOption<T>>? _cachedExtra;
+  List<AppEntityOption<T>>? _cachedAll;
+  List<AppEntityOption<T>>? _visibleCache;
+  List<AppEntityOption<T>>? _visibleCacheSource;
 
   AppEntityPicker<T> get _picker => widget.picker;
 
@@ -535,7 +540,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return ValueListenableBuilder<List<AppEntityOption<T>>>(
       valueListenable: widget.extraOptions,
       builder: (context, extra, _) {
-        final all = _mergeOptions(_picker.options, extra);
+        final all = _mergedOptions(_picker.options, extra);
         final visible = _visibleOptions(all);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -916,7 +921,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   }
 
   void _onQueryChanged(String value) {
-    setState(() => _query = value);
+    setState(() {
+      _query = value;
+      _visibleCache = null;
+    });
     _notifyRemoteQuery();
     _debounce?.cancel();
     final callback = _picker.onSearchChanged;
@@ -940,25 +948,37 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       values.remove(valueId);
     }
     next.removeWhere((_, v) => v.isEmpty);
-    setState(() => _filters = next);
+    setState(() {
+      _filters = next;
+      _visibleCache = null;
+    });
     widget.onFilterStateChanged(next);
     _notifyRemoteQuery();
   }
 
   void _clearFilters() {
-    setState(() => _filters = <String, Set<String>>{});
+    setState(() {
+      _filters = <String, Set<String>>{};
+      _visibleCache = null;
+    });
     widget.onFilterStateChanged(<String, Set<String>>{});
     _notifyRemoteQuery();
   }
 
   void _selectSort(String id) {
-    setState(() => _sortId = id.isEmpty ? null : id);
+    setState(() {
+      _sortId = id.isEmpty ? null : id;
+      _visibleCache = null;
+    });
     widget.onSortChanged(_sortId, _sortDescending);
     _notifyRemoteQuery();
   }
 
   void _toggleDirection() {
-    setState(() => _sortDescending = !_sortDescending);
+    setState(() {
+      _sortDescending = !_sortDescending;
+      _visibleCache = null;
+    });
     widget.onSortChanged(_sortId, _sortDescending);
     _notifyRemoteQuery();
   }
@@ -1041,9 +1061,29 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return true;
   }
 
+  List<AppEntityOption<T>> _mergedOptions(
+    List<AppEntityOption<T>> base,
+    List<AppEntityOption<T>> extra,
+  ) {
+    if (identical(base, _cachedBase) && identical(extra, _cachedExtra)) {
+      return _cachedAll!;
+    }
+    _cachedBase = base;
+    _cachedExtra = extra;
+    _cachedAll = _mergeOptions(base, extra);
+    _visibleCache = null;
+    return _cachedAll!;
+  }
+
   List<AppEntityOption<T>> _visibleOptions(List<AppEntityOption<T>> all) {
+    if (identical(all, _visibleCacheSource) && _visibleCache != null) {
+      return _visibleCache!;
+    }
     // Server-backed lists are already filtered and sorted by their owner.
-    if (_picker.onQueryChanged != null) return all;
+    if (_picker.onQueryChanged != null) {
+      _visibleCacheSource = all;
+      return _visibleCache = all;
+    }
     final q = _normalize(_query);
     final sort = _currentSort;
     final indexOf = <T, int>{};
@@ -1063,7 +1103,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       }
       return indexOf[a.value]!.compareTo(indexOf[b.value]!);
     });
-    return result;
+    _visibleCacheSource = all;
+    return _visibleCache = result;
   }
 
   String? _subtitleOf(AppEntityOption<T> o) {
