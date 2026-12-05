@@ -15,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_selected_group_card.dart';
 import '../../helpers/localized_app.dart';
 
+// Temporary CI-only probes; remove after the root cause is isolated.
 void probe(String stage) {
   // ignore: avoid_print
   print('[probe] $stage');
