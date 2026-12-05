@@ -136,9 +136,12 @@ class _AppLookupPickerState<T extends Object>
                 elevation: context.ui.shadow.md,
                 borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
                 clipBehavior: Clip.antiAlias,
-                child: SizedBox(
-                  width: trigger.size.width,
-                  height: availableHeight,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: trigger.size.width,
+                    maxWidth: trigger.size.width,
+                    maxHeight: availableHeight,
+                  ),
                   child: AppLookupMultiPanel<T>(
                     options: widget.options,
                     selectedItems: widget.selectedItems,
