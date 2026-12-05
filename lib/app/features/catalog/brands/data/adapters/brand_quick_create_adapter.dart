@@ -1,11 +1,17 @@
+import 'dart:math';
+
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
+import 'package:accounting_software/app/core/foundation/text/catalog_name_normalizer.dart';
+import 'package:accounting_software/app/core/foundation/validation/slug.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_draft.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/entity/brand_list_query.dart';
+import 'package:accounting_software/app/features/catalog/brands/domain/failures/brand_failures.dart';
+import 'package:accounting_software/app/features/catalog/brands/domain/failures/brand_failure_keys.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/usecase/create_brand_use_case.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/usecase/get_brands_use_case.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/utility/brand_slug_from.dart';
@@ -24,28 +30,31 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
   Future<Either<Failure, QuickCreateResult>> create(
     QuickCreateDraft draft,
   ) async {
-    final name = draft.name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final name = draft.name.trim().replaceAll(RegExp(r'\\s+'), ' ');
     if (name.isEmpty) {
-      return Left(UnexpectedFailure());
+      return Left(ValidationFailure(messageKey: BrandFailureKeys.nameRequired));
     }
 
     final existing = await _findDuplicate(name);
+    final duplicate = existing.fold<Brand?>(
+      (failure) => null,
+      (brand) => brand,
+    );
     if (existing.isLeft()) {
-      return existing.fold(
-        (failure) => Left(failure),
-        (_) => Left(UnexpectedFailure()),
-      );
+      return existing.fold((failure) => Left(failure), (_) => Left(UnexpectedFailure()));
     }
-    final duplicate = existing.getOrElse(() => null);
     if (duplicate != null) return Right(_result(duplicate));
 
-    final brandDraft = BrandDraft(
-      name: name,
-      slug: draft.code?.trim().isNotEmpty == true
-          ? draft.code!.trim()
-          : brandSlugFrom(name),
-    );
-    final created = await _createBrand(brandDraft);
+    final enteredCode = draft.code?.trim();
+    if (enteredCode != null && enteredCode.isNotEmpty && !Slug.isValid(enteredCode)) {
+      return Left(ValidationFailure(messageKey: BrandFailureKeys.slugInvalid));
+    }
+    final generated = brandSlugFrom(name);
+    final slug = enteredCode?.isNotEmpty == true
+        ? enteredCode!
+        : (Slug.isValid(generated) ? generated : _fallbackSlug());
+
+    final created = await _createBrand(BrandDraft(name: name, slug: slug));
     return created.fold(
       (failure) => Left(failure),
       (brand) => Right(_result(brand)),
@@ -53,41 +62,37 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
   }
 
   Future<Either<Failure, Brand?>> _findDuplicate(String name) async {
-    const pageSize = 100;
-    var page = 1;
-    var totalPages = 1;
-    while (page <= totalPages) {
-      final result = await _getBrands(
-        BrandListQuery(page: page, pageSize: pageSize),
-      );
-      final failure = result.fold<Failure?>((value) => value, (_) => null);
-      if (failure != null) return Left(failure);
-      final data = result.getOrElse(
-        () => const PaginatedResult<Brand>(
-          items: [],
-          totalCount: 0,
-          currentPage: 1,
-          totalPages: 1,
-        ),
-      );
-      for (final brand in data.items) {
-        if (_normalize(brand.name) == _normalize(name)) {
+    // The server filters by name; only one bounded request is made.
+    final result = await _getBrands(
+      BrandListQuery(search: name, page: 1, pageSize: 100),
+    );
+    return result.fold(
+      (failure) => Left(failure),
+      (page) {
+        for (final brand in page.items) {
+          if (CatalogNameNormalizer.normalize(brand.name) !=
+              CatalogNameNormalizer.normalize(name)) {
+            continue;
+          }
+          if (!brand.isActive) return Left(BrandInactiveDuplicateFailure());
           return Right(brand);
         }
-      }
-      totalPages = data.totalPages;
-      page++;
-    }
-    return const Right(null);
+        return const Right(null);
+      },
+    );
   }
 
-  String _normalize(String value) => value
-      .trim()
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .toLowerCase()
-      .replaceAll(RegExp('[أإآٱ]'), 'ا')
-      .replaceAll('ى', 'ي')
-      .replaceAll('ة', 'ه');
+  String _fallbackSlug() {
+    final suffix = Random.secure()
+        .nextInt(0x100000000)
+        .toRadixString(16)
+        .padLeft(8, '0');
+    final slug = 'brand-$suffix';
+    if (!Slug.isValid(slug)) {
+      throw StateError('Generated brand slug did not satisfy Slug rules.');
+    }
+    return slug;
+  }
 
   QuickCreateResult _result(Brand brand) =>
       QuickCreateResult(id: brand.id, name: brand.name, code: brand.slug);
