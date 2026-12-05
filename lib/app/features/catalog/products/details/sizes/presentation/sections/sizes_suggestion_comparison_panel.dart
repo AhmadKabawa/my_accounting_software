@@ -17,6 +17,13 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
   final SizesSectionCubit cubit;
   final bool readOnly;
 
+  String _groupName(int groupId) {
+    for (final group in state.groups) {
+      if (group.id == groupId) return group.name;
+    }
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentGroups = state.groups
@@ -79,7 +86,6 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
                   title: AppText.raw(group.name),
                   subtitle: AppText.raw(group.code),
                   controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
                 ),
             for (final size in state.sizes)
               if (state.proposedSizeIds.contains(size.id))
@@ -95,12 +101,7 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     child: AppText.raw('${size.name} · ${size.code}'),
                   ),
-                  subtitle: AppText.raw(
-                    state.groups
-                        .where((group) => group.id == size.groupId)
-                        .map((group) => group.name)
-                        .firstOrNull ?? '',
-                  ),
+                  subtitle: AppText.raw(_groupName(size.groupId)),
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                 ),
