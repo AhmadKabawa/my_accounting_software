@@ -99,7 +99,7 @@ void main() {
     );
 
     final result = await adapter.create(
-      const QuickCreateDraft(name: 'افاق للتجاره'),
+      QuickCreateDraft(name: 'افاق للتجاره'),
     );
 
     expect(result.getOrElse(() => throw StateError('expected result')).id, 3);
@@ -115,7 +115,7 @@ void main() {
         getBrands: GetBrandsUseCase(repository),
       );
 
-      await adapter.create(const QuickCreateDraft(name: 'شركة عربية'));
+      await adapter.create(QuickCreateDraft(name: 'شركة عربية'));
 
       final slug = repository.createdDraft?.slug;
       expect(slug, isNotEmpty);
@@ -131,7 +131,7 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    await adapter.create(const QuickCreateDraft(name: 'Acme شركة'));
+    await adapter.create(QuickCreateDraft(name: 'Acme شركة'));
 
     expect(repository.createdDraft?.slug, 'acme');
     expect(Slug.isValid(repository.createdDraft?.slug), isTrue);
@@ -147,7 +147,7 @@ void main() {
       );
 
       final result = await adapter.create(
-        const QuickCreateDraft(name: 'New Brand', code: 'كود غير صالح'),
+        QuickCreateDraft(name: 'New Brand', code: 'كود غير صالح'),
       );
 
       expect(result.isLeft(), isTrue);
@@ -169,7 +169,7 @@ void main() {
         getBrands: GetBrandsUseCase(repository),
       );
 
-      final result = await adapter.create(const QuickCreateDraft(name: 'Acme'));
+      final result = await adapter.create(QuickCreateDraft(name: 'Acme'));
 
       expect(result.isLeft(), isTrue);
       expect(repository.createCalls, 0);
@@ -183,7 +183,7 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    await adapter.create(const QuickCreateDraft(name: 'New Brand'));
+    await adapter.create(QuickCreateDraft(name: 'New Brand'));
 
     expect(repository.getCalls, 1);
     expect(repository.lastQuery?.search, 'New Brand');
@@ -197,7 +197,7 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    final result = await adapter.create(const QuickCreateDraft(name: '  '));
+    final result = await adapter.create(QuickCreateDraft(name: '  '));
 
     expect(result.isLeft(), isTrue);
     expect(repository.getCalls, 0);
@@ -213,7 +213,7 @@ void main() {
     );
 
     final result = await adapter.create(
-      const QuickCreateDraft(name: 'New Brand'),
+      QuickCreateDraft(name: 'New Brand'),
     );
 
     expect(
