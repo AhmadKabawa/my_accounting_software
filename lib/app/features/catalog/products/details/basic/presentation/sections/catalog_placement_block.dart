@@ -133,7 +133,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                     ],
                     selectionMode: AppEntitySelectionMode.multi,
                     selected: state.categoryIds.toList(growable: false),
-                    label: ProductBasicKeys.categoriesLabel.tr(
+                    hint: ProductBasicKeys.categoriesChooseHint.tr(
                       context: context,
                     ),
                     readOnly: widget.scope.readOnly,
