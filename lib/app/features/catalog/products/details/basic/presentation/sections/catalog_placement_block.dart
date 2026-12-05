@@ -184,9 +184,14 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                         label: ProductBasicKeys.categorySortName.tr(
                           context: context,
                         ),
-                        compare: (a, b) => a.label.toLowerCase().compareTo(
-                          b.label.toLowerCase(),
-                        ),
+                        compare: (a, b) =>
+                            a.label
+                                .split(' › ')
+                                .last
+                                .toLowerCase()
+                                .compareTo(
+                                  b.label.split(' › ').last.toLowerCase(),
+                                ),
                       ),
                       AppEntitySort<int>(
                         id: 'category_path',
