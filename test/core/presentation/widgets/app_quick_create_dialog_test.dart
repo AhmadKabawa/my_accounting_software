@@ -47,7 +47,7 @@ void main() {
       initialName: '',
       onSave: (_) async {
         saves++;
-        return const Right(QuickCreateResult(id: 1, name: 'Acme'));
+        return Right(QuickCreateResult(id: 1, name: 'Acme'));
       },
     );
 
@@ -62,7 +62,7 @@ void main() {
     await openDialog(
       tester,
       initialName: '',
-      onSave: (_) async => const Right(QuickCreateResult(id: 1, name: 'Acme')),
+      onSave: (_) async => Right(QuickCreateResult(id: 1, name: 'Acme')),
     );
 
     final nameField = find.byType(TextFormField).first;
@@ -92,7 +92,7 @@ void main() {
                   nameLabelKey: QuickCreateDialogKeys.name,
                   codeLabelKey: QuickCreateDialogKeys.codeOptional,
                   onSave: (_) async =>
-                      const Right(QuickCreateResult(id: 9, name: 'Acme')),
+                      Right(QuickCreateResult(id: 9, name: 'Acme')),
                 );
               },
               child: const Text('Open'),
@@ -107,7 +107,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    expect(result, const QuickCreateResult(id: 9, name: 'Acme'));
+    expect(result, QuickCreateResult(id: 9, name: 'Acme'));
   });
 
   testWidgets('returns null when cancelled', (tester) async {
@@ -125,7 +125,7 @@ void main() {
                   nameLabelKey: QuickCreateDialogKeys.name,
                   codeLabelKey: QuickCreateDialogKeys.codeOptional,
                   onSave: (_) async =>
-                      const Right(QuickCreateResult(id: 9, name: 'Acme')),
+                      Right(QuickCreateResult(id: 9, name: 'Acme')),
                 );
               },
               child: const Text('Open'),
@@ -157,7 +157,7 @@ void main() {
     await tester.pump();
     expect(find.byType(AlertDialog), findsOneWidget);
 
-    pending.complete(const Right(QuickCreateResult(id: 9, name: 'Acme')));
+    pending.complete(Right(QuickCreateResult(id: 9, name: 'Acme')));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
   });
@@ -185,7 +185,7 @@ void main() {
 
     await openDialog(
       tester,
-      onSave: (_) async => const Right(QuickCreateResult(id: 1, name: 'Acme')),
+      onSave: (_) async => Right(QuickCreateResult(id: 1, name: 'Acme')),
     );
 
     expect(tester.takeException(), isNull);
