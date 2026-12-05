@@ -109,6 +109,7 @@ void main() {
               );
               expect(tester.takeException(), isNull);
             } finally {
+              // Stream cancellation must complete outside the widget test's FakeAsync zone.
               await tester.runAsync(() async {
                 await cubit.close();
                 await snapshots.close();
