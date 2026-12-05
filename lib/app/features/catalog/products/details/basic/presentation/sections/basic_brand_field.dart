@@ -36,6 +36,7 @@ class BasicBrandField extends StatelessWidget {
     return BlocBuilder<BasicLookupCubit, BasicLookupState>(
       bloc: cubit,
       builder: (context, state) {
+        QuickCreateResult? quickAdded;
         return AppEntityPicker<int>(
           options: _options(context, state.items),
           selectionMode: AppEntitySelectionMode.single,
@@ -51,12 +52,29 @@ class BasicBrandField extends StatelessWidget {
           quickAdd: canQuickAdd && !readOnly
               ? AppEntityQuickAdd<int>(
                   label: '${ProductBasicKeys.brandLabel.tr(context: context)} +',
-                  onAdd: _quickAdd,
+                  onAdd: (context, name) async {
+                    final option = await _quickAdd(context, name);
+                    if (option != null) {
+                      quickAdded = QuickCreateResult(
+                        id: option.value,
+                        name: option.label,
+                        code: option.code,
+                      );
+                    }
+                    return option;
+                  },
                 )
               : null,
           onChanged: (values) {
             final id = values.isEmpty ? null : values.first;
-            onChanged(_lookupFor(id, state.items));
+            final lookup = _lookupFor(id, state.items);
+            final created = quickAdded;
+            onChanged(
+              lookup ??
+                  (created != null && created.id == id
+                      ? CatalogLookup(id: created.id, name: created.name)
+                      : null),
+            );
           },
         );
       },
