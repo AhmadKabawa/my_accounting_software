@@ -45,6 +45,7 @@ void main() {
       );
 
       await cubit.load();
+      await Future<void>.delayed(Duration.zero);
 
       expect(cubit.state.currentProductTypeId, 2);
       expect(cubit.state.currentGenderIds, {5});
@@ -103,6 +104,7 @@ void main() {
           'gender_ids': [5],
         }),
       );
+      await Future<void>.delayed(Duration.zero);
 
       expect(cubit.state.showSuggestionComparison, isTrue);
       expect(cubit.state.proposedGroupIds, {2});
@@ -151,6 +153,7 @@ void main() {
       );
       await cubit.load();
       hub.publish(VariantsPreviewSlice([{'size_id': 11}]));
+      await Future<void>.delayed(Duration.zero);
 
       cubit.toggleSize(11, false);
       cubit.toggleGroup(1, false);
