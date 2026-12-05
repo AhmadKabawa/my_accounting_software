@@ -286,7 +286,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
   @override
   Widget build(BuildContext context) {
-        final scheme = context.ui.theme.colors;
+    final scheme = context.ui.theme.colors;
     final interactive = widget.enabled && !widget.readOnly;
     final hasError = widget.errorText != null;
 
@@ -306,7 +306,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             if (label != null)
               Padding(
                 padding: context.ui.padding.only(bottom: AppSpacing.xs),
-                child: Text(label, style: context.ui.text.of(AppTextType.labelLarge)),
+                child: Text(
+                  label,
+                  style: context.ui.text.of(AppTextType.labelLarge),
+                ),
               ),
             InkWell(
               key: _fieldKey,
@@ -314,8 +317,16 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
               onTap: interactive ? _open : null,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                constraints: AppComponentSize.large.constraints(context, isWidth: false),
-                padding: context.ui.padding.directional(start: AppSpacing.smMd, end: AppSpacing.xs, top: AppSpacing.xs, bottom: AppSpacing.xs),
+                constraints: AppComponentSize.large.constraints(
+                  context,
+                  isWidth: false,
+                ),
+                padding: context.ui.padding.directional(
+                  start: AppSpacing.smMd,
+                  end: AppSpacing.xs,
+                  top: AppSpacing.xs,
+                  bottom: AppSpacing.xs,
+                ),
                 decoration: BoxDecoration(
                   color: widget.enabled
                       ? scheme.surface
@@ -323,7 +334,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                   borderRadius: context.ui.radius.md,
                   border: Border.all(
                     color: hasError ? scheme.error : scheme.outline,
-                    width: (hasError ? AppBorderWidth.thick : AppBorderWidth.thin).of(context),
+                    width:
+                        (hasError ? AppBorderWidth.thick : AppBorderWidth.thin)
+                            .of(context),
                   ),
                 ),
                 child: Row(
@@ -331,16 +344,22 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                     Expanded(child: _valueView(context, all, scheme)),
                     if (widget.isLoading)
                       Padding(
-                        padding: context.ui.padding.directional(end: AppSpacing.xs),
+                        padding: context.ui.padding.directional(
+                          end: AppSpacing.xs,
+                        ),
                         child: SizedBox(
                           width: context.ui.icon.size(AppIconSize.sm),
                           height: context.ui.icon.size(AppIconSize.sm),
-                          child: CircularProgressIndicator(strokeWidth: AppBorderWidth.thick.of(context)),
+                          child: CircularProgressIndicator(
+                            strokeWidth: AppBorderWidth.thick.of(context),
+                          ),
                         ),
                       ),
                     if (canClear)
                       IconButton(
-                        tooltip: CatalogUiKeys.clearSelection.tr(context: context),
+                        tooltip: CatalogUiKeys.clearSelection.tr(
+                          context: context,
+                        ),
                         icon: const AppIcon(AppIcons.close),
                         onPressed: () => _commit(<T>[]),
                       ),
@@ -352,12 +371,19 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             ),
             if (hasError || widget.helperText != null)
               Padding(
-                padding: context.ui.padding.directional(start: AppSpacing.smMd, top: AppSpacing.xs),
+                padding: context.ui.padding.directional(
+                  start: AppSpacing.smMd,
+                  top: AppSpacing.xs,
+                ),
                 child: Text(
                   widget.errorText ?? widget.helperText!,
-                  style: context.ui.text.of(AppTextType.bodySmall).copyWith(
-                    color: hasError ? scheme.error : scheme.onSurfaceVariant,
-                  ),
+                  style: context.ui.text
+                      .of(AppTextType.bodySmall)
+                      .copyWith(
+                        color: hasError
+                            ? scheme.error
+                            : scheme.onSurfaceVariant,
+                      ),
                 ),
               ),
           ],
@@ -366,12 +392,18 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     );
   }
 
-  Widget _valueView(BuildContext context, List<AppEntityOption<T>> all, ColorScheme scheme) {
+  Widget _valueView(
+    BuildContext context,
+    List<AppEntityOption<T>> all,
+    ColorScheme scheme,
+  ) {
     final selected = _selected;
     if (selected.isEmpty) {
       return Text(
         widget.hint ?? CatalogUiKeys.chooseOption.tr(context: context),
-        style: context.ui.text.of(AppTextType.bodyLarge).copyWith(color: scheme.onSurfaceVariant),
+        style: context.ui.text
+            .of(AppTextType.bodyLarge)
+            .copyWith(color: scheme.onSurfaceVariant),
         overflow: TextOverflow.ellipsis,
       );
     }
@@ -389,7 +421,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     }
     final labels = <String>[
       for (final v in selected)
-        _findOption(v, all)?.label ?? widget.unknownItemLabel ?? CommonKeys.noValue.tr(context: context),
+        _findOption(v, all)?.label ??
+            widget.unknownItemLabel ??
+            CommonKeys.noValue.tr(context: context),
     ];
     final rest = labels.length - 2;
     return Wrap(
@@ -399,7 +433,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       children: [
         Text(
           '${selected.length} ${CatalogUiKeys.selected.tr(context: context)}',
-          style: context.ui.text.of(AppTextType.labelLarge).copyWith(color: scheme.primary),
+          style: context.ui.text
+              .of(AppTextType.labelLarge)
+              .copyWith(color: scheme.primary),
         ),
         for (final l in labels.take(2)) _MiniChip(label: l),
         if (rest > 0) _MiniChip(label: '+$rest'),
@@ -482,7 +518,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   @override
   Widget build(BuildContext context) {
-        return ValueListenableBuilder<List<AppEntityOption<T>>>(
+    return ValueListenableBuilder<List<AppEntityOption<T>>>(
       valueListenable: widget.extraOptions,
       builder: (context, extra, _) {
         final all = _mergeOptions(_picker.options, extra);
@@ -541,13 +577,13 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: CatalogUiKeys.clearSelection.tr(context: context),
+                        tooltip: CatalogUiKeys.clearSelection.tr(
+                          context: context,
+                        ),
                         icon: const AppIcon(AppIcons.close),
                         onPressed: _clearQuery,
                       ),
-                border: OutlineInputBorder(
-                  borderRadius: context.ui.radius.md,
-                ),
+                border: OutlineInputBorder(borderRadius: context.ui.radius.md),
               ),
             ),
           ),
@@ -574,7 +610,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               icon: const AppIcon(AppIcons.sort),
               onSelected: _selectSort,
               itemBuilder: (_) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(value: '', child: Text(CatalogUiKeys.restoreDefaultSort.tr(context: context))),
+                PopupMenuItem<String>(
+                  value: '',
+                  child: Text(
+                    CatalogUiKeys.restoreDefaultSort.tr(context: context),
+                  ),
+                ),
                 for (final s in sorts)
                   PopupMenuItem<String>(value: s.id, child: Text(s.label)),
               ],
@@ -583,7 +624,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             IconButton(
               tooltip: CatalogUiKeys.sortDirection.tr(context: context),
               icon: AppIcon(
-                _sortDescending ? AppIcons.sortDescending : AppIcons.sortAscending,
+                _sortDescending
+                    ? AppIcons.sortDescending
+                    : AppIcons.sortAscending,
               ),
               onPressed: _toggleDirection,
             ),
@@ -606,9 +649,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               children: [
                 Text(
                   f.label,
-                  style: context.ui.text.of(AppTextType.labelMedium).copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: context.ui.text
+                      .of(AppTextType.labelMedium)
+                      .copyWith(color: scheme.onSurfaceVariant),
                 ),
                 SizedBox(height: context.ui.spacing.xs),
                 Wrap(
@@ -664,21 +707,30 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             Expanded(
               child: Text(
                 countLabel,
-                style: context.ui.text.of(AppTextType.labelLarge).copyWith(color: scheme.primary),
+                style: context.ui.text
+                    .of(AppTextType.labelLarge)
+                    .copyWith(color: scheme.primary),
               ),
             ),
             if (selectableVisible > 0)
               TextButton(
                 onPressed: () => _selectVisible(visible),
-                child: Text('${CatalogUiKeys.selectPage.tr(context: context)} ($selectableVisible)'),
+                child: Text(
+                  '${CatalogUiKeys.selectPage.tr(context: context)} ($selectableVisible)',
+                ),
               ),
             if (_draft.isNotEmpty)
-              TextButton(onPressed: _clearDraft, child: Text(CatalogUiKeys.clearAll.tr(context: context))),
+              TextButton(
+                onPressed: _clearDraft,
+                child: Text(CatalogUiKeys.clearAll.tr(context: context)),
+              ),
           ],
         ),
         if (_draft.isNotEmpty)
           ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: AppComponentSize.medium.of(context) * 2),
+            constraints: BoxConstraints(
+              maxHeight: AppComponentSize.medium.of(context) * 2,
+            ),
             child: SingleChildScrollView(
               child: Wrap(
                 spacing: context.ui.spacing.xs,
@@ -687,7 +739,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                   for (final v in _draft)
                     InputChip(
                       label: Text(
-                        _findOption(v, all)?.label ?? _picker.unknownItemLabel ?? CommonKeys.noValue.tr(context: context),
+                        _findOption(v, all)?.label ??
+                            _picker.unknownItemLabel ??
+                            CommonKeys.noValue.tr(context: context),
                       ),
                       onDeleted: () => _removeDraft(v),
                     ),
@@ -712,7 +766,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           onAction: _picker.onRetry,
         );
       }
-      return _StatusView(message: CatalogUiKeys.emptyTitle.tr(context: context));
+      return _StatusView(
+        message: CatalogUiKeys.emptyTitle.tr(context: context),
+      );
     }
 
     final trimmed = _query.trim();
@@ -751,7 +807,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   }
 
   Widget _optionRow(AppEntityOption<T> o) {
-        final scheme = context.ui.theme.colors;
+    final scheme = context.ui.theme.colors;
     final selected = _draft.contains(o.value);
     final disabled = !selected && (!o.isActive || _maxReached);
     final single = _picker.selectionMode == AppEntitySelectionMode.single;
@@ -764,7 +820,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       selectedColor: scheme.onPrimaryContainer,
       onTap: disabled ? null : () => _toggle(o),
       leading: single
-          ? (selected ? const AppIcon(AppIcons.check, tone: AppIconTone.primary) : null)
+          ? (selected
+                ? const AppIcon(AppIcons.check, tone: AppIconTone.primary)
+                : null)
           : IgnorePointer(
               child: Checkbox(
                 value: selected,
@@ -787,7 +845,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           ? null
           : Text(
               _picker.inactiveItemLabelKey!.tr(context: context),
-              style: context.ui.text.of(AppTextType.labelSmall).copyWith(color: scheme.error),
+              style: context.ui.text
+                  .of(AppTextType.labelSmall)
+                  .copyWith(color: scheme.error),
             ),
     );
   }
@@ -968,8 +1028,11 @@ class _MiniChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ui.theme.colors;
-        return Container(
-      padding: context.ui.padding.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+    return Container(
+      padding: context.ui.padding.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
         borderRadius: context.ui.radius.sm,
@@ -992,7 +1055,7 @@ class _StatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-        final scheme = context.ui.theme.colors;
+    final scheme = context.ui.theme.colors;
     return Center(
       child: Padding(
         padding: context.ui.padding.all(AppSpacing.lg),
@@ -1002,7 +1065,9 @@ class _StatusView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: context.ui.text.of(AppTextType.bodyMedium).copyWith(color: scheme.onSurfaceVariant),
+              style: context.ui.text
+                  .of(AppTextType.bodyMedium)
+                  .copyWith(color: scheme.onSurfaceVariant),
             ),
             if (actionLabel != null && onAction != null) ...[
               SizedBox(height: context.ui.spacing.smMd),
@@ -1022,7 +1087,7 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
   final Rect anchor;
   final WidgetBuilder builder;
 
-    @override
+  @override
   Color? get barrierColor => null;
 
   @override
@@ -1049,9 +1114,18 @@ class _AppEntityPopupRoute<T> extends PopupRoute<List<T>> {
     final available = math.max(0.0, openBelow ? spaceBelow : spaceAbove);
     final height = math.min(maxPanelHeight, available);
     final availableWidth = math.max(0.0, screen.width - margin * 2);
-    final preferredWidth = math.max(anchor.width, AppComponentSize.detailsPanelWidth.of(context));
-    final width = math.min(availableWidth, math.min(preferredWidth, AppComponentSize.formDialogWidth.of(context)));
-    final left = math.min(math.max(anchor.left, margin), screen.width - width - margin);
+    final preferredWidth = math.max(
+      anchor.width,
+      AppComponentSize.detailsPanelWidth.of(context),
+    );
+    final width = math.min(
+      availableWidth,
+      math.min(preferredWidth, AppComponentSize.formDialogWidth.of(context)),
+    );
+    final left = math.min(
+      math.max(anchor.left, margin),
+      screen.width - width - margin,
+    );
     final gap = context.ui.spacing.xs;
     final top = openBelow ? anchor.bottom + gap : anchor.top - gap - height;
 
