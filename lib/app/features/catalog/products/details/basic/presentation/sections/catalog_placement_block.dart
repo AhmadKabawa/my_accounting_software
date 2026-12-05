@@ -76,6 +76,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
             cubit: _categories,
             selectedIds: state.categoryIds,
             selectedNames: state.categoryNames,
+            knownCategories: state.categories,
             primaryCategoryId: state.primaryCategoryId,
             readOnly: widget.scope.readOnly,
             onChanged: (ids, names) => _sections.categories.setCategories(
