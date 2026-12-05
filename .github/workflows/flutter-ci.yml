@@ -36,7 +36,7 @@ env:
 jobs:
   quality-push-format:
     name: Format and commit (push only)
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -46,7 +46,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref || github.ref }}
+          ref: ${{ github.ref }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -74,7 +74,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add lib test
             git commit -m "style: apply Dart formatting [skip ci]"
-            git push origin "HEAD:${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+            git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "Dart formatting is already clean."
@@ -85,7 +85,7 @@ jobs:
         if: steps.commit-format.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run flutter-ci.yml --ref "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+        run: gh workflow run flutter-ci.yml --ref "$GITHUB_REF_NAME"
 
   quality:
     name: Format and analyze
