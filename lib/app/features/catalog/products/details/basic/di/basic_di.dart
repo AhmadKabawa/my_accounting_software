@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/get_basic_sections_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
