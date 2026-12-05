@@ -38,7 +38,20 @@ enum ProductSizesKeys implements AppKey {
   usedGroup(
     ar: 'لا يمكن إزالة هذه المجموعة لاحتوائها على مقاس مستخدم.',
     en: 'This group cannot be removed because it contains a size used by a variant.',
-  );
+  ),
+  suggestionChangesTitle(
+    ar: 'تغيّرت اقتراحات المقاسات',
+    en: 'Size suggestions changed',
+  ),
+  suggestionChangesDescription(
+    ar: 'تغيّر النوع أو الجنس. راجع المقاسات الحالية والاقتراحات، ثم اختر الإضافات التي تريدها. لن يُحذف أو يُستبدل أي مقاس.',
+    en: 'The product type or genders changed. Review current sizes and suggestions, then choose additions. No existing size will be removed or replaced.',
+  ),
+  currentSelection(ar: 'المحدد حالياً', en: 'Currently selected'),
+  proposedSelection(ar: 'اقتراحات للإضافة', en: 'Suggested additions'),
+  noCurrentSelection(ar: 'لا توجد مجموعات أو مقاسات محددة.', en: 'No groups or sizes selected.'),
+  applySuggestedAdditions(ar: 'إضافة المحدد', en: 'Add selected'),
+  dismissSuggestedChanges(ar: 'ليس الآن', en: 'Not now');
 
   const ProductSizesKeys({required this.ar, required this.en});
   @override
