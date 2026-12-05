@@ -47,7 +47,7 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
       AppEndpoint('/rest/v1/barcodes'),
       queryParameters: {
         'select': 'product_variants!inner(product_id)',
-        'barcode': 'ilike."*${term}*"',
+        'barcode': 'ilike."*$term*"',
         'is_active': 'eq.true',
       },
       fromJsonList: (rows) => rows
@@ -80,8 +80,8 @@ class ProductsRemoteDataSourceImpl implements ProductsRemoteDataSource {
 
   String _searchExpression(String term, List<int> barcodeIds) {
     final parts = <String>[
-      'name.ilike."*${term}*"',
-      'model_code.ilike."*${term}*"',
+      'name.ilike."*$term*"',
+      'model_code.ilike."*$term*"',
       if (barcodeIds.isNotEmpty) 'id.in.(${barcodeIds.join(',')})',
     ];
     return '(${parts.join(',')})';
