@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import '../../helpers/localized_app.dart';
 
 // Temporary CI-only probes; remove after the root cause is isolated.
+// PR trigger provides an isolated run when API pushes do not emit push events.
 void probe(String stage) {
   // ignore: avoid_print
   print('[probe] $stage');
