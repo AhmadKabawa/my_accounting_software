@@ -311,6 +311,13 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     final matches = state.sizes.where((size) => size.id == id);
     if (matches.isEmpty) return;
     final option = matches.first;
+    if (selected &&
+        (!option.isActive ||
+            !state.groups.any(
+              (group) => group.id == option.groupId && group.isActive,
+            ))) {
+      return;
+    }
     final groups = {...state.selectedGroupIds};
     final sizes = {...state.selectedSizeIds};
     if (selected) {
@@ -326,7 +333,8 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
   void toggleProposedGroup(int id, bool selected) {
     if (_scope.readOnly ||
         !state.showSuggestionComparison ||
-        !state.proposedGroupIds.contains(id)) {
+        !state.proposedGroupIds.contains(id) ||
+        !state.groups.any((group) => group.id == id && group.isActive)) {
       return;
     }
     final pending = {...state.pendingGroupIds};
@@ -352,7 +360,15 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
     if (_scope.readOnly ||
         !state.showSuggestionComparison ||
         !state.proposedSizeIds.contains(id) ||
-        _allVariantSizeIds.contains(id)) {
+        _allVariantSizeIds.contains(id) ||
+        !state.sizes.any((size) => size.id == id && size.isActive) ||
+        !state.sizes.any(
+          (size) =>
+              size.id == id &&
+              state.groups.any(
+                (group) => group.id == size.groupId && group.isActive,
+              ),
+        )) {
       return;
     }
     final pending = {...state.pendingSizeIds};
@@ -367,11 +383,29 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
   /// Applies only the additions explicitly checked by the user.
   void applyProposedAdditions() {
     if (_scope.readOnly || !state.showSuggestionComparison) return;
-    final groups = {...state.selectedGroupIds, ...state.pendingGroupIds};
-    final sizes = {...state.selectedSizeIds, ...state.pendingSizeIds};
+    final groups = {...state.selectedGroupIds};
+    final sizes = {...state.selectedSizeIds};
+    for (final groupId in state.pendingGroupIds) {
+      if (state.groups.any(
+        (group) => group.id == groupId && group.isActive,
+      )) {
+        groups.add(groupId);
+      }
+    }
     for (final sizeId in state.pendingSizeIds) {
-      final matches = state.sizes.where((size) => size.id == sizeId);
-      if (matches.isNotEmpty) groups.add(matches.first.groupId);
+      final matches = state.sizes.where(
+        (size) => size.id == sizeId && size.isActive,
+      );
+      if (matches.isEmpty) continue;
+      final size = matches.first;
+      if (_allVariantSizeIds.contains(sizeId) ||
+          !state.groups.any(
+            (group) => group.id == size.groupId && group.isActive,
+          )) {
+        continue;
+      }
+      sizes.add(sizeId);
+      groups.add(size.groupId);
     }
     _revision++;
     emit(
@@ -494,13 +528,22 @@ class SizesSectionCubit extends Cubit<SizesSectionState>
 
   void _emitIdentityChanges(int? productTypeId, Set<int> genderIds) {
     final suggested = _resolveSuggestions(genderIds);
+    final activeGroupIds = state.groups
+        .where((group) => group.isActive)
+        .map((group) => group.id)
+        .toSet();
     final proposedGroups = suggested
-        .where((id) => !state.selectedGroupIds.contains(id))
+        .where(
+          (id) =>
+              activeGroupIds.contains(id) &&
+              !state.selectedGroupIds.contains(id),
+        )
         .toSet();
     final proposedSizes = state.sizes
         .where(
           (size) =>
               suggested.contains(size.groupId) &&
+              activeGroupIds.contains(size.groupId) &&
               size.isActive &&
               !state.selectedSizeIds.contains(size.id),
         )
