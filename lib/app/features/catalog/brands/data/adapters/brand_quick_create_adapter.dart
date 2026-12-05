@@ -42,14 +42,14 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
     }
 
     final duplicateResult = await _findDuplicate(name);
-    if (duplicateResult.isLeft()) {
-      return duplicateResult.fold(
-        (failure) => Left(failure),
-        (_) => Left(UnexpectedFailure()),
-      );
-    }
-    final duplicate = duplicateResult.getOrElse(() => null);
-    if (duplicate != null) return Right(_result(duplicate));
+    Failure? duplicateFailure;
+    Brand? duplicate;
+    duplicateResult.fold(
+      (failure) => duplicateFailure = failure,
+      (brand) => duplicate = brand,
+    );
+    if (duplicateFailure != null) return Left(duplicateFailure!);
+    if (duplicate != null) return Right(_result(duplicate!));
 
     final generated = brandSlugFrom(name);
     final slug = enteredCode?.isNotEmpty == true
