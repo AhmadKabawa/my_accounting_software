@@ -199,7 +199,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   void didUpdateWidget(covariant AppEntityPicker<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _pickerWidget.value = widget;
+    // The picker can be rebuilt while its overlay route is still mounted.
+    // Notify the route after this build phase to avoid marking an unrelated
+    // overlay subtree dirty during the parent widget's build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _pickerWidget.value = widget;
+    });
     _scheduleDefaultIfEmpty();
   }
 
