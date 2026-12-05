@@ -7,7 +7,10 @@ enum QuickCreateDialogKeys implements AppKey {
   save(ar: 'حفظ', en: 'Save'),
   cancel(ar: 'إلغاء', en: 'Cancel'),
   nameRequired(ar: 'أدخل الاسم', en: 'Enter a name'),
-  nameTooLong(ar: 'يجب ألا يتجاوز الاسم 150 حرفاً.', en: 'Name must be 150 characters or fewer.');
+  nameTooLong(
+    ar: 'يجب ألا يتجاوز الاسم 150 حرفاً.',
+    en: 'Name must be 150 characters or fewer.',
+  );
 
   const QuickCreateDialogKeys({required this.ar, required this.en});
 

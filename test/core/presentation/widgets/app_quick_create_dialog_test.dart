@@ -69,7 +69,9 @@ void main() {
     );
   });
 
-  testWidgets('returns the submitted draft after successful save', (tester) async {
+  testWidgets('returns the submitted draft after successful save', (
+    tester,
+  ) async {
     QuickCreateDraft? result;
     await tester.pumpWidget(
       buildTestApp(

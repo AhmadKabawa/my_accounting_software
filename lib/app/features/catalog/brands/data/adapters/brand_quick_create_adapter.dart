@@ -89,9 +89,6 @@ class BrandQuickCreateAdapter implements QuickCreateContract {
       .replaceAll('ى', 'ي')
       .replaceAll('ة', 'ه');
 
-  QuickCreateResult _result(Brand brand) => QuickCreateResult(
-    id: brand.id,
-    name: brand.name,
-    code: brand.slug,
-  );
+  QuickCreateResult _result(Brand brand) =>
+      QuickCreateResult(id: brand.id, name: brand.name, code: brand.slug);
 }

@@ -22,25 +22,45 @@ class _Repository implements BrandsRepository {
   BrandDraft? createdDraft;
 
   @override
-  Future<Either<Failure, PaginatedResult<Brand>>> getBrands(BrandListQuery q) async =>
-      Right(PaginatedResult(items: brands, totalCount: brands.length, currentPage: 1, totalPages: 1));
+  Future<Either<Failure, PaginatedResult<Brand>>> getBrands(
+    BrandListQuery q,
+  ) async => Right(
+    PaginatedResult(
+      items: brands,
+      totalCount: brands.length,
+      currentPage: 1,
+      totalPages: 1,
+    ),
+  );
   @override
-  Future<Either<Failure, BrandStats>> getBrandStats() async => const Right(BrandStats(total: 0, active: 0, inactive: 0));
+  Future<Either<Failure, BrandStats>> getBrandStats() async =>
+      const Right(BrandStats(total: 0, active: 0, inactive: 0));
   @override
   Future<Either<Failure, Brand>> createBrand(BrandDraft draft) async {
     createCalls++;
     createdDraft = draft;
     if (createFailure != null) return Left(createFailure!);
-    return Right(const Brand(id: 9, name: 'New Brand', slug: 'new-brand', isActive: true));
+    return Right(
+      const Brand(id: 9, name: 'New Brand', slug: 'new-brand', isActive: true),
+    );
   }
+
   @override
-  Future<Either<Failure, Brand>> updateBrand({required int id, required BrandDraft draft}) => throw UnimplementedError();
+  Future<Either<Failure, Brand>> updateBrand({
+    required int id,
+    required BrandDraft draft,
+  }) => throw UnimplementedError();
   @override
-  Future<Either<Failure, Unit>> setBrandActive({required int id, required bool isActive}) => throw UnimplementedError();
+  Future<Either<Failure, Unit>> setBrandActive({
+    required int id,
+    required bool isActive,
+  }) => throw UnimplementedError();
   @override
-  Future<Either<Failure, Unit>> deleteBrand(int id) => throw UnimplementedError();
+  Future<Either<Failure, Unit>> deleteBrand(int id) =>
+      throw UnimplementedError();
   @override
-  Future<Either<Failure, String>> uploadLogo(ImageUpload upload) => throw UnimplementedError();
+  Future<Either<Failure, String>> uploadLogo(ImageUpload upload) =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -51,7 +71,9 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    final result = await adapter.create(const QuickCreateDraft(name: 'New Brand'));
+    final result = await adapter.create(
+      const QuickCreateDraft(name: 'New Brand'),
+    );
 
     expect(result.getOrElse(() => throw StateError('expected result')).id, 9);
     expect(repository.createCalls, 1);
@@ -70,7 +92,9 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    final result = await adapter.create(const QuickCreateDraft(name: 'افاق للتجاره'));
+    final result = await adapter.create(
+      const QuickCreateDraft(name: 'افاق للتجاره'),
+    );
 
     expect(result.getOrElse(() => throw StateError('expected result')).id, 3);
     expect(repository.createCalls, 0);
@@ -84,8 +108,13 @@ void main() {
       getBrands: GetBrandsUseCase(repository),
     );
 
-    final result = await adapter.create(const QuickCreateDraft(name: 'New Brand'));
+    final result = await adapter.create(
+      const QuickCreateDraft(name: 'New Brand'),
+    );
 
-    expect(result.swap().getOrElse(() => throw StateError('expected failure')), same(failure));
+    expect(
+      result.swap().getOrElse(() => throw StateError('expected failure')),
+      same(failure),
+    );
   });
 }

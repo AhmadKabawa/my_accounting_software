@@ -39,7 +39,9 @@ class _LookupRepository implements CatalogLookupRepository {
 
 class _QuickCreate implements QuickCreateContract {
   @override
-  Future<Either<Failure, QuickCreateResult>> create(QuickCreateDraft draft) async =>
+  Future<Either<Failure, QuickCreateResult>> create(
+    QuickCreateDraft draft,
+  ) async =>
       Right(QuickCreateResult(id: 44, name: draft.name, code: draft.code));
 }
 
@@ -78,10 +80,14 @@ void main() {
         ),
       ),
     );
-    return tester.widget<AppEntityPicker<int>>(find.byType(AppEntityPicker<int>));
+    return tester.widget<AppEntityPicker<int>>(
+      find.byType(AppEntityPicker<int>),
+    );
   }
 
-  testWidgets('shows quick-add only when permission is available', (tester) async {
+  testWidgets('shows quick-add only when permission is available', (
+    tester,
+  ) async {
     final enabled = await pumpField(tester, canQuickAdd: true);
     expect(enabled.canQuickAdd, isTrue);
     expect(enabled.quickAdd, isNotNull);
@@ -91,27 +97,30 @@ void main() {
     expect(disabled.quickAdd, isNull);
   });
 
-  testWidgets('quick-add returns a selectable option without mutating the host field', (tester) async {
-    final resolver = QuickCreateResolver()..register('brand', _QuickCreate());
-    sl.registerSingleton<QuickCreateResolver>(resolver);
-    CatalogLookup? changed;
-    final picker = await pumpField(
-      tester,
-      canQuickAdd: true,
-      onChanged: (value) => changed = value,
-    );
-    final context = tester.element(find.byType(AppEntityPicker<int>));
+  testWidgets(
+    'quick-add returns a selectable option without mutating the host field',
+    (tester) async {
+      final resolver = QuickCreateResolver()..register('brand', _QuickCreate());
+      sl.registerSingleton<QuickCreateResolver>(resolver);
+      CatalogLookup? changed;
+      final picker = await pumpField(
+        tester,
+        canQuickAdd: true,
+        onChanged: (value) => changed = value,
+      );
+      final context = tester.element(find.byType(AppEntityPicker<int>));
 
-    final addFuture = picker.quickAdd!.onAdd(context, 'Acme');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    final option = await addFuture;
+      final addFuture = picker.quickAdd!.onAdd(context, 'Acme');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      final option = await addFuture;
 
-    expect(option?.value, 44);
-    expect(changed, isNull);
+      expect(option?.value, 44);
+      expect(changed, isNull);
 
-    picker.onChanged([option!.value]);
-    expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
-  });
+      picker.onChanged([option!.value]);
+      expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
+    },
+  );
 }

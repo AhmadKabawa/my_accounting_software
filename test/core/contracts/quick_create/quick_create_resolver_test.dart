@@ -7,7 +7,9 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 
 class _Contract implements QuickCreateContract {
   @override
-  Future<Either<Failure, QuickCreateResult>> create(QuickCreateDraft draft) async {
+  Future<Either<Failure, QuickCreateResult>> create(
+    QuickCreateDraft draft,
+  ) async {
     return Right(QuickCreateResult(id: 1, name: draft.name));
   }
 }

@@ -27,10 +27,8 @@ class AppQuickCreateDialog extends StatefulWidget {
     required QuickCreateSave onSave,
   }) => showDialog<QuickCreateDraft>(
     context: context,
-    builder: (_) => AppQuickCreateDialog(
-      initialName: initialName,
-      onSave: onSave,
-    ),
+    builder: (_) =>
+        AppQuickCreateDialog(initialName: initialName, onSave: onSave),
   );
 
   @override
@@ -93,7 +91,9 @@ class _AppQuickCreateDialogState extends State<AppQuickCreateDialog> {
               inputFormatters: [LengthLimitingTextInputFormatter(150)],
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return QuickCreateDialogKeys.nameRequired.tr(context: context);
+                  return QuickCreateDialogKeys.nameRequired.tr(
+                    context: context,
+                  );
                 }
                 if (value.trim().length > 150) {
                   return QuickCreateDialogKeys.nameTooLong.tr(context: context);

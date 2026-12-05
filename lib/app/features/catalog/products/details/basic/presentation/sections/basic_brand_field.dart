@@ -52,7 +52,8 @@ class BasicBrandField extends StatelessWidget {
           canQuickAdd: canQuickAdd && !readOnly,
           quickAdd: canQuickAdd && !readOnly
               ? AppEntityQuickAdd<int>(
-                  label: '${ProductBasicKeys.brandLabel.tr(context: context)} +',
+                  label:
+                      '${ProductBasicKeys.brandLabel.tr(context: context)} +',
                   onAdd: (context, name) async {
                     final option = await _quickAdd(context, name);
                     if (option != null) {
@@ -94,13 +95,10 @@ class BasicBrandField extends StatelessWidget {
       initialName: name,
       onSave: (value) async {
         final result = await contract.create(value);
-        return result.fold(
-          (failure) => failure,
-          (success) {
-            created = success;
-            return null;
-          },
-        );
+        return result.fold((failure) => failure, (success) {
+          created = success;
+          return null;
+        });
       },
     );
     if (draft == null || created == null) return null;
