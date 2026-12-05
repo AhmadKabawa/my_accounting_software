@@ -613,8 +613,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                 ),
                 SizedBox(height: context.ui.spacing.xs),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: context.ui.spacing.sm,
+                  runSpacing: context.ui.spacing.sm,
                   children: [
                     for (final v in f.values)
                       FilterChip(
@@ -635,7 +635,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               child: Text(CatalogUiKeys.clearAll.tr(context: context)),
             ),
           ),
-        Divider(height: 16),
+        Divider(height: context.ui.spacing.md),
       ],
     );
   }
@@ -679,7 +679,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         ),
         if (_draft.isNotEmpty)
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: AppComponentSize.medium.of(context) * 2),
+            constraints: BoxConstraints(maxHeight: AppComponentSize.medium.of(context) * 2),
             child: SingleChildScrollView(
               child: Wrap(
                 spacing: context.ui.spacing.xs,
