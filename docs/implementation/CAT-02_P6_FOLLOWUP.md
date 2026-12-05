@@ -43,6 +43,7 @@
 - `test/features/catalog/products/details/sizes/sizes_section_cubit_test.dart`
 - `test/features/catalog/products/details/sizes/sizes_suggestion_comparison_panel_test.dart`
 - `test/features/catalog/products/details/sizes/sizes_section_responsive_test.dart`
+- `test/features/catalog/products/details/shared/product_preview_snapshot_store_test.dart`
 - `test/features/catalog/products/details/sizes/size_suggestion_resolver_test.dart`
 - `test/features/catalog/size_systems/size_systems_routes_test.dart`
 - `docs/implementation/CAT-02_UI_CONTRACTS.md`
