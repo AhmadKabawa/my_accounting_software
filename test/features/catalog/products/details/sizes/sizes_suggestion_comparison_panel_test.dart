@@ -34,16 +34,16 @@ void main() {
         previewSnapshots: snapshots,
       );
       await cubit.load();
-      final comparisonVisible = cubit.stream.firstWhere(
-        (state) => state.showSuggestionComparison,
-      );
       hub.publish(
         IdentityPreviewSlice({
           'product_type_id': 2,
           'gender_ids': [5],
         }),
       );
-      await comparisonVisible;
+      await tester.pump();
+      expect(cubit.state.showSuggestionComparison, isTrue);
+      expect(cubit.state.proposedGroupIds, {2});
+      expect(cubit.state.proposedSizeIds, {22});
 
       await tester.pumpWidget(
         buildTestApp(
@@ -87,9 +87,11 @@ void main() {
       expect(cubit.state.showSuggestionComparison, isFalse);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      await cubit.close();
-      await snapshots.close();
-      await hub.close();
+      await tester.runAsync(() async {
+        await cubit.close();
+        await snapshots.close();
+        await hub.close();
+      });
     },
   );
 }

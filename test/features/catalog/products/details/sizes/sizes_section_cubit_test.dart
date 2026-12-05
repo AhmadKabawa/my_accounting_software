@@ -21,6 +21,7 @@ void main() {
           'gender_ids': [5],
         }),
       );
+      await pumpEventQueue();
       final published = <ProductPreviewSlice>[];
       final subscription = hub.stream.listen(published.add);
       final cubit = SizesSectionCubit(
