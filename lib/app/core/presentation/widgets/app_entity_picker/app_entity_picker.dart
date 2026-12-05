@@ -14,6 +14,16 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 /// طريقة الاختيار.
 enum AppEntitySelectionMode { single, multi }
 
+/// اتجاه ترتيب نتائج الاختيار.
+enum AppEntitySortDirection { ascending, descending }
+
+typedef AppEntityQueryChanged = void Function(
+  String query,
+  Map<String, Set<String>> filters,
+  String? sortId,
+  AppEntitySortDirection direction,
+);
+
 enum _AppEntityLayout { phone, tablet, desktop }
 
 /// عنصر قابل للاختيار.
@@ -25,6 +35,7 @@ class AppEntityOption<T> {
     this.code,
     this.isActive = true,
     this.keywords = const <String>[],
+    this.data,
   });
 
   final T value;
@@ -37,6 +48,9 @@ class AppEntityOption<T> {
 
   /// كلمات بديلة تدخل في البحث.
   final List<String> keywords;
+
+  /// البيانات الأصلية للكيان، لاستخدامها في الفلاتر دون تحليل النص المعروض.
+  final Object? data;
 }
 
 /// قيمة واحدة داخل فلتر. يطابق العنصر إذا تحقق [matches].
@@ -121,6 +135,7 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.hasMore = false,
     this.onLoadMore,
     this.onSearchChanged,
+    this.onQueryChanged,
     this.searchDebounce = const Duration(milliseconds: 300),
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
@@ -166,6 +181,10 @@ class AppEntityPicker<T> extends StatefulWidget {
 
   /// للبحث على الخادم. يُستدعى بعد التأخير المحدد.
   final ValueChanged<String>? onSearchChanged;
+
+  /// عند توفيره تصبح نتائج الخادم مرجع البحث والفلاتر والترتيب؛
+  /// لا يطبق المنتقي أي فلترة أو ترتيب محلي على [options].
+  final AppEntityQueryChanged? onQueryChanged;
   final Duration searchDebounce;
 
   /// يظهر عندما تشير قيمة محفوظة إلى عنصر لم يعد موجوداً.
@@ -898,6 +917,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   void _onQueryChanged(String value) {
     setState(() => _query = value);
+    _notifyRemoteQuery();
     _debounce?.cancel();
     final callback = _picker.onSearchChanged;
     if (callback == null) return;
@@ -922,21 +942,39 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     next.removeWhere((_, v) => v.isEmpty);
     setState(() => _filters = next);
     widget.onFilterStateChanged(next);
+    _notifyRemoteQuery();
   }
 
   void _clearFilters() {
     setState(() => _filters = <String, Set<String>>{});
     widget.onFilterStateChanged(<String, Set<String>>{});
+    _notifyRemoteQuery();
   }
 
   void _selectSort(String id) {
     setState(() => _sortId = id.isEmpty ? null : id);
     widget.onSortChanged(_sortId, _sortDescending);
+    _notifyRemoteQuery();
   }
 
   void _toggleDirection() {
     setState(() => _sortDescending = !_sortDescending);
     widget.onSortChanged(_sortId, _sortDescending);
+    _notifyRemoteQuery();
+  }
+
+  void _notifyRemoteQuery() {
+    _picker.onQueryChanged?.call(
+      _query.trim(),
+      <String, Set<String>>{
+        for (final entry in _filters.entries)
+          entry.key: Set<String>.unmodifiable(entry.value),
+      },
+      _sortId,
+      _sortDescending
+          ? AppEntitySortDirection.descending
+          : AppEntitySortDirection.ascending,
+    );
   }
 
   void _toggle(AppEntityOption<T> o) {
@@ -1004,11 +1042,13 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   }
 
   List<AppEntityOption<T>> _visibleOptions(List<AppEntityOption<T>> all) {
+    // Server-backed lists are already filtered and sorted by their owner.
+    if (_picker.onQueryChanged != null) return all;
     final q = _normalize(_query);
     final sort = _currentSort;
-    final indexOf = <AppEntityOption<T>, int>{};
+    final indexOf = <T, int>{};
     for (var i = 0; i < all.length; i++) {
-      indexOf[all[i]] = i;
+      indexOf.putIfAbsent(all[i].value, () => i);
     }
     final result = all
         .where((o) => _passesFilters(o) && (q.isEmpty || _matchesQuery(o, q)))
@@ -1021,7 +1061,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         final c = _matchScore(a, q).compareTo(_matchScore(b, q));
         if (c != 0) return c;
       }
-      return indexOf[a]!.compareTo(indexOf[b]!);
+      return indexOf[a.value]!.compareTo(indexOf[b.value]!);
     });
     return result;
   }
@@ -1245,9 +1285,13 @@ List<AppEntityOption<V>> _mergeOptions<V>(
   List<AppEntityOption<V>> base,
   List<AppEntityOption<V>> extra,
 ) {
-  final list = List<AppEntityOption<V>>.of(base);
-  for (final e in extra) {
-    if (!list.any((o) => o.value == e.value)) list.add(e);
+  final values = <V>{};
+  final list = <AppEntityOption<V>>[];
+  for (final option in base) {
+    if (values.add(option.value)) list.add(option);
+  }
+  for (final option in extra) {
+    if (values.add(option.value)) list.add(option);
   }
   return list;
 }
