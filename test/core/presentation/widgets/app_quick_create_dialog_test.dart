@@ -38,6 +38,37 @@ void main() {
     expect(saves, 0);
   });
 
+  testWidgets('limits the name to 150 characters', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => AppQuickCreateDialog.show(
+                context,
+                initialName: '',
+                onSave: (_) async => null,
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    final nameField = find.byType(TextFormField).first;
+    await tester.enterText(nameField, List.filled(151, 'x').join());
+    await tester.pump();
+
+    expect(
+      tester.widget<TextFormField>(nameField).controller!.text.length,
+      150,
+    );
+  });
+
   testWidgets('returns the submitted draft after successful save', (tester) async {
     QuickCreateDraft? result;
     await tester.pumpWidget(
