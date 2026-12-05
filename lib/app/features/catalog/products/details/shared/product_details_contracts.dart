@@ -480,24 +480,13 @@ class ReviewPreviewSlice extends ProductPreviewSlice {
 class ProductPreviewHub {
   final StreamController<ProductPreviewSlice> _controller =
       StreamController<ProductPreviewSlice>.broadcast();
-  final Map<Type, ProductPreviewSlice> _latestSlices = {};
 
   Stream<ProductPreviewSlice> get stream => _controller.stream;
-  bool get isClosed => _controller.isClosed;
-
-  /// Latest immutable snapshot, including slices published before subscription.
-  T? latest<T extends ProductPreviewSlice>() => _latestSlices[T] as T?;
-
-  IdentityPreviewSlice? get latestIdentitySlice =>
-      latest<IdentityPreviewSlice>();
-
-  VariantsPreviewSlice? get latestVariantsSlice =>
-      latest<VariantsPreviewSlice>();
 
   void publish(ProductPreviewSlice slice) {
-    if (_controller.isClosed) return;
-    _latestSlices[slice.runtimeType] = slice;
-    _controller.add(slice);
+    if (!_controller.isClosed) {
+      _controller.add(slice);
+    }
   }
 
   Future<void> close() => _controller.close();
