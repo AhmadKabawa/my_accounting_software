@@ -201,6 +201,15 @@ class BasicCategoriesField extends StatelessWidget {
                           .compareTo(b.label.split(' › ').last.toLowerCase()),
                     ),
                     AppEntitySort<int>(
+                      id: 'category_code',
+                      label: ProductBasicKeys.lookupSortCode.tr(
+                        context: context,
+                      ),
+                      compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+                        (b.code ?? '').toLowerCase(),
+                      ),
+                    ),
+                    AppEntitySort<int>(
                       id: 'category_path',
                       label: ProductBasicKeys.categorySortPath.tr(
                         context: context,
