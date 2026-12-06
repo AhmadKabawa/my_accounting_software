@@ -324,7 +324,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
   Widget _buildOverlayPanel(BuildContext overlayContext) {
     if (_layoutOf(overlayContext) == _AppEntityLayout.phone) {
-      return LayoutBuilder(
+      return Positioned.fill(
+        child: LayoutBuilder(
         builder: (context, constraints) {
           final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
           final availableHeight = math.max(
@@ -365,10 +366,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             ],
           );
         },
+        ),
       );
     }
 
-    return Align(
+    return Positioned.fill(
+      child: Align(
       alignment: Alignment.topLeft,
       child: TapRegion(
         groupId: _tapRegionGroup,
@@ -441,6 +444,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             ),
           );
         },
+        ),
         ),
       ),
     );
