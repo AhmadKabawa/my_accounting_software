@@ -168,12 +168,15 @@ class BasicCategoriesField extends StatelessWidget {
                   ],
             onChanged: (values) {
               final ids = values.toSet();
-              onChanged(ids, buildCategoryNames(
-                ids: ids,
-                currentItems: cubit.state.items,
-                pathOptions: options,
-                selectedNames: selectedNames,
-              ));
+              onChanged(
+                ids,
+                buildCategoryNames(
+                  ids: ids,
+                  currentItems: cubit.state.items,
+                  pathOptions: options,
+                  selectedNames: selectedNames,
+                ),
+              );
             },
           ),
           SizedBox(height: context.ui.spacing.sm),
