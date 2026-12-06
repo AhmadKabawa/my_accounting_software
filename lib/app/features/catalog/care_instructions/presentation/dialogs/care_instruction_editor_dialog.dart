@@ -104,7 +104,7 @@ class _CareInstructionEditorDialogState
         extraDirty: _extraDirty,
         onReset: _resetExternalFields,
         outcome: (effect) => switch (effect) {
-          CareInstructionSavedEffect() => const CrudEditorSuccess(),
+          CareInstructionSavedEffect(:final id) => CrudEditorSuccess(id),
           CareInstructionSaveFailedEffect(:final messageKey) =>
             CrudEditorFailure(messageKey),
         },
