@@ -1097,6 +1097,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppFormDialog), findsOneWidget);
     expect(find.text('Full editor'), findsOneWidget);
+    await tester.tap(find.text('Full editor'));
+    await tester.pump();
     expect(
       find.byKey(const ValueKey<String>('app-entity-picker-panel')),
       findsOneWidget,
