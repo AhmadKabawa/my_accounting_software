@@ -175,28 +175,32 @@ class _ColorChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ui = context.ui;
     final border = Theme.of(context).dividerColor;
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: ui.radius.full,
         border: Border.all(
           color: primary ? Theme.of(context).colorScheme.primary : border,
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: EdgeInsets.symmetric(
+          horizontal: ui.spacing.sm,
+          vertical: ui.spacing.xs,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 10,
-              height: 10,
+              width: ui.spacing.sm,
+              height: ui.spacing.sm,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: color ?? border,
               ),
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: ui.spacing.xs),
             AppText.raw(label, type: AppTextType.bodySmall),
           ],
         ),
