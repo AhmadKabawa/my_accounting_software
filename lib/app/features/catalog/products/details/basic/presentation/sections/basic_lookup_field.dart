@@ -28,40 +28,46 @@ class BasicLookupField extends StatelessWidget {
   final ValueChanged<CatalogLookup?> onChanged;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<BasicLookupCubit, BasicLookupState>(
-    bloc: cubit,
-    builder: (context, state) {
-      final options = <int, CatalogLookup>{
-        for (final item in state.items) item.id: item,
-        if (value != null && !state.items.any((item) => item.id == value!.id))
-          value!.id: value!,
-      };
-      return AppEntityPicker<int>(
-        options: [
-          for (final item in options.values)
-            AppEntityOption<int>(value: item.id, label: item.name, code: item.code),
-        ],
-        selectionMode: AppEntitySelectionMode.single,
-        selected: value == null ? const [] : [value!.id],
-        label: labelKey.tr(context: context),
-        enabled: enabled,
-        readOnly: readOnly,
-        clearable: clearable,
-        isLoading: state.status == BasicLookupStatus.loading,
-        loadError: state.failure?.messageKey.tr(context: context),
-        onRetry: readOnly ? null : cubit.load,
-        hasMore: state.hasMore,
-        onLoadMore: cubit.loadMore,
-        onSearchChanged: readOnly ? null : cubit.searchImmediately,
-        onChanged: (values) {
-          if (values.isEmpty) {
-            onChanged(null);
-            return;
-          }
-          final id = values.first;
-          onChanged(options[id]);
+  Widget build(BuildContext context) =>
+      BlocBuilder<BasicLookupCubit, BasicLookupState>(
+        bloc: cubit,
+        builder: (context, state) {
+          final options = <int, CatalogLookup>{
+            for (final item in state.items) item.id: item,
+            if (value != null &&
+                !state.items.any((item) => item.id == value!.id))
+              value!.id: value!,
+          };
+          return AppEntityPicker<int>(
+            options: [
+              for (final item in options.values)
+                AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
+                ),
+            ],
+            selectionMode: AppEntitySelectionMode.single,
+            selected: value == null ? const [] : [value!.id],
+            label: labelKey.tr(context: context),
+            enabled: enabled,
+            readOnly: readOnly,
+            clearable: clearable,
+            isLoading: state.status == BasicLookupStatus.loading,
+            loadError: state.failure?.messageKey.tr(context: context),
+            onRetry: readOnly ? null : cubit.load,
+            hasMore: state.hasMore,
+            onLoadMore: cubit.loadMore,
+            onSearchChanged: readOnly ? null : cubit.searchImmediately,
+            onChanged: (values) {
+              if (values.isEmpty) {
+                onChanged(null);
+                return;
+              }
+              final id = values.first;
+              onChanged(options[id]);
+            },
+          );
         },
       );
-    },
-  );
 }

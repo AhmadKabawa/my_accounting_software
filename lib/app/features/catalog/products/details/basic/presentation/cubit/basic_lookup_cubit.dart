@@ -75,11 +75,7 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
     );
     final result = await _searchLookup(
       kind,
-      LookupQuery(
-        search: current.query,
-        page: current.page + 1,
-        pageSize: 25,
-      ),
+      LookupQuery(search: current.query, page: current.page + 1, pageSize: 25),
     );
     if (isClosed || request != _request) return;
     result.fold(

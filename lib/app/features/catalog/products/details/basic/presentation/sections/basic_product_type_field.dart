@@ -52,39 +52,52 @@ class BasicProductTypeField extends StatelessWidget {
       hasMore: state.hasMore,
       onLoadMore: cubit.loadMore,
       onSearchChanged: readOnly ? null : cubit.searchImmediately,
-      filters: state.hasMore ? null : [
-        AppEntityFilter<int>(
-          id: 'product_type_code',
-          label: ProductBasicKeys.productTypeCodeFilter.tr(context: context),
-          values: [
-            AppEntityFilterValue<int>(
-              id: 'with_code',
-              label: ProductBasicKeys.lookupHasCode.tr(context: context),
-              matches: (option) => option.code?.trim().isNotEmpty ?? false,
-            ),
-            AppEntityFilterValue<int>(
-              id: 'without_code',
-              label: ProductBasicKeys.lookupWithoutCode.tr(context: context),
-              matches: (option) => option.code?.trim().isNotEmpty != true,
-            ),
-          ],
-        ),
-      ],
-      sorts: state.hasMore ? null : [
-        AppEntitySort<int>(
-          id: 'product_type_name',
-          label: ProductBasicKeys.productTypeSortName.tr(context: context),
-          compare: (a, b) =>
-              a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-        ),
-        AppEntitySort<int>(
-          id: 'product_type_code',
-          label: ProductBasicKeys.productTypeSortCode.tr(context: context),
-          compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
-            (b.code ?? '').toLowerCase(),
-          ),
-        ),
-      ],
+      filters: state.hasMore
+          ? null
+          : [
+              AppEntityFilter<int>(
+                id: 'product_type_code',
+                label: ProductBasicKeys.productTypeCodeFilter.tr(
+                  context: context,
+                ),
+                values: [
+                  AppEntityFilterValue<int>(
+                    id: 'with_code',
+                    label: ProductBasicKeys.lookupHasCode.tr(context: context),
+                    matches: (option) =>
+                        option.code?.trim().isNotEmpty ?? false,
+                  ),
+                  AppEntityFilterValue<int>(
+                    id: 'without_code',
+                    label: ProductBasicKeys.lookupWithoutCode.tr(
+                      context: context,
+                    ),
+                    matches: (option) => option.code?.trim().isNotEmpty != true,
+                  ),
+                ],
+              ),
+            ],
+      sorts: state.hasMore
+          ? null
+          : [
+              AppEntitySort<int>(
+                id: 'product_type_name',
+                label: ProductBasicKeys.productTypeSortName.tr(
+                  context: context,
+                ),
+                compare: (a, b) =>
+                    a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+              ),
+              AppEntitySort<int>(
+                id: 'product_type_code',
+                label: ProductBasicKeys.productTypeSortCode.tr(
+                  context: context,
+                ),
+                compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+                  (b.code ?? '').toLowerCase(),
+                ),
+              ),
+            ],
       onChanged: (values) {
         if (values.isEmpty) return;
         final id = values.first;

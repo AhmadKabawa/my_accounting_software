@@ -91,7 +91,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 pickerState.status == LookupPickerStatus.loadingMore,
             loadError: pickerState.status == LookupPickerStatus.error
                 ? (pickerState.failure?.messageKey ?? PickersKeys.loadFailed)
-                    .tr(context: context)
+                      .tr(context: context)
                 : null,
             onRetry: state.isBusy ? null : cubit.retry,
             hasMore: pickerState.hasMore,
@@ -162,7 +162,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedName: state.productTypeName,
           onChanged: (value) =>
               wizard.selectProductType(value?.id, value?.name),
-
         ),
         _singlePicker(
           context: context,
@@ -171,7 +170,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedId: state.brandId,
           selectedName: state.brandName,
           onChanged: (value) => wizard.selectBrand(value?.id, value?.name),
-
         ),
       ),
       SizedBox(height: context.ui.spacing.md),

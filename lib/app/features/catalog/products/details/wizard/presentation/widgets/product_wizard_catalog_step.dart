@@ -90,8 +90,9 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     lookupState.status == LookupPickerStatus.loading ||
                     lookupState.status == LookupPickerStatus.loadingMore,
                 loadError: lookupState.status == LookupPickerStatus.error
-                    ? (lookupState.failure?.messageKey ?? PickersKeys.loadFailed)
-                        .tr(context: context)
+                    ? (lookupState.failure?.messageKey ??
+                              PickersKeys.loadFailed)
+                          .tr(context: context)
                     : null,
                 onRetry: state.isBusy ? null : categories.retry,
                 hasMore: lookupState.hasMore,
@@ -101,30 +102,28 @@ class ProductWizardCatalogStep extends StatelessWidget {
                   final ids = values.toSet();
                   final names = <int, String>{
                     for (final id in ids)
-                      id: categoryOptions[id]?.name ??
+                      id:
+                          categoryOptions[id]?.name ??
                           state.categoryNames[id] ??
                           '',
                   };
-                  final primary = state.primaryCategoryId != null &&
+                  final primary =
+                      state.primaryCategoryId != null &&
                           ids.contains(state.primaryCategoryId)
                       ? state.primaryCategoryId
                       : (ids.isEmpty ? null : ids.first);
                   wizard.setCategories(ids, names, primary);
                 },
               ),
-              if (addAction(
-                CatalogLookupKind.categories,
-                categories,
-                (value) {
-                  if (value == null) return;
-                  final ids = {...state.categoryIds, value.id};
-                  wizard.setCategories(
-                    ids,
-                    {...state.categoryNames, value.id: value.name},
-                    state.primaryCategoryId ?? value.id,
-                  );
-                },
-              ) case final action?)
+              if (addAction(CatalogLookupKind.categories, categories, (value) {
+                    if (value == null) return;
+                    final ids = {...state.categoryIds, value.id};
+                    wizard.setCategories(ids, {
+                      ...state.categoryNames,
+                      value.id: value.name,
+                    }, state.primaryCategoryId ?? value.id);
+                  })
+                  case final action?)
                 action(context),
               if (lookupState.status == LookupPickerStatus.error)
                 Align(
@@ -177,46 +176,44 @@ class ProductWizardCatalogStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AppEntityPicker<int>(
-            options: [
-              for (final item in genderOptions.values)
-                AppEntityOption<int>(
-                  value: item.id,
-                  label: item.name,
-                  code: item.code,
-                ),
-              for (final id in state.genderIds)
-                if (!genderOptions.containsKey(id))
-                  AppEntityOption<int>(value: id, label: '$id'),
+                options: [
+                  for (final item in genderOptions.values)
+                    AppEntityOption<int>(
+                      value: item.id,
+                      label: item.name,
+                      code: item.code,
+                    ),
+                  for (final id in state.genderIds)
+                    if (!genderOptions.containsKey(id))
+                      AppEntityOption<int>(value: id, label: '$id'),
+                ],
+                selectionMode: AppEntitySelectionMode.multi,
+                selected: state.genderIds.toList(growable: false),
+                label: ProductWizardKeys.genders.tr(context: context),
+                enabled: !state.isBusy,
+                clearable: true,
+                isLoading:
+                    lookupState.status == LookupPickerStatus.loading ||
+                    lookupState.status == LookupPickerStatus.loadingMore,
+                loadError: lookupState.status == LookupPickerStatus.error
+                    ? (lookupState.failure?.messageKey ??
+                              PickersKeys.loadFailed)
+                          .tr(context: context)
+                    : null,
+                onRetry: state.isBusy ? null : genders.retry,
+                hasMore: lookupState.hasMore,
+                onLoadMore: genders.loadMore,
+                onSearchChanged: genders.searchImmediately,
+                onChanged: (values) => wizard.setGenders(values.toSet()),
+              ),
+              if (addAction(CatalogLookupKind.genders, genders, (value) {
+                    if (value != null) {
+                      wizard.setGenders({...state.genderIds, value.id});
+                    }
+                  })
+                  case final action?)
+                action(context),
             ],
-            selectionMode: AppEntitySelectionMode.multi,
-            selected: state.genderIds.toList(growable: false),
-            label: ProductWizardKeys.genders.tr(context: context),
-            enabled: !state.isBusy,
-            clearable: true,
-            isLoading:
-                lookupState.status == LookupPickerStatus.loading ||
-                lookupState.status == LookupPickerStatus.loadingMore,
-            loadError: lookupState.status == LookupPickerStatus.error
-                ? (lookupState.failure?.messageKey ?? PickersKeys.loadFailed)
-                    .tr(context: context)
-                : null,
-            onRetry: state.isBusy ? null : genders.retry,
-            hasMore: lookupState.hasMore,
-            onLoadMore: genders.loadMore,
-            onSearchChanged: genders.searchImmediately,
-            onChanged: (values) => wizard.setGenders(values.toSet()),
-          ),
-          if (addAction(
-            CatalogLookupKind.genders,
-            genders,
-            (value) {
-              if (value != null) {
-                wizard.setGenders({...state.genderIds, value.id});
-              }
-            },
-          ) case final action?)
-            action(context),
-          ],
           );
         },
       ),

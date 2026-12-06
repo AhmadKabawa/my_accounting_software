@@ -124,51 +124,64 @@ class BasicCategoriesField extends StatelessWidget {
             hasMore: state.hasMore,
             onLoadMore: cubit.loadMore,
             onSearchChanged: readOnly ? null : cubit.searchImmediately,
-            filters: state.hasMore ? null : [
-              AppEntityFilter<int>(
-                id: 'category_level',
-                label: ProductBasicKeys.categoryHierarchyFilter.tr(
-                  context: context,
-                ),
-                values: [
-                  AppEntityFilterValue<int>(
-                    id: 'top_level',
-                    label: ProductBasicKeys.categoryTopLevel.tr(
-                      context: context,
+            filters: state.hasMore
+                ? null
+                : [
+                    AppEntityFilter<int>(
+                      id: 'category_level',
+                      label: ProductBasicKeys.categoryHierarchyFilter.tr(
+                        context: context,
+                      ),
+                      values: [
+                        AppEntityFilterValue<int>(
+                          id: 'top_level',
+                          label: ProductBasicKeys.categoryTopLevel.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              options
+                                  .firstWhere((item) => item.id == option.value)
+                                  .parentId ==
+                              null,
+                        ),
+                        AppEntityFilterValue<int>(
+                          id: 'subcategory',
+                          label: ProductBasicKeys.categorySubcategory.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              options
+                                  .firstWhere((item) => item.id == option.value)
+                                  .parentId !=
+                              null,
+                        ),
+                      ],
                     ),
-                    matches: (option) => options
-                        .firstWhere((item) => item.id == option.value)
-                        .parentId == null,
-                  ),
-                  AppEntityFilterValue<int>(
-                    id: 'subcategory',
-                    label: ProductBasicKeys.categorySubcategory.tr(
-                      context: context,
+                  ],
+            sorts: state.hasMore
+                ? null
+                : [
+                    AppEntitySort<int>(
+                      id: 'category_name',
+                      label: ProductBasicKeys.categorySortName.tr(
+                        context: context,
+                      ),
+                      compare: (a, b) => a.label
+                          .split(' › ')
+                          .last
+                          .toLowerCase()
+                          .compareTo(b.label.split(' › ').last.toLowerCase()),
                     ),
-                    matches: (option) => options
-                        .firstWhere((item) => item.id == option.value)
-                        .parentId != null,
-                  ),
-                ],
-              ),
-            ],
-            sorts: state.hasMore ? null : [
-              AppEntitySort<int>(
-                id: 'category_name',
-                label: ProductBasicKeys.categorySortName.tr(context: context),
-                compare: (a, b) => a.label
-                    .split(' › ')
-                    .last
-                    .toLowerCase()
-                    .compareTo(b.label.split(' › ').last.toLowerCase()),
-              ),
-              AppEntitySort<int>(
-                id: 'category_path',
-                label: ProductBasicKeys.categorySortPath.tr(context: context),
-                compare: (a, b) =>
-                    a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-              ),
-            ],
+                    AppEntitySort<int>(
+                      id: 'category_path',
+                      label: ProductBasicKeys.categorySortPath.tr(
+                        context: context,
+                      ),
+                      compare: (a, b) => a.label.toLowerCase().compareTo(
+                        b.label.toLowerCase(),
+                      ),
+                    ),
+                  ],
             onChanged: (values) {
               final ids = values.toSet();
               onChanged(ids, _namesFor(ids, cubit.state.items, options));
@@ -185,7 +198,9 @@ class BasicCategoriesField extends StatelessWidget {
                 ),
             ],
             selectionMode: AppEntitySelectionMode.single,
-            selected: primaryCategoryId == null ? const [] : [primaryCategoryId!],
+            selected: primaryCategoryId == null
+                ? const []
+                : [primaryCategoryId!],
             label: ProductBasicKeys.primaryCategoryLabel.tr(context: context),
             enabled: !readOnly && selectedIds.isNotEmpty,
             clearable: false,

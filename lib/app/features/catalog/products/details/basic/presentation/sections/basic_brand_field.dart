@@ -55,44 +55,58 @@ class BasicBrandField extends StatelessWidget {
                   onAdd: _quickAdd,
                 )
               : null,
-          filters: state.hasMore ? null : <AppEntityFilter<int>>[
-            AppEntityFilter<int>(
-              id: 'brand_code',
-              label: ProductBasicKeys.brandCodeFilter.tr(context: context),
-              values: <AppEntityFilterValue<int>>[
-                AppEntityFilterValue<int>(
-                  id: 'with_code',
-                  label: ProductBasicKeys.brandHasCode.tr(context: context),
-                  matches: (option) => option.code?.trim().isNotEmpty ?? false,
-                ),
-                AppEntityFilterValue<int>(
-                  id: 'without_code',
-                  label: ProductBasicKeys.brandWithoutCode.tr(context: context),
-                  matches: (option) => option.code?.trim().isNotEmpty != true,
-                ),
-              ],
-            ),
-          ],
-          sorts: state.hasMore ? null : <AppEntitySort<int>>[
-            AppEntitySort<int>(
-              id: 'brand_name',
-              label: ProductBasicKeys.brandSortName.tr(context: context),
-              compare: (a, b) =>
-                  a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-            ),
-            AppEntitySort<int>(
-              id: 'brand_code',
-              label: ProductBasicKeys.brandSortCode.tr(context: context),
-              compare: (a, b) {
-                final byCode = (a.code ?? '').toLowerCase().compareTo(
-                  (b.code ?? '').toLowerCase(),
-                );
-                return byCode != 0
-                    ? byCode
-                    : a.label.toLowerCase().compareTo(b.label.toLowerCase());
-              },
-            ),
-          ],
+          filters: state.hasMore
+              ? null
+              : <AppEntityFilter<int>>[
+                  AppEntityFilter<int>(
+                    id: 'brand_code',
+                    label: ProductBasicKeys.brandCodeFilter.tr(
+                      context: context,
+                    ),
+                    values: <AppEntityFilterValue<int>>[
+                      AppEntityFilterValue<int>(
+                        id: 'with_code',
+                        label: ProductBasicKeys.brandHasCode.tr(
+                          context: context,
+                        ),
+                        matches: (option) =>
+                            option.code?.trim().isNotEmpty ?? false,
+                      ),
+                      AppEntityFilterValue<int>(
+                        id: 'without_code',
+                        label: ProductBasicKeys.brandWithoutCode.tr(
+                          context: context,
+                        ),
+                        matches: (option) =>
+                            option.code?.trim().isNotEmpty != true,
+                      ),
+                    ],
+                  ),
+                ],
+          sorts: state.hasMore
+              ? null
+              : <AppEntitySort<int>>[
+                  AppEntitySort<int>(
+                    id: 'brand_name',
+                    label: ProductBasicKeys.brandSortName.tr(context: context),
+                    compare: (a, b) =>
+                        a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+                  ),
+                  AppEntitySort<int>(
+                    id: 'brand_code',
+                    label: ProductBasicKeys.brandSortCode.tr(context: context),
+                    compare: (a, b) {
+                      final byCode = (a.code ?? '').toLowerCase().compareTo(
+                        (b.code ?? '').toLowerCase(),
+                      );
+                      return byCode != 0
+                          ? byCode
+                          : a.label.toLowerCase().compareTo(
+                              b.label.toLowerCase(),
+                            );
+                    },
+                  ),
+                ],
           onChanged: (values) {
             final id = values.isEmpty ? null : values.first;
             // The picker route may outlive the build that opened it. Resolve
