@@ -13,6 +13,18 @@
 - `QuickCreateResolver.resolve` returns a Failure when a contract is missing.
 - `QuickCreateKeys` contains only enabled direct adapters: brand and productType. Owner Route / specialized / derived entities have no key and no adapter.
 
+## Unified picker editor launcher
+
+The `QuickCreateContract` / `QuickCreateResolver` section above documents the separate direct-adapter capability; it is not the picker quick-create entry path.
+
+Picker-originated creation now uses:
+
+`AppEntityPicker → AppEntityQuickAdd → QuickCreateLauncher → AppQuickCreateLauncher → showXEditor`
+
+The application launcher has a default full-editor handler for every `QuickCreateKind`. The lookup-to-launcher mapping is exhaustive in `QuickAddCoordinator.quickCreateKindFor`. These handlers do not imply that every field must display the plus action: the owning feature still controls visibility through its manage permission, editable state, and `canQuickAdd`.
+
+All handlers open the feature's full editor. The editor returns the saved integer ID through `CrudEditorSuccess(id)`; cancellation returns `null`. No generic name/code dialog is used as a fallback. The picker hydrates the saved record by ID and fails closed if it cannot resolve it. See [ADR-quick-create-unified](../adr/ADR-quick-create-unified.md).
+
 ## Dialog limitation
 
 `AppQuickCreateDialog` currently collects **name and code only**. The `extras` contract is ready for future use, but the dialog has no extra-field controls and does not collect or persist extras. No picker or product UI was changed in this task.
