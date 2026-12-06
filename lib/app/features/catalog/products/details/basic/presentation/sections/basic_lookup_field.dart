@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class BasicLookupField extends StatelessWidget {
@@ -20,7 +20,7 @@ class BasicLookupField extends StatelessWidget {
   });
 
   final AppKey labelKey;
-  final BasicLookupCubit cubit;
+  final LookupPickerCubit cubit;
   final CatalogLookup? value;
   final bool enabled;
   final bool readOnly;
@@ -30,7 +30,7 @@ class BasicLookupField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      BlocBuilder<BasicLookupCubit, BasicLookupState>(
+      BlocBuilder<LookupPickerCubit, LookupPickerState>(
         bloc: cubit,
         builder: (context, state) {
           final options = <int, CatalogLookup>{
@@ -54,9 +54,10 @@ class BasicLookupField extends StatelessWidget {
             enabled: enabled,
             readOnly: readOnly,
             clearable: clearable,
-            isLoading: state.status == BasicLookupStatus.loading,
+            isLoading: state.status == LookupPickerStatus.loading ||
+                state.status == LookupPickerStatus.loadingMore,
             loadError: state.failure?.messageKey.tr(context: context),
-            onRetry: readOnly ? null : cubit.load,
+            onRetry: readOnly ? null : cubit.retry,
             hasMore: state.hasMore,
             onLoadMore: cubit.loadMore,
             onSearchChanged: readOnly ? null : cubit.searchImmediately,
