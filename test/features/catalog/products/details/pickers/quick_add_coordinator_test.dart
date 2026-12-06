@@ -154,7 +154,7 @@ void main() {
       contains(const CatalogLookup(id: 12, name: 'New country')),
     );
     expect(selected, [12]);
-  });;
+  });
 }
 
 class _Launcher implements QuickCreateLauncher {
