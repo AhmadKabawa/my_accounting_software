@@ -143,7 +143,7 @@ class _BrandEditorDialogState extends State<BrandEditorDialog> {
         labels: brandEditorLabels,
         isSaving: (status) => status == BrandFormStatus.saving,
         outcome: (effect) => switch (effect) {
-          BrandSavedEffect() => const CrudEditorSuccess(),
+          BrandSavedEffect(:final brand) => CrudEditorSuccess(brand.id),
           BrandSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
