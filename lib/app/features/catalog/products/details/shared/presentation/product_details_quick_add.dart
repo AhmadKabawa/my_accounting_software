@@ -26,14 +26,9 @@ class ProductDetailsQuickAdd {
       onAdd: (context, name) async {
         final id = await coordinator.add(kind);
         if (id == null) return null;
-        CatalogLookup? created;
-        for (final item in cubit.state.items) {
-          if (item.id == id) {
-            created = item;
-            break;
-          }
-        }
-        created ??= await cubit.loadById(id);
+        // Resolve by the persisted ID, not the currently loaded page.
+        // A new row can sort outside page one after the editor saves it.
+        final created = await cubit.loadById(id);
         if (created == null) return null;
         return AppEntityOption<int>(
           value: created.id,
