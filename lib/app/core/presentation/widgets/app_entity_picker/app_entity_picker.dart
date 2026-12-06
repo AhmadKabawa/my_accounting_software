@@ -336,9 +336,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       );
     }
 
-    return TapRegion(
-      groupId: _tapRegionGroup,
-      child: LayoutBuilder(
+    return Align(
+      alignment: Alignment.topLeft,
+      child: TapRegion(
+        groupId: _tapRegionGroup,
+        child: LayoutBuilder(
         builder: (context, constraints) {
           final fieldBox =
               _fieldKey.currentContext?.findRenderObject() as RenderBox?;
@@ -407,6 +409,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             ),
           );
         },
+        ),
       ),
     );
   }
