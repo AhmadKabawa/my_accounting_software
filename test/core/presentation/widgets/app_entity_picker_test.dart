@@ -130,9 +130,7 @@ void main() {
           body: Column(
             children: [
               AppEntityPicker<int>(
-                options: const [
-                  AppEntityOption<int>(value: 1, label: 'One'),
-                ],
+                options: const [AppEntityOption<int>(value: 1, label: 'One')],
                 label: 'Desktop picker',
                 onChanged: (_) {},
               ),
