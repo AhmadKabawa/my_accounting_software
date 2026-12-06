@@ -124,7 +124,13 @@ get fabricTypesListConfig => CrudListConfig(
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   isMutationEffect: (e) => e is FabricTypesMutatedEffect,
   flows: CrudFlowsConfig<CatalogFabricType, FabricTypesListCubit>(
-    showEditor: (context, {item, duplicate = false}) async => (await showFabricTypeEditor(context, item: item, duplicate: duplicate)) != null,
+    showEditor: (context, {item, duplicate = false}) async =>
+        (await showFabricTypeEditor(
+          context,
+          item: item,
+          duplicate: duplicate,
+        )) !=
+        null,
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
     itemLabel: (e) => e.name,
     delete: (c, e) => c.delete(e),

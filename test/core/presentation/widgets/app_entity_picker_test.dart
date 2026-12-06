@@ -84,10 +84,7 @@ void main() {
     expect(find.byTooltip('Close'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(
-      find.byTooltip('Add entity'),
-      findsNothing,
-    );
+    expect(find.byTooltip('Add entity'), findsNothing);
   });
 
   testWidgets('tablet overlay uses a compact responsive panel', (tester) async {
@@ -156,10 +153,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, [1]);
-    expect(
-      find.byTooltip('Add entity'),
-      findsNothing,
-    );
+    expect(find.byTooltip('Add entity'), findsNothing);
   });
 
   testWidgets('desktop overlay keeps the background interactive', (
@@ -197,19 +191,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.byTooltip('Add entity'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Add entity'), findsOneWidget);
 
     await tester.tap(find.text('Background action'));
     await tester.pumpAndSettle();
 
     expect(backgroundTaps, 1);
-    expect(
-      find.byTooltip('Add entity'),
-      findsNothing,
-    );
+    expect(find.byTooltip('Add entity'), findsNothing);
   });
 
   testWidgets('scrolling outside the desktop panel does not close it', (
@@ -410,10 +398,7 @@ void main() {
     setScreenSize(tester, const Size(1366, 900));
     await tester.pumpAndSettle();
 
-    expect(
-      find.byTooltip('Add entity'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Add entity'), findsOneWidget);
     expect(find.text('1 Selected'), findsOneWidget);
     expect(find.text('One').last, findsOneWidget);
   });
@@ -552,18 +537,12 @@ void main() {
     await tester.tap(field);
     await tester.pumpAndSettle();
 
-    expect(
-      find.byTooltip('Add entity'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Add entity'), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
 
-    expect(
-      find.byTooltip('Add entity'),
-      findsNothing,
-    );
+    expect(find.byTooltip('Add entity'), findsNothing);
     final focusNode = tester.widget<InkWell>(field).focusNode!;
     expect(tester.binding.focusManager.primaryFocus, same(focusNode));
   });
@@ -604,10 +583,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, [2]);
-    expect(
-      find.byTooltip('Add entity'),
-      findsNothing,
-    );
+    expect(find.byTooltip('Add entity'), findsNothing);
   });
 
   testWidgets(
@@ -980,10 +956,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, isNull);
-    expect(
-      find.byTooltip('Add entity'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Add entity'), findsOneWidget);
   });
   testWidgets('quick add toolbar action is permission gated and responsive', (
     tester,
@@ -1099,18 +1072,12 @@ void main() {
     expect(find.text('Full editor'), findsOneWidget);
     await tester.tap(find.text('Full editor'));
     await tester.pump();
-    expect(
-      find.byTooltip('Add entity'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Add entity'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(AppFormDialog), findsNothing);
-    expect(
-      find.byTooltip('Add entity'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Add entity'), findsOneWidget);
     expect(selected, isNull);
 
     await tester.tap(find.byTooltip('Add entity'));
@@ -1118,10 +1085,7 @@ void main() {
     await tester.tap(find.text(CommonKeys.save.en));
     await tester.pumpAndSettle();
     expect(selected, [42]);
-    expect(
-      find.byTooltip('Add entity'),
-      findsNothing,
-    );
+    expect(find.byTooltip('Add entity'), findsNothing);
   });
 
   testWidgets('overlay follows nested outer scrollable and closes offscreen', (

@@ -139,13 +139,15 @@ get ageGroupsListConfig => CrudListConfig(
     bulkSelection: false,
   ),
   flows: CrudFlowsConfig<AgeGroup, AgeGroupsListCubit>(
-    showEditor: (context, {item, duplicate = false}) async => (await showAgeGroupEditor(
-      context,
-      ageGroup: item,
-      existingGroups:
-          context.read<AgeGroupsListCubit>().state.result?.items ??
-          const <AgeGroup>[],
-    )) != null,
+    showEditor: (context, {item, duplicate = false}) async =>
+        (await showAgeGroupEditor(
+          context,
+          ageGroup: item,
+          existingGroups:
+              context.read<AgeGroupsListCubit>().state.result?.items ??
+              const <AgeGroup>[],
+        )) !=
+        null,
     onSaved: (c, {required isNew}) => c.onAgeGroupSaved(isNew: isNew),
     itemLabel: (x) => x.name,
     delete: (c, x) => c.delete(x),

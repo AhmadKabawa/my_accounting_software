@@ -124,7 +124,9 @@ get materialsListConfig => CrudListConfig(
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   isMutationEffect: (e) => e is MaterialsMutatedEffect,
   flows: CrudFlowsConfig<CatalogMaterial, MaterialsListCubit>(
-    showEditor: (context, {item, duplicate = false}) async => (await showMaterialEditor(context, item: item, duplicate: duplicate)) != null,
+    showEditor: (context, {item, duplicate = false}) async =>
+        (await showMaterialEditor(context, item: item, duplicate: duplicate)) !=
+        null,
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
     itemLabel: (e) => e.name,
     delete: (c, e) => c.delete(e),

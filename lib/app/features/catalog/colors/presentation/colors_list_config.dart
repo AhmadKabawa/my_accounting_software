@@ -124,7 +124,9 @@ get colorsListConfig => CrudListConfig(
     ),
   ),
   flows: CrudFlowsConfig<CatalogColor, ColorsListCubit>(
-    showEditor: (context, {item, duplicate = false}) async => (await showColorEditor(context, color: item, duplicate: duplicate)) != null,
+    showEditor: (context, {item, duplicate = false}) async =>
+        (await showColorEditor(context, color: item, duplicate: duplicate)) !=
+        null,
     onSaved: (cubit, {required isNew}) => cubit.onColorSaved(isNew: isNew),
     itemLabel: (color) => color.name,
     delete: (cubit, color) => cubit.delete(color),

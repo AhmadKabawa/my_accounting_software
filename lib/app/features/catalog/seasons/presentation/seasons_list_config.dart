@@ -120,7 +120,9 @@ get seasonsListConfig => CrudListConfig(
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
   isMutationEffect: (e) => e is SeasonsMutatedEffect,
   flows: CrudFlowsConfig<CatalogSeason, SeasonsListCubit>(
-    showEditor: (context, {item, duplicate = false}) async => (await showSeasonEditor(context, item: item, duplicate: duplicate)) != null,
+    showEditor: (context, {item, duplicate = false}) async =>
+        (await showSeasonEditor(context, item: item, duplicate: duplicate)) !=
+        null,
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
     itemLabel: (e) => e.name,
     delete: (c, e) => c.delete(e),

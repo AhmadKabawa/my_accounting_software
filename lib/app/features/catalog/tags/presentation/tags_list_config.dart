@@ -119,7 +119,8 @@ get tagsListConfig => CrudListConfig(
     ),
   ),
   flows: CrudFlowsConfig<CatalogTag, TagsListCubit>(
-    showEditor: (context, {item, duplicate = false}) async => (await showTagEditor(context, tag: item, duplicate: duplicate)) != null,
+    showEditor: (context, {item, duplicate = false}) async =>
+        (await showTagEditor(context, tag: item, duplicate: duplicate)) != null,
     onSaved: (cubit, {required isNew}) => cubit.onTagSaved(isNew: isNew),
     itemLabel: (tag) => tag.name,
     delete: (cubit, tag) => cubit.delete(tag),

@@ -110,7 +110,13 @@ get collectionsListConfig => CrudListConfig(
   ),
   isMutationEffect: (e) => e is CollectionsMutatedEffect,
   flows: CrudFlowsConfig<CatalogCollection, CollectionsListCubit>(
-    showEditor: (context, {item, duplicate = false}) async => (await showCollectionEditor(context, item: item, duplicate: duplicate)) != null,
+    showEditor: (context, {item, duplicate = false}) async =>
+        (await showCollectionEditor(
+          context,
+          item: item,
+          duplicate: duplicate,
+        )) !=
+        null,
     onSaved: (c, {required isNew}) => c.onSaved(isNew: isNew),
     itemLabel: (e) => e.name,
     delete: (c, e) => c.delete(e),
