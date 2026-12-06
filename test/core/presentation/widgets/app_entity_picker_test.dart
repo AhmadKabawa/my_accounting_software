@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import '../../../helpers/localized_app.dart';
@@ -312,4 +313,46 @@ void main() {
 
     expect(option.data, same(entity));
   });
+
+  testWidgets('desktop Escape closes the overlay and restores field focus', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'One')],
+            label: 'Desktop picker',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    final field = find.descendant(
+      of: find.byType(AppEntityPicker<int>),
+      matching: find.byType(InkWell),
+    );
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
+    final focusNode = tester.widget<InkWell>(field).focusNode!;
+    expect(tester.binding.focusManager.primaryFocus, same(focusNode));
+  });
+
 }
