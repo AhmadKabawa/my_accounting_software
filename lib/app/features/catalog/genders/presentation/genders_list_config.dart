@@ -125,8 +125,7 @@ get gendersListConfig => CrudListConfig(
     ),
   ),
   flows: CrudFlowsConfig<Gender, GendersListCubit>(
-    showEditor: (context, {item, duplicate = false}) =>
-        showGenderEditor(context, gender: item),
+    showEditor: (context, {item, duplicate = false}) async => (await showGenderEditor(context, gender: item)) != null,
     onSaved: (cubit, {required isNew}) => cubit.onGenderSaved(isNew: isNew),
     itemLabel: (gender) => gender.name,
     delete: (cubit, gender) => cubit.delete(gender),
