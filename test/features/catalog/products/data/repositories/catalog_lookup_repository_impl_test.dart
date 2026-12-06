@@ -60,6 +60,45 @@ void main() {
     expect(api.lastRequest.limit, 10);
   });
 
+  test('loads a created lookup by its exact ID', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 29, 'name': 'New brand', 'slug': 'new-brand'},
+      ];
+    final repository = CatalogLookupRepositoryImpl(
+      CatalogLookupRemoteDataSourceImpl(api),
+    );
+
+    final result = await repository.getLookupById(
+      CatalogLookupKind.brands,
+      29,
+    );
+
+    result.fold((failure) => fail('Unexpected failure: $failure'), (item) {
+      expect(
+        item,
+        const CatalogLookup(id: 29, name: 'New brand', code: 'new-brand'),
+      );
+    });
+    expect(api.lastRequest.query['id'], 'eq.29');
+  });
+
+  test('returns null when the requested lookup ID is absent', () async {
+    final api = FakeCatalogApiClient()..rows = [];
+    final repository = CatalogLookupRepositoryImpl(
+      CatalogLookupRemoteDataSourceImpl(api),
+    );
+
+    final result = await repository.getLookupById(
+      CatalogLookupKind.brands,
+      999,
+    );
+
+    result.fold((failure) => fail('Unexpected failure: $failure'), (item) {
+      expect(item, isNull);
+    });
+  });
+
   test('maps lookup transport failures to domain failures', () async {
     final api = FakeCatalogApiClient()..nextGetFailure = CacheException();
     final repository = CatalogLookupRepositoryImpl(
