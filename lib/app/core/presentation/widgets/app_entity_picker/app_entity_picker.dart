@@ -664,69 +664,69 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
               TapRegion(
                 groupId: _tapRegionGroup,
                 child: InkWell(
-                    key: _fieldKey,
-                    focusNode: _fieldFocusNode,
-                    borderRadius: context.ui.radius.md,
-                    onTap: interactive ? _open : null,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      constraints: AppComponentSize.large.constraints(
-                        context,
-                        isWidth: false,
-                      ),
-                      padding: context.ui.padding.directional(
-                        start: AppSpacing.smMd,
-                        end: AppSpacing.xs,
-                        top: AppSpacing.xs,
-                        bottom: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: widget.enabled
-                            ? scheme.surface
-                            : scheme.surfaceContainerHighest,
-                        borderRadius: context.ui.radius.md,
-                        border: Border.all(
-                          color: hasError ? scheme.error : scheme.outline,
-                          width:
-                              (hasError
-                                      ? AppBorderWidth.thick
-                                      : AppBorderWidth.thin)
-                                  .of(context),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(child: _valueView(context, all, scheme)),
-                          if (widget.isLoading)
-                            Padding(
-                              padding: context.ui.padding.directional(
-                                end: AppSpacing.xs,
-                              ),
-                              child: SizedBox(
-                                width: context.ui.icon.size(AppIconSize.sm),
-                                height: context.ui.icon.size(AppIconSize.sm),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: AppBorderWidth.thick.of(context),
-                                ),
-                              ),
-                            ),
-                          if (canClear)
-                            IconButton(
-                              tooltip: CatalogUiKeys.clearSearch.tr(
-                                context: context,
-                              ),
-                              icon: const AppIcon(AppIcons.close),
-                              onPressed: () => _commit(<T>[]),
-                            ),
-                          if (interactive)
-                            AppIcon(
-                              AppIcons.expand,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                        ],
+                  key: _fieldKey,
+                  focusNode: _fieldFocusNode,
+                  borderRadius: context.ui.radius.md,
+                  onTap: interactive ? _open : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    constraints: AppComponentSize.large.constraints(
+                      context,
+                      isWidth: false,
+                    ),
+                    padding: context.ui.padding.directional(
+                      start: AppSpacing.smMd,
+                      end: AppSpacing.xs,
+                      top: AppSpacing.xs,
+                      bottom: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: widget.enabled
+                          ? scheme.surface
+                          : scheme.surfaceContainerHighest,
+                      borderRadius: context.ui.radius.md,
+                      border: Border.all(
+                        color: hasError ? scheme.error : scheme.outline,
+                        width:
+                            (hasError
+                                    ? AppBorderWidth.thick
+                                    : AppBorderWidth.thin)
+                                .of(context),
                       ),
                     ),
+                    child: Row(
+                      children: [
+                        Expanded(child: _valueView(context, all, scheme)),
+                        if (widget.isLoading)
+                          Padding(
+                            padding: context.ui.padding.directional(
+                              end: AppSpacing.xs,
+                            ),
+                            child: SizedBox(
+                              width: context.ui.icon.size(AppIconSize.sm),
+                              height: context.ui.icon.size(AppIconSize.sm),
+                              child: CircularProgressIndicator(
+                                strokeWidth: AppBorderWidth.thick.of(context),
+                              ),
+                            ),
+                          ),
+                        if (canClear)
+                          IconButton(
+                            tooltip: CatalogUiKeys.clearSearch.tr(
+                              context: context,
+                            ),
+                            icon: const AppIcon(AppIcons.close),
+                            onPressed: () => _commit(<T>[]),
+                          ),
+                        if (interactive)
+                          AppIcon(
+                            AppIcons.expand,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                      ],
+                    ),
                   ),
+                ),
               ),
               if (hasError || widget.helperText != null)
                 Padding(
