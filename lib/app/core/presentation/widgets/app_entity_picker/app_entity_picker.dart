@@ -1186,7 +1186,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
     widget.onOptionAdded(created);
     if (!_multi) {
-      Navigator.of(context).pop<List<T>>(<T>[created.value]);
+      widget.onClose(<T>[created.value]);
       return;
     }
     if (!_maxReached) {
