@@ -34,6 +34,8 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   final CatalogLookupKind _kind;
   final QuickCreateContract? quickCreateContract;
   int? _parentId;
+  List<CatalogLookup> _allItems = const [];
+  bool _hasLoadedAllItems = false;
   Timer? _debounce;
   int _requestVersion = 0;
 
@@ -152,6 +154,13 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   /// Keeps a newly created item available and selected across subsequent pages.
   void insertCreated(CatalogLookup item) {
     if (isClosed) return;
+    if (!_kind.isServerPaged) {
+      final cached = <int, CatalogLookup>{
+        for (final existing in _allItems) existing.id: existing,
+        item.id: item,
+      };
+      _allItems = cached.values.toList(growable: false);
+    }
     final merged = <int, CatalogLookup>{
       for (final existing in state.items) existing.id: existing,
       item.id: item,
@@ -180,6 +189,52 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
         clearFailure: true,
       ),
     );
+    if (!_kind.isServerPaged && _getLookup != null) {
+      if (!_hasLoadedAllItems) {
+        final lookupResult = await _getLookup(_kind);
+        if (isClosed || version != _requestVersion) return;
+        Failure? lookupFailure;
+        lookupResult.fold((failure) => lookupFailure = failure, (items) {
+          _allItems = List<CatalogLookup>.unmodifiable(items);
+          _hasLoadedAllItems = true;
+        });
+        if (lookupFailure != null) {
+          emit(
+            state.copyWith(
+              status: LookupPickerStatus.error,
+              failure: lookupFailure,
+              clearFailure: false,
+            ),
+          );
+          return;
+        }
+      }
+      final term = search.trim().toLowerCase();
+      final matches = term.isEmpty
+          ? _allItems
+          : _allItems
+                .where(
+                  (item) =>
+                      item.name.toLowerCase().contains(term) ||
+                      (item.code?.toLowerCase().contains(term) ?? false),
+                )
+                .toList(growable: false);
+      emit(
+        state.copyWith(
+          status: matches.isEmpty
+              ? (term.isEmpty
+                    ? LookupPickerStatus.empty
+                    : LookupPickerStatus.noResults)
+              : LookupPickerStatus.content,
+          items: matches,
+          page: 1,
+          hasMore: false,
+          clearFailure: true,
+        ),
+      );
+      return;
+    }
+
     final result = await _searchLookup(
       _kind,
       LookupQuery(
