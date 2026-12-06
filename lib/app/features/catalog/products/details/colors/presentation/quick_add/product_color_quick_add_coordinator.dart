@@ -22,4 +22,5 @@ class ProductColorQuickAddCoordinator {
     return id;
   }
 }
+
 // LEGACY: لا تستخدمه في كود جديد. المرجع: docs/ui/selection-components.md

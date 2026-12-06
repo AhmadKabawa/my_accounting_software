@@ -192,4 +192,5 @@ class _AppQuickCreateDialogState extends State<AppQuickCreateDialog> {
     );
   }
 }
+
 // LEGACY: لا تستخدمه في كود جديد. المرجع: docs/ui/selection-components.md
