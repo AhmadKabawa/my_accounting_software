@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_create/product_quick_create_key_resolver.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
@@ -132,9 +133,9 @@ class BasicBrandField extends StatelessWidget {
     final created = await AppQuickCreateDialog.show(
       context,
       initialName: name,
-      titleKey: AppKey(QuickCreateSpecs.brand.titleKey),
-      nameLabelKey: AppKey(QuickCreateSpecs.brand.nameLabelKey),
-      codeLabelKey: AppKey(QuickCreateSpecs.brand.codeLabelKey),
+      titleKey: ProductQuickCreateKeyResolver.title(QuickCreateSpecs.brand),
+      nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(QuickCreateSpecs.brand),
+      codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(QuickCreateSpecs.brand),
       onSave: contract.create,
     );
     if (created == null) return null;

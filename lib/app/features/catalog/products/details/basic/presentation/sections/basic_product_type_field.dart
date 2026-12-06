@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_create/product_quick_create_key_resolver.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
@@ -69,22 +70,16 @@ class BasicProductTypeField extends StatelessWidget {
               !readOnly &&
               cubit.quickCreateContract != null
           ? AppEntityQuickAdd<int>(
-              label: AppKey(
-                QuickCreateSpecs.productType.nameLabelKey,
-              ).tr(context: context),
+              label: ProductQuickCreateKeyResolver.nameLabel(QuickCreateSpecs.productType).tr(context: context),
               onAdd: (dialogContext, name) async {
                 final contract = cubit.quickCreateContract;
                 if (contract == null) return null;
                 final created = await AppQuickCreateDialog.show(
                   dialogContext,
                   initialName: name,
-                  titleKey: AppKey(QuickCreateSpecs.productType.titleKey),
-                  nameLabelKey: AppKey(
-                    QuickCreateSpecs.productType.nameLabelKey,
-                  ),
-                  codeLabelKey: AppKey(
-                    QuickCreateSpecs.productType.codeLabelKey,
-                  ),
+                  titleKey: ProductQuickCreateKeyResolver.title(QuickCreateSpecs.productType),
+                  nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(QuickCreateSpecs.productType),
+                  codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(QuickCreateSpecs.productType),
                   onSave: contract.create,
                 );
                 if (created == null) return null;

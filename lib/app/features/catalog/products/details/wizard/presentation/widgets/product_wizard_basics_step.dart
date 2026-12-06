@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_create/product_quick_create_key_resolver.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
@@ -49,13 +50,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
   final WizardAddActionBuilder addAction;
   final bool canQuickAdd;
 
-  CatalogLookup? _selected(List<CatalogLookup> items, int? id, String? name) {
-    if (id == null) return null;
-    for (final item in items) {
-      if (item.id == id) return item;
-    }
-    return name == null ? null : CatalogLookup(id: id, name: name);
-  }
 
   Widget _singlePicker({
     required BuildContext context,
@@ -168,13 +162,13 @@ class ProductWizardBasicsStep extends StatelessWidget {
                     onAdd: (dialogContext, name) async {
                       final spec = quickCreateSpec;
                       final contract = cubit.quickCreateContract;
-                      if (spec == null || contract == null) return null;
+                      if (contract == null) return null;
                       final created = await AppQuickCreateDialog.show(
                         dialogContext,
                         initialName: name,
-                        titleKey: AppKey(spec.titleKey),
-                        nameLabelKey: AppKey(spec.nameLabelKey),
-                        codeLabelKey: AppKey(spec.codeLabelKey),
+                        titleKey: ProductQuickCreateKeyResolver.title(spec),
+                        nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(spec),
+                        codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(spec),
                         onSave: contract.create,
                       );
                       if (created == null) return null;
