@@ -84,7 +84,7 @@ void main() {
     expect(find.byTooltip('Close'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Add entity'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsNothing);
   });
 
   testWidgets('tablet overlay uses a compact responsive panel', (tester) async {
@@ -111,7 +111,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byTooltip('Add entity');
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
     expect(tester.getSize(panel).width, 600);
     expect(tester.getSize(panel).height, lessThanOrEqualTo(600));
@@ -144,7 +144,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byTooltip('Add entity');
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
     expect(tester.getSize(panel).width, 720);
     expect(tester.getSize(panel).height, lessThanOrEqualTo(648));
@@ -153,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, [1]);
-    expect(find.byTooltip('Add entity'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsNothing);
   });
 
   testWidgets('desktop overlay keeps the background interactive', (
@@ -191,13 +191,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Add entity'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsOneWidget);
 
     await tester.tap(find.text('Background action'));
     await tester.pumpAndSettle();
 
     expect(backgroundTaps, 1);
-    expect(find.byTooltip('Add entity'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsNothing);
   });
 
   testWidgets('scrolling outside the desktop panel does not close it', (
@@ -246,7 +246,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final panel = find.byTooltip('Add entity');
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
 
     final gesture = await tester.startGesture(
@@ -398,7 +398,7 @@ void main() {
     setScreenSize(tester, const Size(1366, 900));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Add entity'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsOneWidget);
     expect(find.text('1 Selected'), findsOneWidget);
     expect(find.text('One').last, findsOneWidget);
   });
@@ -537,12 +537,12 @@ void main() {
     await tester.tap(field);
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Add entity'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Add entity'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsNothing);
     final focusNode = tester.widget<InkWell>(field).focusNode!;
     expect(tester.binding.focusManager.primaryFocus, same(focusNode));
   });
@@ -583,7 +583,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, [2]);
-    expect(find.byTooltip('Add entity'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsNothing);
   });
 
   testWidgets(
@@ -725,7 +725,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byTooltip('Add entity');
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     final rect = tester.getRect(panel);
     await tester.tapAt(Offset(rect.left + 8, rect.center.dy));
     await tester.pumpAndSettle();
