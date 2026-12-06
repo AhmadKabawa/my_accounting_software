@@ -145,6 +145,17 @@ class _LookupRepository implements CatalogLookupRepository {
   ) async => Right(allItems);
 
   @override
+  Future<Either<Failure, CatalogLookup?>> getLookupById(
+    CatalogLookupKind kind,
+    int id,
+  ) async {
+    for (final item in allItems) {
+      if (item.id == id) return Right(item);
+    }
+    return const Right(null);
+  }
+
+  @override
   Future<Either<Failure, LookupPage>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
