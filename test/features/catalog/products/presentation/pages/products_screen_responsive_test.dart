@@ -82,7 +82,6 @@ class _LookupRepository implements CatalogLookupRepository {
         : const [CatalogLookup(id: 3, name: 'Swimwear')],
   );
 
-
   @override
   Future<Either<Failure, CatalogLookup?>> getLookupById(
     CatalogLookupKind kind,
