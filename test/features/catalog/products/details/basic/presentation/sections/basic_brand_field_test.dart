@@ -488,6 +488,7 @@ void main() {
         ),
       ),
     );
+    expect(find.text('Add category'), findsNothing);
 
     await tester.tap(
       find.descendant(
@@ -616,6 +617,7 @@ void main() {
         ),
       ),
     );
+    expect(find.text('Add country'), findsNothing);
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
