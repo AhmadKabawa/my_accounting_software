@@ -510,6 +510,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                   ),
                 ),
               ),
+              ),
             ),
             if (hasError || widget.helperText != null)
               Padding(
