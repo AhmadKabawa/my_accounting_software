@@ -86,6 +86,54 @@ void main() {
     );
   });
 
+  testWidgets('desktop overlay keeps the background interactive', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    var backgroundTaps = 0;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppEntityPicker<int>(
+                options: const [
+                  AppEntityOption<int>(value: 1, label: 'One'),
+                ],
+                label: 'Desktop picker',
+                onChanged: (_) {},
+              ),
+              const Spacer(),
+              ElevatedButton(
+                onPressed: () => backgroundTaps++,
+                child: const Text('Background action'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Desktop picker').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Background action'));
+    await tester.pumpAndSettle();
+
+    expect(backgroundTaps, 1);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
+  });
+
   testWidgets('open panel refreshes when server search replaces options', (
     tester,
   ) async {
