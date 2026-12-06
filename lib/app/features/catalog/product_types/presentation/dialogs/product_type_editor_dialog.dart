@@ -102,7 +102,7 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
         labels: productTypeEditorLabels,
         isSaving: (status) => status == ProductTypeFormStatus.saving,
         outcome: (effect) => switch (effect) {
-          ProductTypeSavedEffect() => const CrudEditorSuccess(),
+          ProductTypeSavedEffect(:final productType) => CrudEditorSuccess(productType.id),
           ProductTypeSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
