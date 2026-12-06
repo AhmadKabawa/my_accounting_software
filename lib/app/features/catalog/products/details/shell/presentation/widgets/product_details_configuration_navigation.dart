@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 
 /// Secondary navigation for the two editors that share the configuration stage.
+
 class ProductDetailsConfigurationNavigation extends StatelessWidget {
   const ProductDetailsConfigurationNavigation({
     required this.selected,
