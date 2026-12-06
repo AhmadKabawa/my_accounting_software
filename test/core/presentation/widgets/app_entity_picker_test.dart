@@ -985,4 +985,3 @@ void main() {
   });
 }
 
-// Temporary CI formatter trigger.
