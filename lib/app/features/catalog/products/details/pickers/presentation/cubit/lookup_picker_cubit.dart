@@ -196,7 +196,11 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
         if (isClosed || version != _requestVersion) return;
         Failure? lookupFailure;
         lookupResult.fold((failure) => lookupFailure = failure, (items) {
-          _allItems = List<CatalogLookup>.unmodifiable(items);
+          _allItems = List<CatalogLookup>.unmodifiable([
+            ...items,
+            for (final existing in _allItems)
+              if (!items.any((item) => item.id == existing.id)) existing,
+          ]);
           _hasLoadedAllItems = true;
         });
         if (lookupFailure != null) {

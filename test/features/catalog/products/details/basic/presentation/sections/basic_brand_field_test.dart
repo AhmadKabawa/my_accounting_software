@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/contracts/quick_create/quick_create
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
@@ -35,7 +35,7 @@ class _LookupRepository implements CatalogLookupRepository {
     LookupQuery query,
   ) async => Right(
     LookupPage(
-      items: serverItems.take(query.pageSize).toList(),
+      items: serverItems.skip((query.page - 1) * query.pageSize).take(query.pageSize).toList(),
       totalCount: serverItems.length,
       page: query.page,
       pageSize: query.pageSize,
@@ -60,23 +60,24 @@ class _QuickCreate implements QuickCreateContract {
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  BasicLookupCubit createCubit({
+  LookupPickerCubit createCubit({
     CatalogLookupKind kind = CatalogLookupKind.brands,
     QuickCreateContract? quickCreate,
     List<CatalogLookup> serverItems = const [],
   }) {
     final repository = _LookupRepository(serverItems: serverItems);
-    return BasicLookupCubit(
+    return LookupPickerCubit(
       kind: kind,
-      getLookup: GetCatalogLookupUseCase(repository),
       searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
+      kind: kind,
       quickCreateContract: quickCreate,
     );
   }
 
   Future<AppEntityPicker<int>> pumpField(
     WidgetTester tester, {
-    required BasicLookupCubit cubit,
+    required LookupPickerCubit cubit,
     required bool canQuickAdd,
     bool readOnly = false,
     int? selectedId,
@@ -157,7 +158,7 @@ void main() {
   });
 
   test(
-    'created brand outside the first 100 server results is retained',
+    'created brand outside the first server page is retained',
     () async {
       final initial = List.generate(
         100,
@@ -167,11 +168,12 @@ void main() {
       addTearDown(cubit.close);
 
       await cubit.load();
-      expect(cubit.state.items, hasLength(100));
+      expect(cubit.state.items, hasLength(25));
+      expect(cubit.state.hasMore, isTrue);
 
       cubit.insertCreated(const CatalogLookup(id: 999, name: 'New Brand'));
 
-      expect(cubit.state.items, hasLength(101));
+      expect(cubit.state.items, hasLength(26));
       expect(cubit.state.items.where((item) => item.id == 999), hasLength(1));
     },
   );
