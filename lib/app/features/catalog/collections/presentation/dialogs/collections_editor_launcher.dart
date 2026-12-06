@@ -11,13 +11,13 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/catalog/collections/presentation/dialogs/collections_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
 
-Future<bool?> showCollectionEditor(
+Future<int?> showCollectionEditor(
   BuildContext context, {
   CatalogCollection? item,
   bool duplicate = false,
   ImagePickerPort? imagePicker,
   FileDropTargetAdapter? dropTargetAdapter,
-}) => showAppFormDialog<bool>(
+}) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<CollectionFormCubit>(),
