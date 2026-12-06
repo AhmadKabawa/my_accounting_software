@@ -104,7 +104,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Tablet picker').first);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final panel = find.byKey(
@@ -134,7 +139,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Desktop picker').first);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final panel = find.byKey(
