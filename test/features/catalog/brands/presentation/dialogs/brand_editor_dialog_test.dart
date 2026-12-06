@@ -325,7 +325,7 @@ void main() {
   });
 
   testWidgets('clean cancel closes immediately', (tester) async {
-    bool? cleanResult;
+    int? cleanResult;
     await _pumpEditor(
       tester,
       FakeBrandsRepository(),
