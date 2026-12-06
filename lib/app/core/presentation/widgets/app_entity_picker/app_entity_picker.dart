@@ -199,12 +199,12 @@ class AppEntityPicker<T> extends StatefulWidget {
   State<AppEntityPicker<T>> createState() => _AppEntityPickerState<T>();
 }
 
-class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
+class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
+    with WidgetsBindingObserver {
   final GlobalKey _fieldKey = GlobalKey();
   final FocusNode _fieldFocusNode = FocusNode(
     debugLabel: 'AppEntityPicker field',
   );
-  final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _overlayController = OverlayPortalController();
   final Object _tapRegionGroup = Object();
   final GlobalKey<_AppEntityPanelState<T>> _panelKey =
@@ -233,6 +233,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     GestureBinding.instance.pointerRouter.addGlobalRoute(
       _handleGlobalPointerEvent,
     );
@@ -291,6 +292,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     // OverlayPortal is removed with this State; calling hide here is invalid
     // when the portal has already detached from its Overlay.
     _scrollPosition?.removeListener(_handleAncestorScroll);
+    WidgetsBinding.instance.removeObserver(this);
     GestureBinding.instance.pointerRouter.removeGlobalRoute(
       _handleGlobalPointerEvent,
     );
@@ -350,7 +352,22 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           fieldObject.localToGlobal(Offset.zero) & fieldObject.size;
       final viewportRect =
           viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
-      if (!viewportRect.overlaps(fieldRect)) _closePanel(null);
+      if (!viewportRect.overlaps(fieldRect)) {
+        _closePanel(null);
+      } else {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (!_overlayController.isShowing ||
+        _layoutOf(context) == _AppEntityLayout.phone) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _overlayController.isShowing) setState(() {});
     });
   }
 
@@ -480,10 +497,16 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
           final fieldBox =
               _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-          if (fieldBox == null || !fieldBox.attached) {
+          final overlayBox = overlayContext.findRenderObject() as RenderBox?;
+          if (fieldBox == null ||
+              !fieldBox.attached ||
+              overlayBox == null ||
+              !overlayBox.attached) {
             return const SizedBox.shrink();
           }
-          final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
+          final anchorGlobal = fieldBox.localToGlobal(Offset.zero);
+          final anchorTopLeft = overlayBox.globalToLocal(anchorGlobal);
+          final anchor = anchorTopLeft & fieldBox.size;
           final margin = context.ui.spacing.sm;
           final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
           final maxPanelHeight =
@@ -508,30 +531,27 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           );
           final preferredWidth = AppComponentSize.formDialogWidth.of(context);
           final width = math.min(availableWidth, preferredWidth);
-          final left = math.min(
-            math.max(anchor.left, margin),
-            constraints.maxWidth - width - margin,
-          );
           final isRtl = Directionality.of(context) == TextDirection.rtl;
-          final anchorX = isRtl ? anchor.right : anchor.left;
-          final panelX = isRtl ? left + width : left;
-          final dx = panelX - anchorX;
-          return Align(
-            alignment: Alignment.topLeft,
-            child: CompositedTransformFollower(
-              link: _layerLink,
-              showWhenUnlinked: false,
-              targetAnchor: openBelow
-                  ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
-                  : (isRtl ? Alignment.topRight : Alignment.topLeft),
-              followerAnchor: openBelow
-                  ? (isRtl ? Alignment.topRight : Alignment.topLeft)
-                  : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
-              offset: Offset(
-                dx,
-                openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
-              ),
-              child: SizedBox(
+          final left = anchor.left
+              .clamp(margin, constraints.maxWidth - width - margin)
+              .toDouble();
+          final right = (constraints.maxWidth - anchor.right)
+              .clamp(margin, constraints.maxWidth - width - margin)
+              .toDouble();
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned(
+                left: isRtl ? null : left,
+                right: isRtl ? right : null,
+                top: openBelow
+                    ? anchor.bottom + context.ui.spacing.xs
+                    : null,
+                bottom: openBelow
+                    ? null
+                    : constraints.maxHeight -
+                          anchor.top +
+                          context.ui.spacing.xs,
                 width: width,
                 height: height,
                 child: TapRegion(
@@ -555,7 +575,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                             KeyEventResult.ignored;
                       },
                       child: KeyedSubtree(
-                        key: const ValueKey<String>('app-entity-picker-panel'),
+                        key: const ValueKey<String>(
+                          'app-entity-picker-panel',
+                        ),
                         child: Padding(
                           padding: context.ui.padding.all(AppSpacing.md),
                           child: _panel(),
@@ -565,7 +587,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                   ),
                 ),
               ),
-            ),
+            ],
           );
         },
       ),
@@ -641,9 +663,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                 ),
               TapRegion(
                 groupId: _tapRegionGroup,
-                child: CompositedTransformTarget(
-                  link: _layerLink,
-                  child: InkWell(
+                child: InkWell(
                     key: _fieldKey,
                     focusNode: _fieldFocusNode,
                     borderRadius: context.ui.radius.md,
@@ -707,7 +727,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                       ),
                     ),
                   ),
-                ),
               ),
               if (hasError || widget.helperText != null)
                 Padding(
