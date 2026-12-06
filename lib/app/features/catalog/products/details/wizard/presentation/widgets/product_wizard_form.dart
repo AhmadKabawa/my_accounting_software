@@ -21,6 +21,7 @@ class ProductWizardForm extends StatelessWidget {
     super.key,
     required this.wizard,
     required this.canManage,
+    required this.canQuickAdd,
     required this.nameController,
     required this.modelCodeController,
     required this.descriptionController,
@@ -35,6 +36,7 @@ class ProductWizardForm extends StatelessWidget {
 
   final ProductWizardCubit wizard;
   final bool canManage;
+  final bool canQuickAdd;
   final TextEditingController nameController;
   final TextEditingController modelCodeController;
   final TextEditingController descriptionController;
@@ -55,6 +57,7 @@ class ProductWizardForm extends StatelessWidget {
     types: types,
     brands: brands,
     countries: countries,
+    canQuickAdd: canQuickAdd,
     addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
       canManage: canManage,
       isBusy: state.isBusy,

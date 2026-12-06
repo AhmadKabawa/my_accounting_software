@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -15,6 +16,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     Set<int> selectedIds = const {},
     int? parentId,
     bool activeOnly = true,
+    this.quickCreateContract,
   }) : _parentId = parentId,
        _searchLookup = searchLookup,
        _getLookup = getLookup,
@@ -30,6 +32,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   final SearchCatalogLookupUseCase _searchLookup;
   final GetCatalogLookupUseCase? _getLookup;
   final CatalogLookupKind _kind;
+  final QuickCreateContract? quickCreateContract;
   int? _parentId;
   Timer? _debounce;
   int _requestVersion = 0;
@@ -144,6 +147,23 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
       );
       return found;
     });
+  }
+
+  /// Keeps a newly created item available and selected across subsequent pages.
+  void insertCreated(CatalogLookup item) {
+    if (isClosed) return;
+    final merged = <int, CatalogLookup>{
+      for (final existing in state.items) existing.id: existing,
+      item.id: item,
+    };
+    emit(
+      state.copyWith(
+        items: merged.values.toList(growable: false),
+        selectedIds: {...state.selectedIds, item.id},
+        status: LookupPickerStatus.content,
+        clearFailure: true,
+      ),
+    );
   }
 
   Future<void> _fetch({
