@@ -256,9 +256,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
       }
       return true;
     });
-    debugPrint(
-      'AppEntityPicker ancestor scroll positions: ${nextScrollPositions.length}',
-    );
     for (final position in _scrollPositions.difference(nextScrollPositions)) {
       position.removeListener(_handleAncestorScroll);
     }
@@ -350,7 +347,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   }
 
   void _handleAncestorScroll() {
-    debugPrint('AppEntityPicker ancestor scroll event');
     if (!_overlayController.isShowing ||
         _layoutOf(context) == _AppEntityLayout.phone ||
         _scrollCheckScheduled) {
@@ -475,10 +471,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   }
 
   Widget _buildOverlayPanel(BuildContext overlayContext) {
-    return ValueListenableBuilder<int>(
-      valueListenable: _overlayRevision,
-      builder: (context, revision, _) => Positioned.fill(
-        child: LayoutBuilder(
+    return Positioned.fill(
+      child: ValueListenableBuilder<int>(
+        valueListenable: _overlayRevision,
+        builder: (context, revision, _) => LayoutBuilder(
           builder: (context, constraints) {
             if (_layoutOf(context) == _AppEntityLayout.phone) {
               final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
