@@ -843,4 +843,60 @@ void main() {
       }
     },
   );
+  testWidgets(
+    'tablet and desktop search and pointer events are safe in RTL and LTR',
+    (tester) async {
+      for (final size in [const Size(900, 1000), const Size(1366, 900)]) {
+        for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+          setScreenSize(tester, size);
+          List<int>? selected;
+          await tester.pumpWidget(
+            buildTestApp(
+              direction: direction,
+              home: Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.only(top: 260),
+                  child: AppEntityPicker<int>(
+                    options: const [
+                      AppEntityOption<int>(value: 1, label: 'Alpha'),
+                      AppEntityOption<int>(value: 2, label: 'Beta'),
+                    ],
+                    label: 'Picker',
+                    onChanged: (values) => selected = values,
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          final field = find.descendant(
+            of: find.byType(AppEntityPicker<int>),
+            matching: find.byType(InkWell),
+          );
+          await tester.tap(field);
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextField).last, 'Beta');
+          await tester.pump(const Duration(milliseconds: 350));
+          await tester.pumpAndSettle();
+          expect(find.text('Beta').last, findsOneWidget);
+          await tester.tap(find.text('Beta').last);
+          await tester.pumpAndSettle();
+          expect(selected, [2]);
+          expect(tester.takeException(), isNull);
+
+          await tester.tap(field);
+          await tester.pumpAndSettle();
+          final panel = find.byKey(
+            const ValueKey<String>('app-entity-picker-panel'),
+          );
+          expect(panel, findsOneWidget);
+          await tester.tapAt(const Offset(12, 12));
+          await tester.pumpAndSettle();
+          expect(panel, findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+      }
+    },
+  );
+
 }
