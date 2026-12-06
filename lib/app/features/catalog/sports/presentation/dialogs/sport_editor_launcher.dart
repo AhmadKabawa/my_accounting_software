@@ -7,7 +7,7 @@ import 'package:accounting_software/app/features/catalog/sports/presentation/cub
 import 'package:accounting_software/app/features/catalog/sports/presentation/dialogs/sport_editor_dialog.dart';
 
 /// Opens the sport editor and owns the form Cubit lifetime.
-Future<bool?> showSportEditor(
+Future<int?> showSportEditor(
   BuildContext context, {
   Sport? sport,
   bool duplicate = false,
@@ -15,7 +15,7 @@ Future<bool?> showSportEditor(
   final seed = duplicate && sport != null
       ? sportDuplicateSeed(context, sport)
       : null;
-  return showAppFormDialog<bool>(
+  return showAppFormDialog<int>(
     context,
     (_) => BlocProvider(
       create: (_) => sl<SportFormCubit>(),
