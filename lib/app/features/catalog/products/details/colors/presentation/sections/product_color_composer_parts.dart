@@ -69,18 +69,18 @@ Color? _colorOf(String? hex) {
   return Color(0xFF000000 | value);
 }
 
-Color _textColorOn(String? hex) {
+Color _textColorOn(BuildContext context, String? hex) {
   final clean = hex == null
       ? ''
       : (hex.startsWith('#') ? hex.substring(1) : hex);
   final value = clean.length == 6 ? int.tryParse(clean, radix: 16) : null;
-  if (value == null) return const Color(0xFF1A1A1A);
+  if (value == null) return Theme.of(context).colorScheme.onSurface;
   final r = (value >> 16) & 0xFF;
   final g = (value >> 8) & 0xFF;
   final b = value & 0xFF;
   return (0.299 * r + 0.587 * g + 0.114 * b) > 150
-      ? const Color(0xFF1A1A1A)
-      : Colors.white;
+      ? Theme.of(context).colorScheme.onSurface
+      : Theme.of(context).colorScheme.onInverseSurface;
 }
 
 /// Stacked preview of every part. Each part is one full-width strip, and the
@@ -127,9 +127,9 @@ class _PreviewStrip extends StatelessWidget {
     final values = readPercentages(part);
     final fallback = Theme.of(context).dividerColor;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.ui.radius.lg,
       child: SizedBox(
-        height: 44,
+        height: AppComponentSize.large.of(context),
         child: Row(
           children: [
             for (var i = 0; i < part.components.length; i++)
@@ -155,16 +155,14 @@ class _PreviewStrip extends StatelessWidget {
       child: percent >= 18
           ? Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
+                padding: EdgeInsets.symmetric(horizontal: context.ui.spacing.xs),
+                child: AppText.raw(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _textColorOn(hex),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  type: AppTextType.labelSmall,
+                  color: _textColorOn(context, hex),
+                  weight: FontWeight.w600,
                 ),
               ),
             )
@@ -227,7 +225,7 @@ class ProductColorPartCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(ui.spacing.md),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: ui.radius.lg,
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Column(
@@ -244,9 +242,19 @@ class ProductColorPartCard extends StatelessWidget {
                 ),
               ),
               if (multi)
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: _editable ? () => _removePart(index) : null,
+                Tooltip(
+                  message: ProductColorsKeys.removePart.tr(context: context),
+                  child: Semantics(
+                    label: ProductColorsKeys.removePart.tr(context: context),
+                    button: true,
+                    child: AppButton.raw(
+                      '',
+                      icon: AppIcons.delete,
+                      size: AppButtonSize.small,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: _editable ? () => _removePart(index) : null,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -387,9 +395,8 @@ class ProductColorComponentRow extends StatelessWidget {
             if (swatchColor != null)
               AppColorSwatch(hex: hex!)
             else
-              SizedBox(
-                width: 28,
-                height: 28,
+              SizedBox.square(
+                dimension: AppComponentSize.small.of(context),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -415,19 +422,36 @@ class ProductColorComponentRow extends StatelessWidget {
                 onChanged: _onPercentChanged,
               ),
             ),
-            IconButton(
-              icon: Icon(
-                draft.isPrimary ? Icons.star : Icons.star_border,
-                color: draft.isPrimary
-                    ? Theme.of(context).colorScheme.primary
-                    : null,
+            Tooltip(
+              message: ProductColorsKeys.makePrimary.tr(context: context),
+              child: Semantics(
+                label: ProductColorsKeys.makePrimary.tr(context: context),
+                button: true,
+                child: AppButton.raw(
+                  '',
+                  icon: draft.isPrimary ? AppIcons.star : AppIcons.starOutline,
+                  size: AppButtonSize.small,
+                  variant: draft.isPrimary
+                      ? AppButtonVariant.primary
+                      : AppButtonVariant.secondary,
+                  onPressed: editable && !draft.isPrimary ? _makePrimary : null,
+                ),
               ),
-              onPressed: editable && !draft.isPrimary ? _makePrimary : null,
             ),
             if (part.components.length > 1)
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: canManage && !busy ? _remove : null,
+              Tooltip(
+                message: ProductColorsKeys.removeComponent.tr(context: context),
+                child: Semantics(
+                  label: ProductColorsKeys.removeComponent.tr(context: context),
+                  button: true,
+                  child: AppButton.raw(
+                    '',
+                    icon: AppIcons.close,
+                    size: AppButtonSize.small,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: canManage && !busy ? _remove : null,
+                  ),
+                ),
               ),
           ],
         ),
