@@ -96,7 +96,9 @@ class SizesSelectedGroupCard extends StatelessWidget {
                       ),
                       AppEntityFilterValue<int>(
                         id: 'without_code',
-                        label: ProductSizesKeys.withoutCode.tr(context: context),
+                        label: ProductSizesKeys.withoutCode.tr(
+                          context: context,
+                        ),
                         matches: (option) =>
                             option.code?.trim().isNotEmpty != true,
                       ),

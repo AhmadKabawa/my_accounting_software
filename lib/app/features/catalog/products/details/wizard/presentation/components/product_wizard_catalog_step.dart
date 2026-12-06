@@ -175,9 +175,9 @@ class ProductWizardCatalogStep extends StatelessWidget {
                           label: ProductWizardKeys.lookupSortCode.tr(
                             context: context,
                           ),
-                          compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
-                            (b.code ?? '').toLowerCase(),
-                          ),
+                          compare: (a, b) => (a.code ?? '')
+                              .toLowerCase()
+                              .compareTo((b.code ?? '').toLowerCase()),
                         ),
                         AppEntitySort<int>(
                           id: 'category_path',
@@ -340,9 +340,9 @@ class ProductWizardCatalogStep extends StatelessWidget {
                           label: ProductWizardKeys.lookupSortCode.tr(
                             context: context,
                           ),
-                          compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
-                            (b.code ?? '').toLowerCase(),
-                          ),
+                          compare: (a, b) => (a.code ?? '')
+                              .toLowerCase()
+                              .compareTo((b.code ?? '').toLowerCase()),
                         ),
                       ],
                 onChanged: (values) => wizard.setGenders(values.toSet()),

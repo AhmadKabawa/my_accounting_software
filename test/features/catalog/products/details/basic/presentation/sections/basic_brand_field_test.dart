@@ -118,11 +118,7 @@ void main() {
       expect(enabled.filters, hasLength(1));
       expect(enabled.sorts, hasLength(2));
 
-      final denied = await pumpField(
-        tester,
-        cubit: cubit,
-        canQuickAdd: false,
-      );
+      final denied = await pumpField(tester, cubit: cubit, canQuickAdd: false);
       expect(denied.canQuickAdd, isFalse);
       expect(denied.quickAdd, isNull);
 
@@ -523,14 +519,27 @@ void main() {
       ),
     );
 
-    final picker = tester.widgetList<AppEntityPicker<int>>(
-      find.byType(AppEntityPicker<int>),
-    ).first;
-    final subcategory = picker.options.singleWhere((option) => option.value == 2);
+    final picker = tester
+        .widgetList<AppEntityPicker<int>>(find.byType(AppEntityPicker<int>))
+        .first;
+    final subcategory = picker.options.singleWhere(
+      (option) => option.value == 2,
+    );
     expect(subcategory.label, 'Clothing › Shirts');
-    final filters = picker.filters!.singleWhere((filter) => filter.id == 'category_level').values;
-    expect(filters.singleWhere((filter) => filter.id == 'subcategory').matches(subcategory), isTrue);
-    expect(filters.singleWhere((filter) => filter.id == 'top_level').matches(subcategory), isFalse);
+    final filters = picker.filters!
+        .singleWhere((filter) => filter.id == 'category_level')
+        .values;
+    expect(
+      filters
+          .singleWhere((filter) => filter.id == 'subcategory')
+          .matches(subcategory),
+      isTrue,
+    );
+    expect(
+      filters
+          .singleWhere((filter) => filter.id == 'top_level')
+          .matches(subcategory),
+      isFalse,
+    );
   });
-
 }
