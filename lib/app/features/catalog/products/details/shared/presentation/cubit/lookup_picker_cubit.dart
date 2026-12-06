@@ -122,17 +122,10 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   Future<CatalogLookup?> loadById(int id) async {
     final getLookup = _getLookup;
     if (getLookup == null || isClosed) return null;
-    final result = await getLookup(_kind);
+    final result = await getLookup.byId(_kind, id);
     if (isClosed) return null;
-    return result.fold((_) => null, (items) {
-      CatalogLookup? found;
-      for (final item in items) {
-        if (item.id == id) {
-          found = item;
-          break;
-        }
-      }
-      if (found == null) return null;
+    return result.fold((_) => null, (found) {
+      if (found == null || found.id != id) return null;
       final merged = <int, CatalogLookup>{
         for (final item in state.items) item.id: item,
         found.id: found,
