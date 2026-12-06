@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_lookup_picker/app_lookup_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
@@ -60,55 +60,58 @@ class ProductWizardBasicsStep extends StatelessWidget {
     required String? selectedName,
     required ValueChanged<CatalogLookup?> onChanged,
     WidgetBuilder? onAddNew,
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppText(labelKey, type: AppTextType.labelMedium),
-      SizedBox(height: context.ui.spacing.xs),
-      BlocBuilder<LookupPickerCubit, LookupPickerState>(
-        bloc: cubit,
-        builder: (context, pickerState) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (pickerState.status == LookupPickerStatus.error)
-              InlineBanner(
-                messageKey:
-                    pickerState.failure?.messageKey ?? PickersKeys.loadFailed,
-                variant: InlineBannerVariant.error,
-              ),
-            AppLookupPicker<CatalogLookup>(
-              options: pickerState.items,
-              labelKey: PickersKeys.search,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => item.code,
-              mode: AppLookupSelectionMode.single,
-              value: _selected(pickerState.items, selectedId, selectedName),
-              loading:
-                  pickerState.status == LookupPickerStatus.loading ||
-                  pickerState.status == LookupPickerStatus.loadingMore,
-              enabled: !state.isBusy,
-              errorKey: pickerState.status == LookupPickerStatus.error
-                  ? PickersKeys.loadFailed
-                  : null,
-              filterLocally: false,
-              onChanged: onChanged,
-              onQueryChanged: cubit.searchImmediately,
-              onAddNew: onAddNew,
-            ),
-            if (pickerState.status == LookupPickerStatus.error)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppButton(
-                  PickersKeys.retry,
-                  size: AppButtonSize.small,
-                  variant: AppButtonVariant.text,
-                  onPressed: state.isBusy ? null : cubit.load,
+  }) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
+    bloc: cubit,
+    builder: (context, pickerState) {
+      final options = <int, CatalogLookup>{
+        for (final item in pickerState.items) item.id: item,
+        if (selectedId != null &&
+            !pickerState.items.any((item) => item.id == selectedId))
+          selectedId: CatalogLookup(id: selectedId, name: selectedName ?? ''),
+      };
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppEntityPicker<int>(
+            options: [
+              for (final item in options.values)
+                AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
                 ),
-              ),
-          ],
-        ),
-      ),
-    ],
+            ],
+            selectionMode: AppEntitySelectionMode.single,
+            selected: selectedId == null ? const [] : [selectedId],
+            label: labelKey.tr(context: context),
+            enabled: !state.isBusy,
+            clearable: true,
+            isLoading:
+                pickerState.status == LookupPickerStatus.loading ||
+                pickerState.status == LookupPickerStatus.loadingMore,
+            loadError: pickerState.status == LookupPickerStatus.error
+                ? (pickerState.failure?.messageKey ?? PickersKeys.loadFailed)
+                    .tr(context: context)
+                : null,
+            onRetry: state.isBusy ? null : cubit.retry,
+            hasMore: pickerState.hasMore,
+            onLoadMore: cubit.loadMore,
+            onSearchChanged: cubit.searchImmediately,
+            onChanged: (values) {
+              if (values.isEmpty) {
+                onChanged(null);
+                return;
+              }
+              final id = values.first;
+              onChanged(
+                options[id] ?? CatalogLookup(id: id, name: selectedName ?? ''),
+              );
+            },
+          ),
+          if (onAddNew != null) onAddNew(context),
+        ],
+      );
+    },
   );
 
   Widget _fieldPair(BuildContext context, Widget first, Widget second) =>
@@ -159,11 +162,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedName: state.productTypeName,
           onChanged: (value) =>
               wizard.selectProductType(value?.id, value?.name),
-          onAddNew: addAction(
-            CatalogLookupKind.productTypes,
-            types,
-            (value) => wizard.selectProductType(value?.id, value?.name),
-          ),
+
         ),
         _singlePicker(
           context: context,
@@ -172,11 +171,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedId: state.brandId,
           selectedName: state.brandName,
           onChanged: (value) => wizard.selectBrand(value?.id, value?.name),
-          onAddNew: addAction(
-            CatalogLookupKind.brands,
-            brands,
-            (value) => wizard.selectBrand(value?.id, value?.name),
-          ),
+
         ),
       ),
       SizedBox(height: context.ui.spacing.md),

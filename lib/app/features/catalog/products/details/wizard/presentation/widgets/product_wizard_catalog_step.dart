@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_lookup_picker/app_lookup_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class ProductWizardCatalogStep extends StatelessWidget {
@@ -58,18 +57,59 @@ class ProductWizardCatalogStep extends StatelessWidget {
               lookupState.items.isEmpty) {
             return const AppSkeleton.tableRow(columns: 3);
           }
-          final selectedItems = state.categoryNames.entries
-              .map((entry) => CatalogLookup(id: entry.key, name: entry.value))
-              .toList(growable: false);
+          final categoryOptions = <int, CatalogLookup>{
+            for (final item in lookupState.items) item.id: item,
+            for (final entry in state.categoryNames.entries)
+              if (!lookupState.items.any((item) => item.id == entry.key))
+                entry.key: CatalogLookup(id: entry.key, name: entry.value),
+          };
+          final paths = _categoryPaths(
+            lookupState.items,
+            categoryOptions.values.toList(growable: false),
+          );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (lookupState.status == LookupPickerStatus.error)
-                InlineBanner(
-                  messageKey:
-                      lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
-                  variant: InlineBannerVariant.error,
-                ),
+              AppEntityPicker<int>(
+                options: [
+                  for (final item in categoryOptions.values)
+                    AppEntityOption<int>(
+                      value: item.id,
+                      label: paths[item.id] ?? item.name,
+                      code: item.code,
+                    ),
+                ],
+                selectionMode: AppEntitySelectionMode.multi,
+                selected: state.categoryIds.toList(growable: false),
+                label: ProductWizardKeys.categories.tr(context: context),
+                enabled: !state.isBusy,
+                clearable: true,
+                isLoading:
+                    lookupState.status == LookupPickerStatus.loading ||
+                    lookupState.status == LookupPickerStatus.loadingMore,
+                loadError: lookupState.status == LookupPickerStatus.error
+                    ? (lookupState.failure?.messageKey ?? PickersKeys.loadFailed)
+                        .tr(context: context)
+                    : null,
+                onRetry: state.isBusy ? null : categories.retry,
+                hasMore: lookupState.hasMore,
+                onLoadMore: categories.loadMore,
+                onSearchChanged: categories.searchImmediately,
+                onChanged: (values) {
+                  final ids = values.toSet();
+                  final names = <int, String>{
+                    for (final id in ids)
+                      id: categoryOptions[id]?.name ??
+                          state.categoryNames[id] ??
+                          '',
+                  };
+                  final primary = state.primaryCategoryId != null &&
+                          ids.contains(state.primaryCategoryId)
+                      ? state.primaryCategoryId
+                      : (ids.isEmpty ? null : ids.first);
+                  wizard.setCategories(ids, names, primary);
+                },
+              ),
               if (lookupState.status == LookupPickerStatus.error)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -77,34 +117,28 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     PickersKeys.retry,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.text,
-                    onPressed: state.isBusy ? null : categories.load,
+                    onPressed: state.isBusy ? null : categories.retry,
                   ),
                 ),
-              CategorySelectionPicker(
-                options: lookupState.items,
-                selectedIds: state.categoryIds,
-                selectedItems: selectedItems,
-                categoryPaths: _categoryPaths(lookupState.items, selectedItems),
-                primaryId: state.primaryCategoryId,
-                onPrimaryChanged: wizard.setPrimaryCategory,
-                onChanged: (ids) {
-                  final names = <int, String>{
-                    ...state.categoryNames,
-                    for (final item in lookupState.items)
-                      if (ids.contains(item.id)) item.id: item.name,
-                  }..removeWhere((id, _) => !ids.contains(id));
-                  wizard.setCategories(ids, names, state.primaryCategoryId);
-                },
-                onQueryChanged: categories.searchImmediately,
-                enabled: !state.isBusy,
-                addAction: addAction(CatalogLookupKind.categories, categories, (
-                  value,
-                ) {
-                  if (value == null) return;
-                  final ids = {...state.categoryIds, value.id};
-                  final names = {...state.categoryNames, value.id: value.name};
-                  wizard.setCategories(ids, names, state.primaryCategoryId);
-                })?.call(context),
+              SizedBox(height: context.ui.spacing.sm),
+              AppEntityPicker<int>(
+                options: [
+                  for (final id in state.categoryIds)
+                    AppEntityOption<int>(
+                      value: id,
+                      label: paths[id] ?? state.categoryNames[id] ?? '$id',
+                    ),
+                ],
+                selectionMode: AppEntitySelectionMode.single,
+                selected: state.primaryCategoryId == null
+                    ? const []
+                    : [state.primaryCategoryId!],
+                label: ProductWizardKeys.categories.tr(context: context),
+                enabled: !state.isBusy && state.categoryIds.isNotEmpty,
+                clearable: false,
+                onChanged: (values) => wizard.setPrimaryCategory(
+                  values.isEmpty ? null : values.first,
+                ),
               ),
             ],
           );
@@ -120,54 +154,38 @@ class ProductWizardCatalogStep extends StatelessWidget {
               lookupState.items.isEmpty) {
             return const AppSkeleton.tableRow(columns: 3);
           }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (lookupState.status == LookupPickerStatus.error)
-                InlineBanner(
-                  messageKey:
-                      lookupState.failure?.messageKey ?? PickersKeys.loadFailed,
-                  variant: InlineBannerVariant.error,
+          final genderOptions = <int, CatalogLookup>{
+            for (final item in lookupState.items) item.id: item,
+          };
+          return AppEntityPicker<int>(
+            options: [
+              for (final item in genderOptions.values)
+                AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
                 ),
-              if (lookupState.status == LookupPickerStatus.error)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppButton(
-                    PickersKeys.retry,
-                    size: AppButtonSize.small,
-                    variant: AppButtonVariant.text,
-                    onPressed: state.isBusy ? null : genders.load,
-                  ),
-                ),
-              AppLookupPicker<CatalogLookup>(
-                options: lookupState.items,
-                selectedValues: lookupState.items
-                    .where((item) => state.genderIds.contains(item.id))
-                    .toSet(),
-                labelKey: PickersKeys.search,
-                optionLabel: (item) => item.name,
-                optionSubtitle: (item) => item.code,
-                mode: AppLookupSelectionMode.multiple,
-                onMultiChanged: (items) =>
-                    wizard.setGenders(items.map((item) => item.id).toSet()),
-                onQueryChanged: genders.searchImmediately,
-                filterLocally: false,
-                loading:
-                    lookupState.status == LookupPickerStatus.loading ||
-                    lookupState.status == LookupPickerStatus.loadingMore,
-                errorKey: lookupState.status == LookupPickerStatus.error
-                    ? PickersKeys.loadFailed
-                    : null,
-                enabled: !state.isBusy,
-                onAddNew: addAction(CatalogLookupKind.genders, genders, (
-                  value,
-                ) {
-                  if (value != null) {
-                    wizard.setGenders({...state.genderIds, value.id});
-                  }
-                }),
-              ),
+              for (final id in state.genderIds)
+                if (!genderOptions.containsKey(id))
+                  AppEntityOption<int>(value: id, label: '$id'),
             ],
+            selectionMode: AppEntitySelectionMode.multi,
+            selected: state.genderIds.toList(growable: false),
+            label: ProductWizardKeys.genders.tr(context: context),
+            enabled: !state.isBusy,
+            clearable: true,
+            isLoading:
+                lookupState.status == LookupPickerStatus.loading ||
+                lookupState.status == LookupPickerStatus.loadingMore,
+            loadError: lookupState.status == LookupPickerStatus.error
+                ? (lookupState.failure?.messageKey ?? PickersKeys.loadFailed)
+                    .tr(context: context)
+                : null,
+            onRetry: state.isBusy ? null : genders.retry,
+            hasMore: lookupState.hasMore,
+            onLoadMore: genders.loadMore,
+            onSearchChanged: genders.searchImmediately,
+            onChanged: (values) => wizard.setGenders(values.toSet()),
           );
         },
       ),
