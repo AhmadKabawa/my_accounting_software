@@ -59,8 +59,8 @@ class BasicProductTypeField extends StatelessWidget {
       onLoadMore: cubit.loadMore,
       onSearchChanged: readOnly ? null : cubit.searchImmediately,
       canQuickAdd:
-          canQuickAdd && !readOnly && cubit.quickCreateContract != null,
-      quickAdd: canQuickAdd && !readOnly && cubit.quickCreateContract != null
+          canQuickAdd && enabled && !readOnly && cubit.quickCreateContract != null,
+      quickAdd: canQuickAdd && enabled && !readOnly && cubit.quickCreateContract != null
           ? AppEntityQuickAdd<int>(
               label: AppKey(
                 QuickCreateSpecs.productType.nameLabelKey,

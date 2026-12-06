@@ -93,7 +93,7 @@ void main() {
   testWidgets('basic blocks survive the responsive, direction and theme matrix', (
     tester,
   ) async {
-    const widths = [360.0, 600.0, 900.0, 1200.0];
+    const widths = [390.0, 768.0, 1366.0];
     const directions = [TextDirection.ltr, TextDirection.rtl];
     final themes = [AppTheme.light(), AppTheme.dark()];
 

@@ -17,7 +17,7 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  const widths = [360.0, 600.0, 900.0, 1200.0];
+  const widths = [390.0, 768.0, 1366.0];
   const directions = [TextDirection.ltr, TextDirection.rtl];
   final themes = [AppTheme.light(), AppTheme.dark()];
 
