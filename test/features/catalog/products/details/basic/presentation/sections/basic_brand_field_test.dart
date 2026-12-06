@@ -47,14 +47,16 @@ class _LookupRepository implements CatalogLookupRepository {
 }
 
 class _QuickCreate implements QuickCreateContract {
-  _QuickCreate({this.pending});
+  _QuickCreate({this.pending, this.fail = false});
 
   final Completer<Either<Failure, QuickCreateResult>>? pending;
+  final bool fail;
 
   @override
   Future<Either<Failure, QuickCreateResult>> create(
     QuickCreateDraft draft,
   ) async {
+    if (fail) return const Left(PermissionFailure());
     if (pending != null) return await pending!.future;
     return Right(QuickCreateResult(id: 44, name: draft.name, code: draft.code));
   }
@@ -116,6 +118,14 @@ void main() {
       expect(enabled.filters, hasLength(1));
       expect(enabled.sorts, hasLength(2));
 
+      final denied = await pumpField(
+        tester,
+        cubit: cubit,
+        canQuickAdd: false,
+      );
+      expect(denied.canQuickAdd, isFalse);
+      expect(denied.quickAdd, isNull);
+
       final disabled = await pumpField(
         tester,
         cubit: cubit,
@@ -157,6 +167,24 @@ void main() {
     // A callback captured before insertion must resolve from the latest Cubit state.
     picker.onChanged([option!.value]);
     expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
+  });
+
+  testWidgets('failed quick-create does not insert a brand', (tester) async {
+    final cubit = createCubit(quickCreate: _QuickCreate(fail: true));
+    addTearDown(cubit.close);
+    final picker = await pumpField(tester, cubit: cubit, canQuickAdd: true);
+    final context = tester.element(find.byType(AppEntityPicker<int>));
+
+    final addFuture = picker.quickAdd!.onAdd(context, 'Rejected Brand');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.items, isEmpty);
+    expect(find.text('Cancel'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await addFuture, isNull);
   });
 
   test('created brand outside the first server page is retained', () async {
