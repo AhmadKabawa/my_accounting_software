@@ -35,6 +35,22 @@ class SizesGroupPicker extends StatelessWidget {
     clearable: false,
     filters: [
       AppEntityFilter<int>(
+        id: 'size_group_code',
+        label: ProductSizesKeys.codeFilter.tr(context: context),
+        values: [
+          AppEntityFilterValue<int>(
+            id: 'with_code',
+            label: ProductSizesKeys.withCode.tr(context: context),
+            matches: (option) => option.code?.trim().isNotEmpty ?? false,
+          ),
+          AppEntityFilterValue<int>(
+            id: 'without_code',
+            label: ProductSizesKeys.withoutCode.tr(context: context),
+            matches: (option) => option.code?.trim().isNotEmpty != true,
+          ),
+        ],
+      ),
+      AppEntityFilter<int>(
         id: 'size_group_status',
         label: ProductSizesKeys.statusFilter.tr(context: context),
         values: [
