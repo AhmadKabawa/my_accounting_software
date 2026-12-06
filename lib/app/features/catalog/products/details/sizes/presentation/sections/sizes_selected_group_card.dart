@@ -83,6 +83,26 @@ class SizesSelectedGroupCard extends StatelessWidget {
                 hint: ProductSizesKeys.selectionTitle.tr(context: context),
                 enabled: !readOnly,
                 clearable: true,
+                filters: [
+                  AppEntityFilter<int>(
+                    id: 'size_code',
+                    label: ProductSizesKeys.codeFilter.tr(context: context),
+                    values: [
+                      AppEntityFilterValue<int>(
+                        id: 'with_code',
+                        label: ProductSizesKeys.withCode.tr(context: context),
+                        matches: (option) =>
+                            option.code?.trim().isNotEmpty ?? false,
+                      ),
+                      AppEntityFilterValue<int>(
+                        id: 'without_code',
+                        label: ProductSizesKeys.withoutCode.tr(context: context),
+                        matches: (option) =>
+                            option.code?.trim().isNotEmpty != true,
+                      ),
+                    ],
+                  ),
+                ],
                 sorts: [
                   AppEntitySort<int>(
                     id: 'size_name',
