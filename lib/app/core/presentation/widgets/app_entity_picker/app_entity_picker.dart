@@ -504,7 +504,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                             top: false,
                             child: Padding(
                               padding: context.ui.padding.all(AppSpacing.md),
-                              child: _panel(initialOpenBelow: openBelow),
+                              child: _panel(initialOpenBelow: false),
                             ),
                           ),
                         ),
@@ -602,7 +602,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                         key: const ValueKey<String>('app-entity-picker-panel'),
                         child: Padding(
                           padding: context.ui.padding.all(AppSpacing.md),
-                          child: _panel(),
+                          child: _panel(initialOpenBelow: openBelow),
                         ),
                       ),
                     ),
