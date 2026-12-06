@@ -40,6 +40,11 @@ enum ProductDetailsShellKeys implements AppKey {
   identityGroup(ar: 'الهوية', en: 'Identity'),
   classificationGroup(ar: 'التصنيف والوصف', en: 'Classification'),
   advancedGroup(ar: 'إعدادات متقدمة', en: 'Advanced settings'),
+  configurationColorsTab(ar: 'ألوان المنتج', en: 'Product colors'),
+  configurationSizesTab(
+    ar: 'مجموعات ومقاسات المنتج',
+    en: 'Product size groups and sizes',
+  ),
   saveWithDefinition(
     ar: 'يُحفظ مع تعريف المنتج',
     en: 'Saved with product definition',
@@ -71,7 +76,7 @@ enum ProductDetailsShellKeys implements AppKey {
   ),
   reloadAndDiscard(
     ar: 'إعادة التحميل وتجاهل تعديلاتي',
-    en: 'Reload and discard my changes',
+    en: 'Reload and discard my current edits',
   ),
   goToSection(ar: 'الانتقال إلى القسم', en: 'Go to section'),
   leaveWithUnsavedChanges(
