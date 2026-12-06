@@ -96,7 +96,7 @@ class _SportEditorDialogState extends State<SportEditorDialog> {
         labels: sportEditorLabels,
         isSaving: (status) => status == SportFormStatus.saving,
         outcome: (effect) => switch (effect) {
-          SportSavedEffect() => const CrudEditorSuccess(),
+          SportSavedEffect(:final sport) => CrudEditorSuccess(sport.id),
           SportSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
