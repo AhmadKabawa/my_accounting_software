@@ -3,6 +3,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import '../../../helpers/localized_app.dart';
 
 void main() {
@@ -1052,6 +1054,72 @@ void main() {
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
     expect(find.byTooltip('Add brand'), findsNothing);
+  });
+
+  testWidgets('mobile editor back closes editor before the picker', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    List<int>? selected;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [],
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add entity',
+              onAdd: (context, name) async {
+                final id = await showAppFormDialog<int>(
+                  context,
+                  (formContext) => AppFormDialog(
+                    titleKey: CommonKeys.save,
+                    saveLabelKey: CommonKeys.save,
+                    cancelLabelKey: CommonKeys.cancel,
+                    onSave: () async => Navigator.of(formContext).pop(42),
+                    child: const Text('Full editor'),
+                  ),
+                );
+                if (id == null) return null;
+                return AppEntityOption<int>(value: id, label: 'Created');
+              },
+            ),
+            canQuickAdd: true,
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add entity'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFormDialog), findsOneWidget);
+    expect(find.text('Full editor'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFormDialog), findsNothing);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+    expect(selected, isNull);
+
+    await tester.tap(find.byTooltip('Add entity'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(CommonKeys.save.en));
+    await tester.pumpAndSettle();
+    expect(selected, [42]);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
   });
 
   testWidgets('overlay follows nested outer scrollable and closes offscreen', (
