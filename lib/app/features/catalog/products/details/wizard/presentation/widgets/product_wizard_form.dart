@@ -48,7 +48,8 @@ class ProductWizardForm extends StatelessWidget {
   final VoidCallback onStateChanged;
   final void Function(BuildContext context, int productId) onCreated;
 
-  Widget _basics(ProductWizardState state) => ProductWizardBasicsStep(
+  Widget _basics(BuildContext context, ProductWizardState state) =>
+      ProductWizardBasicsStep(
     state: state,
     wizard: wizard,
     nameController: nameController,
@@ -67,7 +68,8 @@ class ProductWizardForm extends StatelessWidget {
     ),
   );
 
-  Widget _catalog(ProductWizardState state) => ProductWizardCatalogStep(
+  Widget _catalog(BuildContext context, ProductWizardState state) =>
+      ProductWizardCatalogStep(
     state: state,
     wizard: wizard,
     categories: categories,
@@ -144,7 +146,7 @@ class ProductWizardForm extends StatelessWidget {
                             variant: InlineBannerVariant.error,
                           ),
                         AppCard(
-                          child: step == 0 ? _basics(state) : _catalog(state),
+                          child: step == 0 ? _basics(context, state) : _catalog(context, state),
                         ),
                         SizedBox(height: context.ui.spacing.lg),
                         Wrap(
