@@ -35,7 +35,8 @@ void main() {
   });
 
   test('debounces query changes and only fetches the latest value', () async {
-    final repository = _LookupRepository();
+    final repository = _LookupRepository()
+      ..allItems = const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')];
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
       getLookup: GetCatalogLookupUseCase(repository),
