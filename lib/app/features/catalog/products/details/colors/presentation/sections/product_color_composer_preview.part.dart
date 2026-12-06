@@ -53,6 +53,7 @@ class _PreviewStrip extends StatelessWidget {
               Expanded(
                 flex: values[i] < 1 ? 1 : values[i],
                 child: _segment(
+                  context,
                   _nameOf(part.components[i]),
                   values[i],
                   _colorOf(_hexOf(part.components[i])) ?? fallback,
@@ -65,7 +66,13 @@ class _PreviewStrip extends StatelessWidget {
     );
   }
 
-  Widget _segment(String name, int percent, Color background, String? hex) {
+  Widget _segment(
+    BuildContext context,
+    String name,
+    int percent,
+    Color background,
+    String? hex,
+  ) {
     final label = name.isEmpty ? '$percent%' : '$name $percent%';
     return ColoredBox(
       color: background,
