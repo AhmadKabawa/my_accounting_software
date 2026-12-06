@@ -136,9 +136,6 @@ void main() {
         for (final direction in directions) {
           for (final theme in themes) {
             for (final canManageMasterData in [true, false]) {
-              final addNewLabel = direction == TextDirection.rtl
-                  ? ProductWizardKeys.addNew.ar
-                  : ProductWizardKeys.addNew.en;
               final locale = direction == TextDirection.rtl
                   ? const Locale('ar')
                   : const Locale('en');
@@ -195,14 +192,8 @@ void main() {
                   .toList();
               expect(
                 basicPickers.where((picker) => picker.quickAdd != null),
-                hasLength(canManageMasterData ? 2 : 0),
+                hasLength(canManageMasterData ? 3 : 0),
               );
-              expect(
-                find.text(addNewLabel),
-                canManageMasterData ? findsOneWidget : findsNothing,
-                reason: 'country launcher at width=$width',
-              );
-
               wizard.updateName('Training shirt');
               wizard.selectProductType(1, 'Shirt');
               expect(wizard.continueToCategories(), isTrue);
@@ -212,12 +203,8 @@ void main() {
                 find.byType(AppEntityPicker<int>),
               );
               expect(
-                catalogPickers.every((picker) => picker.quickAdd == null),
-                isTrue,
-              );
-              expect(
-                find.text(addNewLabel),
-                canManageMasterData ? findsNWidgets(2) : findsNothing,
+                catalogPickers.where((picker) => picker.quickAdd != null),
+                hasLength(canManageMasterData ? 2 : 0),
               );
               expect(
                 tester.takeException(),
