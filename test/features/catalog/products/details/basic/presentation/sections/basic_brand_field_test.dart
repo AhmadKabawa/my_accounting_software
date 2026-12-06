@@ -528,7 +528,7 @@ void main() {
     ).first;
     final subcategory = picker.options.singleWhere((option) => option.value == 2);
     expect(subcategory.label, 'Clothing › Shirts');
-    final filters = picker.filters!.single.values;
+    final filters = picker.filters!.singleWhere((filter) => filter.id == 'category_level').values;
     expect(filters.singleWhere((filter) => filter.id == 'subcategory').matches(subcategory), isTrue);
     expect(filters.singleWhere((filter) => filter.id == 'top_level').matches(subcategory), isFalse);
   });
