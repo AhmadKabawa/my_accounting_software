@@ -931,7 +931,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Created');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add entity: Created'));
+    final addCreatedRow = find.ancestor(
+      of: find.text('Add entity: Created'),
+      matching: find.byType(ListTile),
+    );
+    await tester.ensureVisible(find.text('Add entity: Created'));
+    await tester.pumpAndSettle();
+    await tester.tap(addCreatedRow);
     await tester.pumpAndSettle();
     expect(find.text('2 Selected'), findsOneWidget);
     await tester.tap(find.text('Done'));
@@ -962,7 +968,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Cancelled');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add entity: Cancelled'));
+    final cancelAddRow = find.ancestor(
+      of: find.text('Add entity: Cancelled'),
+      matching: find.byType(ListTile),
+    );
+    await tester.ensureVisible(find.text('Add entity: Cancelled'));
+    await tester.pumpAndSettle();
+    await tester.tap(cancelAddRow);
     await tester.pumpAndSettle();
 
     expect(selected, isNull);
