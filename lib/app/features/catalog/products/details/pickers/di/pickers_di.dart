@@ -17,8 +17,6 @@ void registerPickersDi() {
       selectedIds: params.selectedIds,
       parentId: params.parentId,
       activeOnly: params.activeOnly,
-
     ),
   );
 }
-

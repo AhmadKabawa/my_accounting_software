@@ -1135,9 +1135,7 @@ void main() {
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
-    final panel = find.byKey(
-      const ValueKey<String>('app-entity-picker-panel'),
-    );
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     final field = find.byType(AppEntityPicker<int>);
     final panelBefore = tester.getTopLeft(panel);
     final fieldBefore = tester.getTopLeft(field);
