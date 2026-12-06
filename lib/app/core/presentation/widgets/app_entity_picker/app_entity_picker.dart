@@ -209,6 +209,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   final Object _tapRegionGroup = Object();
   final GlobalKey<_AppEntityPanelState<T>> _panelKey =
       GlobalKey<_AppEntityPanelState<T>>();
+  final GlobalKey _panelMaterialKey = GlobalKey(
+    debugLabel: 'app-entity-picker-panel',
+  );
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
   final Map<int, Offset> _outsidePointerDowns = <int, Offset>{};
@@ -218,6 +221,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   String? _sortId;
   bool _sortDescending = false;
   bool _opening = false;
+  bool _quickAddOpen = false;
   _AppEntityLayout? _lastLayout;
   ScrollPosition? _scrollPosition;
   bool _scrollCheckScheduled = false;
@@ -358,6 +362,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   }
 
   void _handleGlobalPointerEvent(PointerEvent event) {
+    if (_quickAddOpen) {
+      _outsidePointerDowns.remove(event.pointer);
+      return;
+    }
     if (!mounted ||
         !_overlayController.isShowing ||
         _layoutOf(context) == _AppEntityLayout.phone) {
@@ -367,7 +375,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
     if (event is PointerDownEvent) {
       if (_containsGlobalPoint(_fieldKey, event.position) ||
-          _containsGlobalPoint(_panelKey, event.position)) {
+          _containsGlobalPoint(_panelMaterialKey, event.position)) {
         return;
       }
       _outsidePointerDowns[event.pointer] = event.position;
@@ -446,15 +454,20 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                       width: constraints.maxWidth,
                       height: availableHeight * 0.88,
                       child: Material(
-                        key: const ValueKey<String>('app-entity-picker-panel'),
+                        key: _panelMaterialKey,
                         color: context.ui.theme.colors.surface,
                         borderRadius: context.ui.radius.xl,
                         clipBehavior: Clip.antiAlias,
-                        child: SafeArea(
-                          top: false,
-                          child: Padding(
-                            padding: context.ui.padding.all(AppSpacing.md),
-                            child: _panel(),
+                        child: KeyedSubtree(
+                          key: const ValueKey<String>(
+                            'app-entity-picker-panel',
+                          ),
+                          child: SafeArea(
+                            top: false,
+                            child: Padding(
+                              padding: context.ui.padding.all(AppSpacing.md),
+                              child: _panel(),
+                            ),
                           ),
                         ),
                       ),
@@ -505,26 +518,30 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           final dx = panelX - anchorX;
           return Align(
             alignment: Alignment.topLeft,
-            child: UnconstrainedBox(
-              alignment: Alignment.topLeft,
+            child: CompositedTransformFollower(
+              link: _layerLink,
+              showWhenUnlinked: false,
+              targetAnchor: openBelow
+                  ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
+                  : (isRtl ? Alignment.topRight : Alignment.topLeft),
+              followerAnchor: openBelow
+                  ? (isRtl ? Alignment.topRight : Alignment.topLeft)
+                  : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
+              offset: Offset(
+                dx,
+                openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
+              ),
               child: SizedBox(
                 width: width,
                 height: height,
-                child: CompositedTransformFollower(
-                  link: _layerLink,
-                  showWhenUnlinked: false,
-                  targetAnchor: openBelow
-                      ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
-                      : (isRtl ? Alignment.topRight : Alignment.topLeft),
-                  followerAnchor: openBelow
-                      ? (isRtl ? Alignment.topRight : Alignment.topLeft)
-                      : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
-                  offset: Offset(
-                    dx,
-                    openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
-                  ),
-                  child: TapRegion(
-                    groupId: _tapRegionGroup,
+                child: TapRegion(
+                  groupId: _tapRegionGroup,
+                  child: Material(
+                    key: _panelMaterialKey,
+                    elevation: AppElevation.lg.of(context),
+                    color: context.ui.theme.colors.surface,
+                    borderRadius: context.ui.radius.xl,
+                    clipBehavior: Clip.antiAlias,
                     child: Focus(
                       onKeyEvent: (_, event) {
                         if (event is! KeyDownEvent) {
@@ -537,12 +554,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                         return _panelKey.currentState?.handleKeyEvent(event) ??
                             KeyEventResult.ignored;
                       },
-                      child: Material(
+                      child: KeyedSubtree(
                         key: const ValueKey<String>('app-entity-picker-panel'),
-                        elevation: AppElevation.lg.of(context),
-                        color: context.ui.theme.colors.surface,
-                        borderRadius: context.ui.radius.xl,
-                        clipBehavior: Clip.antiAlias,
                         child: Padding(
                           padding: context.ui.padding.all(AppSpacing.md),
                           child: _panel(),
@@ -579,6 +592,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           _extra.value = <AppEntityOption<T>>[..._extra.value, option];
         },
         onClose: _closePanel,
+        onQuickAddOpenChanged: _handleQuickAddOpenChanged,
         onPreferredHeightChanged: (height) {
           if (!mounted || _panelPreferredHeight == height) return;
           _panelPreferredHeight = height;
@@ -586,6 +600,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         },
       ),
     );
+  }
+
+  void _handleQuickAddOpenChanged(bool isOpen) {
+    if (!mounted) return;
+    _quickAddOpen = isOpen;
+    if (isOpen) _outsidePointerDowns.clear();
   }
 
   @override
@@ -779,6 +799,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
     required this.onSortChanged,
     required this.onOptionAdded,
     required this.onClose,
+    required this.onQuickAddOpenChanged,
     required this.onPreferredHeightChanged,
   });
 
@@ -792,6 +813,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
   final void Function(String? id, bool descending) onSortChanged;
   final ValueChanged<AppEntityOption<T>> onOptionAdded;
   final ValueChanged<List<T>?> onClose;
+  final ValueChanged<bool> onQuickAddOpenChanged;
   final ValueChanged<double> onPreferredHeightChanged;
 
   @override
@@ -882,16 +904,35 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         if (_keyboardIndex >= visible.length) {
           _keyboardIndex = visible.isEmpty ? -1 : visible.length - 1;
         }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _header(),
-            _toolbar(),
-            if (_filtersOpen) _filtersSection(),
-            if (_multi) _selectionBar(all, visible),
-            Expanded(child: _body(all, visible)),
-            if (_multi) _footer(),
-          ],
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final panelPadding = context.ui.spacing.md * 2;
+            final selectionHeight = AppComponentSize.medium.of(context) * 2;
+            final overflow = math.max(
+              0.0,
+              preferredHeight - constraints.maxHeight - panelPadding,
+            );
+            final maxSelectionHeight = math.max(
+              0.0,
+              selectionHeight - overflow,
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _header(),
+                _toolbar(),
+                if (_filtersOpen) _filtersSection(),
+                if (_multi)
+                  _selectionBar(
+                    all,
+                    visible,
+                    maxSelectionHeight: maxSelectionHeight,
+                  ),
+                Expanded(child: _body(all, visible)),
+                if (_multi) _footer(),
+              ],
+            );
+          },
         );
       },
     );
@@ -1054,8 +1095,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _selectionBar(
     List<AppEntityOption<T>> all,
-    List<AppEntityOption<T>> visible,
-  ) {
+    List<AppEntityOption<T>> visible, {
+    required double maxSelectionHeight,
+  }) {
     final scheme = context.ui.theme.colors;
     final max = _picker.maxSelected;
     final remaining = max == null
@@ -1108,9 +1150,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           ),
         if (_draft.isNotEmpty)
           ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: AppComponentSize.medium.of(context) * 2,
-            ),
+            constraints: BoxConstraints(maxHeight: maxSelectionHeight),
             child: SingleChildScrollView(
               child: Wrap(
                 spacing: context.ui.spacing.xs,
@@ -1426,18 +1466,23 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final quickAdd = _picker.quickAdd;
     if (quickAdd == null || !_canQuickAdd) return;
     final name = _query.trim();
-    final created = await quickAdd.onAdd(context, name);
-    if (created == null || !mounted) return;
+    widget.onQuickAddOpenChanged(true);
+    try {
+      final created = await quickAdd.onAdd(context, name);
+      if (created == null || !mounted) return;
 
-    widget.onOptionAdded(created);
-    if (!_multi) {
-      widget.onClose(<T>[created.value]);
-      return;
+      widget.onOptionAdded(created);
+      if (!_multi) {
+        widget.onClose(<T>[created.value]);
+        return;
+      }
+      if (!_maxReached) {
+        setState(() => _draft = [..._draft, created.value]);
+      }
+      _clearQuery();
+    } finally {
+      widget.onQuickAddOpenChanged(false);
     }
-    if (!_maxReached) {
-      setState(() => _draft = [..._draft, created.value]);
-    }
-    _clearQuery();
   }
 
   bool _passesFilters(AppEntityOption<T> o) {

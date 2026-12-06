@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
@@ -18,6 +20,8 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/core/localization/keys/quick_create_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class CatalogPlacementBlock extends StatefulWidget {
@@ -37,6 +41,11 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
 
   LookupPickerCubit _picker(CatalogLookupKind kind) =>
       sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(kind));
+
+  bool get _canManageMasterData =>
+      !widget.scope.readOnly &&
+      sl.isRegistered<AccessCubit>() &&
+      sl<AccessCubit>().can(Permissions.masterData.manage);
 
   @override
   void initState() {
@@ -85,6 +94,21 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                   ids,
                   names,
                   state.primaryCategoryId,
+                ),
+                onAddNew: ProductDetailsQuickAdd.action(
+                  labelKey: QuickCreateDialogKeys.title,
+                  canManage: _canManageMasterData,
+                  isBusy: false,
+                  kind: CatalogLookupKind.categories,
+                  cubit: _categories,
+                  onSelected: (value) {
+                    if (value == null) return;
+                    final ids = {...state.categoryIds, value.id};
+                    _sections.categories.setCategories(ids, {
+                      ...state.categoryNames,
+                      value.id: value.name,
+                    }, state.primaryCategoryId ?? value.id);
+                  },
                 ),
                 onPrimaryChanged: _sections.categories.setPrimaryCategory,
               ),
@@ -190,6 +214,22 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                       onChanged: (values) =>
                           _sections.categories.setGenders(values.toSet()),
                     ),
+                    if (ProductDetailsQuickAdd.action(
+                          labelKey: QuickCreateDialogKeys.title,
+                          canManage: _canManageMasterData,
+                          isBusy: false,
+                          kind: CatalogLookupKind.genders,
+                          cubit: _genders,
+                          onSelected: (value) {
+                            if (value == null) return;
+                            _sections.categories.setGenders({
+                              ...state.genderIds,
+                              value.id,
+                            });
+                          },
+                        )
+                        case final action?)
+                      action(context),
                   ],
                 ),
               ),

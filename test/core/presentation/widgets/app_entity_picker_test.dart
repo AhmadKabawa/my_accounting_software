@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
@@ -207,6 +208,67 @@ void main() {
       find.byKey(const ValueKey<String>('app-entity-picker-panel')),
       findsNothing,
     );
+  });
+
+  testWidgets('scrolling outside the desktop panel does not close it', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: scrollController,
+            child: SizedBox(
+              height: 1800,
+              child: Stack(
+                children: [
+                  Positioned(
+                    top: 320,
+                    left: 40,
+                    child: SizedBox(
+                      width: 300,
+                      child: AppEntityPicker<int>(
+                        options: const [
+                          AppEntityOption<int>(value: 1, label: 'One'),
+                        ],
+                        label: 'Desktop picker',
+                        onChanged: (_) {},
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    expect(panel, findsOneWidget);
+
+    final gesture = await tester.startGesture(
+      const Offset(1200, 800),
+      kind: PointerDeviceKind.touch,
+    );
+    await gesture.moveBy(const Offset(0, -120));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(scrollController.offset, greaterThan(0));
+    expect(panel, findsOneWidget);
   });
 
   testWidgets(
@@ -545,4 +607,240 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets(
+    'panel rows receive taps and touch gestures away from the screen origin',
+    (tester) async {
+      const sizes = [Size(390, 844), Size(900, 1000), Size(1366, 900)];
+
+      for (final size in sizes) {
+        for (final verticalFactor in [0.35, 0.75]) {
+          setScreenSize(tester, size);
+          var selectedId = 0;
+          var backgroundTaps = 0;
+          final fieldTop = size.height * verticalFactor;
+
+          await tester.pumpWidget(
+            buildTestApp(
+              direction: TextDirection.ltr,
+              home: Scaffold(
+                body: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ElevatedButton(
+                        onPressed: () => backgroundTaps++,
+                        child: const Text('Background action'),
+                      ),
+                    ),
+                    Positioned(
+                      top: fieldTop,
+                      left: 40,
+                      child: SizedBox(
+                        width: 300,
+                        child: AppEntityPicker<int>(
+                          options: const [
+                            AppEntityOption<int>(
+                              value: 1,
+                              label: 'Selectable entity',
+                            ),
+                          ],
+                          label: 'Entity',
+                          onChanged: (values) => selectedId = values.first,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+
+          final field = find.descendant(
+            of: find.byType(AppEntityPicker<int>),
+            matching: find.byType(InkWell),
+          );
+          await tester.tap(field);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Selectable entity').last);
+          await tester.pumpAndSettle();
+
+          expect(
+            selectedId,
+            1,
+            reason: 'tester.tap at $size / $verticalFactor',
+          );
+          expect(
+            backgroundTaps,
+            0,
+            reason:
+                'tester.tap reached the background at $size / $verticalFactor',
+          );
+
+          selectedId = 0;
+          await tester.tap(field);
+          await tester.pumpAndSettle();
+          final row = find.text('Selectable entity').last;
+          final gesture = await tester.startGesture(
+            tester.getCenter(row),
+            kind: PointerDeviceKind.touch,
+          );
+          await gesture.up();
+          await tester.pumpAndSettle();
+
+          expect(
+            selectedId,
+            1,
+            reason: 'touch gesture at $size / $verticalFactor',
+          );
+          expect(
+            backgroundTaps,
+            0,
+            reason:
+                'touch gesture reached the background at $size / $verticalFactor',
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets('panel padding is inside the panel tap region', (tester) async {
+    setScreenSize(tester, const Size(1366, 900));
+    var backgroundTaps = 0;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: Stack(
+            children: [
+              Positioned.fill(
+                child: ElevatedButton(
+                  onPressed: () => backgroundTaps++,
+                  child: const Text('Background action'),
+                ),
+              ),
+              Positioned(
+                top: 320,
+                left: 80,
+                child: SizedBox(
+                  width: 300,
+                  child: AppEntityPicker<int>(
+                    options: const [
+                      AppEntityOption<int>(value: 1, label: 'Entity'),
+                    ],
+                    label: 'Picker',
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    final rect = tester.getRect(panel);
+    await tester.tapAt(Offset(rect.left + 8, rect.center.dy));
+    await tester.pumpAndSettle();
+
+    expect(panel, findsOneWidget);
+    expect(backgroundTaps, 0);
+  });
+
+  testWidgets(
+    'quick-add dialog taps keep tablet and desktop panels open until selection',
+    (tester) async {
+      for (final size in [const Size(900, 1000), const Size(1366, 900)]) {
+        setScreenSize(tester, size);
+        List<int>? selected;
+
+        await tester.pumpWidget(
+          buildTestApp(
+            direction: TextDirection.ltr,
+            home: Scaffold(
+              body: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      child: const Text('Background action'),
+                    ),
+                  ),
+                  Center(
+                    child: SizedBox(
+                      width: 300,
+                      child: AppEntityPicker<int>(
+                        options: const [
+                          AppEntityOption<int>(value: 1, label: 'Existing'),
+                        ],
+                        label: 'Picker',
+                        quickAdd: AppEntityQuickAdd<int>(
+                          label: 'Add entity',
+                          onAdd: (context, _) => showDialog(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('Quick add'),
+                              content: TextButton(
+                                onPressed: () {},
+                                child: const Text('Dialog action'),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(
+                                    context,
+                                    const AppEntityOption<int>(
+                                      value: 2,
+                                      label: 'Created entity',
+                                    ),
+                                  ),
+                                  child: const Text('Save entity'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        onChanged: (values) => selected = values,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AppEntityPicker<int>),
+            matching: find.byType(InkWell),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final panel = find.byKey(
+          const ValueKey<String>('app-entity-picker-panel'),
+        );
+        await tester.tap(find.byTooltip('Add entity'));
+        await tester.pumpAndSettle();
+
+        expect(panel, findsOneWidget);
+        await tester.tap(find.text('Dialog action'));
+        await tester.pumpAndSettle();
+        expect(panel, findsOneWidget);
+
+        await tester.tap(find.text('Save entity'));
+        await tester.pumpAndSettle();
+        expect(selected, [2]);
+        expect(panel, findsNothing);
+      }
+    },
+  );
 }

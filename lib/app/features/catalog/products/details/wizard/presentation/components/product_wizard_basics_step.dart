@@ -264,6 +264,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedName: state.productTypeName,
           onChanged: (value) =>
               wizard.selectProductType(value?.id, value?.name),
+          quickCreateSpec: QuickCreateSpecs.productType,
         ),
         _singlePicker(
           context: context,
@@ -272,6 +273,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedId: state.brandId,
           selectedName: state.brandName,
           onChanged: (value) => wizard.selectBrand(value?.id, value?.name),
+          quickCreateSpec: QuickCreateSpecs.brand,
         ),
       ),
       SizedBox(height: context.ui.spacing.md),

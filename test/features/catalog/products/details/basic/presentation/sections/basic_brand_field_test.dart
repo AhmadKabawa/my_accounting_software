@@ -10,7 +10,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_lookup_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -452,6 +454,7 @@ void main() {
 
     Set<int>? changedIds;
     Map<int, String>? changedNames;
+    var addActionTaps = 0;
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
@@ -467,11 +470,17 @@ void main() {
               changedNames = names;
             },
             onPrimaryChanged: (_) {},
+            onAddNew: (_) => TextButton(
+              onPressed: () => addActionTaps++,
+              child: const Text('Add category'),
+            ),
           ),
         ),
       ),
     );
 
+    await tester.tap(find.text('Add category'));
+    expect(addActionTaps, 1);
     await tester.tap(
       find.descendant(
         of: find.byType(AppEntityPicker<int>).first,
@@ -541,5 +550,55 @@ void main() {
           .matches(subcategory),
       isFalse,
     );
+    final missingOption = const AppEntityOption<int>(
+      value: 999,
+      label: 'Missing category',
+    );
+    expect(
+      filters
+          .singleWhere((filter) => filter.id == 'top_level')
+          .matches(missingOption),
+      isFalse,
+    );
+    expect(
+      filters
+          .singleWhere((filter) => filter.id == 'subcategory')
+          .matches(missingOption),
+      isFalse,
+    );
+  });
+
+  testWidgets('basic lookup field displays and invokes its add launcher', (
+    tester,
+  ) async {
+    final cubit = createCubit(
+      kind: CatalogLookupKind.countries,
+      serverItems: const [CatalogLookup(id: 1, name: 'Germany')],
+    );
+    addTearDown(cubit.close);
+    var addTaps = 0;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicLookupField(
+            labelKey: ProductBasicKeys.originCountryLabel,
+            cubit: cubit,
+            value: const CatalogLookup(id: 1, name: 'Germany'),
+            enabled: true,
+            readOnly: false,
+            onChanged: (_) {},
+            onAddNew: (_) => TextButton(
+              onPressed: () => addTaps++,
+              child: const Text('Add country'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Add country'), findsOneWidget);
+    await tester.tap(find.text('Add country'));
+    expect(addTaps, 1);
   });
 }

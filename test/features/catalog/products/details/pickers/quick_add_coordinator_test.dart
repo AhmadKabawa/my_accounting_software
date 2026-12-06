@@ -1,7 +1,32 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/quick_add_coordinator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_add_coordinator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_quick_add.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import '../../../../../helpers/localized_app.dart';
+
+class _LookupRepository implements CatalogLookupRepository {
+  @override
+  Future<Either<Failure, List<CatalogLookup>>> getLookup(
+    CatalogLookupKind kind,
+  ) async => const Right([CatalogLookup(id: 12, name: 'New country')]);
+
+  @override
+  Future<Either<Failure, LookupPage>> searchLookup(
+    CatalogLookupKind kind,
+    LookupQuery query,
+  ) async => Right(LookupPage(items: [], totalCount: 0, page: 1, pageSize: 25));
+}
 
 void main() {
   test('maps every simple lookup kind to the shared Core launcher', () async {
@@ -70,6 +95,54 @@ void main() {
     );
     expect(await coordinator.add(CatalogLookupKind.brands), 12);
     expect(refreshed, isTrue);
+  });
+
+  testWidgets('launcher refreshes and selects its newly created lookup', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    await sl.reset();
+    sl.registerSingleton<QuickCreateLauncher>(
+      _Launcher((kind) async {
+        expect(kind, QuickCreateKind.country);
+        return 12;
+      }),
+    );
+    final repository = _LookupRepository();
+    final cubit = LookupPickerCubit(
+      kind: CatalogLookupKind.countries,
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
+    );
+    addTearDown(() async {
+      await cubit.close();
+      await sl.reset();
+    });
+    CatalogLookup? selected;
+
+    final action = ProductWizardQuickAdd.action(
+      canManage: true,
+      isBusy: false,
+      kind: CatalogLookupKind.countries,
+      cubit: cubit,
+      onSelected: (value) => selected = value,
+    );
+    expect(action, isNotNull);
+    if (action == null) return;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(body: Builder(builder: action)),
+      ),
+    );
+    await tester.tap(find.text('Add new'));
+    await tester.pumpAndSettle();
+
+    expect(
+      cubit.state.items,
+      contains(const CatalogLookup(id: 12, name: 'New country')),
+    );
+    expect(selected, const CatalogLookup(id: 12, name: 'New country'));
   });
 }
 

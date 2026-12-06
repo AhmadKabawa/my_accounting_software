@@ -85,7 +85,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 ],
                 selectionMode: AppEntitySelectionMode.multi,
                 selected: state.categoryIds.toList(growable: false),
-                label: ProductWizardKeys.categories.tr(context: context),
+                label: ProductWizardKeys.primaryCategory.tr(context: context),
                 enabled: !state.isBusy,
                 clearable: true,
                 isLoading:

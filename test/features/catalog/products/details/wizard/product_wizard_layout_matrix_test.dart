@@ -8,9 +8,15 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_keys.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_resolver.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_command.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_repository.dart';
@@ -23,6 +29,7 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -31,20 +38,39 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import '../../../../../helpers/localized_app.dart';
 
 class _AccessRepository implements AccessRepository {
+  _AccessRepository({required this.canManageMasterData});
+
+  final bool canManageMasterData;
+
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
-    const AccessSnapshot(
+    AccessSnapshot(
       userId: 'test-user',
       username: 'test',
       email: null,
       isSuperAdmin: false,
       roles: [],
-      permissions: {Permission('catalog.manage')},
+      permissions: {
+        const Permission('catalog.manage'),
+        if (canManageMasterData) const Permission('masterdata.manage'),
+      },
       branches: [],
       warehouses: [],
       posTerminals: [],
     ),
   );
+}
+
+class _QuickCreateContract implements QuickCreateContract {
+  @override
+  Future<Either<Failure, QuickCreateResult>> create(
+    QuickCreateDraft draft,
+  ) async => Right(QuickCreateResult(id: 99, name: draft.name));
+}
+
+class _QuickCreateLauncher implements QuickCreateLauncher {
+  @override
+  Future<int?> launch(QuickCreateKind kind) async => null;
 }
 
 class _CatalogLookupRepository implements CatalogLookupRepository {
@@ -109,64 +135,103 @@ void main() {
       for (final width in widths) {
         for (final direction in directions) {
           for (final theme in themes) {
-            final locale = direction == TextDirection.rtl
-                ? const Locale('ar')
-                : const Locale('en');
-            setScreenSize(tester, Size(width, 900));
-            useTranslations(locale);
-            await sl.reset();
+            for (final canManageMasterData in [true, false]) {
+              final addNewLabel = direction == TextDirection.rtl
+                  ? ProductWizardKeys.addNew.ar
+                  : ProductWizardKeys.addNew.en;
+              final locale = direction == TextDirection.rtl
+                  ? const Locale('ar')
+                  : const Locale('en');
+              setScreenSize(tester, Size(width, 900));
+              useTranslations(locale);
+              await sl.reset();
 
-            final access = AccessCubit(
-              getMyAccess: GetMyAccessUseCase(_AccessRepository()),
-            );
-            await access.load();
-            final lookups = _CatalogLookupRepository();
-            final wizard = ProductWizardCubit(
-              createDraft: CreateProductDraftUseCase(_DraftRepository()),
-              getBrandSlug: GetProductBrandSlugUseCase(_BrandSlugRepository()),
-              slugGenerator: ProductSlugGenerator(random: Random(1)),
-            );
-            sl.registerSingleton<AccessCubit>(access);
-            sl.registerSingleton<ProductWizardCubit>(wizard);
-            sl.registerSingleton<SearchCatalogLookupUseCase>(
-              SearchCatalogLookupUseCase(lookups),
-            );
-            registerPickersDi();
+              final access = AccessCubit(
+                getMyAccess: GetMyAccessUseCase(
+                  _AccessRepository(canManageMasterData: canManageMasterData),
+                ),
+              );
+              await access.load();
+              final lookups = _CatalogLookupRepository();
+              final wizard = ProductWizardCubit(
+                createDraft: CreateProductDraftUseCase(_DraftRepository()),
+                getBrandSlug: GetProductBrandSlugUseCase(
+                  _BrandSlugRepository(),
+                ),
+                slugGenerator: ProductSlugGenerator(random: Random(1)),
+              );
+              sl.registerSingleton<AccessCubit>(access);
+              final quickCreateResolver = QuickCreateResolver()
+                ..register(QuickCreateKeys.productType, _QuickCreateContract())
+                ..register(QuickCreateKeys.brand, _QuickCreateContract());
+              sl.registerSingleton<QuickCreateResolver>(quickCreateResolver);
+              sl.registerSingleton<QuickCreateLauncher>(_QuickCreateLauncher());
+              sl.registerSingleton<ProductWizardCubit>(wizard);
+              sl.registerSingleton<SearchCatalogLookupUseCase>(
+                SearchCatalogLookupUseCase(lookups),
+              );
+              registerPickersDi();
 
-            await tester.pumpWidget(
-              buildTestApp(
-                home: ProductWizardPage(),
-                theme: theme,
-                direction: direction,
-                locale: locale,
-              ),
-            );
-            await tester.pumpAndSettle();
-            expect(
-              tester.takeException(),
-              isNull,
-              reason:
-                  'W1 width=$width direction=$direction theme=${theme.brightness}',
-            );
-            expect(find.byType(ProductWizardBasicsStep), findsOneWidget);
+              await tester.pumpWidget(
+                buildTestApp(
+                  home: ProductWizardPage(),
+                  theme: theme,
+                  direction: direction,
+                  locale: locale,
+                ),
+              );
+              await tester.pumpAndSettle();
+              expect(
+                tester.takeException(),
+                isNull,
+                reason:
+                    'W1 width=$width direction=$direction theme=${theme.brightness}',
+              );
+              expect(find.byType(ProductWizardBasicsStep), findsOneWidget);
+              final basicPickers = tester
+                  .widgetList<AppEntityPicker<int>>(
+                    find.byType(AppEntityPicker<int>),
+                  )
+                  .toList();
+              expect(
+                basicPickers.where((picker) => picker.quickAdd != null),
+                hasLength(canManageMasterData ? 2 : 0),
+              );
+              expect(
+                find.text(addNewLabel),
+                canManageMasterData ? findsOneWidget : findsNothing,
+                reason: 'country launcher at width=$width',
+              );
 
-            wizard.updateName('Training shirt');
-            wizard.selectProductType(1, 'Shirt');
-            expect(wizard.continueToCategories(), isTrue);
-            await tester.pumpAndSettle();
-            expect(find.byType(ProductWizardCatalogStep), findsOneWidget);
-            expect(
-              tester.takeException(),
-              isNull,
-              reason:
-                  'W2 width=$width direction=$direction theme=${theme.brightness}',
-            );
+              wizard.updateName('Training shirt');
+              wizard.selectProductType(1, 'Shirt');
+              expect(wizard.continueToCategories(), isTrue);
+              await tester.pumpAndSettle();
+              expect(find.byType(ProductWizardCatalogStep), findsOneWidget);
+              final catalogPickers = tester.widgetList<AppEntityPicker<int>>(
+                find.byType(AppEntityPicker<int>),
+              );
+              expect(
+                catalogPickers.every((picker) => picker.quickAdd == null),
+                isTrue,
+              );
+              expect(
+                find.text(addNewLabel),
+                canManageMasterData ? findsNWidgets(2) : findsNothing,
+              );
+              expect(
+                tester.takeException(),
+                isNull,
+                reason:
+                    'W2 width=$width direction=$direction theme=${theme.brightness}',
+              );
 
-            await tester.pumpWidget(const SizedBox.shrink());
-            await tester.pumpAndSettle();
-            if (!wizard.isClosed) await wizard.close();
-            await access.close();
-            await sl.reset();
+              await tester.pumpWidget(const SizedBox.shrink());
+              await tester.pumpAndSettle();
+              if (!wizard.isClosed) await wizard.close();
+              await access.close();
+              await sl.reset();
+            }
           }
         }
       }

@@ -20,6 +20,7 @@ class BasicCategoriesField extends StatelessWidget {
     required this.readOnly,
     required this.onChanged,
     required this.onPrimaryChanged,
+    this.onAddNew,
   });
 
   final LookupPickerCubit cubit;
@@ -30,6 +31,7 @@ class BasicCategoriesField extends StatelessWidget {
   final bool readOnly;
   final void Function(Set<int> ids, Map<int, String> names) onChanged;
   final ValueChanged<int?> onPrimaryChanged;
+  final WidgetBuilder? onAddNew;
 
   @override
   Widget build(
@@ -42,6 +44,7 @@ class BasicCategoriesField extends StatelessWidget {
         knownCategories: knownCategories,
         knownNames: selectedNames,
       );
+      final optionsById = {for (final item in options) item.id: item};
       final selectedOptions = options
           .where((item) => selectedIds.contains(item.id))
           .toList(growable: false);
@@ -113,22 +116,22 @@ class BasicCategoriesField extends StatelessWidget {
                           label: ProductBasicKeys.categoryTopLevel.tr(
                             context: context,
                           ),
-                          matches: (option) =>
-                              options
-                                  .firstWhere((item) => item.id == option.value)
-                                  .parentId ==
-                              null,
+                          matches: (option) {
+                            final category = optionsById[option.value];
+                            return category != null &&
+                                category.parentId == null;
+                          },
                         ),
                         AppEntityFilterValue<int>(
                           id: 'subcategory',
                           label: ProductBasicKeys.categorySubcategory.tr(
                             context: context,
                           ),
-                          matches: (option) =>
-                              options
-                                  .firstWhere((item) => item.id == option.value)
-                                  .parentId !=
-                              null,
+                          matches: (option) {
+                            final category = optionsById[option.value];
+                            return category != null &&
+                                category.parentId != null;
+                          },
                         ),
                       ],
                     ),
@@ -179,6 +182,7 @@ class BasicCategoriesField extends StatelessWidget {
               );
             },
           ),
+          if (onAddNew case final addAction?) addAction(context),
           SizedBox(height: context.ui.spacing.sm),
           AppEntityPicker<int>(
             options: [

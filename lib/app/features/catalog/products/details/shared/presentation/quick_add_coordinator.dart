@@ -1,7 +1,6 @@
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-/// Maps simple lookup kinds to the shared Core quick-create dialog.
 class QuickAddCoordinator {
   const QuickAddCoordinator({
     required this.canManage,
