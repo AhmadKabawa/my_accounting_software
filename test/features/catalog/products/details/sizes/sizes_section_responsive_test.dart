@@ -100,7 +100,7 @@ void main() {
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 500));
 
-              await tester.tap(find.byType(AppEntityPicker<int>));
+              await tester.tap(find.byType(AppEntityPicker<int>).first);
               await tester.pumpAndSettle();
               expect(
                 find.text('Central size group with a long name 2'),
