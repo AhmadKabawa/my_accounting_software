@@ -504,7 +504,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                             top: false,
                             child: Padding(
                               padding: context.ui.padding.all(AppSpacing.md),
-                              child: _panel(),
+                              child: _panel(initialOpenBelow: openBelow),
                             ),
                           ),
                         ),
@@ -615,13 +615,14 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     );
   }
 
-  Widget _panel() {
+  Widget _panel({required bool initialOpenBelow}) {
     return ValueListenableBuilder<AppEntityPicker<T>>(
       valueListenable: _pickerWidget,
       builder: (context, picker, _) => _AppEntityPanel<T>(
         key: _panelKey,
         picker: picker,
         initialSelected: _selected,
+        initialOpenBelow: initialOpenBelow,
         extraOptions: _extra,
         filterState: _filterState,
         sortId: _sortId,
