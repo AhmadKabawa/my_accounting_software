@@ -17,11 +17,10 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-typedef WizardAddActionBuilder =
-    WidgetBuilder? Function(
+typedef WizardQuickAddBuilder =
+    AppEntityQuickAdd<int>? Function(
       CatalogLookupKind kind,
       LookupPickerCubit cubit,
-      ValueChanged<CatalogLookup?> onSelected,
     );
 
 class ProductWizardBasicsStep extends StatelessWidget {
@@ -35,7 +34,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
     required this.types,
     required this.brands,
     required this.countries,
-    required this.addAction,
+    required this.quickAdd,
     required this.canQuickAdd,
   });
 
@@ -47,7 +46,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
   final LookupPickerCubit types;
   final LookupPickerCubit brands;
   final LookupPickerCubit countries;
-  final WizardAddActionBuilder addAction;
+  final WizardQuickAddBuilder quickAdd;
   final bool canQuickAdd;
 
   Widget _singlePicker({
@@ -57,7 +56,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
     required int? selectedId,
     required String? selectedName,
     required ValueChanged<CatalogLookup?> onChanged,
-    WidgetBuilder? onAddNew,
+    AppEntityQuickAdd<int>? launcherQuickAdd,
     QuickCreateSpec? quickCreateSpec,
   }) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
     bloc: cubit,
@@ -148,11 +147,12 @@ class ProductWizardBasicsStep extends StatelessWidget {
                     ),
                   ],
             canQuickAdd:
-                canQuickAdd &&
-                quickCreateSpec != null &&
-                cubit.quickCreateContract != null,
-            quickAdd:
-                canQuickAdd &&
+                launcherQuickAdd != null ||
+                (canQuickAdd &&
+                    quickCreateSpec != null &&
+                    cubit.quickCreateContract != null),
+            quickAdd: launcherQuickAdd ??
+                (canQuickAdd &&
                     quickCreateSpec != null &&
                     cubit.quickCreateContract != null
                 ? AppEntityQuickAdd<int>(
@@ -189,7 +189,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                       );
                     },
                   )
-                : null,
+                : null),
             onChanged: (values) {
               if (values.isEmpty) {
                 onChanged(null);
@@ -210,7 +210,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
               );
             },
           ),
-          if (onAddNew != null) onAddNew(context),
         ],
       );
     },
@@ -287,11 +286,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedName: state.originCountryName,
           onChanged: (value) =>
               wizard.selectOriginCountry(value?.id, value?.name),
-          onAddNew: addAction(
-            CatalogLookupKind.countries,
-            countries,
-            (value) => wizard.selectOriginCountry(value?.id, value?.name),
-          ),
+          launcherQuickAdd: quickAdd(CatalogLookupKind.countries, countries),
         ),
         AppTextField(
           enabled: !state.isBusy,
