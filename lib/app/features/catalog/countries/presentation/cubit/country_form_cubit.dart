@@ -28,7 +28,8 @@ sealed class CountryFormEffect {
 }
 
 final class CountrySavedEffect extends CountryFormEffect {
-  const CountrySavedEffect();
+  const CountrySavedEffect(this.id);
+  final int id;
 }
 
 final class CountrySaveFailedEffect extends CountryFormEffect {
@@ -62,8 +63,8 @@ class CountryFormCubit extends BaseCubit<CountryFormState, CountryFormEffect> {
               : failure.messageKey,
         ),
       ),
-      (_) {
-        emitEffect(const CountrySavedEffect());
+      (country) {
+        emitEffect(CountrySavedEffect(country.id));
         _flash.post(CountriesKeys.saved, MessageType.success);
       },
     );
