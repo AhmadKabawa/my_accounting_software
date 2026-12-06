@@ -142,7 +142,7 @@ class BasicProductTypeField extends StatelessWidget {
       onChanged: (values) {
         if (values.isEmpty) return;
         final id = values.first;
-        for (final item in state.items) {
+        for (final item in cubit.state.items) {
           if (item.id == id) {
             onChanged(item);
             return;

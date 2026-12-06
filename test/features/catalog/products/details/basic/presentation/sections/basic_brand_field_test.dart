@@ -339,6 +339,7 @@ void main() {
             selectedName: 'Type A',
             enabled: true,
             readOnly: false,
+            canQuickAdd: false,
             onChanged: (value) => changed = value,
           ),
         ),
@@ -356,6 +357,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(changed, const CatalogLookup(id: 2, name: 'Type B', code: 'B'));
+  });
+
+  testWidgets('product type quick-create uses the direct contract', (
+    tester,
+  ) async {
+    final cubit = createCubit(
+      kind: CatalogLookupKind.productTypes,
+      quickCreate: _QuickCreate(),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    CatalogLookup? changed;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicProductTypeField(
+            cubit: cubit,
+            selectedId: 1,
+            selectedName: 'Type A',
+            enabled: true,
+            readOnly: false,
+            canQuickAdd: true,
+            onChanged: (value) => changed = value,
+          ),
+        ),
+      ),
+    );
+    final picker = tester.widget<AppEntityPicker<int>>(
+      find.byType(AppEntityPicker<int>),
+    );
+    expect(picker.canQuickAdd, isTrue);
+    expect(picker.quickAdd, isNotNull);
+
+    final context = tester.element(find.byType(AppEntityPicker<int>));
+    final addFuture = picker.quickAdd!.onAdd(context, 'Type C');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final option = await addFuture;
+    expect(option?.value, 44);
+    expect(cubit.state.items, contains(const CatalogLookup(id: 44, name: 'Type C')));
+    picker.onChanged([44]);
+    expect(changed, const CatalogLookup(id: 44, name: 'Type C'));
   });
 
   testWidgets('categories picker commits two categories and preserves names', (
