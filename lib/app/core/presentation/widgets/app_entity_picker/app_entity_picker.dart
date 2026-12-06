@@ -1081,7 +1081,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return ListTile(
       key: rowKey,
       dense: isDesktop || _layoutOf(context) == _AppEntityLayout.tablet,
-      selected: _keyboardIndex == index,
+      tileColor: _keyboardIndex == index
+          ? scheme.surfaceContainerHighest
+          : null,
       enabled: !disabled,
       selected: selected,
       selectedTileColor: scheme.primaryContainer,
