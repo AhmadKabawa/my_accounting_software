@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_lookup_picker/app_lookup_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/domain/repositories/product_color_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
@@ -75,44 +75,7 @@ class ProductColorEditorComponentFields extends StatelessWidget {
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
         : null;
-    final WidgetBuilder? quickAdd = canManage && launcher != null
-        ? (_) => AppButton(
-            ProductColorsKeys.addReferenceColor,
-            variant: AppButtonVariant.outlined,
-            size: AppButtonSize.small,
-            onPressed: busy
-                ? null
-                : () async {
-                    final coordinator = ProductColorQuickAddCoordinator(
-                      canManage: canManage,
-                      launcher: launcher,
-                      refreshAfterReturn: cubit.refreshReferences,
-                    );
-                    final id = await coordinator.add();
-                    final refreshFailure = cubit.state.failure;
-                    if (refreshFailure != null) {
-                      onError(
-                        refreshFailure.statusCode == 403
-                            ? ProductColorsKeys.permissionDenied
-                            : refreshFailure.messageKey,
-                      );
-                      return;
-                    }
-                    if (id == null) return;
-                    ProductColorReference? added;
-                    for (final reference in cubit.state.references) {
-                      if (reference.id == id) {
-                        added = reference;
-                        break;
-                      }
-                    }
-                    if (added != null) {
-                      onMutate(() => draft.reference = added);
-                      onSuggestName();
-                    }
-                  },
-          )
-        : null;
+    final quickAddEnabled = canManage && !busy && launcher != null;
     return Padding(
       padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
       child: Column(
@@ -125,22 +88,71 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                 SizedBox(width: context.ui.spacing.sm),
               ],
               Expanded(
-                child: AppLookupPicker<CatalogLookup>(
-                  options: options,
-                  labelKey: ProductColorsKeys.referenceColorLabel,
-                  optionLabel: (item) => item.name,
-                  value: selected,
-                  mode: AppLookupSelectionMode.single,
-                  filterLocally: true,
-                  emptyKey: ProductColorsKeys.noReferenceColors,
+                child: AppEntityPicker<int>(
+                  options: [
+                    for (final reference in references)
+                      AppEntityOption<int>(
+                        value: reference.id,
+                        label: reference.name,
+                        code: reference.code,
+                        isActive: reference.isActive,
+                      ),
+                    if (selected != null &&
+                        !references.any((item) => item.id == selected.id))
+                      AppEntityOption<int>(
+                        value: selected.id,
+                        label: selected.name,
+                        isActive: preserveInactive,
+                      ),
+                  ],
+                  selectionMode: AppEntitySelectionMode.single,
+                  selected: selected == null ? const [] : [selected.id],
+                  label: ProductColorsKeys.referenceColorLabel.tr(context: context),
+                  hint: ProductColorsKeys.referenceColorLabel.tr(context: context),
                   enabled: canManage && !busy,
-                  onChanged: (value) => onMutate(() {
-                    if (value == null) {
+                  clearable: true,
+                  canQuickAdd: quickAddEnabled,
+                  quickAdd: quickAddEnabled
+                      ? AppEntityQuickAdd<int>(
+                          label: ProductColorsKeys.addReferenceColor.tr(context: context),
+                          onAdd: (dialogContext, name) async {
+                            final coordinator = ProductColorQuickAddCoordinator(
+                              canManage: canManage,
+                              launcher: launcher,
+                              refreshAfterReturn: cubit.refreshReferences,
+                            );
+                            final id = await coordinator.add();
+                            final failure = cubit.state.failure;
+                            if (failure != null) {
+                              onError(
+                                failure.statusCode == 403
+                                    ? ProductColorsKeys.permissionDenied
+                                    : failure.messageKey,
+                              );
+                              return null;
+                            }
+                            if (id == null) return null;
+                            for (final reference in cubit.state.references) {
+                              if (reference.id == id) {
+                                return AppEntityOption<int>(
+                                  value: reference.id,
+                                  label: reference.name,
+                                  code: reference.code,
+                                  isActive: reference.isActive,
+                                );
+                              }
+                            }
+                            return null;
+                          },
+                        )
+                      : null,
+                  onChanged: (values) => onMutate(() {
+                    if (values.isEmpty) {
                       draft.reference = null;
                       draft.original = null;
                     } else {
                       for (final reference in references) {
-                        if (reference.id == value.id) {
+                        if (reference.id == values.first) {
                           draft.reference = reference;
                           break;
                         }
@@ -148,7 +160,6 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                     }
                     onSuggestName();
                   }),
-                  onAddNew: quickAdd,
                 ),
               ),
             ],
