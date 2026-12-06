@@ -62,16 +62,6 @@ class ProductColorEditorComponentFields extends StatelessWidget {
             name: draft.reference!.name,
             code: draft.reference!.code,
           );
-    final options = [
-      for (final reference in references)
-        CatalogLookup(
-          id: reference.id,
-          name: reference.name,
-          code: reference.code,
-        ),
-      if (selected != null && !references.any((item) => item.id == selected.id))
-        selected,
-    ];
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
         : null;
