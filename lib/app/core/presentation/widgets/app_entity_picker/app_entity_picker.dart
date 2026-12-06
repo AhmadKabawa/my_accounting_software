@@ -1194,7 +1194,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   }
 
   Widget _body(List<AppEntityOption<T>> all, List<AppEntityOption<T>> visible) {
-    if (all.isEmpty) {
+    final trimmed = _query.trim();
+    final canAddNew =
+        _canQuickAdd &&
+        trimmed.isNotEmpty &&
+        !all.any((o) => _normalize(o.label) == _normalize(trimmed));
+    if (all.isEmpty && !canAddNew) {
       if (_picker.isLoading) {
         return const Center(child: CircularProgressIndicator());
       }
@@ -1210,11 +1215,6 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       );
     }
 
-    final trimmed = _query.trim();
-    final canAddNew =
-        _canQuickAdd &&
-        trimmed.isNotEmpty &&
-        !all.any((o) => _normalize(o.label) == _normalize(trimmed));
     if (visible.isEmpty && !canAddNew) {
       return _StatusView(message: CatalogUiKeys.noOptions.tr(context: context));
     }
