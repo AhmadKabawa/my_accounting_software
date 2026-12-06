@@ -86,6 +86,35 @@ void main() {
     );
   });
 
+  testWidgets('tablet overlay uses a compact responsive panel', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(900, 1000));
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'One')],
+            label: 'Tablet picker',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Tablet picker').first);
+    await tester.pumpAndSettle();
+
+    final panel = find.byKey(
+      const ValueKey<String>('app-entity-picker-panel'),
+    );
+    expect(panel, findsOneWidget);
+    expect(tester.getSize(panel).width, 600);
+    expect(tester.getSize(panel).height, lessThanOrEqualTo(600));
+  });
+
   testWidgets('desktop single selection commits and closes the overlay', (
     tester,
   ) async {
