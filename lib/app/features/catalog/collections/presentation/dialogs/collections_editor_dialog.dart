@@ -131,7 +131,7 @@ class _CollectionEditorDialogState extends State<CollectionEditorDialog> {
       extraDirty: _extraDirty,
       onReset: _resetExternalFields,
       outcome: (effect) => switch (effect) {
-        CollectionSavedEffect() => const CrudEditorSuccess(),
+        CollectionSavedEffect(:final id) => CrudEditorSuccess(id),
         CollectionSaveFailedEffect(:final messageKey) => CrudEditorFailure(
           messageKey,
         ),
