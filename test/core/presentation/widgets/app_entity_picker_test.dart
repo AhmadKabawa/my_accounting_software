@@ -261,7 +261,7 @@ void main() {
 
       await tester.drag(
         find.byType(SingleChildScrollView),
-        const Offset(0, -300),
+        const Offset(0, -1000),
       );
       await tester.pumpAndSettle();
 

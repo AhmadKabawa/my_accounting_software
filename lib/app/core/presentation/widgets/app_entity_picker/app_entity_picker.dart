@@ -219,6 +219,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   _AppEntityLayout? _lastLayout;
   ScrollPosition? _scrollPosition;
   bool _scrollCheckScheduled = false;
+  int _scrollCheckGeneration = 0;
   double? _panelPreferredHeight;
 
   List<T> get _selected => widget.selected ?? <T>[];
@@ -318,26 +319,22 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       return;
     }
     _scrollCheckScheduled = true;
+    final generation = ++_scrollCheckGeneration;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollCheckScheduled = false;
-      if (!mounted || !_overlayController.isShowing) return;
-      final position = _scrollPosition;
-      final fieldObject = _fieldKey.currentContext?.findRenderObject();
-      if (position == null ||
-          !position.hasViewportDimension ||
-          fieldObject == null ||
-          !fieldObject.attached) {
+      if (!mounted ||
+          !_overlayController.isShowing ||
+          generation != _scrollCheckGeneration) {
         return;
       }
+      final fieldObject = _fieldKey.currentContext?.findRenderObject();
+      if (fieldObject is! RenderBox || !fieldObject.attached) return;
       final viewport = RenderAbstractViewport.maybeOf(fieldObject);
-      if (viewport == null) return;
-      final leading = viewport.getOffsetToReveal(fieldObject, 0).offset;
-      final trailing = viewport.getOffsetToReveal(fieldObject, 1).offset;
-      final viewportStart = position.pixels;
-      final viewportEnd = viewportStart + position.viewportDimension;
-      if (trailing <= viewportStart || leading >= viewportEnd) {
-        _closePanel(null);
-      }
+      if (viewport is! RenderBox || !viewport.attached) return;
+      final fieldRect =
+          fieldObject.localToGlobal(Offset.zero) & fieldObject.size;
+      final viewportRect = viewport.localToGlobal(Offset.zero) & viewport.size;
+      if (!viewportRect.overlaps(fieldRect)) _closePanel(null);
     });
   }
 
@@ -358,6 +355,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         }
       }
       if (!mounted || _overlayController.isShowing) return;
+      // Ignore the visibility check queued by ensureVisible while opening.
+      _scrollCheckGeneration++;
       _overlayController.show();
     } finally {
       _opening = false;
