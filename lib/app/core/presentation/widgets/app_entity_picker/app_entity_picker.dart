@@ -1016,10 +1016,22 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     );
     final actions = <Widget>[
       if (_canQuickAdd)
-        IconButton(
-          tooltip: _picker.quickAdd!.label,
-          icon: const AppIcon(AppIcons.add),
-          onPressed: _quickAdd,
+        Semantics(
+          label: _picker.quickAdd!.label,
+          button: true,
+          enabled: true,
+          child: Tooltip(
+            message: _picker.quickAdd!.label,
+            child: IconButton(
+              constraints: BoxConstraints.tightFor(
+                width: AppComponentSize.hitArea.of(context),
+                height: AppComponentSize.hitArea.of(context),
+              ),
+              tooltip: _picker.quickAdd!.label,
+              icon: const AppIcon(AppIcons.add),
+              onPressed: _quickAdd,
+            ),
+          ),
         ),
       if (filters.isNotEmpty)
         Badge(
