@@ -46,7 +46,9 @@ class BasicBrandField extends StatelessWidget {
           isLoading: state.status == BasicLookupStatus.loading,
           loadError: state.failure?.messageKey.tr(context: context),
           onRetry: readOnly ? null : cubit.load,
-          onSearchChanged: readOnly ? null : cubit.search,
+          hasMore: state.hasMore,
+          onLoadMore: cubit.loadMore,
+          onSearchChanged: readOnly ? null : cubit.searchImmediately,
           canQuickAdd: quickAddEnabled,
           quickAdd: quickAddEnabled
               ? AppEntityQuickAdd<int>(
@@ -135,7 +137,11 @@ class BasicBrandField extends StatelessWidget {
     );
     if (created == null) return null;
 
-    final lookup = CatalogLookup(id: created.id, name: created.name);
+    final lookup = CatalogLookup(
+      id: created.id,
+      name: created.name,
+      code: created.code,
+    );
     cubit.insertCreated(lookup);
     return AppEntityOption<int>(
       value: created.id,

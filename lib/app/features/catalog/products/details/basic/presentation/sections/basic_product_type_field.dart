@@ -78,7 +78,6 @@ class BasicProductTypeField extends StatelessWidget {
                   code: created.code,
                 );
                 cubit.insertCreated(item);
-                onChanged(item);
                 return AppEntityOption<int>(
                   value: item.id,
                   label: item.name,
