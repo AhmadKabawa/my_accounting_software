@@ -90,8 +90,7 @@ get countriesListConfig => CrudListConfig(
   ),
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: true),
   flows: CrudFlowsConfig<Country, CountriesListCubit>(
-    showEditor: (context, {item, duplicate = false}) =>
-        showCountryEditor(context, country: item),
+    showEditor: (context, {item, duplicate = false}) async => (await showCountryEditor(context, country: item)) != null,
     onSaved: (cubit, {required isNew}) => cubit.onSaved(isNew: isNew),
     itemLabel: (country) => country.name,
     delete: (cubit, country) => cubit.delete(country),
