@@ -255,7 +255,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     lookupState.status == LookupPickerStatus.loadingMore,
                 loadError: lookupState.status == LookupPickerStatus.error
                     ? (lookupState.failure?.messageKey ??
-                              PickersKeys.loadFailed)
+                              ProductWizardKeys.lookupLoadFailed)
                           .tr(context: context)
                     : null,
                 onRetry: state.isBusy ? null : genders.retry,
