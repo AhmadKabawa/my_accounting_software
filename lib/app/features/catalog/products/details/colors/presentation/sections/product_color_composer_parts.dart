@@ -70,7 +70,9 @@ Color? _colorOf(String? hex) {
 }
 
 Color _textColorOn(String? hex) {
-  final clean = hex == null ? '' : (hex.startsWith('#') ? hex.substring(1) : hex);
+  final clean = hex == null
+      ? ''
+      : (hex.startsWith('#') ? hex.substring(1) : hex);
   final value = clean.length == 6 ? int.tryParse(clean, radix: 16) : null;
   if (value == null) return const Color(0xFF1A1A1A);
   final r = (value >> 16) & 0xFF;
@@ -372,7 +374,8 @@ class ProductColorComponentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final editable = canManage && !busy && !_preserveInactive;
-    final inactive = draft.reference?.isActive == false ||
+    final inactive =
+        draft.reference?.isActive == false ||
         (draft.reference == null && draft.original?.isActive == false);
     final hex = draft.reference?.hex;
     final swatchColor = _colorOf(hex);
@@ -560,8 +563,9 @@ class ProductColorComponentRow extends StatelessWidget {
         AppEntitySort<int>(
           id: 'color_code',
           label: ProductColorsKeys.sortCode.tr(context: context),
-          compare: (a, b) =>
-              (a.code ?? '').toLowerCase().compareTo((b.code ?? '').toLowerCase()),
+          compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+            (b.code ?? '').toLowerCase(),
+          ),
         ),
       ],
       onChanged: (values) => onMutate(() {
