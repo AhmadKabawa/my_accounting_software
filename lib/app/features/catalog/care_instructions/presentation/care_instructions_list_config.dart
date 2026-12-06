@@ -123,8 +123,7 @@ get careInstructionsListConfig => CrudListConfig(
   capabilities: const CrudCapabilities(duplicate: false, bulkSelection: false),
   isMutationEffect: (effect) => effect is CareInstructionsMutatedEffect,
   flows: CrudFlowsConfig<CareInstruction, CareInstructionsListCubit>(
-    showEditor: (context, {item, duplicate = false}) =>
-        showCareInstructionEditor(context, item: item),
+    showEditor: (context, {item, duplicate = false}) async => (await showCareInstructionEditor(context, item: item)) != null,
     onSaved: (cubit, {required isNew}) => cubit.onSaved(isNew: isNew),
     itemLabel: (item) => item.name,
     delete: (cubit, item) => cubit.delete(item),
