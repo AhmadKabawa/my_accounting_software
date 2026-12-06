@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -14,7 +11,6 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 import 'package:accounting_software/app/features/catalog/products/details/colors/domain/services/product_color_composition_rules.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/quick_add/product_color_quick_add_coordinator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_drafts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_reference_picker.dart';
 
