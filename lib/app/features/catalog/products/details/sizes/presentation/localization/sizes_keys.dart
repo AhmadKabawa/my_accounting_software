@@ -2,6 +2,11 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductSizesKeys implements AppKey {
   addGroup(ar: 'إضافة مجموعة مركزية', en: 'Add central group'),
+  statusFilter(ar: 'الحالة', en: 'Status'),
+  active(ar: 'فعال', en: 'Active'),
+  inactive(ar: 'غير فعال', en: 'Inactive'),
+  sortName(ar: 'الاسم', en: 'Name'),
+  sortCode(ar: 'الرمز', en: 'Code'),
   noGroupsAvailableTitle(
     ar: 'لا توجد مجموعات مقاسات متاحة',
     en: 'No size groups available',

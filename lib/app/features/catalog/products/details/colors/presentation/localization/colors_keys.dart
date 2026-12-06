@@ -15,6 +15,13 @@ enum ProductColorsKeys implements AppKey {
   nameLabel(ar: 'اسم لون المنتج', en: 'Product color name'),
   partNameLabel(ar: 'اسم الجزء', en: 'Part name'),
   referenceColorLabel(ar: 'اللون المرجعي', en: 'Reference color'),
+  codeFilter(ar: 'وجود الرمز', en: 'Code availability'),
+  withCode(ar: 'له رمز', en: 'With code'),
+  withoutCode(ar: 'بلا رمز', en: 'Without code'),
+  statusFilter(ar: 'الحالة', en: 'Status'),
+  active(ar: 'فعال', en: 'Active'),
+  sortName(ar: 'الاسم', en: 'Name'),
+  sortCode(ar: 'الرمز', en: 'Code'),
   referenceRequired(
     ar: 'اختر لوناً مرجعياً لكل مكوّن.',
     en: 'Choose a reference color for every component.',

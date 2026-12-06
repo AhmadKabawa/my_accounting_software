@@ -35,16 +35,16 @@ class SizesGroupPicker extends StatelessWidget {
     filters: [
       AppEntityFilter<int>(
         id: 'size_group_status',
-        label: ProductSizesKeys.addGroup.tr(context: context),
+        label: ProductSizesKeys.statusFilter.tr(context: context),
         values: [
           AppEntityFilterValue<int>(
             id: 'active',
-            label: 'Active',
+            label: ProductSizesKeys.active.tr(context: context),
             matches: (option) => option.isActive,
           ),
           AppEntityFilterValue<int>(
             id: 'inactive',
-            label: 'Inactive',
+            label: ProductSizesKeys.inactive.tr(context: context),
             matches: (option) => !option.isActive,
           ),
         ],
@@ -53,13 +53,13 @@ class SizesGroupPicker extends StatelessWidget {
     sorts: [
       AppEntitySort<int>(
         id: 'size_group_name',
-        label: 'Name',
+        label: ProductSizesKeys.sortName.tr(context: context),
         compare: (a, b) =>
             a.label.toLowerCase().compareTo(b.label.toLowerCase()),
       ),
       AppEntitySort<int>(
         id: 'size_group_code',
-        label: 'Code',
+        label: ProductSizesKeys.sortCode.tr(context: context),
         compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
           (b.code ?? '').toLowerCase(),
         ),
