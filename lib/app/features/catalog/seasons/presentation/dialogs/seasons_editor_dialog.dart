@@ -103,7 +103,7 @@ class _SeasonEditorDialogState extends State<SeasonEditorDialog> {
       extraDirty: _extraDirty,
       onReset: _resetExternalFields,
       outcome: (effect) => switch (effect) {
-        SeasonSavedEffect() => const CrudEditorSuccess(),
+        SeasonSavedEffect(:final id) => CrudEditorSuccess(id),
         SeasonSaveFailedEffect(:final messageKey) => CrudEditorFailure(
           messageKey,
         ),
