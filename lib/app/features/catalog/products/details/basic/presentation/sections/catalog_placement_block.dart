@@ -95,11 +95,6 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
             builder: (context, lookupState) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (lookupState.failure != null)
-                  InlineBanner(
-                    messageKey: lookupState.failure!.messageKey,
-                    variant: InlineBannerVariant.error,
-                  ),
                 AppEntityPicker<int>(
                   options: [
                     for (final item in lookupState.items)
@@ -127,7 +122,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                   filters: lookupState.hasMore ? null : [
                     AppEntityFilter<int>(
                       id: 'gender_code',
-                      label: ProductBasicKeys.productTypeCodeFilter.tr(context: context),
+                      label: ProductBasicKeys.lookupCodeFilter.tr(context: context),
                       values: [
                         AppEntityFilterValue<int>(
                           id: 'with_code',
@@ -145,23 +140,17 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                   sorts: lookupState.hasMore ? null : [
                     AppEntitySort<int>(
                       id: 'gender_name',
-                      label: ProductBasicKeys.productTypeSortName.tr(context: context),
+                      label: ProductBasicKeys.lookupSortName.tr(context: context),
                       compare: (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
                     ),
                     AppEntitySort<int>(
                       id: 'gender_code',
-                      label: ProductBasicKeys.productTypeSortCode.tr(context: context),
+                      label: ProductBasicKeys.lookupSortCode.tr(context: context),
                       compare: (a, b) => (a.code ?? '').toLowerCase().compareTo((b.code ?? '').toLowerCase()),
                     ),
                   ],
                   onChanged: (values) => _sections.categories.setGenders(values.toSet()),
                 ),
-                if (lookupState.status == LookupPickerStatus.error)
-                  AppButton(
-                    TemplateKeys.retry,
-                    variant: AppButtonVariant.text,
-                    onPressed: widget.scope.readOnly ? null : _genders.retry,
-                  ),
               ],
             ),
           ),

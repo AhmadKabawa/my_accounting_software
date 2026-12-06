@@ -108,7 +108,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 : [
                     AppEntityFilter<int>(
                       id: 'lookup_code',
-                      label: ProductBasicKeys.productTypeCodeFilter.tr(
+                      label: ProductBasicKeys.lookupCodeFilter.tr(
                         context: context,
                       ),
                       values: [
@@ -136,7 +136,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 : [
                     AppEntitySort<int>(
                       id: 'lookup_name',
-                      label: ProductBasicKeys.productTypeSortName.tr(
+                      label: ProductBasicKeys.lookupSortName.tr(
                         context: context,
                       ),
                       compare: (a, b) => a.label.toLowerCase().compareTo(
@@ -145,7 +145,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                     ),
                     AppEntitySort<int>(
                       id: 'lookup_code',
-                      label: ProductBasicKeys.productTypeSortCode.tr(
+                      label: ProductBasicKeys.lookupSortCode.tr(
                         context: context,
                       ),
                       compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
