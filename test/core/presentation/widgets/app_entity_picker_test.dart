@@ -86,6 +86,85 @@ void main() {
     );
   });
 
+  testWidgets('desktop single selection commits and closes the overlay', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    List<int>? selected;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'One')],
+            label: 'Desktop picker',
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Desktop picker').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One').last);
+    await tester.pumpAndSettle();
+
+    expect(selected, [1]);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('desktop overlay keeps the background interactive', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    var backgroundTaps = 0;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppEntityPicker<int>(
+                options: const [
+                  AppEntityOption<int>(value: 1, label: 'One'),
+                ],
+                label: 'Desktop picker',
+                onChanged: (_) {},
+              ),
+              const Spacer(),
+              ElevatedButton(
+                onPressed: () => backgroundTaps++,
+                child: const Text('Background action'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Desktop picker').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Background action'));
+    await tester.pumpAndSettle();
+
+    expect(backgroundTaps, 1);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
+  });
+
   testWidgets('open panel refreshes when server search replaces options', (
     tester,
   ) async {
@@ -133,5 +212,61 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Alpha'), findsNothing);
+  });
+  testWidgets('server query callback owns filtering and sorting', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    String? query;
+    Map<String, Set<String>>? filters;
+    String? sortId;
+    AppEntitySortDirection? direction;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'Alpha'),
+              AppEntityOption<int>(value: 2, label: 'Beta'),
+            ],
+            label: 'Remote lookup',
+            onChanged: (_) {},
+            onQueryChanged: (q, f, sort, order) {
+              query = q;
+              filters = f;
+              sortId = sort;
+              direction = order;
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Gamma');
+    await tester.pumpAndSettle();
+
+    expect(query, 'Gamma');
+    expect(filters, isEmpty);
+    expect(sortId, isNull);
+    expect(direction, AppEntitySortDirection.ascending);
+    // Remote results are authoritative; local text filtering is disabled.
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsOneWidget);
+  });
+
+  test('option exposes its original entity data to filter predicates', () {
+    final entity = <String, Object?>{'name': 'Alpha', 'rank': 7};
+    final option = AppEntityOption<int>(value: 1, label: 'Alpha', data: entity);
+
+    expect(option.data, same(entity));
   });
 }

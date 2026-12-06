@@ -14,6 +14,17 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 /// طريقة الاختيار.
 enum AppEntitySelectionMode { single, multi }
 
+/// اتجاه ترتيب نتائج الاختيار.
+enum AppEntitySortDirection { ascending, descending }
+
+typedef AppEntityQueryChanged =
+    void Function(
+      String query,
+      Map<String, Set<String>> filters,
+      String? sortId,
+      AppEntitySortDirection direction,
+    );
+
 enum _AppEntityLayout { phone, tablet, desktop }
 
 /// عنصر قابل للاختيار.
@@ -25,6 +36,7 @@ class AppEntityOption<T> {
     this.code,
     this.isActive = true,
     this.keywords = const <String>[],
+    this.data,
   });
 
   final T value;
@@ -37,6 +49,9 @@ class AppEntityOption<T> {
 
   /// كلمات بديلة تدخل في البحث.
   final List<String> keywords;
+
+  /// البيانات الأصلية للكيان، لاستخدامها في الفلاتر دون تحليل النص المعروض.
+  final Object? data;
 }
 
 /// قيمة واحدة داخل فلتر. يطابق العنصر إذا تحقق [matches].
@@ -121,6 +136,7 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.hasMore = false,
     this.onLoadMore,
     this.onSearchChanged,
+    this.onQueryChanged,
     this.searchDebounce = const Duration(milliseconds: 300),
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
@@ -166,6 +182,10 @@ class AppEntityPicker<T> extends StatefulWidget {
 
   /// للبحث على الخادم. يُستدعى بعد التأخير المحدد.
   final ValueChanged<String>? onSearchChanged;
+
+  /// عند توفيره تصبح نتائج الخادم مرجع البحث والفلاتر والترتيب؛
+  /// لا يطبق المنتقي أي فلترة أو ترتيب محلي على [options].
+  final AppEntityQueryChanged? onQueryChanged;
   final Duration searchDebounce;
 
   /// يظهر عندما تشير قيمة محفوظة إلى عنصر لم يعد موجوداً.
@@ -178,6 +198,9 @@ class AppEntityPicker<T> extends StatefulWidget {
 
 class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   final GlobalKey _fieldKey = GlobalKey();
+  final LayerLink _layerLink = LayerLink();
+  final OverlayPortalController _overlayController = OverlayPortalController();
+  final Object _tapRegionGroup = Object();
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
   late final ValueNotifier<AppEntityPicker<T>> _pickerWidget;
@@ -186,6 +209,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   String? _sortId;
   bool _sortDescending = false;
   bool _opening = false;
+  bool _isPhoneSheetOpen = false;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -199,9 +223,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   void didUpdateWidget(covariant AppEntityPicker<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // The picker can be rebuilt while its overlay route is still mounted.
-    // Notify the route after this build phase to avoid marking an unrelated
-    // overlay subtree dirty during the parent widget's build.
+    // Keep the overlay panel in sync without marking it dirty during the
+    // parent's build phase.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _pickerWidget.value = widget;
     });
@@ -210,6 +233,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
   @override
   void dispose() {
+    _overlayController.hide();
     _extra.dispose();
     _pickerWidget.dispose();
     super.dispose();
@@ -240,25 +264,147 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   }
 
   Future<void> _open() async {
-    if (_opening || !mounted) return;
-    final box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null) return;
-
+    if (!mounted || _overlayController.isShowing || _opening) return;
+    if (_layoutOf(context) != _AppEntityLayout.phone) {
+      final fieldContext = _fieldKey.currentContext;
+      if (fieldContext != null) {
+        await Scrollable.ensureVisible(
+          fieldContext,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeInOut,
+        );
+      }
+      if (!mounted || _overlayController.isShowing) return;
+      _overlayController.show();
+      return;
+    }
     _opening = true;
-    List<T>? result;
+    _isPhoneSheetOpen = true;
     try {
-      // Keep one route alive while the window changes size. The route chooses
-      // its presentation from the current constraints on every rebuild.
-      result = await Navigator.of(context).push<List<T>>(
-        _AppEntityAdaptiveRoute<T>(
-          fieldKey: _fieldKey,
-          builder: (context) => _panel(),
-        ),
+      final result = await showModalBottomSheet<List<T>>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        builder: (sheetContext) {
+          final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
+          final availableHeight =
+              MediaQuery.sizeOf(sheetContext).height - bottomInset;
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: SizedBox(
+              height: availableHeight * 0.88,
+              child: Material(
+                key: const ValueKey<String>('app-entity-picker-panel'),
+                color: sheetContext.ui.theme.colors.surface,
+                borderRadius: sheetContext.ui.radius.xl,
+                clipBehavior: Clip.antiAlias,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: sheetContext.ui.padding.all(AppSpacing.md),
+                    child: _panel(),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       );
+      if (result != null && mounted) _commit(result);
     } finally {
       _opening = false;
+      _isPhoneSheetOpen = false;
     }
-    if (result != null && mounted) _commit(result);
+  }
+
+  void _closePanel(List<T>? result) {
+    if (_isPhoneSheetOpen) {
+      Navigator.of(context).pop<List<T>>(result);
+      return;
+    }
+    _overlayController.hide();
+    if (result != null) _commit(result);
+  }
+
+  Widget _buildOverlayPanel(BuildContext overlayContext) {
+    return TapRegion(
+      groupId: _tapRegionGroup,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final fieldBox =
+              _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+          if (fieldBox == null || !fieldBox.attached) {
+            return const SizedBox.shrink();
+          }
+          final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
+          final margin = context.ui.spacing.sm;
+          final maxPanelHeight = constraints.maxHeight * 0.72;
+          final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
+          final spaceAbove = anchor.top - margin;
+          final openBelow =
+              spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+          final availableHeight = math.max(
+            0.0,
+            openBelow ? spaceBelow : spaceAbove,
+          );
+          final height = math.min(maxPanelHeight, availableHeight);
+          final availableWidth = math.max(
+            0.0,
+            constraints.maxWidth - margin * 2,
+          );
+          final preferredWidth = math.max(
+            anchor.width,
+            AppComponentSize.detailsPanelWidth.of(context),
+          );
+          final width = math.min(
+            availableWidth,
+            math.min(
+              preferredWidth,
+              AppComponentSize.formDialogWidth.of(context),
+            ),
+          );
+          final left = math.min(
+            math.max(anchor.left, margin),
+            constraints.maxWidth - width - margin,
+          );
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+          final anchorX = isRtl ? anchor.right : anchor.left;
+          final panelX = isRtl ? left + width : left;
+          final dx = panelX - anchorX;
+          return CompositedTransformFollower(
+            link: _layerLink,
+            showWhenUnlinked: false,
+            targetAnchor: openBelow
+                ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
+                : (isRtl ? Alignment.topRight : Alignment.topLeft),
+            followerAnchor: openBelow
+                ? (isRtl ? Alignment.topRight : Alignment.topLeft)
+                : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
+            offset: Offset(
+              dx,
+              openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
+            ),
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: Material(
+                key: const ValueKey<String>('app-entity-picker-panel'),
+                elevation: AppElevation.lg.of(context),
+                color: context.ui.theme.colors.surface,
+                borderRadius: context.ui.radius.xl,
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: context.ui.padding.all(AppSpacing.md),
+                  child: _panel(),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _panel() {
@@ -279,6 +425,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         onOptionAdded: (option) {
           _extra.value = <AppEntityOption<T>>[..._extra.value, option];
         },
+        onClose: _closePanel,
       ),
     );
   }
@@ -289,8 +436,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     final interactive = widget.enabled && !widget.readOnly;
     final hasError = widget.errorText != null;
 
-    return ValueListenableBuilder<List<AppEntityOption<T>>>(
-      valueListenable: _extra,
+    return OverlayPortal(
+      controller: _overlayController,
+      overlayChildBuilder: _buildOverlayPanel,
+      child: ValueListenableBuilder<List<AppEntityOption<T>>>(
+        valueListenable: _extra,
       builder: (context, extra, _) {
         final all = _mergeOptions(widget.options, extra);
         final selected = _selected;
@@ -310,11 +460,18 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                   style: context.ui.text.of(AppTextType.labelLarge),
                 ),
               ),
-            InkWell(
-              key: _fieldKey,
-              borderRadius: context.ui.radius.md,
-              onTap: interactive ? _open : null,
-              child: AnimatedContainer(
+            TapRegion(
+              groupId: _tapRegionGroup,
+              onTapOutside: (_) {
+                if (_overlayController.isShowing) _overlayController.hide();
+              },
+              child: CompositedTransformTarget(
+                link: _layerLink,
+                child: InkWell(
+                  key: _fieldKey,
+                  borderRadius: context.ui.radius.md,
+                  onTap: interactive ? _open : null,
+                  child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 constraints: AppComponentSize.large.constraints(
                   context,
@@ -363,7 +520,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                     if (interactive)
                       AppIcon(AppIcons.expand, color: scheme.onSurfaceVariant),
                   ],
+                  ),
                 ),
+              ),
               ),
             ),
             if (hasError || widget.helperText != null)
@@ -385,7 +544,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
               ),
           ],
         );
-      },
+        },
+      ),
     );
   }
 
@@ -453,6 +613,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
     required this.onFilterStateChanged,
     required this.onSortChanged,
     required this.onOptionAdded,
+    required this.onClose,
   });
 
   final AppEntityPicker<T> picker;
@@ -464,6 +625,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
   final ValueChanged<Map<String, Set<String>>> onFilterStateChanged;
   final void Function(String? id, bool descending) onSortChanged;
   final ValueChanged<AppEntityOption<T>> onOptionAdded;
+  final ValueChanged<List<T>?> onClose;
 
   @override
   State<_AppEntityPanel<T>> createState() => _AppEntityPanelState<T>();
@@ -480,6 +642,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   String _query = '';
   Timer? _debounce;
   bool _filtersOpen = false;
+  List<AppEntityOption<T>>? _cachedBase;
+  List<AppEntityOption<T>>? _cachedExtra;
+  List<AppEntityOption<T>>? _cachedAll;
+  List<AppEntityOption<T>>? _visibleCache;
+  List<AppEntityOption<T>>? _visibleCacheSource;
 
   AppEntityPicker<T> get _picker => widget.picker;
 
@@ -516,7 +683,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return ValueListenableBuilder<List<AppEntityOption<T>>>(
       valueListenable: widget.extraOptions,
       builder: (context, extra, _) {
-        final all = _mergeOptions(_picker.options, extra);
+        final all = _mergedOptions(_picker.options, extra);
         final visible = _visibleOptions(all);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -546,7 +713,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         IconButton(
           tooltip: MessageKeys.close.tr(context: context),
           icon: const AppIcon(AppIcons.close),
-          onPressed: () => Navigator.of(context).pop<List<T>>(null),
+          onPressed: () => widget.onClose(null),
         ),
       ],
     );
@@ -882,13 +1049,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         children: [
           const Spacer(),
           TextButton(
-            onPressed: () => Navigator.of(context).pop<List<T>>(null),
+            onPressed: () => widget.onClose(null),
             child: Text(CommonKeys.cancel.tr(context: context)),
           ),
           SizedBox(width: context.ui.spacing.sm),
           FilledButton(
-            onPressed: () =>
-                Navigator.of(context).pop<List<T>>(List<T>.of(_draft)),
+            onPressed: () => widget.onClose(List<T>.of(_draft)),
             child: Text(CatalogUiKeys.done.tr(context: context)),
           ),
         ],
@@ -897,9 +1063,15 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   }
 
   void _onQueryChanged(String value) {
-    setState(() => _query = value);
+    setState(() {
+      _query = value;
+      _visibleCache = null;
+    });
+    _notifyRemoteQuery();
     _debounce?.cancel();
-    final callback = _picker.onSearchChanged;
+    final callback = _picker.onQueryChanged == null
+        ? _picker.onSearchChanged
+        : null;
     if (callback == null) return;
     _debounce = Timer(_picker.searchDebounce, () => callback(value.trim()));
   }
@@ -920,29 +1092,59 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       values.remove(valueId);
     }
     next.removeWhere((_, v) => v.isEmpty);
-    setState(() => _filters = next);
+    setState(() {
+      _filters = next;
+      _visibleCache = null;
+    });
     widget.onFilterStateChanged(next);
+    _notifyRemoteQuery();
   }
 
   void _clearFilters() {
-    setState(() => _filters = <String, Set<String>>{});
+    setState(() {
+      _filters = <String, Set<String>>{};
+      _visibleCache = null;
+    });
     widget.onFilterStateChanged(<String, Set<String>>{});
+    _notifyRemoteQuery();
   }
 
   void _selectSort(String id) {
-    setState(() => _sortId = id.isEmpty ? null : id);
+    setState(() {
+      _sortId = id.isEmpty ? null : id;
+      _visibleCache = null;
+    });
     widget.onSortChanged(_sortId, _sortDescending);
+    _notifyRemoteQuery();
   }
 
   void _toggleDirection() {
-    setState(() => _sortDescending = !_sortDescending);
+    setState(() {
+      _sortDescending = !_sortDescending;
+      _visibleCache = null;
+    });
     widget.onSortChanged(_sortId, _sortDescending);
+    _notifyRemoteQuery();
+  }
+
+  void _notifyRemoteQuery() {
+    _picker.onQueryChanged?.call(
+      _query.trim(),
+      <String, Set<String>>{
+        for (final entry in _filters.entries)
+          entry.key: Set<String>.unmodifiable(entry.value),
+      },
+      _sortId,
+      _sortDescending
+          ? AppEntitySortDirection.descending
+          : AppEntitySortDirection.ascending,
+    );
   }
 
   void _toggle(AppEntityOption<T> o) {
     if (!_multi) {
       if (!o.isActive) return;
-      Navigator.of(context).pop<List<T>>(<T>[o.value]);
+      widget.onClose(<T>[o.value]);
       return;
     }
     setState(() {
@@ -984,7 +1186,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
     widget.onOptionAdded(created);
     if (!_multi) {
-      Navigator.of(context).pop<List<T>>(<T>[created.value]);
+      widget.onClose(<T>[created.value]);
       return;
     }
     if (!_maxReached) {
@@ -1003,12 +1205,34 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return true;
   }
 
+  List<AppEntityOption<T>> _mergedOptions(
+    List<AppEntityOption<T>> base,
+    List<AppEntityOption<T>> extra,
+  ) {
+    if (identical(base, _cachedBase) && identical(extra, _cachedExtra)) {
+      return _cachedAll!;
+    }
+    _cachedBase = base;
+    _cachedExtra = extra;
+    _cachedAll = _mergeOptions(base, extra);
+    _visibleCache = null;
+    return _cachedAll!;
+  }
+
   List<AppEntityOption<T>> _visibleOptions(List<AppEntityOption<T>> all) {
+    if (identical(all, _visibleCacheSource) && _visibleCache != null) {
+      return _visibleCache!;
+    }
+    // Server-backed lists are already filtered and sorted by their owner.
+    if (_picker.onQueryChanged != null) {
+      _visibleCacheSource = all;
+      return _visibleCache = all;
+    }
     final q = _normalize(_query);
     final sort = _currentSort;
-    final indexOf = <AppEntityOption<T>, int>{};
+    final indexOf = <T, int>{};
     for (var i = 0; i < all.length; i++) {
-      indexOf[all[i]] = i;
+      indexOf.putIfAbsent(all[i].value, () => i);
     }
     final result = all
         .where((o) => _passesFilters(o) && (q.isEmpty || _matchesQuery(o, q)))
@@ -1021,9 +1245,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         final c = _matchScore(a, q).compareTo(_matchScore(b, q));
         if (c != 0) return c;
       }
-      return indexOf[a]!.compareTo(indexOf[b]!);
+      return indexOf[a.value]!.compareTo(indexOf[b.value]!);
     });
-    return result;
+    _visibleCacheSource = all;
+    return _visibleCache = result;
   }
 
   String? _subtitleOf(AppEntityOption<T> o) {
@@ -1095,143 +1320,7 @@ class _StatusView extends StatelessWidget {
   }
 }
 
-/// One adaptive route for phone, tablet and desktop.
-///
-/// Unlike choosing BottomSheet vs PopupRoute once in _open(), this route
-/// rebuilds its presentation from current window constraints. Resizing while
-/// it is visible therefore changes the panel layout without dismissing it.
-class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
-  _AppEntityAdaptiveRoute({required this.fieldKey, required this.builder});
-
-  final GlobalKey fieldKey;
-  final WidgetBuilder builder;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  bool get barrierDismissible => true;
-
-  @override
-  String? get barrierLabel => MessageKeys.close.tr();
-
-  @override
-  Duration get transitionDuration => const Duration(milliseconds: 180);
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final layout = _layoutOf(context);
-        if (layout == _AppEntityLayout.phone) {
-          final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-          final availableHeight = math.max(
-            0.0,
-            constraints.maxHeight - bottomInset,
-          );
-          final height = availableHeight * 0.88;
-          return Padding(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                width: constraints.maxWidth,
-                height: height,
-                child: Material(
-                  key: const ValueKey<String>('app-entity-picker-panel'),
-                  color: context.ui.theme.colors.surface,
-                  borderRadius: context.ui.radius.xl,
-                  clipBehavior: Clip.antiAlias,
-                  child: SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: context.ui.padding.all(AppSpacing.md),
-                      child: builder(context),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-
-        final fieldBox =
-            fieldKey.currentContext?.findRenderObject() as RenderBox?;
-        final anchor = fieldBox == null
-            ? Rect.fromLTWH(
-                constraints.maxWidth / 2,
-                constraints.maxHeight / 2,
-                0,
-                0,
-              )
-            : fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
-        final margin = context.ui.spacing.sm;
-        final maxPanelHeight = constraints.maxHeight * 0.72;
-        final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
-        final spaceAbove = anchor.top - margin;
-        final openBelow =
-            spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
-        final available = math.max(0.0, openBelow ? spaceBelow : spaceAbove);
-        final height = math.min(maxPanelHeight, available);
-        final availableWidth = math.max(0.0, constraints.maxWidth - margin * 2);
-        final preferredWidth = math.max(
-          anchor.width,
-          AppComponentSize.detailsPanelWidth.of(context),
-        );
-        final width = math.min(
-          availableWidth,
-          math.min(
-            preferredWidth,
-            AppComponentSize.formDialogWidth.of(context),
-          ),
-        );
-        final left = math.min(
-          math.max(anchor.left, margin),
-          constraints.maxWidth - width - margin,
-        );
-        final top = openBelow
-            ? anchor.bottom + context.ui.spacing.xs
-            : anchor.top - context.ui.spacing.xs - height;
-
-        return Stack(
-          children: [
-            Positioned(
-              left: left,
-              top: top,
-              width: width,
-              height: height,
-              child: Material(
-                key: const ValueKey<String>('app-entity-picker-panel'),
-                elevation: AppElevation.lg.of(context),
-                color: context.ui.theme.colors.surface,
-                borderRadius: context.ui.radius.xl,
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: context.ui.padding.all(AppSpacing.md),
-                  child: builder(context),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return FadeTransition(opacity: animation, child: child);
-  }
-}
+/// Tablet and desktop use a non-modal OverlayPortal anchored to the field.
 
 _AppEntityLayout _layoutOf(BuildContext context) {
   return switch (context.ui.screen.type) {
@@ -1245,9 +1334,13 @@ List<AppEntityOption<V>> _mergeOptions<V>(
   List<AppEntityOption<V>> base,
   List<AppEntityOption<V>> extra,
 ) {
-  final list = List<AppEntityOption<V>>.of(base);
-  for (final e in extra) {
-    if (!list.any((o) => o.value == e.value)) list.add(e);
+  final values = <V>{};
+  final list = <AppEntityOption<V>>[];
+  for (final option in base) {
+    if (values.add(option.value)) list.add(option);
+  }
+  for (final option in extra) {
+    if (values.add(option.value)) list.add(option);
   }
   return list;
 }
