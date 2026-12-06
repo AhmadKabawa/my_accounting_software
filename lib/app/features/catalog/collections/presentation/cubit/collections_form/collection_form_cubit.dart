@@ -30,7 +30,8 @@ sealed class CollectionFormEffect {
 }
 
 final class CollectionSavedEffect extends CollectionFormEffect {
-  const CollectionSavedEffect();
+  const CollectionSavedEffect(this.id);
+  final int id;
 }
 
 final class CollectionSaveFailedEffect extends CollectionFormEffect {
@@ -68,8 +69,8 @@ class CollectionFormCubit
               : failure.messageKey,
         ),
       ),
-      (_) {
-        emitEffect(const CollectionSavedEffect());
+      (collection) {
+        emitEffect(CollectionSavedEffect(collection.id));
         _flash.post(CollectionsKeys.saved, MessageType.success);
       },
     );
