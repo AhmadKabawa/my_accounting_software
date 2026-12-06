@@ -16,11 +16,7 @@ class ProductDetailsPreviewPlaceholder extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppIcon(
-          AppIcons.info,
-          size: AppIconSize.lg,
-          tone: AppIconTone.neutral,
-        ),
+        AppIcon(AppIcons.info, size: AppIconSize.lg, tone: AppIconTone.neutral),
         context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
         AppText(
           ProductDetailsShellKeys.previewTitle,
