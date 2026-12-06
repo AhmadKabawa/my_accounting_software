@@ -38,7 +38,7 @@ class BasicBrandField extends StatelessWidget {
             state.status == LookupPickerStatus.loading ||
             state.status == LookupPickerStatus.loadingMore;
         final quickAdd = ProductDetailsQuickAdd.quickAdd(
-          label: ProductBasicKeys.brandLabel.tr(context: context),
+          label: ProductBasicKeys.quickAddBrandLabel.tr(context: context),
           canManage: canQuickAdd && !readOnly,
           isBusy: loading,
           kind: CatalogLookupKind.brands,
