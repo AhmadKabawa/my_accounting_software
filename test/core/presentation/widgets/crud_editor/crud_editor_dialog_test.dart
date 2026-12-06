@@ -185,6 +185,47 @@ void main() {
     await _disposeEditor(tester, fields, cubit);
   });
 
+  testWidgets('cancel of an ID-based editor returns null', (tester) async {
+    final cubit = _EditorCubit();
+    final fields = _fields();
+    int? result = 42;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await showAppFormDialog<int>(
+                  context,
+                  (_) => CrudEditorDialog<_EditorCubit, _Status, _Effect>(
+                    cubit: cubit,
+                    fields: fields,
+                    mode: CrudEditorMode.add,
+                    labels: _labels,
+                    isSaving: (state) => state == _Status.saving,
+                    outcome: (_) => const CrudEditorSuccess(42),
+                    onSave: () async => cubit.succeed(),
+                    builder: (context, scope) => TextFormField(
+                      controller: scope.fields['name'],
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open editor'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    await tester.tap(_action(_cancel));
+    await tester.pumpAndSettle();
+
+    expect(result, isNull);
+    await _disposeEditor(tester, fields, cubit);
+  });
+
   testWidgets('onSave runs only after Form validation', (tester) async {
     final cubit = _EditorCubit();
     final fields = _fields();
