@@ -1076,13 +1076,18 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       _query = value;
       _visibleCache = null;
     });
-    _notifyRemoteQuery();
     _debounce?.cancel();
-    final callback = _picker.onQueryChanged == null
-        ? _picker.onSearchChanged
-        : null;
-    if (callback == null) return;
-    _debounce = Timer(_picker.searchDebounce, () => callback(value.trim()));
+    final remoteQuery = _picker.onQueryChanged;
+    final legacySearch = _picker.onSearchChanged;
+    if (remoteQuery == null && legacySearch == null) return;
+    _debounce = Timer(_picker.searchDebounce, () {
+      if (!mounted) return;
+      if (remoteQuery != null) {
+        _notifyRemoteQuery();
+      } else {
+        legacySearch!(value.trim());
+      }
+    });
   }
 
   void _clearQuery() {
