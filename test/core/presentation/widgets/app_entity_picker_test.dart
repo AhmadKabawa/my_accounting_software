@@ -983,4 +983,73 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('overlay follows nested outer scrollable and closes offscreen', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(900, 1000));
+    final outerController = ScrollController();
+    final innerController = ScrollController();
+    addTearDown(outerController.dispose);
+    addTearDown(innerController.dispose);
+    List<int>? selected;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: outerController,
+            child: SizedBox(
+              height: 1600,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 200),
+                child: SizedBox(
+                  height: 700,
+                  child: SingleChildScrollView(
+                    controller: innerController,
+                    child: SizedBox(
+                      height: 1000,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 300),
+                        child: AppEntityPicker<int>(
+                          options: const [
+                            AppEntityOption<int>(value: 1, label: 'Alpha'),
+                          ],
+                          label: 'Nested picker',
+                          onChanged: (values) => selected = values,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    final panel = find.byKey(
+      const ValueKey<String>('app-entity-picker-panel'),
+    );
+    final field = find.byType(AppEntityPicker<int>);
+    final panelBefore = tester.getTopLeft(panel);
+    final fieldBefore = tester.getTopLeft(field);
+    outerController.jumpTo(100);
+    await tester.pumpAndSettle();
+
+    final panelAfter = tester.getTopLeft(panel);
+    final fieldAfter = tester.getTopLeft(field);
+    expect(fieldAfter.dy, lessThan(fieldBefore.dy));
+    expect(panelAfter.dy, lessThan(panelBefore.dy));
+    expect(panelAfter.dy - fieldAfter.dy, closeTo(panelBefore.dy - fieldBefore.dy, 1));
+
+    outerController.jumpTo(700);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expect(selected, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
 }
