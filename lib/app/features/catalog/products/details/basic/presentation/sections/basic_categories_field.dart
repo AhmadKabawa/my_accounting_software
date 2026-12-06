@@ -20,7 +20,7 @@ class BasicCategoriesField extends StatelessWidget {
     required this.readOnly,
     required this.onChanged,
     required this.onPrimaryChanged,
-    this.onAddNew,
+    this.quickAdd,
   });
 
   final LookupPickerCubit cubit;
@@ -31,7 +31,7 @@ class BasicCategoriesField extends StatelessWidget {
   final bool readOnly;
   final void Function(Set<int> ids, Map<int, String> names) onChanged;
   final ValueChanged<int?> onPrimaryChanged;
-  final WidgetBuilder? onAddNew;
+  final AppEntityQuickAdd<int>? quickAdd;
 
   @override
   Widget build(
@@ -66,6 +66,8 @@ class BasicCategoriesField extends StatelessWidget {
                 ),
             ],
             selectionMode: AppEntitySelectionMode.multi,
+            quickAdd: quickAdd,
+            canQuickAdd: quickAdd != null,
             selected: selectedIds.toList(growable: false),
             hint: ProductBasicKeys.categoriesChooseHint.tr(context: context),
             readOnly: readOnly,
@@ -182,7 +184,6 @@ class BasicCategoriesField extends StatelessWidget {
               );
             },
           ),
-          if (onAddNew case final addAction?) addAction(context),
           SizedBox(height: context.ui.spacing.sm),
           AppEntityPicker<int>(
             options: [
