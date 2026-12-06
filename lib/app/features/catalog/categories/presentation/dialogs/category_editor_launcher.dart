@@ -20,7 +20,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_editor_fields.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_duplicate_seed.dart';
 
-Future<bool?> showCategoryEditor(
+Future<int?> showCategoryEditor(
   BuildContext context, {
   Category? category,
   CategoryTree? tree,
@@ -32,7 +32,7 @@ Future<bool?> showCategoryEditor(
   final seed = duplicate && category != null
       ? categoryDuplicateSeed(context, category)
       : null;
-  return showAppFormDialog<bool>(
+  return showAppFormDialog<int>(
     context,
     (_) => BlocProvider(
       create: (_) => sl<CategoryFormCubit>(
