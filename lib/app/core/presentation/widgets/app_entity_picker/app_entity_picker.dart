@@ -480,42 +480,134 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
       builder: (context, revision, _) => Positioned.fill(
         child: LayoutBuilder(
           builder: (context, constraints) {
-          if (_layoutOf(context) == _AppEntityLayout.phone) {
-            final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+            if (_layoutOf(context) == _AppEntityLayout.phone) {
+              final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+              final availableHeight = math.max(
+                0.0,
+                constraints.maxHeight - bottomInset,
+              );
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  ModalBarrier(
+                    color: context.ui.theme.colors.scrim.withValues(alpha: 0.32),
+                    dismissible: true,
+                    onDismiss: () => _closePanel(null),
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: bottomInset),
+                      child: SizedBox(
+                        width: constraints.maxWidth,
+                        height: availableHeight * 0.88,
+                        child: Material(
+                          key: _panelMaterialKey,
+                          color: context.ui.theme.colors.surface,
+                          borderRadius: context.ui.radius.xl,
+                          clipBehavior: Clip.antiAlias,
+                          child: KeyedSubtree(
+                            key: const ValueKey<String>(
+                              'app-entity-picker-panel',
+                            ),
+                            child: SafeArea(
+                              top: false,
+                              child: Padding(
+                                padding: context.ui.padding.all(AppSpacing.md),
+                                child: _panel(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }
+  
+            final fieldBox =
+                _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+            final overlayBox = overlayContext.findRenderObject() as RenderBox?;
+            if (fieldBox == null ||
+                !fieldBox.attached ||
+                overlayBox == null ||
+                !overlayBox.attached) {
+              return const SizedBox.shrink();
+            }
+            final anchorGlobal = fieldBox.localToGlobal(Offset.zero);
+            final anchorTopLeft = overlayBox.globalToLocal(anchorGlobal);
+            final anchor = anchorTopLeft & fieldBox.size;
+            final margin = context.ui.spacing.sm;
+            final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
+            final maxPanelHeight =
+                constraints.maxHeight * (isTablet ? 0.60 : 0.72);
+            final preferredHeight =
+                _panelPreferredHeight ?? AppComponentSize.large.of(context) * 6;
+            final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
+            final spaceAbove = anchor.top - margin;
+            final openBelow =
+                spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
             final availableHeight = math.max(
               0.0,
-              constraints.maxHeight - bottomInset,
+              openBelow ? spaceBelow : spaceAbove,
             );
+            final height = math.min(
+              math.min(maxPanelHeight, preferredHeight),
+              availableHeight,
+            );
+            final availableWidth = math.max(
+              0.0,
+              constraints.maxWidth - margin * 2,
+            );
+            final preferredWidth = AppComponentSize.formDialogWidth.of(context);
+            final width = math.min(availableWidth, preferredWidth);
+            final isRtl = Directionality.of(context) == TextDirection.rtl;
+            final left = anchor.left
+                .clamp(margin, constraints.maxWidth - width - margin)
+                .toDouble();
+            final right = (constraints.maxWidth - anchor.right)
+                .clamp(margin, constraints.maxWidth - width - margin)
+                .toDouble();
             return Stack(
               fit: StackFit.expand,
               children: [
-                ModalBarrier(
-                  color: context.ui.theme.colors.scrim.withValues(alpha: 0.32),
-                  dismissible: true,
-                  onDismiss: () => _closePanel(null),
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: bottomInset),
-                    child: SizedBox(
-                      width: constraints.maxWidth,
-                      height: availableHeight * 0.88,
-                      child: Material(
-                        key: _panelMaterialKey,
-                        color: context.ui.theme.colors.surface,
-                        borderRadius: context.ui.radius.xl,
-                        clipBehavior: Clip.antiAlias,
+                Positioned(
+                  left: isRtl ? null : left,
+                  right: isRtl ? right : null,
+                  top: openBelow ? anchor.bottom + context.ui.spacing.xs : null,
+                  bottom: openBelow
+                      ? null
+                      : constraints.maxHeight -
+                            anchor.top +
+                            context.ui.spacing.xs,
+                  width: width,
+                  height: height,
+                  child: TapRegion(
+                    groupId: _tapRegionGroup,
+                    child: Material(
+                      key: _panelMaterialKey,
+                      elevation: AppElevation.lg.of(context),
+                      color: context.ui.theme.colors.surface,
+                      borderRadius: context.ui.radius.xl,
+                      clipBehavior: Clip.antiAlias,
+                      child: Focus(
+                        onKeyEvent: (_, event) {
+                          if (event is! KeyDownEvent) {
+                            return KeyEventResult.ignored;
+                          }
+                          if (event.logicalKey == LogicalKeyboardKey.escape) {
+                            _closePanel(null);
+                            return KeyEventResult.handled;
+                          }
+                          return _panelKey.currentState?.handleKeyEvent(event) ??
+                              KeyEventResult.ignored;
+                        },
                         child: KeyedSubtree(
-                          key: const ValueKey<String>(
-                            'app-entity-picker-panel',
-                          ),
-                          child: SafeArea(
-                            top: false,
-                            child: Padding(
-                              padding: context.ui.padding.all(AppSpacing.md),
-                              child: _panel(),
-                            ),
+                          key: const ValueKey<String>('app-entity-picker-panel'),
+                          child: Padding(
+                            padding: context.ui.padding.all(AppSpacing.md),
+                            child: _panel(),
                           ),
                         ),
                       ),
@@ -524,98 +616,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                 ),
               ],
             );
-          }
-
-          final fieldBox =
-              _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-          final overlayBox = overlayContext.findRenderObject() as RenderBox?;
-          if (fieldBox == null ||
-              !fieldBox.attached ||
-              overlayBox == null ||
-              !overlayBox.attached) {
-            return const SizedBox.shrink();
-          }
-          final anchorGlobal = fieldBox.localToGlobal(Offset.zero);
-          final anchorTopLeft = overlayBox.globalToLocal(anchorGlobal);
-          final anchor = anchorTopLeft & fieldBox.size;
-          final margin = context.ui.spacing.sm;
-          final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
-          final maxPanelHeight =
-              constraints.maxHeight * (isTablet ? 0.60 : 0.72);
-          final preferredHeight =
-              _panelPreferredHeight ?? AppComponentSize.large.of(context) * 6;
-          final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
-          final spaceAbove = anchor.top - margin;
-          final openBelow =
-              spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
-          final availableHeight = math.max(
-            0.0,
-            openBelow ? spaceBelow : spaceAbove,
-          );
-          final height = math.min(
-            math.min(maxPanelHeight, preferredHeight),
-            availableHeight,
-          );
-          final availableWidth = math.max(
-            0.0,
-            constraints.maxWidth - margin * 2,
-          );
-          final preferredWidth = AppComponentSize.formDialogWidth.of(context);
-          final width = math.min(availableWidth, preferredWidth);
-          final isRtl = Directionality.of(context) == TextDirection.rtl;
-          final left = anchor.left
-              .clamp(margin, constraints.maxWidth - width - margin)
-              .toDouble();
-          final right = (constraints.maxWidth - anchor.right)
-              .clamp(margin, constraints.maxWidth - width - margin)
-              .toDouble();
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned(
-                left: isRtl ? null : left,
-                right: isRtl ? right : null,
-                top: openBelow ? anchor.bottom + context.ui.spacing.xs : null,
-                bottom: openBelow
-                    ? null
-                    : constraints.maxHeight -
-                          anchor.top +
-                          context.ui.spacing.xs,
-                width: width,
-                height: height,
-                child: TapRegion(
-                  groupId: _tapRegionGroup,
-                  child: Material(
-                    key: _panelMaterialKey,
-                    elevation: AppElevation.lg.of(context),
-                    color: context.ui.theme.colors.surface,
-                    borderRadius: context.ui.radius.xl,
-                    clipBehavior: Clip.antiAlias,
-                    child: Focus(
-                      onKeyEvent: (_, event) {
-                        if (event is! KeyDownEvent) {
-                          return KeyEventResult.ignored;
-                        }
-                        if (event.logicalKey == LogicalKeyboardKey.escape) {
-                          _closePanel(null);
-                          return KeyEventResult.handled;
-                        }
-                        return _panelKey.currentState?.handleKeyEvent(event) ??
-                            KeyEventResult.ignored;
-                      },
-                      child: KeyedSubtree(
-                        key: const ValueKey<String>('app-entity-picker-panel'),
-                        child: Padding(
-                          padding: context.ui.padding.all(AppSpacing.md),
-                          child: _panel(),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
           },
         ),
       ),
