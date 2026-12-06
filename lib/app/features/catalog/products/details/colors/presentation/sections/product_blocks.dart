@@ -13,7 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart';
 
 ProductColorsCubit _colorsCubit(
@@ -116,7 +116,7 @@ class _ColorPaletteContent extends StatelessWidget {
                     readOnly: !canManage,
                     onEdit: () => showAppFormDialog<bool>(
                       context,
-                      (_) => ProductColorEditorDialog(
+                      (_) => ProductColorComposerDialog(
                         cubit: context.read<ProductColorsCubit>(),
                         canManage: canManage,
                         initial: color,
@@ -176,7 +176,7 @@ class _AddColorActions extends StatelessWidget {
               onPressed: enabled
                   ? () => showAppFormDialog<bool>(
                       context,
-                      (_) => ProductColorEditorDialog(
+                      (_) => ProductColorComposerDialog(
                         cubit: context.read<ProductColorsCubit>(),
                         canManage: canManage,
                       ),
@@ -190,7 +190,7 @@ class _AddColorActions extends StatelessWidget {
               onPressed: enabled
                   ? () => showAppFormDialog<bool>(
                       context,
-                      (_) => ProductColorEditorDialog(
+                      (_) => ProductColorComposerDialog(
                         cubit: context.read<ProductColorsCubit>(),
                         canManage: canManage,
                         composite: true,

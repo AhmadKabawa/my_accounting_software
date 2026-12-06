@@ -1,0 +1,1258 @@
+diff --git a/lib/app/features/catalog/products/details/colors/domain/services/product_color_composition_rules.dart b/lib/app/features/catalog/products/details/colors/domain/services/product_color_composition_rules.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/app/features/catalog/products/details/colors/domain/services/product_color_composition_rules.dart
+@@ -0,0 +1,68 @@
++// lib/app/features/catalog/products/details/colors/domain/services/product_color_composition_rules.dart
++//
++// Pure percentage rules for composite product colors. No Flutter imports.
++// Validation and name suggestion stay in ProductColorValidator and
++// ProductColorNameSuggester; this file only keeps shares summing to 100.
++
++class ProductColorPercentages {
++  const ProductColorPercentages._();
++
++  /// Equal shares for [count] colors that sum to exactly 100.
++  /// The first color takes the rounding remainder.
++  static List<int> equal(int count) {
++    if (count <= 0) return const [];
++    final base = 100 ~/ count;
++    final result = List<int>.filled(count, base);
++    result[0] += 100 - base * count;
++    return result;
++  }
++
++  /// Sets [values] at [index] to [newValue] and rebalances the others
++  /// proportionally so the total stays at 100. Every value is at least 1.
++  ///
++  /// The last other entry takes the remainder, so the sum is always exact.
++  /// Returns a new list; [values] is not modified.
++  static List<int> rebalance(List<int> values, int index, int newValue) {
++    final n = values.length;
++    if (n == 0) return const [];
++    if (n == 1) return const [100];
++    if (index < 0 || index >= n) return List<int>.from(values);
++
++    final maxValue = 100 - (n - 1);
++    final value = _clamp(newValue, 1, maxValue);
++    final rem = 100 - value;
++
++    final others = <int>[
++      for (var i = 0; i < n; i++)
++        if (i != index) i,
++    ];
++    final weights = [for (final v in values) v < 0 ? 0 : v];
++    final oldTotal = others.fold<int>(0, (s, i) => s + weights[i]);
++
++    final out = List<int>.from(values);
++    out[index] = value;
++
++    var left = rem;
++    for (var k = 0; k < others.length; k++) {
++      final i = others[k];
++      final remainingAfter = others.length - k - 1;
++      if (k == others.length - 1) {
++        out[i] = left;
++        break;
++      }
++      final ideal = oldTotal == 0
++          ? (rem / others.length).round()
++          : (rem * weights[i] / oldTotal).round();
++      final p = _clamp(ideal, 1, left - remainingAfter);
++      out[i] = p;
++      left -= p;
++    }
++    return out;
++  }
++
++  static int _clamp(int v, int min, int max) {
++    if (v < min) return min;
++    if (v > max) return max;
++    return v;
++  }
++}
+diff --git a/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_parts.dart b/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_parts.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_parts.dart
+@@ -0,0 +1,583 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:accounting_software/app/core/di/service_locator.dart';
++import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
++import 'package:accounting_software/app/core/localization/translations/app_key.dart';
++import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_color_swatch/app_color_swatch.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
++import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/domain/repositories/product_color_repository.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/domain/services/product_color_composition_rules.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/quick_add/product_color_quick_add_coordinator.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_drafts.dart';
++
++/// Keeps exactly one primary color across all parts.
++void syncPrimary(List<ProductColorPartDraft> parts) {
++  final all = [for (final part in parts) ...part.components];
++  if (all.isEmpty) return;
++  final primaries = all.where((c) => c.isPrimary).toList();
++  if (primaries.length == 1) return;
++  for (final c in all) {
++    c.isPrimary = false;
++  }
++  final keep = primaries.isEmpty ? all.first : primaries.first;
++  keep.isPrimary = true;
++}
++
++/// Reads the percentage fields of [part] in order.
++List<int> readPercentages(ProductColorPartDraft part) => [
++  for (final c in part.components)
++    int.tryParse(c.percentageController.text) ?? 0,
++];
++
++/// Writes [values] into the percentage fields of [part], in order.
++void applyPercentages(ProductColorPartDraft part, List<int> values) {
++  for (var i = 0; i < part.components.length && i < values.length; i++) {
++    final controller = part.components[i].percentageController;
++    final text = '${values[i]}';
++    if (controller.text != text) controller.text = text;
++  }
++}
++
++/// Rescales the shares of [part] so they sum to 100 again, after a removal.
++void renormalize(ProductColorPartDraft part) {
++  final values = readPercentages(part);
++  if (values.isEmpty) return;
++  applyPercentages(
++    part,
++    ProductColorPercentages.rebalance(values, 0, values.first),
++  );
++}
++
++String _nameOf(ProductColorComponentDraft draft) =>
++    draft.reference?.name ?? draft.original?.colorName ?? '';
++
++String? _hexOf(ProductColorComponentDraft draft) => draft.reference?.hex;
++
++Color? _colorOf(String? hex) {
++  if (hex == null) return null;
++  final clean = hex.startsWith('#') ? hex.substring(1) : hex;
++  if (clean.length != 6) return null;
++  final value = int.tryParse(clean, radix: 16);
++  if (value == null) return null;
++  return Color(0xFF000000 | value);
++}
++
++Color _textColorOn(String? hex) {
++  final clean = hex == null ? '' : (hex.startsWith('#') ? hex.substring(1) : hex);
++  final value = clean.length == 6 ? int.tryParse(clean, radix: 16) : null;
++  if (value == null) return const Color(0xFF1A1A1A);
++  final r = (value >> 16) & 0xFF;
++  final g = (value >> 8) & 0xFF;
++  final b = value & 0xFF;
++  return (0.299 * r + 0.587 * g + 0.114 * b) > 150
++      ? const Color(0xFF1A1A1A)
++      : Colors.white;
++}
++
++/// Stacked preview of every part. Each part is one full-width strip, and the
++/// width of each color inside it follows its percentage.
++class ProductColorPreviewBar extends StatelessWidget {
++  const ProductColorPreviewBar({super.key, required this.parts});
++
++  final List<ProductColorPartDraft> parts;
++
++  @override
++  Widget build(BuildContext context) {
++    final ui = context.ui;
++    final multi = parts.length > 1;
++    final partWord = ProductColorsKeys.partNumber.tr(context: context);
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.stretch,
++      children: [
++        for (var i = 0; i < parts.length; i++) ...[
++          if (multi)
++            Padding(
++              padding: EdgeInsets.only(bottom: ui.spacing.xs),
++              child: AppText.raw(
++                parts[i].nameController.text.trim().isEmpty
++                    ? '$partWord ${i + 1}'
++                    : parts[i].nameController.text.trim(),
++                type: AppTextType.labelSmall,
++              ),
++            ),
++          _PreviewStrip(part: parts[i]),
++          SizedBox(height: ui.spacing.sm),
++        ],
++      ],
++    );
++  }
++}
++
++class _PreviewStrip extends StatelessWidget {
++  const _PreviewStrip({required this.part});
++
++  final ProductColorPartDraft part;
++
++  @override
++  Widget build(BuildContext context) {
++    final values = readPercentages(part);
++    final fallback = Theme.of(context).dividerColor;
++    return ClipRRect(
++      borderRadius: BorderRadius.circular(12),
++      child: SizedBox(
++        height: 44,
++        child: Row(
++          children: [
++            for (var i = 0; i < part.components.length; i++)
++              Expanded(
++                flex: values[i] < 1 ? 1 : values[i],
++                child: _segment(
++                  _nameOf(part.components[i]),
++                  values[i],
++                  _colorOf(_hexOf(part.components[i])) ?? fallback,
++                  _hexOf(part.components[i]),
++                ),
++              ),
++          ],
++        ),
++      ),
++    );
++  }
++
++  Widget _segment(String name, int percent, Color background, String? hex) {
++    final label = name.isEmpty ? '$percent%' : '$name $percent%';
++    return ColoredBox(
++      color: background,
++      child: percent >= 18
++          ? Center(
++              child: Padding(
++                padding: const EdgeInsets.symmetric(horizontal: 6),
++                child: Text(
++                  label,
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                  style: TextStyle(
++                    color: _textColorOn(hex),
++                    fontSize: 12,
++                    fontWeight: FontWeight.w600,
++                  ),
++                ),
++              ),
++            )
++          : const SizedBox.shrink(),
++    );
++  }
++}
++
++/// One part of the product: optional name, its colors, and an add-color action.
++class ProductColorPartCard extends StatelessWidget {
++  const ProductColorPartCard({
++    super.key,
++    required this.parts,
++    required this.index,
++    required this.references,
++    required this.cubit,
++    required this.canManage,
++    required this.busy,
++    required this.onMutate,
++    required this.onSuggestName,
++    required this.onError,
++  });
++
++  final List<ProductColorPartDraft> parts;
++  final int index;
++  final List<ProductColorReference> references;
++  final ProductColorsCubit cubit;
++  final bool canManage;
++  final bool busy;
++  final ValueChanged<VoidCallback> onMutate;
++  final VoidCallback onSuggestName;
++  final ValueChanged<AppKey> onError;
++
++  bool get _editable => canManage && !busy;
++
++  void _addColor(ProductColorPartDraft part) {
++    onMutate(() {
++      part.components.add(ProductColorComponentDraft());
++      applyPercentages(
++        part,
++        ProductColorPercentages.equal(part.components.length),
++      );
++      syncPrimary(parts);
++    });
++  }
++
++  void _removePart(int partIndex) {
++    onMutate(() {
++      parts[partIndex].dispose();
++      parts.removeAt(partIndex);
++      syncPrimary(parts);
++    });
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final ui = context.ui;
++    final part = parts[index];
++    final multi = parts.length > 1;
++    return Container(
++      padding: EdgeInsets.all(ui.spacing.md),
++      decoration: BoxDecoration(
++        borderRadius: BorderRadius.circular(16),
++        border: Border.all(color: Theme.of(context).dividerColor),
++      ),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: [
++          Row(
++            children: [
++              Expanded(
++                child: AppTextField(
++                  controller: part.nameController,
++                  labelKey: ProductColorsKeys.partNameLabel,
++                  enabled: _editable,
++                  onChanged: (_) => onMutate(() {}),
++                ),
++              ),
++              if (multi)
++                IconButton(
++                  icon: const Icon(Icons.delete_outline),
++                  onPressed: _editable ? () => _removePart(index) : null,
++                ),
++            ],
++          ),
++          SizedBox(height: ui.spacing.sm),
++          for (var c = 0; c < part.components.length; c++) ...[
++            ProductColorComponentRow(
++              parts: parts,
++              part: part,
++              draft: part.components[c],
++              componentIndex: c,
++              references: references,
++              cubit: cubit,
++              canManage: canManage,
++              busy: busy,
++              onMutate: onMutate,
++              onSuggestName: onSuggestName,
++              onError: onError,
++            ),
++            SizedBox(height: ui.spacing.sm),
++          ],
++          Align(
++            alignment: AlignmentDirectional.centerStart,
++            child: AppButton(
++              ProductColorsKeys.addComponent,
++              variant: AppButtonVariant.secondary,
++              size: AppButtonSize.small,
++              onPressed: _editable ? () => _addColor(part) : null,
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++}
++
++/// One color inside a part: swatch and picker on the first line, share, star
++/// and remove on the second. Typing a share rebalances its siblings.
++class ProductColorComponentRow extends StatelessWidget {
++  const ProductColorComponentRow({
++    super.key,
++    required this.parts,
++    required this.part,
++    required this.draft,
++    required this.componentIndex,
++    required this.references,
++    required this.cubit,
++    required this.canManage,
++    required this.busy,
++    required this.onMutate,
++    required this.onSuggestName,
++    required this.onError,
++  });
++
++  final List<ProductColorPartDraft> parts;
++  final ProductColorPartDraft part;
++  final ProductColorComponentDraft draft;
++  final int componentIndex;
++  final List<ProductColorReference> references;
++  final ProductColorsCubit cubit;
++  final bool canManage;
++  final bool busy;
++  final ValueChanged<VoidCallback> onMutate;
++  final VoidCallback onSuggestName;
++  final ValueChanged<AppKey> onError;
++
++  bool get _preserveInactive =>
++      draft.reference?.isActive == false &&
++      draft.original?.isActive == false &&
++      draft.reference?.id == draft.original?.colorId;
++
++  CatalogLookup? get _selected {
++    if (draft.reference != null) {
++      return CatalogLookup(
++        id: draft.reference!.id,
++        name: draft.reference!.name,
++        code: draft.reference!.code,
++      );
++    }
++    if (draft.original != null) {
++      return CatalogLookup(
++        id: draft.original!.colorId,
++        name: draft.original!.colorName,
++      );
++    }
++    return null;
++  }
++
++  void _onPercentChanged(String text) {
++    final typed = int.tryParse(text);
++    if (typed == null || typed < 1 || part.components.length < 2) {
++      onMutate(() {});
++      return;
++    }
++    onMutate(() {
++      final next = ProductColorPercentages.rebalance(
++        readPercentages(part),
++        componentIndex,
++        typed,
++      );
++      applyPercentages(part, next);
++    });
++  }
++
++  void _makePrimary() {
++    onMutate(() {
++      for (final currentPart in parts) {
++        for (final component in currentPart.components) {
++          component.isPrimary = false;
++        }
++      }
++      draft.isPrimary = true;
++    });
++  }
++
++  void _remove() {
++    onMutate(() {
++      draft.dispose();
++      part.components.removeAt(componentIndex);
++      renormalize(part);
++      syncPrimary(parts);
++    });
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final ui = context.ui;
++    final editable = canManage && !busy && !_preserveInactive;
++    final inactive = draft.reference?.isActive == false ||
++        (draft.reference == null && draft.original?.isActive == false);
++    final hex = draft.reference?.hex;
++    final swatchColor = _colorOf(hex);
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.stretch,
++      children: [
++        Row(
++          children: [
++            if (swatchColor != null)
++              AppColorSwatch(hex: hex!)
++            else
++              SizedBox(
++                width: 28,
++                height: 28,
++                child: DecoratedBox(
++                  decoration: BoxDecoration(
++                    shape: BoxShape.circle,
++                    border: Border.all(color: Theme.of(context).dividerColor),
++                  ),
++                ),
++              ),
++            SizedBox(width: ui.spacing.sm),
++            Expanded(child: _buildPicker(context)),
++          ],
++        ),
++        SizedBox(height: ui.spacing.xs),
++        Row(
++          children: [
++            Expanded(
++              child: AppTextField(
++                controller: draft.percentageController,
++                labelKey: ProductColorsKeys.percentageLabel,
++                enabled: editable,
++                keyboardType: TextInputType.number,
++                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
++                textDirection: TextDirection.ltr,
++                onChanged: _onPercentChanged,
++              ),
++            ),
++            IconButton(
++              icon: Icon(
++                draft.isPrimary ? Icons.star : Icons.star_border,
++                color: draft.isPrimary
++                    ? Theme.of(context).colorScheme.primary
++                    : null,
++              ),
++              onPressed: editable && !draft.isPrimary ? _makePrimary : null,
++            ),
++            if (part.components.length > 1)
++              IconButton(
++                icon: const Icon(Icons.close),
++                onPressed: canManage && !busy ? _remove : null,
++              ),
++          ],
++        ),
++        if (draft.reference?.code != null && draft.reference!.code!.isNotEmpty)
++          Directionality(
++            textDirection: TextDirection.ltr,
++            child: Align(
++              alignment: AlignmentDirectional.centerStart,
++              child: AppText.raw(
++                draft.reference!.code!,
++                type: AppTextType.codeMono,
++              ),
++            ),
++          ),
++        if (inactive) ...[
++          AppText(ProductColorsKeys.inactive, type: AppTextType.labelSmall),
++          if (_preserveInactive)
++            AppText(
++              ProductColorsKeys.inactivePreserved,
++              type: AppTextType.bodySmall,
++            ),
++        ],
++      ],
++    );
++  }
++
++  Widget _buildPicker(BuildContext context) {
++    final preserveInactive = _preserveInactive;
++    final selected = _selected;
++    final launcher = sl.isRegistered<QuickCreateLauncher>()
++        ? sl<QuickCreateLauncher>()
++        : null;
++    final quickAddEnabled = canManage && !busy && launcher != null;
++    return AppEntityPicker<int>(
++      options: [
++        for (final reference in references)
++          AppEntityOption<int>(
++            value: reference.id,
++            label: reference.name,
++            code: reference.code,
++            isActive: reference.isActive,
++          ),
++        if (selected != null &&
++            !references.any((item) => item.id == selected.id))
++          AppEntityOption<int>(
++            value: selected.id,
++            label: selected.name,
++            isActive: preserveInactive,
++          ),
++      ],
++      selectionMode: AppEntitySelectionMode.single,
++      selected: selected == null ? const [] : [selected.id],
++      label: ProductColorsKeys.referenceColorLabel.tr(context: context),
++      hint: ProductColorsKeys.referenceColorLabel.tr(context: context),
++      enabled: canManage && !busy,
++      clearable: true,
++      canQuickAdd: quickAddEnabled,
++      quickAdd: quickAddEnabled
++          ? AppEntityQuickAdd<int>(
++              label: ProductColorsKeys.addReferenceColor.tr(context: context),
++              onAdd: (dialogContext, name) async {
++                final coordinator = ProductColorQuickAddCoordinator(
++                  canManage: canManage,
++                  launcher: launcher,
++                  refreshAfterReturn: cubit.refreshReferences,
++                );
++                final id = await coordinator.add();
++                final failure = cubit.state.failure;
++                if (failure != null) {
++                  onError(
++                    failure.statusCode == 403
++                        ? ProductColorsKeys.permissionDenied
++                        : failure.messageKey,
++                  );
++                  return null;
++                }
++                if (id == null) return null;
++                for (final reference in cubit.state.references) {
++                  if (reference.id == id) {
++                    return AppEntityOption<int>(
++                      value: reference.id,
++                      label: reference.name,
++                      code: reference.code,
++                      isActive: reference.isActive,
++                    );
++                  }
++                }
++                return null;
++              },
++            )
++          : null,
++      filters: [
++        AppEntityFilter<int>(
++          id: 'color_code',
++          label: ProductColorsKeys.codeFilter.tr(context: context),
++          values: [
++            AppEntityFilterValue<int>(
++              id: 'with_code',
++              label: ProductColorsKeys.withCode.tr(context: context),
++              matches: (option) => option.code?.trim().isNotEmpty ?? false,
++            ),
++            AppEntityFilterValue<int>(
++              id: 'without_code',
++              label: ProductColorsKeys.withoutCode.tr(context: context),
++              matches: (option) => option.code?.trim().isNotEmpty != true,
++            ),
++          ],
++        ),
++        AppEntityFilter<int>(
++          id: 'color_status',
++          label: ProductColorsKeys.statusFilter.tr(context: context),
++          values: [
++            AppEntityFilterValue<int>(
++              id: 'active',
++              label: ProductColorsKeys.active.tr(context: context),
++              matches: (option) => option.isActive,
++            ),
++            AppEntityFilterValue<int>(
++              id: 'inactive',
++              label: ProductColorsKeys.inactive.tr(context: context),
++              matches: (option) => !option.isActive,
++            ),
++          ],
++        ),
++      ],
++      sorts: [
++        AppEntitySort<int>(
++          id: 'color_name',
++          label: ProductColorsKeys.sortName.tr(context: context),
++          compare: (a, b) =>
++              a.label.toLowerCase().compareTo(b.label.toLowerCase()),
++        ),
++        AppEntitySort<int>(
++          id: 'color_code',
++          label: ProductColorsKeys.sortCode.tr(context: context),
++          compare: (a, b) =>
++              (a.code ?? '').toLowerCase().compareTo((b.code ?? '').toLowerCase()),
++        ),
++      ],
++      onChanged: (values) => onMutate(() {
++        if (values.isEmpty) {
++          draft.reference = null;
++          draft.original = null;
++        } else {
++          for (final reference in cubit.state.references) {
++            if (reference.id == values.first) {
++              draft.reference = reference;
++              break;
++            }
++          }
++        }
++        onSuggestName();
++      }),
++    );
++  }
++}
+diff --git a/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_dialog.dart b/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_dialog.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_dialog.dart
+@@ -0,0 +1,283 @@
++import 'package:flutter/material.dart';
++import 'package:accounting_software/app/core/localization/translations/app_key.dart';
++import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
++import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/domain/entities/product_color.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/domain/services/product_color_name_suggester.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/domain/services/product_color_validator.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_parts.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_draft_builder.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_drafts.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_issue_key.dart';
++
++/// Redesigned color editor. Keeps the same constructor as the previous dialog,
++/// so the callers in product_blocks.dart only change their class name.
++class ProductColorComposerDialog extends StatefulWidget {
++  const ProductColorComposerDialog({
++    super.key,
++    required this.cubit,
++    required this.canManage,
++    this.initial,
++    this.template,
++    this.composite = false,
++  });
++
++  final ProductColorsCubit cubit;
++  final bool canManage;
++
++  /// Existing color being edited. Null when creating.
++  final ProductColor? initial;
++
++  /// Existing color to copy from. Creates a new color with the same parts,
++  /// colors and percentages, which the user then changes.
++  final ProductColor? template;
++
++  final bool composite;
++
++  @override
++  State<ProductColorComposerDialog> createState() =>
++      _ProductColorComposerDialogState();
++}
++
++class _ProductColorComposerDialogState
++    extends State<ProductColorComposerDialog> {
++  late final TextEditingController _nameController;
++  late final List<ProductColorPartDraft> _parts;
++  late final bool _editing;
++  late final String? _tempId;
++  bool _dirty = false;
++  bool _busy = false;
++  AppKey? _errorKey;
++  String? _lastSuggestedName;
++  bool _seededCopyName = false;
++
++  @override
++  void initState() {
++    super.initState();
++    final initial = widget.initial;
++    final source = initial ?? widget.template;
++    _editing = initial != null;
++    _tempId =
++        initial?.tempId ??
++        (initial == null ? widget.cubit.createTempId() : null);
++    _nameController = TextEditingController(text: initial?.name ?? '');
++    _parts = source == null
++        ? [
++            ProductColorPartDraft(
++              components: widget.composite
++                  ? [
++                      ProductColorComponentDraft(
++                        percentage: 50,
++                        isPrimary: true,
++                      ),
++                      ProductColorComponentDraft(percentage: 50),
++                    ]
++                  : [ProductColorComponentDraft(isPrimary: true)],
++            ),
++          ]
++        : [
++            for (final part in source.parts)
++              ProductColorPartDraft(
++                name: part.partName,
++                components: [
++                  for (final component in part.components)
++                    _draftFrom(component, asCopy: widget.template != null),
++                ],
++              ),
++          ];
++  }
++
++  ProductColorComponentDraft _draftFrom(
++    ProductColorComponent component, {
++    required bool asCopy,
++  }) {
++    final draft = ProductColorComponentDraft.fromComponent(
++      component,
++      widget.cubit.state.references,
++    );
++    // A copy is a new link, so historical inactive preservation does not apply.
++    if (asCopy) draft.original = null;
++    return draft;
++  }
++
++  @override
++  void dispose() {
++    _nameController.dispose();
++    for (final part in _parts) {
++      part.dispose();
++    }
++    super.dispose();
++  }
++
++  void _markDirty() {
++    setState(() {
++      _dirty = true;
++      _errorKey = null;
++    });
++  }
++
++  void _mutate(VoidCallback mutation) {
++    if (!mounted) return;
++    setState(() {
++      mutation();
++      syncPrimary(_parts);
++      _dirty = true;
++      _errorKey = null;
++    });
++  }
++
++  void _setError(AppKey key) {
++    if (!mounted) return;
++    setState(() => _errorKey = key);
++  }
++
++  void _suggestName() {
++    if (!mounted) return;
++    final suggestion = const ProductColorNameSuggester().suggest(
++      currentName: _nameController.text,
++      previousSuggestion: _lastSuggestedName,
++      referenceNames: [
++        for (final part in _parts)
++          for (final component in part.components)
++            if (component.reference != null) component.reference!.name,
++      ],
++    );
++    if (suggestion == null) return;
++    _nameController.text = suggestion;
++    _lastSuggestedName = suggestion;
++  }
++
++  void _addPart() {
++    _mutate(
++      () => _parts.add(
++        ProductColorPartDraft(components: [ProductColorComponentDraft()]),
++      ),
++    );
++  }
++
++  Future<void> _save() async {
++    if (_busy) return;
++    setState(() {
++      _busy = true;
++      _errorKey = null;
++    });
++    final color = buildProductColorDraft(
++      name: _nameController.text.trim(),
++      tempId: _tempId,
++      sortOrder: widget.initial?.sortOrder ?? widget.cubit.state.colors.length,
++      parts: _parts,
++      initialId: widget.initial?.id,
++    );
++    final issues = const ProductColorValidator().validate(color);
++    final duplicateName = widget.cubit.state.colors.any(
++      (existing) =>
++          existing.name.trim() == color.name.trim() &&
++          existing.id != widget.initial?.id &&
++          existing.tempId != widget.initial?.tempId,
++    );
++    if (issues.isNotEmpty || duplicateName) {
++      setState(() {
++        _busy = false;
++        _errorKey = duplicateName
++            ? ProductColorsKeys.nameDuplicate
++            : productColorIssueKey(issues.first.code);
++      });
++      return;
++    }
++    if (widget.initial == null) {
++      widget.cubit.add(color);
++    } else {
++      widget.cubit.update(color);
++    }
++    if (mounted) Navigator.of(context).pop(true);
++  }
++
++  @override
++  void didChangeDependencies() {
++    super.didChangeDependencies();
++    final template = widget.template;
++    if (_seededCopyName || template == null) return;
++    _seededCopyName = true;
++    final suffix = ProductColorsKeys.copyNameSuffix.tr(context: context);
++    _nameController.text = '${template.name} ($suffix)';
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final ui = context.ui;
++    final references = widget.cubit.state.references;
++    final composite = _parts.length > 1 || _parts.first.components.length > 1;
++    return AppFormDialog(
++      titleKey: _editing
++          ? ProductColorsKeys.editColorTitle
++          : ProductColorsKeys.addColorTitle,
++      subtitleKey: widget.initial == null
++          ? ProductColorsKeys.addColorDescription
++          : ProductColorsKeys.composition,
++      isEditing: _editing,
++      dirty: _dirty,
++      busy: _busy,
++      errorKey: _errorKey,
++      saveEnabled: widget.canManage && !_busy,
++      saveLabelKey: ProductColorsKeys.save,
++      cancelLabelKey: ProductColorsKeys.cancel,
++      onSave: _save,
++      child: SingleChildScrollView(
++        child: Padding(
++          padding: EdgeInsets.all(ui.spacing.md),
++          child: Column(
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            children: [
++              AppTextField(
++                controller: _nameController,
++                labelKey: ProductColorsKeys.nameLabel,
++                enabled: widget.canManage && !_busy,
++                onChanged: (_) => _markDirty(),
++              ),
++              SizedBox(height: ui.spacing.md),
++              if (composite) ...[
++                ProductColorPreviewBar(parts: _parts),
++                SizedBox(height: ui.spacing.md),
++              ],
++              for (var p = 0; p < _parts.length; p++) ...[
++                ProductColorPartCard(
++                  parts: _parts,
++                  index: p,
++                  references: references,
++                  cubit: widget.cubit,
++                  canManage: widget.canManage,
++                  busy: _busy,
++                  onMutate: _mutate,
++                  onSuggestName: _suggestName,
++                  onError: _setError,
++                ),
++                SizedBox(height: ui.spacing.md),
++              ],
++              if (widget.canManage)
++                Align(
++                  alignment: AlignmentDirectional.centerStart,
++                  child: AppButton(
++                    ProductColorsKeys.addPart,
++                    variant: AppButtonVariant.secondary,
++                    onPressed: _busy ? null : _addPart,
++                  ),
++                ),
++              SizedBox(height: ui.spacing.sm),
++              AppText(
++                composite
++                    ? ProductColorsKeys.compositeColorHint
++                    : ProductColorsKeys.simpleColorHint,
++                type: AppTextType.bodySmall,
++              ),
++            ],
++          ),
++        ),
++      ),
++    );
++  }
++}
+diff --git a/lib/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart b/lib/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart
+--- a/lib/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart
++++ b/lib/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart
+@@ -120,6 +120,9 @@
+     ar: 'أضف أجزاءً مستقلة، ويجب أن يساوي مجموع كل جزء 100%.',
+     en: 'Add independent parts; each part must total 100%.',
+   ),
++  addColor(ar: 'إضافة لون', en: 'Add color'),
++  duplicateColor(ar: 'تكرار', en: 'Duplicate'),
++  copyNameSuffix(ar: 'نسخة', en: 'copy'),
+   retry(ar: 'إعادة المحاولة', en: 'Retry');
+ 
+   const ProductColorsKeys({required this.ar, required this.en});
+diff --git a/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart b/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart
+--- a/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart
++++ b/lib/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart
+@@ -7,6 +7,15 @@
+ import 'package:accounting_software/app/features/catalog/products/details/colors/domain/entities/product_color.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
+ 
++Color? _colorOf(String? hex) {
++  if (hex == null) return null;
++  final clean = hex.startsWith('#') ? hex.substring(1) : hex;
++  final value = clean.length == 6 ? int.tryParse(clean, radix: 16) : null;
++  return value == null ? null : Color(0xFF000000 | value);
++}
++
++/// Read-only summary of a color: header with its swatches, one line per part
++/// (part name followed by its color chips), and the actions at the bottom.
+ class ProductColorCard extends StatelessWidget {
+   const ProductColorCard({
+     super.key,
+@@ -14,6 +23,7 @@
+     required this.used,
+     required this.readOnly,
+     required this.onEdit,
++    required this.onDuplicate,
+     required this.onRemove,
+   });
+ 
+@@ -21,31 +31,22 @@
+   final bool used;
+   final bool readOnly;
+   final VoidCallback onEdit;
++  final VoidCallback onDuplicate;
+   final VoidCallback onRemove;
+ 
+   @override
+   Widget build(BuildContext context) {
++    final ui = context.ui;
+     final components = [for (final part in color.parts) ...part.components];
+     final hasAnyHex = components.any((component) => component.hex != null);
+-    final details = color.parts
+-        .map((part) {
+-          final summary = part.components
+-              .map(
+-                (component) =>
+-                    '${component.colorName} ${component.percentage}%',
+-              )
+-              .join(' + ');
+-          return part.partName == null ? summary : '${part.partName}: $summary';
+-        })
+-        .join(' • ');
++    final hasInactive = components.any((component) => !component.isActive);
+     return Card(
+       child: Padding(
+-        padding: EdgeInsets.all(context.ui.spacing.md),
++        padding: EdgeInsets.all(ui.spacing.md),
+         child: Column(
+           crossAxisAlignment: CrossAxisAlignment.stretch,
+           children: [
+             Row(
+-              crossAxisAlignment: CrossAxisAlignment.center,
+               children: [
+                 if (hasAnyHex) ...[
+                   if (components.length == 1)
+@@ -56,7 +57,7 @@
+                         for (final component in components) component.hex,
+                       ],
+                     ),
+-                  SizedBox(width: context.ui.spacing.sm),
++                  SizedBox(width: ui.spacing.sm),
+                 ],
+                 Expanded(
+                   child: Column(
+@@ -72,14 +73,38 @@
+                     ],
+                   ),
+                 ),
+-                if (!readOnly)
++              ],
++            ),
++            SizedBox(height: ui.spacing.sm),
++            for (final part in color.parts) _PartLine(part: part),
++            if (used) ...[
++              SizedBox(height: ui.spacing.xs),
++              AppText(
++                ProductColorsKeys.usedByVariant,
++                type: AppTextType.labelSmall,
++              ),
++            ],
++            if (hasInactive)
++              AppText(ProductColorsKeys.inactive, type: AppTextType.labelSmall),
++            if (!readOnly) ...[
++              SizedBox(height: ui.spacing.sm),
++              Wrap(
++                alignment: WrapAlignment.end,
++                spacing: ui.spacing.sm,
++                runSpacing: ui.spacing.xs,
++                children: [
+                   AppButton(
+                     ProductColorsKeys.edit,
+                     size: AppButtonSize.small,
+                     variant: AppButtonVariant.secondary,
+                     onPressed: onEdit,
+                   ),
+-                if (!readOnly)
++                  AppButton(
++                    ProductColorsKeys.duplicateColor,
++                    size: AppButtonSize.small,
++                    variant: AppButtonVariant.secondary,
++                    onPressed: onDuplicate,
++                  ),
+                   AppButton(
+                     ProductColorsKeys.remove,
+                     size: AppButtonSize.small,
+@@ -98,23 +123,81 @@
+                             if (confirmed) onRemove();
+                           },
+                   ),
+-              ],
+-            ),
+-            SizedBox(height: context.ui.spacing.sm),
+-            AppText.raw(details, type: AppTextType.bodySmall),
+-            if (used) ...[
+-              SizedBox(height: context.ui.spacing.xs),
+-              AppText(
+-                ProductColorsKeys.usedByVariant,
+-                type: AppTextType.labelSmall,
++                ],
+               ),
+             ],
+-            for (final component in components)
+-              if (!component.isActive)
+-                AppText(
+-                  ProductColorsKeys.inactive,
+-                  type: AppTextType.labelSmall,
+-                ),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++class _PartLine extends StatelessWidget {
++  const _PartLine({required this.part});
++
++  final ProductColorPart part;
++
++  @override
++  Widget build(BuildContext context) {
++    final ui = context.ui;
++    return Padding(
++      padding: EdgeInsets.only(bottom: ui.spacing.xs),
++      child: Wrap(
++        crossAxisAlignment: WrapCrossAlignment.center,
++        spacing: ui.spacing.xs,
++        runSpacing: ui.spacing.xs,
++        children: [
++          if (part.partName != null)
++            AppText.raw(part.partName!, type: AppTextType.bodySmall),
++          for (final component in part.components)
++            _ColorChip(
++              label: '${component.colorName} ${component.percentage}%',
++              color: _colorOf(component.hex),
++              primary: component.isPrimary,
++            ),
++        ],
++      ),
++    );
++  }
++}
++
++class _ColorChip extends StatelessWidget {
++  const _ColorChip({
++    required this.label,
++    required this.color,
++    required this.primary,
++  });
++
++  final String label;
++  final Color? color;
++  final bool primary;
++
++  @override
++  Widget build(BuildContext context) {
++    final border = Theme.of(context).dividerColor;
++    return DecoratedBox(
++      decoration: BoxDecoration(
++        borderRadius: BorderRadius.circular(999),
++        border: Border.all(
++          color: primary ? Theme.of(context).colorScheme.primary : border,
++        ),
++      ),
++      child: Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
++        child: Row(
++          mainAxisSize: MainAxisSize.min,
++          children: [
++            Container(
++              width: 10,
++              height: 10,
++              decoration: BoxDecoration(
++                shape: BoxShape.circle,
++                color: color ?? border,
++              ),
++            ),
++            const SizedBox(width: 6),
++            AppText.raw(label, type: AppTextType.bodySmall),
+           ],
+         ),
+       ),
+diff --git a/lib/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart b/lib/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart
+--- a/lib/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart
++++ b/lib/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart
+@@ -13,7 +13,7 @@
+ import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_state.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
+-import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_editor_dialog.dart';
++import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_dialog.dart';
+ import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart';
+ 
+ ProductColorsCubit _colorsCubit(
+@@ -116,12 +116,20 @@
+                     readOnly: !canManage,
+                     onEdit: () => showAppFormDialog<bool>(
+                       context,
+-                      (_) => ProductColorEditorDialog(
++                      (_) => ProductColorComposerDialog(
+                         cubit: context.read<ProductColorsCubit>(),
+                         canManage: canManage,
+                         initial: color,
+                       ),
+                     ),
++                    onDuplicate: () => showAppFormDialog<bool>(
++                      context,
++                      (_) => ProductColorComposerDialog(
++                        cubit: context.read<ProductColorsCubit>(),
++                        canManage: canManage,
++                        template: color,
++                      ),
++                    ),
+                     onRemove: () =>
+                         context.read<ProductColorsCubit>().remove(color),
+                   ),
+@@ -166,39 +174,18 @@
+             state.status != ProductColorsLoadStatus.loading &&
+             state.status != ProductColorsLoadStatus.initial &&
+             state.status != ProductColorsLoadStatus.error;
+-        return Wrap(
+-          spacing: context.ui.spacing.sm,
+-          runSpacing: context.ui.spacing.sm,
+-          children: [
+-            AppButton(
+-              ProductColorsKeys.addSimpleColor,
+-              icon: AppIcons.add,
+-              onPressed: enabled
+-                  ? () => showAppFormDialog<bool>(
+-                      context,
+-                      (_) => ProductColorEditorDialog(
+-                        cubit: context.read<ProductColorsCubit>(),
+-                        canManage: canManage,
+-                      ),
+-                    )
+-                  : null,
+-            ),
+-            AppButton(
+-              ProductColorsKeys.addCompositeColor,
+-              variant: AppButtonVariant.secondary,
+-              icon: AppIcons.add,
+-              onPressed: enabled
+-                  ? () => showAppFormDialog<bool>(
+-                      context,
+-                      (_) => ProductColorEditorDialog(
+-                        cubit: context.read<ProductColorsCubit>(),
+-                        canManage: canManage,
+-                        composite: true,
+-                      ),
+-                    )
+-                  : null,
+-            ),
+-          ],
++        return AppButton(
++          ProductColorsKeys.addColor,
++          icon: AppIcons.add,
++          onPressed: enabled
++              ? () => showAppFormDialog<bool>(
++                  context,
++                  (_) => ProductColorComposerDialog(
++                    cubit: context.read<ProductColorsCubit>(),
++                    canManage: canManage,
++                  ),
++                )
++              : null,
+         );
+       },
+     );

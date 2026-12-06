@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/domain/repositories/product_color_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/domain/services/product_color_composition_rules.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/quick_add/product_color_quick_add_coordinator.dart';
@@ -43,6 +44,35 @@ class ProductColorEditorComponentFields extends StatelessWidget {
   final ValueChanged<VoidCallback> onMutate;
   final VoidCallback onSuggestName;
   final ValueChanged<AppKey> onError;
+
+  /// Typing a share in this field rebalances the other colors of the same
+  /// part so the total stays at 100. A value below 1 is treated as
+  /// mid-typing (for example, the user cleared the field) and is left alone.
+  void _onPercentChanged(String text) {
+    final typed = int.tryParse(text);
+    final components = part.components;
+    if (typed == null || typed < 1 || components.length < 2) {
+      onMutate(() {});
+      return;
+    }
+    onMutate(() {
+      final values = [
+        for (final c in components)
+          int.tryParse(c.percentageController.text) ?? 0,
+      ];
+      final next = ProductColorPercentages.rebalance(
+        values,
+        componentIndex,
+        typed,
+      );
+      for (var i = 0; i < components.length; i++) {
+        final controller = components[i].percentageController;
+        if (i == componentIndex && controller.text == '$typed') continue;
+        final nextText = '${next[i]}';
+        if (controller.text != nextText) controller.text = nextText;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +269,7 @@ class ProductColorEditorComponentFields extends StatelessWidget {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             textDirection: TextDirection.ltr,
-            onChanged: (_) => onMutate(() {}),
+            onChanged: _onPercentChanged,
           ),
           SizedBox(height: context.ui.spacing.xs),
           Wrap(
