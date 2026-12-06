@@ -209,7 +209,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   String? _sortId;
   bool _sortDescending = false;
   bool _opening = false;
-  bool _isPhoneSheetOpen = false;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -278,59 +277,65 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             curve: Curves.easeInOut,
           );
         }
-        if (!mounted || _overlayController.isShowing) return;
-        _overlayController.show();
-        return;
       }
-
-      _isPhoneSheetOpen = true;
-      final result = await showModalBottomSheet<List<T>>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        backgroundColor: Colors.transparent,
-        builder: (sheetContext) {
-          final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
-          final availableHeight =
-              MediaQuery.sizeOf(sheetContext).height - bottomInset;
-          return Padding(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: SizedBox(
-              height: availableHeight * 0.88,
-              child: Material(
-                key: const ValueKey<String>('app-entity-picker-panel'),
-                color: sheetContext.ui.theme.colors.surface,
-                borderRadius: sheetContext.ui.radius.xl,
-                clipBehavior: Clip.antiAlias,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: sheetContext.ui.padding.all(AppSpacing.md),
-                    child: _panel(),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      );
-      if (result != null && mounted) _commit(result);
+      if (!mounted || _overlayController.isShowing) return;
+      _overlayController.show();
     } finally {
       _opening = false;
-      _isPhoneSheetOpen = false;
     }
   }
 
   void _closePanel(List<T>? result) {
-    if (_isPhoneSheetOpen) {
-      Navigator.of(context).pop<List<T>>(result);
-      return;
-    }
     _overlayController.hide();
     if (result != null) _commit(result);
   }
 
   Widget _buildOverlayPanel(BuildContext overlayContext) {
+    if (_layoutOf(overlayContext) == _AppEntityLayout.phone) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+          final availableHeight = math.max(
+            0.0,
+            constraints.maxHeight - bottomInset,
+          );
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              ModalBarrier(
+                color: context.ui.theme.colors.scrim.withValues(alpha: 0.32),
+                dismissible: true,
+                onDismiss: () => _closePanel(null),
+              ),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: bottomInset),
+                  child: SizedBox(
+                    width: constraints.maxWidth,
+                    height: availableHeight * 0.88,
+                    child: Material(
+                      key: const ValueKey<String>('app-entity-picker-panel'),
+                      color: context.ui.theme.colors.surface,
+                      borderRadius: context.ui.radius.xl,
+                      clipBehavior: Clip.antiAlias,
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: context.ui.padding.all(AppSpacing.md),
+                          child: _panel(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    }
+
     return TapRegion(
       groupId: _tapRegionGroup,
       child: LayoutBuilder(
