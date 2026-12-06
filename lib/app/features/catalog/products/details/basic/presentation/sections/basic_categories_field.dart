@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_lookup_helpers.dart';
 
 class BasicCategoriesField extends StatelessWidget {
   const BasicCategoriesField({
@@ -30,71 +31,17 @@ class BasicCategoriesField extends StatelessWidget {
   final void Function(Set<int> ids, Map<int, String> names) onChanged;
   final ValueChanged<int?> onPrimaryChanged;
 
-  List<CatalogLookup> _pathOptions(
-    List<CatalogLookup> options,
-    Map<int, String> knownNames,
-  ) {
-    final byId = <int, CatalogLookup>{
-      for (final item in knownCategories) item.id: item,
-      for (final item in options) item.id: item,
-      for (final entry in knownNames.entries)
-        if (!knownCategories.any((item) => item.id == entry.key) &&
-            !options.any((item) => item.id == entry.key))
-          entry.key: CatalogLookup(id: entry.key, name: entry.value),
-    };
-    return [
-      for (final item in byId.values)
-        CatalogLookup(
-          id: item.id,
-          name: byId[item.parentId]?.name == null
-              ? item.name
-              : '${byId[item.parentId]!.name} › ${item.name}',
-          code: item.code,
-          parentId: item.parentId,
-        ),
-    ];
-  }
-
-  Map<int, String> _namesFor(
-    Set<int> ids,
-    List<CatalogLookup> currentItems,
-    List<CatalogLookup> pathOptions,
-  ) {
-    final names = <int, String>{};
-    for (final id in ids) {
-      CatalogLookup? item;
-      for (final candidate in currentItems) {
-        if (candidate.id == id) {
-          item = candidate;
-          break;
-        }
-      }
-      if (item != null) {
-        names[id] = item.name;
-        continue;
-      }
-      final knownName = selectedNames[id];
-      if (knownName != null) {
-        names[id] = knownName;
-        continue;
-      }
-      for (final candidate in pathOptions) {
-        if (candidate.id == id) {
-          names[id] = candidate.name.split(' › ').last;
-          break;
-        }
-      }
-    }
-    return names;
-  }
-
   @override
   Widget build(
     BuildContext context,
   ) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
     bloc: cubit,
     builder: (context, state) {
-      final options = _pathOptions(state.items, selectedNames);
+      final options = buildCategoryPathOptions(
+        options: state.items,
+        knownCategories: knownCategories,
+        knownNames: selectedNames,
+      );
       final selectedOptions = options
           .where((item) => selectedIds.contains(item.id))
           .toList(growable: false);
@@ -221,7 +168,12 @@ class BasicCategoriesField extends StatelessWidget {
                   ],
             onChanged: (values) {
               final ids = values.toSet();
-              onChanged(ids, _namesFor(ids, cubit.state.items, options));
+              onChanged(ids, buildCategoryNames(
+                ids: ids,
+                currentItems: cubit.state.items,
+                pathOptions: options,
+                selectedNames: selectedNames,
+              ));
             },
           ),
           SizedBox(height: context.ui.spacing.sm),
