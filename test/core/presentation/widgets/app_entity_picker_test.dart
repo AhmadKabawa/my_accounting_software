@@ -187,7 +187,11 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Desktop picker').first);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is InkWell && widget.child is AnimatedContainer,
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(
