@@ -102,7 +102,7 @@ class _ColorEditorDialogState extends State<ColorEditorDialog> {
         labels: colorEditorLabels,
         isSaving: (status) => status == ColorFormStatus.saving,
         outcome: (effect) => switch (effect) {
-          ColorSavedEffect() => const CrudEditorSuccess(),
+          ColorSavedEffect(:final color) => CrudEditorSuccess(color.id),
           ColorSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
