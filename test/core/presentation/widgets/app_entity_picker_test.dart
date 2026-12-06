@@ -354,4 +354,46 @@ void main() {
     final focusNode = tester.widget<InkWell>(field).focusNode!;
     expect(tester.binding.focusManager.primaryFocus, same(focusNode));
   });
+
+  testWidgets('desktop keyboard arrows and Enter select an option', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    List<int>? selected;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'One'),
+              AppEntityOption<int>(value: 2, label: 'Two'),
+            ],
+            label: 'Desktop picker',
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(selected, [2]);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
+  });
 }
