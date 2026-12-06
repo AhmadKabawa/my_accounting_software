@@ -129,9 +129,8 @@ class ProductDetailsPageContent extends StatelessWidget {
                           ),
                           child: ProductDetailsConfigurationNavigation(
                             selected: location.tab,
-                            onSelected: (tab) => onNavigate(
-                              ProductDetailsLocation(tab: tab),
-                            ),
+                            onSelected: (tab) =>
+                                onNavigate(ProductDetailsLocation(tab: tab)),
                           ),
                         ),
                       ),
