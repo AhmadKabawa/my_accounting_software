@@ -351,6 +351,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     }
     _scrollCheckScheduled = true;
     final generation = ++_scrollCheckGeneration;
+    // Rebuild the portal immediately: addPostFrameCallback alone does not
+    // schedule a frame for a jumpTo-driven scroll, so the overlay can remain
+    // at its old global position while the anchor has already moved.
+    setState(() {});
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollCheckScheduled = false;
       if (!mounted ||
@@ -376,7 +380,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         }
         searchFrom = viewport.parent;
       }
-      setState(() {});
     });
   }
 
@@ -518,9 +521,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
 
           final fieldBox =
               _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-          final overlayBox =
-              Overlay.of(overlayContext).context.findRenderObject()
-                  as RenderBox?;
+          final overlayBox = overlayContext.findRenderObject() as RenderBox?;
           if (fieldBox == null ||
               !fieldBox.attached ||
               overlayBox == null ||
