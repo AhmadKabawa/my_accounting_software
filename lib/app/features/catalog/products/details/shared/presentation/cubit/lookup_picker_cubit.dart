@@ -126,18 +126,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     if (isClosed) return null;
     return result.fold((_) => null, (found) {
       if (found == null || found.id != id) return null;
-      final merged = <int, CatalogLookup>{
-        for (final item in state.items) item.id: item,
-        found.id: found,
-      };
-      emit(
-        state.copyWith(
-          items: merged.values.toList(growable: false),
-          selectedIds: {...state.selectedIds, id},
-          status: LookupPickerStatus.content,
-          clearFailure: true,
-        ),
-      );
+      insertCreated(found);
       return found;
     });
   }
