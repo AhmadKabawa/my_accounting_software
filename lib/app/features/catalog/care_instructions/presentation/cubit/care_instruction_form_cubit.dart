@@ -30,7 +30,8 @@ sealed class CareInstructionFormEffect {
 }
 
 final class CareInstructionSavedEffect extends CareInstructionFormEffect {
-  const CareInstructionSavedEffect();
+  const CareInstructionSavedEffect(this.id);
+  final int id;
 }
 
 final class CareInstructionSaveFailedEffect extends CareInstructionFormEffect {
@@ -68,8 +69,8 @@ class CareInstructionFormCubit
               : failure.messageKey,
         ),
       ),
-      (_) {
-        emitEffect(const CareInstructionSavedEffect());
+      (instruction) {
+        emitEffect(CareInstructionSavedEffect(instruction.id));
         _flash.post(CareInstructionsKeys.saved, MessageType.success);
       },
     );
