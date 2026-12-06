@@ -446,6 +446,28 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     }
   }
 
+  bool _fieldNeedsEnsureVisible() {
+    final fieldObject = _fieldKey.currentContext?.findRenderObject();
+    if (fieldObject is! RenderBox || !fieldObject.attached) return false;
+    final fieldRect =
+        fieldObject.localToGlobal(Offset.zero) & fieldObject.size;
+    RenderObject? searchFrom = fieldObject;
+    while (searchFrom != null) {
+      final viewport = RenderAbstractViewport.maybeOf(searchFrom);
+      if (viewport == null) break;
+      final viewportBox = viewport as RenderBox;
+      if (!viewportBox.attached) break;
+      final viewportRect =
+          viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+      if (fieldRect.top < viewportRect.top ||
+          fieldRect.bottom > viewportRect.bottom) {
+        return true;
+      }
+      searchFrom = viewport.parent;
+    }
+    return false;
+  }
+
   Future<void> _open() async {
     if (!mounted || _overlayController.isShowing || _opening) return;
     _panelPreferredHeight = null;
@@ -453,7 +475,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     _panelOpenLayout = _layoutOf(context);
     _opening = true;
     try {
-      if (_layoutOf(context) != _AppEntityLayout.phone) {
+      if (_layoutOf(context) != _AppEntityLayout.phone &&
+          _fieldNeedsEnsureVisible()) {
         final fieldContext = _fieldKey.currentContext;
         if (fieldContext != null) {
           await Scrollable.ensureVisible(
