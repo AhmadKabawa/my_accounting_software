@@ -56,7 +56,7 @@ Future<void> _pumpEditor(
   BrandDraft? seed,
   bool duplicate = false,
   ImagePickerPort? picker,
-  ValueChanged<bool?>? onResult,
+  ValueChanged<int?>? onResult,
   Size size = const Size(1280, 900),
 }) async {
   tester.view.physicalSize = size;
@@ -68,7 +68,7 @@ Future<void> _pumpEditor(
         builder: (context) => Scaffold(
           body: TextButton(
             onPressed: () async {
-              final result = await showAppFormDialog<bool>(
+              final result = await showAppFormDialog<int>(
                 context,
                 (_) => MultiBlocProvider(
                   providers: [
@@ -111,7 +111,7 @@ void main() {
     tester,
   ) async {
     final repository = FakeBrandsRepository();
-    bool? result;
+    int? result;
     await _pumpEditor(tester, repository, onResult: (value) => result = value);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Vaude Store');
@@ -126,7 +126,7 @@ void main() {
     await tester.tap(find.text(BrandsKeys.save.en));
     await tester.pumpAndSettle();
 
-    expect(result, isTrue);
+    expect(result, 12);
     expect(tester.takeException(), isNull);
   });
 
@@ -334,7 +334,7 @@ void main() {
     await tester.tap(find.text(BrandsKeys.cancel.en));
     await tester.pumpAndSettle();
 
-    expect(cleanResult, isFalse);
+    expect(cleanResult, isNull);
     expect(find.byType(AppFormDialog), findsNothing);
   });
 
