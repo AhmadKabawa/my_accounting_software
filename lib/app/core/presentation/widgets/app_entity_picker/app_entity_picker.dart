@@ -201,6 +201,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _overlayController = OverlayPortalController();
   final Object _tapRegionGroup = Object();
+  final GlobalKey<_AppEntityPanelState<T>> _panelKey =
+      GlobalKey<_AppEntityPanelState<T>>();
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
   late final ValueNotifier<AppEntityPicker<T>> _pickerWidget;
@@ -448,6 +450,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     return ValueListenableBuilder<AppEntityPicker<T>>(
       valueListenable: _pickerWidget,
       builder: (context, picker, _) => _AppEntityPanel<T>(
+        key: _panelKey,
         picker: picker,
         initialSelected: _selected,
         extraOptions: _extra,
@@ -652,6 +655,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 /// لوحة الاختيار: البحث والفلاتر والترتيب والقائمة وشريط الاختيارات.
 class _AppEntityPanel<T> extends StatefulWidget {
   const _AppEntityPanel({
+    super.key,
     required this.picker,
     required this.initialSelected,
     required this.extraOptions,
