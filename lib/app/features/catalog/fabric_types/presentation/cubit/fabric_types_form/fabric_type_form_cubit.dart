@@ -30,7 +30,8 @@ sealed class FabricTypeFormEffect {
 }
 
 final class FabricTypeSavedEffect extends FabricTypeFormEffect {
-  const FabricTypeSavedEffect();
+  const FabricTypeSavedEffect(this.id);
+  final int id;
 }
 
 final class FabricTypeSaveFailedEffect extends FabricTypeFormEffect {
@@ -68,8 +69,8 @@ class FabricTypeFormCubit
               : failure.messageKey,
         ),
       ),
-      (_) {
-        emitEffect(const FabricTypeSavedEffect());
+      (fabricType) {
+        emitEffect(FabricTypeSavedEffect(fabricType.id));
         _flash.post(FabricTypesKeys.saved, MessageType.success);
       },
     );
