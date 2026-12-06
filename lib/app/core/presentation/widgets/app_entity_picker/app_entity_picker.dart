@@ -373,61 +373,59 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     return Positioned.fill(
       child: Align(
         alignment: Alignment.topLeft,
-        child: TapRegion(
-          groupId: _tapRegionGroup,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final fieldBox =
-                  _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-              if (fieldBox == null || !fieldBox.attached) {
-                return const SizedBox.shrink();
-              }
-              final anchor =
-                  fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
-              final margin = context.ui.spacing.sm;
-              final layout = _layoutOf(context);
-              final isTablet = layout == _AppEntityLayout.tablet;
-              final maxPanelHeight =
-                  constraints.maxHeight * (isTablet ? 0.60 : 0.72);
-              final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
-              final spaceAbove = anchor.top - margin;
-              final openBelow =
-                  spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
-              final availableHeight = math.max(
-                0.0,
-                openBelow ? spaceBelow : spaceAbove,
-              );
-              final height = math.min(maxPanelHeight, availableHeight);
-              final availableWidth = math.max(
-                0.0,
-                constraints.maxWidth - margin * 2,
-              );
-              final preferredWidth = math.max(
-                anchor.width,
-                AppComponentSize.formDialogWidth.of(context),
-              );
-              final width = math.min(availableWidth, preferredWidth);
-              final left = math.min(
-                math.max(anchor.left, margin),
-                constraints.maxWidth - width - margin,
-              );
-              final isRtl = Directionality.of(context) == TextDirection.rtl;
-              final anchorX = isRtl ? anchor.right : anchor.left;
-              final panelX = isRtl ? left + width : left;
-              final dx = panelX - anchorX;
-              return CompositedTransformFollower(
-                link: _layerLink,
-                showWhenUnlinked: false,
-                targetAnchor: openBelow
-                    ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
-                    : (isRtl ? Alignment.topRight : Alignment.topLeft),
-                followerAnchor: openBelow
-                    ? (isRtl ? Alignment.topRight : Alignment.topLeft)
-                    : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
-                offset: Offset(
-                  dx,
-                  openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final fieldBox =
+                _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+            if (fieldBox == null || !fieldBox.attached) {
+              return const SizedBox.shrink();
+            }
+            final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
+            final margin = context.ui.spacing.sm;
+            final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
+            final maxPanelHeight =
+                constraints.maxHeight * (isTablet ? 0.60 : 0.72);
+            final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
+            final spaceAbove = anchor.top - margin;
+            final openBelow =
+                spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+            final availableHeight = math.max(
+              0.0,
+              openBelow ? spaceBelow : spaceAbove,
+            );
+            final height = math.min(maxPanelHeight, availableHeight);
+            final availableWidth = math.max(
+              0.0,
+              constraints.maxWidth - margin * 2,
+            );
+            final preferredWidth = math.max(
+              anchor.width,
+              AppComponentSize.formDialogWidth.of(context),
+            );
+            final width = math.min(availableWidth, preferredWidth);
+            final left = math.min(
+              math.max(anchor.left, margin),
+              constraints.maxWidth - width - margin,
+            );
+            final isRtl = Directionality.of(context) == TextDirection.rtl;
+            final anchorX = isRtl ? anchor.right : anchor.left;
+            final panelX = isRtl ? left + width : left;
+            final dx = panelX - anchorX;
+            return CompositedTransformFollower(
+              link: _layerLink,
+              showWhenUnlinked: false,
+              targetAnchor: openBelow
+                  ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
+                  : (isRtl ? Alignment.topRight : Alignment.topLeft),
+              followerAnchor: openBelow
+                  ? (isRtl ? Alignment.topRight : Alignment.topLeft)
+                  : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
+              offset: Offset(
+                dx,
+                openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
+              ),
+              child: TapRegion(
+                groupId: _tapRegionGroup,
                 child: SizedBox(
                   width: width,
                   height: height,
@@ -443,9 +441,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                     ),
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
