@@ -9,6 +9,11 @@ abstract interface class CatalogLookupRepository {
     CatalogLookupKind kind,
   );
 
+  Future<Either<Failure, CatalogLookup?>> getLookupById(
+    CatalogLookupKind kind,
+    int id,
+  );
+
   Future<Either<Failure, LookupPage>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
