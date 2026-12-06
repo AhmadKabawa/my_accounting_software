@@ -143,6 +143,48 @@ void main() {
     await _disposeEditor(tester, fields, cubit);
   });
 
+  testWidgets('successful save returns the persisted ID', (tester) async {
+    final cubit = _EditorCubit();
+    final fields = _fields();
+    int? result;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await showAppFormDialog<int>(
+                  context,
+                  (_) => CrudEditorDialog<_EditorCubit, _Status, _Effect>(
+                    cubit: cubit,
+                    fields: fields,
+                    mode: CrudEditorMode.add,
+                    labels: _labels,
+                    isSaving: (state) => state == _Status.saving,
+                    outcome: (_) => const CrudEditorSuccess(42),
+                    onSave: () async => cubit.succeed(),
+                    builder: (context, scope) => TextFormField(
+                      controller: scope.fields['name'],
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open editor'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    await tester.tap(_action(_save));
+    await tester.pumpAndSettle();
+
+    expect(result, 42);
+    expect(find.byType(AppFormDialog), findsNothing);
+    await _disposeEditor(tester, fields, cubit);
+  });
+
   testWidgets('onSave runs only after Form validation', (tester) async {
     final cubit = _EditorCubit();
     final fields = _fields();
