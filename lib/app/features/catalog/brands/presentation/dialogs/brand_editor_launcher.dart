@@ -8,7 +8,7 @@ import 'package:accounting_software/app/features/catalog/brands/presentation/dia
 import 'package:accounting_software/app/features/catalog/brands/domain/usecase/upload_brand_logo_use_case.dart';
 
 /// Opens the shared brand editor and owns the form/upload Cubit lifetimes.
-Future<bool?> showBrandEditor(
+Future<int?> showBrandEditor(
   BuildContext context, {
   Brand? brand,
   bool duplicate = false,
@@ -16,7 +16,7 @@ Future<bool?> showBrandEditor(
   final seed = duplicate && brand != null
       ? brandDuplicateSeed(context, brand)
       : null;
-  return showAppFormDialog<bool>(
+  return showAppFormDialog<int>(
     context,
     (_) => MultiBlocProvider(
       providers: [BlocProvider(create: (_) => sl<BrandFormCubit>())],
