@@ -227,6 +227,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   bool _scrollCheckScheduled = false;
   int _scrollCheckGeneration = 0;
   double? _panelPreferredHeight;
+  bool? _panelOpenBelow;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -266,6 +267,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     final currentLayout = _layoutOf(context);
     final previousLayout = _lastLayout;
     _lastLayout = currentLayout;
+    if (previousLayout != null && previousLayout != currentLayout) {
+      _panelOpenBelow = null;
+    }
     if (previousLayout == null ||
         previousLayout == currentLayout ||
         currentLayout == _AppEntityLayout.phone ||
@@ -436,6 +440,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   Future<void> _open() async {
     if (!mounted || _overlayController.isShowing || _opening) return;
     _panelPreferredHeight = null;
+    _panelOpenBelow = null;
     _opening = true;
     try {
       if (_layoutOf(context) != _AppEntityLayout.phone) {
@@ -459,7 +464,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   }
 
   void _closePanel(List<T>? result) {
-    _panelKey.currentState?.resetOpenBelow();
+    _panelOpenBelow = null;
     _panelPreferredHeight = null;
     _outsidePointerDowns.clear();
     _overlayController.hide();
@@ -507,7 +512,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                             top: false,
                             child: Padding(
                               padding: context.ui.padding.all(AppSpacing.md),
-                              child: _panel(initialOpenBelow: false),
+                              child: _panel(),
                             ),
                           ),
                         ),
@@ -541,9 +546,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           final spaceAbove = anchor.top - margin;
           final suggestedOpenBelow =
               spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
-          final panelState = _panelKey.currentState;
-          final openBelow = panelState?.openBelow ?? suggestedOpenBelow;
-          panelState?.lockOpenBelow(openBelow);
+          final openBelow = _panelOpenBelow ?? suggestedOpenBelow;
+          _panelOpenBelow ??= openBelow;
           final availableHeight = math.max(
             0.0,
             openBelow ? spaceBelow : spaceAbove,
@@ -603,7 +607,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                         key: const ValueKey<String>('app-entity-picker-panel'),
                         child: Padding(
                           padding: context.ui.padding.all(AppSpacing.md),
-                          child: _panel(initialOpenBelow: openBelow),
+                          child: _panel(),
                         ),
                       ),
                     ),
@@ -617,14 +621,13 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     );
   }
 
-  Widget _panel({required bool initialOpenBelow}) {
+  Widget _panel() {
     return ValueListenableBuilder<AppEntityPicker<T>>(
       valueListenable: _pickerWidget,
       builder: (context, picker, _) => _AppEntityPanel<T>(
         key: _panelKey,
         picker: picker,
         initialSelected: _selected,
-        initialOpenBelow: initialOpenBelow,
         extraOptions: _extra,
         filterState: _filterState,
         sortId: _sortId,
@@ -834,7 +837,6 @@ class _AppEntityPanel<T> extends StatefulWidget {
     super.key,
     required this.picker,
     required this.initialSelected,
-    required this.initialOpenBelow,
     required this.extraOptions,
     required this.filterState,
     required this.sortId,
@@ -849,7 +851,6 @@ class _AppEntityPanel<T> extends StatefulWidget {
 
   final AppEntityPicker<T> picker;
   final List<T> initialSelected;
-  final bool initialOpenBelow;
   final ValueListenable<List<AppEntityOption<T>>> extraOptions;
   final Map<String, Set<String>> filterState;
   final String? sortId;
@@ -866,20 +867,6 @@ class _AppEntityPanel<T> extends StatefulWidget {
 }
 
 class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
-  bool? _openBelow;
-
-  bool? get openBelow => _openBelow;
-
-  void resetOpenBelow() => _openBelow = null;
-
-  void lockOpenBelow(bool value) => _openBelow ??= value;
-
-  @override
-  void initState() {
-    super.initState();
-    _openBelow = widget.initialOpenBelow;
-  }
-
   late List<T> _draft = List<T>.of(widget.initialSelected);
   late Map<String, Set<String>> _filters = <String, Set<String>>{
     for (final e in widget.filterState.entries) e.key: Set<String>.of(e.value),
