@@ -104,6 +104,30 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     ? null
                     : [
                         AppEntityFilter<int>(
+                          id: 'category_code',
+                          label: ProductWizardKeys.lookupCodeFilter.tr(
+                            context: context,
+                          ),
+                          values: [
+                            AppEntityFilterValue<int>(
+                              id: 'with_code',
+                              label: ProductWizardKeys.lookupHasCode.tr(
+                                context: context,
+                              ),
+                              matches: (option) =>
+                                  option.code?.trim().isNotEmpty ?? false,
+                            ),
+                            AppEntityFilterValue<int>(
+                              id: 'without_code',
+                              label: ProductWizardKeys.lookupWithoutCode.tr(
+                                context: context,
+                              ),
+                              matches: (option) =>
+                                  option.code?.trim().isNotEmpty != true,
+                            ),
+                          ],
+                        ),
+                        AppEntityFilter<int>(
                           id: 'category_level',
                           label: ProductWizardKeys.categoryHierarchyFilter.tr(
                             context: context,
@@ -262,6 +286,56 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 hasMore: lookupState.hasMore,
                 onLoadMore: genders.loadMore,
                 onSearchChanged: genders.searchImmediately,
+                filters: lookupState.hasMore
+                    ? null
+                    : [
+                        AppEntityFilter<int>(
+                          id: 'gender_code',
+                          label: ProductWizardKeys.lookupCodeFilter.tr(
+                            context: context,
+                          ),
+                          values: [
+                            AppEntityFilterValue<int>(
+                              id: 'with_code',
+                              label: ProductWizardKeys.lookupHasCode.tr(
+                                context: context,
+                              ),
+                              matches: (option) =>
+                                  option.code?.trim().isNotEmpty ?? false,
+                            ),
+                            AppEntityFilterValue<int>(
+                              id: 'without_code',
+                              label: ProductWizardKeys.lookupWithoutCode.tr(
+                                context: context,
+                              ),
+                              matches: (option) =>
+                                  option.code?.trim().isNotEmpty != true,
+                            ),
+                          ],
+                        ),
+                      ],
+                sorts: lookupState.hasMore
+                    ? null
+                    : [
+                        AppEntitySort<int>(
+                          id: 'gender_name',
+                          label: ProductWizardKeys.lookupSortName.tr(
+                            context: context,
+                          ),
+                          compare: (a, b) => a.label.toLowerCase().compareTo(
+                            b.label.toLowerCase(),
+                          ),
+                        ),
+                        AppEntitySort<int>(
+                          id: 'gender_code',
+                          label: ProductWizardKeys.lookupSortCode.tr(
+                            context: context,
+                          ),
+                          compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+                            (b.code ?? '').toLowerCase(),
+                          ),
+                        ),
+                      ],
                 onChanged: (values) => wizard.setGenders(values.toSet()),
               ),
               if (addAction(CatalogLookupKind.genders, genders, (value) {
