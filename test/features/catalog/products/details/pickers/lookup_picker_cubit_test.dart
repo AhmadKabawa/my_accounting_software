@@ -15,6 +15,7 @@ void main() {
     final repository = _LookupRepository();
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
       kind: CatalogLookupKind.productTypes,
       selectedIds: {9},
     );
