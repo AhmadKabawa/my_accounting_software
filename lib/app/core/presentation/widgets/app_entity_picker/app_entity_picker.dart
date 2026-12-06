@@ -390,8 +390,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             0.0,
             constraints.maxWidth - margin * 2,
           );
-          final preferredWidth =
-              AppComponentSize.formDialogWidth.of(context);
+          final preferredWidth = AppComponentSize.formDialogWidth.of(context);
           final width = math.min(availableWidth, preferredWidth);
           final left = math.min(
             math.max(anchor.left, margin),
