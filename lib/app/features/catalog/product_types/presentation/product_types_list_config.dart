@@ -134,8 +134,7 @@ get productTypesListConfig => CrudListConfig(
           ),
         ],
   flows: CrudFlowsConfig<ProductType, ProductTypesListCubit>(
-    showEditor: (context, {item, duplicate = false}) =>
-        showProductTypeEditor(context, productType: item, duplicate: duplicate),
+    showEditor: (context, {item, duplicate = false}) async => (await showProductTypeEditor(context, productType: item, duplicate: duplicate)) != null,
     onSaved: (cubit, {required isNew}) =>
         cubit.onProductTypeSaved(isNew: isNew),
     itemLabel: (item) => item.name,
