@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
@@ -48,7 +50,7 @@ void main() {
 
   testWidgets('concurrent creates keep their own persisted IDs', (tester) async {
     late BuildContext appContext;
-    var nextId = 1;
+    final pending = <Completer<int?>>[];
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -63,20 +65,21 @@ void main() {
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
       handlers: {
-        QuickCreateKind.brand: (_) async {
-          final id = nextId++;
-          await Future<void>.delayed(Duration.zero);
-          return id;
+        QuickCreateKind.brand: (_) {
+          final completer = Completer<int?>();
+          pending.add(completer);
+          return completer.future;
         },
       },
     );
 
-    final results = await Future.wait([
-      launcher.launch(QuickCreateKind.brand),
-      launcher.launch(QuickCreateKind.brand),
-    ]);
+    final first = launcher.launch(QuickCreateKind.brand);
+    final second = launcher.launch(QuickCreateKind.brand);
+    expect(pending, hasLength(2));
+    pending[1].complete(2);
+    pending[0].complete(1);
 
-    expect(results, [1, 2]);
+    expect(await Future.wait([first, second]), [1, 2]);
   });
 
   testWidgets('fails closed when no handler is registered', (tester) async {
