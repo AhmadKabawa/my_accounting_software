@@ -399,7 +399,10 @@ void main() {
 
     final option = await addFuture;
     expect(option?.value, 44);
-    expect(cubit.state.items, contains(const CatalogLookup(id: 44, name: 'Type C')));
+    expect(
+      cubit.state.items,
+      contains(const CatalogLookup(id: 44, name: 'Type C')),
+    );
     picker.onChanged([44]);
     expect(changed, const CatalogLookup(id: 44, name: 'Type C'));
   });

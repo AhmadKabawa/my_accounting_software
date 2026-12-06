@@ -106,7 +106,9 @@ void main() {
                 find.text('Central size group with a long name 2'),
                 findsOneWidget,
               );
-              await tester.tap(find.text('Central size group with a long name 2'));
+              await tester.tap(
+                find.text('Central size group with a long name 2'),
+              );
               await tester.pumpAndSettle();
               expect(cubit.state.selectedGroupIds, contains(2));
               expect(

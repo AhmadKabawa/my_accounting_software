@@ -157,22 +157,60 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                       id: 'color_code',
                       label: ProductColorsKeys.codeFilter.tr(context: context),
                       values: [
-                        AppEntityFilterValue<int>(id: 'with_code', label: ProductColorsKeys.withCode.tr(context: context), matches: (option) => option.code?.trim().isNotEmpty ?? false),
-                        AppEntityFilterValue<int>(id: 'without_code', label: ProductColorsKeys.withoutCode.tr(context: context), matches: (option) => option.code?.trim().isNotEmpty != true),
+                        AppEntityFilterValue<int>(
+                          id: 'with_code',
+                          label: ProductColorsKeys.withCode.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              option.code?.trim().isNotEmpty ?? false,
+                        ),
+                        AppEntityFilterValue<int>(
+                          id: 'without_code',
+                          label: ProductColorsKeys.withoutCode.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              option.code?.trim().isNotEmpty != true,
+                        ),
                       ],
                     ),
                     AppEntityFilter<int>(
                       id: 'color_status',
-                      label: ProductColorsKeys.statusFilter.tr(context: context),
+                      label: ProductColorsKeys.statusFilter.tr(
+                        context: context,
+                      ),
                       values: [
-                        AppEntityFilterValue<int>(id: 'active', label: ProductColorsKeys.active.tr(context: context), matches: (option) => option.isActive),
-                        AppEntityFilterValue<int>(id: 'inactive', label: ProductColorsKeys.inactive.tr(context: context), matches: (option) => !option.isActive),
+                        AppEntityFilterValue<int>(
+                          id: 'active',
+                          label: ProductColorsKeys.active.tr(context: context),
+                          matches: (option) => option.isActive,
+                        ),
+                        AppEntityFilterValue<int>(
+                          id: 'inactive',
+                          label: ProductColorsKeys.inactive.tr(
+                            context: context,
+                          ),
+                          matches: (option) => !option.isActive,
+                        ),
                       ],
                     ),
                   ],
                   sorts: [
-                    AppEntitySort<int>(id: 'color_name', label: ProductColorsKeys.sortName.tr(context: context), compare: (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase())),
-                    AppEntitySort<int>(id: 'color_code', label: ProductColorsKeys.sortCode.tr(context: context), compare: (a, b) => (a.code ?? '').toLowerCase().compareTo((b.code ?? '').toLowerCase())),
+                    AppEntitySort<int>(
+                      id: 'color_name',
+                      label: ProductColorsKeys.sortName.tr(context: context),
+                      compare: (a, b) => a.label.toLowerCase().compareTo(
+                        b.label.toLowerCase(),
+                      ),
+                    ),
+                    AppEntitySort<int>(
+                      id: 'color_code',
+                      label: ProductColorsKeys.sortCode.tr(context: context),
+                      compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+                        (b.code ?? '').toLowerCase(),
+                      ),
+                    ),
                   ],
                   onChanged: (values) => onMutate(() {
                     if (values.isEmpty) {

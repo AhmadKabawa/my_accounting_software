@@ -99,36 +99,62 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 hasMore: lookupState.hasMore,
                 onLoadMore: categories.loadMore,
                 onSearchChanged: categories.searchImmediately,
-                filters: lookupState.hasMore ? null : [
-                  AppEntityFilter<int>(
-                    id: 'category_level',
-                    label: ProductBasicKeys.categoryHierarchyFilter.tr(context: context),
-                    values: [
-                      AppEntityFilterValue<int>(
-                        id: 'top_level',
-                        label: ProductBasicKeys.categoryTopLevel.tr(context: context),
-                        matches: (option) => categoryOptions[option.value]?.parentId == null,
-                      ),
-                      AppEntityFilterValue<int>(
-                        id: 'subcategory',
-                        label: ProductBasicKeys.categorySubcategory.tr(context: context),
-                        matches: (option) => categoryOptions[option.value]?.parentId != null,
-                      ),
-                    ],
-                  ),
-                ],
-                sorts: lookupState.hasMore ? null : [
-                  AppEntitySort<int>(
-                    id: 'category_name',
-                    label: ProductBasicKeys.categorySortName.tr(context: context),
-                    compare: (a, b) => a.label.split(' › ').last.toLowerCase().compareTo(b.label.split(' › ').last.toLowerCase()),
-                  ),
-                  AppEntitySort<int>(
-                    id: 'category_path',
-                    label: ProductBasicKeys.categorySortPath.tr(context: context),
-                    compare: (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-                  ),
-                ],
+                filters: lookupState.hasMore
+                    ? null
+                    : [
+                        AppEntityFilter<int>(
+                          id: 'category_level',
+                          label: ProductBasicKeys.categoryHierarchyFilter.tr(
+                            context: context,
+                          ),
+                          values: [
+                            AppEntityFilterValue<int>(
+                              id: 'top_level',
+                              label: ProductBasicKeys.categoryTopLevel.tr(
+                                context: context,
+                              ),
+                              matches: (option) =>
+                                  categoryOptions[option.value]?.parentId ==
+                                  null,
+                            ),
+                            AppEntityFilterValue<int>(
+                              id: 'subcategory',
+                              label: ProductBasicKeys.categorySubcategory.tr(
+                                context: context,
+                              ),
+                              matches: (option) =>
+                                  categoryOptions[option.value]?.parentId !=
+                                  null,
+                            ),
+                          ],
+                        ),
+                      ],
+                sorts: lookupState.hasMore
+                    ? null
+                    : [
+                        AppEntitySort<int>(
+                          id: 'category_name',
+                          label: ProductBasicKeys.categorySortName.tr(
+                            context: context,
+                          ),
+                          compare: (a, b) => a.label
+                              .split(' › ')
+                              .last
+                              .toLowerCase()
+                              .compareTo(
+                                b.label.split(' › ').last.toLowerCase(),
+                              ),
+                        ),
+                        AppEntitySort<int>(
+                          id: 'category_path',
+                          label: ProductBasicKeys.categorySortPath.tr(
+                            context: context,
+                          ),
+                          compare: (a, b) => a.label.toLowerCase().compareTo(
+                            b.label.toLowerCase(),
+                          ),
+                        ),
+                      ],
                 onChanged: (values) {
                   final ids = values.toSet();
                   final names = <int, String>{
