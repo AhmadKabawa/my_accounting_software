@@ -109,7 +109,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                     quickCreateSpec != null &&
                     cubit.quickCreateContract != null
                 ? AppEntityQuickAdd<int>(
-                    label: quickCreateSpec.nameLabelKey,
+                    label: AppKey(quickCreateSpec.nameLabelKey).tr(context: context),
                     onAdd: (dialogContext, name) async {
                       final spec = quickCreateSpec;
                       final contract = cubit.quickCreateContract;

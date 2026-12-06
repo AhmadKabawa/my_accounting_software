@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
@@ -14,6 +16,7 @@ class BasicProductTypeField extends StatelessWidget {
     required this.selectedName,
     required this.enabled,
     required this.readOnly,
+    required this.canQuickAdd,
     required this.onChanged,
   });
 
@@ -22,6 +25,7 @@ class BasicProductTypeField extends StatelessWidget {
   final String? selectedName;
   final bool enabled;
   final bool readOnly;
+  final bool canQuickAdd;
   final ValueChanged<CatalogLookup> onChanged;
 
   @override
@@ -52,6 +56,37 @@ class BasicProductTypeField extends StatelessWidget {
       hasMore: state.hasMore,
       onLoadMore: cubit.loadMore,
       onSearchChanged: readOnly ? null : cubit.searchImmediately,
+      canQuickAdd: canQuickAdd && !readOnly && cubit.quickCreateContract != null,
+      quickAdd: canQuickAdd && !readOnly && cubit.quickCreateContract != null
+          ? AppEntityQuickAdd<int>(
+              label: AppKey(QuickCreateSpecs.productType.nameLabelKey).tr(context: context),
+              onAdd: (dialogContext, name) async {
+                final contract = cubit.quickCreateContract;
+                if (contract == null) return null;
+                final created = await AppQuickCreateDialog.show(
+                  dialogContext,
+                  initialName: name,
+                  titleKey: AppKey(QuickCreateSpecs.productType.titleKey),
+                  nameLabelKey: AppKey(QuickCreateSpecs.productType.nameLabelKey),
+                  codeLabelKey: AppKey(QuickCreateSpecs.productType.codeLabelKey),
+                  onSave: contract.create,
+                );
+                if (created == null) return null;
+                final item = CatalogLookup(
+                  id: created.id,
+                  name: created.name,
+                  code: created.code,
+                );
+                cubit.insertCreated(item);
+                onChanged(item);
+                return AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
+                );
+              },
+            )
+          : null,
       filters: state.hasMore
           ? null
           : [

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -153,6 +155,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedName: state.productTypeName,
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
+              canQuickAdd: sl<AccessCubit>().can(Permissions.masterData.manage),
               onChanged: _changeType,
             ),
             BasicBrandField(
@@ -160,7 +163,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedId: state.brandId,
               selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
-              canQuickAdd: widget.scope.canManage,
+              canQuickAdd: sl<AccessCubit>().can(Permissions.masterData.manage),
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
             ),

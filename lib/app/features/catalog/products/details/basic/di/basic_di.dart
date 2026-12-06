@@ -31,6 +31,10 @@ void registerBasicDi() {
           ? sl<QuickCreateResolver>()
                 .resolve(QuickCreateKeys.brand)
                 .fold((_) => null, (contract) => contract)
+          : params.kind == CatalogLookupKind.productTypes
+          ? sl<QuickCreateResolver>()
+                .resolve(QuickCreateKeys.productType)
+                .fold((_) => null, (contract) => contract)
           : null,
     ),
   );
