@@ -341,7 +341,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           }
           final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
           final margin = context.ui.spacing.sm;
-          final maxPanelHeight = constraints.maxHeight * 0.72;
+          final layout = _layoutOf(context);
+          final isTablet = layout == _AppEntityLayout.tablet;
+          final maxPanelHeight =
+              constraints.maxHeight * (isTablet ? 0.60 : 0.72);
           final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
           final spaceAbove = anchor.top - margin;
           final openBelow =
@@ -357,15 +360,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           );
           final preferredWidth = math.max(
             anchor.width,
-            AppComponentSize.detailsPanelWidth.of(context),
+            AppComponentSize.formDialogWidth.of(context),
           );
-          final width = math.min(
-            availableWidth,
-            math.min(
-              preferredWidth,
-              AppComponentSize.formDialogWidth.of(context),
-            ),
-          );
+          final width = math.min(availableWidth, preferredWidth);
           final left = math.min(
             math.max(anchor.left, margin),
             constraints.maxWidth - width - margin,
