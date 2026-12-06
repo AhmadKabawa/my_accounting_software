@@ -113,8 +113,7 @@ get brandsListConfig => CrudListConfig(
     ),
   ),
   flows: CrudFlowsConfig<Brand, BrandsListCubit>(
-    showEditor: (context, {item, duplicate = false}) =>
-        showBrandEditor(context, brand: item, duplicate: duplicate),
+    showEditor: (context, {item, duplicate = false}) async => (await showBrandEditor(context, brand: item, duplicate: duplicate)) != null,
     onSaved: (cubit, {required isNew}) => cubit.onBrandSaved(isNew: isNew),
     itemLabel: (brand) => brand.name,
     delete: (cubit, brand) => cubit.delete(brand),
