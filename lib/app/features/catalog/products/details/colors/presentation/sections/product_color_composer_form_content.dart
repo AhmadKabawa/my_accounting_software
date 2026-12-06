@@ -39,7 +39,7 @@ class ProductColorComposerFormContent extends StatelessWidget {
   final TextEditingController nameController;
   final List<ProductColorPartDraft> parts;
   final ProductColorsCubit cubit;
-  final VoidCallback onSave;
+  final Future<void> Function() onSave;
   final VoidCallback onMarkDirty;
   final ValueChanged<VoidCallback> onMutate;
   final VoidCallback onSuggestName;
