@@ -8,6 +8,10 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 abstract interface class CatalogLookupRemoteDataSource {
   Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind);
+  Future<ApiResult<List<CatalogLookup>>> getLookupById(
+    CatalogLookupKind kind,
+    int id,
+  );
   Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(
     CatalogLookupKind kind, {
     required bool activeOnly,
@@ -47,6 +51,21 @@ class CatalogLookupRemoteDataSourceImpl
           return CatalogLookup(id: id, name: name);
         }).toList(),
       );
+
+  @override
+  Future<ApiResult<List<CatalogLookup>>> getLookupById(
+    CatalogLookupKind kind,
+    int id,
+  ) => _apiClient.get<List<CatalogLookup>>(
+    AppEndpoint('/rest/v1/${kind.table}'),
+    queryParameters: {
+      'select': _selectFor(kind),
+      'id': 'eq.$id',
+      'limit': '1',
+    },
+    fromJsonList: (rows) =>
+        rows.map((row) => _parseRow(row, kind)).toList(growable: false),
+  );
 
   @override
   Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(
