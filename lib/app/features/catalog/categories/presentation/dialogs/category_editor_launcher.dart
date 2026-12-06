@@ -149,7 +149,9 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
             ),
             isSaving: (value) => value.saving,
             outcome: (effect) => switch (effect) {
-              CategorySavedEffect(:final category) => CrudEditorSuccess(category.id),
+              CategorySavedEffect(:final category) => CrudEditorSuccess(
+                category.id,
+              ),
               CategorySaveFailedEffect(:final messageKey) => CrudEditorFailure(
                 messageKey,
               ),

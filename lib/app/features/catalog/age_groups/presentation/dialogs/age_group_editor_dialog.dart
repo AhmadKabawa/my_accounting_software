@@ -114,7 +114,9 @@ class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
         labels: ageGroupEditorLabels,
         isSaving: (s) => s == AgeGroupFormStatus.saving,
         outcome: (e) => switch (e) {
-          AgeGroupSavedEffect(:final ageGroup) => CrudEditorSuccess(ageGroup.id),
+          AgeGroupSavedEffect(:final ageGroup) => CrudEditorSuccess(
+            ageGroup.id,
+          ),
           AgeGroupSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),

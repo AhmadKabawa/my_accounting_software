@@ -79,7 +79,9 @@ class _PreviewStrip extends StatelessWidget {
       child: percent >= 18
           ? Center(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: context.ui.spacing.xs),
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.ui.spacing.xs,
+                ),
                 child: AppText.raw(
                   label,
                   maxLines: 1,

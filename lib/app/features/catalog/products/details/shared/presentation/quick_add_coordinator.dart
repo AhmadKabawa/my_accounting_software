@@ -24,20 +24,20 @@ class QuickAddCoordinator {
 
   static QuickCreateKind quickCreateKindFor(CatalogLookupKind kind) =>
       switch (kind) {
-    CatalogLookupKind.productTypes => QuickCreateKind.productType,
-    CatalogLookupKind.brands => QuickCreateKind.brand,
-    CatalogLookupKind.categories => QuickCreateKind.category,
-    CatalogLookupKind.colors => QuickCreateKind.color,
-    CatalogLookupKind.countries => QuickCreateKind.country,
-    CatalogLookupKind.genders => QuickCreateKind.gender,
-    CatalogLookupKind.units => QuickCreateKind.unit,
-    CatalogLookupKind.ageGroups => QuickCreateKind.ageGroup,
-    CatalogLookupKind.seasons => QuickCreateKind.season,
-    CatalogLookupKind.collections => QuickCreateKind.collection,
-    CatalogLookupKind.sports => QuickCreateKind.sport,
-    CatalogLookupKind.tags => QuickCreateKind.tag,
-    CatalogLookupKind.materials => QuickCreateKind.material,
-    CatalogLookupKind.fabricTypes => QuickCreateKind.fabricType,
-    CatalogLookupKind.careInstructions => QuickCreateKind.careInstruction,
-  };
+        CatalogLookupKind.productTypes => QuickCreateKind.productType,
+        CatalogLookupKind.brands => QuickCreateKind.brand,
+        CatalogLookupKind.categories => QuickCreateKind.category,
+        CatalogLookupKind.colors => QuickCreateKind.color,
+        CatalogLookupKind.countries => QuickCreateKind.country,
+        CatalogLookupKind.genders => QuickCreateKind.gender,
+        CatalogLookupKind.units => QuickCreateKind.unit,
+        CatalogLookupKind.ageGroups => QuickCreateKind.ageGroup,
+        CatalogLookupKind.seasons => QuickCreateKind.season,
+        CatalogLookupKind.collections => QuickCreateKind.collection,
+        CatalogLookupKind.sports => QuickCreateKind.sport,
+        CatalogLookupKind.tags => QuickCreateKind.tag,
+        CatalogLookupKind.materials => QuickCreateKind.material,
+        CatalogLookupKind.fabricTypes => QuickCreateKind.fabricType,
+        CatalogLookupKind.careInstructions => QuickCreateKind.careInstruction,
+      };
 }

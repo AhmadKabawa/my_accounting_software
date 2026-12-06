@@ -163,9 +163,8 @@ void main() {
                     isSaving: (state) => state == _Status.saving,
                     outcome: (_) => const CrudEditorSuccess(42),
                     onSave: () async => cubit.succeed(),
-                    builder: (context, scope) => TextFormField(
-                      controller: scope.fields['name'],
-                    ),
+                    builder: (context, scope) =>
+                        TextFormField(controller: scope.fields['name']),
                   ),
                 );
               },
@@ -205,9 +204,8 @@ void main() {
                     isSaving: (state) => state == _Status.saving,
                     outcome: (_) => const CrudEditorSuccess(42),
                     onSave: () async => cubit.succeed(),
-                    builder: (context, scope) => TextFormField(
-                      controller: scope.fields['name'],
-                    ),
+                    builder: (context, scope) =>
+                        TextFormField(controller: scope.fields['name']),
                   ),
                 );
               },

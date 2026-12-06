@@ -72,7 +72,9 @@ class _AppFormDialogState extends State<AppFormDialog> {
   Future<void> _requestClose() async {
     if (widget.busy) return;
     if (!widget.dirty) {
-      Navigator.of(context).pop(_AppFormDialogResultScope.cancelResultFor(context));
+      Navigator.of(
+        context,
+      ).pop(_AppFormDialogResultScope.cancelResultFor(context));
       return;
     }
 
@@ -85,7 +87,9 @@ class _AppFormDialogState extends State<AppFormDialog> {
       cancelLabelKey: TemplateKeys.continueEditing,
     );
     if (confirmed && mounted && !widget.busy) {
-      Navigator.of(context).pop(_AppFormDialogResultScope.cancelResultFor(context));
+      Navigator.of(
+        context,
+      ).pop(_AppFormDialogResultScope.cancelResultFor(context));
     }
   }
 
@@ -397,7 +401,8 @@ class _AppFormDialogResultScope extends InheritedWidget {
   final Object? cancelResult;
 
   static Object? cancelResultFor(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<_AppFormDialogResultScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<_AppFormDialogResultScope>();
     return scope == null ? false : scope.cancelResult;
   }
 

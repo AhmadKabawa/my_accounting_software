@@ -51,21 +51,27 @@ void main() {
     await cubit.close();
   });
 
-  test('loadById resolves and selects an item outside the loaded first page', () async {
-    await cubit.load();
-    expect(cubit.state.items.map((item) => item.id), [1]);
+  test(
+    'loadById resolves and selects an item outside the loaded first page',
+    () async {
+      await cubit.load();
+      expect(cubit.state.items.map((item) => item.id), [1]);
 
-    final created = await cubit.loadById(2);
+      final created = await cubit.loadById(2);
 
-    expect(created, const CatalogLookup(id: 2, name: 'Zulu'));
-    expect(cubit.state.items.map((item) => item.id), [1, 2]);
-    expect(cubit.state.selectedIds, contains(2));
-  });
+      expect(created, const CatalogLookup(id: 2, name: 'Zulu'));
+      expect(cubit.state.items.map((item) => item.id), [1, 2]);
+      expect(cubit.state.selectedIds, contains(2));
+    },
+  );
 
-  test('loadById fails closed when the persisted ID cannot be resolved', () async {
-    await cubit.load();
+  test(
+    'loadById fails closed when the persisted ID cannot be resolved',
+    () async {
+      await cubit.load();
 
-    expect(await cubit.loadById(999), isNull);
-    expect(cubit.state.selectedIds, isEmpty);
-  });
+      expect(await cubit.loadById(999), isNull);
+      expect(cubit.state.selectedIds, isEmpty);
+    },
+  );
 }

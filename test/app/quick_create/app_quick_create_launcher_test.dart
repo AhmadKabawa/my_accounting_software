@@ -48,7 +48,9 @@ void main() {
     expect(await launcher.launch(QuickCreateKind.brand), isNull);
   });
 
-  testWidgets('concurrent creates keep their own persisted IDs', (tester) async {
+  testWidgets('concurrent creates keep their own persisted IDs', (
+    tester,
+  ) async {
     late BuildContext appContext;
     final pending = <Completer<int?>>[];
     await tester.pumpWidget(

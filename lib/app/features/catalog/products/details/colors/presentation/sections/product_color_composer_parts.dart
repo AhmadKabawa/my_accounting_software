@@ -87,4 +87,3 @@ Color _textColorOn(BuildContext context, String? hex) {
       ? Theme.of(context).colorScheme.onSurface
       : Theme.of(context).colorScheme.onInverseSurface;
 }
-
