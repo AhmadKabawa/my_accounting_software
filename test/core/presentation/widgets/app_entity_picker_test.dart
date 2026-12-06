@@ -1043,7 +1043,10 @@ void main() {
     final fieldAfter = tester.getTopLeft(field);
     expect(fieldAfter.dy, lessThan(fieldBefore.dy));
     expect(panelAfter.dy, lessThan(panelBefore.dy));
-    expect(panelAfter.dy - fieldAfter.dy, closeTo(panelBefore.dy - fieldBefore.dy, 1));
+    expect(
+      panelAfter.dy - fieldAfter.dy,
+      closeTo(panelBefore.dy - fieldBefore.dy, 1),
+    );
 
     outerController.jumpTo(700);
     await tester.pumpAndSettle();
@@ -1051,5 +1054,4 @@ void main() {
     expect(selected, isNull);
     expect(tester.takeException(), isNull);
   });
-
 }
