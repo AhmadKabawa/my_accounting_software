@@ -120,6 +120,9 @@ enum ProductColorsKeys implements AppKey {
     ar: 'أضف أجزاءً مستقلة، ويجب أن يساوي مجموع كل جزء 100%.',
     en: 'Add independent parts; each part must total 100%.',
   ),
+  addColor(ar: 'إضافة لون', en: 'Add color'),
+  duplicateColor(ar: 'تكرار', en: 'Duplicate'),
+  copyNameSuffix(ar: 'نسخة', en: 'copy'),
   retry(ar: 'إعادة المحاولة', en: 'Retry');
 
   const ProductColorsKeys({required this.ar, required this.en});

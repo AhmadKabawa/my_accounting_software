@@ -92,21 +92,22 @@ class ProductColorPreviewBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final multi = parts.length > 1;
+    final partWord = ProductColorsKeys.partNumber.tr(context: context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final part in parts) ...[
+        for (var i = 0; i < parts.length; i++) ...[
           if (multi)
             Padding(
               padding: EdgeInsets.only(bottom: ui.spacing.xs),
               child: AppText.raw(
-                part.nameController.text.trim().isEmpty
-                    ? '—'
-                    : part.nameController.text.trim(),
+                parts[i].nameController.text.trim().isEmpty
+                    ? '$partWord ${i + 1}'
+                    : parts[i].nameController.text.trim(),
                 type: AppTextType.labelSmall,
               ),
             ),
-          _PreviewStrip(part: part),
+          _PreviewStrip(part: parts[i]),
           SizedBox(height: ui.spacing.sm),
         ],
       ],
@@ -221,7 +222,6 @@ class ProductColorPartCard extends StatelessWidget {
     final ui = context.ui;
     final part = parts[index];
     final multi = parts.length > 1;
-    final showName = multi || part.nameController.text.isNotEmpty;
     return Container(
       padding: EdgeInsets.all(ui.spacing.md),
       decoration: BoxDecoration(
@@ -231,25 +231,24 @@ class ProductColorPartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (showName)
-            Row(
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    controller: part.nameController,
-                    labelKey: ProductColorsKeys.partNameLabel,
-                    enabled: _editable,
-                    onChanged: (_) => onMutate(() {}),
-                  ),
+          Row(
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: part.nameController,
+                  labelKey: ProductColorsKeys.partNameLabel,
+                  enabled: _editable,
+                  onChanged: (_) => onMutate(() {}),
                 ),
-                if (multi)
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: _editable ? () => _removePart(index) : null,
-                  ),
-              ],
-            ),
-          if (showName) SizedBox(height: ui.spacing.sm),
+              ),
+              if (multi)
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: _editable ? () => _removePart(index) : null,
+                ),
+            ],
+          ),
+          SizedBox(height: ui.spacing.sm),
           for (var c = 0; c < part.components.length; c++) ...[
             ProductColorComponentRow(
               parts: parts,

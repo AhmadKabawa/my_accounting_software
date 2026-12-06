@@ -23,12 +23,20 @@ class ProductColorComposerDialog extends StatefulWidget {
     required this.cubit,
     required this.canManage,
     this.initial,
+    this.template,
     this.composite = false,
   });
 
   final ProductColorsCubit cubit;
   final bool canManage;
+
+  /// Existing color being edited. Null when creating.
   final ProductColor? initial;
+
+  /// Existing color to copy from. Creates a new color with the same parts,
+  /// colors and percentages, which the user then changes.
+  final ProductColor? template;
+
   final bool composite;
 
   @override
@@ -46,17 +54,19 @@ class _ProductColorComposerDialogState
   bool _busy = false;
   AppKey? _errorKey;
   String? _lastSuggestedName;
+  bool _seededCopyName = false;
 
   @override
   void initState() {
     super.initState();
     final initial = widget.initial;
+    final source = initial ?? widget.template;
     _editing = initial != null;
     _tempId =
         initial?.tempId ??
         (initial == null ? widget.cubit.createTempId() : null);
     _nameController = TextEditingController(text: initial?.name ?? '');
-    _parts = initial == null
+    _parts = source == null
         ? [
             ProductColorPartDraft(
               components: widget.composite
@@ -71,18 +81,28 @@ class _ProductColorComposerDialogState
             ),
           ]
         : [
-            for (final part in initial.parts)
+            for (final part in source.parts)
               ProductColorPartDraft(
                 name: part.partName,
                 components: [
                   for (final component in part.components)
-                    ProductColorComponentDraft.fromComponent(
-                      component,
-                      widget.cubit.state.references,
-                    ),
+                    _draftFrom(component, asCopy: widget.template != null),
                 ],
               ),
           ];
+  }
+
+  ProductColorComponentDraft _draftFrom(
+    ProductColorComponent component, {
+    required bool asCopy,
+  }) {
+    final draft = ProductColorComponentDraft.fromComponent(
+      component,
+      widget.cubit.state.references,
+    );
+    // A copy is a new link, so historical inactive preservation does not apply.
+    if (asCopy) draft.original = null;
+    return draft;
   }
 
   @override
@@ -175,6 +195,16 @@ class _ProductColorComposerDialogState
       widget.cubit.update(color);
     }
     if (mounted) Navigator.of(context).pop(true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final template = widget.template;
+    if (_seededCopyName || template == null) return;
+    _seededCopyName = true;
+    final suffix = ProductColorsKeys.copyNameSuffix.tr(context: context);
+    _nameController.text = '${template.name} ($suffix)';
   }
 
   @override
