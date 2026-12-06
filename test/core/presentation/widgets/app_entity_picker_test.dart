@@ -86,6 +86,37 @@ void main() {
     );
   });
 
+  testWidgets('desktop single selection commits and closes the overlay', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    List<int>? selected;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'One')],
+            label: 'Desktop picker',
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Desktop picker').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One').last);
+    await tester.pumpAndSettle();
+
+    expect(selected, [1]);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
+  });
+
   testWidgets('desktop overlay keeps the background interactive', (
     tester,
   ) async {
