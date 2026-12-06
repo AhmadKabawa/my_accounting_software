@@ -983,6 +983,77 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('quick add toolbar action is permission gated and responsive', (
+    tester,
+  ) async {
+    final sizes = [
+      const Size(390, 844),
+      const Size(800, 1000),
+      const Size(1280, 900),
+    ];
+    for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+      for (final size in sizes) {
+        setScreenSize(tester, size);
+        List<int>? selected;
+        await tester.pumpWidget(
+          buildTestApp(
+            direction: direction,
+            home: Scaffold(
+              body: AppEntityPicker<int>(
+                options: const [],
+                loadError: 'Load failed',
+                quickAdd: AppEntityQuickAdd<int>(
+                  label: 'Add brand',
+                  onAdd: (context, name) async =>
+                      const AppEntityOption<int>(value: 42, label: 'Created'),
+                ),
+                canQuickAdd: true,
+                onChanged: (values) => selected = values,
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byType(InkWell).first);
+        await tester.pumpAndSettle();
+        final addButton = find.byTooltip('Add brand');
+        expect(addButton, findsOneWidget);
+        expect(find.bySemanticsLabel('Add brand'), findsOneWidget);
+        await tester.tap(addButton);
+        await tester.pumpAndSettle();
+        expect(selected, [42]);
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
+  testWidgets('quick add toolbar action is hidden without manage permission', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(900, 1000));
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [],
+            loadError: 'Load failed',
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add brand',
+              onAdd: (context, name) async =>
+                  const AppEntityOption<int>(value: 42, label: 'Created'),
+            ),
+            canQuickAdd: false,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Add brand'), findsNothing);
+  });
+
   testWidgets('overlay follows nested outer scrollable and closes offscreen', (
     tester,
   ) async {
