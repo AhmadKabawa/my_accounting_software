@@ -122,6 +122,14 @@ class _ColorPaletteContent extends StatelessWidget {
                         initial: color,
                       ),
                     ),
+                    onDuplicate: () => showAppFormDialog<bool>(
+                      context,
+                      (_) => ProductColorComposerDialog(
+                        cubit: context.read<ProductColorsCubit>(),
+                        canManage: canManage,
+                        template: color,
+                      ),
+                    ),
                     onRemove: () =>
                         context.read<ProductColorsCubit>().remove(color),
                   ),
@@ -166,39 +174,18 @@ class _AddColorActions extends StatelessWidget {
             state.status != ProductColorsLoadStatus.loading &&
             state.status != ProductColorsLoadStatus.initial &&
             state.status != ProductColorsLoadStatus.error;
-        return Wrap(
-          spacing: context.ui.spacing.sm,
-          runSpacing: context.ui.spacing.sm,
-          children: [
-            AppButton(
-              ProductColorsKeys.addSimpleColor,
-              icon: AppIcons.add,
-              onPressed: enabled
-                  ? () => showAppFormDialog<bool>(
-                      context,
-                      (_) => ProductColorComposerDialog(
-                        cubit: context.read<ProductColorsCubit>(),
-                        canManage: canManage,
-                      ),
-                    )
-                  : null,
-            ),
-            AppButton(
-              ProductColorsKeys.addCompositeColor,
-              variant: AppButtonVariant.secondary,
-              icon: AppIcons.add,
-              onPressed: enabled
-                  ? () => showAppFormDialog<bool>(
-                      context,
-                      (_) => ProductColorComposerDialog(
-                        cubit: context.read<ProductColorsCubit>(),
-                        canManage: canManage,
-                        composite: true,
-                      ),
-                    )
-                  : null,
-            ),
-          ],
+        return AppButton(
+          ProductColorsKeys.addColor,
+          icon: AppIcons.add,
+          onPressed: enabled
+              ? () => showAppFormDialog<bool>(
+                  context,
+                  (_) => ProductColorComposerDialog(
+                    cubit: context.read<ProductColorsCubit>(),
+                    canManage: canManage,
+                  ),
+                )
+              : null,
         );
       },
     );
