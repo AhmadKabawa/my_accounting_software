@@ -16,7 +16,7 @@ class QuickAddCoordinator {
     if (!canManage) return null;
     final quickKind = quickCreateKindFor(kind);
     final currentLauncher = launcher;
-    if (quickKind == null || currentLauncher == null) return null;
+    if (currentLauncher == null) return null;
     final id = await currentLauncher.launch(quickKind);
     if (id != null) await refreshAfterReturn();
     return id;
