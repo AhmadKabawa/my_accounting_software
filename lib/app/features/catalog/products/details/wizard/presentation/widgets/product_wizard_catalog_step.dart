@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_lookup_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
@@ -95,7 +93,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     lookupState.status == LookupPickerStatus.loadingMore,
                 loadError: lookupState.status == LookupPickerStatus.error
                     ? (lookupState.failure?.messageKey ??
-                              PickersKeys.loadFailed)
+                              ProductWizardKeys.lookupLoadFailed)
                           .tr(context: context)
                     : null,
                 onRetry: state.isBusy ? null : categories.retry,
@@ -107,13 +105,13 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     : [
                         AppEntityFilter<int>(
                           id: 'category_level',
-                          label: ProductLookupKeys.categoryHierarchyFilter.tr(
+                          label: ProductWizardKeys.categoryHierarchyFilter.tr(
                             context: context,
                           ),
                           values: [
                             AppEntityFilterValue<int>(
                               id: 'top_level',
-                              label: ProductLookupKeys.categoryTopLevel.tr(
+                              label: ProductWizardKeys.categoryTopLevel.tr(
                                 context: context,
                               ),
                               matches: (option) =>
@@ -122,7 +120,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                             ),
                             AppEntityFilterValue<int>(
                               id: 'subcategory',
-                              label: ProductLookupKeys.categorySubcategory.tr(
+                              label: ProductWizardKeys.categorySubcategory.tr(
                                 context: context,
                               ),
                               matches: (option) =>
@@ -137,7 +135,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                     : [
                         AppEntitySort<int>(
                           id: 'category_name',
-                          label: ProductLookupKeys.categorySortName.tr(
+                          label: ProductWizardKeys.categorySortName.tr(
                             context: context,
                           ),
                           compare: (a, b) => a.label
@@ -150,7 +148,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                         ),
                         AppEntitySort<int>(
                           id: 'category_path',
-                          label: ProductLookupKeys.categorySortPath.tr(
+                          label: ProductWizardKeys.categorySortPath.tr(
                             context: context,
                           ),
                           compare: (a, b) => a.label.toLowerCase().compareTo(
@@ -189,7 +187,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: AppButton(
-                    PickersKeys.retry,
+                    ProductWizardKeys.lookupRetry,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.text,
                     onPressed: state.isBusy ? null : categories.retry,
