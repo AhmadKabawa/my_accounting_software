@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/foundation/quick_create/quick_creat
 class _FakeQuickCreateLauncher implements QuickCreateLauncher {
   QuickCreateKind? lastKind;
   @override
-  Future<int?> launch(QuickCreateKind kind) async {
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async {
     lastKind = kind;
     return 42;
   }

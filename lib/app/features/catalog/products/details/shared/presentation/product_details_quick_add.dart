@@ -13,7 +13,7 @@ class ProductDetailsQuickAdd {
     required CatalogLookupKind kind,
     required LookupPickerCubit cubit,
   }) {
-    if (!canManage || isBusy || !sl.isRegistered<QuickCreateLauncher>()) {
+    if (!canManage || !sl.isRegistered<QuickCreateLauncher>()) {
       return null;
     }
     final coordinator = QuickAddCoordinator(
@@ -23,8 +23,9 @@ class ProductDetailsQuickAdd {
     );
     return AppEntityQuickAdd<int>(
       label: label,
+      enabled: !isBusy,
       onAdd: (context, name) async {
-        final id = await coordinator.add(kind);
+        final id = await coordinator.add(kind, initialName: name);
         if (id == null) return null;
         // Resolve by the persisted ID, not the currently loaded page.
         // A new row can sort outside page one after the editor saves it.

@@ -20,6 +20,7 @@ class BrandEditorDialog extends StatefulWidget {
     super.key,
     this.brand,
     this.seed,
+    this.initialName,
     required this.logoUploader,
     this.logoPicker,
     this.logoDropTargetAdapter,
@@ -28,6 +29,7 @@ class BrandEditorDialog extends StatefulWidget {
 
   final Brand? brand;
   final BrandDraft? seed;
+  final String? initialName;
   final ImageUploader logoUploader;
   final ImagePickerPort? logoPicker;
   final FileDropTargetAdapter? logoDropTargetAdapter;
@@ -60,7 +62,12 @@ class _BrandEditorDialogState extends State<BrandEditorDialog> {
     _slugTouched = brand != null;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': seed?.name ?? brand?.name ?? '',
+        'name':
+            seed?.name ??
+            brand?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'slug': seed?.slug ?? brand?.slug ?? '',
         'logo': seed?.logo ?? brand?.logo ?? '',
         'description': seed?.description ?? brand?.description ?? '',

@@ -8,7 +8,7 @@ class _FakeLauncher implements QuickCreateLauncher {
   int calls = 0;
 
   @override
-  Future<int?> launch(QuickCreateKind kind) async {
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async {
     calls++;
     lastKind = kind;
     return result;

@@ -44,7 +44,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
   bool get _canManageMasterData =>
       !widget.scope.readOnly &&
       sl.isRegistered<AccessCubit>() &&
-      sl<AccessCubit>().can(Permissions.masterData.manage);
+      sl<AccessCubit>().can(Permissions.catalog.manage);
 
   @override
   void initState() {

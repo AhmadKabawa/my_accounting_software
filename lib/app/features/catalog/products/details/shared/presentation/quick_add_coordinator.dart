@@ -12,12 +12,15 @@ class QuickAddCoordinator {
   final QuickCreateLauncher? launcher;
   final Future<void> Function() refreshAfterReturn;
 
-  Future<int?> add(CatalogLookupKind kind) async {
+  Future<int?> add(CatalogLookupKind kind, {String? initialName}) async {
     if (!canManage) return null;
     final quickKind = quickCreateKindFor(kind);
     final currentLauncher = launcher;
     if (currentLauncher == null) return null;
-    final id = await currentLauncher.launch(quickKind);
+    final id = await currentLauncher.launch(
+      quickKind,
+      initialName: initialName,
+    );
     if (id != null) await refreshAfterReturn();
     return id;
   }

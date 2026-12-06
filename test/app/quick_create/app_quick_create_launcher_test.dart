@@ -21,7 +21,7 @@ void main() {
 
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
-      handlers: {QuickCreateKind.brand: (_) async => 42},
+      handlers: {QuickCreateKind.brand: (_, __) async => 42},
     );
 
     expect(await launcher.launch(QuickCreateKind.brand), 42);
@@ -42,7 +42,7 @@ void main() {
 
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
-      handlers: {QuickCreateKind.brand: (_) async => null},
+      handlers: {QuickCreateKind.brand: (_, __) async => null},
     );
 
     expect(await launcher.launch(QuickCreateKind.brand), isNull);
@@ -67,7 +67,7 @@ void main() {
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
       handlers: {
-        QuickCreateKind.brand: (_) {
+        QuickCreateKind.brand: (_, __) {
           final completer = Completer<int?>();
           pending.add(completer);
           return completer.future;

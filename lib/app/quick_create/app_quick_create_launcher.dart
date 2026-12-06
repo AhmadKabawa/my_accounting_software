@@ -16,7 +16,8 @@ import 'package:accounting_software/app/features/catalog/sports/presentation/dia
 import 'package:accounting_software/app/features/catalog/tags/presentation/dialogs/tag_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/dialogs/unit_editor_launcher.dart';
 
-typedef QuickCreateDialogHandler = Future<int?> Function(BuildContext context);
+typedef QuickCreateDialogHandler =
+    Future<int?> Function(BuildContext context, String? initialName);
 
 /// Application composition adapter for the Core quick-create contract.
 ///
@@ -34,22 +35,33 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
 
   static final Map<QuickCreateKind, QuickCreateDialogHandler> _defaultHandlers =
       {
-        QuickCreateKind.productType: (context) =>
+        QuickCreateKind.productType: (context, initialName) =>
             showProductTypeEditor(context),
-        QuickCreateKind.brand: (context) => showBrandEditor(context),
-        QuickCreateKind.category: (context) => showCategoryEditor(context),
-        QuickCreateKind.color: (context) => showColorEditor(context),
-        QuickCreateKind.country: (context) => showCountryEditor(context),
-        QuickCreateKind.gender: (context) => showGenderEditor(context),
-        QuickCreateKind.unit: (context) => showUnitEditor(context),
-        QuickCreateKind.ageGroup: (context) => showAgeGroupEditor(context),
-        QuickCreateKind.season: (context) => showSeasonEditor(context),
-        QuickCreateKind.collection: (context) => showCollectionEditor(context),
-        QuickCreateKind.sport: (context) => showSportEditor(context),
-        QuickCreateKind.tag: (context) => showTagEditor(context),
-        QuickCreateKind.material: (context) => showMaterialEditor(context),
-        QuickCreateKind.fabricType: (context) => showFabricTypeEditor(context),
-        QuickCreateKind.careInstruction: (context) =>
+        QuickCreateKind.brand: (context, initialName) =>
+            showBrandEditor(context, initialName: initialName),
+        QuickCreateKind.category: (context, initialName) =>
+            showCategoryEditor(context),
+        QuickCreateKind.color: (context, initialName) =>
+            showColorEditor(context),
+        QuickCreateKind.country: (context, initialName) =>
+            showCountryEditor(context),
+        QuickCreateKind.gender: (context, initialName) =>
+            showGenderEditor(context),
+        QuickCreateKind.unit: (context, initialName) => showUnitEditor(context),
+        QuickCreateKind.ageGroup: (context, initialName) =>
+            showAgeGroupEditor(context),
+        QuickCreateKind.season: (context, initialName) =>
+            showSeasonEditor(context),
+        QuickCreateKind.collection: (context, initialName) =>
+            showCollectionEditor(context),
+        QuickCreateKind.sport: (context, initialName) =>
+            showSportEditor(context),
+        QuickCreateKind.tag: (context, initialName) => showTagEditor(context),
+        QuickCreateKind.material: (context, initialName) =>
+            showMaterialEditor(context),
+        QuickCreateKind.fabricType: (context, initialName) =>
+            showFabricTypeEditor(context),
+        QuickCreateKind.careInstruction: (context, initialName) =>
             showCareInstructionEditor(context),
       };
 
@@ -57,12 +69,12 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
       _defaultHandlers.containsKey(kind);
 
   @override
-  Future<int?> launch(QuickCreateKind kind) async {
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async {
     final context = contextProvider();
     final handler = _handlers[kind];
     if (context == null || !context.mounted || handler == null) return null;
     try {
-      final id = await handler(context);
+      final id = await handler(context, initialName);
       return id != null && id > 0 ? id : null;
     } catch (_) {
       return null;

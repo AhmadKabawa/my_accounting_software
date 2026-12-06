@@ -70,7 +70,8 @@ class _QuickCreateContract implements QuickCreateContract {
 
 class _QuickCreateLauncher implements QuickCreateLauncher {
   @override
-  Future<int?> launch(QuickCreateKind kind) async => null;
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async =>
+      null;
 }
 
 class _CatalogLookupRepository implements CatalogLookupRepository {

@@ -78,7 +78,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   bool get _canManageMasterData =>
       !widget.scope.readOnly &&
       sl.isRegistered<AccessCubit>() &&
-      sl<AccessCubit>().can(Permissions.masterData.manage);
+      sl<AccessCubit>().can(Permissions.catalog.manage);
 
   CatalogLookup? _selected(List<CatalogLookup> items, int? id, String? name) {
     if (id == null) return null;

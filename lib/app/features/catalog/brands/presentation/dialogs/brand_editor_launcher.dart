@@ -12,6 +12,7 @@ Future<int?> showBrandEditor(
   BuildContext context, {
   Brand? brand,
   bool duplicate = false,
+  String? initialName,
 }) {
   final seed = duplicate && brand != null
       ? brandDuplicateSeed(context, brand)
@@ -23,6 +24,7 @@ Future<int?> showBrandEditor(
       child: BrandEditorDialog(
         brand: duplicate ? null : brand,
         seed: seed,
+        initialName: initialName,
         duplicate: duplicate,
         logoUploader: sl<UploadBrandLogoUseCase>().call,
       ),

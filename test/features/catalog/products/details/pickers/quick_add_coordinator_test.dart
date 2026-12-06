@@ -169,5 +169,6 @@ class _Launcher implements QuickCreateLauncher {
   _Launcher(this.onLaunch);
   final Future<int?> Function(QuickCreateKind kind) onLaunch;
   @override
-  Future<int?> launch(QuickCreateKind kind) => onLaunch(kind);
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) =>
+      onLaunch(kind);
 }

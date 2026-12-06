@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 
 /// Brand quick-create is owned by this field; selection remains owned by the
 /// product header section through [onChanged].
@@ -37,82 +36,22 @@ class BasicBrandField extends StatelessWidget {
         final loading =
             state.status == LookupPickerStatus.loading ||
             state.status == LookupPickerStatus.loadingMore;
-        final quickAdd = ProductDetailsQuickAdd.quickAdd(
-          label: ProductBasicKeys.quickAddBrandLabel.tr(context: context),
-          canManage: canQuickAdd && !readOnly,
-          isBusy: loading,
-          kind: CatalogLookupKind.brands,
+        return LookupPickerField(
+          spec: LookupFieldSpec(
+            kind: CatalogLookupKind.brands,
+            labelKey: ProductBasicKeys.brandLabel,
+            quickAddLabelKey: ProductBasicKeys.quickAddBrandLabel,
+          ),
           cubit: cubit,
-        );
-        return AppEntityPicker<int>(
-          options: _options(context, state.items),
-          selectionMode: AppEntitySelectionMode.single,
-          selected: selectedId == null ? null : <int>[selectedId!],
-          label: ProductBasicKeys.brandLabel.tr(context: context),
+          value: selectedId == null ? const [] : [selectedId!],
           readOnly: readOnly,
-          clearable: true,
-          isLoading:
-              state.status == LookupPickerStatus.loading ||
-              state.status == LookupPickerStatus.loadingMore,
-          loadError: state.failure?.messageKey.tr(context: context),
-          onRetry: readOnly ? null : cubit.retry,
-          hasMore: state.hasMore,
-          onLoadMore: cubit.loadMore,
-          onSearchChanged: readOnly ? null : cubit.searchImmediately,
-          canQuickAdd: quickAdd != null,
-          quickAdd: quickAdd,
-          filters: state.hasMore
-              ? null
-              : <AppEntityFilter<int>>[
-                  AppEntityFilter<int>(
-                    id: 'brand_code',
-                    label: ProductBasicKeys.brandCodeFilter.tr(
-                      context: context,
-                    ),
-                    values: <AppEntityFilterValue<int>>[
-                      AppEntityFilterValue<int>(
-                        id: 'with_code',
-                        label: ProductBasicKeys.brandHasCode.tr(
-                          context: context,
-                        ),
-                        matches: (option) =>
-                            option.code?.trim().isNotEmpty ?? false,
-                      ),
-                      AppEntityFilterValue<int>(
-                        id: 'without_code',
-                        label: ProductBasicKeys.brandWithoutCode.tr(
-                          context: context,
-                        ),
-                        matches: (option) =>
-                            option.code?.trim().isNotEmpty != true,
-                      ),
-                    ],
-                  ),
-                ],
-          sorts: state.hasMore
-              ? null
-              : <AppEntitySort<int>>[
-                  AppEntitySort<int>(
-                    id: 'brand_name',
-                    label: ProductBasicKeys.brandSortName.tr(context: context),
-                    compare: (a, b) =>
-                        a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-                  ),
-                  AppEntitySort<int>(
-                    id: 'brand_code',
-                    label: ProductBasicKeys.brandSortCode.tr(context: context),
-                    compare: (a, b) {
-                      final byCode = (a.code ?? '').toLowerCase().compareTo(
-                        (b.code ?? '').toLowerCase(),
-                      );
-                      return byCode != 0
-                          ? byCode
-                          : a.label.toLowerCase().compareTo(
-                              b.label.toLowerCase(),
-                            );
-                    },
-                  ),
-                ],
+          canManage: canQuickAdd,
+          enabled: !loading,
+          fallbackNames: selectedId == null
+              ? const <int, String>{}
+              : selectedName == null
+              ? const <int, String>{}
+              : <int, String>{selectedId!: selectedName!},
           onChanged: (values) {
             final id = values.isEmpty ? null : values.first;
             // The picker route may outlive the build that opened it. Resolve
@@ -122,27 +61,6 @@ class BasicBrandField extends StatelessWidget {
         );
       },
     );
-  }
-
-  List<AppEntityOption<int>> _options(
-    BuildContext context,
-    List<CatalogLookup> items,
-  ) {
-    final options = <AppEntityOption<int>>[
-      for (final item in items)
-        AppEntityOption<int>(value: item.id, label: item.name, code: item.code),
-    ];
-    final id = selectedId;
-    final inItems = id != null && items.any((item) => item.id == id);
-    if (id != null && !inItems) {
-      options.add(
-        AppEntityOption<int>(
-          value: id,
-          label: selectedName ?? CommonKeys.noValue.tr(context: context),
-        ),
-      );
-    }
-    return options;
   }
 
   CatalogLookup? _lookupFor(

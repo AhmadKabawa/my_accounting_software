@@ -66,7 +66,7 @@ class _Launcher implements QuickCreateLauncher {
   final Completer<int?>? pending;
 
   @override
-  Future<int?> launch(QuickCreateKind kind) async =>
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async =>
       pending == null ? id : await pending!.future;
 }
 

@@ -21,5 +21,5 @@ enum QuickCreateKind {
 abstract interface class QuickCreateLauncher {
   /// Opens the full feature editor for [kind] and returns its persisted ID.
   /// Returns null when the dialog is cancelled or the creation is unavailable.
-  Future<int?> launch(QuickCreateKind kind);
+  Future<int?> launch(QuickCreateKind kind, {String? initialName});
 }
