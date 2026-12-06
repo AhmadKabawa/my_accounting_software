@@ -872,6 +872,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   String _query = '';
   Timer? _debounce;
   bool _filtersOpen = false;
+  bool _quickAddBusy = false;
   List<AppEntityOption<T>>? _cachedBase;
   List<AppEntityOption<T>>? _cachedExtra;
   List<AppEntityOption<T>>? _cachedAll;
@@ -1025,7 +1026,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         Semantics(
           label: _picker.quickAdd!.label,
           button: true,
-          enabled: true,
+          enabled: !_quickAddBusy,
           child: IconButton(
             constraints: BoxConstraints.tightFor(
               width: AppComponentSize.hitArea.of(context),
@@ -1033,7 +1034,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             ),
             tooltip: _picker.quickAdd!.label,
             icon: const AppIcon(AppIcons.add),
-            onPressed: _quickAdd,
+            onPressed: _quickAddBusy ? null : _quickAdd,
           ),
         ),
       if (filters.isNotEmpty)
@@ -1514,7 +1515,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Future<void> _quickAdd() async {
     final quickAdd = _picker.quickAdd;
-    if (quickAdd == null || !_canQuickAdd) return;
+    if (quickAdd == null || !_canQuickAdd || _quickAddBusy) return;
+    setState(() => _quickAddBusy = true);
     final name = _query.trim();
     widget.onQuickAddOpenChanged(true);
     try {
@@ -1531,6 +1533,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       }
       _clearQuery();
     } finally {
+      if (mounted) setState(() => _quickAddBusy = false);
       widget.onQuickAddOpenChanged(false);
     }
   }
