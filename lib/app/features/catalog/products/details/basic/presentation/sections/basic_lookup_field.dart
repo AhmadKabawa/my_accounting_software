@@ -41,89 +41,89 @@ class BasicLookupField extends StatelessWidget {
               value!.id: value!,
           };
           return AppEntityPicker<int>(
-                options: [
-                  for (final item in options.values)
-                    AppEntityOption<int>(
-                      value: item.id,
-                      label: item.name,
-                      code: item.code,
+            options: [
+              for (final item in options.values)
+                AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
+                ),
+            ],
+            selectionMode: AppEntitySelectionMode.single,
+            quickAdd: quickAdd,
+            canQuickAdd: quickAdd != null,
+            selected: value == null ? const [] : [value!.id],
+            label: labelKey.tr(context: context),
+            enabled: enabled,
+            readOnly: readOnly,
+            clearable: clearable,
+            isLoading:
+                state.status == LookupPickerStatus.loading ||
+                state.status == LookupPickerStatus.loadingMore,
+            loadError: state.failure?.messageKey.tr(context: context),
+            onRetry: readOnly ? null : cubit.retry,
+            hasMore: state.hasMore,
+            onLoadMore: cubit.loadMore,
+            onSearchChanged: readOnly ? null : cubit.searchImmediately,
+            filters: state.hasMore
+                ? null
+                : [
+                    AppEntityFilter<int>(
+                      id: 'lookup_code',
+                      label: ProductBasicKeys.lookupCodeFilter.tr(
+                        context: context,
+                      ),
+                      values: [
+                        AppEntityFilterValue<int>(
+                          id: 'with_code',
+                          label: ProductBasicKeys.lookupHasCode.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              option.code?.trim().isNotEmpty ?? false,
+                        ),
+                        AppEntityFilterValue<int>(
+                          id: 'without_code',
+                          label: ProductBasicKeys.lookupWithoutCode.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              option.code?.trim().isNotEmpty != true,
+                        ),
+                      ],
                     ),
-                ],
-                selectionMode: AppEntitySelectionMode.single,
-                quickAdd: quickAdd,
-                canQuickAdd: quickAdd != null,
-                selected: value == null ? const [] : [value!.id],
-                label: labelKey.tr(context: context),
-                enabled: enabled,
-                readOnly: readOnly,
-                clearable: clearable,
-                isLoading:
-                    state.status == LookupPickerStatus.loading ||
-                    state.status == LookupPickerStatus.loadingMore,
-                loadError: state.failure?.messageKey.tr(context: context),
-                onRetry: readOnly ? null : cubit.retry,
-                hasMore: state.hasMore,
-                onLoadMore: cubit.loadMore,
-                onSearchChanged: readOnly ? null : cubit.searchImmediately,
-                filters: state.hasMore
-                    ? null
-                    : [
-                        AppEntityFilter<int>(
-                          id: 'lookup_code',
-                          label: ProductBasicKeys.lookupCodeFilter.tr(
-                            context: context,
-                          ),
-                          values: [
-                            AppEntityFilterValue<int>(
-                              id: 'with_code',
-                              label: ProductBasicKeys.lookupHasCode.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  option.code?.trim().isNotEmpty ?? false,
-                            ),
-                            AppEntityFilterValue<int>(
-                              id: 'without_code',
-                              label: ProductBasicKeys.lookupWithoutCode.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  option.code?.trim().isNotEmpty != true,
-                            ),
-                          ],
-                        ),
-                      ],
-                sorts: state.hasMore
-                    ? null
-                    : [
-                        AppEntitySort<int>(
-                          id: 'lookup_name',
-                          label: ProductBasicKeys.lookupSortName.tr(
-                            context: context,
-                          ),
-                          compare: (a, b) => a.label.toLowerCase().compareTo(
-                            b.label.toLowerCase(),
-                          ),
-                        ),
-                        AppEntitySort<int>(
-                          id: 'lookup_code',
-                          label: ProductBasicKeys.lookupSortCode.tr(
-                            context: context,
-                          ),
-                          compare: (a, b) => (a.code ?? '')
-                              .toLowerCase()
-                              .compareTo((b.code ?? '').toLowerCase()),
-                        ),
-                      ],
-                onChanged: (values) {
-                  if (values.isEmpty) {
-                    onChanged(null);
-                    return;
-                  }
-                  final id = values.first;
-                  onChanged(options[id]);
-                },
-              );
+                  ],
+            sorts: state.hasMore
+                ? null
+                : [
+                    AppEntitySort<int>(
+                      id: 'lookup_name',
+                      label: ProductBasicKeys.lookupSortName.tr(
+                        context: context,
+                      ),
+                      compare: (a, b) => a.label.toLowerCase().compareTo(
+                        b.label.toLowerCase(),
+                      ),
+                    ),
+                    AppEntitySort<int>(
+                      id: 'lookup_code',
+                      label: ProductBasicKeys.lookupSortCode.tr(
+                        context: context,
+                      ),
+                      compare: (a, b) => (a.code ?? '')
+                          .toLowerCase()
+                          .compareTo((b.code ?? '').toLowerCase()),
+                    ),
+                  ],
+            onChanged: (values) {
+              if (values.isEmpty) {
+                onChanged(null);
+                return;
+              }
+              final id = values.first;
+              onChanged(options[id]);
+            },
+          );
         },
       );
 }
