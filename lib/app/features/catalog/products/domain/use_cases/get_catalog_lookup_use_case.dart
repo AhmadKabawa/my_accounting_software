@@ -8,4 +8,9 @@ class GetCatalogLookupUseCase {
   final CatalogLookupRepository _repository;
   Future<Either<Failure, List<CatalogLookup>>> call(CatalogLookupKind kind) =>
       _repository.getLookup(kind);
+
+  Future<Either<Failure, CatalogLookup?>> byId(
+    CatalogLookupKind kind,
+    int id,
+  ) => _repository.getLookupById(kind, id);
 }
