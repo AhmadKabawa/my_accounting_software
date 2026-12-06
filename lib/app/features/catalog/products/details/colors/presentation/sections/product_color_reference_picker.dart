@@ -38,8 +38,6 @@ class ProductColorReferencePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final preserveInactive = preserveInactive;
-    final selected = selected;
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
         : null;
