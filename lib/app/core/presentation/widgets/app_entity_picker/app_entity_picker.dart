@@ -1717,3 +1717,5 @@ bool _matchesQuery<V>(AppEntityOption<V> o, String q) {
   if (_normalize(o.subtitle ?? '').contains(q)) return true;
   return o.keywords.any((k) => _normalize(k).contains(q));
 }
+
+// Temporary formatter trigger.
