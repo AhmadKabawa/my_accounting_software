@@ -101,7 +101,7 @@ class _FabricTypeEditorDialogState extends State<FabricTypeEditorDialog> {
         extraDirty: _extraDirty,
         onReset: _resetExternalFields,
         outcome: (effect) => switch (effect) {
-          FabricTypeSavedEffect() => const CrudEditorSuccess(),
+          FabricTypeSavedEffect(:final id) => CrudEditorSuccess(id),
           FabricTypeSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
