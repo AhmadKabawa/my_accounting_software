@@ -29,6 +29,31 @@ void main() {
     });
   }
 
+  test('lookup by ID requests only the persisted row', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 29, 'name': 'New brand', 'slug': 'new-brand'},
+      ];
+    final result = await CatalogLookupRemoteDataSourceImpl(
+      api,
+    ).getLookupById(CatalogLookupKind.brands, 29);
+
+    expect(result, isA<ApiSuccess<List<CatalogLookup>>>());
+    if (result case ApiSuccess<List<CatalogLookup>>(:final data)) {
+      expect(
+        data,
+        const [CatalogLookup(id: 29, name: 'New brand', code: 'new-brand')],
+      );
+    } else {
+      fail('Expected a successful lookup result');
+    }
+    expect(api.lastRequest.path, '/rest/v1/brands');
+    expect(api.lastRequest.query['id'], 'eq.29');
+    expect(api.lastRequest.query['limit'], '1');
+    expect(api.lastRequest.query['select'], 'id,name,slug');
+    expect(api.lastRequest.query.containsKey('is_active'), isFalse);
+  });
+
   for (final kind in CatalogLookupKind.values) {
     test('search projection maps the real columns for ${kind.name}', () async {
       final api = FakeCatalogApiClient()
