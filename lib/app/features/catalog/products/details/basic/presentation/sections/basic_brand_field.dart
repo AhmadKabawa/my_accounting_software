@@ -76,7 +76,7 @@ class BasicBrandField extends StatelessWidget {
     if (id == selectedId) {
       return CatalogLookup(
         id: id,
-        name: selectedName ?? CommonKeys.noValue.tr() ,
+        name: selectedName ?? CommonKeys.noValue.tr(),
       );
     }
     return null;
