@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_divider/app_divider.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 
+/// Card around one editor block: a header (reference tag, title, description,
+/// save badge), a divider, then the block's own fields.
 class ProductBlockFrame extends StatelessWidget {
   const ProductBlockFrame({
     super.key,
@@ -18,44 +22,93 @@ class ProductBlockFrame extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
-    key: ValueKey(spec.anchorId),
-    margin: context.ui.padding.only(bottom: AppSpacing.md),
-    padding: context.ui.padding.all(AppSpacing.md),
-    decoration: BoxDecoration(
-      color: context.ui.theme.colors.surface,
-      borderRadius: context.ui.radius.lg,
-      border: Border.all(color: context.ui.theme.colors.outlineVariant),
+  Widget build(BuildContext context) => Padding(
+    padding: context.ui.padding.only(bottom: AppSpacing.md),
+    child: AppCard(
+      key: ValueKey(spec.anchorId),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _BlockHeader(spec: spec),
+          const AppDivider(),
+          context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
+          child,
+        ],
+      ),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  );
+}
+
+class _BlockHeader extends StatelessWidget {
+  const _BlockHeader({required this.spec});
+
+  final ProductBlockSpec spec;
+
+  @override
+  Widget build(BuildContext context) {
+    final onSurfaceVariant = context.ui.theme.colors.onSurfaceVariant;
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            AppText.raw(
-              spec.id,
-              type: AppTextType.labelSmall,
-              color: context.ui.theme.colors.onSurfaceVariant,
-            ),
-            SizedBox(width: context.ui.spacing.sm),
-            Expanded(
-              child: AppText(spec.titleKey, type: AppTextType.titleMedium),
-            ),
-            AppBadge(
-              label:
-                  spec.badgeKey ?? ProductDetailsShellKeys.saveWithDefinition,
-            ),
-          ],
-        ),
-        SizedBox(height: context.ui.spacing.xs),
+        AppText(spec.titleKey, type: AppTextType.titleMedium),
+        context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
         AppText(
           spec.descriptionKey,
           type: AppTextType.bodySmall,
-          color: context.ui.theme.colors.onSurfaceVariant,
+          color: onSurfaceVariant,
         ),
-        SizedBox(height: context.ui.spacing.md),
-        child,
       ],
-    ),
-  );
+    );
+    final tag = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: context.ui.radius.sm,
+        border: Border.all(color: context.ui.theme.colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: context.ui.padding.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: AppText.raw(
+          spec.id,
+          type: AppTextType.labelSmall,
+          color: onSurfaceVariant,
+        ),
+      ),
+    );
+    final badge = AppBadge(
+      label: spec.badgeKey ?? ProductDetailsShellKeys.saveWithDefinition,
+      size: AppBadgeSize.small,
+    );
+    final gap = context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide =
+            constraints.maxWidth >
+            context.ui.size.width(
+              AppComponentSize.cardWidth,
+              mode: ResponsiveMode.adaptiveOnly,
+            );
+        final top = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            tag,
+            gap,
+            Expanded(child: titleBlock),
+            if (wide) ...[gap, badge],
+          ],
+        );
+        if (wide) return top;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            top,
+            context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+            badge,
+          ],
+        );
+      },
+    );
+  }
 }

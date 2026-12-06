@@ -30,6 +30,8 @@ enum ProductDetailsShellKeys implements AppKey {
   brandLabel(ar: 'الماركة', en: 'Brand'),
   variantsLabel(ar: 'المتغيرات', en: 'Variants'),
   noBrand(ar: 'بدون ماركة', en: 'No brand'),
+  variantsCount(ar: 'المتغيرات: {count}', en: 'Variants: {count}'),
+  previewTitle(ar: 'المعاينة', en: 'Preview'),
   identityStage(ar: 'الهوية', en: 'Identity'),
   configurationStage(ar: 'الإعداد', en: 'Configuration'),
   salesUnitsStage(ar: 'وحدات البيع', en: 'Sales units'),

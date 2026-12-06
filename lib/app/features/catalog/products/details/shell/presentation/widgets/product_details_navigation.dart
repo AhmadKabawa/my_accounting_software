@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_block_frame.dart';
+
+export 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_preview_panel.dart';
+export 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_stage_groups.dart';
 
 class ProductDetailsBlockList extends StatelessWidget {
   const ProductDetailsBlockList({
@@ -38,10 +40,12 @@ class ProductDetailsPinnedStageHeader extends SliverPersistentHeaderDelegate {
   const ProductDetailsPinnedStageHeader({
     required this.height,
     required this.child,
+    this.horizontalPadding = 0,
   });
 
   final double height;
   final Widget child;
+  final double horizontalPadding;
 
   @override
   double get minExtent => height;
@@ -56,15 +60,31 @@ class ProductDetailsPinnedStageHeader extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) => Material(
     color: context.ui.theme.colors.surface,
-    child: Padding(
-      padding: EdgeInsets.symmetric(vertical: context.ui.spacing.md),
-      child: child,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: overlapsContent
+                ? context.ui.theme.colors.outlineVariant
+                : Colors.transparent,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: context.ui.spacing.md,
+          horizontal: horizontalPadding,
+        ),
+        child: child,
+      ),
     ),
   );
 
   @override
   bool shouldRebuild(ProductDetailsPinnedStageHeader oldDelegate) =>
-      height != oldDelegate.height || child != oldDelegate.child;
+      height != oldDelegate.height ||
+      horizontalPadding != oldDelegate.horizontalPadding ||
+      child != oldDelegate.child;
 }
 
 class ProductDetailsStageNavigation extends StatelessWidget {
@@ -72,37 +92,48 @@ class ProductDetailsStageNavigation extends StatelessWidget {
     required this.selected,
     required this.dirtyStages,
     required this.onSelected,
+    this.contentPadding = EdgeInsets.zero,
   });
 
   final ProductStage selected;
   final Set<ProductStage> dirtyStages;
   final ValueChanged<ProductStage> onSelected;
 
+  /// Start/end gutter for the scrolling (non-desktop) layout, so the first
+  /// and last buttons align with the page content but can scroll past it.
+  final EdgeInsetsGeometry contentPadding;
+
   @override
   Widget build(BuildContext context) {
     final stages = ProductDetailsShellKeys.stageKeys;
+    final desktop = ScreenEngine.isDesktop(context);
+    final gap = context.ui.spacing.sm;
     final buttons = Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: desktop ? MainAxisSize.max : MainAxisSize.min,
       children: [
         for (final stage in ProductStage.values)
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              end: stage == ProductStage.review
-                  ? context.ui.spacing.none
-                  : context.ui.spacing.sm,
-            ),
-            child: _stageButton(context, stages, stage),
-          ),
+          () {
+            final button = Padding(
+              padding: EdgeInsetsDirectional.only(
+                end: stage == ProductStage.review
+                    ? context.ui.spacing.none
+                    : gap,
+              ),
+              child: _stageButton(context, stages, stage),
+            );
+            return desktop ? Expanded(child: button) : button;
+          }(),
       ],
     );
     return SizedBox(
       height: context.ui.size.height(AppComponentSize.hitArea),
-      child: !ScreenEngine.isDesktop(context)
-          ? SingleChildScrollView(
+      child: desktop
+          ? buttons
+          : SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              padding: contentPadding,
               child: buttons,
-            )
-          : buttons,
+            ),
     );
   }
 
@@ -112,6 +143,7 @@ class ProductDetailsStageNavigation extends StatelessWidget {
     ProductStage stage,
   ) {
     final label = _StageLabel(
+      step: stage.index + 1,
       label: stages[stage.index],
       dirty: dirtyStages.contains(stage),
       selected: stage == selected,
@@ -130,115 +162,63 @@ class ProductDetailsStageNavigation extends StatelessWidget {
 
 class _StageLabel extends StatelessWidget {
   const _StageLabel({
+    required this.step,
     required this.label,
     required this.dirty,
     required this.selected,
   });
 
+  final int step;
   final AppKey label;
   final bool dirty;
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Flexible(
-        child: AppText(
-          label,
-          type: AppTextType.labelLarge,
-          color: selected ? context.ui.theme.colors.onPrimary : null,
-          maxLines: 1,
-          useEllipsis: true,
-        ),
-      ),
-      if (dirty) ...[
-        AppIcon(
-          AppIcons.warning,
-          size: AppIconSize.sm,
-          tone: AppIconTone.warning,
-        ),
-      ],
-    ],
-  );
-}
-
-class ProductDetailsStageGroups extends StatelessWidget {
-  const ProductDetailsStageGroups({
-    required this.selected,
-    required this.blocks,
-    required this.onSelected,
-  });
-
-  final ProductStageGroup? selected;
-  final List<ProductBlockSpec> blocks;
-  final void Function(ProductDetailsSection? section, String anchor) onSelected;
-
-  @override
   Widget build(BuildContext context) {
-    final selectedPalette = appChipSelectionPalette(context.ui.theme.colors);
-    final groups = [
-      ProductStageGroup.identity,
-      ProductStageGroup.classification,
-      ProductStageGroup.advanced,
-    ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
-        child: Row(
-          children: [
-            for (final group in groups)
-              if (blocks.any((block) => block.stageGroup == group))
-                Padding(
-                  padding: context.ui.padding.directional(end: AppSpacing.sm),
-                  child: ChoiceChip(
-                    label: AppText(
-                      _groupLabel(group),
-                      color: selected == group
-                          ? selectedPalette.foreground
-                          : null,
-                    ),
-                    selected: selected == group,
-                    selectedColor: selectedPalette.background,
-                    checkmarkColor: selectedPalette.checkmark,
-                    side: BorderSide(
-                      color: selected == group
-                          ? selectedPalette.border
-                          : context.ui.theme.colors.outlineVariant,
-                      width:
-                          (selected == group
-                                  ? AppBorderWidth.thick
-                                  : AppBorderWidth.thin)
-                              .of(context),
-                    ),
-                    onSelected: (_) {
-                      final first = blocks.firstWhere(
-                        (block) => block.stageGroup == group,
-                      );
-                      onSelected(first.section, first.anchorId);
-                    },
-                  ),
+    final colors = context.ui.theme.colors;
+    final foreground = selected ? colors.onPrimary : null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox.square(
+          dimension: context.ui.spacing.xl,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: foreground ?? colors.outlineVariant),
+            ),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: AppText.raw(
+                  '$step',
+                  type: AppTextType.labelMedium,
+                  color: foreground,
                 ),
-          ],
+              ),
+            ),
+          ),
         ),
-      ),
+        context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+        Flexible(
+          child: AppText(
+            label,
+            type: AppTextType.labelLarge,
+            color: foreground,
+            maxLines: 1,
+            useEllipsis: true,
+          ),
+        ),
+        if (dirty) ...[
+          context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+          AppIcon(
+            AppIcons.warning,
+            size: AppIconSize.sm,
+            tone: AppIconTone.warning,
+          ),
+        ],
+      ],
     );
   }
-
-  AppKey _groupLabel(ProductStageGroup group) => switch (group) {
-    ProductStageGroup.identity => ProductDetailsShellKeys.identityGroup,
-    ProductStageGroup.classification =>
-      ProductDetailsShellKeys.classificationGroup,
-    ProductStageGroup.advanced => ProductDetailsShellKeys.advancedGroup,
-  };
-}
-
-class ProductDetailsPreviewPlaceholder extends StatelessWidget {
-  const ProductDetailsPreviewPlaceholder();
-
-  @override
-  Widget build(BuildContext context) =>
-      Center(child: AppText(ProductDetailsShellKeys.previewPending));
 }
