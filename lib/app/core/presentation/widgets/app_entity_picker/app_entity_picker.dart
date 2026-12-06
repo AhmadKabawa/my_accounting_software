@@ -1533,8 +1533,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       }
       _clearQuery();
     } finally {
-      if (mounted) setState(() => _quickAddBusy = false);
-      widget.onQuickAddOpenChanged(false);
+      if (mounted) {
+        setState(() => _quickAddBusy = false);
+        widget.onQuickAddOpenChanged(false);
+      }
     }
   }
 
