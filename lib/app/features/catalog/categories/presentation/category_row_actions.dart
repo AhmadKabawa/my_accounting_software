@@ -43,7 +43,7 @@ List<AppRowAction> buildCategoryExtraRowActions({
               tree: tree,
               initialParentId: node.id,
             ).then((saved) {
-              if (saved == true && context.mounted) onSaved();
+              if (saved != null && context.mounted) onSaved();
             });
           },
   ),
