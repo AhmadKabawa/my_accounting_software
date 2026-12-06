@@ -136,6 +136,14 @@ void main() {
 
     await tester.tap(find.text('Desktop picker').first);
     await tester.pumpAndSettle();
+
+    final panel = find.byKey(
+      const ValueKey<String>('app-entity-picker-panel'),
+    );
+    expect(panel, findsOneWidget);
+    expect(tester.getSize(panel).width, 720);
+    expect(tester.getSize(panel).height, lessThanOrEqualTo(648));
+
     await tester.tap(find.text('One').last);
     await tester.pumpAndSettle();
 
