@@ -16,7 +16,7 @@ void main() {
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
       getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.productTypes,
+      kind: CatalogLookupKind.brands,
       selectedIds: {9},
     );
 
