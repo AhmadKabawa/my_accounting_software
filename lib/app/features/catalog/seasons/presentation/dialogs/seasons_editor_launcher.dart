@@ -6,11 +6,11 @@ import 'package:accounting_software/app/features/catalog/seasons/domain/entity/s
 import 'package:accounting_software/app/features/catalog/seasons/presentation/cubit/seasons_form/season_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/dialogs/seasons_editor_dialog.dart';
 
-Future<bool?> showSeasonEditor(
+Future<int?> showSeasonEditor(
   BuildContext context, {
   CatalogSeason? item,
   bool duplicate = false,
-}) => showAppFormDialog<bool>(
+}) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<SeasonFormCubit>(),
