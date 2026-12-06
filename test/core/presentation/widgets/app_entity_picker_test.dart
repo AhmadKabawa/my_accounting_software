@@ -250,19 +250,13 @@ void main() {
       expect(panel, findsOneWidget);
       final initialTop = tester.getTopLeft(panel).dy;
 
-      await tester.dragFrom(
-        const Offset(1200, 450),
-        const Offset(0, -80),
-      );
+      await tester.dragFrom(const Offset(1200, 450), const Offset(0, -80));
       await tester.pumpAndSettle();
 
       expect(panel, findsOneWidget);
       expect(tester.getTopLeft(panel).dy, lessThan(initialTop));
 
-      await tester.dragFrom(
-        const Offset(1200, 450),
-        const Offset(0, -1000),
-      );
+      await tester.dragFrom(const Offset(1200, 450), const Offset(0, -1000));
       await tester.pumpAndSettle();
 
       expect(panel, findsNothing);
