@@ -67,7 +67,7 @@ class _GenderEditorDialogState extends State<GenderEditorDialog> {
         labels: genderEditorLabels,
         isSaving: (status) => status == GenderFormStatus.saving,
         outcome: (effect) => switch (effect) {
-          GenderSavedEffect() => const CrudEditorSuccess(),
+          GenderSavedEffect(:final gender) => CrudEditorSuccess(gender.id),
           GenderSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
