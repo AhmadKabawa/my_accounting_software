@@ -14,6 +14,7 @@ class BasicLookupState {
     this.status = BasicLookupStatus.initial,
     this.items = const [],
     this.failure,
+    this.query = '',
     this.page = 1,
     this.hasMore = false,
   });
@@ -21,6 +22,7 @@ class BasicLookupState {
   final BasicLookupStatus status;
   final List<CatalogLookup> items;
   final Failure? failure;
+  final String query;
   final int page;
   final bool hasMore;
 }
@@ -48,41 +50,58 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
   bool _hasLoadedAllItems = false;
   int _request = 0;
 
-  Future<void> load() => search('');
+  Future<void> load() => searchImmediately(state.query);
 
   Future<void> refresh() => searchImmediately(state.query);
 
   Future<void> searchImmediately(String query) => search(query);
 
   Future<void> loadMore() async {
-    if (!kind.isServerPaged || !state.hasMore ||
-        state.status == BasicLookupStatus.loading) return;
+    if (!kind.isServerPaged ||
+        !state.hasMore ||
+        state.status == BasicLookupStatus.loading) {
+      return;
+    }
     final request = ++_request;
-    emit(BasicLookupState(
-      status: BasicLookupStatus.loading,
-      items: state.items,
-      page: state.page,
-      hasMore: state.hasMore,
-    ));
+    final current = state;
+    emit(
+      BasicLookupState(
+        status: BasicLookupStatus.loading,
+        items: current.items,
+        query: current.query,
+        page: current.page,
+        hasMore: current.hasMore,
+      ),
+    );
     final result = await _searchLookup(
       kind,
-      LookupQuery(search: state.query, page: state.page + 1, pageSize: 25),
+      LookupQuery(
+        search: current.query,
+        page: current.page + 1,
+        pageSize: 25,
+      ),
     );
     if (isClosed || request != _request) return;
     result.fold(
-      (failure) => emit(BasicLookupState(
-        status: BasicLookupStatus.error,
-        items: state.items,
-        failure: failure,
-        page: state.page,
-        hasMore: state.hasMore,
-      )),
-      (LookupPage value) => emit(BasicLookupState(
-        status: BasicLookupStatus.content,
-        items: [...state.items, ...value.items],
-        page: value.page,
-        hasMore: value.hasMore,
-      )),
+      (failure) => emit(
+        BasicLookupState(
+          status: BasicLookupStatus.error,
+          items: current.items,
+          failure: failure,
+          query: current.query,
+          page: current.page,
+          hasMore: current.hasMore,
+        ),
+      ),
+      (LookupPage value) => emit(
+        BasicLookupState(
+          status: BasicLookupStatus.content,
+          items: [...current.items, ...value.items],
+          query: current.query,
+          page: value.page,
+          hasMore: value.hasMore,
+        ),
+      ),
     );
   }
 
@@ -93,13 +112,15 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
     if (!kind.isServerPaged) {
       _allItems = _withItem(_allItems, item);
     }
+    final current = state;
     emit(
       BasicLookupState(
-        status: state.status,
-        items: _withItem(state.items, item),
-        failure: state.failure,
-        page: state.page,
-        hasMore: state.hasMore,
+        status: current.status,
+        items: _withItem(current.items, item),
+        failure: current.failure,
+        query: current.query,
+        page: current.page,
+        hasMore: current.hasMore,
       ),
     );
   }
@@ -114,29 +135,38 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
 
   Future<void> search(String query) async {
     final request = ++_request;
+    final previous = state;
     emit(
-      BasicLookupState(status: BasicLookupStatus.loading, items: state.items),
+      BasicLookupState(
+        status: BasicLookupStatus.loading,
+        items: previous.items,
+        query: query,
+        page: 1,
+        hasMore: false,
+      ),
     );
     if (kind.isServerPaged) {
       final result = await _searchLookup(
         kind,
-        LookupQuery(search: query, page: 1, pageSize: 100),
+        LookupQuery(search: query, page: 1, pageSize: 25),
       );
       if (isClosed || request != _request) return;
       result.fold(
         (failure) => emit(
           BasicLookupState(
             status: BasicLookupStatus.error,
-            items: state.items,
+            items: previous.items,
             failure: failure,
+            query: query,
           ),
         ),
-        (page) => emit(
+        (LookupPage value) => emit(
           BasicLookupState(
             status: BasicLookupStatus.content,
-            items: page.items,
-            page: page.page,
-            hasMore: page.hasMore,
+            items: value.items,
+            query: query,
+            page: value.page,
+            hasMore: value.hasMore,
           ),
         ),
       );
@@ -151,8 +181,9 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
         emit(
           BasicLookupState(
             status: BasicLookupStatus.error,
-            items: state.items,
+            items: previous.items,
             failure: failure,
+            query: query,
           ),
         );
         return;
@@ -169,6 +200,7 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
     emit(
       BasicLookupState(
         status: BasicLookupStatus.content,
+        query: query,
         items: term.isEmpty
             ? _allItems
             : _allItems

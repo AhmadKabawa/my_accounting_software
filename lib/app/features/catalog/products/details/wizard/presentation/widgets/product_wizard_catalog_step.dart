@@ -112,6 +112,20 @@ class ProductWizardCatalogStep extends StatelessWidget {
                   wizard.setCategories(ids, names, primary);
                 },
               ),
+              if (addAction(
+                CatalogLookupKind.categories,
+                categories,
+                (value) {
+                  if (value == null) return;
+                  final ids = {...state.categoryIds, value.id};
+                  wizard.setCategories(
+                    ids,
+                    {...state.categoryNames, value.id: value.name},
+                    state.primaryCategoryId ?? value.id,
+                  );
+                },
+              ) case final action?)
+                action(context),
               if (lookupState.status == LookupPickerStatus.error)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -159,7 +173,10 @@ class ProductWizardCatalogStep extends StatelessWidget {
           final genderOptions = <int, CatalogLookup>{
             for (final item in lookupState.items) item.id: item,
           };
-          return AppEntityPicker<int>(
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppEntityPicker<int>(
             options: [
               for (final item in genderOptions.values)
                 AppEntityOption<int>(
@@ -188,6 +205,18 @@ class ProductWizardCatalogStep extends StatelessWidget {
             onLoadMore: genders.loadMore,
             onSearchChanged: genders.searchImmediately,
             onChanged: (values) => wizard.setGenders(values.toSet()),
+          ),
+          if (addAction(
+            CatalogLookupKind.genders,
+            genders,
+            (value) {
+              if (value != null) {
+                wizard.setGenders({...state.genderIds, value.id});
+              }
+            },
+          ) case final action?)
+            action(context),
+          ],
           );
         },
       ),

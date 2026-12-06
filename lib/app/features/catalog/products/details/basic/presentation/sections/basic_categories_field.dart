@@ -96,9 +96,6 @@ class BasicCategoriesField extends StatelessWidget {
       final selectedOptions = options
           .where((item) => selectedIds.contains(item.id))
           .toList(growable: false);
-      final selectedPrimary = selectedOptions.where(
-        (item) => item.id == primaryCategoryId,
-      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -139,16 +136,18 @@ class BasicCategoriesField extends StatelessWidget {
                     label: ProductBasicKeys.categoryTopLevel.tr(
                       context: context,
                     ),
-                    matches: (option) =>
-                        options.firstWhere((item) => item.id == option.value).parentId == null,
+                    matches: (option) => options
+                        .firstWhere((item) => item.id == option.value)
+                        .parentId == null,
                   ),
                   AppEntityFilterValue<int>(
                     id: 'subcategory',
                     label: ProductBasicKeys.categorySubcategory.tr(
                       context: context,
                     ),
-                    matches: (option) =>
-                        options.firstWhere((item) => item.id == option.value).parentId != null,
+                    matches: (option) => options
+                        .firstWhere((item) => item.id == option.value)
+                        .parentId != null,
                   ),
                 ],
               ),
@@ -192,7 +191,7 @@ class BasicCategoriesField extends StatelessWidget {
             clearable: false,
             onChanged: (values) =>
                 onPrimaryChanged(values.isEmpty ? null : values.first),
-          ),,
+          ),
         ],
       );
     },
