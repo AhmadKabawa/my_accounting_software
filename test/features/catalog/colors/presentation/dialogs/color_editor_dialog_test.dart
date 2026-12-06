@@ -24,7 +24,7 @@ Future<void> _pumpEditor(
   CatalogColor? color,
   CatalogColorDraft? seed,
   bool duplicate = false,
-  ValueChanged<bool?>? onResult,
+  ValueChanged<int?>? onResult,
 }) async {
   setScreenSize(tester, const Size(1280, 900));
   await tester.pumpWidget(
@@ -33,7 +33,7 @@ Future<void> _pumpEditor(
         builder: (context) => Scaffold(
           body: TextButton(
             onPressed: () async {
-              final result = await showAppFormDialog<bool>(
+              final result = await showAppFormDialog<int>(
                 context,
                 (_) => BlocProvider(
                   create: (_) => ColorFormCubit(
@@ -104,7 +104,7 @@ void main() {
     tester,
   ) async {
     final repository = FakeColorsRepository();
-    bool? result;
+    int? result;
     await _pumpEditor(tester, repository, onResult: (v) => result = v);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Navy');
@@ -118,7 +118,7 @@ void main() {
     expect(draft.code, 'ROY-226');
     expect(draft.hexCode, '#1E3A8A');
     expect(draft.sortOrder, 5);
-    expect(result, isTrue);
+    expect(result, 7);
   });
 
   testWidgets('tapping a preset fills the HEX field', (tester) async {
@@ -139,7 +139,7 @@ void main() {
   ) async {
     final repository = FakeColorsRepository()
       ..saveResult = const Left(ColorDuplicateFailure());
-    bool? result;
+    int? result;
     await _pumpEditor(tester, repository, onResult: (v) => result = v);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'Navy');
