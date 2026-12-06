@@ -223,7 +223,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   bool _opening = false;
   bool _quickAddOpen = false;
   _AppEntityLayout? _lastLayout;
-  ScrollPosition? _scrollPosition;
+  final Set<ScrollPosition> _scrollPositions = <ScrollPosition>{};
   bool _scrollCheckScheduled = false;
   int _scrollCheckGeneration = 0;
   double? _panelPreferredHeight;
@@ -244,12 +244,21 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final nextScrollPosition = Scrollable.maybeOf(context)?.position;
-    if (!identical(nextScrollPosition, _scrollPosition)) {
-      _scrollPosition?.removeListener(_handleAncestorScroll);
-      _scrollPosition = nextScrollPosition;
-      _scrollPosition?.addListener(_handleAncestorScroll);
+    final nextScrollPositions = <ScrollPosition>{};
+    context.visitAncestorElements((element) {
+      final scrollable = element.findAncestorStateOfType<ScrollableState>();
+      if (scrollable != null) nextScrollPositions.add(scrollable.position);
+      return true;
+    });
+    for (final position in _scrollPositions.difference(nextScrollPositions)) {
+      position.removeListener(_handleAncestorScroll);
     }
+    for (final position in nextScrollPositions.difference(_scrollPositions)) {
+      position.addListener(_handleAncestorScroll);
+    }
+    _scrollPositions
+      ..clear()
+      ..addAll(nextScrollPositions);
     final currentLayout = _layoutOf(context);
     final previousLayout = _lastLayout;
     _lastLayout = currentLayout;
@@ -291,7 +300,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   void dispose() {
     // OverlayPortal is removed with this State; calling hide here is invalid
     // when the portal has already detached from its Overlay.
-    _scrollPosition?.removeListener(_handleAncestorScroll);
+    for (final position in _scrollPositions) {
+      position.removeListener(_handleAncestorScroll);
+    }
+    _scrollPositions.clear();
     WidgetsBinding.instance.removeObserver(this);
     GestureBinding.instance.pointerRouter.removeGlobalRoute(
       _handleGlobalPointerEvent,
@@ -344,19 +356,23 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
       }
       final fieldObject = _fieldKey.currentContext?.findRenderObject();
       if (fieldObject is! RenderBox || !fieldObject.attached) return;
-      final viewport = RenderAbstractViewport.maybeOf(fieldObject);
-      if (viewport == null) return;
-      final viewportBox = viewport as RenderBox;
-      if (!viewportBox.attached) return;
       final fieldRect =
           fieldObject.localToGlobal(Offset.zero) & fieldObject.size;
-      final viewportRect =
-          viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
-      if (!viewportRect.overlaps(fieldRect)) {
-        _closePanel(null);
-      } else {
-        setState(() {});
+      RenderObject? searchFrom = fieldObject;
+      while (searchFrom != null) {
+        final viewport = RenderAbstractViewport.maybeOf(searchFrom);
+        if (viewport == null) break;
+        final viewportBox = viewport as RenderBox;
+        if (!viewportBox.attached) break;
+        final viewportRect =
+            viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+        if (!viewportRect.overlaps(fieldRect)) {
+          _closePanel(null);
+          return;
+        }
+        searchFrom = viewport.parent as RenderObject?;
       }
+      setState(() {});
     });
   }
 
