@@ -468,6 +468,7 @@ void main() {
               label: 'Add category',
               onAdd: (context, name) async {
                 final created = CatalogLookup(id: 12, name: name);
+                await cubit.refresh();
                 cubit.insertCreated(created);
                 return AppEntityOption<int>(
                   value: created.id,
@@ -599,6 +600,7 @@ void main() {
               label: 'Add country',
               onAdd: (context, name) async {
                 final created = CatalogLookup(id: 2, name: name);
+                await cubit.refresh();
                 cubit.insertCreated(created);
                 return AppEntityOption<int>(
                   value: created.id,
