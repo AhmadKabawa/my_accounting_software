@@ -7,6 +7,9 @@ enum ProductSizesKeys implements AppKey {
   inactive(ar: 'غير فعال', en: 'Inactive'),
   sortName(ar: 'الاسم', en: 'Name'),
   sortCode(ar: 'الرمز', en: 'Code'),
+  codeFilter(ar: 'توفر الرمز', en: 'Code availability'),
+  withCode(ar: 'له رمز', en: 'With code'),
+  withoutCode(ar: 'بلا رمز', en: 'Without code'),
   noGroupsAvailableTitle(
     ar: 'لا توجد مجموعات مقاسات متاحة',
     en: 'No size groups available',
