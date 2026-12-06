@@ -269,8 +269,11 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -10000));
     await tester.pumpAndSettle();
+    // Page two is appended below the previous scroll extent; move into it.
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Brand 49'), findsOneWidget);
+    expect(find.text('Brand 25'), findsOneWidget);
     expect(cubit.state.page, 2);
   });
 
@@ -447,7 +450,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(AppEntityPicker<int>),
+        of: find.byType(AppEntityPicker<int>).first,
         matching: find.byType(InkWell),
       ),
     );
