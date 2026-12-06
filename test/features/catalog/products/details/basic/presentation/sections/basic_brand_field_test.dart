@@ -454,7 +454,6 @@ void main() {
 
     Set<int>? changedIds;
     Map<int, String>? changedNames;
-    var addActionTaps = 0;
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
@@ -465,28 +464,37 @@ void main() {
             knownCategories: const [],
             primaryCategoryId: null,
             readOnly: false,
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add category',
+              onAdd: (context, name) async {
+                final created = CatalogLookup(id: 12, name: name);
+                cubit.insertCreated(created);
+                return AppEntityOption<int>(
+                  value: created.id,
+                  label: created.name,
+                );
+              },
+            ),
             onChanged: (ids, names) {
               changedIds = ids;
               changedNames = names;
             },
             onPrimaryChanged: (_) {},
-            onAddNew: (_) => TextButton(
-              onPressed: () => addActionTaps++,
-              child: const Text('Add category'),
-            ),
           ),
         ),
       ),
     );
 
-    await tester.tap(find.text('Add category'));
-    expect(addActionTaps, 1);
     await tester.tap(
       find.descendant(
         of: find.byType(AppEntityPicker<int>).first,
         matching: find.byType(InkWell),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'New category');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add category: New category'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Clothing').first);
     await tester.tap(find.text('Clothing › Shirts').first);
@@ -496,8 +504,8 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
-    expect(changedIds, {10, 11});
-    expect(changedNames, {10: 'Clothing', 11: 'Shirts'});
+    expect(changedIds, {10, 11, 12});
+    expect(changedNames, {10: 'Clothing', 11: 'Shirts', 12: 'New category'});
   });
   testWidgets('category level filter uses stored parent IDs', (tester) async {
     setScreenSize(tester, const Size(390, 844));
@@ -568,7 +576,7 @@ void main() {
     );
   });
 
-  testWidgets('basic lookup field displays and invokes its add launcher', (
+  testWidgets('basic lookup field quick add selects refreshed lookup', (
     tester,
   ) async {
     final cubit = createCubit(
@@ -576,7 +584,7 @@ void main() {
       serverItems: const [CatalogLookup(id: 1, name: 'Germany')],
     );
     addTearDown(cubit.close);
-    var addTaps = 0;
+    CatalogLookup? selected;
 
     await tester.pumpWidget(
       buildTestApp(
@@ -587,18 +595,30 @@ void main() {
             value: const CatalogLookup(id: 1, name: 'Germany'),
             enabled: true,
             readOnly: false,
-            onChanged: (_) {},
-            onAddNew: (_) => TextButton(
-              onPressed: () => addTaps++,
-              child: const Text('Add country'),
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add country',
+              onAdd: (context, name) async {
+                final created = CatalogLookup(id: 2, name: name);
+                cubit.insertCreated(created);
+                return AppEntityOption<int>(
+                  value: created.id,
+                  label: created.name,
+                );
+              },
             ),
+            onChanged: (value) => selected = value,
           ),
         ),
       ),
     );
 
-    expect(find.text('Add country'), findsOneWidget);
-    await tester.tap(find.text('Add country'));
-    expect(addTaps, 1);
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'France');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add country: France'));
+    await tester.pumpAndSettle();
+
+    expect(selected, const CatalogLookup(id: 2, name: 'France'));
   });
 }
