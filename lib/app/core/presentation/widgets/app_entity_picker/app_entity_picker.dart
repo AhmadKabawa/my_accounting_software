@@ -209,6 +209,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   String? _sortId;
   bool _sortDescending = false;
   bool _opening = false;
+  _AppEntityLayout? _lastLayout;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -217,6 +218,35 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     super.initState();
     _pickerWidget = ValueNotifier<AppEntityPicker<T>>(widget);
     _scheduleDefaultIfEmpty();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final currentLayout = _layoutOf(context);
+    final previousLayout = _lastLayout;
+    _lastLayout = currentLayout;
+    if (previousLayout == null ||
+        previousLayout == currentLayout ||
+        currentLayout == _AppEntityLayout.phone ||
+        !_overlayController.isShowing) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_overlayController.isShowing) return;
+      final fieldContext = _fieldKey.currentContext;
+      if (fieldContext != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            fieldContext,
+            alignment: 0.5,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeInOut,
+          ),
+        );
+      }
+    });
   }
 
   @override
