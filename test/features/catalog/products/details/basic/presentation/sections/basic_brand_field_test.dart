@@ -35,7 +35,10 @@ class _LookupRepository implements CatalogLookupRepository {
     LookupQuery query,
   ) async => Right(
     LookupPage(
-      items: serverItems.skip((query.page - 1) * query.pageSize).take(query.pageSize).toList(),
+      items: serverItems
+          .skip((query.page - 1) * query.pageSize)
+          .take(query.pageSize)
+          .toList(),
       totalCount: serverItems.length,
       page: query.page,
       pageSize: query.pageSize,
@@ -156,26 +159,23 @@ void main() {
     expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
   });
 
-  test(
-    'created brand outside the first server page is retained',
-    () async {
-      final initial = List.generate(
-        100,
-        (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
-      );
-      final cubit = createCubit(serverItems: initial);
-      addTearDown(cubit.close);
+  test('created brand outside the first server page is retained', () async {
+    final initial = List.generate(
+      100,
+      (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
+    );
+    final cubit = createCubit(serverItems: initial);
+    addTearDown(cubit.close);
 
-      await cubit.load();
-      expect(cubit.state.items, hasLength(25));
-      expect(cubit.state.hasMore, isTrue);
+    await cubit.load();
+    expect(cubit.state.items, hasLength(25));
+    expect(cubit.state.hasMore, isTrue);
 
-      cubit.insertCreated(const CatalogLookup(id: 999, name: 'New Brand'));
+    cubit.insertCreated(const CatalogLookup(id: 999, name: 'New Brand'));
 
-      expect(cubit.state.items, hasLength(26));
-      expect(cubit.state.items.where((item) => item.id == 999), hasLength(1));
-    },
-  );
+    expect(cubit.state.items, hasLength(26));
+    expect(cubit.state.items.where((item) => item.id == 999), hasLength(1));
+  });
 
   test(
     'created unit is retained in a non-paginated cache before first load',

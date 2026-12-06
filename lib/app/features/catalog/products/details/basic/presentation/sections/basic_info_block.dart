@@ -37,7 +37,9 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   late final BasicSections _sections = BasicSections.ensure(widget.scope);
   late final LookupPickerCubit _types = _picker(CatalogLookupKind.productTypes);
   late final LookupPickerCubit _brands = _picker(CatalogLookupKind.brands);
-  late final LookupPickerCubit _countries = _picker(CatalogLookupKind.countries);
+  late final LookupPickerCubit _countries = _picker(
+    CatalogLookupKind.countries,
+  );
   final _name = TextEditingController();
   final _modelCode = TextEditingController();
   final _description = TextEditingController();

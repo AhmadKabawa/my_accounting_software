@@ -128,7 +128,11 @@ void main() {
           sl.registerSingleton<SearchCatalogLookupUseCase>(
             SearchCatalogLookupUseCase(lookups),
           );
-          sl.registerFactoryParam<LookupPickerCubit, CatalogLookupPickerParams, void>(
+          sl.registerFactoryParam<
+            LookupPickerCubit,
+            CatalogLookupPickerParams,
+            void
+          >(
             (params, _) => LookupPickerCubit(
               kind: params.kind,
               getLookup: sl<GetCatalogLookupUseCase>(),

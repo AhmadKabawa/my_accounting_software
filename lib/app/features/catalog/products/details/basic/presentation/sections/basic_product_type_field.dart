@@ -50,8 +50,9 @@ class BasicProductTypeField extends StatelessWidget {
       enabled: enabled,
       readOnly: readOnly,
       clearable: false,
-      isLoading: state.status == LookupPickerStatus.loading ||
-                state.status == LookupPickerStatus.loadingMore,
+      isLoading:
+          state.status == LookupPickerStatus.loading ||
+          state.status == LookupPickerStatus.loadingMore,
       loadError: state.failure?.messageKey.tr(context: context),
       onRetry: readOnly ? null : cubit.retry,
       hasMore: state.hasMore,
