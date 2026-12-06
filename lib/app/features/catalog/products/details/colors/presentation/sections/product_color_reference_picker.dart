@@ -38,6 +38,7 @@ class ProductColorReferencePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selectedItem = selected;
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
         : null;
@@ -51,16 +52,16 @@ class ProductColorReferencePicker extends StatelessWidget {
             code: reference.code,
             isActive: reference.isActive,
           ),
-        if (selected != null &&
-            !references.any((item) => item.id == selected.id))
+        if (selectedItem != null &&
+            !references.any((item) => item.id == selectedItem.id))
           AppEntityOption<int>(
-            value: selected.id,
-            label: selected.name,
+            value: selectedItem.id,
+            label: selectedItem.name,
             isActive: preserveInactive,
           ),
       ],
       selectionMode: AppEntitySelectionMode.single,
-      selected: selected == null ? const [] : [selected.id],
+      selected: selectedItem == null ? const [] : [selectedItem.id],
       label: ProductColorsKeys.referenceColorLabel.tr(context: context),
       hint: ProductColorsKeys.referenceColorLabel.tr(context: context),
       enabled: canManage && !busy,
