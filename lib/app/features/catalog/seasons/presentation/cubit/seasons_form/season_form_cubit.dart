@@ -30,7 +30,8 @@ sealed class SeasonFormEffect {
 }
 
 final class SeasonSavedEffect extends SeasonFormEffect {
-  const SeasonSavedEffect();
+  const SeasonSavedEffect(this.id);
+  final int id;
 }
 
 final class SeasonSaveFailedEffect extends SeasonFormEffect {
@@ -67,8 +68,8 @@ class SeasonFormCubit extends BaseCubit<SeasonFormState, SeasonFormEffect> {
               : failure.messageKey,
         ),
       ),
-      (_) {
-        emitEffect(const SeasonSavedEffect());
+      (season) {
+        emitEffect(SeasonSavedEffect(season.id));
         _flash.post(SeasonsKeys.saved, MessageType.success);
       },
     );
