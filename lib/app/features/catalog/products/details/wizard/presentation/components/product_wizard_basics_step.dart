@@ -151,45 +151,44 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 (canQuickAdd &&
                     quickCreateSpec != null &&
                     cubit.quickCreateContract != null),
-            quickAdd: launcherQuickAdd ??
+            quickAdd:
+                launcherQuickAdd ??
                 (canQuickAdd &&
-                    quickCreateSpec != null &&
-                    cubit.quickCreateContract != null
-                ? AppEntityQuickAdd<int>(
-                    label: ProductQuickCreateKeyResolver.nameLabel(
-                      quickCreateSpec,
-                    ).tr(context: context),
-                    onAdd: (dialogContext, name) async {
-                      final spec = quickCreateSpec;
-                      final contract = cubit.quickCreateContract;
-                      if (contract == null) return null;
-                      final created = await AppQuickCreateDialog.show(
-                        dialogContext,
-                        initialName: name,
-                        titleKey: ProductQuickCreateKeyResolver.title(spec),
-                        nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(
-                          spec,
-                        ),
-                        codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(
-                          spec,
-                        ),
-                        onSave: contract.create,
-                      );
-                      if (created == null) return null;
-                      final item = CatalogLookup(
-                        id: created.id,
-                        name: created.name,
-                        code: created.code,
-                      );
-                      cubit.insertCreated(item);
-                      return AppEntityOption<int>(
-                        value: item.id,
-                        label: item.name,
-                        code: item.code,
-                      );
-                    },
-                  )
-                : null),
+                        quickCreateSpec != null &&
+                        cubit.quickCreateContract != null
+                    ? AppEntityQuickAdd<int>(
+                        label: ProductQuickCreateKeyResolver.nameLabel(
+                          quickCreateSpec,
+                        ).tr(context: context),
+                        onAdd: (dialogContext, name) async {
+                          final spec = quickCreateSpec;
+                          final contract = cubit.quickCreateContract;
+                          if (contract == null) return null;
+                          final created = await AppQuickCreateDialog.show(
+                            dialogContext,
+                            initialName: name,
+                            titleKey: ProductQuickCreateKeyResolver.title(spec),
+                            nameLabelKey:
+                                ProductQuickCreateKeyResolver.nameLabel(spec),
+                            codeLabelKey:
+                                ProductQuickCreateKeyResolver.codeLabel(spec),
+                            onSave: contract.create,
+                          );
+                          if (created == null) return null;
+                          final item = CatalogLookup(
+                            id: created.id,
+                            name: created.name,
+                            code: created.code,
+                          );
+                          cubit.insertCreated(item);
+                          return AppEntityOption<int>(
+                            value: item.id,
+                            label: item.name,
+                            code: item.code,
+                          );
+                        },
+                      )
+                    : null),
             onChanged: (values) {
               if (values.isEmpty) {
                 onChanged(null);

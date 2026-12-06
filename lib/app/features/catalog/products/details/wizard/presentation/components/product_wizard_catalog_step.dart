@@ -259,10 +259,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
           final genderOptions = <int, CatalogLookup>{
             for (final item in lookupState.items) item.id: item,
           };
-          final genderQuickAdd = quickAdd(
-            CatalogLookupKind.genders,
-            genders,
-          );
+          final genderQuickAdd = quickAdd(CatalogLookupKind.genders, genders);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

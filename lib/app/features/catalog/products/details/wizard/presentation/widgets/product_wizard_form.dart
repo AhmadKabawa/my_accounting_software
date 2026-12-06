@@ -50,38 +50,38 @@ class ProductWizardForm extends StatelessWidget {
 
   Widget _basics(BuildContext context, ProductWizardState state) =>
       ProductWizardBasicsStep(
-    state: state,
-    wizard: wizard,
-    nameController: nameController,
-    modelCodeController: modelCodeController,
-    descriptionController: descriptionController,
-    types: types,
-    brands: brands,
-    countries: countries,
-    canQuickAdd: canQuickAdd,
-    quickAdd: (kind, cubit) => ProductDetailsQuickAdd.quickAdd(
-      label: ProductWizardKeys.addNew.tr(context: context),
-      canManage: canQuickAdd,
-      isBusy: state.isBusy,
-      kind: kind,
-      cubit: cubit,
-    ),
-  );
+        state: state,
+        wizard: wizard,
+        nameController: nameController,
+        modelCodeController: modelCodeController,
+        descriptionController: descriptionController,
+        types: types,
+        brands: brands,
+        countries: countries,
+        canQuickAdd: canQuickAdd,
+        quickAdd: (kind, cubit) => ProductDetailsQuickAdd.quickAdd(
+          label: ProductWizardKeys.addNew.tr(context: context),
+          canManage: canQuickAdd,
+          isBusy: state.isBusy,
+          kind: kind,
+          cubit: cubit,
+        ),
+      );
 
   Widget _catalog(BuildContext context, ProductWizardState state) =>
       ProductWizardCatalogStep(
-    state: state,
-    wizard: wizard,
-    categories: categories,
-    genders: genders,
-    quickAdd: (kind, cubit) => ProductDetailsQuickAdd.quickAdd(
-      label: ProductWizardKeys.addNew.tr(context: context),
-      canManage: canQuickAdd,
-      isBusy: state.isBusy,
-      kind: kind,
-      cubit: cubit,
-    ),
-  );
+        state: state,
+        wizard: wizard,
+        categories: categories,
+        genders: genders,
+        quickAdd: (kind, cubit) => ProductDetailsQuickAdd.quickAdd(
+          label: ProductWizardKeys.addNew.tr(context: context),
+          canManage: canQuickAdd,
+          isBusy: state.isBusy,
+          kind: kind,
+          cubit: cubit,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => BlocProvider.value(
@@ -146,7 +146,9 @@ class ProductWizardForm extends StatelessWidget {
                             variant: InlineBannerVariant.error,
                           ),
                         AppCard(
-                          child: step == 0 ? _basics(context, state) : _catalog(context, state),
+                          child: step == 0
+                              ? _basics(context, state)
+                              : _catalog(context, state),
                         ),
                         SizedBox(height: context.ui.spacing.lg),
                         Wrap(

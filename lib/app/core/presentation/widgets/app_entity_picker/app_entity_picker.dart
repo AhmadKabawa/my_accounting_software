@@ -544,9 +544,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
               Positioned(
                 left: isRtl ? null : left,
                 right: isRtl ? right : null,
-                top: openBelow
-                    ? anchor.bottom + context.ui.spacing.xs
-                    : null,
+                top: openBelow ? anchor.bottom + context.ui.spacing.xs : null,
                 bottom: openBelow
                     ? null
                     : constraints.maxHeight -
@@ -575,9 +573,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                             KeyEventResult.ignored;
                       },
                       child: KeyedSubtree(
-                        key: const ValueKey<String>(
-                          'app-entity-picker-panel',
-                        ),
+                        key: const ValueKey<String>('app-entity-picker-panel'),
                         child: Padding(
                           padding: context.ui.padding.all(AppSpacing.md),
                           child: _panel(),

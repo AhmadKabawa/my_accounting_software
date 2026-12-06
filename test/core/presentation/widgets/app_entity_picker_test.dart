@@ -913,17 +913,13 @@ void main() {
         direction: TextDirection.ltr,
         home: Scaffold(
           body: AppEntityPicker<int>(
-            options: const [
-              AppEntityOption<int>(value: 1, label: 'Existing'),
-            ],
+            options: const [AppEntityOption<int>(value: 1, label: 'Existing')],
             selectionMode: AppEntitySelectionMode.multi,
             selected: const [1],
             quickAdd: AppEntityQuickAdd<int>(
               label: 'Add entity',
-              onAdd: (context, name) async => AppEntityOption<int>(
-                value: 2,
-                label: name,
-              ),
+              onAdd: (context, name) async =>
+                  AppEntityOption<int>(value: 2, label: name),
             ),
             onChanged: (values) => selected = values,
           ),
@@ -951,9 +947,7 @@ void main() {
         direction: TextDirection.ltr,
         home: Scaffold(
           body: AppEntityPicker<int>(
-            options: const [
-              AppEntityOption<int>(value: 1, label: 'Existing'),
-            ],
+            options: const [AppEntityOption<int>(value: 1, label: 'Existing')],
             quickAdd: AppEntityQuickAdd<int>(
               label: 'Add entity',
               onAdd: (context, name) async => null,
@@ -977,7 +971,6 @@ void main() {
       findsOneWidget,
     );
   });
-
 }
 
 // Temporary CI formatter trigger.
