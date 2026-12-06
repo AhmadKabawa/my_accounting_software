@@ -8,8 +8,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_empty_stat
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';

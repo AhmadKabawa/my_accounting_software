@@ -3,15 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_lookup_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_create/product_quick_create_key_resolver.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create/product_quick_create_key_resolver.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
@@ -101,13 +101,13 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 : [
                     AppEntityFilter<int>(
                       id: 'lookup_code',
-                      label: ProductBasicKeys.lookupCodeFilter.tr(
+                      label: ProductLookupKeys.lookupCodeFilter.tr(
                         context: context,
                       ),
                       values: [
                         AppEntityFilterValue<int>(
                           id: 'with_code',
-                          label: ProductBasicKeys.lookupHasCode.tr(
+                          label: ProductLookupKeys.lookupHasCode.tr(
                             context: context,
                           ),
                           matches: (option) =>
@@ -115,7 +115,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                         ),
                         AppEntityFilterValue<int>(
                           id: 'without_code',
-                          label: ProductBasicKeys.lookupWithoutCode.tr(
+                          label: ProductLookupKeys.lookupWithoutCode.tr(
                             context: context,
                           ),
                           matches: (option) =>
@@ -129,7 +129,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 : [
                     AppEntitySort<int>(
                       id: 'lookup_name',
-                      label: ProductBasicKeys.lookupSortName.tr(
+                      label: ProductLookupKeys.lookupSortName.tr(
                         context: context,
                       ),
                       compare: (a, b) => a.label.toLowerCase().compareTo(
@@ -138,7 +138,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                     ),
                     AppEntitySort<int>(
                       id: 'lookup_code',
-                      label: ProductBasicKeys.lookupSortCode.tr(
+                      label: ProductLookupKeys.lookupSortCode.tr(
                         context: context,
                       ),
                       compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
