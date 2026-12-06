@@ -217,7 +217,7 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                       draft.reference = null;
                       draft.original = null;
                     } else {
-                      for (final reference in references) {
+                      for (final reference in cubit.state.references) {
                         if (reference.id == values.first) {
                           draft.reference = reference;
                           break;

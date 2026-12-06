@@ -155,7 +155,8 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedName: state.productTypeName,
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
-              canQuickAdd: sl<AccessCubit>().can(Permissions.masterData.manage),
+              canQuickAdd: sl.isRegistered<AccessCubit>() &&
+                  sl<AccessCubit>().can(Permissions.masterData.manage),
               onChanged: _changeType,
             ),
             BasicBrandField(

@@ -198,8 +198,17 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 return;
               }
               final id = values.first;
+              CatalogLookup? selected;
+              for (final item in cubit.state.items) {
+                if (item.id == id) {
+                  selected = item;
+                  break;
+                }
+              }
               onChanged(
-                options[id] ?? CatalogLookup(id: id, name: selectedName ?? ''),
+                selected ??
+                    options[id] ??
+                    CatalogLookup(id: id, name: selectedName ?? ''),
               );
             },
           ),
