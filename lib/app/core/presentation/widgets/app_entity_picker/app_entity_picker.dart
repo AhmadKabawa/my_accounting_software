@@ -209,6 +209,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   String? _sortId;
   bool _sortDescending = false;
   bool _opening = false;
+  bool _isPhoneSheetOpen = false;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -279,6 +280,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       return;
     }
     _opening = true;
+    _isPhoneSheetOpen = true;
     try {
       final result = await showModalBottomSheet<List<T>>(
         context: context,
@@ -313,11 +315,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       if (result != null && mounted) _commit(result);
     } finally {
       _opening = false;
+      _isPhoneSheetOpen = false;
     }
   }
 
   void _closePanel(List<T>? result) {
-    if (_layoutOf(context) == _AppEntityLayout.phone) {
+    if (_isPhoneSheetOpen) {
       Navigator.of(context).pop<List<T>>(result);
       return;
     }
