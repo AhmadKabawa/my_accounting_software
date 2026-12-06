@@ -233,7 +233,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
   @override
   void dispose() {
-    _overlayController.hide();
+    // OverlayPortal is removed with this State; calling hide here is invalid
+    // when the portal has already detached from its Overlay.
     _extra.dispose();
     _pickerWidget.dispose();
     super.dispose();
