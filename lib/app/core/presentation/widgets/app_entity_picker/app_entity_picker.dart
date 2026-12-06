@@ -246,9 +246,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     super.didChangeDependencies();
     final nextScrollPositions = <ScrollPosition>{};
     context.visitAncestorElements((element) {
-      if (element is StatefulElement &&
-          element.state case final ScrollableState scrollable) {
-        nextScrollPositions.add(scrollable.position);
+      if (element is StatefulElement) {
+        final state = element.state;
+        if (state is ScrollableState) {
+          nextScrollPositions.add(state.position);
+        }
       }
       return true;
     });
