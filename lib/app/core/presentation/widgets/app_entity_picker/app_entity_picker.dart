@@ -540,8 +540,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           final spaceAbove = anchor.top - margin;
           final suggestedOpenBelow =
               spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
-          final openBelow =
-              _panelKey.currentState?.openBelow ?? suggestedOpenBelow;
+          final panelState = _panelKey.currentState;
+          final openBelow = panelState?.openBelow ?? suggestedOpenBelow;
+          panelState?.lockOpenBelow(openBelow);
           final availableHeight = math.max(
             0.0,
             openBelow ? spaceBelow : spaceAbove,
@@ -869,6 +870,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   bool? get openBelow => _openBelow;
 
   void resetOpenBelow() => _openBelow = null;
+
+  void lockOpenBelow(bool value) => _openBelow ??= value;
 
   @override
   void initState() {
