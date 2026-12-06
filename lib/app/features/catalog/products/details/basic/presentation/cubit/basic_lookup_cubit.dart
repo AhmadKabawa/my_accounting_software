@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
@@ -13,11 +14,15 @@ class BasicLookupState {
     this.status = BasicLookupStatus.initial,
     this.items = const [],
     this.failure,
+    this.page = 1,
+    this.hasMore = false,
   });
 
   final BasicLookupStatus status;
   final List<CatalogLookup> items;
   final Failure? failure;
+  final int page;
+  final bool hasMore;
 }
 
 class BasicLookupParams {
@@ -45,6 +50,42 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
 
   Future<void> load() => search('');
 
+  Future<void> refresh() => searchImmediately(state.query);
+
+  Future<void> searchImmediately(String query) => search(query);
+
+  Future<void> loadMore() async {
+    if (!kind.isServerPaged || !state.hasMore ||
+        state.status == BasicLookupStatus.loading) return;
+    final request = ++_request;
+    emit(BasicLookupState(
+      status: BasicLookupStatus.loading,
+      items: state.items,
+      page: state.page,
+      hasMore: state.hasMore,
+    ));
+    final result = await _searchLookup(
+      kind,
+      LookupQuery(search: state.query, page: state.page + 1, pageSize: 25),
+    );
+    if (isClosed || request != _request) return;
+    result.fold(
+      (failure) => emit(BasicLookupState(
+        status: BasicLookupStatus.error,
+        items: state.items,
+        failure: failure,
+        page: state.page,
+        hasMore: state.hasMore,
+      )),
+      (LookupPage value) => emit(BasicLookupState(
+        status: BasicLookupStatus.content,
+        items: [...state.items, ...value.items],
+        page: value.page,
+        hasMore: value.hasMore,
+      )),
+    );
+  }
+
   /// Adds a just-created lookup to the visible state without another request.
   /// The complete local cache is updated only for non-paginated lookups.
   void insertCreated(CatalogLookup item) {
@@ -57,6 +98,8 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
         status: state.status,
         items: _withItem(state.items, item),
         failure: state.failure,
+        page: state.page,
+        hasMore: state.hasMore,
       ),
     );
   }
@@ -92,6 +135,8 @@ class BasicLookupCubit extends Cubit<BasicLookupState> {
           BasicLookupState(
             status: BasicLookupStatus.content,
             items: page.items,
+            page: page.page,
+            hasMore: page.hasMore,
           ),
         ),
       );

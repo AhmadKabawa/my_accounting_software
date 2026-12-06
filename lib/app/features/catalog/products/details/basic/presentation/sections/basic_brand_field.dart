@@ -55,7 +55,7 @@ class BasicBrandField extends StatelessWidget {
                   onAdd: _quickAdd,
                 )
               : null,
-          filters: <AppEntityFilter<int>>[
+          filters: state.hasMore ? null : <AppEntityFilter<int>>[
             AppEntityFilter<int>(
               id: 'brand_code',
               label: ProductBasicKeys.brandCodeFilter.tr(context: context),
@@ -73,7 +73,7 @@ class BasicBrandField extends StatelessWidget {
               ],
             ),
           ],
-          sorts: <AppEntitySort<int>>[
+          sorts: state.hasMore ? null : <AppEntitySort<int>>[
             AppEntitySort<int>(
               id: 'brand_name',
               label: ProductBasicKeys.brandSortName.tr(context: context),

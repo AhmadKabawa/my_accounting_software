@@ -49,8 +49,10 @@ class BasicProductTypeField extends StatelessWidget {
       isLoading: state.status == BasicLookupStatus.loading,
       loadError: state.failure?.messageKey.tr(context: context),
       onRetry: readOnly ? null : cubit.load,
-      onSearchChanged: readOnly ? null : cubit.search,
-      filters: [
+      hasMore: state.hasMore,
+      onLoadMore: cubit.loadMore,
+      onSearchChanged: readOnly ? null : cubit.searchImmediately,
+      filters: state.hasMore ? null : [
         AppEntityFilter<int>(
           id: 'product_type_code',
           label: ProductBasicKeys.productTypeCodeFilter.tr(context: context),
@@ -68,7 +70,7 @@ class BasicProductTypeField extends StatelessWidget {
           ],
         ),
       ],
-      sorts: [
+      sorts: state.hasMore ? null : [
         AppEntitySort<int>(
           id: 'product_type_name',
           label: ProductBasicKeys.productTypeSortName.tr(context: context),

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -126,8 +124,10 @@ class BasicCategoriesField extends StatelessWidget {
             isLoading: state.status == BasicLookupStatus.loading,
             loadError: state.failure?.messageKey.tr(context: context),
             onRetry: readOnly ? null : cubit.load,
-            onSearchChanged: readOnly ? null : cubit.search,
-            filters: [
+            hasMore: state.hasMore,
+            onLoadMore: cubit.loadMore,
+            onSearchChanged: readOnly ? null : cubit.searchImmediately,
+            filters: state.hasMore ? null : [
               AppEntityFilter<int>(
                 id: 'category_level',
                 label: ProductBasicKeys.categoryHierarchyFilter.tr(
@@ -140,8 +140,7 @@ class BasicCategoriesField extends StatelessWidget {
                       context: context,
                     ),
                     matches: (option) =>
-                        option.subtitle ==
-                        ProductBasicKeys.categoryTopLevel.tr(context: context),
+                        options.firstWhere((item) => item.id == option.value).parentId == null,
                   ),
                   AppEntityFilterValue<int>(
                     id: 'subcategory',
@@ -149,15 +148,12 @@ class BasicCategoriesField extends StatelessWidget {
                       context: context,
                     ),
                     matches: (option) =>
-                        option.subtitle ==
-                        ProductBasicKeys.categorySubcategory.tr(
-                          context: context,
-                        ),
+                        options.firstWhere((item) => item.id == option.value).parentId != null,
                   ),
                 ],
               ),
             ],
-            sorts: [
+            sorts: state.hasMore ? null : [
               AppEntitySort<int>(
                 id: 'category_name',
                 label: ProductBasicKeys.categorySortName.tr(context: context),
@@ -180,19 +176,23 @@ class BasicCategoriesField extends StatelessWidget {
             },
           ),
           SizedBox(height: context.ui.spacing.sm),
-          SearchableDropdown<CatalogLookup>(
-            options: selectedOptions,
-            labelKey: ProductBasicKeys.primaryCategoryLabel,
-            optionLabel: (item) => item.name,
-            value: selectedPrimary.isEmpty ? null : selectedPrimary.first,
-            onChanged: (item) => onPrimaryChanged(item?.id),
-            onQueryChanged: cubit.search,
-            filterLocally: false,
-            loading: state.status == BasicLookupStatus.loading,
-            emptyKey: CatalogUiKeys.noOptions,
+          AppEntityPicker<int>(
+            options: [
+              for (final item in selectedOptions)
+                AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
+                ),
+            ],
+            selectionMode: AppEntitySelectionMode.single,
+            selected: primaryCategoryId == null ? const [] : [primaryCategoryId!],
+            label: ProductBasicKeys.primaryCategoryLabel.tr(context: context),
             enabled: !readOnly && selectedIds.isNotEmpty,
             clearable: false,
-          ),
+            onChanged: (values) =>
+                onPrimaryChanged(values.isEmpty ? null : values.first),
+          ),,
         ],
       );
     },
