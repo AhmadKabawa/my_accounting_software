@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -14,7 +15,8 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_quick_add.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class ProductWizardForm extends StatelessWidget {
   const ProductWizardForm({
@@ -56,12 +58,12 @@ class ProductWizardForm extends StatelessWidget {
     brands: brands,
     countries: countries,
     canQuickAdd: canQuickAdd,
-    addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
+    quickAdd: (kind, cubit) => ProductDetailsQuickAdd.quickAdd(
+      label: ProductWizardKeys.addNew.tr(context: context),
       canManage: canQuickAdd,
       isBusy: state.isBusy,
       kind: kind,
       cubit: cubit,
-      onSelected: onSelected,
     ),
   );
 
@@ -70,12 +72,12 @@ class ProductWizardForm extends StatelessWidget {
     wizard: wizard,
     categories: categories,
     genders: genders,
-    addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
+    quickAdd: (kind, cubit) => ProductDetailsQuickAdd.quickAdd(
+      label: ProductWizardKeys.addNew.tr(context: context),
       canManage: canQuickAdd,
       isBusy: state.isBusy,
       kind: kind,
       cubit: cubit,
-      onSelected: onSelected,
     ),
   );
 
