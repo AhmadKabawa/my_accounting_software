@@ -11,7 +11,8 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_add_coordinator.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_quick_add.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -97,10 +98,11 @@ void main() {
     expect(refreshed, isTrue);
   });
 
-  testWidgets('launcher refreshes and selects its newly created lookup', (
+  testWidgets('entity picker launcher refreshes and selects created lookup', (
     tester,
   ) async {
     useTranslations(const Locale('en'));
+    setScreenSize(tester, const Size(900, 1000));
     await sl.reset();
     sl.registerSingleton<QuickCreateLauncher>(
       _Launcher((kind) async {
@@ -118,32 +120,41 @@ void main() {
       await cubit.close();
       await sl.reset();
     });
-    CatalogLookup? selected;
-
-    final action = ProductWizardQuickAdd.action(
+    List<int>? selected;
+    final quickAdd = ProductDetailsQuickAdd.quickAdd(
+      label: 'Add country',
       canManage: true,
       isBusy: false,
       kind: CatalogLookupKind.countries,
       cubit: cubit,
-      onSelected: (value) => selected = value,
     );
-    expect(action, isNotNull);
-    if (action == null) return;
 
     await tester.pumpWidget(
       buildTestApp(
-        home: Scaffold(body: Builder(builder: action)),
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [],
+            label: 'Country',
+            quickAdd: quickAdd,
+            canQuickAdd: quickAdd != null,
+            onChanged: (values) => selected = values,
+          ),
+        ),
       ),
     );
-    await tester.tap(find.text('Add new'));
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'New country');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add country: New country'));
     await tester.pumpAndSettle();
 
     expect(
       cubit.state.items,
       contains(const CatalogLookup(id: 12, name: 'New country')),
     );
-    expect(selected, const CatalogLookup(id: 12, name: 'New country'));
-  });
+    expect(selected, [12]);
+  });;
 }
 
 class _Launcher implements QuickCreateLauncher {
