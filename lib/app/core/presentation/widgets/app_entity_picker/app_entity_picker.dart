@@ -265,6 +265,16 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   Future<void> _open() async {
     if (!mounted || _overlayController.isShowing || _opening) return;
     if (_layoutOf(context) != _AppEntityLayout.phone) {
+      final fieldContext = _fieldKey.currentContext;
+      if (fieldContext != null) {
+        await Scrollable.ensureVisible(
+          fieldContext,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeInOut,
+        );
+      }
+      if (!mounted || _overlayController.isShowing) return;
       _overlayController.show();
       return;
     }
