@@ -100,7 +100,7 @@ class _MaterialEditorDialogState extends State<MaterialEditorDialog> {
         extraDirty: _extraDirty,
         onReset: _resetExternalFields,
         outcome: (effect) => switch (effect) {
-          MaterialSavedEffect() => const CrudEditorSuccess(),
+          MaterialSavedEffect(:final id) => CrudEditorSuccess(id),
           MaterialSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
