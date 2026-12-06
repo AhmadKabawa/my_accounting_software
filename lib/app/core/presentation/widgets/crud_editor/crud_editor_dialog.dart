@@ -39,7 +39,11 @@ sealed class CrudEditorOutcome {
 }
 
 final class CrudEditorSuccess extends CrudEditorOutcome {
-  const CrudEditorSuccess();
+  const CrudEditorSuccess([this.result]);
+
+  /// Value returned by the editor after a successful save.
+  /// Existing editors omit it and retain the historical `true` result.
+  final Object? result;
 }
 
 final class CrudEditorFailure extends CrudEditorOutcome {
@@ -193,9 +197,9 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
         cubit: widget.cubit,
         onEffect: (context, effect) {
           switch (widget.outcome(effect)) {
-            case CrudEditorSuccess():
+            case CrudEditorSuccess(:final result):
               widget.onSuccess?.call(effect);
-              Navigator.of(context).pop(true);
+              Navigator.of(context).pop(result ?? true);
             case CrudEditorFailure(:final messageKey):
               if (mounted) setState(() => _failure = messageKey);
           }
