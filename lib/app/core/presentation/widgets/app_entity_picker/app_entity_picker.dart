@@ -228,6 +228,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   int _scrollCheckGeneration = 0;
   double? _panelPreferredHeight;
   bool? _panelOpenBelow;
+  _AppEntityLayout? _panelOpenLayout;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -267,9 +268,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     final currentLayout = _layoutOf(context);
     final previousLayout = _lastLayout;
     _lastLayout = currentLayout;
-    if (previousLayout != null && previousLayout != currentLayout) {
-      _panelOpenBelow = null;
-    }
+    _syncPanelLayout(currentLayout);
     if (previousLayout == null ||
         previousLayout == currentLayout ||
         currentLayout == _AppEntityLayout.phone ||
@@ -387,10 +386,20 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     });
   }
 
+  void _syncPanelLayout(_AppEntityLayout currentLayout) {
+    if (!_overlayController.isShowing) return;
+    if (_panelOpenLayout != currentLayout) {
+      _panelOpenLayout = currentLayout;
+      _panelOpenBelow = null;
+    }
+  }
+
   @override
   void didChangeMetrics() {
+    final currentLayout = _layoutOf(context);
+    _syncPanelLayout(currentLayout);
     if (!_overlayController.isShowing ||
-        _layoutOf(context) == _AppEntityLayout.phone) {
+        currentLayout == _AppEntityLayout.phone) {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -441,6 +450,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     if (!mounted || _overlayController.isShowing || _opening) return;
     _panelPreferredHeight = null;
     _panelOpenBelow = null;
+    _panelOpenLayout = _layoutOf(context);
     _opening = true;
     try {
       if (_layoutOf(context) != _AppEntityLayout.phone) {
@@ -465,6 +475,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
 
   void _closePanel(List<T>? result) {
     _panelOpenBelow = null;
+    _panelOpenLayout = null;
     _panelPreferredHeight = null;
     _outsidePointerDowns.clear();
     _overlayController.hide();
