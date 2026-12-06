@@ -338,10 +338,10 @@ void main() {
     tester.view.physicalSize = const Size(1366, 900);
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(
+      find.ancestor(
         of: find.byTooltip('Close'),
         matching: find.byType(IconButton),
-      ),
+      ).first,
     );
     await tester.pumpAndSettle();
     expect(panel, findsNothing);
