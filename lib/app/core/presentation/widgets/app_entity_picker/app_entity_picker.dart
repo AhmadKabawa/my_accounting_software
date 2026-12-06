@@ -411,8 +411,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             final anchorX = isRtl ? anchor.right : anchor.left;
             final panelX = isRtl ? left + width : left;
             final dx = panelX - anchorX;
-            return CompositedTransformFollower(
-              link: _layerLink,
+            return UnconstrainedBox(
+              alignment: Alignment.topLeft,
+              child: CompositedTransformFollower(
+                link: _layerLink,
               showWhenUnlinked: false,
               targetAnchor: openBelow
                   ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
@@ -440,6 +442,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                       child: _panel(),
                     ),
                   ),
+                ),
                 ),
               ),
             );
