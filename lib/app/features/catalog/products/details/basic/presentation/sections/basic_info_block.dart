@@ -167,7 +167,8 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedId: state.brandId,
               selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
-              canQuickAdd: sl.isRegistered<AccessCubit>() &&
+              canQuickAdd:
+                  sl.isRegistered<AccessCubit>() &&
                   sl<AccessCubit>().can(Permissions.masterData.manage),
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
