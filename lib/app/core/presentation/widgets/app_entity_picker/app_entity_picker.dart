@@ -214,6 +214,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   );
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
+  final ValueNotifier<int> _overlayRevision = ValueNotifier<int>(0);
   final Map<int, Offset> _outsidePointerDowns = <int, Offset>{};
   late final ValueNotifier<AppEntityPicker<T>> _pickerWidget;
 
@@ -319,6 +320,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     _outsidePointerDowns.clear();
     _fieldFocusNode.dispose();
     _extra.dispose();
+    _overlayRevision.dispose();
     _pickerWidget.dispose();
     super.dispose();
   }
@@ -381,7 +383,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         }
         searchFrom = viewport.parent;
       }
-      setState(() {});
+      _overlayRevision.value++;
     });
   }
 
@@ -392,7 +394,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _overlayController.isShowing) setState(() {});
+      if (mounted && _overlayController.isShowing) {
+        _overlayRevision.value++;
+      }
     });
   }
 
@@ -471,9 +475,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   }
 
   Widget _buildOverlayPanel(BuildContext overlayContext) {
-    return Positioned.fill(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
+    return ValueListenableBuilder<int>(
+      valueListenable: _overlayRevision,
+      builder: (context, revision, _) => Positioned.fill(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
           if (_layoutOf(context) == _AppEntityLayout.phone) {
             final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
             final availableHeight = math.max(
@@ -610,7 +616,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
               ),
             ],
           );
-        },
+          },
+        ),
       ),
     );
   }
@@ -639,7 +646,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         onPreferredHeightChanged: (height) {
           if (!mounted || _panelPreferredHeight == height) return;
           _panelPreferredHeight = height;
-          if (_overlayController.isShowing) setState(() {});
+          if (_overlayController.isShowing) _overlayRevision.value++;
         },
       ),
     );
