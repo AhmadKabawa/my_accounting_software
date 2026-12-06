@@ -70,7 +70,6 @@ void main() {
       kind: kind,
       searchLookup: SearchCatalogLookupUseCase(repository),
       getLookup: GetCatalogLookupUseCase(repository),
-      kind: kind,
       quickCreateContract: quickCreate,
     );
   }
