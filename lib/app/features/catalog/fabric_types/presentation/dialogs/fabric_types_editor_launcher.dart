@@ -6,11 +6,11 @@ import 'package:accounting_software/app/features/catalog/fabric_types/domain/ent
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/cubit/fabric_types_form/fabric_type_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/dialogs/fabric_types_editor_dialog.dart';
 
-Future<bool?> showFabricTypeEditor(
+Future<int?> showFabricTypeEditor(
   BuildContext context, {
   CatalogFabricType? item,
   bool duplicate = false,
-}) => showAppFormDialog<bool>(
+}) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<FabricTypeFormCubit>(),
