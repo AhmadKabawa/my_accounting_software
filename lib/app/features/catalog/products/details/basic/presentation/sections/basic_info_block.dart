@@ -14,7 +14,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';

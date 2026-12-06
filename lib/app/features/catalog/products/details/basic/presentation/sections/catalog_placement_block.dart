@@ -9,7 +9,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
@@ -141,7 +142,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                           : [
                               AppEntityFilter<int>(
                                 id: 'gender_code',
-                                label: ProductBasicKeys.lookupCodeFilter.tr(
+                                label: ProductLookupKeys.lookupCodeFilter.tr(
                                   context: context,
                                 ),
                                 values: [

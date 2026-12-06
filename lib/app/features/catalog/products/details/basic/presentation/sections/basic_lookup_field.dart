@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_lookup_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class BasicLookupField extends StatelessWidget {
@@ -67,11 +67,11 @@ class BasicLookupField extends StatelessWidget {
             : [
                 AppEntityFilter<int>(
                   id: 'lookup_code',
-                  label: ProductBasicKeys.lookupCodeFilter.tr(context: context),
+                  label: ProductLookupKeys.lookupCodeFilter.tr(context: context),
                   values: [
                     AppEntityFilterValue<int>(
                       id: 'with_code',
-                      label: ProductBasicKeys.lookupHasCode.tr(
+                      label: ProductLookupKeys.lookupHasCode.tr(
                         context: context,
                       ),
                       matches: (option) =>
@@ -79,7 +79,7 @@ class BasicLookupField extends StatelessWidget {
                     ),
                     AppEntityFilterValue<int>(
                       id: 'without_code',
-                      label: ProductBasicKeys.lookupWithoutCode.tr(
+                      label: ProductLookupKeys.lookupWithoutCode.tr(
                         context: context,
                       ),
                       matches: (option) =>
@@ -93,13 +93,13 @@ class BasicLookupField extends StatelessWidget {
             : [
                 AppEntitySort<int>(
                   id: 'lookup_name',
-                  label: ProductBasicKeys.lookupSortName.tr(context: context),
+                  label: ProductLookupKeys.lookupSortName.tr(context: context),
                   compare: (a, b) =>
                       a.label.toLowerCase().compareTo(b.label.toLowerCase()),
                 ),
                 AppEntitySort<int>(
                   id: 'lookup_code',
-                  label: ProductBasicKeys.lookupSortCode.tr(context: context),
+                  label: ProductLookupKeys.lookupSortCode.tr(context: context),
                   compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
                     (b.code ?? '').toLowerCase(),
                   ),
