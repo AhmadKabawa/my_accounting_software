@@ -24,13 +24,13 @@ Every picker-originated quick create follows one route:
 6. `CrudEditorSuccess` carries the optional result. Existing editor callers that omit it retain the historical boolean success result.
 7. `QuickAddCoordinator.quickCreateKindFor` is the exhaustive mapping from `CatalogLookupKind` to `QuickCreateKind`.
 8. The picker toolbar exposes one plus action only when `canQuickAdd` is true. The owning feature must set this flag only when the current user has manage permission and the field is editable.
-9. After the editor returns an ID, the owning lookup cubit resolves that ID with `loadById`. It merges the resolved record into the current options and selected IDs. A missing record or lookup failure fails closed; no list-diff fallback is allowed.
+9. After the editor returns an ID, the owning lookup cubit resolves that ID with `loadById`. The repository performs a direct PostgREST query filtered by `id=eq.<id>`, active state, and `limit=1`; it does not fetch or compare lookup lists. The cubit merges the resolved record into current options, selected IDs, and the non-paged local cache. A missing record or lookup failure fails closed; no list-diff fallback is allowed.
 
 ## ID resolution and pagination
 
-`SearchCatalogLookupUseCase` returns pages for server-paged kinds (brands and categories), while `GetCatalogLookupUseCase` uses the unpaged lookup endpoint. `LookupPickerCubit.loadById(id)` uses the latter to hydrate the newly saved record, then pins it in the loaded options and selected IDs. This is intentionally separate from the paginated search page.
+`SearchCatalogLookupUseCase` returns pages for server-paged kinds (brands and categories). The general `GetCatalogLookupUseCase` endpoint is not used to identify a newly created row because a nominally unpaged PostgREST response can still be subject to the server row cap. Instead, `GetCatalogLookupUseCase.byId(kind, id)` delegates to `CatalogLookupRepository.getLookupById`, which filters by the exact ID and `is_active=eq.true` and requests at most one row. The picker hydrates the record independently of the current search page, then pins it in loaded options, selected IDs, and the non-paged cache.
 
-The hydration is fail-closed: if the lookup request fails or the requested ID is absent, the picker does not guess an item and does not change the selection. No Core contract or write API change is required to return the ID: the ID already exists in the saved entity/effect (or the save result), and the shared CRUD editor now forwards it.
+The hydration is fail-closed: if the lookup request fails or the requested ID is absent, the picker does not guess an item and does not change the selection. No Core contract or write API change is required to return the ID: the ID already exists in the saved entity/effect (or the save result), and the shared CRUD editor now forwards it. The only data-layer addition is a read-by-ID repository method using the existing PostgREST resource; no database migration or write endpoint change is required.
 
 ## Alternatives rejected
 
