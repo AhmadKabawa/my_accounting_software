@@ -120,7 +120,7 @@ class _TagEditorDialogState extends State<TagEditorDialog> {
         labels: tagEditorLabels,
         isSaving: (status) => status == TagFormStatus.saving,
         outcome: (effect) => switch (effect) {
-          TagSavedEffect() => const CrudEditorSuccess(),
+          TagSavedEffect(:final tag) => CrudEditorSuccess(tag.id),
           TagSaveFailedEffect(:final messageKey) => CrudEditorFailure(
             messageKey,
           ),
