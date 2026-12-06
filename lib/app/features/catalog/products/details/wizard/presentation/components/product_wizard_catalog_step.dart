@@ -171,6 +171,15 @@ class ProductWizardCatalogStep extends StatelessWidget {
                               ),
                         ),
                         AppEntitySort<int>(
+                          id: 'category_code',
+                          label: ProductWizardKeys.lookupSortCode.tr(
+                            context: context,
+                          ),
+                          compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+                            (b.code ?? '').toLowerCase(),
+                          ),
+                        ),
+                        AppEntitySort<int>(
                           id: 'category_path',
                           label: ProductWizardKeys.categorySortPath.tr(
                             context: context,
