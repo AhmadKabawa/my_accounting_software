@@ -68,9 +68,7 @@ class BasicLookupField extends StatelessWidget {
             : [
                 AppEntityFilter<int>(
                   id: 'lookup_code',
-                  label: ProductBasicKeys.lookupCodeFilter.tr(
-                    context: context,
-                  ),
+                  label: ProductBasicKeys.lookupCodeFilter.tr(context: context),
                   values: [
                     AppEntityFilterValue<int>(
                       id: 'with_code',

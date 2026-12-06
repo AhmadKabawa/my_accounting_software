@@ -89,7 +89,8 @@ class ProductWizardBasicsStep extends StatelessWidget {
                 pickerState.status == LookupPickerStatus.loading ||
                 pickerState.status == LookupPickerStatus.loadingMore,
             loadError: pickerState.status == LookupPickerStatus.error
-                ? (pickerState.failure?.messageKey ?? ProductWizardKeys.lookupLoadFailed)
+                ? (pickerState.failure?.messageKey ??
+                          ProductWizardKeys.lookupLoadFailed)
                       .tr(context: context)
                 : null,
             onRetry: state.isBusy ? null : cubit.retry,
