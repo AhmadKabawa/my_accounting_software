@@ -43,7 +43,9 @@ class ProductDetailsConfigurationNavigation extends StatelessWidget {
                 child: ChoiceChip(
                   label: AppText(
                     option.label,
-                    color: selected == option.tab ? palette.foreground : null,
+                    color: selected == option.tab
+                        ? palette.foreground
+                        : null,
                   ),
                   selected: selected == option.tab,
                   selectedColor: palette.background,
