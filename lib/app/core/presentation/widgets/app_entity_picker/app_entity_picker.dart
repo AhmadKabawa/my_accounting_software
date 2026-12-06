@@ -267,9 +267,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     final currentLayout = _layoutOf(context);
     final previousLayout = _lastLayout;
     _lastLayout = currentLayout;
-    if (previousLayout != null && previousLayout != currentLayout) {
-      _panelOpenBelow = null;
-    }
     if (previousLayout == null ||
         previousLayout == currentLayout ||
         currentLayout == _AppEntityLayout.phone ||
