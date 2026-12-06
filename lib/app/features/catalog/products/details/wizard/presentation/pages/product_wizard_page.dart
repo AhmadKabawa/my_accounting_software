@@ -162,7 +162,6 @@ class _ProductWizardPageState extends State<ProductWizardPage> {
       },
       child: ProductWizardForm(
         wizard: _wizard,
-        canManage: scope.canManage,
         canQuickAdd: sl<AccessCubit>().can(Permissions.masterData.manage),
         nameController: _name,
         modelCodeController: _modelCode,
