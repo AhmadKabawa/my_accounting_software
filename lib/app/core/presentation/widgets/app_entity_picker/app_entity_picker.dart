@@ -374,7 +374,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           _closePanel(null);
           return;
         }
-        searchFrom = viewport.parent as RenderObject?;
+        searchFrom = viewport.parent;
       }
       setState(() {});
     });
