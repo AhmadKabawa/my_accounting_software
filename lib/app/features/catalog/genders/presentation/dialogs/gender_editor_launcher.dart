@@ -6,8 +6,8 @@ import 'package:accounting_software/app/features/catalog/genders/domain/entity/g
 import 'package:accounting_software/app/features/catalog/genders/presentation/cubit/gender_form/gender_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/genders/presentation/dialogs/gender_editor_dialog.dart';
 
-Future<bool?> showGenderEditor(BuildContext context, {Gender? gender}) =>
-    showAppFormDialog<bool>(
+Future<int?> showGenderEditor(BuildContext context, {Gender? gender}) =>
+    showAppFormDialog<int>(
       context,
       (_) => BlocProvider(
         create: (_) => sl<GenderFormCubit>(),
