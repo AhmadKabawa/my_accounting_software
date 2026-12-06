@@ -198,6 +198,9 @@ class AppEntityPicker<T> extends StatefulWidget {
 
 class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   final GlobalKey _fieldKey = GlobalKey();
+  final LayerLink _layerLink = LayerLink();
+  final OverlayPortalController _overlayController = OverlayPortalController();
+  final Object _tapRegionGroup = Object();
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
   late final ValueNotifier<AppEntityPicker<T>> _pickerWidget;
@@ -230,6 +233,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
   @override
   void dispose() {
+    _overlayController.hide();
     _extra.dispose();
     _pickerWidget.dispose();
     super.dispose();
@@ -260,25 +264,135 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   }
 
   Future<void> _open() async {
-    if (_opening || !mounted) return;
-    final box = _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null) return;
-
+    if (!mounted || _overlayController.isShowing || _opening) return;
+    if (_layoutOf(context) != _AppEntityLayout.phone) {
+      _overlayController.show();
+      return;
+    }
     _opening = true;
-    List<T>? result;
     try {
-      // Keep one route alive while the window changes size. The route chooses
-      // its presentation from the current constraints on every rebuild.
-      result = await Navigator.of(context).push<List<T>>(
-        _AppEntityAdaptiveRoute<T>(
-          fieldKey: _fieldKey,
-          builder: (context) => _panel(),
-        ),
+      final result = await showModalBottomSheet<List<T>>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        builder: (sheetContext) {
+          final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
+          final availableHeight =
+              MediaQuery.sizeOf(sheetContext).height - bottomInset;
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: SizedBox(
+              height: availableHeight * 0.88,
+              child: Material(
+                key: const ValueKey<String>('app-entity-picker-panel'),
+                color: sheetContext.ui.theme.colors.surface,
+                borderRadius: sheetContext.ui.radius.xl,
+                clipBehavior: Clip.antiAlias,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: sheetContext.ui.padding.all(AppSpacing.md),
+                    child: _panel(),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       );
+      if (result != null && mounted) _commit(result);
     } finally {
       _opening = false;
     }
-    if (result != null && mounted) _commit(result);
+  }
+
+  void _closePanel(List<T>? result) {
+    if (_layoutOf(context) == _AppEntityLayout.phone) {
+      Navigator.of(context).pop<List<T>>(result);
+      return;
+    }
+    _overlayController.hide();
+    if (result != null) _commit(result);
+  }
+
+  Widget _buildOverlayPanel(BuildContext overlayContext) {
+    return TapRegion(
+      groupId: _tapRegionGroup,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final fieldBox =
+              _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+          if (fieldBox == null || !fieldBox.attached) {
+            return const SizedBox.shrink();
+          }
+          final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
+          final margin = context.ui.spacing.sm;
+          final maxPanelHeight = constraints.maxHeight * 0.72;
+          final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
+          final spaceAbove = anchor.top - margin;
+          final openBelow =
+              spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+          final availableHeight = math.max(
+            0.0,
+            openBelow ? spaceBelow : spaceAbove,
+          );
+          final height = math.min(maxPanelHeight, availableHeight);
+          final availableWidth = math.max(
+            0.0,
+            constraints.maxWidth - margin * 2,
+          );
+          final preferredWidth = math.max(
+            anchor.width,
+            AppComponentSize.detailsPanelWidth.of(context),
+          );
+          final width = math.min(
+            availableWidth,
+            math.min(
+              preferredWidth,
+              AppComponentSize.formDialogWidth.of(context),
+            ),
+          );
+          final left = math.min(
+            math.max(anchor.left, margin),
+            constraints.maxWidth - width - margin,
+          );
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+          final anchorX = isRtl ? anchor.right : anchor.left;
+          final panelX = isRtl ? left + width : left;
+          final dx = panelX - anchorX;
+          return CompositedTransformFollower(
+            link: _layerLink,
+            showWhenUnlinked: false,
+            targetAnchor: openBelow
+                ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
+                : (isRtl ? Alignment.topRight : Alignment.topLeft),
+            followerAnchor: openBelow
+                ? (isRtl ? Alignment.topRight : Alignment.topLeft)
+                : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
+            offset: Offset(
+              dx,
+              openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
+            ),
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: Material(
+                key: const ValueKey<String>('app-entity-picker-panel'),
+                elevation: AppElevation.lg.of(context),
+                color: context.ui.theme.colors.surface,
+                borderRadius: context.ui.radius.xl,
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: context.ui.padding.all(AppSpacing.md),
+                  child: _panel(),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _panel() {
@@ -299,6 +413,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         onOptionAdded: (option) {
           _extra.value = <AppEntityOption<T>>[..._extra.value, option];
         },
+        onClose: _closePanel,
       ),
     );
   }
@@ -309,8 +424,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     final interactive = widget.enabled && !widget.readOnly;
     final hasError = widget.errorText != null;
 
-    return ValueListenableBuilder<List<AppEntityOption<T>>>(
-      valueListenable: _extra,
+    return OverlayPortal(
+      controller: _overlayController,
+      overlayChildBuilder: _buildOverlayPanel,
+      child: ValueListenableBuilder<List<AppEntityOption<T>>>(
+        valueListenable: _extra,
       builder: (context, extra, _) {
         final all = _mergeOptions(widget.options, extra);
         final selected = _selected;
@@ -330,11 +448,18 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                   style: context.ui.text.of(AppTextType.labelLarge),
                 ),
               ),
-            InkWell(
-              key: _fieldKey,
-              borderRadius: context.ui.radius.md,
-              onTap: interactive ? _open : null,
-              child: AnimatedContainer(
+            TapRegion(
+              groupId: _tapRegionGroup,
+              onTapOutside: (_) {
+                if (_overlayController.isShowing) _overlayController.hide();
+              },
+              child: CompositedTransformTarget(
+                link: _layerLink,
+                child: InkWell(
+                  key: _fieldKey,
+                  borderRadius: context.ui.radius.md,
+                  onTap: interactive ? _open : null,
+                  child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 constraints: AppComponentSize.large.constraints(
                   context,
@@ -383,6 +508,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                     if (interactive)
                       AppIcon(AppIcons.expand, color: scheme.onSurfaceVariant),
                   ],
+                  ),
                 ),
               ),
             ),
@@ -405,7 +531,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
               ),
           ],
         );
-      },
+        },
+      ),
     );
   }
 
@@ -473,6 +600,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
     required this.onFilterStateChanged,
     required this.onSortChanged,
     required this.onOptionAdded,
+    required this.onClose,
   });
 
   final AppEntityPicker<T> picker;
@@ -484,6 +612,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
   final ValueChanged<Map<String, Set<String>>> onFilterStateChanged;
   final void Function(String? id, bool descending) onSortChanged;
   final ValueChanged<AppEntityOption<T>> onOptionAdded;
+  final ValueChanged<List<T>?> onClose;
 
   @override
   State<_AppEntityPanel<T>> createState() => _AppEntityPanelState<T>();
@@ -571,7 +700,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         IconButton(
           tooltip: MessageKeys.close.tr(context: context),
           icon: const AppIcon(AppIcons.close),
-          onPressed: () => Navigator.of(context).pop<List<T>>(null),
+          onPressed: () => widget.onClose(null),
         ),
       ],
     );
@@ -907,13 +1036,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         children: [
           const Spacer(),
           TextButton(
-            onPressed: () => Navigator.of(context).pop<List<T>>(null),
+            onPressed: () => widget.onClose(null),
             child: Text(CommonKeys.cancel.tr(context: context)),
           ),
           SizedBox(width: context.ui.spacing.sm),
           FilledButton(
-            onPressed: () =>
-                Navigator.of(context).pop<List<T>>(List<T>.of(_draft)),
+            onPressed: () => widget.onClose(List<T>.of(_draft)),
             child: Text(CatalogUiKeys.done.tr(context: context)),
           ),
         ],
@@ -1179,143 +1307,7 @@ class _StatusView extends StatelessWidget {
   }
 }
 
-/// One adaptive route for phone, tablet and desktop.
-///
-/// Unlike choosing BottomSheet vs PopupRoute once in _open(), this route
-/// rebuilds its presentation from current window constraints. Resizing while
-/// it is visible therefore changes the panel layout without dismissing it.
-class _AppEntityAdaptiveRoute<T> extends PopupRoute<List<T>> {
-  _AppEntityAdaptiveRoute({required this.fieldKey, required this.builder});
-
-  final GlobalKey fieldKey;
-  final WidgetBuilder builder;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  bool get barrierDismissible => true;
-
-  @override
-  String? get barrierLabel => MessageKeys.close.tr();
-
-  @override
-  Duration get transitionDuration => const Duration(milliseconds: 180);
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final layout = _layoutOf(context);
-        if (layout == _AppEntityLayout.phone) {
-          final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-          final availableHeight = math.max(
-            0.0,
-            constraints.maxHeight - bottomInset,
-          );
-          final height = availableHeight * 0.88;
-          return Padding(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                width: constraints.maxWidth,
-                height: height,
-                child: Material(
-                  key: const ValueKey<String>('app-entity-picker-panel'),
-                  color: context.ui.theme.colors.surface,
-                  borderRadius: context.ui.radius.xl,
-                  clipBehavior: Clip.antiAlias,
-                  child: SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: context.ui.padding.all(AppSpacing.md),
-                      child: builder(context),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }
-
-        final fieldBox =
-            fieldKey.currentContext?.findRenderObject() as RenderBox?;
-        final anchor = fieldBox == null
-            ? Rect.fromLTWH(
-                constraints.maxWidth / 2,
-                constraints.maxHeight / 2,
-                0,
-                0,
-              )
-            : fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
-        final margin = context.ui.spacing.sm;
-        final maxPanelHeight = constraints.maxHeight * 0.72;
-        final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
-        final spaceAbove = anchor.top - margin;
-        final openBelow =
-            spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
-        final available = math.max(0.0, openBelow ? spaceBelow : spaceAbove);
-        final height = math.min(maxPanelHeight, available);
-        final availableWidth = math.max(0.0, constraints.maxWidth - margin * 2);
-        final preferredWidth = math.max(
-          anchor.width,
-          AppComponentSize.detailsPanelWidth.of(context),
-        );
-        final width = math.min(
-          availableWidth,
-          math.min(
-            preferredWidth,
-            AppComponentSize.formDialogWidth.of(context),
-          ),
-        );
-        final left = math.min(
-          math.max(anchor.left, margin),
-          constraints.maxWidth - width - margin,
-        );
-        final top = openBelow
-            ? anchor.bottom + context.ui.spacing.xs
-            : anchor.top - context.ui.spacing.xs - height;
-
-        return Stack(
-          children: [
-            Positioned(
-              left: left,
-              top: top,
-              width: width,
-              height: height,
-              child: Material(
-                key: const ValueKey<String>('app-entity-picker-panel'),
-                elevation: AppElevation.lg.of(context),
-                color: context.ui.theme.colors.surface,
-                borderRadius: context.ui.radius.xl,
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: context.ui.padding.all(AppSpacing.md),
-                  child: builder(context),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return FadeTransition(opacity: animation, child: child);
-  }
-}
+/// Tablet and desktop use a non-modal OverlayPortal anchored to the field.
 
 _AppEntityLayout _layoutOf(BuildContext context) {
   return switch (context.ui.screen.type) {
