@@ -7,7 +7,7 @@ import 'package:accounting_software/app/features/catalog/colors/presentation/cub
 import 'package:accounting_software/app/features/catalog/colors/presentation/dialogs/color_editor_dialog.dart';
 
 /// Opens the color editor and owns the form Cubit lifetime.
-Future<bool?> showColorEditor(
+Future<int?> showColorEditor(
   BuildContext context, {
   CatalogColor? color,
   bool duplicate = false,
@@ -15,7 +15,7 @@ Future<bool?> showColorEditor(
   final seed = duplicate && color != null
       ? colorDuplicateSeed(context, color)
       : null;
-  return showAppFormDialog<bool>(
+  return showAppFormDialog<int>(
     context,
     (_) => BlocProvider(
       create: (_) => sl<ColorFormCubit>(),
