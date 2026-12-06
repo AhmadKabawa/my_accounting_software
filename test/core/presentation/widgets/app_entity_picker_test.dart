@@ -899,4 +899,79 @@ void main() {
     },
   );
 
+  testWidgets('quick add cancellation is inert and multi add preserves draft', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(900, 1000));
+    List<int>? selected;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'Existing'),
+            ],
+            selectionMode: AppEntitySelectionMode.multi,
+            selected: const [1],
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add entity',
+              onAdd: (context, name) async => AppEntityOption<int>(
+                value: 2,
+                label: name,
+              ),
+            ),
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Created');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add entity: Created'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 Selected'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(selected, [1, 2]);
+  });
+
+  testWidgets('cancelled quick add does not change selection', (tester) async {
+    setScreenSize(tester, const Size(900, 1000));
+    List<int>? selected;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'Existing'),
+            ],
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add entity',
+              onAdd: (context, name) async => null,
+            ),
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Cancelled');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add entity: Cancelled'));
+    await tester.pumpAndSettle();
+
+    expect(selected, isNull);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+  });
+
 }
