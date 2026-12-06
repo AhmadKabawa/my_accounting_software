@@ -19,12 +19,14 @@ void registerPickersDi() {
       parentId: params.parentId,
       activeOnly: params.activeOnly,
       quickCreateContract: switch (params.kind) {
-        CatalogLookupKind.brands => sl<QuickCreateResolver>()
-            .resolve(QuickCreateKeys.brand)
-            .fold((_) => null, (contract) => contract),
-        CatalogLookupKind.productTypes => sl<QuickCreateResolver>()
-            .resolve(QuickCreateKeys.productType)
-            .fold((_) => null, (contract) => contract),
+        CatalogLookupKind.brands =>
+          sl<QuickCreateResolver>()
+              .resolve(QuickCreateKeys.brand)
+              .fold((_) => null, (contract) => contract),
+        CatalogLookupKind.productTypes =>
+          sl<QuickCreateResolver>()
+              .resolve(QuickCreateKeys.productType)
+              .fold((_) => null, (contract) => contract),
         _ => null,
       },
     ),

@@ -60,8 +60,9 @@ class SizesGroupPicker extends StatelessWidget {
       AppEntitySort<int>(
         id: 'size_group_code',
         label: 'Code',
-        compare: (a, b) =>
-            (a.code ?? '').toLowerCase().compareTo((b.code ?? '').toLowerCase()),
+        compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+          (b.code ?? '').toLowerCase(),
+        ),
       ),
     ],
     onChanged: (values) {

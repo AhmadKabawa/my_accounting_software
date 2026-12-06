@@ -107,14 +107,20 @@ class ProductColorEditorComponentFields extends StatelessWidget {
                   ],
                   selectionMode: AppEntitySelectionMode.single,
                   selected: selected == null ? const [] : [selected.id],
-                  label: ProductColorsKeys.referenceColorLabel.tr(context: context),
-                  hint: ProductColorsKeys.referenceColorLabel.tr(context: context),
+                  label: ProductColorsKeys.referenceColorLabel.tr(
+                    context: context,
+                  ),
+                  hint: ProductColorsKeys.referenceColorLabel.tr(
+                    context: context,
+                  ),
                   enabled: canManage && !busy,
                   clearable: true,
                   canQuickAdd: quickAddEnabled,
                   quickAdd: quickAddEnabled
                       ? AppEntityQuickAdd<int>(
-                          label: ProductColorsKeys.addReferenceColor.tr(context: context),
+                          label: ProductColorsKeys.addReferenceColor.tr(
+                            context: context,
+                          ),
                           onAdd: (dialogContext, name) async {
                             final coordinator = ProductColorQuickAddCoordinator(
                               canManage: canManage,

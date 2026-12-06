@@ -56,10 +56,13 @@ class BasicProductTypeField extends StatelessWidget {
       hasMore: state.hasMore,
       onLoadMore: cubit.loadMore,
       onSearchChanged: readOnly ? null : cubit.searchImmediately,
-      canQuickAdd: canQuickAdd && !readOnly && cubit.quickCreateContract != null,
+      canQuickAdd:
+          canQuickAdd && !readOnly && cubit.quickCreateContract != null,
       quickAdd: canQuickAdd && !readOnly && cubit.quickCreateContract != null
           ? AppEntityQuickAdd<int>(
-              label: AppKey(QuickCreateSpecs.productType.nameLabelKey).tr(context: context),
+              label: AppKey(
+                QuickCreateSpecs.productType.nameLabelKey,
+              ).tr(context: context),
               onAdd: (dialogContext, name) async {
                 final contract = cubit.quickCreateContract;
                 if (contract == null) return null;
@@ -67,8 +70,12 @@ class BasicProductTypeField extends StatelessWidget {
                   dialogContext,
                   initialName: name,
                   titleKey: AppKey(QuickCreateSpecs.productType.titleKey),
-                  nameLabelKey: AppKey(QuickCreateSpecs.productType.nameLabelKey),
-                  codeLabelKey: AppKey(QuickCreateSpecs.productType.codeLabelKey),
+                  nameLabelKey: AppKey(
+                    QuickCreateSpecs.productType.nameLabelKey,
+                  ),
+                  codeLabelKey: AppKey(
+                    QuickCreateSpecs.productType.codeLabelKey,
+                  ),
                   onSave: contract.create,
                 );
                 if (created == null) return null;
