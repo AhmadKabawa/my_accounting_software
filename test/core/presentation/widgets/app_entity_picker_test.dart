@@ -209,6 +209,141 @@ void main() {
     );
   });
 
+  testWidgets('desktop overlay follows scrolling and closes when its field leaves the viewport', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 600),
+                AppEntityPicker<int>(
+                  options: const [AppEntityOption<int>(value: 1, label: 'One')],
+                  label: 'Scrollable picker',
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 1200),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final field = find.descendant(
+      of: find.byType(AppEntityPicker<int>),
+      matching: find.byType(InkWell),
+    );
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    expect(panel, findsOneWidget);
+    final initialTop = tester.getTopLeft(panel).dy;
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -80));
+    await tester.pumpAndSettle();
+
+    expect(panel, findsOneWidget);
+    expect(tester.getTopLeft(panel).dy, lessThan(initialTop));
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+
+    expect(panel, findsNothing);
+  });
+
+  testWidgets('desktop panel fits a short viewport when the field starts near the bottom', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 500));
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 420),
+                AppEntityPicker<int>(
+                  options: const [AppEntityOption<int>(value: 1, label: 'One')],
+                  label: 'Short viewport picker',
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 800),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    expect(panel, findsOneWidget);
+    final rect = tester.getRect(panel);
+    expect(rect.top, greaterThanOrEqualTo(0));
+    expect(rect.bottom, lessThanOrEqualTo(500));
+    expect(rect.height, greaterThan(180));
+  });
+
+  testWidgets('multi-selection draft survives resize while the panel is open', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [
+              AppEntityOption<int>(value: 1, label: 'One'),
+              AppEntityOption<int>(value: 2, label: 'Two'),
+            ],
+            selectionMode: AppEntitySelectionMode.multi,
+            label: 'Resizable picker',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 Selected'), findsOneWidget);
+
+    setScreenSize(tester, const Size(1366, 900));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+    expect(find.text('1 Selected'), findsOneWidget);
+    expect(find.text('One').last, findsOneWidget);
+  });
+
   testWidgets('open panel refreshes when server search replaces options', (
     tester,
   ) async {

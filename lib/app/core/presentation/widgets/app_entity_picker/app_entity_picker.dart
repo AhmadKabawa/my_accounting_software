@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/foundation/text/catalog_name_normalizer.dart';
 import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
@@ -216,6 +217,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   bool _sortDescending = false;
   bool _opening = false;
   _AppEntityLayout? _lastLayout;
+  ScrollPosition? _scrollPosition;
+  bool _scrollCheckScheduled = false;
+  double? _panelPreferredHeight;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -229,6 +233,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final nextScrollPosition = Scrollable.maybeOf(context)?.position;
+    if (!identical(nextScrollPosition, _scrollPosition)) {
+      _scrollPosition?.removeListener(_handleAncestorScroll);
+      _scrollPosition = nextScrollPosition;
+      _scrollPosition?.addListener(_handleAncestorScroll);
+    }
     final currentLayout = _layoutOf(context);
     final previousLayout = _lastLayout;
     _lastLayout = currentLayout;
@@ -246,7 +256,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         unawaited(
           Scrollable.ensureVisible(
             fieldContext,
-            alignment: 0.25,
+            alignment: 0.1,
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeInOut,
           ),
@@ -270,6 +280,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   void dispose() {
     // OverlayPortal is removed with this State; calling hide here is invalid
     // when the portal has already detached from its Overlay.
+    _scrollPosition?.removeListener(_handleAncestorScroll);
     _fieldFocusNode.dispose();
     _extra.dispose();
     _pickerWidget.dispose();
@@ -300,8 +311,39 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     widget.onChanged(resolved);
   }
 
+  void _handleAncestorScroll() {
+    if (!_overlayController.isShowing ||
+        _layoutOf(context) == _AppEntityLayout.phone ||
+        _scrollCheckScheduled) {
+      return;
+    }
+    _scrollCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollCheckScheduled = false;
+      if (!mounted || !_overlayController.isShowing) return;
+      final position = _scrollPosition;
+      final fieldObject = _fieldKey.currentContext?.findRenderObject();
+      if (position == null ||
+          !position.hasViewportDimension ||
+          fieldObject == null ||
+          !fieldObject.attached) {
+        return;
+      }
+      final viewport = RenderAbstractViewport.maybeOf(fieldObject);
+      if (viewport == null) return;
+      final leading = viewport.getOffsetToReveal(fieldObject, 0).offset;
+      final trailing = viewport.getOffsetToReveal(fieldObject, 1).offset;
+      final viewportStart = position.pixels;
+      final viewportEnd = viewportStart + position.viewportDimension;
+      if (trailing <= viewportStart || leading >= viewportEnd) {
+        _closePanel(null);
+      }
+    });
+  }
+
   Future<void> _open() async {
     if (!mounted || _overlayController.isShowing || _opening) return;
+    _panelPreferredHeight = null;
     _opening = true;
     try {
       if (_layoutOf(context) != _AppEntityLayout.phone) {
@@ -309,7 +351,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         if (fieldContext != null) {
           await Scrollable.ensureVisible(
             fieldContext,
-            alignment: 0.25,
+            alignment: 0.1,
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeInOut,
           );
@@ -323,6 +365,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   }
 
   void _closePanel(List<T>? result) {
+    _panelPreferredHeight = null;
     _overlayController.hide();
     if (result != null) _commit(result);
     if (mounted) {
@@ -386,8 +429,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           final maxPanelHeight =
               constraints.maxHeight * (isTablet ? 0.60 : 0.72);
           final preferredHeight =
-              _panelKey.currentState?.preferredHeight ??
-              AppComponentSize.large.of(context) * 6;
+              _panelPreferredHeight ?? AppComponentSize.large.of(context) * 6;
           final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
           final spaceAbove = anchor.top - margin;
           final openBelow =
@@ -490,6 +532,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           _extra.value = <AppEntityOption<T>>[..._extra.value, option];
         },
         onClose: _closePanel,
+        onPreferredHeightChanged: (height) {
+          if (!mounted || _panelPreferredHeight == height) return;
+          _panelPreferredHeight = height;
+          if (_overlayController.isShowing) setState(() {});
+        },
       ),
     );
   }
@@ -691,6 +738,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
     required this.onSortChanged,
     required this.onOptionAdded,
     required this.onClose,
+    required this.onPreferredHeightChanged,
   });
 
   final AppEntityPicker<T> picker;
@@ -703,6 +751,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
   final void Function(String? id, bool descending) onSortChanged;
   final ValueChanged<AppEntityOption<T>> onOptionAdded;
   final ValueChanged<List<T>?> onClose;
+  final ValueChanged<double> onPreferredHeightChanged;
 
   @override
   State<_AppEntityPanel<T>> createState() => _AppEntityPanelState<T>();
@@ -727,6 +776,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   List<AppEntityOption<T>> _keyboardOptions = <AppEntityOption<T>>[];
   final Map<int, GlobalKey> _optionRowKeys = <int, GlobalKey>{};
   int _keyboardIndex = -1;
+  double? _reportedPreferredHeight;
 
   double get preferredHeight {
     final rowCount = math.min(_keyboardOptions.length, 4);
@@ -779,6 +829,15 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         final all = _mergedOptions(_picker.options, extra);
         final visible = _visibleOptions(all);
         _keyboardOptions = visible;
+        final nextPreferredHeight = preferredHeight;
+        if (_reportedPreferredHeight != nextPreferredHeight) {
+          _reportedPreferredHeight = nextPreferredHeight;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _reportedPreferredHeight == nextPreferredHeight) {
+              widget.onPreferredHeightChanged(nextPreferredHeight);
+            }
+          });
+        }
         if (_keyboardIndex >= visible.length) {
           _keyboardIndex = visible.isEmpty ? -1 : visible.length - 1;
         }
