@@ -1,7 +1,4 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_keys.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_resolver.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -20,20 +17,8 @@ void registerPickersDi() {
       selectedIds: params.selectedIds,
       parentId: params.parentId,
       activeOnly: params.activeOnly,
-      quickCreateContract: switch (params.kind) {
-        CatalogLookupKind.brands => _resolveQuickCreate(QuickCreateKeys.brand),
-        CatalogLookupKind.productTypes => _resolveQuickCreate(
-          QuickCreateKeys.productType,
-        ),
-        _ => null,
-      },
+
     ),
   );
 }
 
-QuickCreateContract? _resolveQuickCreate(String key) {
-  if (!sl.isRegistered<QuickCreateResolver>()) return null;
-  return sl<QuickCreateResolver>()
-      .resolve(key)
-      .fold((_) => null, (contract) => contract);
-}
