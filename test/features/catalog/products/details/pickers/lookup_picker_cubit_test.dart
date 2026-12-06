@@ -117,6 +117,32 @@ void main() {
     await cubit.close();
   });
 
+  test('keeps an ID-hydrated local item in cache after refresh', () async {
+    final repository = _LookupRepository()
+      ..allItems = const [CatalogLookup(id: 1, name: 'Existing')];
+    final cubit = LookupPickerCubit(
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
+      kind: CatalogLookupKind.productTypes,
+    );
+
+    await cubit.load();
+    repository.allItems = const [
+      CatalogLookup(id: 1, name: 'Existing'),
+      CatalogLookup(id: 2, name: 'Newly created'),
+    ];
+
+    expect(
+      await cubit.loadById(2),
+      const CatalogLookup(id: 2, name: 'Newly created'),
+    );
+    await cubit.refresh();
+
+    expect(cubit.state.items.map((item) => item.id), [1, 2]);
+    expect(cubit.state.selectedIds, {2});
+    await cubit.close();
+  });
+
   test('exposes an error and retry recovers', () async {
     final repository = _LookupRepository()..failNext = true;
     final cubit = LookupPickerCubit(
