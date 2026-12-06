@@ -59,7 +59,7 @@ Widget buildCategoriesDataSection(
             tree: tree,
             initialParentId: node.id,
           ).then((saved) {
-            if (saved == true && context.mounted) {
+            if (saved != null && context.mounted) {
               flows.onSaved(data.cubit, isNew: true);
             }
           });
