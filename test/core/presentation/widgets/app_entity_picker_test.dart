@@ -86,9 +86,7 @@ void main() {
     );
   });
 
-  testWidgets('tablet overlay uses a compact responsive panel', (
-    tester,
-  ) async {
+  testWidgets('tablet overlay uses a compact responsive panel', (tester) async {
     setScreenSize(tester, const Size(900, 1000));
 
     await tester.pumpWidget(
@@ -112,9 +110,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byKey(
-      const ValueKey<String>('app-entity-picker-panel'),
-    );
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
     expect(tester.getSize(panel).width, 600);
     expect(tester.getSize(panel).height, lessThanOrEqualTo(600));
@@ -147,9 +143,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byKey(
-      const ValueKey<String>('app-entity-picker-panel'),
-    );
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
     expect(panel, findsOneWidget);
     expect(tester.getSize(panel).width, 720);
     expect(tester.getSize(panel).height, lessThanOrEqualTo(648));
