@@ -96,6 +96,22 @@ void main() {
     expect(api.lastRequest.query['or'], contains(r'\%'));
   });
 
+  test('server lookup translates sort, code, and category level', () async {
+    final api = FakeCatalogApiClient()..totalCount = 1;
+    await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
+      CatalogLookupKind.categories,
+      const LookupQuery(
+        sort: LookupSort(field: LookupSortField.code, ascending: false),
+        hasCode: true,
+        level: LookupLevel.rootsOnly,
+      ),
+    );
+
+    expect(api.lastRequest.query['order'], 'slug.desc,id.asc');
+    expect(api.lastRequest.query['and'], contains('slug.not.is.null'));
+    expect(api.lastRequest.query['parent_id'], 'is.null');
+  });
+
   test(
     'categories apply parent filter only when a parent is selected',
     () async {

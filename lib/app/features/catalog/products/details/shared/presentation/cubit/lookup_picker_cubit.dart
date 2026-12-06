@@ -41,31 +41,42 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
 
   /// Debounced entry point for text fields that do not debounce themselves.
   void search(String value) {
-    _requestVersion++;
     _debounce?.cancel();
-    emit(
-      state.copyWith(
-        query: value,
-        status: LookupPickerStatus.loading,
-        clearFailure: true,
-      ),
-    );
     _debounce = Timer(const Duration(milliseconds: 300), () {
-      _fetch(page: 1, search: value, append: false);
+      applyQuery(search: value, replaceFilters: false);
     });
   }
 
   /// Use with Core SearchableDropdown, which already debounces query changes.
   Future<void> searchImmediately(String value) {
     _debounce?.cancel();
+    return applyQuery(search: value, replaceFilters: false);
+  }
+
+  Future<void> applyQuery({
+    required String search,
+    bool? hasCode,
+    LookupLevel? level,
+    LookupSort? sort,
+    bool replaceFilters = true,
+  }) {
+    _debounce?.cancel();
+    _requestVersion++;
     emit(
       state.copyWith(
-        query: value,
+        query: search,
+        page: 1,
+        hasMore: false,
+        hasCode: replaceFilters ? hasCode : state.hasCode,
+        clearHasCode: replaceFilters && hasCode == null,
+        level: replaceFilters ? (level ?? LookupLevel.any) : state.level,
+        sort: replaceFilters ? sort : state.sort,
+        clearSort: replaceFilters && sort == null,
         status: LookupPickerStatus.loading,
         clearFailure: true,
       ),
     );
-    return _fetch(page: 1, search: value, append: false);
+    return _fetch(page: 1, search: search, append: false);
   }
 
   Future<void> setActiveOnly(bool activeOnly) {
@@ -227,6 +238,9 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
         pageSize: 25,
         parentId: _parentId,
         activeOnly: state.activeOnly,
+        sort: state.sort,
+        hasCode: state.hasCode,
+        level: state.level,
       ),
     );
     if (isClosed || version != _requestVersion) return;

@@ -143,6 +143,38 @@ void main() {
     await cubit.close();
   });
 
+  test(
+    'applyQuery resets the page and loadMore retains filters and sort',
+    () async {
+      final repository = _LookupRepository()..totalCount = 26;
+      final cubit = LookupPickerCubit(
+        searchLookup: SearchCatalogLookupUseCase(repository),
+        kind: CatalogLookupKind.categories,
+      );
+
+      await cubit.applyQuery(
+        search: 'shoe',
+        hasCode: true,
+        level: LookupLevel.rootsOnly,
+        sort: const LookupSort(field: LookupSortField.code, ascending: false),
+      );
+      expect(repository.queries.last.page, 1);
+      expect(repository.queries.last.search, 'shoe');
+      expect(repository.queries.last.hasCode, true);
+      expect(repository.queries.last.level, LookupLevel.rootsOnly);
+      expect(
+        repository.queries.last.sort,
+        const LookupSort(field: LookupSortField.code, ascending: false),
+      );
+
+      await cubit.loadMore();
+      expect(repository.queries.last.page, 2);
+      expect(repository.queries.last.hasCode, true);
+      expect(repository.queries.last.sort?.field, LookupSortField.code);
+      await cubit.close();
+    },
+  );
+
   test('exposes an error and retry recovers', () async {
     final repository = _LookupRepository()..failNext = true;
     final cubit = LookupPickerCubit(

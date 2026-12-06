@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 
 enum LookupPickerStatus {
   initial,
@@ -22,6 +23,9 @@ class LookupPickerState extends Equatable {
     this.hasMore = false,
     this.activeOnly = true,
     this.parentId,
+    this.hasCode,
+    this.level = LookupLevel.any,
+    this.sort,
     this.failure,
   }) : items = List.unmodifiable(items),
        selectedIds = Set.unmodifiable(selectedIds);
@@ -34,6 +38,9 @@ class LookupPickerState extends Equatable {
   final bool hasMore;
   final bool activeOnly;
   final int? parentId;
+  final bool? hasCode;
+  final LookupLevel level;
+  final LookupSort? sort;
   final Failure? failure;
 
   LookupPickerState copyWith({
@@ -45,6 +52,11 @@ class LookupPickerState extends Equatable {
     bool? hasMore,
     bool? activeOnly,
     int? parentId,
+    bool? hasCode,
+    bool clearHasCode = false,
+    LookupLevel? level,
+    LookupSort? sort,
+    bool clearSort = false,
     bool clearParent = false,
     Failure? failure,
     bool clearFailure = false,
@@ -57,6 +69,9 @@ class LookupPickerState extends Equatable {
     hasMore: hasMore ?? this.hasMore,
     activeOnly: activeOnly ?? this.activeOnly,
     parentId: clearParent ? null : parentId ?? this.parentId,
+    hasCode: clearHasCode ? null : hasCode ?? this.hasCode,
+    level: level ?? this.level,
+    sort: clearSort ? null : sort ?? this.sort,
     failure: clearFailure ? null : failure ?? this.failure,
   );
 
@@ -70,6 +85,9 @@ class LookupPickerState extends Equatable {
     hasMore,
     activeOnly,
     parentId,
+    hasCode,
+    level,
+    sort,
     failure,
   ];
 }

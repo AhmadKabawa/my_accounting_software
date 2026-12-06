@@ -95,13 +95,24 @@ class CatalogLookupRemoteDataSourceImpl
       );
     }
     final search = query.search.trim();
+    final searchFilter = search.isEmpty ? null : _searchFilter(kind, search);
+    final codeColumn = _codeColumn(kind);
+    final withoutCodeFilter = '(${codeColumn}.is.null,${codeColumn}.eq."")';
     final filters = <String, dynamic>{
       'select': _selectFor(kind),
-      'order': _orderFor(kind),
+      'order': _orderFor(kind, query.sort),
       if (query.activeOnly) 'is_active': 'eq.true',
-      if (search.isNotEmpty) 'or': _searchFilter(kind, search),
+      if (searchFilter != null && query.hasCode != false) 'or': searchFilter,
+      if (searchFilter != null && query.hasCode == false)
+        'and': '($searchFilter,$withoutCodeFilter)',
+      if (searchFilter == null && query.hasCode == false)
+        'or': withoutCodeFilter,
       if (kind == CatalogLookupKind.categories && query.parentId != null)
         'parent_id': 'eq.${query.parentId}',
+      if (query.hasCode == true)
+        'and': '(${codeColumn}.not.is.null,${codeColumn}.neq."")',
+      if (query.level == LookupLevel.rootsOnly) 'parent_id': 'is.null',
+      if (query.level == LookupLevel.childrenOnly) 'parent_id': 'not.is.null',
     };
     return _apiClient.getPaginated<CatalogLookup>(
       AppEndpoint('/rest/v1/${kind.table}'),
@@ -130,16 +141,30 @@ class CatalogLookupRemoteDataSourceImpl
     CatalogLookupKind.productTypes => 'id,name,code,sort_order',
   };
 
-  String _orderFor(CatalogLookupKind kind) => switch (kind) {
-    CatalogLookupKind.categories ||
-    CatalogLookupKind.colors ||
-    CatalogLookupKind.ageGroups ||
-    CatalogLookupKind.sports ||
-    CatalogLookupKind.careInstructions ||
-    CatalogLookupKind.genders ||
-    CatalogLookupKind.productTypes =>
-      'sort_order.asc.nullslast,name.asc,id.asc',
-    _ => 'name.asc,id.asc',
+  String _orderFor(CatalogLookupKind kind, [LookupSort? sort]) {
+    if (sort != null) {
+      final column = sort.field == LookupSortField.code
+          ? _codeColumn(kind)
+          : 'name';
+      final direction = sort.ascending ? 'asc' : 'desc';
+      return '$column.$direction,id.asc';
+    }
+    return switch (kind) {
+      CatalogLookupKind.categories ||
+      CatalogLookupKind.colors ||
+      CatalogLookupKind.ageGroups ||
+      CatalogLookupKind.sports ||
+      CatalogLookupKind.careInstructions ||
+      CatalogLookupKind.genders ||
+      CatalogLookupKind.productTypes =>
+        'sort_order.asc.nullslast,name.asc,id.asc',
+      _ => 'name.asc,id.asc',
+    };
+  }
+
+  String _codeColumn(CatalogLookupKind kind) => switch (kind) {
+    CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
+    _ => 'code',
   };
 
   String _searchFilter(CatalogLookupKind kind, String value) {
