@@ -109,7 +109,7 @@ class SizesSelectedGroupCard extends StatelessWidget {
                     cubit.toggleSize(id, true);
                   }
                 },
-              ),,
+              ),
           ],
         ),
       ),
