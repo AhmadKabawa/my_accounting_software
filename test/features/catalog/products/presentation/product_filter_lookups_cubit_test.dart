@@ -18,6 +18,12 @@ class _CatalogLookupRepository implements CatalogLookupRepository {
   ) async => Right([const CatalogLookup(id: 1, name: 'Clothing')]);
 
   @override
+  Future<Either<Failure, CatalogLookup?>> getLookupById(
+    CatalogLookupKind kind,
+    int id,
+  ) async => const Right(null);
+
+  @override
   Future<Either<Failure, LookupPage>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
