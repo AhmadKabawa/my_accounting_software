@@ -76,7 +76,7 @@ enum ProductDetailsShellKeys implements AppKey {
   ),
   reloadAndDiscard(
     ar: 'إعادة التحميل وتجاهل تعديلاتي',
-    en: 'Reload the product and discard your current edits?',
+    en: 'Reload and discard my changes',
   ),
   goToSection(ar: 'الانتقال إلى القسم', en: 'Go to section'),
   leaveWithUnsavedChanges(
