@@ -246,7 +246,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         unawaited(
           Scrollable.ensureVisible(
             fieldContext,
-            alignment: 0.5,
+            alignment: 0.25,
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeInOut,
           ),
@@ -309,7 +309,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
         if (fieldContext != null) {
           await Scrollable.ensureVisible(
             fieldContext,
-            alignment: 0.5,
+            alignment: 0.25,
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeInOut,
           );
@@ -385,15 +385,21 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
           final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
           final maxPanelHeight =
               constraints.maxHeight * (isTablet ? 0.60 : 0.72);
+          final preferredHeight =
+              _panelKey.currentState?.preferredHeight ??
+              AppComponentSize.large.of(context) * 6;
           final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
           final spaceAbove = anchor.top - margin;
           final openBelow =
-              spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+              spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
           final availableHeight = math.max(
             0.0,
             openBelow ? spaceBelow : spaceAbove,
           );
-          final height = math.min(maxPanelHeight, availableHeight);
+          final height = math.min(
+            math.min(maxPanelHeight, preferredHeight),
+            availableHeight,
+          );
           final availableWidth = math.max(
             0.0,
             constraints.maxWidth - margin * 2,
@@ -721,6 +727,20 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   List<AppEntityOption<T>> _keyboardOptions = <AppEntityOption<T>>[];
   final Map<int, GlobalKey> _optionRowKeys = <int, GlobalKey>{};
   int _keyboardIndex = -1;
+
+  double get preferredHeight {
+    final rowCount = math.min(_keyboardOptions.length, 4);
+    final chromeRows = _multi ? 4 : 3;
+    final chromeHeight =
+        AppComponentSize.large.of(context) * chromeRows +
+        context.ui.spacing.md * 2;
+    final rowsHeight =
+        AppComponentSize.medium.of(context) * rowCount;
+    final selectedHeight = _multi && _draft.isNotEmpty
+        ? AppComponentSize.medium.of(context) * 2
+        : 0.0;
+    return chromeHeight + rowsHeight + selectedHeight;
+  }
 
   AppEntityPicker<T> get _picker => widget.picker;
 
