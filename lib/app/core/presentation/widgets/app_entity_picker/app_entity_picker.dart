@@ -1026,17 +1026,14 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           label: _picker.quickAdd!.label,
           button: true,
           enabled: true,
-          child: Tooltip(
-            message: _picker.quickAdd!.label,
-            child: IconButton(
-              constraints: BoxConstraints.tightFor(
-                width: AppComponentSize.hitArea.of(context),
-                height: AppComponentSize.hitArea.of(context),
-              ),
-              tooltip: _picker.quickAdd!.label,
-              icon: const AppIcon(AppIcons.add),
-              onPressed: _quickAdd,
+          child: IconButton(
+            constraints: BoxConstraints.tightFor(
+              width: AppComponentSize.hitArea.of(context),
+              height: AppComponentSize.hitArea.of(context),
             ),
+            tooltip: _picker.quickAdd!.label,
+            icon: const AppIcon(AppIcons.add),
+            onPressed: _quickAdd,
           ),
         ),
       if (filters.isNotEmpty)
