@@ -71,7 +71,7 @@ class ProductWizardForm extends StatelessWidget {
     categories: categories,
     genders: genders,
     addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
-      canManage: canManage,
+      canManage: canQuickAdd,
       isBusy: state.isBusy,
       kind: kind,
       cubit: cubit,
