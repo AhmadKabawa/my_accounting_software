@@ -68,3 +68,4 @@ class LookupFilterBar extends StatelessWidget {
     ],
   );
 }
+// LEGACY: لا تستخدمه في كود جديد. المرجع: docs/ui/selection-components.md

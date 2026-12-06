@@ -60,3 +60,9 @@ The hydration is fail-closed: if the lookup request fails or the requested ID is
 10. Update the picker README and keep the feature editor as the only form implementation.
 
 A mapping-coverage test must fail when an enum value has no default editor handler or no lookup-to-quick-create mapping.
+
+## Initial name and server query
+
+- `initialName` is optional at the `QuickCreateLauncher` and application-adapter boundaries. Feature editors that support an initial name populate their existing name field; editors that do not support it omit the searched name from the quick-add action label.
+- The catalog search query supports optional server sorting, code presence, and category level filters. `LookupQuery.sort` carries field and direction, `hasCode` is nullable, and `level` is nullable in behavior.
+- Server-paged kinds send search, filter, and sort parameters from `LookupPickerField` through `LookupPickerCubit.applyQuery`. Load-more and retry reuse the same state.

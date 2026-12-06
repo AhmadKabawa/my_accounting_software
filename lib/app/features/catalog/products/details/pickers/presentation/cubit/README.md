@@ -7,3 +7,6 @@
 - Small reference lists are loaded locally and filtered in memory. Active rows are the default; callers can explicitly request inactive rows through `setActiveOnly(false)`.
 - Selection is independent from the current result page and is not cleared by search, filter changes, pagination, or refresh. Pass selected item models to the category picker so selections from previous pages remain visible.
 - No shared lookup cache is introduced; call `refresh()` after QuickCreate or a route returns.
+# Cubit للمنتقيات
+
+الفلاتر والترتيب من الخادم مدعومان في Core عبر `onQueryChanged` ويُفعَّلان حسب قدرات نوع الكتالوج.
