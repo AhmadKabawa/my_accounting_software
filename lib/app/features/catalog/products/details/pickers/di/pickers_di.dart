@@ -5,7 +5,8 @@ import 'package:accounting_software/app/core/contracts/quick_create/quick_create
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 
 /// Registers the factory for a picker-local state owner.
 void registerPickersDi() {
@@ -28,19 +29,6 @@ void registerPickersDi() {
       },
     ),
   );
-}
-
-class CatalogLookupPickerParams {
-  const CatalogLookupPickerParams(
-    this.kind, {
-    this.selectedIds = const {},
-    this.parentId,
-    this.activeOnly = true,
-  });
-  final CatalogLookupKind kind;
-  final Set<int> selectedIds;
-  final int? parentId;
-  final bool activeOnly;
 }
 
 QuickCreateContract? _resolveQuickCreate(String key) {
