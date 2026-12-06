@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -75,7 +76,7 @@ class BasicBrandField extends StatelessWidget {
     if (id == selectedId) {
       return CatalogLookup(
         id: id,
-        name: selectedName ?? CommonKeys.noValue.tr(context: context),
+        name: selectedName ?? CommonKeys.noValue.tr() ,
       );
     }
     return null;
