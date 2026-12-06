@@ -138,7 +138,7 @@ class _ProductTypeDetailsBody extends StatelessWidget {
                           context,
                           productType: state.productType,
                         );
-                        if (saved == true && context.mounted) {
+                        if (saved != null && context.mounted) {
                           await context.read<ProductTypeDetailsCubit>().load(
                             productTypeId,
                           );
