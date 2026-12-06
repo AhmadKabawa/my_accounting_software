@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_configuration_navigation.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
