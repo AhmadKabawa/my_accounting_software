@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -98,6 +99,36 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 hasMore: lookupState.hasMore,
                 onLoadMore: categories.loadMore,
                 onSearchChanged: categories.searchImmediately,
+                filters: lookupState.hasMore ? null : [
+                  AppEntityFilter<int>(
+                    id: 'category_level',
+                    label: ProductBasicKeys.categoryHierarchyFilter.tr(context: context),
+                    values: [
+                      AppEntityFilterValue<int>(
+                        id: 'top_level',
+                        label: ProductBasicKeys.categoryTopLevel.tr(context: context),
+                        matches: (option) => categoryOptions[option.value]?.parentId == null,
+                      ),
+                      AppEntityFilterValue<int>(
+                        id: 'subcategory',
+                        label: ProductBasicKeys.categorySubcategory.tr(context: context),
+                        matches: (option) => categoryOptions[option.value]?.parentId != null,
+                      ),
+                    ],
+                  ),
+                ],
+                sorts: lookupState.hasMore ? null : [
+                  AppEntitySort<int>(
+                    id: 'category_name',
+                    label: ProductBasicKeys.categorySortName.tr(context: context),
+                    compare: (a, b) => a.label.split(' › ').last.toLowerCase().compareTo(b.label.split(' › ').last.toLowerCase()),
+                  ),
+                  AppEntitySort<int>(
+                    id: 'category_path',
+                    label: ProductBasicKeys.categorySortPath.tr(context: context),
+                    compare: (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+                  ),
+                ],
                 onChanged: (values) {
                   final ids = values.toSet();
                   final names = <int, String>{
