@@ -432,12 +432,15 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                     groupId: _tapRegionGroup,
                     child: Focus(
                       onKeyEvent: (_, event) {
-                        if (event is KeyDownEvent &&
-                            event.logicalKey == LogicalKeyboardKey.escape) {
+                        if (event is! KeyDownEvent) {
+                          return KeyEventResult.ignored;
+                        }
+                        if (event.logicalKey == LogicalKeyboardKey.escape) {
                           _closePanel(null);
                           return KeyEventResult.handled;
                         }
-                        return KeyEventResult.ignored;
+                        return _panelKey.currentState?.handleKeyEvent(event) ??
+                            KeyEventResult.ignored;
                       },
                       child: Material(
                         key: const ValueKey<String>('app-entity-picker-panel'),
@@ -715,6 +718,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   List<AppEntityOption<T>>? _cachedAll;
   List<AppEntityOption<T>>? _visibleCache;
   List<AppEntityOption<T>>? _visibleCacheSource;
+  List<AppEntityOption<T>> _keyboardOptions = <AppEntityOption<T>>[];
+  final Map<int, GlobalKey> _optionRowKeys = <int, GlobalKey>{};
+  int _keyboardIndex = -1;
 
   AppEntityPicker<T> get _picker => widget.picker;
 
@@ -753,6 +759,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       builder: (context, extra, _) {
         final all = _mergedOptions(_picker.options, extra);
         final visible = _visibleOptions(all);
+        _keyboardOptions = visible;
+        if (_keyboardIndex >= visible.length) {
+          _keyboardIndex = visible.isEmpty ? -1 : visible.length - 1;
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1046,7 +1056,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       child: ListView.builder(
         itemCount: count + (picker.isLoading ? 1 : 0),
         itemBuilder: (context, index) {
-          if (index < visible.length) return _optionRow(visible[index]);
+          if (index < visible.length) {
+            return _optionRow(visible[index], index);
+          }
           if (index < count) return _addNewRow(trimmed);
           return Padding(
             padding: context.ui.padding.all(AppSpacing.smMd),
@@ -1057,14 +1069,19 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     );
   }
 
-  Widget _optionRow(AppEntityOption<T> o) {
+  Widget _optionRow(AppEntityOption<T> o, int index) {
     final scheme = context.ui.theme.colors;
+    final rowKey = _optionRowKeys.putIfAbsent(index, GlobalKey.new);
+    final isDesktop = _layoutOf(context) == _AppEntityLayout.desktop;
     final selected = _draft.contains(o.value);
     final disabled = !selected && (!o.isActive || _maxReached);
     final single = _picker.selectionMode == AppEntitySelectionMode.single;
     final subtitle = _subtitleOf(o);
 
     return ListTile(
+      key: rowKey,
+      dense: isDesktop || _layoutOf(context) == _AppEntityLayout.tablet,
+      selected: _keyboardIndex == index,
       enabled: !disabled,
       selected: selected,
       selectedTileColor: scheme.primaryContainer,
@@ -1213,6 +1230,37 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           ? AppEntitySortDirection.descending
           : AppEntitySortDirection.ascending,
     );
+  }
+
+  KeyEventResult handleKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent || _keyboardOptions.isEmpty) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.arrowDown ||
+        event.logicalKey == LogicalKeyboardKey.arrowUp) {
+      final delta = event.logicalKey == LogicalKeyboardKey.arrowDown ? 1 : -1;
+      setState(() {
+        _keyboardIndex = (_keyboardIndex + delta)
+            .clamp(0, _keyboardOptions.length - 1);
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _keyboardIndex < 0) return;
+        final rowContext = _optionRowKeys[_keyboardIndex]?.currentContext;
+        if (rowContext != null) {
+          unawaited(Scrollable.ensureVisible(rowContext, alignment: 0.5));
+        }
+      });
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      final index = _keyboardIndex < 0 ? 0 : _keyboardIndex;
+      if (index < _keyboardOptions.length) {
+        _toggle(_keyboardOptions[index]);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 
   void _toggle(AppEntityOption<T> o) {
