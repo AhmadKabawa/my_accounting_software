@@ -49,89 +49,93 @@ class BasicProductTypeField extends StatelessWidget {
         cubit: cubit,
       );
       return AppEntityPicker<int>(
-      options: [
-        for (final item in state.items)
-          AppEntityOption<int>(
-            value: item.id,
-            label: item.name,
-            code: item.code,
-          ),
-        if (selectedId > 0 && !state.items.any((item) => item.id == selectedId))
-          AppEntityOption<int>(value: selectedId, label: selectedName ?? ''),
-      ],
-      selectionMode: AppEntitySelectionMode.single,
-      selected: selectedId > 0 ? [selectedId] : null,
-      label: ProductBasicKeys.productTypeLabel.tr(context: context),
-      enabled: enabled,
-      readOnly: readOnly,
-      clearable: false,
-      isLoading:
-          state.status == LookupPickerStatus.loading ||
-          state.status == LookupPickerStatus.loadingMore,
-      loadError: state.failure?.messageKey.tr(context: context),
-      onRetry: readOnly ? null : cubit.retry,
-      hasMore: state.hasMore,
-      onLoadMore: cubit.loadMore,
-      onSearchChanged: readOnly ? null : cubit.searchImmediately,
-      canQuickAdd: quickAdd != null,
-      quickAdd: quickAdd,
-      filters: state.hasMore
-          ? null
-          : [
-              AppEntityFilter<int>(
-                id: 'product_type_code',
-                label: ProductBasicKeys.productTypeCodeFilter.tr(
-                  context: context,
-                ),
-                values: [
-                  AppEntityFilterValue<int>(
-                    id: 'with_code',
-                    label: ProductBasicKeys.lookupHasCode.tr(context: context),
-                    matches: (option) =>
-                        option.code?.trim().isNotEmpty ?? false,
+        options: [
+          for (final item in state.items)
+            AppEntityOption<int>(
+              value: item.id,
+              label: item.name,
+              code: item.code,
+            ),
+          if (selectedId > 0 &&
+              !state.items.any((item) => item.id == selectedId))
+            AppEntityOption<int>(value: selectedId, label: selectedName ?? ''),
+        ],
+        selectionMode: AppEntitySelectionMode.single,
+        selected: selectedId > 0 ? [selectedId] : null,
+        label: ProductBasicKeys.productTypeLabel.tr(context: context),
+        enabled: enabled,
+        readOnly: readOnly,
+        clearable: false,
+        isLoading:
+            state.status == LookupPickerStatus.loading ||
+            state.status == LookupPickerStatus.loadingMore,
+        loadError: state.failure?.messageKey.tr(context: context),
+        onRetry: readOnly ? null : cubit.retry,
+        hasMore: state.hasMore,
+        onLoadMore: cubit.loadMore,
+        onSearchChanged: readOnly ? null : cubit.searchImmediately,
+        canQuickAdd: quickAdd != null,
+        quickAdd: quickAdd,
+        filters: state.hasMore
+            ? null
+            : [
+                AppEntityFilter<int>(
+                  id: 'product_type_code',
+                  label: ProductBasicKeys.productTypeCodeFilter.tr(
+                    context: context,
                   ),
-                  AppEntityFilterValue<int>(
-                    id: 'without_code',
-                    label: ProductBasicKeys.lookupWithoutCode.tr(
-                      context: context,
+                  values: [
+                    AppEntityFilterValue<int>(
+                      id: 'with_code',
+                      label: ProductBasicKeys.lookupHasCode.tr(
+                        context: context,
+                      ),
+                      matches: (option) =>
+                          option.code?.trim().isNotEmpty ?? false,
                     ),
-                    matches: (option) => option.code?.trim().isNotEmpty != true,
+                    AppEntityFilterValue<int>(
+                      id: 'without_code',
+                      label: ProductBasicKeys.lookupWithoutCode.tr(
+                        context: context,
+                      ),
+                      matches: (option) =>
+                          option.code?.trim().isNotEmpty != true,
+                    ),
+                  ],
+                ),
+              ],
+        sorts: state.hasMore
+            ? null
+            : [
+                AppEntitySort<int>(
+                  id: 'product_type_name',
+                  label: ProductBasicKeys.productTypeSortName.tr(
+                    context: context,
                   ),
-                ],
-              ),
-            ],
-      sorts: state.hasMore
-          ? null
-          : [
-              AppEntitySort<int>(
-                id: 'product_type_name',
-                label: ProductBasicKeys.productTypeSortName.tr(
-                  context: context,
+                  compare: (a, b) =>
+                      a.label.toLowerCase().compareTo(b.label.toLowerCase()),
                 ),
-                compare: (a, b) =>
-                    a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-              ),
-              AppEntitySort<int>(
-                id: 'product_type_code',
-                label: ProductBasicKeys.productTypeSortCode.tr(
-                  context: context,
+                AppEntitySort<int>(
+                  id: 'product_type_code',
+                  label: ProductBasicKeys.productTypeSortCode.tr(
+                    context: context,
+                  ),
+                  compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+                    (b.code ?? '').toLowerCase(),
+                  ),
                 ),
-                compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
-                  (b.code ?? '').toLowerCase(),
-                ),
-              ),
-            ],
-      onChanged: (values) {
-        if (values.isEmpty) return;
-        final id = values.first;
-        for (final item in cubit.state.items) {
-          if (item.id == id) {
-            onChanged(item);
-            return;
+              ],
+        onChanged: (values) {
+          if (values.isEmpty) return;
+          final id = values.first;
+          for (final item in cubit.state.items) {
+            if (item.id == id) {
+              onChanged(item);
+              return;
+            }
           }
-        }
-        onChanged(CatalogLookup(id: id, name: selectedName ?? ''));
-      },
+          onChanged(CatalogLookup(id: id, name: selectedName ?? ''));
+        },
       );
     },
   );

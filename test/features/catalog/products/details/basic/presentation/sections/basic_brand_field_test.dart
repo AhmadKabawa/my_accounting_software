@@ -136,9 +136,9 @@ void main() {
     tester,
   ) async {
     sl.registerSingleton<QuickCreateLauncher>(const _Launcher());
-    final cubit = createCubit(serverItems: const [
-      CatalogLookup(id: 44, name: 'Acme'),
-    ]);
+    final cubit = createCubit(
+      serverItems: const [CatalogLookup(id: 44, name: 'Acme')],
+    );
     addTearDown(cubit.close);
     CatalogLookup? changed;
     final picker = await pumpField(
@@ -222,9 +222,7 @@ void main() {
     (tester) async {
       final pending = Completer<int?>();
       final serverItems = <CatalogLookup>[];
-      sl.registerSingleton<QuickCreateLauncher>(
-        _Launcher(pending: pending),
-      );
+      sl.registerSingleton<QuickCreateLauncher>(_Launcher(pending: pending));
       final cubit = createCubit(serverItems: serverItems);
       addTearDown(cubit.close);
       CatalogLookup? changed;
