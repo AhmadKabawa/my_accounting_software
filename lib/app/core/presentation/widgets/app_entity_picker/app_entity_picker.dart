@@ -540,7 +540,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           // Positioned.fill is laid out in the Overlay stack, so convert
           // the field's global coordinates into that stack's local space.
           final overlayBox =
-              Overlay.of(overlayContext).context.findRenderObject() as RenderBox?;
+              Overlay.of(overlayContext).context.findRenderObject()
+                  as RenderBox?;
           if (fieldBox == null ||
               !fieldBox.attached ||
               overlayBox == null ||
