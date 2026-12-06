@@ -30,6 +30,22 @@ class CatalogLookupRepositoryImpl
   });
 
   @override
+  Future<Either<Failure, CatalogLookup?>> getLookupById(
+    CatalogLookupKind kind,
+    int id,
+  ) => execute(() async {
+    final result = await _remote.getLookupById(kind, id);
+    return switch (result) {
+      ApiSuccess<List<CatalogLookup>>(:final data) => Right(
+        data.length == 1 ? data.single : null,
+      ),
+      ApiFailure<List<CatalogLookup>>(:final exception) => Left(
+        ExceptionMapper.map(exception),
+      ),
+    };
+  });
+
+  @override
   Future<Either<Failure, LookupPage>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
