@@ -468,7 +468,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
               TapRegion(
                 groupId: _tapRegionGroup,
                 onTapOutside: (_) {
-                  if (_overlayController.isShowing) _overlayController.hide();
+                  if (_overlayController.isShowing &&
+                      _layoutOf(context) != _AppEntityLayout.phone) {
+                    _overlayController.hide();
+                  }
                 },
                 child: CompositedTransformTarget(
                   link: _layerLink,
