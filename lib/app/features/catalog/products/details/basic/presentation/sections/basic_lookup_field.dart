@@ -114,7 +114,16 @@ class BasicLookupField extends StatelessWidget {
             return;
           }
           final id = values.first;
-          onChanged(options[id]);
+          var selected = options[id];
+          if (selected == null) {
+            for (final item in cubit.state.items) {
+              if (item.id == id) {
+                selected = item;
+                break;
+              }
+            }
+          }
+          onChanged(selected);
         },
       );
     },
