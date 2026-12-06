@@ -69,10 +69,7 @@ void main() {
       CatalogLookupRemoteDataSourceImpl(api),
     );
 
-    final result = await repository.getLookupById(
-      CatalogLookupKind.brands,
-      29,
-    );
+    final result = await repository.getLookupById(CatalogLookupKind.brands, 29);
 
     result.fold((failure) => fail('Unexpected failure: $failure'), (item) {
       expect(

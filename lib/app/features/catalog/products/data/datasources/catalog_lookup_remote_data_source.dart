@@ -58,11 +58,7 @@ class CatalogLookupRemoteDataSourceImpl
     int id,
   ) => _apiClient.get<List<CatalogLookup>>(
     AppEndpoint('/rest/v1/${kind.table}'),
-    queryParameters: {
-      'select': _selectFor(kind),
-      'id': 'eq.$id',
-      'limit': '1',
-    },
+    queryParameters: {'select': _selectFor(kind), 'id': 'eq.$id', 'limit': '1'},
     fromJsonList: (rows) =>
         rows.map((row) => _parseRow(row, kind)).toList(growable: false),
   );

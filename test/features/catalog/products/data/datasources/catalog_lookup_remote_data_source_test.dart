@@ -40,10 +40,9 @@ void main() {
 
     expect(result, isA<ApiSuccess<List<CatalogLookup>>>());
     if (result case ApiSuccess<List<CatalogLookup>>(:final data)) {
-      expect(
-        data,
-        const [CatalogLookup(id: 29, name: 'New brand', code: 'new-brand')],
-      );
+      expect(data, const [
+        CatalogLookup(id: 29, name: 'New brand', code: 'new-brand'),
+      ]);
     } else {
       fail('Expected a successful lookup result');
     }
