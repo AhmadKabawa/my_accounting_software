@@ -1073,7 +1073,7 @@ void main() {
                 final id = await showAppFormDialog<int>(
                   context,
                   (formContext) => AppFormDialog(
-                    titleKey: CommonKeys.save,
+                    titleKey: CommonKeys.success,
                     saveLabelKey: CommonKeys.save,
                     cancelLabelKey: CommonKeys.cancel,
                     onSave: () async => Navigator.of(formContext).pop(42),
