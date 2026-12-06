@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/quick_add_coordinator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/quick_add_coordinator.dart';
 
 void main() {
   test('maps every simple lookup kind to the shared Core launcher', () async {
