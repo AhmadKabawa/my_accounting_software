@@ -878,6 +878,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     super.initState();
     _openBelow = widget.initialOpenBelow;
   }
+
   late List<T> _draft = List<T>.of(widget.initialSelected);
   late Map<String, Set<String>> _filters = <String, Set<String>>{
     for (final e in widget.filterState.entries) e.key: Set<String>.of(e.value),
