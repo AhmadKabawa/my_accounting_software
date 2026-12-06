@@ -42,6 +42,8 @@ abstract final class AppIcons {
   );
   static const countries = AppIconData.material(Icons.public_outlined);
   static const add = AppIconData.material(Icons.add_outlined);
+  static const star = AppIconData.material(Icons.star);
+  static const starOutline = AppIconData.material(Icons.star_border);
 
   static const sale = AppIconData.material(Icons.receipt_long_outlined);
   static const purchase = AppIconData.material(Icons.shopping_cart_outlined);
