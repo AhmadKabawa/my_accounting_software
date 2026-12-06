@@ -198,7 +198,9 @@ class AppEntityPicker<T> extends StatefulWidget {
 
 class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   final GlobalKey _fieldKey = GlobalKey();
-  final FocusNode _fieldFocusNode = FocusNode(debugLabel: 'AppEntityPicker field');
+  final FocusNode _fieldFocusNode = FocusNode(
+    debugLabel: 'AppEntityPicker field',
+  );
   final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _overlayController = OverlayPortalController();
   final Object _tapRegionGroup = Object();
@@ -437,15 +439,15 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                         return KeyEventResult.ignored;
                       },
                       child: Material(
-                      key: const ValueKey<String>('app-entity-picker-panel'),
-                      elevation: AppElevation.lg.of(context),
-                      color: context.ui.theme.colors.surface,
-                      borderRadius: context.ui.radius.xl,
-                      clipBehavior: Clip.antiAlias,
-                      child: Padding(
-                        padding: context.ui.padding.all(AppSpacing.md),
-                        child: _panel(),
-                      ),
+                        key: const ValueKey<String>('app-entity-picker-panel'),
+                        elevation: AppElevation.lg.of(context),
+                        color: context.ui.theme.colors.surface,
+                        borderRadius: context.ui.radius.xl,
+                        clipBehavior: Clip.antiAlias,
+                        child: Padding(
+                          padding: context.ui.padding.all(AppSpacing.md),
+                          child: _panel(),
+                        ),
                       ),
                     ),
                   ),

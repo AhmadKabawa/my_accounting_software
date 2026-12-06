@@ -354,5 +354,4 @@ void main() {
     final focusNode = tester.widget<InkWell>(field).focusNode!;
     expect(tester.binding.focusManager.primaryFocus, same(focusNode));
   });
-
 }
