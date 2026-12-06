@@ -490,7 +490,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                 fit: StackFit.expand,
                 children: [
                   ModalBarrier(
-                    color: context.ui.theme.colors.scrim.withValues(alpha: 0.32),
+                    color: context.ui.theme.colors.scrim.withValues(
+                      alpha: 0.32,
+                    ),
                     dismissible: true,
                     onDismiss: () => _closePanel(null),
                   ),
@@ -525,7 +527,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                 ],
               );
             }
-  
+
             final fieldBox =
                 _fieldKey.currentContext?.findRenderObject() as RenderBox?;
             final overlayBox = overlayContext.findRenderObject() as RenderBox?;
@@ -600,11 +602,15 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                             _closePanel(null);
                             return KeyEventResult.handled;
                           }
-                          return _panelKey.currentState?.handleKeyEvent(event) ??
+                          return _panelKey.currentState?.handleKeyEvent(
+                                event,
+                              ) ??
                               KeyEventResult.ignored;
                         },
                         child: KeyedSubtree(
-                          key: const ValueKey<String>('app-entity-picker-panel'),
+                          key: const ValueKey<String>(
+                            'app-entity-picker-panel',
+                          ),
                           child: Padding(
                             padding: context.ui.padding.all(AppSpacing.md),
                             child: _panel(),
