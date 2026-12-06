@@ -10,7 +10,9 @@ enum ProductLookupKeys implements AppKey {
   categoryTopLevel(ar: 'تصنيف رئيسي', en: 'Top-level category'),
   categorySubcategory(ar: 'تصنيف فرعي', en: 'Subcategory'),
   categorySortName(ar: 'الاسم', en: 'Name'),
-  categorySortPath(ar: 'المسار', en: 'Path');
+  categorySortPath(ar: 'المسار', en: 'Path'),
+  loadFailed(ar: 'تعذر تحميل البيانات', en: 'Could not load data'),
+  retry(ar: 'إعادة المحاولة', en: 'Retry');
 
   const ProductLookupKeys({required this.ar, required this.en});
   @override
