@@ -245,17 +245,19 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final nextScrollPositions = <ScrollPosition>{};
+    final nearestScrollable = Scrollable.maybeOf(context);
+    if (nearestScrollable != null) {
+      nextScrollPositions.add(nearestScrollable.position);
+    }
     context.visitAncestorElements((element) {
-      // Walk every ancestor context rather than asking only the picker context
-      // for its nearest Scrollable. This captures both nested and outer
-      // scroll positions, including SingleChildScrollView's internal
-      // Scrollable widget.
-      final scrollable = Scrollable.maybeOf(element);
-      if (scrollable != null) {
-        nextScrollPositions.add(scrollable.position);
+      if (element is StatefulElement && element.state is ScrollableState) {
+        nextScrollPositions.add((element.state as ScrollableState).position);
       }
       return true;
     });
+    debugPrint(
+      'AppEntityPicker ancestor scroll positions: ${nextScrollPositions.length}',
+    );
     for (final position in _scrollPositions.difference(nextScrollPositions)) {
       position.removeListener(_handleAncestorScroll);
     }
@@ -346,6 +348,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   }
 
   void _handleAncestorScroll() {
+    debugPrint('AppEntityPicker ancestor scroll event');
     if (!_overlayController.isShowing ||
         _layoutOf(context) == _AppEntityLayout.phone ||
         _scrollCheckScheduled) {
