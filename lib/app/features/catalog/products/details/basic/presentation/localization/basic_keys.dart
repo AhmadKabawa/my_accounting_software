@@ -20,6 +20,7 @@ enum ProductBasicKeys implements AppKey {
   modelCodeLabel(ar: 'رمز الموديل', en: 'Model code'),
   productTypeLabel(ar: 'نوع المنتج', en: 'Product type'),
   brandLabel(ar: 'الماركة', en: 'Brand'),
+  quickAddBrandLabel(ar: 'إضافة ماركة', en: 'Add brand'),
   productTypeSortName(ar: 'الاسم', en: 'Name'),
   productTypeSortCode(ar: 'الرمز', en: 'Code'),
   productTypeCodeFilter(ar: 'رمز النوع', en: 'Type code'),
