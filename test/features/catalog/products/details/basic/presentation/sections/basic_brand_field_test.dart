@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
@@ -48,28 +48,25 @@ class _LookupRepository implements CatalogLookupRepository {
   );
 }
 
-class _QuickCreate implements QuickCreateContract {
-  _QuickCreate({this.pending, this.fail = false});
+class _Launcher implements QuickCreateLauncher {
+  const _Launcher({this.id = 44, this.pending});
 
-  final Completer<Either<Failure, QuickCreateResult>>? pending;
-  final bool fail;
+  final int? id;
+  final Completer<int?>? pending;
 
   @override
-  Future<Either<Failure, QuickCreateResult>> create(
-    QuickCreateDraft draft,
-  ) async {
-    if (fail) return const Left(PermissionFailure());
-    if (pending != null) return await pending!.future;
-    return Right(QuickCreateResult(id: 44, name: draft.name, code: draft.code));
-  }
+  Future<int?> launch(QuickCreateKind kind) async =>
+      pending == null ? id : await pending!.future;
 }
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  setUp(() async => sl.reset());
+  tearDown(() async => sl.reset());
+
   LookupPickerCubit createCubit({
     CatalogLookupKind kind = CatalogLookupKind.brands,
-    QuickCreateContract? quickCreate,
     List<CatalogLookup> serverItems = const [],
   }) {
     final repository = _LookupRepository(serverItems: serverItems);
@@ -77,7 +74,6 @@ void main() {
       kind: kind,
       searchLookup: SearchCatalogLookupUseCase(repository),
       getLookup: GetCatalogLookupUseCase(repository),
-      quickCreateContract: quickCreate,
     );
   }
 
@@ -112,7 +108,8 @@ void main() {
   testWidgets(
     'shows quick-add only when permission and contract are available',
     (tester) async {
-      final cubit = createCubit(quickCreate: _QuickCreate());
+      sl.registerSingleton<QuickCreateLauncher>(const _Launcher());
+      final cubit = createCubit();
       addTearDown(cubit.close);
       final enabled = await pumpField(tester, cubit: cubit, canQuickAdd: true);
       expect(enabled.canQuickAdd, isTrue);
@@ -138,7 +135,10 @@ void main() {
   testWidgets('quick-created brand is inserted and remains selectable', (
     tester,
   ) async {
-    final cubit = createCubit(quickCreate: _QuickCreate());
+    sl.registerSingleton<QuickCreateLauncher>(const _Launcher());
+    final cubit = createCubit(serverItems: const [
+      CatalogLookup(id: 44, name: 'Acme'),
+    ]);
     addTearDown(cubit.close);
     CatalogLookup? changed;
     final picker = await pumpField(
@@ -150,8 +150,6 @@ void main() {
     final context = tester.element(find.byType(AppEntityPicker<int>));
 
     final addFuture = picker.quickAdd!.onAdd(context, 'Acme');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final option = await addFuture;
 
@@ -168,20 +166,16 @@ void main() {
   });
 
   testWidgets('failed quick-create does not insert a brand', (tester) async {
-    final cubit = createCubit(quickCreate: _QuickCreate(fail: true));
+    sl.registerSingleton<QuickCreateLauncher>(const _Launcher(id: null));
+    final cubit = createCubit();
     addTearDown(cubit.close);
     final picker = await pumpField(tester, cubit: cubit, canQuickAdd: true);
     final context = tester.element(find.byType(AppEntityPicker<int>));
 
     final addFuture = picker.quickAdd!.onAdd(context, 'Rejected Brand');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
 
     expect(cubit.state.items, isEmpty);
-    expect(find.text('Cancel'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
     expect(await addFuture, isNull);
   });
 
@@ -226,8 +220,12 @@ void main() {
   testWidgets(
     'rebuilding the field while quick-create saves preserves selection',
     (tester) async {
-      final pending = Completer<Either<Failure, QuickCreateResult>>();
-      final cubit = createCubit(quickCreate: _QuickCreate(pending: pending));
+      final pending = Completer<int?>();
+      final serverItems = <CatalogLookup>[];
+      sl.registerSingleton<QuickCreateLauncher>(
+        _Launcher(pending: pending),
+      );
+      final cubit = createCubit(serverItems: serverItems);
       addTearDown(cubit.close);
       CatalogLookup? changed;
       final picker = await pumpField(
@@ -242,7 +240,6 @@ void main() {
       final addFuture = picker.quickAdd!.onAdd(context, 'New Brand');
 
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
       await tester.pump();
 
       cubit.insertCreated(
@@ -257,7 +254,8 @@ void main() {
       rebuilt.onChanged([5]);
       expect(changed, const CatalogLookup(id: 5, name: 'Existing'));
 
-      pending.complete(Right(QuickCreateResult(id: 44, name: 'New Brand')));
+      serverItems.add(const CatalogLookup(id: 44, name: 'New Brand'));
+      pending.complete(44);
       await tester.pumpAndSettle();
       expect((await addFuture)?.value, 44);
       expect(
@@ -390,12 +388,13 @@ void main() {
     expect(changed, const CatalogLookup(id: 2, name: 'Type B', code: 'B'));
   });
 
-  testWidgets('product type quick-create uses the direct contract', (
+  testWidgets('product type quick-create uses the shared launcher', (
     tester,
   ) async {
+    sl.registerSingleton<QuickCreateLauncher>(const _Launcher());
     final cubit = createCubit(
       kind: CatalogLookupKind.productTypes,
-      quickCreate: _QuickCreate(),
+      serverItems: const [CatalogLookup(id: 44, name: 'Type C')],
     );
     addTearDown(cubit.close);
     await cubit.load();
@@ -424,8 +423,6 @@ void main() {
 
     final context = tester.element(find.byType(AppEntityPicker<int>));
     final addFuture = picker.quickAdd!.onAdd(context, 'Type C');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final option = await addFuture;
