@@ -250,6 +250,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Gamma');
+    expect(query, isNull);
+    await tester.pump(const Duration(milliseconds: 299));
+    expect(query, isNull);
+    await tester.pump(const Duration(milliseconds: 1));
     await tester.pumpAndSettle();
 
     expect(query, 'Gamma');
