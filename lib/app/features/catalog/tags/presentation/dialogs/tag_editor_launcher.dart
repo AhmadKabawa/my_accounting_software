@@ -7,13 +7,13 @@ import 'package:accounting_software/app/features/catalog/tags/presentation/cubit
 import 'package:accounting_software/app/features/catalog/tags/presentation/dialogs/tag_editor_dialog.dart';
 
 /// Opens the tag editor and owns the form Cubit lifetime.
-Future<bool?> showTagEditor(
+Future<int?> showTagEditor(
   BuildContext context, {
   CatalogTag? tag,
   bool duplicate = false,
 }) {
   final seed = duplicate && tag != null ? tagDuplicateSeed(context, tag) : null;
-  return showAppFormDialog<bool>(
+  return showAppFormDialog<int>(
     context,
     (_) => BlocProvider(
       create: (_) => sl<TagFormCubit>(),
