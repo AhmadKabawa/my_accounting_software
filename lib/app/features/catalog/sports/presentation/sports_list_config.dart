@@ -120,8 +120,7 @@ get sportsListConfig => CrudListConfig(
     ),
   ),
   flows: CrudFlowsConfig<Sport, SportsListCubit>(
-    showEditor: (context, {item, duplicate = false}) =>
-        showSportEditor(context, sport: item, duplicate: duplicate),
+    showEditor: (context, {item, duplicate = false}) async => (await showSportEditor(context, sport: item, duplicate: duplicate)) != null,
     onSaved: (cubit, {required isNew}) => cubit.onSportSaved(isNew: isNew),
     itemLabel: (sport) => sport.name,
     delete: (cubit, sport) => cubit.delete(sport),
