@@ -12,11 +12,12 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 void main() {
   test('loads results and retains selected IDs across refresh', () async {
-    final repository = _LookupRepository();
+    final repository = _LookupRepository()
+      ..allItems = const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')];
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
       getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.brands,
+      kind: CatalogLookupKind.productTypes,
       selectedIds: {9},
     );
 
