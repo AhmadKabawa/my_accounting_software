@@ -26,7 +26,7 @@ class _PagedLookupRepository implements CatalogLookupRepository {
     LookupQuery query,
   ) async => Right(
     LookupPage(
-      items: const [allItems.first],
+      items: const [CatalogLookup(id: 1, name: 'Alpha')],
       totalCount: allItems.length,
       page: query.page,
       pageSize: 1,
