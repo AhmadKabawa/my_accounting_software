@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/contracts/quick_create/quick_create_contract.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
@@ -17,7 +16,6 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     Set<int> selectedIds = const {},
     int? parentId,
     bool activeOnly = true,
-    this.quickCreateContract,
   }) : _parentId = parentId,
        _searchLookup = searchLookup,
        _getLookup = getLookup,
@@ -33,7 +31,6 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   final SearchCatalogLookupUseCase _searchLookup;
   final GetCatalogLookupUseCase? _getLookup;
   final CatalogLookupKind _kind;
-  final QuickCreateContract? quickCreateContract;
   int? _parentId;
   List<CatalogLookup> _allItems = const [];
   bool _hasLoadedAllItems = false;
