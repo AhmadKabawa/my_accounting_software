@@ -442,12 +442,15 @@ void main() {
     tester,
   ) async {
     setScreenSize(tester, const Size(390, 844));
-    final cubit = createCubit(
+    final serverItems = <CatalogLookup>[
+      const CatalogLookup(id: 10, name: 'Clothing'),
+      const CatalogLookup(id: 11, name: 'Shirts', parentId: 10),
+    ];
+    final repository = _LookupRepository(serverItems: serverItems);
+    final cubit = LookupPickerCubit(
       kind: CatalogLookupKind.categories,
-      serverItems: const [
-        CatalogLookup(id: 10, name: 'Clothing'),
-        CatalogLookup(id: 11, name: 'Shirts', parentId: 10),
-      ],
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
     );
     addTearDown(cubit.close);
     await cubit.load();
@@ -468,8 +471,8 @@ void main() {
               label: 'Add category',
               onAdd: (context, name) async {
                 final created = CatalogLookup(id: 12, name: name);
+                serverItems.add(created);
                 await cubit.refresh();
-                cubit.insertCreated(created);
                 return AppEntityOption<int>(
                   value: created.id,
                   label: created.name,
