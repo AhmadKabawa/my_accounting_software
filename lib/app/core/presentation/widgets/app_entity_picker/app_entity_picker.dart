@@ -323,10 +323,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   }
 
   Widget _buildOverlayPanel(BuildContext overlayContext) {
-    if (_layoutOf(overlayContext) == _AppEntityLayout.phone) {
-      return Positioned.fill(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (_layoutOf(context) == _AppEntityLayout.phone) {
             final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
             final availableHeight = math.max(
               0.0,
@@ -365,53 +365,47 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                 ),
               ],
             );
-          },
-        ),
-      );
-    }
+          }
 
-    return Positioned.fill(
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final fieldBox =
-                _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-            if (fieldBox == null || !fieldBox.attached) {
-              return const SizedBox.shrink();
-            }
-            final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
-            final margin = context.ui.spacing.sm;
-            final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
-            final maxPanelHeight =
-                constraints.maxHeight * (isTablet ? 0.60 : 0.72);
-            final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
-            final spaceAbove = anchor.top - margin;
-            final openBelow =
-                spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
-            final availableHeight = math.max(
-              0.0,
-              openBelow ? spaceBelow : spaceAbove,
-            );
-            final height = math.min(maxPanelHeight, availableHeight);
-            final availableWidth = math.max(
-              0.0,
-              constraints.maxWidth - margin * 2,
-            );
-            final preferredWidth = math.max(
-              anchor.width,
-              AppComponentSize.formDialogWidth.of(context),
-            );
-            final width = math.min(availableWidth, preferredWidth);
-            final left = math.min(
-              math.max(anchor.left, margin),
-              constraints.maxWidth - width - margin,
-            );
-            final isRtl = Directionality.of(context) == TextDirection.rtl;
-            final anchorX = isRtl ? anchor.right : anchor.left;
-            final panelX = isRtl ? left + width : left;
-            final dx = panelX - anchorX;
-            return UnconstrainedBox(
+          final fieldBox =
+              _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+          if (fieldBox == null || !fieldBox.attached) {
+            return const SizedBox.shrink();
+          }
+          final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
+          final margin = context.ui.spacing.sm;
+          final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
+          final maxPanelHeight =
+              constraints.maxHeight * (isTablet ? 0.60 : 0.72);
+          final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
+          final spaceAbove = anchor.top - margin;
+          final openBelow =
+              spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+          final availableHeight = math.max(
+            0.0,
+            openBelow ? spaceBelow : spaceAbove,
+          );
+          final height = math.min(maxPanelHeight, availableHeight);
+          final availableWidth = math.max(
+            0.0,
+            constraints.maxWidth - margin * 2,
+          );
+          final preferredWidth = math.max(
+            anchor.width,
+            AppComponentSize.formDialogWidth.of(context),
+          );
+          final width = math.min(availableWidth, preferredWidth);
+          final left = math.min(
+            math.max(anchor.left, margin),
+            constraints.maxWidth - width - margin,
+          );
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+          final anchorX = isRtl ? anchor.right : anchor.left;
+          final panelX = isRtl ? left + width : left;
+          final dx = panelX - anchorX;
+          return Align(
+            alignment: Alignment.topLeft,
+            child: UnconstrainedBox(
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: width,
@@ -445,9 +439,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                   ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
