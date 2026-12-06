@@ -8,7 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
@@ -27,13 +27,13 @@ class CatalogPlacementBlock extends StatefulWidget {
 
 class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
   late final BasicSections _sections = BasicSections.ensure(widget.scope);
-  late final BasicLookupCubit _categories = _picker(
+  late final LookupPickerCubit _categories = _picker(
     CatalogLookupKind.categories,
   );
-  late final BasicLookupCubit _genders = _picker(CatalogLookupKind.genders);
+  late final LookupPickerCubit _genders = _picker(CatalogLookupKind.genders);
 
-  BasicLookupCubit _picker(CatalogLookupKind kind) =>
-      sl<BasicLookupCubit>(param1: BasicLookupParams(kind));
+  LookupPickerCubit _picker(CatalogLookupKind kind) =>
+      sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(kind));
 
   @override
   void initState() {
@@ -89,7 +89,7 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
           SizedBox(height: context.ui.spacing.lg),
           AppText(ProductBasicKeys.gendersLabel, type: AppTextType.titleSmall),
           SizedBox(height: context.ui.spacing.xs),
-          BlocBuilder<BasicLookupCubit, BasicLookupState>(
+          BlocBuilder<LookupPickerCubit, LookupPickerState>(
             bloc: _genders,
             builder: (context, lookupState) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,11 +113,11 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                   searchable: true,
                   enabled: !widget.scope.readOnly,
                 ),
-                if (lookupState.status == BasicLookupStatus.error)
+                if (lookupState.status == LookupPickerStatus.error)
                   AppButton(
                     TemplateKeys.retry,
                     variant: AppButtonVariant.text,
-                    onPressed: widget.scope.readOnly ? null : _genders.load,
+                    onPressed: widget.scope.readOnly ? null : _genders.retry,
                   ),
               ],
             ),
