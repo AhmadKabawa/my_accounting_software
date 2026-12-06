@@ -85,7 +85,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsNothing,
     );
   });
@@ -114,7 +114,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    final panel = find.byTooltip('Add entity');
     expect(panel, findsOneWidget);
     expect(tester.getSize(panel).width, 600);
     expect(tester.getSize(panel).height, lessThanOrEqualTo(600));
@@ -147,7 +147,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    final panel = find.byTooltip('Add entity');
     expect(panel, findsOneWidget);
     expect(tester.getSize(panel).width, 720);
     expect(tester.getSize(panel).height, lessThanOrEqualTo(648));
@@ -157,7 +157,7 @@ void main() {
 
     expect(selected, [1]);
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsNothing,
     );
   });
@@ -198,7 +198,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsOneWidget,
     );
 
@@ -207,7 +207,7 @@ void main() {
 
     expect(backgroundTaps, 1);
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsNothing,
     );
   });
@@ -258,7 +258,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    final panel = find.byTooltip('Add entity');
     expect(panel, findsOneWidget);
 
     final gesture = await tester.startGesture(
@@ -411,7 +411,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsOneWidget,
     );
     expect(find.text('1 Selected'), findsOneWidget);
@@ -553,7 +553,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsOneWidget,
     );
 
@@ -561,7 +561,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsNothing,
     );
     final focusNode = tester.widget<InkWell>(field).focusNode!;
@@ -605,7 +605,7 @@ void main() {
 
     expect(selected, [2]);
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsNothing,
     );
   });
@@ -749,7 +749,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    final panel = find.byTooltip('Add entity');
     final rect = tester.getRect(panel);
     await tester.tapAt(Offset(rect.left + 8, rect.center.dy));
     await tester.pumpAndSettle();
@@ -981,7 +981,7 @@ void main() {
 
     expect(selected, isNull);
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsOneWidget,
     );
   });
@@ -1100,7 +1100,7 @@ void main() {
     await tester.tap(find.text('Full editor'));
     await tester.pump();
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsOneWidget,
     );
 
@@ -1108,7 +1108,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppFormDialog), findsNothing);
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsOneWidget,
     );
     expect(selected, isNull);
@@ -1119,7 +1119,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected, [42]);
     expect(
-      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      find.byTooltip('Add entity'),
       findsNothing,
     );
   });
@@ -1171,7 +1171,7 @@ void main() {
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
-    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    final panel = find.byTooltip('Add entity');
     final field = find.byType(AppEntityPicker<int>);
     final panelBefore = tester.getTopLeft(panel);
     final fieldBefore = tester.getTopLeft(field);
