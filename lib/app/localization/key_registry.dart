@@ -63,7 +63,6 @@ import 'package:accounting_software/app/features/catalog/age_groups/presentation
 import 'package:accounting_software/app/features/catalog/age_groups/domain/failures/age_group_failure_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_color_picker/app_color_picker_keys.dart';
 // [cat02:begin]
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_lookup_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
@@ -157,7 +156,6 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductImagesKeys.values,
   ...ProductPublishKeys.values,
   ...PickersKeys.values,
-  ...ProductLookupKeys.values,
   ...AppStepperKeys.values,
   ...AppTabsKeys.values,
   // [cat02:end]
