@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/contracts/quick_create/quick_create
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_models.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
@@ -35,7 +35,10 @@ class _LookupRepository implements CatalogLookupRepository {
     LookupQuery query,
   ) async => Right(
     LookupPage(
-      items: serverItems.take(query.pageSize).toList(),
+      items: serverItems
+          .skip((query.page - 1) * query.pageSize)
+          .take(query.pageSize)
+          .toList(),
       totalCount: serverItems.length,
       page: query.page,
       pageSize: query.pageSize,
@@ -44,14 +47,16 @@ class _LookupRepository implements CatalogLookupRepository {
 }
 
 class _QuickCreate implements QuickCreateContract {
-  _QuickCreate({this.pending});
+  _QuickCreate({this.pending, this.fail = false});
 
   final Completer<Either<Failure, QuickCreateResult>>? pending;
+  final bool fail;
 
   @override
   Future<Either<Failure, QuickCreateResult>> create(
     QuickCreateDraft draft,
   ) async {
+    if (fail) return const Left(PermissionFailure());
     if (pending != null) return await pending!.future;
     return Right(QuickCreateResult(id: 44, name: draft.name, code: draft.code));
   }
@@ -60,23 +65,23 @@ class _QuickCreate implements QuickCreateContract {
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  BasicLookupCubit createCubit({
+  LookupPickerCubit createCubit({
     CatalogLookupKind kind = CatalogLookupKind.brands,
     QuickCreateContract? quickCreate,
     List<CatalogLookup> serverItems = const [],
   }) {
     final repository = _LookupRepository(serverItems: serverItems);
-    return BasicLookupCubit(
+    return LookupPickerCubit(
       kind: kind,
-      getLookup: GetCatalogLookupUseCase(repository),
       searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
       quickCreateContract: quickCreate,
     );
   }
 
   Future<AppEntityPicker<int>> pumpField(
     WidgetTester tester, {
-    required BasicLookupCubit cubit,
+    required LookupPickerCubit cubit,
     required bool canQuickAdd,
     bool readOnly = false,
     int? selectedId,
@@ -112,6 +117,10 @@ void main() {
       expect(enabled.quickAdd, isNotNull);
       expect(enabled.filters, hasLength(1));
       expect(enabled.sorts, hasLength(2));
+
+      final denied = await pumpField(tester, cubit: cubit, canQuickAdd: false);
+      expect(denied.canQuickAdd, isFalse);
+      expect(denied.quickAdd, isNull);
 
       final disabled = await pumpField(
         tester,
@@ -156,25 +165,41 @@ void main() {
     expect(changed, const CatalogLookup(id: 44, name: 'Acme'));
   });
 
-  test(
-    'created brand outside the first 100 server results is retained',
-    () async {
-      final initial = List.generate(
-        100,
-        (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
-      );
-      final cubit = createCubit(serverItems: initial);
-      addTearDown(cubit.close);
+  testWidgets('failed quick-create does not insert a brand', (tester) async {
+    final cubit = createCubit(quickCreate: _QuickCreate(fail: true));
+    addTearDown(cubit.close);
+    final picker = await pumpField(tester, cubit: cubit, canQuickAdd: true);
+    final context = tester.element(find.byType(AppEntityPicker<int>));
 
-      await cubit.load();
-      expect(cubit.state.items, hasLength(100));
+    final addFuture = picker.quickAdd!.onAdd(context, 'Rejected Brand');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
 
-      cubit.insertCreated(const CatalogLookup(id: 999, name: 'New Brand'));
+    expect(cubit.state.items, isEmpty);
+    expect(find.text('Cancel'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await addFuture, isNull);
+  });
 
-      expect(cubit.state.items, hasLength(101));
-      expect(cubit.state.items.where((item) => item.id == 999), hasLength(1));
-    },
-  );
+  test('created brand outside the first server page is retained', () async {
+    final initial = List.generate(
+      100,
+      (index) => CatalogLookup(id: index + 1, name: 'Brand $index'),
+    );
+    final cubit = createCubit(serverItems: initial);
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    expect(cubit.state.items, hasLength(25));
+    expect(cubit.state.hasMore, isTrue);
+
+    cubit.insertCreated(const CatalogLookup(id: 999, name: 'New Brand'));
+
+    expect(cubit.state.items, hasLength(26));
+    expect(cubit.state.items.where((item) => item.id == 999), hasLength(1));
+  });
 
   test(
     'created unit is retained in a non-paginated cache before first load',
@@ -268,8 +293,12 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -10000));
     await tester.pumpAndSettle();
+    // Page two is appended below the previous scroll extent; move into it.
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Brand 99'), findsOneWidget);
+    expect(find.text('Brand 25'), findsOneWidget);
+    expect(cubit.state.page, greaterThan(1));
   });
 
   testWidgets('open picker adapts from phone to desktop when resized', (
@@ -339,6 +368,7 @@ void main() {
             selectedName: 'Type A',
             enabled: true,
             readOnly: false,
+            canQuickAdd: false,
             onChanged: (value) => changed = value,
           ),
         ),
@@ -356,6 +386,54 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(changed, const CatalogLookup(id: 2, name: 'Type B', code: 'B'));
+  });
+
+  testWidgets('product type quick-create uses the direct contract', (
+    tester,
+  ) async {
+    final cubit = createCubit(
+      kind: CatalogLookupKind.productTypes,
+      quickCreate: _QuickCreate(),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    CatalogLookup? changed;
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicProductTypeField(
+            cubit: cubit,
+            selectedId: 1,
+            selectedName: 'Type A',
+            enabled: true,
+            readOnly: false,
+            canQuickAdd: true,
+            onChanged: (value) => changed = value,
+          ),
+        ),
+      ),
+    );
+    final picker = tester.widget<AppEntityPicker<int>>(
+      find.byType(AppEntityPicker<int>),
+    );
+    expect(picker.canQuickAdd, isTrue);
+    expect(picker.quickAdd, isNotNull);
+
+    final context = tester.element(find.byType(AppEntityPicker<int>));
+    final addFuture = picker.quickAdd!.onAdd(context, 'Type C');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final option = await addFuture;
+    expect(option?.value, 44);
+    expect(
+      cubit.state.items,
+      contains(const CatalogLookup(id: 44, name: 'Type C')),
+    );
+    picker.onChanged([44]);
+    expect(changed, const CatalogLookup(id: 44, name: 'Type C'));
   });
 
   testWidgets('categories picker commits two categories and preserves names', (
@@ -396,7 +474,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(AppEntityPicker<int>),
+        of: find.byType(AppEntityPicker<int>).first,
         matching: find.byType(InkWell),
       ),
     );
@@ -411,5 +489,57 @@ void main() {
 
     expect(changedIds, {10, 11});
     expect(changedNames, {10: 'Clothing', 11: 'Shirts'});
+  });
+  testWidgets('category level filter uses stored parent IDs', (tester) async {
+    setScreenSize(tester, const Size(390, 844));
+    final cubit = createCubit(
+      kind: CatalogLookupKind.categories,
+      serverItems: const [],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicCategoriesField(
+            cubit: cubit,
+            selectedIds: const {2},
+            selectedNames: const {2: 'Shirts'},
+            knownCategories: const [
+              CatalogLookup(id: 1, name: 'Clothing'),
+              CatalogLookup(id: 2, name: 'Shirts', parentId: 1),
+            ],
+            primaryCategoryId: 2,
+            readOnly: false,
+            onChanged: (_, _) {},
+            onPrimaryChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    final picker = tester
+        .widgetList<AppEntityPicker<int>>(find.byType(AppEntityPicker<int>))
+        .first;
+    final subcategory = picker.options.singleWhere(
+      (option) => option.value == 2,
+    );
+    expect(subcategory.label, 'Clothing › Shirts');
+    final filters = picker.filters!
+        .singleWhere((filter) => filter.id == 'category_level')
+        .values;
+    expect(
+      filters
+          .singleWhere((filter) => filter.id == 'subcategory')
+          .matches(subcategory),
+      isTrue,
+    );
+    expect(
+      filters
+          .singleWhere((filter) => filter.id == 'top_level')
+          .matches(subcategory),
+      isFalse,
+    );
   });
 }

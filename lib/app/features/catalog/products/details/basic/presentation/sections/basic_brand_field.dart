@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/core/localization/keys/quick_create_keys.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create/product_quick_create_key_resolver.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -22,7 +24,7 @@ class BasicBrandField extends StatelessWidget {
     required this.onChanged,
   });
 
-  final BasicLookupCubit cubit;
+  final LookupPickerCubit cubit;
   final int? selectedId;
   final String? selectedName;
   final bool readOnly;
@@ -31,7 +33,7 @@ class BasicBrandField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<BasicLookupCubit, BasicLookupState>(
+    return BlocBuilder<LookupPickerCubit, LookupPickerState>(
       bloc: cubit,
       builder: (context, state) {
         final quickAddEnabled =
@@ -43,10 +45,14 @@ class BasicBrandField extends StatelessWidget {
           label: ProductBasicKeys.brandLabel.tr(context: context),
           readOnly: readOnly,
           clearable: true,
-          isLoading: state.status == BasicLookupStatus.loading,
+          isLoading:
+              state.status == LookupPickerStatus.loading ||
+              state.status == LookupPickerStatus.loadingMore,
           loadError: state.failure?.messageKey.tr(context: context),
-          onRetry: readOnly ? null : cubit.load,
-          onSearchChanged: readOnly ? null : cubit.search,
+          onRetry: readOnly ? null : cubit.retry,
+          hasMore: state.hasMore,
+          onLoadMore: cubit.loadMore,
+          onSearchChanged: readOnly ? null : cubit.searchImmediately,
           canQuickAdd: quickAddEnabled,
           quickAdd: quickAddEnabled
               ? AppEntityQuickAdd<int>(
@@ -55,44 +61,58 @@ class BasicBrandField extends StatelessWidget {
                   onAdd: _quickAdd,
                 )
               : null,
-          filters: <AppEntityFilter<int>>[
-            AppEntityFilter<int>(
-              id: 'brand_code',
-              label: ProductBasicKeys.brandCodeFilter.tr(context: context),
-              values: <AppEntityFilterValue<int>>[
-                AppEntityFilterValue<int>(
-                  id: 'with_code',
-                  label: ProductBasicKeys.brandHasCode.tr(context: context),
-                  matches: (option) => option.code?.trim().isNotEmpty ?? false,
-                ),
-                AppEntityFilterValue<int>(
-                  id: 'without_code',
-                  label: ProductBasicKeys.brandWithoutCode.tr(context: context),
-                  matches: (option) => option.code?.trim().isNotEmpty != true,
-                ),
-              ],
-            ),
-          ],
-          sorts: <AppEntitySort<int>>[
-            AppEntitySort<int>(
-              id: 'brand_name',
-              label: ProductBasicKeys.brandSortName.tr(context: context),
-              compare: (a, b) =>
-                  a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-            ),
-            AppEntitySort<int>(
-              id: 'brand_code',
-              label: ProductBasicKeys.brandSortCode.tr(context: context),
-              compare: (a, b) {
-                final byCode = (a.code ?? '').toLowerCase().compareTo(
-                  (b.code ?? '').toLowerCase(),
-                );
-                return byCode != 0
-                    ? byCode
-                    : a.label.toLowerCase().compareTo(b.label.toLowerCase());
-              },
-            ),
-          ],
+          filters: state.hasMore
+              ? null
+              : <AppEntityFilter<int>>[
+                  AppEntityFilter<int>(
+                    id: 'brand_code',
+                    label: ProductBasicKeys.brandCodeFilter.tr(
+                      context: context,
+                    ),
+                    values: <AppEntityFilterValue<int>>[
+                      AppEntityFilterValue<int>(
+                        id: 'with_code',
+                        label: ProductBasicKeys.brandHasCode.tr(
+                          context: context,
+                        ),
+                        matches: (option) =>
+                            option.code?.trim().isNotEmpty ?? false,
+                      ),
+                      AppEntityFilterValue<int>(
+                        id: 'without_code',
+                        label: ProductBasicKeys.brandWithoutCode.tr(
+                          context: context,
+                        ),
+                        matches: (option) =>
+                            option.code?.trim().isNotEmpty != true,
+                      ),
+                    ],
+                  ),
+                ],
+          sorts: state.hasMore
+              ? null
+              : <AppEntitySort<int>>[
+                  AppEntitySort<int>(
+                    id: 'brand_name',
+                    label: ProductBasicKeys.brandSortName.tr(context: context),
+                    compare: (a, b) =>
+                        a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+                  ),
+                  AppEntitySort<int>(
+                    id: 'brand_code',
+                    label: ProductBasicKeys.brandSortCode.tr(context: context),
+                    compare: (a, b) {
+                      final byCode = (a.code ?? '').toLowerCase().compareTo(
+                        (b.code ?? '').toLowerCase(),
+                      );
+                      return byCode != 0
+                          ? byCode
+                          : a.label.toLowerCase().compareTo(
+                              b.label.toLowerCase(),
+                            );
+                    },
+                  ),
+                ],
           onChanged: (values) {
             final id = values.isEmpty ? null : values.first;
             // The picker route may outlive the build that opened it. Resolve
@@ -114,14 +134,22 @@ class BasicBrandField extends StatelessWidget {
     final created = await AppQuickCreateDialog.show(
       context,
       initialName: name,
-      titleKey: QuickCreateDialogKeys.brandTitle,
-      nameLabelKey: QuickCreateDialogKeys.brandName,
-      codeLabelKey: QuickCreateDialogKeys.codeOptional,
+      titleKey: ProductQuickCreateKeyResolver.title(QuickCreateSpecs.brand),
+      nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(
+        QuickCreateSpecs.brand,
+      ),
+      codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(
+        QuickCreateSpecs.brand,
+      ),
       onSave: contract.create,
     );
     if (created == null) return null;
 
-    final lookup = CatalogLookup(id: created.id, name: created.name);
+    final lookup = CatalogLookup(
+      id: created.id,
+      name: created.name,
+      code: created.code,
+    );
     cubit.insertCreated(lookup);
     return AppEntityOption<int>(
       value: created.id,

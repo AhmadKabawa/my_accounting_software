@@ -23,6 +23,9 @@ enum ProductBasicKeys implements AppKey {
   productTypeSortName(ar: 'الاسم', en: 'Name'),
   productTypeSortCode(ar: 'الرمز', en: 'Code'),
   productTypeCodeFilter(ar: 'رمز النوع', en: 'Type code'),
+  lookupCodeFilter(ar: 'توفر الرمز', en: 'Code availability'),
+  lookupSortName(ar: 'الاسم', en: 'Name'),
+  lookupSortCode(ar: 'الرمز', en: 'Code'),
   lookupHasCode(ar: 'له رمز', en: 'Has code'),
   lookupWithoutCode(ar: 'بدون رمز', en: 'No code'),
   categoryHierarchyFilter(ar: 'المستوى', en: 'Level'),
@@ -61,7 +64,9 @@ enum ProductBasicKeys implements AppKey {
     en: 'Slug format is invalid.',
   ),
   confirmTypeChangeAction(ar: 'تغيير النوع', en: 'Change type'),
-  keepCurrentType(ar: 'إبقاء النوع الحالي', en: 'Keep current type');
+  keepCurrentType(ar: 'إبقاء النوع الحالي', en: 'Keep current type'),
+  lookupLoadFailed(ar: 'تعذر تحميل البيانات', en: 'Could not load data'),
+  lookupRetry(ar: 'إعادة المحاولة', en: 'Retry');
 
   const ProductBasicKeys({required this.ar, required this.en});
   @override

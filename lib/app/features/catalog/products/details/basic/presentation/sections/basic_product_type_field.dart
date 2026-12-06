@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_quick_create_dialog/app_quick_create_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create/product_quick_create_key_resolver.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -14,20 +18,22 @@ class BasicProductTypeField extends StatelessWidget {
     required this.selectedName,
     required this.enabled,
     required this.readOnly,
+    required this.canQuickAdd,
     required this.onChanged,
   });
 
-  final BasicLookupCubit cubit;
+  final LookupPickerCubit cubit;
   final int selectedId;
   final String? selectedName;
   final bool enabled;
   final bool readOnly;
+  final bool canQuickAdd;
   final ValueChanged<CatalogLookup> onChanged;
 
   @override
   Widget build(
     BuildContext context,
-  ) => BlocBuilder<BasicLookupCubit, BasicLookupState>(
+  ) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
     bloc: cubit,
     builder: (context, state) => AppEntityPicker<int>(
       options: [
@@ -46,47 +52,110 @@ class BasicProductTypeField extends StatelessWidget {
       enabled: enabled,
       readOnly: readOnly,
       clearable: false,
-      isLoading: state.status == BasicLookupStatus.loading,
+      isLoading:
+          state.status == LookupPickerStatus.loading ||
+          state.status == LookupPickerStatus.loadingMore,
       loadError: state.failure?.messageKey.tr(context: context),
-      onRetry: readOnly ? null : cubit.load,
-      onSearchChanged: readOnly ? null : cubit.search,
-      filters: [
-        AppEntityFilter<int>(
-          id: 'product_type_code',
-          label: ProductBasicKeys.productTypeCodeFilter.tr(context: context),
-          values: [
-            AppEntityFilterValue<int>(
-              id: 'with_code',
-              label: ProductBasicKeys.lookupHasCode.tr(context: context),
-              matches: (option) => option.code?.trim().isNotEmpty ?? false,
-            ),
-            AppEntityFilterValue<int>(
-              id: 'without_code',
-              label: ProductBasicKeys.lookupWithoutCode.tr(context: context),
-              matches: (option) => option.code?.trim().isNotEmpty != true,
-            ),
-          ],
-        ),
-      ],
-      sorts: [
-        AppEntitySort<int>(
-          id: 'product_type_name',
-          label: ProductBasicKeys.productTypeSortName.tr(context: context),
-          compare: (a, b) =>
-              a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-        ),
-        AppEntitySort<int>(
-          id: 'product_type_code',
-          label: ProductBasicKeys.productTypeSortCode.tr(context: context),
-          compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
-            (b.code ?? '').toLowerCase(),
-          ),
-        ),
-      ],
+      onRetry: readOnly ? null : cubit.retry,
+      hasMore: state.hasMore,
+      onLoadMore: cubit.loadMore,
+      onSearchChanged: readOnly ? null : cubit.searchImmediately,
+      canQuickAdd:
+          canQuickAdd &&
+          enabled &&
+          !readOnly &&
+          cubit.quickCreateContract != null,
+      quickAdd:
+          canQuickAdd &&
+              enabled &&
+              !readOnly &&
+              cubit.quickCreateContract != null
+          ? AppEntityQuickAdd<int>(
+              label: ProductQuickCreateKeyResolver.nameLabel(
+                QuickCreateSpecs.productType,
+              ).tr(context: context),
+              onAdd: (dialogContext, name) async {
+                final contract = cubit.quickCreateContract;
+                if (contract == null) return null;
+                final created = await AppQuickCreateDialog.show(
+                  dialogContext,
+                  initialName: name,
+                  titleKey: ProductQuickCreateKeyResolver.title(
+                    QuickCreateSpecs.productType,
+                  ),
+                  nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(
+                    QuickCreateSpecs.productType,
+                  ),
+                  codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(
+                    QuickCreateSpecs.productType,
+                  ),
+                  onSave: contract.create,
+                );
+                if (created == null) return null;
+                final item = CatalogLookup(
+                  id: created.id,
+                  name: created.name,
+                  code: created.code,
+                );
+                cubit.insertCreated(item);
+                return AppEntityOption<int>(
+                  value: item.id,
+                  label: item.name,
+                  code: item.code,
+                );
+              },
+            )
+          : null,
+      filters: state.hasMore
+          ? null
+          : [
+              AppEntityFilter<int>(
+                id: 'product_type_code',
+                label: ProductBasicKeys.productTypeCodeFilter.tr(
+                  context: context,
+                ),
+                values: [
+                  AppEntityFilterValue<int>(
+                    id: 'with_code',
+                    label: ProductBasicKeys.lookupHasCode.tr(context: context),
+                    matches: (option) =>
+                        option.code?.trim().isNotEmpty ?? false,
+                  ),
+                  AppEntityFilterValue<int>(
+                    id: 'without_code',
+                    label: ProductBasicKeys.lookupWithoutCode.tr(
+                      context: context,
+                    ),
+                    matches: (option) => option.code?.trim().isNotEmpty != true,
+                  ),
+                ],
+              ),
+            ],
+      sorts: state.hasMore
+          ? null
+          : [
+              AppEntitySort<int>(
+                id: 'product_type_name',
+                label: ProductBasicKeys.productTypeSortName.tr(
+                  context: context,
+                ),
+                compare: (a, b) =>
+                    a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+              ),
+              AppEntitySort<int>(
+                id: 'product_type_code',
+                label: ProductBasicKeys.productTypeSortCode.tr(
+                  context: context,
+                ),
+                compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
+                  (b.code ?? '').toLowerCase(),
+                ),
+              ),
+            ],
       onChanged: (values) {
         if (values.isEmpty) return;
         final id = values.first;
-        for (final item in state.items) {
+        for (final item in cubit.state.items) {
           if (item.id == id) {
             onChanged(item);
             return;

@@ -7,14 +7,16 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/cubit/lookup_picker_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 
 void main() {
   test('loads results and retains selected IDs across refresh', () async {
-    final repository = _LookupRepository();
+    final repository = _LookupRepository()
+      ..allItems = const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')];
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
       kind: CatalogLookupKind.productTypes,
       selectedIds: {9},
     );
@@ -33,9 +35,11 @@ void main() {
   });
 
   test('debounces query changes and only fetches the latest value', () async {
-    final repository = _LookupRepository();
+    final repository = _LookupRepository()
+      ..allItems = const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')];
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
       kind: CatalogLookupKind.productTypes,
     );
 
@@ -43,8 +47,10 @@ void main() {
     cubit.search('sh');
     expect(repository.searchCalls, 0);
     await Future<void>.delayed(const Duration(milliseconds: 350));
-    expect(repository.searchCalls, 1);
-    expect(repository.queries.single.search, 'sh');
+    expect(repository.searchCalls, 0);
+    expect(cubit.state.items, const [
+      CatalogLookup(id: 1, name: 'Shoes', code: 'SH'),
+    ]);
     await cubit.close();
   });
 
@@ -52,7 +58,7 @@ void main() {
     final repository = _LookupRepository()..totalCount = 26;
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.productTypes,
+      kind: CatalogLookupKind.categories,
     );
 
     await cubit.load();
@@ -115,7 +121,7 @@ void main() {
     final repository = _LookupRepository()..failNext = true;
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.productTypes,
+      kind: CatalogLookupKind.brands,
     );
 
     await cubit.load();

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -12,7 +14,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
@@ -33,16 +36,18 @@ class BasicInfoBlock extends StatefulWidget {
 
 class _BasicInfoBlockState extends State<BasicInfoBlock> {
   late final BasicSections _sections = BasicSections.ensure(widget.scope);
-  late final BasicLookupCubit _types = _picker(CatalogLookupKind.productTypes);
-  late final BasicLookupCubit _brands = _picker(CatalogLookupKind.brands);
-  late final BasicLookupCubit _countries = _picker(CatalogLookupKind.countries);
+  late final LookupPickerCubit _types = _picker(CatalogLookupKind.productTypes);
+  late final LookupPickerCubit _brands = _picker(CatalogLookupKind.brands);
+  late final LookupPickerCubit _countries = _picker(
+    CatalogLookupKind.countries,
+  );
   final _name = TextEditingController();
   final _modelCode = TextEditingController();
   final _description = TextEditingController();
   StreamSubscription<ProductHeaderState>? _subscription;
 
-  BasicLookupCubit _picker(CatalogLookupKind kind) =>
-      sl<BasicLookupCubit>(param1: BasicLookupParams(kind));
+  LookupPickerCubit _picker(CatalogLookupKind kind) =>
+      sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(kind));
 
   @override
   void initState() {
@@ -153,6 +158,9 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedName: state.productTypeName,
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
+              canQuickAdd:
+                  sl.isRegistered<AccessCubit>() &&
+                  sl<AccessCubit>().can(Permissions.masterData.manage),
               onChanged: _changeType,
             ),
             BasicBrandField(
@@ -160,7 +168,9 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedId: state.brandId,
               selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
-              canQuickAdd: widget.scope.canManage,
+              canQuickAdd:
+                  sl.isRegistered<AccessCubit>() &&
+                  sl<AccessCubit>().can(Permissions.masterData.manage),
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
             ),

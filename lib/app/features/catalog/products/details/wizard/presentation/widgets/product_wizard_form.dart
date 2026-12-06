@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
@@ -20,7 +20,7 @@ class ProductWizardForm extends StatelessWidget {
   const ProductWizardForm({
     super.key,
     required this.wizard,
-    required this.canManage,
+    required this.canQuickAdd,
     required this.nameController,
     required this.modelCodeController,
     required this.descriptionController,
@@ -34,7 +34,7 @@ class ProductWizardForm extends StatelessWidget {
   });
 
   final ProductWizardCubit wizard;
-  final bool canManage;
+  final bool canQuickAdd;
   final TextEditingController nameController;
   final TextEditingController modelCodeController;
   final TextEditingController descriptionController;
@@ -55,8 +55,9 @@ class ProductWizardForm extends StatelessWidget {
     types: types,
     brands: brands,
     countries: countries,
+    canQuickAdd: canQuickAdd,
     addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
-      canManage: canManage,
+      canManage: canQuickAdd,
       isBusy: state.isBusy,
       kind: kind,
       cubit: cubit,
@@ -70,7 +71,7 @@ class ProductWizardForm extends StatelessWidget {
     categories: categories,
     genders: genders,
     addAction: (kind, cubit, onSelected) => ProductWizardQuickAdd.action(
-      canManage: canManage,
+      canManage: canQuickAdd,
       isBusy: state.isBusy,
       kind: kind,
       cubit: cubit,

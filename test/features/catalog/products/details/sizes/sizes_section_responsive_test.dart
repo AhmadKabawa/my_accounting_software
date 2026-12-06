@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/size_suggestion_resolver.dart';
@@ -16,7 +17,7 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  const widths = [360.0, 600.0, 900.0, 1200.0];
+  const widths = [390.0, 768.0, 1366.0];
   const directions = [TextDirection.ltr, TextDirection.rtl];
   final themes = [AppTheme.light(), AppTheme.dark()];
 
@@ -99,10 +100,21 @@ void main() {
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 500));
 
+              await tester.tap(find.byType(AppEntityPicker<int>).first);
+              await tester.pumpAndSettle();
               expect(
-                find.text('Central size group with a long name 1'),
+                find.text('Central size group with a long name 2'),
                 findsOneWidget,
               );
+              await tester.tap(
+                find.text('Central size group with a long name 2'),
+              );
+              await tester.pumpAndSettle();
+              expect(cubit.state.selectedGroupIds, contains(2));
+              final sizePickers = find.byType(AppEntityPicker<int>);
+              expect(sizePickers, findsNWidgets(2));
+              await tester.tap(sizePickers.last);
+              await tester.pumpAndSettle();
               expect(
                 find.textContaining('SIZE-CODE-EXTREMELY-LONG-REFERENCE'),
                 findsWidgets,

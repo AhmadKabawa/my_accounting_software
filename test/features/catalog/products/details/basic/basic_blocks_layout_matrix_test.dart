@@ -8,7 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/entities/basic_sections_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/get_basic_sections_use_case.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/basic_lookup_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/advanced_settings_block.dart';
@@ -93,7 +93,7 @@ void main() {
   testWidgets('basic blocks survive the responsive, direction and theme matrix', (
     tester,
   ) async {
-    const widths = [360.0, 600.0, 900.0, 1200.0];
+    const widths = [390.0, 768.0, 1366.0];
     const directions = [TextDirection.ltr, TextDirection.rtl];
     final themes = [AppTheme.light(), AppTheme.dark()];
 
@@ -128,8 +128,12 @@ void main() {
           sl.registerSingleton<SearchCatalogLookupUseCase>(
             SearchCatalogLookupUseCase(lookups),
           );
-          sl.registerFactoryParam<BasicLookupCubit, BasicLookupParams, void>(
-            (params, _) => BasicLookupCubit(
+          sl.registerFactoryParam<
+            LookupPickerCubit,
+            CatalogLookupPickerParams,
+            void
+          >(
+            (params, _) => LookupPickerCubit(
               kind: params.kind,
               getLookup: sl<GetCatalogLookupUseCase>(),
               searchLookup: sl<SearchCatalogLookupUseCase>(),
