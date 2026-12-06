@@ -17,7 +17,7 @@ class BasicLookupField extends StatelessWidget {
     required this.readOnly,
     required this.onChanged,
     this.clearable = true,
-    this.onAddNew,
+    this.quickAdd,
   });
 
   final AppKey labelKey;
@@ -26,7 +26,7 @@ class BasicLookupField extends StatelessWidget {
   final bool enabled;
   final bool readOnly;
   final bool clearable;
-  final WidgetBuilder? onAddNew;
+  final AppEntityQuickAdd<int>? quickAdd;
   final ValueChanged<CatalogLookup?> onChanged;
 
   @override
@@ -40,10 +40,7 @@ class BasicLookupField extends StatelessWidget {
                 !state.items.any((item) => item.id == value!.id))
               value!.id: value!,
           };
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppEntityPicker<int>(
+          return AppEntityPicker<int>(
                 options: [
                   for (final item in options.values)
                     AppEntityOption<int>(
@@ -53,6 +50,8 @@ class BasicLookupField extends StatelessWidget {
                     ),
                 ],
                 selectionMode: AppEntitySelectionMode.single,
+                quickAdd: quickAdd,
+                canQuickAdd: quickAdd != null,
                 selected: value == null ? const [] : [value!.id],
                 label: labelKey.tr(context: context),
                 enabled: enabled,
@@ -124,10 +123,7 @@ class BasicLookupField extends StatelessWidget {
                   final id = values.first;
                   onChanged(options[id]);
                 },
-              ),
-              if (onAddNew case final addAction?) addAction(context),
-            ],
-          );
+              );
         },
       );
 }
