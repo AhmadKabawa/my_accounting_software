@@ -734,8 +734,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final chromeHeight =
         AppComponentSize.large.of(context) * chromeRows +
         context.ui.spacing.md * 2;
-    final rowsHeight =
-        AppComponentSize.medium.of(context) * rowCount;
+    final rowsHeight = AppComponentSize.medium.of(context) * rowCount;
     final selectedHeight = _multi && _draft.isNotEmpty
         ? AppComponentSize.medium.of(context) * 2
         : 0.0;
@@ -1262,8 +1261,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         event.logicalKey == LogicalKeyboardKey.arrowUp) {
       final delta = event.logicalKey == LogicalKeyboardKey.arrowDown ? 1 : -1;
       setState(() {
-        _keyboardIndex = (_keyboardIndex + delta)
-            .clamp(0, _keyboardOptions.length - 1);
+        _keyboardIndex = (_keyboardIndex + delta).clamp(
+          0,
+          _keyboardOptions.length - 1,
+        );
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _keyboardIndex < 0) return;
