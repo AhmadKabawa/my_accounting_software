@@ -68,7 +68,8 @@ class SizesSelectedGroupCard extends StatelessWidget {
                       subtitle: state.variantSizeIds.contains(size.id)
                           ? ProductSizesKeys.usedSize.tr(context: context)
                           : null,
-                      isActive: group.isActive &&
+                      isActive:
+                          group.isActive &&
                           !state.variantSizeIds.contains(size.id) &&
                           (size.isActive ||
                               state.selectedSizeIds.contains(size.id)),

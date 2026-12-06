@@ -134,8 +134,12 @@ class BasicBrandField extends StatelessWidget {
       context,
       initialName: name,
       titleKey: ProductQuickCreateKeyResolver.title(QuickCreateSpecs.brand),
-      nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(QuickCreateSpecs.brand),
-      codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(QuickCreateSpecs.brand),
+      nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(
+        QuickCreateSpecs.brand,
+      ),
+      codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(
+        QuickCreateSpecs.brand,
+      ),
       onSave: contract.create,
     );
     if (created == null) return null;

@@ -50,7 +50,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
   final WizardAddActionBuilder addAction;
   final bool canQuickAdd;
 
-
   Widget _singlePicker({
     required BuildContext context,
     required AppKey labelKey,
@@ -167,8 +166,12 @@ class ProductWizardBasicsStep extends StatelessWidget {
                         dialogContext,
                         initialName: name,
                         titleKey: ProductQuickCreateKeyResolver.title(spec),
-                        nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(spec),
-                        codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(spec),
+                        nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(
+                          spec,
+                        ),
+                        codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(
+                          spec,
+                        ),
                         onSave: contract.create,
                       );
                       if (created == null) return null;
