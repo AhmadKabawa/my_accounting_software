@@ -198,6 +198,7 @@ class AppEntityPicker<T> extends StatefulWidget {
 
 class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   final GlobalKey _fieldKey = GlobalKey();
+  final FocusNode _fieldFocusNode = FocusNode(debugLabel: 'AppEntityPicker field');
   final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _overlayController = OverlayPortalController();
   final Object _tapRegionGroup = Object();
@@ -266,6 +267,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   void dispose() {
     // OverlayPortal is removed with this State; calling hide here is invalid
     // when the portal has already detached from its Overlay.
+    _fieldFocusNode.dispose();
     _extra.dispose();
     _pickerWidget.dispose();
     super.dispose();
@@ -320,6 +322,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   void _closePanel(List<T>? result) {
     _overlayController.hide();
     if (result != null) _commit(result);
+    if (mounted) {
+      FocusScope.of(context).requestFocus(_fieldFocusNode);
+    }
   }
 
   Widget _buildOverlayPanel(BuildContext overlayContext) {
@@ -422,7 +427,16 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                   ),
                   child: TapRegion(
                     groupId: _tapRegionGroup,
-                    child: Material(
+                    child: Focus(
+                      onKeyEvent: (_, event) {
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.escape) {
+                          _closePanel(null);
+                          return KeyEventResult.handled;
+                        }
+                        return KeyEventResult.ignored;
+                      },
+                      child: Material(
                       key: const ValueKey<String>('app-entity-picker-panel'),
                       elevation: AppElevation.lg.of(context),
                       color: context.ui.theme.colors.surface,
@@ -431,6 +445,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                       child: Padding(
                         padding: context.ui.padding.all(AppSpacing.md),
                         child: _panel(),
+                      ),
                       ),
                     ),
                   ),
@@ -503,13 +518,14 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                 onTapOutside: (_) {
                   if (_overlayController.isShowing &&
                       _layoutOf(context) != _AppEntityLayout.phone) {
-                    _overlayController.hide();
+                    _closePanel(null);
                   }
                 },
                 child: CompositedTransformTarget(
                   link: _layerLink,
                   child: InkWell(
                     key: _fieldKey,
+                    focusNode: _fieldFocusNode,
                     borderRadius: context.ui.radius.md,
                     onTap: interactive ? _open : null,
                     child: AnimatedContainer(
@@ -774,6 +790,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final active = _activeFilterCount;
     final searchField = TextField(
       controller: _searchController,
+      autofocus: _layoutOf(context) == _AppEntityLayout.desktop,
       onChanged: _onQueryChanged,
       decoration: InputDecoration(
         isDense: true,
