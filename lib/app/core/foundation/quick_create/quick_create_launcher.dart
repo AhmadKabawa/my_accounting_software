@@ -19,7 +19,7 @@ enum QuickCreateKind {
 }
 
 abstract interface class QuickCreateLauncher {
-  /// Opens the Core quick-create dialog for [kind] and returns its created ID.
+  /// Opens the full feature editor for [kind] and returns its persisted ID.
   /// Returns null when the dialog is cancelled or the creation is unavailable.
   Future<int?> launch(QuickCreateKind kind);
 }
