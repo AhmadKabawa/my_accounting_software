@@ -132,6 +132,30 @@ class BasicCategoriesField extends StatelessWidget {
                 ? null
                 : [
                     AppEntityFilter<int>(
+                      id: 'category_code',
+                      label: ProductBasicKeys.lookupCodeFilter.tr(
+                        context: context,
+                      ),
+                      values: [
+                        AppEntityFilterValue<int>(
+                          id: 'with_code',
+                          label: ProductBasicKeys.lookupHasCode.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              option.code?.trim().isNotEmpty ?? false,
+                        ),
+                        AppEntityFilterValue<int>(
+                          id: 'without_code',
+                          label: ProductBasicKeys.lookupWithoutCode.tr(
+                            context: context,
+                          ),
+                          matches: (option) =>
+                              option.code?.trim().isNotEmpty != true,
+                        ),
+                      ],
+                    ),
+                    AppEntityFilter<int>(
                       id: 'category_level',
                       label: ProductBasicKeys.categoryHierarchyFilter.tr(
                         context: context,
