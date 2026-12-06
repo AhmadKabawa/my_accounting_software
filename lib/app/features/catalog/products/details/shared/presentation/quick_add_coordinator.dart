@@ -14,7 +14,7 @@ class QuickAddCoordinator {
 
   Future<int?> add(CatalogLookupKind kind) async {
     if (!canManage) return null;
-    final quickKind = _quickCreateKind(kind);
+    final quickKind = quickCreateKindFor(kind);
     final currentLauncher = launcher;
     if (quickKind == null || currentLauncher == null) return null;
     final id = await currentLauncher.launch(quickKind);
@@ -22,7 +22,8 @@ class QuickAddCoordinator {
     return id;
   }
 
-  QuickCreateKind? _quickCreateKind(CatalogLookupKind kind) => switch (kind) {
+  static QuickCreateKind quickCreateKindFor(CatalogLookupKind kind) =>
+      switch (kind) {
     CatalogLookupKind.productTypes => QuickCreateKind.productType,
     CatalogLookupKind.brands => QuickCreateKind.brand,
     CatalogLookupKind.categories => QuickCreateKind.category,
