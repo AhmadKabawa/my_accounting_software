@@ -1131,7 +1131,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   void _toggle(AppEntityOption<T> o) {
     if (!_multi) {
       if (!o.isActive) return;
-      Navigator.of(context).pop<List<T>>(<T>[o.value]);
+      widget.onClose(<T>[o.value]);
       return;
     }
     setState(() {
