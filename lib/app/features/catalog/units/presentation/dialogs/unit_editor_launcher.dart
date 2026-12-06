@@ -6,8 +6,8 @@ import 'package:accounting_software/app/features/catalog/units/domain/entity/cat
 import 'package:accounting_software/app/features/catalog/units/presentation/cubit/unit_form/unit_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/dialogs/unit_editor_dialog.dart';
 
-Future<bool?> showUnitEditor(BuildContext context, {CatalogUnit? unit}) =>
-    showAppFormDialog<bool>(
+Future<int?> showUnitEditor(BuildContext context, {CatalogUnit? unit}) =>
+    showAppFormDialog<int>(
       context,
       (_) => BlocProvider(
         create: (_) => sl<UnitFormCubit>(),
