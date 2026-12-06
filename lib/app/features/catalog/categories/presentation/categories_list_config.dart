@@ -154,12 +154,12 @@ categoriesListConfig({int? initialParentId}) => CrudListConfig(
     },
   ),
   flows: CrudFlowsConfig<CategoryNode, CategoriesListCubit>(
-    showEditor: (context, {item, duplicate = false}) => showCategoryEditor(
+    showEditor: (context, {item, duplicate = false}) async => (await showCategoryEditor(
       context,
       category: item?.category,
       duplicate: duplicate,
       tree: context.read<CategoriesListCubit>().tree,
-    ),
+    )) != null,
     onSaved: (cubit, {required isNew}) => cubit.onCategorySaved(isNew: isNew),
     itemLabel: (node) => node.category.name,
     delete: (cubit, node) => cubit.delete(node),
