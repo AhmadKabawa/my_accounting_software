@@ -4,8 +4,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 
 /// Secondary navigation for the two editors that share the configuration stage.
 class ProductDetailsConfigurationNavigation extends StatelessWidget {
@@ -22,8 +21,14 @@ class ProductDetailsConfigurationNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = appChipSelectionPalette(context.ui.theme.colors);
     final options = <({ProductDetailsTab tab, AppKey label})>[
-      (tab: ProductDetailsTab.colors, label: ProductColorsKeys.paletteTitle),
-      (tab: ProductDetailsTab.sizes, label: ProductSizesKeys.selectionTitle),
+      (
+        tab: ProductDetailsTab.colors,
+        label: ProductDetailsShellKeys.configurationColorsTab,
+      ),
+      (
+        tab: ProductDetailsTab.sizes,
+        label: ProductDetailsShellKeys.configurationSizesTab,
+      ),
     ];
 
     return SingleChildScrollView(
