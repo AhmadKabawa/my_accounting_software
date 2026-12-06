@@ -326,125 +326,126 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     if (_layoutOf(overlayContext) == _AppEntityLayout.phone) {
       return Positioned.fill(
         child: LayoutBuilder(
-        builder: (context, constraints) {
-          final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-          final availableHeight = math.max(
-            0.0,
-            constraints.maxHeight - bottomInset,
-          );
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              ModalBarrier(
-                color: context.ui.theme.colors.scrim.withValues(alpha: 0.32),
-                dismissible: true,
-                onDismiss: () => _closePanel(null),
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: bottomInset),
-                  child: SizedBox(
-                    width: constraints.maxWidth,
-                    height: availableHeight * 0.88,
-                    child: Material(
-                      key: const ValueKey<String>('app-entity-picker-panel'),
-                      color: context.ui.theme.colors.surface,
-                      borderRadius: context.ui.radius.xl,
-                      clipBehavior: Clip.antiAlias,
-                      child: SafeArea(
-                        top: false,
-                        child: Padding(
-                          padding: context.ui.padding.all(AppSpacing.md),
-                          child: _panel(),
+          builder: (context, constraints) {
+            final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+            final availableHeight = math.max(
+              0.0,
+              constraints.maxHeight - bottomInset,
+            );
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ModalBarrier(
+                  color: context.ui.theme.colors.scrim.withValues(alpha: 0.32),
+                  dismissible: true,
+                  onDismiss: () => _closePanel(null),
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: bottomInset),
+                    child: SizedBox(
+                      width: constraints.maxWidth,
+                      height: availableHeight * 0.88,
+                      child: Material(
+                        key: const ValueKey<String>('app-entity-picker-panel'),
+                        color: context.ui.theme.colors.surface,
+                        borderRadius: context.ui.radius.xl,
+                        clipBehavior: Clip.antiAlias,
+                        child: SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: context.ui.padding.all(AppSpacing.md),
+                            child: _panel(),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
         ),
       );
     }
 
     return Positioned.fill(
       child: Align(
-      alignment: Alignment.topLeft,
-      child: TapRegion(
-        groupId: _tapRegionGroup,
-        child: LayoutBuilder(
-        builder: (context, constraints) {
-          final fieldBox =
-              _fieldKey.currentContext?.findRenderObject() as RenderBox?;
-          if (fieldBox == null || !fieldBox.attached) {
-            return const SizedBox.shrink();
-          }
-          final anchor = fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
-          final margin = context.ui.spacing.sm;
-          final layout = _layoutOf(context);
-          final isTablet = layout == _AppEntityLayout.tablet;
-          final maxPanelHeight =
-              constraints.maxHeight * (isTablet ? 0.60 : 0.72);
-          final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
-          final spaceAbove = anchor.top - margin;
-          final openBelow =
-              spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
-          final availableHeight = math.max(
-            0.0,
-            openBelow ? spaceBelow : spaceAbove,
-          );
-          final height = math.min(maxPanelHeight, availableHeight);
-          final availableWidth = math.max(
-            0.0,
-            constraints.maxWidth - margin * 2,
-          );
-          final preferredWidth = math.max(
-            anchor.width,
-            AppComponentSize.formDialogWidth.of(context),
-          );
-          final width = math.min(availableWidth, preferredWidth);
-          final left = math.min(
-            math.max(anchor.left, margin),
-            constraints.maxWidth - width - margin,
-          );
-          final isRtl = Directionality.of(context) == TextDirection.rtl;
-          final anchorX = isRtl ? anchor.right : anchor.left;
-          final panelX = isRtl ? left + width : left;
-          final dx = panelX - anchorX;
-          return CompositedTransformFollower(
-            link: _layerLink,
-            showWhenUnlinked: false,
-            targetAnchor: openBelow
-                ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
-                : (isRtl ? Alignment.topRight : Alignment.topLeft),
-            followerAnchor: openBelow
-                ? (isRtl ? Alignment.topRight : Alignment.topLeft)
-                : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
-            offset: Offset(
-              dx,
-              openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
-            ),
-            child: SizedBox(
-              width: width,
-              height: height,
-              child: Material(
-                key: const ValueKey<String>('app-entity-picker-panel'),
-                elevation: AppElevation.lg.of(context),
-                color: context.ui.theme.colors.surface,
-                borderRadius: context.ui.radius.xl,
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: context.ui.padding.all(AppSpacing.md),
-                  child: _panel(),
+        alignment: Alignment.topLeft,
+        child: TapRegion(
+          groupId: _tapRegionGroup,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final fieldBox =
+                  _fieldKey.currentContext?.findRenderObject() as RenderBox?;
+              if (fieldBox == null || !fieldBox.attached) {
+                return const SizedBox.shrink();
+              }
+              final anchor =
+                  fieldBox.localToGlobal(Offset.zero) & fieldBox.size;
+              final margin = context.ui.spacing.sm;
+              final layout = _layoutOf(context);
+              final isTablet = layout == _AppEntityLayout.tablet;
+              final maxPanelHeight =
+                  constraints.maxHeight * (isTablet ? 0.60 : 0.72);
+              final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
+              final spaceAbove = anchor.top - margin;
+              final openBelow =
+                  spaceBelow >= maxPanelHeight || spaceBelow >= spaceAbove;
+              final availableHeight = math.max(
+                0.0,
+                openBelow ? spaceBelow : spaceAbove,
+              );
+              final height = math.min(maxPanelHeight, availableHeight);
+              final availableWidth = math.max(
+                0.0,
+                constraints.maxWidth - margin * 2,
+              );
+              final preferredWidth = math.max(
+                anchor.width,
+                AppComponentSize.formDialogWidth.of(context),
+              );
+              final width = math.min(availableWidth, preferredWidth);
+              final left = math.min(
+                math.max(anchor.left, margin),
+                constraints.maxWidth - width - margin,
+              );
+              final isRtl = Directionality.of(context) == TextDirection.rtl;
+              final anchorX = isRtl ? anchor.right : anchor.left;
+              final panelX = isRtl ? left + width : left;
+              final dx = panelX - anchorX;
+              return CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                targetAnchor: openBelow
+                    ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
+                    : (isRtl ? Alignment.topRight : Alignment.topLeft),
+                followerAnchor: openBelow
+                    ? (isRtl ? Alignment.topRight : Alignment.topLeft)
+                    : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
+                offset: Offset(
+                  dx,
+                  openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
                 ),
-              ),
-            ),
-          );
-        },
-        ),
+                child: SizedBox(
+                  width: width,
+                  height: height,
+                  child: Material(
+                    key: const ValueKey<String>('app-entity-picker-panel'),
+                    elevation: AppElevation.lg.of(context),
+                    color: context.ui.theme.colors.surface,
+                    borderRadius: context.ui.radius.xl,
+                    clipBehavior: Clip.antiAlias,
+                    child: Padding(
+                      padding: context.ui.padding.all(AppSpacing.md),
+                      child: _panel(),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
