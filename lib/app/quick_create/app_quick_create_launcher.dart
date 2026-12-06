@@ -53,6 +53,9 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
             showCareInstructionEditor(context),
       };
 
+  static bool hasDefaultHandlerFor(QuickCreateKind kind) =>
+      _defaultHandlers.containsKey(kind);
+
   @override
   Future<int?> launch(QuickCreateKind kind) async {
     final context = contextProvider();
