@@ -19,4 +19,6 @@ enum ProductLookupKeys implements AppKey {
   final String ar;
   @override
   final String en;
+  @override
+  String get key => 'cat02.productLookup.$name';
 }
