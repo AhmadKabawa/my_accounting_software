@@ -24,7 +24,6 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/core/localization/keys/quick_create_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -197,16 +196,14 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               ),
               enabled: true,
               readOnly: widget.scope.readOnly,
-              onAddNew: ProductDetailsQuickAdd.action(
-                labelKey: QuickCreateDialogKeys.title,
+              quickAdd: ProductDetailsQuickAdd.quickAdd(
+                label: ProductBasicKeys.quickAddCountryLabel.tr(
+                  context: context,
+                ),
                 canManage: _canManageMasterData,
                 isBusy: false,
                 kind: CatalogLookupKind.countries,
                 cubit: _countries,
-                onSelected: (value) => _sections.header.updateOriginCountry(
-                  value?.id,
-                  value?.name,
-                ),
               ),
               onChanged: (value) =>
                   _sections.header.updateOriginCountry(value?.id, value?.name),
