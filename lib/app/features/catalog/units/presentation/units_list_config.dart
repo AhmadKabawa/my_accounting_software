@@ -113,8 +113,7 @@ get unitsListConfig => CrudListConfig(
     ),
   ),
   flows: CrudFlowsConfig<CatalogUnit, UnitsListCubit>(
-    showEditor: (context, {item, duplicate = false}) =>
-        showUnitEditor(context, unit: item),
+    showEditor: (context, {item, duplicate = false}) async => (await showUnitEditor(context, unit: item)) != null,
     onSaved: (cubit, {required isNew}) => cubit.onUnitSaved(isNew: isNew),
     itemLabel: (unit) => unit.name,
     delete: (cubit, unit) => cubit.delete(unit),
