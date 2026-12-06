@@ -449,8 +449,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   bool _fieldNeedsEnsureVisible() {
     final fieldObject = _fieldKey.currentContext?.findRenderObject();
     if (fieldObject is! RenderBox || !fieldObject.attached) return false;
-    final fieldRect =
-        fieldObject.localToGlobal(Offset.zero) & fieldObject.size;
+    final fieldRect = fieldObject.localToGlobal(Offset.zero) & fieldObject.size;
     RenderObject? searchFrom = fieldObject;
     while (searchFrom != null) {
       final viewport = RenderAbstractViewport.maybeOf(searchFrom);
