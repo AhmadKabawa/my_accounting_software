@@ -102,4 +102,5 @@ class _CategorySelectionPickerState extends State<CategorySelectionPicker> {
     );
   }
 }
+
 // LEGACY: لا تستخدمه في كود جديد. المرجع: docs/ui/selection-components.md

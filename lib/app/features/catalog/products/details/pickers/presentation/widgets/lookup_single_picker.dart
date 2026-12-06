@@ -43,4 +43,5 @@ class LookupSinglePicker extends StatelessWidget {
     enabled: enabled,
   );
 }
+
 // LEGACY: لا تستخدمه في كود جديد. المرجع: docs/ui/selection-components.md
