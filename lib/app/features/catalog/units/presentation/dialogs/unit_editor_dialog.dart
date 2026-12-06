@@ -80,7 +80,7 @@ class _UnitEditorDialogState extends State<UnitEditorDialog> {
     labels: unitEditorLabels,
     isSaving: (status) => status == UnitFormStatus.saving,
     outcome: (effect) => switch (effect) {
-      UnitSavedEffect() => const CrudEditorSuccess(),
+      UnitSavedEffect(:final id) => CrudEditorSuccess(id),
       UnitSaveFailedEffect(:final messageKey) => CrudEditorFailure(messageKey),
     },
     onSave: _save,
