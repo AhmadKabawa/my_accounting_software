@@ -50,7 +50,7 @@ void main() {
     expect(api.lastRequest.query['id'], 'eq.29');
     expect(api.lastRequest.query['limit'], '1');
     expect(api.lastRequest.query['select'], 'id,name,slug');
-    expect(api.lastRequest.query.containsKey('is_active'), isFalse);
+    expect(api.lastRequest.query['is_active'], 'eq.true');
   });
 
   for (final kind in CatalogLookupKind.values) {
