@@ -846,7 +846,11 @@ void main() {
   testWidgets(
     'tablet and desktop search and pointer events are safe in RTL and LTR',
     (tester) async {
-      for (final size in [const Size(900, 1000), const Size(1366, 900)]) {
+      for (final size in [
+        const Size(390, 844),
+        const Size(900, 1000),
+        const Size(1366, 900),
+      ]) {
         for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
           setScreenSize(tester, size);
           List<int>? selected;
