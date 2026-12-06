@@ -6,11 +6,11 @@ import 'package:accounting_software/app/features/catalog/age_groups/domain/entit
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/cubit/age_group_form/age_group_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/dialogs/age_group_editor_dialog.dart';
 
-Future<bool?> showAgeGroupEditor(
+Future<int?> showAgeGroupEditor(
   BuildContext context, {
   AgeGroup? ageGroup,
   List<AgeGroup> existingGroups = const [],
-}) => showAppFormDialog<bool>(
+}) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<AgeGroupFormCubit>(),
