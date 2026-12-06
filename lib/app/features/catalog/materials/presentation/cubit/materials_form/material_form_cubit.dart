@@ -30,7 +30,8 @@ sealed class MaterialFormEffect {
 }
 
 final class MaterialSavedEffect extends MaterialFormEffect {
-  const MaterialSavedEffect();
+  const MaterialSavedEffect(this.id);
+  final int id;
 }
 
 final class MaterialSaveFailedEffect extends MaterialFormEffect {
@@ -68,8 +69,8 @@ class MaterialFormCubit
               : failure.messageKey,
         ),
       ),
-      (_) {
-        emitEffect(const MaterialSavedEffect());
+      (material) {
+        emitEffect(MaterialSavedEffect(material.id));
         _flash.post(MaterialsKeys.saved, MessageType.success);
       },
     );
