@@ -49,7 +49,19 @@ enum ProductWizardKeys implements AppKey {
     ar: 'تعذر إنشاء رمز رابط فريد بعد عدة محاولات. حاول مرة أخرى.',
     en: 'Could not generate a unique product slug after several attempts. Try again.',
   ),
-  creating(ar: 'جارٍ إنشاء المسودة…', en: 'Creating draft…');
+  creating(ar: 'جارٍ إنشاء المسودة…', en: 'Creating draft…'),
+  lookupCodeFilter(ar: 'توفر الرمز', en: 'Code availability'),
+  lookupHasCode(ar: 'له رمز', en: 'With code'),
+  lookupWithoutCode(ar: 'بلا رمز', en: 'Without code'),
+  lookupSortName(ar: 'الاسم', en: 'Name'),
+  lookupSortCode(ar: 'الرمز', en: 'Code'),
+  categoryHierarchyFilter(ar: 'مستوى التصنيف', en: 'Category level'),
+  categoryTopLevel(ar: 'تصنيف رئيسي', en: 'Top-level category'),
+  categorySubcategory(ar: 'تصنيف فرعي', en: 'Subcategory'),
+  categorySortName(ar: 'الاسم', en: 'Name'),
+  categorySortPath(ar: 'المسار', en: 'Path'),
+  lookupLoadFailed(ar: 'تعذر تحميل البيانات', en: 'Could not load data'),
+  lookupRetry(ar: 'إعادة المحاولة', en: 'Retry');
 
   const ProductWizardKeys({required this.ar, required this.en});
   @override
