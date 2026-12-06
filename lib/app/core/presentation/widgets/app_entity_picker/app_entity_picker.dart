@@ -227,6 +227,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   bool _scrollCheckScheduled = false;
   int _scrollCheckGeneration = 0;
   double? _panelPreferredHeight;
+  bool? _panelOpenBelow;
 
   List<T> get _selected => widget.selected ?? <T>[];
 
@@ -266,6 +267,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     final currentLayout = _layoutOf(context);
     final previousLayout = _lastLayout;
     _lastLayout = currentLayout;
+    if (previousLayout != null && previousLayout != currentLayout) {
+      _panelOpenBelow = null;
+    }
     if (previousLayout == null ||
         previousLayout == currentLayout ||
         currentLayout == _AppEntityLayout.phone ||
@@ -433,6 +437,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   Future<void> _open() async {
     if (!mounted || _overlayController.isShowing || _opening) return;
     _panelPreferredHeight = null;
+    _panelOpenBelow = null;
     _opening = true;
     try {
       if (_layoutOf(context) != _AppEntityLayout.phone) {
@@ -457,6 +462,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
 
   void _closePanel(List<T>? result) {
     _panelPreferredHeight = null;
+    _panelOpenBelow = null;
     _outsidePointerDowns.clear();
     _overlayController.hide();
     if (result != null) _commit(result);
@@ -535,7 +541,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
               _panelPreferredHeight ?? AppComponentSize.large.of(context) * 6;
           final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
           final spaceAbove = anchor.top - margin;
-          final openBelow =
+          final openBelow = _panelOpenBelow ??=
               spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
           final availableHeight = math.max(
             0.0,
