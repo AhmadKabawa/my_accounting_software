@@ -38,7 +38,8 @@ class BasicCategoriesField extends StatelessWidget {
       for (final item in knownCategories) item.id: item,
       for (final item in options) item.id: item,
       for (final entry in knownNames.entries)
-        if (!options.any((item) => item.id == entry.key))
+        if (!knownCategories.any((item) => item.id == entry.key) &&
+            !options.any((item) => item.id == entry.key))
           entry.key: CatalogLookup(id: entry.key, name: entry.value),
     };
     return [
