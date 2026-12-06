@@ -204,19 +204,19 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                                     .compareTo((b.code ?? '').toLowerCase()),
                               ),
                             ],
+                      quickAdd: ProductDetailsQuickAdd.quickAdd(
+                        label: ProductBasicKeys.quickAddGenderLabel.tr(
+                          context: context,
+                        ),
+                        canManage: _canManageMasterData,
+                        isBusy: false,
+                        kind: CatalogLookupKind.genders,
+                        cubit: _genders,
+                      ),
+                      canQuickAdd: _canManageMasterData,
                       onChanged: (values) =>
                           _sections.categories.setGenders(values.toSet()),
                     ),
-                    quickAdd: ProductDetailsQuickAdd.quickAdd(
-                      label: ProductBasicKeys.quickAddGenderLabel.tr(
-                        context: context,
-                      ),
-                      canManage: _canManageMasterData,
-                      isBusy: false,
-                      kind: CatalogLookupKind.genders,
-                      cubit: _genders,
-                    ),
-
                   ],
                 ),
               ),
