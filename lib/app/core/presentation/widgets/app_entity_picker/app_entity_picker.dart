@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -210,6 +211,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       GlobalKey<_AppEntityPanelState<T>>();
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
+  final Map<int, Offset> _outsidePointerDowns = <int, Offset>{};
   late final ValueNotifier<AppEntityPicker<T>> _pickerWidget;
 
   Map<String, Set<String>> _filterState = <String, Set<String>>{};
@@ -227,6 +229,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
   @override
   void initState() {
     super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(
+      _handleGlobalPointerEvent,
+    );
     _pickerWidget = ValueNotifier<AppEntityPicker<T>>(widget);
     _scheduleDefaultIfEmpty();
   }
@@ -282,6 +287,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
     // OverlayPortal is removed with this State; calling hide here is invalid
     // when the portal has already detached from its Overlay.
     _scrollPosition?.removeListener(_handleAncestorScroll);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(
+      _handleGlobalPointerEvent,
+    );
+    _outsidePointerDowns.clear();
     _fieldFocusNode.dispose();
     _extra.dispose();
     _pickerWidget.dispose();
@@ -330,12 +339,50 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
       final fieldObject = _fieldKey.currentContext?.findRenderObject();
       if (fieldObject is! RenderBox || !fieldObject.attached) return;
       final viewport = RenderAbstractViewport.maybeOf(fieldObject);
-      if (viewport is! RenderBox || !viewport.attached) return;
+      if (viewport == null) return;
+      final viewportBox = viewport as RenderBox;
+      if (!viewportBox.attached) return;
       final fieldRect =
           fieldObject.localToGlobal(Offset.zero) & fieldObject.size;
-      final viewportRect = viewport.localToGlobal(Offset.zero) & viewport.size;
+      final viewportRect =
+          viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
       if (!viewportRect.overlaps(fieldRect)) _closePanel(null);
     });
+  }
+
+  bool _containsGlobalPoint(GlobalKey key, Offset point) {
+    final renderObject = key.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.attached) return false;
+    final rect = renderObject.localToGlobal(Offset.zero) & renderObject.size;
+    return rect.contains(point);
+  }
+
+  void _handleGlobalPointerEvent(PointerEvent event) {
+    if (!mounted ||
+        !_overlayController.isShowing ||
+        _layoutOf(context) == _AppEntityLayout.phone) {
+      _outsidePointerDowns.remove(event.pointer);
+      return;
+    }
+
+    if (event is PointerDownEvent) {
+      if (_containsGlobalPoint(_fieldKey, event.position) ||
+          _containsGlobalPoint(_panelKey, event.position)) {
+        return;
+      }
+      _outsidePointerDowns[event.pointer] = event.position;
+    } else if (event is PointerMoveEvent) {
+      final downPosition = _outsidePointerDowns[event.pointer];
+      if (downPosition != null &&
+          (event.position - downPosition).distance > kTouchSlop) {
+        _outsidePointerDowns.remove(event.pointer);
+      }
+    } else if (event is PointerUpEvent) {
+      final outsideTap = _outsidePointerDowns.remove(event.pointer) != null;
+      if (outsideTap && _overlayController.isShowing) _closePanel(null);
+    } else if (event is PointerCancelEvent) {
+      _outsidePointerDowns.remove(event.pointer);
+    }
   }
 
   Future<void> _open() async {
@@ -365,6 +412,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
 
   void _closePanel(List<T>? result) {
     _panelPreferredHeight = null;
+    _outsidePointerDowns.clear();
     _overlayController.hide();
     if (result != null) _commit(result);
     if (mounted) {
@@ -573,12 +621,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
                 ),
               TapRegion(
                 groupId: _tapRegionGroup,
-                onTapOutside: (_) {
-                  if (_overlayController.isShowing &&
-                      _layoutOf(context) != _AppEntityLayout.phone) {
-                    _closePanel(null);
-                  }
-                },
                 child: CompositedTransformTarget(
                   link: _layerLink,
                   child: InkWell(
