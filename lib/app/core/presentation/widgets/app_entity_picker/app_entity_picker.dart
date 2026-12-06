@@ -472,10 +472,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
 
   Widget _buildOverlayPanel(BuildContext overlayContext) {
     return Positioned.fill(
-      child: ValueListenableBuilder<int>(
-        valueListenable: _overlayRevision,
-        builder: (context, revision, _) => LayoutBuilder(
-          builder: (context, constraints) {
+      child: LayoutBuilder(
+        builder: (context, constraints) => ValueListenableBuilder<int>(
+          valueListenable: _overlayRevision,
+          builder: (context, revision, _) {
             if (_layoutOf(context) == _AppEntityLayout.phone) {
               final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
               final availableHeight = math.max(
