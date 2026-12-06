@@ -521,7 +521,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           final fieldBox =
               _fieldKey.currentContext?.findRenderObject() as RenderBox?;
           final overlayBox =
-              Overlay.of(overlayContext).context.findRenderObject() as RenderBox?;
+              Overlay.of(overlayContext).context.findRenderObject()
+                  as RenderBox?;
           if (fieldBox == null ||
               !fieldBox.attached ||
               overlayBox == null ||
