@@ -21,14 +21,14 @@ class ProductWizardCatalogStep extends StatelessWidget {
     required this.wizard,
     required this.categories,
     required this.genders,
-    required this.addAction,
+    required this.quickAdd,
   });
 
   final ProductWizardState state;
   final ProductWizardCubit wizard;
   final LookupPickerCubit categories;
   final LookupPickerCubit genders;
-  final WizardAddActionBuilder addAction;
+  final WizardQuickAddBuilder quickAdd;
 
   Map<int, String> _categoryPaths(
     List<CatalogLookup> options,
@@ -71,6 +71,10 @@ class ProductWizardCatalogStep extends StatelessWidget {
             lookupState.items,
             categoryOptions.values.toList(growable: false),
           );
+          final categoryQuickAdd = quickAdd(
+            CatalogLookupKind.categories,
+            categories,
+          );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -85,7 +89,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 ],
                 selectionMode: AppEntitySelectionMode.multi,
                 selected: state.categoryIds.toList(growable: false),
-                label: ProductWizardKeys.primaryCategory.tr(context: context),
+                label: ProductWizardKeys.categories.tr(context: context),
                 enabled: !state.isBusy,
                 clearable: true,
                 isLoading:
@@ -189,6 +193,8 @@ class ProductWizardCatalogStep extends StatelessWidget {
                           ),
                         ),
                       ],
+                quickAdd: categoryQuickAdd,
+                canQuickAdd: categoryQuickAdd != null,
                 onChanged: (values) {
                   final ids = values.toSet();
                   final names = <int, String>{
@@ -206,16 +212,6 @@ class ProductWizardCatalogStep extends StatelessWidget {
                   wizard.setCategories(ids, names, primary);
                 },
               ),
-              if (addAction(CatalogLookupKind.categories, categories, (value) {
-                    if (value == null) return;
-                    final ids = {...state.categoryIds, value.id};
-                    wizard.setCategories(ids, {
-                      ...state.categoryNames,
-                      value.id: value.name,
-                    }, state.primaryCategoryId ?? value.id);
-                  })
-                  case final action?)
-                action(context),
               if (lookupState.status == LookupPickerStatus.error)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -239,7 +235,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
                 selected: state.primaryCategoryId == null
                     ? const []
                     : [state.primaryCategoryId!],
-                label: ProductWizardKeys.categories.tr(context: context),
+                label: ProductWizardKeys.primaryCategory.tr(context: context),
                 enabled: !state.isBusy && state.categoryIds.isNotEmpty,
                 clearable: false,
                 onChanged: (values) => wizard.setPrimaryCategory(
@@ -263,6 +259,10 @@ class ProductWizardCatalogStep extends StatelessWidget {
           final genderOptions = <int, CatalogLookup>{
             for (final item in lookupState.items) item.id: item,
           };
+          final genderQuickAdd = quickAdd(
+            CatalogLookupKind.genders,
+            genders,
+          );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -345,15 +345,10 @@ class ProductWizardCatalogStep extends StatelessWidget {
                               .compareTo((b.code ?? '').toLowerCase()),
                         ),
                       ],
+                quickAdd: genderQuickAdd,
+                canQuickAdd: genderQuickAdd != null,
                 onChanged: (values) => wizard.setGenders(values.toSet()),
               ),
-              if (addAction(CatalogLookupKind.genders, genders, (value) {
-                    if (value != null) {
-                      wizard.setGenders({...state.genderIds, value.id});
-                    }
-                  })
-                  case final action?)
-                action(context),
             ],
           );
         },
