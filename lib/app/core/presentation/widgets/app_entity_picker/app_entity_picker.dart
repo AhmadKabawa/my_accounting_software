@@ -413,36 +413,36 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>> {
             final dx = panelX - anchorX;
             return UnconstrainedBox(
               alignment: Alignment.topLeft,
-              child: CompositedTransformFollower(
-                link: _layerLink,
-              showWhenUnlinked: false,
-              targetAnchor: openBelow
-                  ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
-                  : (isRtl ? Alignment.topRight : Alignment.topLeft),
-              followerAnchor: openBelow
-                  ? (isRtl ? Alignment.topRight : Alignment.topLeft)
-                  : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
-              offset: Offset(
-                dx,
-                openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
-              ),
-              child: TapRegion(
-                groupId: _tapRegionGroup,
-                child: SizedBox(
-                  width: width,
-                  height: height,
-                  child: Material(
-                    key: const ValueKey<String>('app-entity-picker-panel'),
-                    elevation: AppElevation.lg.of(context),
-                    color: context.ui.theme.colors.surface,
-                    borderRadius: context.ui.radius.xl,
-                    clipBehavior: Clip.antiAlias,
-                    child: Padding(
-                      padding: context.ui.padding.all(AppSpacing.md),
-                      child: _panel(),
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: CompositedTransformFollower(
+                  link: _layerLink,
+                  showWhenUnlinked: false,
+                  targetAnchor: openBelow
+                      ? (isRtl ? Alignment.bottomRight : Alignment.bottomLeft)
+                      : (isRtl ? Alignment.topRight : Alignment.topLeft),
+                  followerAnchor: openBelow
+                      ? (isRtl ? Alignment.topRight : Alignment.topLeft)
+                      : (isRtl ? Alignment.bottomRight : Alignment.bottomLeft),
+                  offset: Offset(
+                    dx,
+                    openBelow ? context.ui.spacing.xs : -context.ui.spacing.xs,
+                  ),
+                  child: TapRegion(
+                    groupId: _tapRegionGroup,
+                    child: Material(
+                      key: const ValueKey<String>('app-entity-picker-panel'),
+                      elevation: AppElevation.lg.of(context),
+                      color: context.ui.theme.colors.surface,
+                      borderRadius: context.ui.radius.xl,
+                      clipBehavior: Clip.antiAlias,
+                      child: Padding(
+                        padding: context.ui.padding.all(AppSpacing.md),
+                        child: _panel(),
+                      ),
                     ),
                   ),
-                ),
                 ),
               ),
             );
