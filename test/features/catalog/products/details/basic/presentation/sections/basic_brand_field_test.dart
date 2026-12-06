@@ -494,4 +494,43 @@ void main() {
     expect(changedIds, {10, 11});
     expect(changedNames, {10: 'Clothing', 11: 'Shirts'});
   });
+  testWidgets('category level filter uses stored parent IDs', (tester) async {
+    setScreenSize(tester, const Size(390, 844));
+    final cubit = createCubit(
+      kind: CatalogLookupKind.categories,
+      serverItems: const [],
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicCategoriesField(
+            cubit: cubit,
+            selectedIds: const {2},
+            selectedNames: const {2: 'Shirts'},
+            knownCategories: const [
+              CatalogLookup(id: 1, name: 'Clothing'),
+              CatalogLookup(id: 2, name: 'Shirts', parentId: 1),
+            ],
+            primaryCategoryId: 2,
+            readOnly: false,
+            onChanged: (_, _) {},
+            onPrimaryChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    final picker = tester.widgetList<AppEntityPicker<int>>(
+      find.byType(AppEntityPicker<int>),
+    ).first;
+    final subcategory = picker.options.singleWhere((option) => option.value == 2);
+    expect(subcategory.label, 'Clothing › Shirts');
+    final filters = picker.filters!.single.values;
+    expect(filters.singleWhere((filter) => filter.id == 'subcategory').matches(subcategory), isTrue);
+    expect(filters.singleWhere((filter) => filter.id == 'top_level').matches(subcategory), isFalse);
+  });
+
 }
