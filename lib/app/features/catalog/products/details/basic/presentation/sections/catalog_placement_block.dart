@@ -20,7 +20,6 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/core/localization/keys/quick_create_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -95,20 +94,14 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                   names,
                   state.primaryCategoryId,
                 ),
-                onAddNew: ProductDetailsQuickAdd.action(
-                  labelKey: QuickCreateDialogKeys.title,
+                quickAdd: ProductDetailsQuickAdd.quickAdd(
+                  label: ProductBasicKeys.quickAddCategoryLabel.tr(
+                    context: context,
+                  ),
                   canManage: _canManageMasterData,
                   isBusy: false,
                   kind: CatalogLookupKind.categories,
                   cubit: _categories,
-                  onSelected: (value) {
-                    if (value == null) return;
-                    final ids = {...state.categoryIds, value.id};
-                    _sections.categories.setCategories(ids, {
-                      ...state.categoryNames,
-                      value.id: value.name,
-                    }, state.primaryCategoryId ?? value.id);
-                  },
                 ),
                 onPrimaryChanged: _sections.categories.setPrimaryCategory,
               ),
@@ -214,22 +207,16 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                       onChanged: (values) =>
                           _sections.categories.setGenders(values.toSet()),
                     ),
-                    if (ProductDetailsQuickAdd.action(
-                          labelKey: QuickCreateDialogKeys.title,
-                          canManage: _canManageMasterData,
-                          isBusy: false,
-                          kind: CatalogLookupKind.genders,
-                          cubit: _genders,
-                          onSelected: (value) {
-                            if (value == null) return;
-                            _sections.categories.setGenders({
-                              ...state.genderIds,
-                              value.id,
-                            });
-                          },
-                        )
-                        case final action?)
-                      action(context),
+                    quickAdd: ProductDetailsQuickAdd.quickAdd(
+                      label: ProductBasicKeys.quickAddGenderLabel.tr(
+                        context: context,
+                      ),
+                      canManage: _canManageMasterData,
+                      isBusy: false,
+                      kind: CatalogLookupKind.genders,
+                      cubit: _genders,
+                    ),
+
                   ],
                 ),
               ),
