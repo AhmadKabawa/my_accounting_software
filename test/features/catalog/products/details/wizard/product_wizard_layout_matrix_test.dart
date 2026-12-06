@@ -27,9 +27,9 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart';
+import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
-import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -136,12 +136,12 @@ void main() {
         for (final direction in directions) {
           for (final theme in themes) {
             for (final canManageMasterData in [true, false]) {
-              final addNewLabel = direction == TextDirection.rtl
-                  ? ProductWizardKeys.addNew.ar
-                  : ProductWizardKeys.addNew.en;
               final locale = direction == TextDirection.rtl
                   ? const Locale('ar')
                   : const Locale('en');
+              final addNewLabel = direction == TextDirection.rtl
+                  ? ProductWizardKeys.addNew.ar
+                  : ProductWizardKeys.addNew.en;
               setScreenSize(tester, Size(width, 900));
               useTranslations(locale);
               await sl.reset();
@@ -195,14 +195,9 @@ void main() {
                   .toList();
               expect(
                 basicPickers.where((picker) => picker.quickAdd != null),
-                hasLength(canManageMasterData ? 2 : 0),
+                hasLength(canManageMasterData ? 3 : 0),
               );
-              expect(
-                find.text(addNewLabel),
-                canManageMasterData ? findsOneWidget : findsNothing,
-                reason: 'country launcher at width=$width',
-              );
-
+              expect(find.text(addNewLabel), findsNothing);
               wizard.updateName('Training shirt');
               wizard.selectProductType(1, 'Shirt');
               expect(wizard.continueToCategories(), isTrue);
@@ -212,13 +207,10 @@ void main() {
                 find.byType(AppEntityPicker<int>),
               );
               expect(
-                catalogPickers.every((picker) => picker.quickAdd == null),
-                isTrue,
+                catalogPickers.where((picker) => picker.quickAdd != null),
+                hasLength(canManageMasterData ? 2 : 0),
               );
-              expect(
-                find.text(addNewLabel),
-                canManageMasterData ? findsNWidgets(2) : findsNothing,
-              );
+              expect(find.text(addNewLabel), findsNothing);
               expect(
                 tester.takeException(),
                 isNull,

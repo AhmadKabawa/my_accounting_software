@@ -17,11 +17,10 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-typedef WizardAddActionBuilder =
-    WidgetBuilder? Function(
+typedef WizardQuickAddBuilder =
+    AppEntityQuickAdd<int>? Function(
       CatalogLookupKind kind,
       LookupPickerCubit cubit,
-      ValueChanged<CatalogLookup?> onSelected,
     );
 
 class ProductWizardBasicsStep extends StatelessWidget {
@@ -35,7 +34,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
     required this.types,
     required this.brands,
     required this.countries,
-    required this.addAction,
+    required this.quickAdd,
     required this.canQuickAdd,
   });
 
@@ -47,7 +46,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
   final LookupPickerCubit types;
   final LookupPickerCubit brands;
   final LookupPickerCubit countries;
-  final WizardAddActionBuilder addAction;
+  final WizardQuickAddBuilder quickAdd;
   final bool canQuickAdd;
 
   Widget _singlePicker({
@@ -57,7 +56,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
     required int? selectedId,
     required String? selectedName,
     required ValueChanged<CatalogLookup?> onChanged,
-    WidgetBuilder? onAddNew,
+    AppEntityQuickAdd<int>? launcherQuickAdd,
     QuickCreateSpec? quickCreateSpec,
   }) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
     bloc: cubit,
@@ -148,48 +147,48 @@ class ProductWizardBasicsStep extends StatelessWidget {
                     ),
                   ],
             canQuickAdd:
-                canQuickAdd &&
-                quickCreateSpec != null &&
-                cubit.quickCreateContract != null,
-            quickAdd:
-                canQuickAdd &&
+                launcherQuickAdd != null ||
+                (canQuickAdd &&
                     quickCreateSpec != null &&
-                    cubit.quickCreateContract != null
-                ? AppEntityQuickAdd<int>(
-                    label: ProductQuickCreateKeyResolver.nameLabel(
-                      quickCreateSpec,
-                    ).tr(context: context),
-                    onAdd: (dialogContext, name) async {
-                      final spec = quickCreateSpec;
-                      final contract = cubit.quickCreateContract;
-                      if (contract == null) return null;
-                      final created = await AppQuickCreateDialog.show(
-                        dialogContext,
-                        initialName: name,
-                        titleKey: ProductQuickCreateKeyResolver.title(spec),
-                        nameLabelKey: ProductQuickCreateKeyResolver.nameLabel(
-                          spec,
-                        ),
-                        codeLabelKey: ProductQuickCreateKeyResolver.codeLabel(
-                          spec,
-                        ),
-                        onSave: contract.create,
-                      );
-                      if (created == null) return null;
-                      final item = CatalogLookup(
-                        id: created.id,
-                        name: created.name,
-                        code: created.code,
-                      );
-                      cubit.insertCreated(item);
-                      return AppEntityOption<int>(
-                        value: item.id,
-                        label: item.name,
-                        code: item.code,
-                      );
-                    },
-                  )
-                : null,
+                    cubit.quickCreateContract != null),
+            quickAdd:
+                launcherQuickAdd ??
+                (canQuickAdd &&
+                        quickCreateSpec != null &&
+                        cubit.quickCreateContract != null
+                    ? AppEntityQuickAdd<int>(
+                        label: ProductQuickCreateKeyResolver.nameLabel(
+                          quickCreateSpec,
+                        ).tr(context: context),
+                        onAdd: (dialogContext, name) async {
+                          final spec = quickCreateSpec;
+                          final contract = cubit.quickCreateContract;
+                          if (contract == null) return null;
+                          final created = await AppQuickCreateDialog.show(
+                            dialogContext,
+                            initialName: name,
+                            titleKey: ProductQuickCreateKeyResolver.title(spec),
+                            nameLabelKey:
+                                ProductQuickCreateKeyResolver.nameLabel(spec),
+                            codeLabelKey:
+                                ProductQuickCreateKeyResolver.codeLabel(spec),
+                            onSave: contract.create,
+                          );
+                          if (created == null) return null;
+                          final item = CatalogLookup(
+                            id: created.id,
+                            name: created.name,
+                            code: created.code,
+                          );
+                          cubit.insertCreated(item);
+                          return AppEntityOption<int>(
+                            value: item.id,
+                            label: item.name,
+                            code: item.code,
+                          );
+                        },
+                      )
+                    : null),
             onChanged: (values) {
               if (values.isEmpty) {
                 onChanged(null);
@@ -210,7 +209,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
               );
             },
           ),
-          if (onAddNew != null) onAddNew(context),
         ],
       );
     },
@@ -287,11 +285,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
           selectedName: state.originCountryName,
           onChanged: (value) =>
               wizard.selectOriginCountry(value?.id, value?.name),
-          onAddNew: addAction(
-            CatalogLookupKind.countries,
-            countries,
-            (value) => wizard.selectOriginCountry(value?.id, value?.name),
-          ),
+          launcherQuickAdd: quickAdd(CatalogLookupKind.countries, countries),
         ),
         AppTextField(
           enabled: !state.isBusy,

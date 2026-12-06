@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -24,7 +25,6 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/core/localization/keys/quick_create_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
@@ -197,16 +197,14 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               ),
               enabled: true,
               readOnly: widget.scope.readOnly,
-              onAddNew: ProductDetailsQuickAdd.action(
-                labelKey: QuickCreateDialogKeys.title,
+              quickAdd: ProductDetailsQuickAdd.quickAdd(
+                label: ProductBasicKeys.quickAddCountryLabel.tr(
+                  context: context,
+                ),
                 canManage: _canManageMasterData,
                 isBusy: false,
                 kind: CatalogLookupKind.countries,
                 cubit: _countries,
-                onSelected: (value) => _sections.header.updateOriginCountry(
-                  value?.id,
-                  value?.name,
-                ),
               ),
               onChanged: (value) =>
                   _sections.header.updateOriginCountry(value?.id, value?.name),

@@ -843,4 +843,213 @@ void main() {
       }
     },
   );
+  testWidgets(
+    'tablet and desktop search and pointer events are safe in RTL and LTR',
+    (tester) async {
+      for (final size in [
+        const Size(390, 844),
+        const Size(900, 1000),
+        const Size(1366, 900),
+      ]) {
+        for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+          setScreenSize(tester, size);
+          List<int>? selected;
+          await tester.pumpWidget(
+            buildTestApp(
+              direction: direction,
+              home: Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.only(top: 260),
+                  child: AppEntityPicker<int>(
+                    options: const [
+                      AppEntityOption<int>(value: 1, label: 'Alpha'),
+                      AppEntityOption<int>(value: 2, label: 'Beta'),
+                    ],
+                    label: 'Picker',
+                    onChanged: (values) => selected = values,
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          final field = find.descendant(
+            of: find.byType(AppEntityPicker<int>),
+            matching: find.byType(InkWell),
+          );
+          await tester.tap(field);
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextField).last, 'Beta');
+          await tester.pump(const Duration(milliseconds: 350));
+          await tester.pumpAndSettle();
+          expect(find.text('Beta').last, findsOneWidget);
+          await tester.tap(find.text('Beta').last);
+          await tester.pumpAndSettle();
+          expect(selected, [2]);
+          expect(tester.takeException(), isNull);
+
+          await tester.tap(field);
+          await tester.pumpAndSettle();
+          final panel = find.byKey(
+            const ValueKey<String>('app-entity-picker-panel'),
+          );
+          expect(panel, findsOneWidget);
+          await tester.tapAt(const Offset(12, 12));
+          await tester.pumpAndSettle();
+          expect(panel, findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+      }
+    },
+  );
+
+  testWidgets('quick add cancellation is inert and multi add preserves draft', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(900, 1000));
+    List<int>? selected;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'Existing')],
+            selectionMode: AppEntitySelectionMode.multi,
+            selected: const [1],
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add entity',
+              onAdd: (context, name) async =>
+                  AppEntityOption<int>(value: 2, label: name),
+            ),
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Created');
+    await tester.pumpAndSettle();
+    final addCreatedRow = find.ancestor(
+      of: find.text('Add entity: Created'),
+      matching: find.byType(ListTile),
+    );
+    await tester.ensureVisible(find.text('Add entity: Created'));
+    await tester.pumpAndSettle();
+    await tester.tap(addCreatedRow);
+    await tester.pumpAndSettle();
+    expect(find.text('2 Selected'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(selected, [1, 2]);
+  });
+
+  testWidgets('cancelled quick add does not change selection', (tester) async {
+    setScreenSize(tester, const Size(900, 1000));
+    List<int>? selected;
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'Existing')],
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add entity',
+              onAdd: (context, name) async => null,
+            ),
+            onChanged: (values) => selected = values,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Cancelled');
+    await tester.pumpAndSettle();
+    final cancelAddRow = find.ancestor(
+      of: find.text('Add entity: Cancelled'),
+      matching: find.byType(ListTile),
+    );
+    await tester.ensureVisible(find.text('Add entity: Cancelled'));
+    await tester.pumpAndSettle();
+    await tester.tap(cancelAddRow);
+    await tester.pumpAndSettle();
+
+    expect(selected, isNull);
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsOneWidget,
+    );
+  });
+  testWidgets('overlay follows nested outer scrollable and closes offscreen', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(900, 1000));
+    final outerController = ScrollController();
+    final innerController = ScrollController();
+    addTearDown(outerController.dispose);
+    addTearDown(innerController.dispose);
+    List<int>? selected;
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: outerController,
+            child: SizedBox(
+              height: 1600,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 200),
+                child: SizedBox(
+                  height: 700,
+                  child: SingleChildScrollView(
+                    controller: innerController,
+                    child: SizedBox(
+                      height: 1000,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 300),
+                        child: AppEntityPicker<int>(
+                          options: const [
+                            AppEntityOption<int>(value: 1, label: 'Alpha'),
+                          ],
+                          label: 'Nested picker',
+                          onChanged: (values) => selected = values,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    final panel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+    final field = find.byType(AppEntityPicker<int>);
+    final panelBefore = tester.getTopLeft(panel);
+    final fieldBefore = tester.getTopLeft(field);
+    outerController.jumpTo(100);
+    await tester.pumpAndSettle();
+
+    final panelAfter = tester.getTopLeft(panel);
+    final fieldAfter = tester.getTopLeft(field);
+    expect(fieldAfter.dy, lessThan(fieldBefore.dy));
+    expect(panelAfter.dy, lessThan(panelBefore.dy));
+    expect(
+      panelAfter.dy - fieldAfter.dy,
+      closeTo(panelBefore.dy - fieldBefore.dy, 1),
+    );
+
+    outerController.jumpTo(700);
+    await tester.pumpAndSettle();
+    expect(panel, findsNothing);
+    expect(selected, isNull);
+    expect(tester.takeException(), isNull);
+  });
 }
