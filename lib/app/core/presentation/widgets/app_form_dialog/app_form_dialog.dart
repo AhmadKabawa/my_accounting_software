@@ -72,7 +72,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
   Future<void> _requestClose() async {
     if (widget.busy) return;
     if (!widget.dirty) {
-      Navigator.of(context).pop(false);
+      Navigator.of(context).pop(_AppFormDialogResultScope.cancelResultFor(context));
       return;
     }
 
@@ -85,7 +85,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
       cancelLabelKey: TemplateKeys.continueEditing,
     );
     if (confirmed && mounted && !widget.busy) {
-      Navigator.of(context).pop(false);
+      Navigator.of(context).pop(_AppFormDialogResultScope.cancelResultFor(context));
     }
   }
 
@@ -388,6 +388,24 @@ class _AppFormDialogState extends State<AppFormDialog> {
 /// Dragging the sheet down is disabled: a drag ends in `Navigator.pop`, which
 /// bypasses PopScope and would discard unsaved input. The sheet is full height
 /// and its content scrolls, so a drag gesture would fight the form anyway.
+class _AppFormDialogResultScope extends InheritedWidget {
+  const _AppFormDialogResultScope({
+    required this.cancelResult,
+    required super.child,
+  });
+
+  final Object? cancelResult;
+
+  static Object? cancelResultFor(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_AppFormDialogResultScope>();
+    return scope == null ? false : scope.cancelResult;
+  }
+
+  @override
+  bool updateShouldNotify(_AppFormDialogResultScope oldWidget) =>
+      cancelResult != oldWidget.cancelResult;
+}
+
 Future<T?> showAppFormDialog<T>(BuildContext context, WidgetBuilder builder) {
   if (context.ui.screen.isMobile) {
     return showModalBottomSheet<T>(
@@ -401,7 +419,10 @@ Future<T?> showAppFormDialog<T>(BuildContext context, WidgetBuilder builder) {
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
         ),
-        child: SizedBox.expand(child: builder(sheetContext)),
+        child: _AppFormDialogResultScope(
+          cancelResult: T == bool ? false : null,
+          child: SizedBox.expand(child: builder(sheetContext)),
+        ),
       ),
     );
   }
@@ -412,14 +433,17 @@ Future<T?> showAppFormDialog<T>(BuildContext context, WidgetBuilder builder) {
     useSafeArea: true,
     builder: (dialogContext) => Dialog(
       insetPadding: EdgeInsets.all(dialogContext.ui.spacing.lg),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: AppComponentSize.formDialogWidth.of(dialogContext),
-          maxHeight:
-              MediaQuery.sizeOf(dialogContext).height -
-              dialogContext.ui.spacing.lg * 2,
+      child: _AppFormDialogResultScope(
+        cancelResult: T == bool ? false : null,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: AppComponentSize.formDialogWidth.of(dialogContext),
+            maxHeight:
+                MediaQuery.sizeOf(dialogContext).height -
+                dialogContext.ui.spacing.lg * 2,
+          ),
+          child: builder(dialogContext),
         ),
-        child: builder(dialogContext),
       ),
     ),
   );
