@@ -13,7 +13,8 @@ import 'package:accounting_software/app/features/catalog/care_instructions/prese
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/widgets/care_instruction_field_validators.dart';
 
 class CareInstructionEditorDialog extends StatefulWidget {
-  const CareInstructionEditorDialog({super.key, this.item});
+  const CareInstructionEditorDialog({super.key, this.item, this.initialName});
+  final String? initialName;
   final CareInstruction? item;
 
   @override
@@ -45,7 +46,11 @@ class _CareInstructionEditorDialogState
     _selectedType = _initialType;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': item?.name ?? '',
+        'name':
+            item?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': item?.code ?? '',
         'description': item?.description ?? '',
       },
