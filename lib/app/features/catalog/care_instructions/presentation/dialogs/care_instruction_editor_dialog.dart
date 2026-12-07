@@ -13,7 +13,10 @@ import 'package:accounting_software/app/features/catalog/care_instructions/prese
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/widgets/care_instruction_field_validators.dart';
 
 class CareInstructionEditorDialog extends StatefulWidget {
-  const CareInstructionEditorDialog({super.key, this.item  this.initialName,
+  const CareInstructionEditorDialog({
+    super.key,
+    this.item,
+    this.initialName,
   });
   final String? initialName;
   final CareInstruction? item;
