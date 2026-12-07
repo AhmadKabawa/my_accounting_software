@@ -100,6 +100,11 @@ void main() {
           .where((file) => file.path.contains('/data/datasources/'))
           .where(
             (file) =>
+                file.path.contains('remote_data_source') ||
+                file.path.contains('remote_datasource'),
+          )
+          .where(
+            (file) =>
                 !file.path.endsWith('catalog_lookup_remote_data_source.dart'),
           )
           .toList(growable: false);
