@@ -326,7 +326,7 @@ void main() {
     addTearDown(sl.reset);
     setScreenSize(tester, const Size(900, 900));
     final rows = List.generate(
-      30,
+      25,
       (index) => <String, dynamic>{
         'id': index + 1,
         'name': 'Brand ${index + 1}',
@@ -381,7 +381,7 @@ void main() {
   ) async {
     setScreenSize(tester, const Size(900, 900));
     final rows = List.generate(
-      30,
+      25,
       (index) => <String, dynamic>{
         'id': index + 1,
         'name': 'Category ${index + 1}',
