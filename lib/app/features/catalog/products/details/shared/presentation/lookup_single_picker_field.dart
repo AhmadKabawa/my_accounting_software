@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
@@ -18,6 +19,7 @@ class LookupSinglePickerField extends StatelessWidget {
     required this.selectedName,
     this.readOnly = false,
     this.enabled = true,
+    this.loadErrorFallbackKey,
     required this.onChanged,
   });
 
@@ -27,6 +29,7 @@ class LookupSinglePickerField extends StatelessWidget {
   final String? selectedName;
   final bool readOnly;
   final bool enabled;
+  final AppKey? loadErrorFallbackKey;
   final ValueChanged<CatalogLookup?> onChanged;
 
   @override
@@ -41,6 +44,7 @@ class LookupSinglePickerField extends StatelessWidget {
       value: selectedId == null ? const <int>[] : [selectedId!],
       readOnly: readOnly,
       enabled: enabled,
+      loadErrorFallbackKey: loadErrorFallbackKey,
       fallbackNames: selectedId == null || selectedName == null
           ? const <int, String>{}
           : {selectedId!: selectedName!},
