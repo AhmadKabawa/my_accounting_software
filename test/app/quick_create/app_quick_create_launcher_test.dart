@@ -124,12 +124,10 @@ void main() {
       );
     }
 
-    expect(
-      received,
-      {
-        for (final kind in QuickCreateKind.values) kind: '  New entry  ',
-      },
-    );
+    final expected = {
+      for (final kind in QuickCreateKind.values) kind: '  New entry  ',
+    };
+    expect(received, expected);
   });
 
   testWidgets('fails closed when no handler is registered', (tester) async {
