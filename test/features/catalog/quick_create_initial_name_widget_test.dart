@@ -47,9 +47,9 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpAndSettle();
 }
 
-void _stubCubit(dynamic cubit, Object state) {
+void _stubCubit<S>(dynamic cubit, S state, Stream<S> stream) {
   when(() => cubit.state).thenReturn(state);
-  when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+  when(() => cubit.stream).thenAnswer((_) => stream);
   when(() => cubit.effectStream).thenAnswer((_) => const Stream.empty());
   when(() => cubit.isClosed).thenReturn(false);
 }
@@ -61,7 +61,7 @@ void main() {
     'CountryFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _CountryCubit();
-      _stubCubit(cubit, const CountryFormIdle());
+      _stubCubit(cubit, const CountryFormIdle(), const Stream<CountryFormState>.empty());
       await _pump(
         tester,
         BlocProvider<CountryFormCubit>.value(
@@ -81,7 +81,7 @@ void main() {
     'GenderFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _GenderCubit();
-      _stubCubit(cubit, GenderFormStatus.idle);
+      _stubCubit(cubit, GenderFormStatus.idle, const Stream<GenderFormStatus>.empty());
       await _pump(
         tester,
         BlocProvider<GenderFormCubit>.value(
@@ -101,7 +101,7 @@ void main() {
     'UnitFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _UnitCubit();
-      _stubCubit(cubit, UnitFormStatus.idle);
+      _stubCubit(cubit, UnitFormStatus.idle, const Stream<UnitFormStatus>.empty());
       await _pump(
         tester,
         BlocProvider<UnitFormCubit>.value(
@@ -121,7 +121,7 @@ void main() {
     'AgeGroupFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _AgeGroupCubit();
-      _stubCubit(cubit, AgeGroupFormStatus.idle);
+      _stubCubit(cubit, AgeGroupFormStatus.idle, const Stream<AgeGroupFormStatus>.empty());
       await _pump(
         tester,
         BlocProvider<AgeGroupFormCubit>.value(
@@ -141,7 +141,7 @@ void main() {
     'SeasonFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _SeasonCubit();
-      _stubCubit(cubit, const SeasonFormIdle());
+      _stubCubit(cubit, const SeasonFormIdle(), const Stream<SeasonFormState>.empty());
       await _pump(
         tester,
         BlocProvider<SeasonFormCubit>.value(
@@ -161,7 +161,7 @@ void main() {
     'CollectionFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _CollectionCubit();
-      _stubCubit(cubit, const CollectionFormIdle());
+      _stubCubit(cubit, const CollectionFormIdle(), const Stream<CollectionFormState>.empty());
       await _pump(
         tester,
         BlocProvider<CollectionFormCubit>.value(
@@ -184,7 +184,7 @@ void main() {
     'MaterialFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _MaterialCubit();
-      _stubCubit(cubit, const MaterialFormIdle());
+      _stubCubit(cubit, const MaterialFormIdle(), const Stream<MaterialFormState>.empty());
       await _pump(
         tester,
         BlocProvider<MaterialFormCubit>.value(
@@ -204,7 +204,7 @@ void main() {
     'FabricTypeFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _FabricTypeCubit();
-      _stubCubit(cubit, const FabricTypeFormIdle());
+      _stubCubit(cubit, const FabricTypeFormIdle(), const Stream<FabricTypeFormState>.empty());
       await _pump(
         tester,
         BlocProvider<FabricTypeFormCubit>.value(
@@ -224,7 +224,7 @@ void main() {
     'CareInstructionFormCubit trims initialName into the name field',
     (tester) async {
       final cubit = _CareInstructionCubit();
-      _stubCubit(cubit, const CareInstructionFormIdle());
+      _stubCubit(cubit, const CareInstructionFormIdle(), const Stream<CareInstructionFormState>.empty());
       await _pump(
         tester,
         BlocProvider<CareInstructionFormCubit>.value(
