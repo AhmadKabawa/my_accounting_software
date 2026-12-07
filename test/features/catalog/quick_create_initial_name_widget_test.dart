@@ -47,10 +47,15 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpAndSettle();
 }
 
-void _stubCubit<S>(dynamic cubit, S state, Stream<S> stream) {
+void _stubCubit<S, E>(
+  dynamic cubit,
+  S state,
+  Stream<S> stream,
+  Stream<E> effectStream,
+) {
   when(() => cubit.state).thenReturn(state);
   when(() => cubit.stream).thenAnswer((_) => stream);
-  when(() => cubit.effectStream).thenAnswer((_) => const Stream.empty());
+  when(() => cubit.effectStream).thenAnswer((_) => effectStream);
   when(() => cubit.isClosed).thenReturn(false);
 }
 
@@ -65,6 +70,7 @@ void main() {
         cubit,
         const CountryFormIdle(),
         const Stream<CountryFormState>.empty(),
+        const Stream<CountryFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -89,6 +95,7 @@ void main() {
         cubit,
         GenderFormStatus.idle,
         const Stream<GenderFormStatus>.empty(),
+        const Stream<GenderFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -113,6 +120,7 @@ void main() {
         cubit,
         UnitFormStatus.idle,
         const Stream<UnitFormStatus>.empty(),
+        const Stream<UnitFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -137,6 +145,7 @@ void main() {
         cubit,
         AgeGroupFormStatus.idle,
         const Stream<AgeGroupFormStatus>.empty(),
+        const Stream<AgeGroupFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -161,6 +170,7 @@ void main() {
         cubit,
         const SeasonFormIdle(),
         const Stream<SeasonFormState>.empty(),
+        const Stream<SeasonFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -185,6 +195,7 @@ void main() {
         cubit,
         const CollectionFormIdle(),
         const Stream<CollectionFormState>.empty(),
+        const Stream<CollectionFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -212,6 +223,7 @@ void main() {
         cubit,
         const MaterialFormIdle(),
         const Stream<MaterialFormState>.empty(),
+        const Stream<MaterialFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -236,6 +248,7 @@ void main() {
         cubit,
         const FabricTypeFormIdle(),
         const Stream<FabricTypeFormState>.empty(),
+        const Stream<FabricTypeFormEffect>.empty(),
       );
       await _pump(
         tester,
@@ -260,6 +273,7 @@ void main() {
         cubit,
         const CareInstructionFormIdle(),
         const Stream<CareInstructionFormState>.empty(),
+        const Stream<CareInstructionFormEffect>.empty(),
       );
       await _pump(
         tester,
