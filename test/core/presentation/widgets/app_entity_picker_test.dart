@@ -1311,8 +1311,18 @@ void main() {
       await tester.enterText(find.byType(TextField), 'New item');
       await tester.pumpAndSettle();
 
-      expect(find.text('Add item: New item'), findsNothing);
-      expect(find.byTooltip('Add item'), findsNothing);
+      expect(find.text('Add item: New item'), findsOneWidget);
+      final addRow = tester.widget<ListTile>(
+        find.ancestor(
+          of: find.text('Add item: New item'),
+          matching: find.byType(ListTile),
+        ),
+      );
+      expect(addRow.enabled, isFalse);
+      final addButton = tester.widget<IconButton>(
+        find.byTooltip('Add item'),
+      );
+      expect(addButton.onPressed, isNull);
     },
   );
 
