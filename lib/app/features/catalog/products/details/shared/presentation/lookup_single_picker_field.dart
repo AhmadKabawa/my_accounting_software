@@ -34,6 +34,7 @@ class LookupSinglePickerField extends StatelessWidget {
     return LookupPickerField(
       spec: spec.copyWith(
         selectionMode: LookupFieldSelectionMode.single,
+        clearMaxSelected: true,
         clearable: spec.clearable,
       ),
       cubit: cubit,
