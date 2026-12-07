@@ -109,3 +109,12 @@
 - رابط CI: **بانتظار تشغيل PR**.
 - لم تُنفّذ تغييرات WP2 أو WP3 أو WP4.
 - تبقى مراجعة نتائج CI وإصلاح أي فشل فعلي قبل اعتبار WP1 مغلقة.
+
+
+تحديث WP1 بعد إعادة التحقق:
+- أُزيلت مخالفة حدود الاستيراد في ملفات lookup المشتركة بنقل تعريف `ProductBasicKeys` إلى `details/shared/presentation/localization/product_basic_keys.dart` مع إبقاء `basic_keys.dart` كإعادة تصدير، وتحديث مستهلكي lookup للاستيراد من shared.
+- أُصلح اختبار quick-add لتهيئة صلاحية `masterData.manage` قبل فتح الإضافة، وأُصلح اختبار local repository ليستخدم `getLookup` للأنواع المحلية ويتحقق من ترتيب الطلب؛ البحث المحلي يُختبر في Cubit.
+- أُصلحت اختبارات ظهور صف quick-add المعطّل وفتح خيارات `LookupSinglePickerField`.
+- CI: `dart format` ناجح في التشغيل [47747952041](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47747952041). نجح shard 0 وshard 2؛ فشل shard 1 فقط في `product_wizard_layout_matrix_test` بسبب عدم تسجيل `GetCatalogLookupUseCase` في اختبار Wizard، وهو خارج WP1 وموجود على الأساس.
+- `flutter analyze` ما زال يتوقف على 11 تحذير unused-import في ملفات WP3 الأساسية، وقد ثبت وجودها على الفرع الأساسي؛ لم أعدل ملفات WP3 ضمن WP1.
+- الحالة: تغييرات WP1 واختباراته الخاصة ناجحة، لكن بوابة CI الكاملة ليست خضراء بسبب العائقين السابقين. PR #97 يبقى Draft ولا يُدمج حتى معالجة العوائق خارج النطاق أو اعتمادها منفصلة.
