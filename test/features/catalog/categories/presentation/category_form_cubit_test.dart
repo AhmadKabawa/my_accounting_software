@@ -41,6 +41,42 @@ CategoryFormCubit _cubit(
   tree: tree,
 );
 
+Future<void> _pumpCategoryEditor(
+  WidgetTester tester,
+  CategoryFormCubit cubit, {
+  Category? category,
+  String? initialName,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: ElevatedButton(
+              onPressed: () {
+                showAppFormDialog<int>(
+                  context,
+                  (_) => BlocProvider.value(
+                    value: cubit,
+                    child: CategoryEditorDialog(
+                      category: category,
+                      initialName: initialName,
+                      imageUploader: (_) async => const Right(''),
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open editor'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open editor'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() {
     Localization.load(
@@ -68,18 +104,10 @@ void main() {
 
   testWidgets('category quick-create sets name and slug', (tester) async {
     final cubit = _cubit(FakeCategoriesRepository());
-    await tester.pumpWidget(
-      MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: Scaffold(
-            body: CategoryEditorDialog(
-              initialName: '  Men Running Shoes  ',
-              imageUploader: (_) async => const Right(''),
-            ),
-          ),
-        ),
-      ),
+    await _pumpCategoryEditor(
+      tester,
+      cubit,
+      initialName: '  Men Running Shoes  ',
     );
 
     expect(cubit.state.name, 'Men Running Shoes');
@@ -95,19 +123,11 @@ void main() {
       category: category,
       tree: CategoryTree([category]),
     );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: Scaffold(
-            body: CategoryEditorDialog(
-              category: category,
-              initialName: 'Must not replace',
-              imageUploader: (_) async => const Right(''),
-            ),
-          ),
-        ),
-      ),
+    await _pumpCategoryEditor(
+      tester,
+      cubit,
+      category: category,
+      initialName: 'Must not replace',
     );
 
     expect(cubit.state.name, 'Existing Category');
