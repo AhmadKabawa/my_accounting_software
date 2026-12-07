@@ -23,6 +23,7 @@ Future<void> _pumpEditor(
   FakeColorsRepository repository, {
   CatalogColor? color,
   CatalogColorDraft? seed,
+  String? initialName,
   bool duplicate = false,
   ValueChanged<int?>? onResult,
 }) async {
@@ -44,6 +45,7 @@ Future<void> _pumpEditor(
                   child: ColorEditorDialog(
                     color: duplicate ? null : color,
                     seed: seed,
+                    initialName: initialName,
                     duplicate: duplicate,
                   ),
                 ),
@@ -74,6 +76,13 @@ Future<void> _tapSave(WidgetTester tester) async {
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+
+  testWidgets('color editor trims quick-create name', (tester) async {
+    await _pumpEditor(tester, FakeColorsRepository(), initialName: '  Navy  ');
+
+    expect(_controller(tester, 0).text, 'Navy');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('required fields block saving', (tester) async {
     final repository = FakeColorsRepository();

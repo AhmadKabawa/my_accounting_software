@@ -17,8 +17,10 @@ class TagEditorDialog extends StatefulWidget {
     this.tag,
     this.seed,
     this.duplicate = false,
+    this.initialName,
   }) : assert(!duplicate || (tag == null && seed != null));
 
+  final String? initialName;
   final CatalogTag? tag;
   final CatalogTagDraft? seed;
   final bool duplicate;
@@ -47,8 +49,20 @@ class _TagEditorDialogState extends State<TagEditorDialog> {
     _slugTouched = tag != null || seed != null;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': seed?.name ?? tag?.name ?? '',
-        'slug': seed?.slug ?? tag?.slug ?? '',
+        'name':
+            seed?.name ??
+            tag?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
+        'slug':
+            seed?.slug ??
+            tag?.slug ??
+            (tag == null &&
+                    seed == null &&
+                    widget.initialName?.trim().isNotEmpty == true
+                ? Slug.from(widget.initialName!.trim())
+                : ''),
       },
     );
     if (widget.duplicate) {

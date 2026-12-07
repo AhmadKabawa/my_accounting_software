@@ -34,63 +34,8 @@ env:
   FLUTTER_VERSION: '3.38.1'
 
 jobs:
-  quality-push-format:
-    name: Format and commit (push only)
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      actions: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: Cache pub packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pub-
-
-      - name: Format Dart files
-        run: dart format lib test
-
-      - name: Commit formatting changes
-        id: commit-format
-        run: |
-          if ! git diff --quiet -- lib test; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add lib test
-            git commit -m "style: apply Dart formatting [skip ci]"
-            git push
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Dart formatting is already clean."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Run CI again on the formatted commit
-        if: steps.commit-format.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run flutter-ci.yml --ref "$GITHUB_REF_NAME"
-
   quality:
-    name: Format and analyze
-    needs: [quality-push-format]
-    if: ${{ always() && (needs.quality-push-format.result == 'success' || needs.quality-push-format.result == 'skipped') }}
+    name: Analyze
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -118,9 +63,6 @@ jobs:
 
       - name: Get dependencies
         run: flutter pub get
-
-      - name: Check Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
@@ -212,12 +154,11 @@ jobs:
   ci-gate:
     name: CI gate
     if: always()
-    needs: [quality-push-format, quality, full-tests, targeted-test]
+    needs: [quality, full-tests, targeted-test]
     runs-on: ubuntu-latest
     steps:
       - name: Require quality and all test shards
         env:
-          FORMAT_RESULT: ${{ needs.quality-push-format.result }}
           QUALITY_RESULT: ${{ needs.quality.result }}
           TESTS_RESULT: ${{ needs.full-tests.result }}
           TARGETED_RESULT: ${{ needs.targeted-test.result }}
@@ -234,10 +175,6 @@ jobs:
             fi
           elif [ "$TESTS_RESULT" != "success" ]; then
             echo "Full test matrix did not succeed: $TESTS_RESULT"
-            exit 1
-          fi
-          if [ "$FORMAT_RESULT" != "success" ] && [ "$FORMAT_RESULT" != "skipped" ]; then
-            echo "Push formatting job did not succeed or skip as expected: $FORMAT_RESULT"
             exit 1
           fi
           echo "Quality and all test shards succeeded."

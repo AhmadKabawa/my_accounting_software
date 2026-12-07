@@ -9,10 +9,11 @@ import 'package:accounting_software/app/features/catalog/care_instructions/prese
 Future<int?> showCareInstructionEditor(
   BuildContext context, {
   CareInstruction? item,
+  String? initialName,
 }) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<CareInstructionFormCubit>(),
-    child: CareInstructionEditorDialog(item: item),
+    child: CareInstructionEditorDialog(item: item, initialName: initialName),
   ),
 );

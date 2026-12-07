@@ -8,12 +8,13 @@ import 'package:accounting_software/app/features/catalog/materials/presentation/
 
 Future<int?> showMaterialEditor(
   BuildContext context, {
+  String? initialName,
   CatalogMaterial? item,
   bool duplicate = false,
 }) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<MaterialFormCubit>(),
-    child: MaterialEditorDialog(item: item),
+    child: MaterialEditorDialog(item: item, initialName: initialName),
   ),
 );

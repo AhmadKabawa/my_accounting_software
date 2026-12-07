@@ -38,6 +38,7 @@ class AppFormDialog extends StatefulWidget {
     this.saveEnabled = true,
     this.busy = false,
     this.dirty = false,
+    this.requireDirtyToSave = true,
     this.errorKey,
   });
 
@@ -57,6 +58,9 @@ class AppFormDialog extends StatefulWidget {
   final bool saveEnabled;
   final bool busy;
   final bool dirty;
+
+  /// Whether an edit form must change before its save action is enabled.
+  final bool requireDirtyToSave;
   final AppKey? errorKey;
 
   @override
@@ -294,7 +298,7 @@ class _AppFormDialogState extends State<AppFormDialog> {
       onPressed:
           widget.busy ||
               !widget.saveEnabled ||
-              (widget.isEditing && !widget.dirty)
+              (widget.isEditing && widget.requireDirtyToSave && !widget.dirty)
           ? null
           : _save,
     );

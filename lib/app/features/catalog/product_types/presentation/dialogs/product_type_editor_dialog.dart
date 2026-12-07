@@ -18,11 +18,13 @@ class ProductTypeEditorDialog extends StatefulWidget {
     super.key,
     this.productType,
     this.duplicate = false,
+    this.initialName,
   });
 
   final ProductType? productType;
   final bool duplicate;
 
+  final String? initialName;
   @override
   State<ProductTypeEditorDialog> createState() =>
       _ProductTypeEditorDialogState();
@@ -47,7 +49,9 @@ class _ProductTypeEditorDialogState extends State<ProductTypeEditorDialog> {
     _fields = CrudEditorFields(
       initialValues: {
         'name': item == null
-            ? ''
+            ? (widget.initialName?.trim().isNotEmpty == true
+                  ? widget.initialName!.trim()
+                  : '')
             : widget.duplicate
             ? '${item.name} ${ProductTypesKeys.copySuffix.tr(context: context)}'
             : item.name,

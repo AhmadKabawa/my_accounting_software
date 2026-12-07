@@ -181,3 +181,12 @@
 - التحقق السابق على الشجرة المكافئة: CI run #5505 نجح في format/analyze وجميع shards الثلاثة وCI gate. سيعاد تشغيل CI على هذا الفرع النظيف قبل الدمج.
 
 القيود: فحص CRUD يتحقق من عقود المصدر وربط endpoint وعمليات النقل؛ لا يحل محل اختبارات تكامل سياسات PostgREST/RLS.
+
+## WP2 — Quick Create initialName (clean branch verification)
+
+- نقلت تغييرات WP2 وحدها إلى فرع نظيف فوق أحدث `feat/entity-picker-template` بعد دمج WP3 وWP4؛ لم أنقل تعديلات WP3 إلى هذا الفرع.
+- `initialName` يمر عبر handlers الخمسة عشر، والمحررات الأربعة عشر تدعم قيمة الإنشاء الأولية مع الحفاظ على أولوية بيانات التعديل/النسخة.
+- D9: `AppFormDialog` يحتفظ بسلوك dirty الافتراضي، بينما `CrudEditorDialog` يسمح بالحفظ المباشر عند عدم وجود تغييرات؛ يوجد اختبار مخصص لذلك.
+- أضيفت اختبارات Widget أولية للمحررات التسعة التي كانت تفتقر إلى تغطية سلوكية: country, gender, unit, age group, season, collection, material, fabric type, care instruction. تتحقق من تمرير الاسم وتقليم المسافات وعرضه في حقل الاسم.
+- اختبارات source contract وlauncher تغطي جميع الأنواع والـhandlers، واختبارات brand/color/sport/tag/category تحتفظ بتغطيتها السابقة.
+- هذه الإضافة تعالج فجوة غياب Widget tests التسعة؛ يبقى التحقق النهائي رهناً بنتيجة CI على الفرع النظيف، وأي فشل في تشغيل الاختبارات سيُصلح قبل الدمج.

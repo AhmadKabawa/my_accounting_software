@@ -8,12 +8,13 @@ import 'package:accounting_software/app/features/catalog/fabric_types/presentati
 
 Future<int?> showFabricTypeEditor(
   BuildContext context, {
+  String? initialName,
   CatalogFabricType? item,
   bool duplicate = false,
 }) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<FabricTypeFormCubit>(),
-    child: FabricTypeEditorDialog(item: item),
+    child: FabricTypeEditorDialog(item: item, initialName: initialName),
   ),
 );
