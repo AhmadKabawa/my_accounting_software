@@ -60,7 +60,6 @@ void main() {
     );
   });
 
-
   testWidgets('category quick-create sets name and slug', (tester) async {
     final cubit = _cubit(FakeCategoriesRepository());
     await tester.pumpWidget(
