@@ -118,3 +118,8 @@
 - CI: `dart format` ناجح في التشغيل [47747952041](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47747952041). نجح shard 0 وshard 2؛ فشل shard 1 فقط في `product_wizard_layout_matrix_test` بسبب عدم تسجيل `GetCatalogLookupUseCase` في اختبار Wizard، وهو خارج WP1 وموجود على الأساس.
 - `flutter analyze` ما زال يتوقف على 11 تحذير unused-import في ملفات WP3 الأساسية، وقد ثبت وجودها على الفرع الأساسي؛ لم أعدل ملفات WP3 ضمن WP1.
 - الحالة: تغييرات WP1 واختباراته الخاصة ناجحة، لكن بوابة CI الكاملة ليست خضراء بسبب العائقين السابقين. PR #97 يبقى Draft ولا يُدمج حتى معالجة العوائق خارج النطاق أو اعتمادها منفصلة.
+
+تحديث WP1 بعد تحليل فشل shard 1:
+- سبب الفشل مثبت: `product_wizard_layout_matrix_test.dart` كان يسجل `SearchCatalogLookupUseCase` فقط، بينما `registerPickersDi()` يطلب أيضاً `GetCatalogLookupUseCase`.
+- أُضيف تسجيل `GetCatalogLookupUseCase` باستخدام repository fake نفسه في اختبار المصفوفة؛ لا تغيير في الإنتاج ولا تعطيل للاختبار.
+- يلزم تشغيل CI جديد للتحقق من الإصلاح؛ التشغيل السابق [47748862358](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47748862358) يظل فاشلاً ولا يُعد هذا الإصلاح متحققاً بعد.
