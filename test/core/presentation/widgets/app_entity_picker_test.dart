@@ -10,6 +10,54 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
+  testWidgets('remote search resets once when the picker closes', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    final queries = <String>[];
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'Alpha')],
+            label: 'Searchable picker',
+            onSearchChanged: queries.add,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'brand query');
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(queries, ['brand query']);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(queries, ['brand query', '']);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, '');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(queries, ['brand query', '']);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('multi picker commits two selected entries only on Done', (
     tester,
   ) async {
