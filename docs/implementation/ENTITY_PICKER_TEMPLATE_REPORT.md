@@ -1,0 +1,77 @@
+# تقرير قالب منتقي الكيانات Entity Picker Template
+
+الحالة: تنفيذ جزئي ومثبت باختبارات مركزة؛ لم يُتحقق CI ولا الفرع البعيد ولا PR في هذه الجلسة.
+
+## C1. طبقة البيانات
+
+- تم توحيد `getLookup(kind, {activeOnly})` في datasource وrepository وuse case.
+- حُذف فرع `_localPage` من repository وأصبح البحث المحلي مسؤولية Cubit.
+- أضيفت قدرات serverPaged لكل نوع في `CatalogLookupKind`.
+- أُضيفت ترجمة `parentId/level` و`hasCode` في data source.
+- الاختبارات: `catalog_lookup_remote_data_source_test.dart` و`lookup_picker_cubit_test.dart`.
+
+الانحراف: ترجمة دمج البحث وhasCode في PostgREST تحتاج اختبار تكامل خادمي إضافي.
+
+## C2. Cubit
+
+- أضيف `known` إلى state، و`resolve(id)`، و`retry` يعيد آخر fetch حرفياً.
+- الأنواع المحلية تعيد كل العناصر ولا تطبق فلترة نصية داخل Cubit.
+- تحميل local يعيد تعيين cache عند تغيير activeOnly.
+
+## C3. Core
+
+- أضيف رسم `leading/trailing` للصف والحقل والاختيار المتعدد وحارس Semantics.
+- صف الإضافة السريع يحترم `enabled`.
+- `_extra` يُزال عند ظهور القيم في الخيارات ويمنع تكرار العنصر المضاف.
+
+الانحراف: اختبارات leading/trailing/RTL وslot لم تُضاف بالكامل كاختبارات widget مستقلة؛ اختبارات المنتقي الأساسية نجحت.
+
+## C4. الإنشاء السريع والصلاحية
+
+- أضيفت `quick_create_permissions.dart` بربط جميع `QuickCreateKind` بـ`masterdata.manage`.
+- أُضيف حقن `canLaunch` في `AppQuickCreateLauncher`.
+- حُذف فحص `catalog.manage` من تدفقات إنشاء البيانات المرجعية في التفاصيل والـWizard.
+- الاسم الأولي نُفّذ للماركة فقط.
+
+الانحراف: محررات الأنواع الـ14 الأخرى لم تتلقَّ `initialName` بعد.
+
+## C5. Presets والحقل المشترك
+
+- أُضيفت `showFilters/showSort/showCode/showLevel` إلى spec قدر الإمكان.
+- أزيلت المطابقات النصية اليدوية في `onQueryChanged` وحلّت إلى `LookupFilterPresets.toQuery`.
+- حقول local لا تمرر onSearchChanged.
+
+## C6. LookupFieldSpecs والترحيل
+
+- أُنشئ `lookup_field_specs.dart` وحدد specs للماركة ونوع المنتج والبلد والجنس.
+- رُحّل حقل الماركة ونوع المنتج جزئياً إلى `LookupPickerField`.
+
+الانحراف: حقل البلد والجنس لم يُرحّل بالكامل، ولم تُحذف الحقول القديمة.
+
+## C7. الاتساق والحارس
+
+- أُضيف حارس معمارية يرفض `AppEntityPicker<` المباشر داخل details خارج الاستثناءات المعلنة.
+
+الانحراف: لم يُضاف اختبار جدول endpoint/رمز/رتيب لكل نوع الـ15 بعد.
+
+## C8. التنظيف
+
+- لم تُحذف أي مكونات قديمة؛ لا يوجد دليل صفر مستهلكين شمل lib/test/docs.
+- الديون موثقة في `docs/ui/selection-components.md`.
+
+## C9. الوثيقة
+
+- رُحب بقالب الإضافة وتباين صلاحيات masterdata/catalog وقاعدة الخروج والحارس في وثيقة المكوّنات.
+
+## النتائج الفعلية
+
+- نجحت اختبارات datasource وCubit والمنتقي الأساسي والحقول الأساسية والإطلاق السريع المركزة.
+- نجح `dart format` للملفات المعدلة.
+- `flutter analyze --no-fatal-infos` لم يعرض أخطاء أو تحذيرات في التغييرات الأخيرة؛ توجد ملاحظات infos موجودة في المستودع.
+- لم تُشغّل suite الكاملة ولم يُشغّل CI ولم تُفتح PR ولم يُنفذ push.
+
+## Commits
+
+- C1/C2: `7fbbae75`, `21d0f0bb`
+- C3: `983bfdc9`
+- C4/C5/C6: `7adc8cbc`

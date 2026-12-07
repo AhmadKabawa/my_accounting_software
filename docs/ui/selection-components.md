@@ -66,3 +66,32 @@
 - `SearchableDropdown`
 - `AppChipSelect`
 - `ProductColorQuickAddCoordinator`
+
+## وصفة إضافة حقل اختيار من ثلاث خطوات
+
+1. أضف النوع إلى `CatalogLookupKind` وحدد `_selectFor` و`_codeColumn` و`_orderFor` والقدرات وإضافة Quick Create ومفتاح الصلاحية والمحرر.
+2. أضف `LookupFieldSpec` ثابتاً في `LookupFieldSpecs` وحدد `showFilters/showSort/showCode` عند الحاجة.
+3. استخدم `LookupPickerField`؛ لا تنسخ فلاتر الرمز أو معرّفات الفرز خارج الـpresets.
+
+## قاعدة الخروج من القالب
+
+البيانات الهرمية والعلاقات المركّبة وشكل البيانات الخاص تستعمل `AppEntityPicker` مباشرة مع cubit وdatasource خاصين وتُضاف إلى استثناءات الحارس مع سبب مكتوب.
+
+## التمييز بين منتقي الحقل وشاشة CRUD
+
+فلاتر وترتيب المنتقي من `LookupFieldSpec` و`CatalogLookupKind.capabilities` فقط، بينما فلاتر وترتيب CRUD تبقى في إعدادات شاشة CRUD ولا تنتقل العلامة من أحدهما إلى الآخر.
+
+## جدول الصلاحيات وRLS
+
+| الاستخدام | الصلاحية |
+|---|---|
+| تعديل عرض علاقة المنتج بالبيانات المرجعية | `catalog.manage` |
+| إنشاء/إدارة جداول مرجعية | `masterdata.manage` |
+
+راجع [DATA_MODEL.md](../backend/DATA_MODEL.md) لسياسات RLS والجداول المرجعية.
+
+## الديون المعروفة
+
+- بعض الأرقام التخطيطية في `app_entity_picker/` لا تزال موروثة من التنفيذ السابق ويجب نقلها إلى tokens تدريجياً.
+- تتكرر إعدادات CRUD list في الأنواع الـ15 ولا تُشارك كقالب منتقي.
+- بحث الخادم بالعربية لا يطبع العربية مركزياً ولا يحل الترتيب المحلي عكس collation.
