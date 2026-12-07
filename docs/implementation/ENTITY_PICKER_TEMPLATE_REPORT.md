@@ -152,3 +152,7 @@
 - بقي فشل اختباري initialName للتصنيف بعد إضافة مفاتيح الترجمة، واتضح من CI أن الاختبار كان يركّب `CategoryEditorDialog` مباشرة داخل `Scaffold` بدلاً من فتحه عبر `showAppFormDialog`؛ لذلك كان يختبر layout غير مدعوم وينتج overflow ضخم.
 - أُضيف helper يفتح المحرر عبر `showAppFormDialog` الحقيقي، مع الإبقاء على assertions للاسم والـslug في الإنشاء وعدم تأثير initialName في التعديل.
 - يلزم تشغيل CI جديد للتحقق من إصلاح الاختبار.
+
+تحديث WP2:
+- اختبار التحليل بعد إصلاح overflow أكد أن التنسيق ناجح (`dart format: 0 changed`) وأن الخطأ التنفيذي الوحيد هو نسيان استيراد `app_form_dialog.dart` الذي يعرّف `showAppFormDialog` في fixture.
+- أُضيف الاستيراد؛ يلزم CI جديد للتحقق من الاختبارين بعد إصلاح مسار العرض.
