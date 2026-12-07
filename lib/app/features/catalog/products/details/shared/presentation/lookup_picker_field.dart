@@ -18,7 +18,6 @@ class LookupPickerField extends StatelessWidget {
     required this.cubit,
     required this.value,
     required this.readOnly,
-    required this.canManage,
     required this.onChanged,
     this.enabled = true,
     this.fallbackNames = const <int, String>{},
@@ -28,7 +27,6 @@ class LookupPickerField extends StatelessWidget {
   final LookupPickerCubit cubit;
   final List<int> value;
   final bool readOnly;
-  final bool canManage;
   final bool enabled;
   final Map<int, String> fallbackNames;
   final ValueChanged<List<int>> onChanged;
@@ -40,14 +38,20 @@ class LookupPickerField extends StatelessWidget {
       builder: (context, state) {
         final caps = spec.kind.capabilities;
         final filters = <AppEntityFilter<int>>[
-          if (caps.supportsCodeFilter)
-            LookupFilterPresets.code(context: context)!,
-          ...spec.filters,
+          if (spec.showFilters && spec.showCode && caps.supportsCodeFilter)
+            LookupFilterPresets.code(context: context),
+          if (spec.showFilters &&
+              caps.supportsLevelFilter &&
+              !spec.filters.any((filter) => filter.id == 'category_level'))
+            LookupFilterPresets.level(context: context),
+          if (spec.showFilters) ...spec.filters,
         ];
         final sorts = <AppEntitySort<int>>[
-          if (caps.supportsSortByName) LookupSortPresets.name(context: context),
-          if (caps.supportsSortByCode) LookupSortPresets.code(context: context),
-          ...spec.sorts,
+          if (spec.showSort && caps.supportsSortByName)
+            LookupSortPresets.name(context: context),
+          if (spec.showSort && caps.supportsSortByCode)
+            LookupSortPresets.code(context: context),
+          if (spec.showSort) ...spec.sorts,
         ];
         final options = <AppEntityOption<int>>[
           for (final item in state.items)
@@ -55,7 +59,7 @@ class LookupPickerField extends StatelessWidget {
                 AppEntityOption<int>(
                   value: item.id,
                   label: item.name,
-                  code: item.code,
+                  code: spec.showCode ? item.code : null,
                   data: {'parentId': item.parentId},
                 ),
         ];
@@ -76,12 +80,11 @@ class LookupPickerField extends StatelessWidget {
             ? null
             : ProductDetailsQuickAdd.quickAdd(
                 label: spec.quickAddLabelKey!.tr(context: context),
-                canManage: canManage && !readOnly,
-                isBusy: loading,
                 kind: spec.kind,
                 cubit: cubit,
               );
         return AppEntityPicker<int>(
+          key: ValueKey(spec.kind),
           options: options,
           selected: value,
           selectionMode: spec.selectionMode == LookupFieldSelectionMode.multi
@@ -101,22 +104,10 @@ class LookupPickerField extends StatelessWidget {
           sorts: sorts,
           quickAdd: quickAdd,
           canQuickAdd: quickAdd != null,
-          onSearchChanged: spec.kind.isServerPaged
-              ? null
-              : (readOnly ? null : cubit.searchImmediately),
+          onSearchChanged: null,
           onQueryChanged: spec.kind.isServerPaged
               ? (search, filters, sortId, direction) {
-                  bool? hasCode;
-                  LookupLevel level = LookupLevel.any;
-                  for (final id in filters['with_code'] ?? const <String>{}) {
-                    if (id == 'with_code') hasCode = true;
-                    if (id == 'without_code') hasCode = false;
-                  }
-                  for (final id
-                      in filters['category_level'] ?? const <String>{}) {
-                    if (id == 'top_level') level = LookupLevel.rootsOnly;
-                    if (id == 'subcategory') level = LookupLevel.childrenOnly;
-                  }
+                  final queryFilters = LookupFilterPresets.toQuery(filters);
                   final LookupSort? sort = sortId == null
                       ? null
                       : LookupSort(
@@ -128,8 +119,8 @@ class LookupPickerField extends StatelessWidget {
                         );
                   cubit.applyQuery(
                     search: search,
-                    hasCode: hasCode,
-                    level: level,
+                    hasCode: queryFilters.hasCode,
+                    level: queryFilters.level,
                     sort: sort,
                   );
                 }

@@ -15,9 +15,11 @@ import 'package:accounting_software/app/features/catalog/seasons/presentation/di
 import 'package:accounting_software/app/features/catalog/sports/presentation/dialogs/sport_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/tags/presentation/dialogs/tag_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/dialogs/unit_editor_launcher.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create_permissions.dart';
 
 typedef QuickCreateDialogHandler =
     Future<int?> Function(BuildContext context, String? initialName);
+typedef QuickCreateCanLaunch = bool Function(QuickCreateKind kind);
 
 /// Application composition adapter for the Core quick-create contract.
 ///
@@ -28,10 +30,13 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
   AppQuickCreateLauncher({
     required this.contextProvider,
     Map<QuickCreateKind, QuickCreateDialogHandler>? handlers,
-  }) : _handlers = handlers ?? _defaultHandlers;
+    QuickCreateCanLaunch? canLaunch,
+  }) : _handlers = handlers ?? _defaultHandlers,
+       _canLaunch = canLaunch ?? QuickCreatePermissions.canQuickCreate;
 
   final BuildContext? Function() contextProvider;
   final Map<QuickCreateKind, QuickCreateDialogHandler> _handlers;
+  final QuickCreateCanLaunch _canLaunch;
 
   static final Map<QuickCreateKind, QuickCreateDialogHandler> _defaultHandlers =
       {
@@ -70,6 +75,7 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
 
   @override
   Future<int?> launch(QuickCreateKind kind, {String? initialName}) async {
+    if (!_canLaunch(kind)) return null;
     final context = contextProvider();
     final handler = _handlers[kind];
     if (context == null || !context.mounted || handler == null) return null;

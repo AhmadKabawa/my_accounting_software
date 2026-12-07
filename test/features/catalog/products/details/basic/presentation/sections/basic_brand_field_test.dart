@@ -6,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
@@ -60,6 +65,22 @@ class _LookupRepository implements CatalogLookupRepository {
   );
 }
 
+class _UnusedAccessRepository implements AccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() =>
+      throw UnimplementedError();
+}
+
+class _TestAccessCubit extends AccessCubit {
+  _TestAccessCubit(this.granted)
+    : super(getMyAccess: GetMyAccessUseCase(_UnusedAccessRepository()));
+
+  final bool granted;
+
+  @override
+  bool can(Permission permission) => granted;
+}
+
 class _Launcher implements QuickCreateLauncher {
   const _Launcher({this.id = 44, this.pending});
 
@@ -74,7 +95,10 @@ class _Launcher implements QuickCreateLauncher {
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  setUp(() async => sl.reset());
+  setUp(() async {
+    await sl.reset();
+    sl.registerSingleton<AccessCubit>(_TestAccessCubit(true));
+  });
   tearDown(() async => sl.reset());
 
   LookupPickerCubit createCubit({
@@ -92,7 +116,6 @@ void main() {
   Future<AppEntityPicker<int>> pumpField(
     WidgetTester tester, {
     required LookupPickerCubit cubit,
-    required bool canQuickAdd,
     bool readOnly = false,
     int? selectedId,
     String? selectedName,
@@ -106,7 +129,6 @@ void main() {
             selectedId: selectedId,
             selectedName: selectedName,
             readOnly: readOnly,
-            canQuickAdd: canQuickAdd,
             onChanged: onChanged ?? (_) {},
           ),
         ),
@@ -123,22 +145,20 @@ void main() {
       sl.registerSingleton<QuickCreateLauncher>(const _Launcher());
       final cubit = createCubit();
       addTearDown(cubit.close);
-      final enabled = await pumpField(tester, cubit: cubit, canQuickAdd: true);
+      final enabled = await pumpField(tester, cubit: cubit);
       expect(enabled.canQuickAdd, isTrue);
       expect(enabled.quickAdd, isNotNull);
       expect(enabled.filters, hasLength(1));
       expect(enabled.sorts, hasLength(2));
 
-      final denied = await pumpField(tester, cubit: cubit, canQuickAdd: false);
+      await sl.reset();
+      sl.registerSingleton<AccessCubit>(_TestAccessCubit(false));
+      sl.registerSingleton<QuickCreateLauncher>(const _Launcher());
+      final denied = await pumpField(tester, cubit: cubit);
       expect(denied.canQuickAdd, isFalse);
       expect(denied.quickAdd, isNull);
 
-      final disabled = await pumpField(
-        tester,
-        cubit: cubit,
-        canQuickAdd: true,
-        readOnly: true,
-      );
+      final disabled = await pumpField(tester, cubit: cubit, readOnly: true);
       expect(disabled.canQuickAdd, isFalse);
       expect(disabled.quickAdd, isNull);
     },
@@ -156,7 +176,6 @@ void main() {
     final picker = await pumpField(
       tester,
       cubit: cubit,
-      canQuickAdd: true,
       onChanged: (value) => changed = value,
     );
     final context = tester.element(find.byType(AppEntityPicker<int>));
@@ -181,7 +200,7 @@ void main() {
     sl.registerSingleton<QuickCreateLauncher>(const _Launcher(id: null));
     final cubit = createCubit();
     addTearDown(cubit.close);
-    final picker = await pumpField(tester, cubit: cubit, canQuickAdd: true);
+    final picker = await pumpField(tester, cubit: cubit);
     final context = tester.element(find.byType(AppEntityPicker<int>));
 
     final addFuture = picker.quickAdd!.onAdd(context, 'Rejected Brand');
@@ -241,7 +260,6 @@ void main() {
       final picker = await pumpField(
         tester,
         cubit: cubit,
-        canQuickAdd: true,
         selectedId: 5,
         selectedName: 'Existing',
         onChanged: (value) => changed = value,
@@ -290,7 +308,7 @@ void main() {
     final cubit = createCubit(serverItems: items);
     addTearDown(cubit.close);
     await cubit.load();
-    await pumpField(tester, cubit: cubit, canQuickAdd: false);
+    await pumpField(tester, cubit: cubit);
 
     await tester.tap(
       find.descendant(
@@ -324,7 +342,7 @@ void main() {
     );
     addTearDown(cubit.close);
     await cubit.load();
-    await pumpField(tester, cubit: cubit, canQuickAdd: false);
+    await pumpField(tester, cubit: cubit);
 
     await tester.tap(
       find.descendant(
@@ -385,7 +403,6 @@ void main() {
             selectedName: 'Type A',
             enabled: true,
             readOnly: false,
-            canQuickAdd: false,
             onChanged: (value) => changed = value,
           ),
         ),
@@ -426,7 +443,6 @@ void main() {
             selectedName: 'Type A',
             enabled: true,
             readOnly: false,
-            canQuickAdd: true,
             onChanged: (value) => changed = value,
           ),
         ),

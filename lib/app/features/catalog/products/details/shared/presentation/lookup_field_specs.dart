@@ -1,0 +1,35 @@
+import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create/product_quick_create_key_resolver.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+
+abstract final class LookupFieldSpecs {
+  static const brand = LookupFieldSpec(
+    kind: CatalogLookupKind.brands,
+    labelKey: ProductBasicKeys.brandLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddBrandLabel,
+  );
+
+  static final productType = LookupFieldSpec(
+    kind: CatalogLookupKind.productTypes,
+    labelKey: ProductBasicKeys.productTypeLabel,
+    quickAddLabelKey: ProductQuickCreateKeyResolver.nameLabel(
+      QuickCreateSpecs.productType,
+    ),
+    clearable: false,
+  );
+
+  static const country = LookupFieldSpec(
+    kind: CatalogLookupKind.countries,
+    labelKey: ProductBasicKeys.originCountryLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddCountryLabel,
+  );
+
+  static const gender = LookupFieldSpec(
+    kind: CatalogLookupKind.genders,
+    labelKey: ProductBasicKeys.gendersLabel,
+    quickAddLabelKey: null,
+    selectionMode: LookupFieldSelectionMode.multi,
+  );
+}

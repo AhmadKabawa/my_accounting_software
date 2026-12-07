@@ -132,8 +132,6 @@ void main() {
     List<int>? selected;
     final quickAdd = ProductDetailsQuickAdd.quickAdd(
       label: 'Add country',
-      canManage: true,
-      isBusy: false,
       kind: CatalogLookupKind.countries,
       cubit: cubit,
     );

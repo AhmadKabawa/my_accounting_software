@@ -194,7 +194,6 @@ class ProductWizardCatalogStep extends StatelessWidget {
                         ),
                       ],
                 quickAdd: categoryQuickAdd,
-                canQuickAdd: categoryQuickAdd != null,
                 onChanged: (values) {
                   final ids = values.toSet();
                   final names = <int, String>{
@@ -343,7 +342,6 @@ class ProductWizardCatalogStep extends StatelessWidget {
                         ),
                       ],
                 quickAdd: genderQuickAdd,
-                canQuickAdd: genderQuickAdd != null,
                 onChanged: (values) => wizard.setGenders(values.toSet()),
               ),
             ],

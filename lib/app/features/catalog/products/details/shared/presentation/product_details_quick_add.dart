@@ -3,17 +3,18 @@ import 'package:accounting_software/app/core/foundation/quick_create/quick_creat
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_add_coordinator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create_permissions.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class ProductDetailsQuickAdd {
   static AppEntityQuickAdd<int>? quickAdd({
     required String label,
-    required bool canManage,
-    required bool isBusy,
     required CatalogLookupKind kind,
     required LookupPickerCubit cubit,
   }) {
-    if (!canManage || !sl.isRegistered<QuickCreateLauncher>()) {
+    final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
+    if (!QuickCreatePermissions.canQuickCreate(quickKind) ||
+        !sl.isRegistered<QuickCreateLauncher>()) {
       return null;
     }
     final coordinator = QuickAddCoordinator(
@@ -23,7 +24,6 @@ class ProductDetailsQuickAdd {
     );
     return AppEntityQuickAdd<int>(
       label: label,
-      enabled: !isBusy,
       onAdd: (context, name) async {
         final id = await coordinator.add(kind, initialName: name);
         if (id == null) return null;

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
@@ -40,11 +38,6 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
 
   LookupPickerCubit _picker(CatalogLookupKind kind) =>
       sl<LookupPickerCubit>(param1: CatalogLookupPickerParams(kind));
-
-  bool get _canManageMasterData =>
-      !widget.scope.readOnly &&
-      sl.isRegistered<AccessCubit>() &&
-      sl<AccessCubit>().can(Permissions.catalog.manage);
 
   @override
   void initState() {
@@ -98,8 +91,6 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                   label: ProductBasicKeys.quickAddCategoryLabel.tr(
                     context: context,
                   ),
-                  canManage: _canManageMasterData,
-                  isBusy: false,
                   kind: CatalogLookupKind.categories,
                   cubit: _categories,
                 ),
@@ -208,12 +199,9 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                         label: ProductBasicKeys.quickAddGenderLabel.tr(
                           context: context,
                         ),
-                        canManage: _canManageMasterData,
-                        isBusy: false,
                         kind: CatalogLookupKind.genders,
                         cubit: _genders,
                       ),
-                      canQuickAdd: _canManageMasterData,
                       onChanged: (values) =>
                           _sections.categories.setGenders(values.toSet()),
                     ),

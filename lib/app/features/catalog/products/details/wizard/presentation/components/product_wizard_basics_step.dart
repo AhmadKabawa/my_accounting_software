@@ -32,7 +32,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
     required this.brands,
     required this.countries,
     required this.quickAdd,
-    required this.canQuickAdd,
   });
 
   final ProductWizardState state;
@@ -44,7 +43,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
   final LookupPickerCubit brands;
   final LookupPickerCubit countries;
   final WizardQuickAddBuilder quickAdd;
-  final bool canQuickAdd;
 
   Widget _singlePicker({
     required BuildContext context,
@@ -142,8 +140,7 @@ class ProductWizardBasicsStep extends StatelessWidget {
                       ),
                     ),
                   ],
-            canQuickAdd: canQuickAdd && quickAdd != null,
-            quickAdd: canQuickAdd ? quickAdd : null,
+            quickAdd: quickAdd,
             onChanged: (values) {
               if (values.isEmpty) {
                 onChanged(null);

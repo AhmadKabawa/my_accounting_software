@@ -75,11 +75,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
     );
   }
 
-  bool get _canManageMasterData =>
-      !widget.scope.readOnly &&
-      sl.isRegistered<AccessCubit>() &&
-      sl<AccessCubit>().can(Permissions.catalog.manage);
-
   CatalogLookup? _selected(List<CatalogLookup> items, int? id, String? name) {
     if (id == null) return null;
     for (final item in items) {
@@ -165,7 +160,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedName: state.productTypeName,
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
-              canQuickAdd: _canManageMasterData,
               onChanged: _changeType,
             ),
             BasicBrandField(
@@ -173,7 +167,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedId: state.brandId,
               selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
-              canQuickAdd: _canManageMasterData,
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
             ),
@@ -201,8 +194,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                 label: ProductBasicKeys.quickAddCountryLabel.tr(
                   context: context,
                 ),
-                canManage: _canManageMasterData,
-                isBusy: false,
                 kind: CatalogLookupKind.countries,
                 cubit: _countries,
               ),
