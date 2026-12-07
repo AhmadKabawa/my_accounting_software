@@ -168,3 +168,16 @@
 - PR #113 head `603cf87726ce022f622c156ec0bd71b90943c744` passed CI run #5498: Dart format, Flutter analyze, all three full-test shards, and the CI gate.
 - The legacy wrapper consumer audit passed before deletion; `BasicLookupField`, `BasicBrandField`, and `BasicProductTypeField` were then deleted.
 - Run #5498 includes the wrapper deletions and passed before this report-only verification note; the latest commit changes documentation only. No remaining WP3 code CI failure is known.
+
+
+## WP4 — الحارس والاتساق والوثيقة
+
+الحالة: مكتمل على فرع WP4 النظيف بعد دمج WP3 في `feat/entity-picker-template`.
+
+- حارس الاستخدام المباشر لـ `AppEntityPicker<` يعتمد قائمة سماح لمسارات دقيقة مع سبب لكل استثناء، ويرفض الاستثناءات العامة للمجلدات.
+- اختبار يغطي الأنواع الـ15 في `CatalogLookupKind`، وربط كل نوع بـ `QuickCreateKind` وصلاحية `masterdata.manage`.
+- اختبار يراجع إسقاطات datasource والـendpoint وتنفيذ عمليات القراءة والإنشاء والتحديث والحذف لكل نوع.
+- وثيقة المكونات تشرح `LookupSinglePickerField` و`LookupFieldSpec.copyWith` و`loadErrorFallbackKey` و`initialName` مع الإبقاء على `AppChipSelect` للقوائم الثابتة.
+- التحقق السابق على الشجرة المكافئة: CI run #5505 نجح في format/analyze وجميع shards الثلاثة وCI gate. سيعاد تشغيل CI على هذا الفرع النظيف قبل الدمج.
+
+القيود: فحص CRUD يتحقق من عقود المصدر وربط endpoint وعمليات النقل؛ لا يحل محل اختبارات تكامل سياسات PostgREST/RLS.
