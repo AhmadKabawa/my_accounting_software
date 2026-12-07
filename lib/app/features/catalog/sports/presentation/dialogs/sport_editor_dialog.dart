@@ -16,8 +16,10 @@ class SportEditorDialog extends StatefulWidget {
     this.sport,
     this.seed,
     this.duplicate = false,
+    this.initialName,
   }) : assert(!duplicate || (sport == null && seed != null));
 
+  final String? initialName;
   final Sport? sport;
   final SportDraft? seed;
   final bool duplicate;
@@ -44,7 +46,7 @@ class _SportEditorDialogState extends State<SportEditorDialog> {
     _initialActive = seed?.isActive ?? sport?.isActive ?? true;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': seed?.name ?? sport?.name ?? '',
+        'name': seed?.name ?? sport?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
         'code': seed?.code ?? sport?.code ?? '',
         'description': seed?.description ?? sport?.description ?? '',
         'sortOrder': (seed?.sortOrder ?? sport?.sortOrder ?? 0).toString(),
