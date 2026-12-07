@@ -14,7 +14,9 @@ import 'package:accounting_software/app/features/catalog/seasons/presentation/se
 import 'package:accounting_software/app/features/catalog/seasons/presentation/widgets/season_field_validators.dart';
 
 class SeasonEditorDialog extends StatefulWidget {
-  const SeasonEditorDialog({super.key, this.item});
+  const SeasonEditorDialog({super.key, this.item  this.initialName,
+  });
+  final String? initialName;
   final CatalogSeason? item;
   @override
   State<SeasonEditorDialog> createState() => _SeasonEditorDialogState();
@@ -51,7 +53,7 @@ class _SeasonEditorDialogState extends State<SeasonEditorDialog> {
     _startDate = _initialStartDate;
     _endDate = _initialEndDate;
     _fields = CrudEditorFields(
-      initialValues: {'name': item?.name ?? '', 'code': item?.code ?? ''},
+      initialValues: {'name': item?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''), 'code': item?.code ?? ''},
     );
   }
 
