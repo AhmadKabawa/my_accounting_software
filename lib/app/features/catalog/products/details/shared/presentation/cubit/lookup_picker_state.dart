@@ -18,6 +18,7 @@ class LookupPickerState extends Equatable {
     this.status = LookupPickerStatus.initial,
     List<CatalogLookup> items = const [],
     Set<int> selectedIds = const {},
+    Map<int, CatalogLookup> known = const {},
     this.query = '',
     this.page = 1,
     this.hasMore = false,
@@ -28,11 +29,13 @@ class LookupPickerState extends Equatable {
     this.sort,
     this.failure,
   }) : items = List.unmodifiable(items),
-       selectedIds = Set.unmodifiable(selectedIds);
+       selectedIds = Set.unmodifiable(selectedIds),
+       known = Map.unmodifiable(known);
 
   final LookupPickerStatus status;
   final List<CatalogLookup> items;
   final Set<int> selectedIds;
+  final Map<int, CatalogLookup> known;
   final String query;
   final int page;
   final bool hasMore;
@@ -47,6 +50,7 @@ class LookupPickerState extends Equatable {
     LookupPickerStatus? status,
     List<CatalogLookup>? items,
     Set<int>? selectedIds,
+    Map<int, CatalogLookup>? known,
     String? query,
     int? page,
     bool? hasMore,
@@ -64,6 +68,7 @@ class LookupPickerState extends Equatable {
     status: status ?? this.status,
     items: items ?? this.items,
     selectedIds: selectedIds ?? this.selectedIds,
+    known: known ?? this.known,
     query: query ?? this.query,
     page: page ?? this.page,
     hasMore: hasMore ?? this.hasMore,
@@ -80,6 +85,7 @@ class LookupPickerState extends Equatable {
     status,
     items,
     selectedIds,
+    known,
     query,
     page,
     hasMore,

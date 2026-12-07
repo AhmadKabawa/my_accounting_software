@@ -58,6 +58,7 @@ void main() {
     final repository = _LookupRepository()..totalCount = 26;
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
       kind: CatalogLookupKind.categories,
     );
 
@@ -77,6 +78,7 @@ void main() {
       final repository = _LookupRepository();
       final cubit = LookupPickerCubit(
         searchLookup: SearchCatalogLookupUseCase(repository),
+        getLookup: GetCatalogLookupUseCase(repository),
         kind: CatalogLookupKind.categories,
         selectedIds: {7},
       );
@@ -149,6 +151,7 @@ void main() {
       final repository = _LookupRepository()..totalCount = 26;
       final cubit = LookupPickerCubit(
         searchLookup: SearchCatalogLookupUseCase(repository),
+        getLookup: GetCatalogLookupUseCase(repository),
         kind: CatalogLookupKind.categories,
       );
 
@@ -179,6 +182,7 @@ void main() {
     final repository = _LookupRepository()..failNext = true;
     final cubit = LookupPickerCubit(
       searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
       kind: CatalogLookupKind.brands,
     );
 
@@ -199,8 +203,9 @@ class _LookupRepository implements CatalogLookupRepository {
 
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind,
-  ) async => Right(allItems);
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) async => Right(allItems);
 
   @override
   Future<Either<Failure, CatalogLookup?>> getLookupById(

@@ -11,7 +11,7 @@ import 'lookup_picker_state.dart';
 class LookupPickerCubit extends Cubit<LookupPickerState> {
   LookupPickerCubit({
     required SearchCatalogLookupUseCase searchLookup,
-    GetCatalogLookupUseCase? getLookup,
+    required GetCatalogLookupUseCase getLookup,
     required CatalogLookupKind kind,
     Set<int> selectedIds = const {},
     int? parentId,
@@ -29,13 +29,18 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
        );
 
   final SearchCatalogLookupUseCase _searchLookup;
-  final GetCatalogLookupUseCase? _getLookup;
+  final GetCatalogLookupUseCase _getLookup;
   final CatalogLookupKind _kind;
   int? _parentId;
   List<CatalogLookup> _allItems = const [];
   bool _hasLoadedAllItems = false;
   Timer? _debounce;
   int _requestVersion = 0;
+  late ({int page, String search, bool append}) _lastFetch = (
+    page: 1,
+    search: state.query,
+    append: false,
+  );
 
   Future<void> load() => _fetch(page: 1, search: state.query, append: false);
 
@@ -82,6 +87,10 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   Future<void> setActiveOnly(bool activeOnly) {
     _debounce?.cancel();
     _requestVersion++;
+    if (!_kind.isServerPaged) {
+      _hasLoadedAllItems = false;
+      _allItems = const [];
+    }
     emit(
       state.copyWith(
         activeOnly: activeOnly,
@@ -115,12 +124,14 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   }
 
   Future<void> retry() => _fetch(
-    page: state.items.isEmpty ? 1 : state.page,
-    search: state.query,
-    append: state.items.isNotEmpty,
+    page: _lastFetch.page,
+    search: _lastFetch.search,
+    append: _lastFetch.append,
   );
 
   void setSelected(Set<int> ids) => emit(state.copyWith(selectedIds: ids));
+
+  CatalogLookup? resolve(int id) => state.known[id];
 
   Future<void> refresh() {
     _debounce?.cancel();
@@ -131,9 +142,8 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   /// Resolves a newly created lookup even when server paging excludes it from
   /// the currently loaded page, then pins it in the local options.
   Future<CatalogLookup?> loadById(int id) async {
-    final getLookup = _getLookup;
-    if (getLookup == null || isClosed) return null;
-    final result = await getLookup.byId(_kind, id);
+    if (isClosed) return null;
+    final result = await _getLookup.byId(_kind, id);
     if (isClosed) return null;
     return result.fold((_) => null, (found) {
       if (found == null || found.id != id) return null;
@@ -156,9 +166,11 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
       for (final existing in state.items) existing.id: existing,
       item.id: item,
     };
+    final known = <int, CatalogLookup>{...state.known, item.id: item};
     emit(
       state.copyWith(
         items: merged.values.toList(growable: false),
+        known: known,
         selectedIds: {...state.selectedIds, item.id},
         status: LookupPickerStatus.content,
         clearFailure: true,
@@ -171,6 +183,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     required String search,
     required bool append,
   }) async {
+    _lastFetch = (page: page, search: search, append: append);
     final version = ++_requestVersion;
     emit(
       state.copyWith(
@@ -180,9 +193,12 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
         clearFailure: true,
       ),
     );
-    if (!_kind.isServerPaged && _getLookup != null) {
+    if (!_kind.isServerPaged) {
       if (!_hasLoadedAllItems) {
-        final lookupResult = await _getLookup(_kind);
+        final lookupResult = await _getLookup(
+          _kind,
+          activeOnly: state.activeOnly,
+        );
         if (isClosed || version != _requestVersion) return;
         Failure? lookupFailure;
         lookupResult.fold((failure) => lookupFailure = failure, (items) {
@@ -204,24 +220,17 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
           return;
         }
       }
-      final term = search.trim().toLowerCase();
-      final matches = term.isEmpty
-          ? _allItems
-          : _allItems
-                .where(
-                  (item) =>
-                      item.name.toLowerCase().contains(term) ||
-                      (item.code?.toLowerCase().contains(term) ?? false),
-                )
-                .toList(growable: false);
+      final known = <int, CatalogLookup>{...state.known};
+      for (final item in _allItems) {
+        known[item.id] = item;
+      }
       emit(
         state.copyWith(
-          status: matches.isEmpty
-              ? (term.isEmpty
-                    ? LookupPickerStatus.empty
-                    : LookupPickerStatus.noResults)
+          status: _allItems.isEmpty
+              ? LookupPickerStatus.empty
               : LookupPickerStatus.content,
-          items: matches,
+          items: _allItems,
+          known: known,
           page: 1,
           hasMore: false,
           clearFailure: true,
@@ -250,6 +259,10 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
       ),
       (LookupPage value) {
         final items = append ? [...state.items, ...value.items] : value.items;
+        final known = <int, CatalogLookup>{...state.known};
+        for (final item in items) {
+          known[item.id] = item;
+        }
         emit(
           state.copyWith(
             status: items.isEmpty
@@ -258,6 +271,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
                       : LookupPickerStatus.noResults)
                 : LookupPickerStatus.content,
             items: items,
+            known: known,
             page: value.page,
             hasMore: value.hasMore,
             clearFailure: true,
