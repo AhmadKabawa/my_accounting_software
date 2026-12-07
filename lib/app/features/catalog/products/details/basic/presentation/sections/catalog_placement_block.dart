@@ -3,14 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_state.dart';
@@ -18,8 +15,8 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 
 class CatalogPlacementBlock extends StatefulWidget {
   const CatalogPlacementBlock({super.key, required this.scope});
@@ -102,111 +99,14 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
                 type: AppTextType.titleSmall,
               ),
               SizedBox(height: context.ui.spacing.xs),
-              BlocBuilder<LookupPickerCubit, LookupPickerState>(
-                bloc: _genders,
-                builder: (context, lookupState) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppEntityPicker<int>(
-                      options: [
-                        for (final item in lookupState.items)
-                          AppEntityOption<int>(
-                            value: item.id,
-                            label: item.name,
-                            code: item.code,
-                          ),
-                        for (final item in state.genders)
-                          if (!lookupState.items.any(
-                            (loaded) => loaded.id == item.id,
-                          ))
-                            AppEntityOption<int>(
-                              value: item.id,
-                              label: item.name,
-                              code: item.code,
-                            ),
-                        for (final id in state.genderIds)
-                          if (!lookupState.items.any((item) => item.id == id) &&
-                              !state.genders.any((item) => item.id == id))
-                            AppEntityOption<int>(value: id, label: '$id'),
-                      ],
-                      selectionMode: AppEntitySelectionMode.multi,
-                      selected: state.genderIds.toList(growable: false),
-                      label: ProductBasicKeys.gendersLabel.tr(context: context),
-                      enabled: !widget.scope.readOnly,
-                      clearable: true,
-                      isLoading:
-                          lookupState.status == LookupPickerStatus.loading ||
-                          lookupState.status == LookupPickerStatus.loadingMore,
-                      loadError: lookupState.failure?.messageKey.tr(
-                        context: context,
-                      ),
-                      onRetry: widget.scope.readOnly ? null : _genders.retry,
-                      hasMore: lookupState.hasMore,
-                      onLoadMore: _genders.loadMore,
-                      onSearchChanged: widget.scope.readOnly
-                          ? null
-                          : _genders.searchImmediately,
-                      filters: lookupState.hasMore
-                          ? null
-                          : [
-                              AppEntityFilter<int>(
-                                id: 'gender_code',
-                                label: ProductBasicKeys.lookupCodeFilter.tr(
-                                  context: context,
-                                ),
-                                values: [
-                                  AppEntityFilterValue<int>(
-                                    id: 'with_code',
-                                    label: ProductBasicKeys.lookupHasCode.tr(
-                                      context: context,
-                                    ),
-                                    matches: (option) =>
-                                        option.code?.trim().isNotEmpty ?? false,
-                                  ),
-                                  AppEntityFilterValue<int>(
-                                    id: 'without_code',
-                                    label: ProductBasicKeys.lookupWithoutCode
-                                        .tr(context: context),
-                                    matches: (option) =>
-                                        option.code?.trim().isNotEmpty != true,
-                                  ),
-                                ],
-                              ),
-                            ],
-                      sorts: lookupState.hasMore
-                          ? null
-                          : [
-                              AppEntitySort<int>(
-                                id: 'gender_name',
-                                label: ProductBasicKeys.lookupSortName.tr(
-                                  context: context,
-                                ),
-                                compare: (a, b) => a.label
-                                    .toLowerCase()
-                                    .compareTo(b.label.toLowerCase()),
-                              ),
-                              AppEntitySort<int>(
-                                id: 'gender_code',
-                                label: ProductBasicKeys.lookupSortCode.tr(
-                                  context: context,
-                                ),
-                                compare: (a, b) => (a.code ?? '')
-                                    .toLowerCase()
-                                    .compareTo((b.code ?? '').toLowerCase()),
-                              ),
-                            ],
-                      quickAdd: ProductDetailsQuickAdd.quickAdd(
-                        label: ProductBasicKeys.quickAddGenderLabel.tr(
-                          context: context,
-                        ),
-                        kind: CatalogLookupKind.genders,
-                        cubit: _genders,
-                      ),
-                      onChanged: (values) =>
-                          _sections.categories.setGenders(values.toSet()),
-                    ),
-                  ],
-                ),
+              LookupPickerField(
+                spec: LookupFieldSpecs.gender,
+                value: state.genderIds.toList(),
+                fallbackNames: {for (final gender in state.genders) gender.id: gender.name},
+                readOnly: widget.scope.readOnly,
+                onChanged: (values) =>
+                    _sections.categories.setGenders(values.toSet()),
+                cubit: _genders,
               ),
             ],
           );
