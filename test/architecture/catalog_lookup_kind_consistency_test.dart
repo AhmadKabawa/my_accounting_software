@@ -64,7 +64,7 @@ void main() {
       );
       final source = sourceFile.readAsStringSync();
 
-      expect(source, contains(r"AppEndpoint('/rest/v1/\${kind.table}')"));
+      expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
       expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
       expect(source, contains('String _orderFor(CatalogLookupKind kind'));
       expect(source, contains('String _codeColumn(CatalogLookupKind kind)'));
@@ -72,8 +72,8 @@ void main() {
       for (final kind in CatalogLookupKind.values) {
         expect(
           source,
-          contains('CatalogLookupKind.\${kind.name}'),
-          reason: '\${kind.name} must be covered by the lookup query contract',
+          contains('CatalogLookupKind.${kind.name}'),
+          reason: '${kind.name} must be covered by the lookup query contract',
         );
       }
 
@@ -117,10 +117,10 @@ void main() {
       for (final entry in _featureFolders.entries) {
         final kind = entry.key;
         final featureRoot = Directory(
-          '\${catalogRoot.path}\${Platform.pathSeparator}\${entry.value}',
+          '${catalogRoot.path}${Platform.pathSeparator}${entry.value}',
         );
         if (!featureRoot.existsSync()) {
-          missing.add('\${kind.name}: feature directory missing');
+          missing.add('${kind.name}: feature directory missing');
           continue;
         }
 
@@ -129,29 +129,29 @@ void main() {
             .whereType<File>()
             .where((file) => file.path.endsWith('_endpoint.dart'))
             .toList(growable: false);
-        final expectedPath = "'/rest/v1/\${kind.table}'";
+        final expectedPath = "'/rest/v1/${kind.table}'";
         final endpointMatches = endpointFiles.where(
           (file) => file.readAsStringSync().contains(expectedPath),
         );
         if (endpointMatches.isEmpty) {
-          missing.add('\${kind.name}: endpoint $expectedPath');
+          missing.add('${kind.name}: endpoint $expectedPath');
           continue;
         }
 
         final endpointSource = endpointMatches.first.readAsStringSync();
         final endpointClass = RegExp(
-          r'abstract final class (\\w+Endpoint)',
+          r'abstract final class (\w+Endpoint)',
         ).firstMatch(endpointSource)?.group(1);
         if (endpointClass == null) {
-          missing.add('\${kind.name}: endpoint class');
+          missing.add('${kind.name}: endpoint class');
           continue;
         }
 
         final datasourceRoot = Directory(
-          '\${featureRoot.path}\${Platform.pathSeparator}data\${Platform.pathSeparator}datasources',
+          '${featureRoot.path}${Platform.pathSeparator}data${Platform.pathSeparator}datasources',
         );
         if (!datasourceRoot.existsSync()) {
-          missing.add('\${kind.name}: datasource directory');
+          missing.add('${kind.name}: datasource directory');
           continue;
         }
         final implementations = datasourceRoot
@@ -163,14 +163,14 @@ void main() {
           (file) => file.readAsStringSync().contains('$endpointClass.collection'),
         );
         if (implementation.isEmpty) {
-          missing.add('\${kind.name}: CRUD implementation for $endpointClass');
+          missing.add('${kind.name}: CRUD implementation for $endpointClass');
           continue;
         }
 
         final source = implementation.first.readAsStringSync();
         for (final operation in ['getPaginated<', '.post<', '.patch<', '.delete(']) {
           if (!source.contains(operation)) {
-            missing.add('\${kind.name}: missing $operation');
+            missing.add('${kind.name}: missing $operation');
           }
         }
       }
@@ -178,7 +178,7 @@ void main() {
       expect(
         missing,
         isEmpty,
-        reason: 'CRUD lookup mappings are incomplete: \${missing.join('; ')}',
+        reason: 'CRUD lookup mappings are incomplete: ${missing.join('; ')}',
       );
     },
   );
