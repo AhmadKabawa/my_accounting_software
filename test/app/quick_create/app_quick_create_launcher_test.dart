@@ -126,7 +126,9 @@ void main() {
 
     expect(
       received,
-      {for (final kind in QuickCreateKind.values) kind: '  New entry  '},
+      {
+        for (final kind in QuickCreateKind.values) kind: '  New entry  ',
+      },
     );
   });
 
