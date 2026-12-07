@@ -102,7 +102,9 @@ class _CatalogPlacementBlockState extends State<CatalogPlacementBlock> {
               LookupPickerField(
                 spec: LookupFieldSpecs.gender,
                 value: state.genderIds.toList(),
-                fallbackNames: {for (final gender in state.genders) gender.id: gender.name},
+                fallbackNames: {
+                  for (final gender in state.genders) gender.id: gender.name,
+                },
                 readOnly: widget.scope.readOnly,
                 onChanged: (values) =>
                     _sections.categories.setGenders(values.toSet()),
