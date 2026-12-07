@@ -13,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 
 Future<int?> showCollectionEditor(
   BuildContext context, {
+  String? initialName,
   CatalogCollection? item,
   bool duplicate = false,
   ImagePickerPort? imagePicker,
@@ -41,6 +42,7 @@ Future<int?> showCollectionEditor(
           (sl.isRegistered<FileDropTargetAdapter>()
               ? sl<FileDropTargetAdapter>()
               : null),
+      initialName: initialName,
     ),
   ),
 );
