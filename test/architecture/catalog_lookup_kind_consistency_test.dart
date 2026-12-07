@@ -34,7 +34,7 @@ void main() {
         '${Directory.current.path}/lib/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart',
       ).readAsStringSync();
 
-      expect(source, contains(r"AppEndpoint('/rest/v1/\${kind.table}')"));
+      expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
       expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
       expect(source, contains('String _orderFor(CatalogLookupKind kind'));
       expect(source, contains('String _codeColumn(CatalogLookupKind kind)'));
