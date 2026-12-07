@@ -46,6 +46,12 @@ void main() {
     Localization.load(
       const Locale('en'),
       translations: Translations({
+        'categories.add': 'Add category',
+        'categories.edit': 'Edit category',
+        'categories.editorSubtitle': 'Category details',
+        'categories.save': 'Save',
+        'categories.cancel': 'Cancel',
+        'categories.title': 'Categories',
         'categories.required': 'Required',
         'categories.nameTooLong': 'Name too long',
         'categories.slugTooLong': 'Slug too long',
