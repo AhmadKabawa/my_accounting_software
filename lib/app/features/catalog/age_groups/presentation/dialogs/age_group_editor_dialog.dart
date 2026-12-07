@@ -15,7 +15,9 @@ class AgeGroupEditorDialog extends StatefulWidget {
     super.key,
     this.ageGroup,
     this.existingGroups = const [],
+    this.initialName,
   });
+  final String? initialName;
   final AgeGroup? ageGroup;
   final List<AgeGroup> existingGroups;
   @override
@@ -39,7 +41,11 @@ class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
     _active = _initialActive;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': x?.name ?? '',
+        'name':
+            x?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'minAge': x?.minAge?.toString() ?? '',
         'maxAge': x?.maxAge?.toString() ?? '',
         'sortOrder': (x?.sortOrder ?? 0).toString(),
