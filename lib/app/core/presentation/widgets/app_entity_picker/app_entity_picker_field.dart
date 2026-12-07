@@ -462,21 +462,50 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                   as RenderBox?;
           if (fieldBox == null ||
               !fieldBox.attached ||
+              !fieldBox.hasSize ||
               overlayBox == null ||
-              !overlayBox.attached) {
+              !overlayBox.attached ||
+              !overlayBox.hasSize ||
+              !constraints.maxWidth.isFinite ||
+              !constraints.maxHeight.isFinite ||
+              constraints.maxWidth <= 0 ||
+              constraints.maxHeight <= 0) {
             return const SizedBox.shrink();
           }
           final anchorGlobal = fieldBox.localToGlobal(Offset.zero);
           final anchorTopLeft = overlayBox.globalToLocal(anchorGlobal);
           final anchor = anchorTopLeft & fieldBox.size;
+          final anchorIsFinite =
+              anchor.left.isFinite &&
+              anchor.top.isFinite &&
+              anchor.right.isFinite &&
+              anchor.bottom.isFinite &&
+              anchor.width.isFinite &&
+              anchor.height.isFinite &&
+              anchor.width >= 0 &&
+              anchor.height >= 0;
+          if (!anchorIsFinite) return const SizedBox.shrink();
+
           final margin = context.ui.spacing.sm;
+          if (!margin.isFinite || margin < 0) {
+            return const SizedBox.shrink();
+          }
           final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
           final maxPanelHeight =
               constraints.maxHeight * (isTablet ? 0.60 : 0.72);
           final preferredHeight =
               _panelPreferredHeight ?? AppComponentSize.large.of(context) * 6;
+          if (!maxPanelHeight.isFinite ||
+              !preferredHeight.isFinite ||
+              maxPanelHeight <= 0 ||
+              preferredHeight <= 0) {
+            return const SizedBox.shrink();
+          }
           final spaceBelow = constraints.maxHeight - anchor.bottom - margin;
           final spaceAbove = anchor.top - margin;
+          if (!spaceBelow.isFinite || !spaceAbove.isFinite) {
+            return const SizedBox.shrink();
+          }
           final suggestedOpenBelow =
               spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
           final openBelow = _panelOpenBelow ?? suggestedOpenBelow;
@@ -495,13 +524,29 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           );
           final preferredWidth = AppComponentSize.formDialogWidth.of(context);
           final width = math.min(availableWidth, preferredWidth);
+          if (!height.isFinite ||
+              !width.isFinite ||
+              height <= 0 ||
+              width <= 0) {
+            return const SizedBox.shrink();
+          }
+
+          double safePosition(double value) {
+            final lower = math.min(margin, constraints.maxWidth);
+            final upper = math.max(
+              lower,
+              math.min(
+                constraints.maxWidth,
+                constraints.maxWidth - width - margin,
+              ),
+            );
+            final candidate = value.isFinite ? value : lower;
+            return candidate.clamp(lower, upper).toDouble();
+          }
+
           final isRtl = Directionality.of(context) == TextDirection.rtl;
-          final left = anchor.left
-              .clamp(margin, constraints.maxWidth - width - margin)
-              .toDouble();
-          final right = (constraints.maxWidth - anchor.right)
-              .clamp(margin, constraints.maxWidth - width - margin)
-              .toDouble();
+          final left = safePosition(anchor.left);
+          final right = safePosition(constraints.maxWidth - anchor.right);
           return Stack(
             fit: StackFit.expand,
             children: [
