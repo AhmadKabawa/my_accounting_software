@@ -25,13 +25,21 @@ import 'package:dartz/dartz.dart';
 import '../../helpers/localized_app.dart';
 
 class _CountryCubit extends Mock implements CountryFormCubit {}
+
 class _GenderCubit extends Mock implements GenderFormCubit {}
+
 class _UnitCubit extends Mock implements UnitFormCubit {}
+
 class _AgeGroupCubit extends Mock implements AgeGroupFormCubit {}
+
 class _SeasonCubit extends Mock implements SeasonFormCubit {}
+
 class _CollectionCubit extends Mock implements CollectionFormCubit {}
+
 class _MaterialCubit extends Mock implements MaterialFormCubit {}
+
 class _FabricTypeCubit extends Mock implements FabricTypeFormCubit {}
+
 class _CareInstructionCubit extends Mock implements CareInstructionFormCubit {}
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
@@ -50,7 +58,9 @@ void _stubCubit(dynamic cubit, Object state) {
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('CountryFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'CountryFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _CountryCubit();
     _stubCubit(cubit, const CountryFormIdle());
     await _pump(
@@ -60,12 +70,16 @@ void main() {
         child: CountryEditorDialog(initialName: '  South Africa  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'South Africa');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('GenderFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'GenderFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _GenderCubit();
     _stubCubit(cubit, GenderFormStatus.idle);
     await _pump(
@@ -75,12 +89,16 @@ void main() {
         child: GenderEditorDialog(initialName: '  Unisex  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Unisex');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('UnitFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'UnitFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _UnitCubit();
     _stubCubit(cubit, UnitFormStatus.idle);
     await _pump(
@@ -90,12 +108,16 @@ void main() {
         child: UnitEditorDialog(initialName: '  Kilogram  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Kilogram');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('AgeGroupFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'AgeGroupFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _AgeGroupCubit();
     _stubCubit(cubit, AgeGroupFormStatus.idle);
     await _pump(
@@ -105,12 +127,16 @@ void main() {
         child: AgeGroupEditorDialog(initialName: '  Adults  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Adults');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('SeasonFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'SeasonFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _SeasonCubit();
     _stubCubit(cubit, const SeasonFormIdle());
     await _pump(
@@ -120,27 +146,35 @@ void main() {
         child: SeasonEditorDialog(initialName: '  Summer  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Summer');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('CollectionFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'CollectionFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _CollectionCubit();
     _stubCubit(cubit, const CollectionFormIdle());
     await _pump(
       tester,
       BlocProvider<CollectionFormCubit>.value(
         value: cubit,
-        child: CollectionEditorDialog(initialName: '  Essentials  ', imageUploader: (_) async => Right('')),
+        child: CollectionEditorDialog(
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Essentials');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('MaterialFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'MaterialFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _MaterialCubit();
     _stubCubit(cubit, const MaterialFormIdle());
     await _pump(
@@ -150,12 +184,16 @@ void main() {
         child: MaterialEditorDialog(initialName: '  Cotton  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Cotton');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('FabricTypeFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'FabricTypeFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _FabricTypeCubit();
     _stubCubit(cubit, const FabricTypeFormIdle());
     await _pump(
@@ -165,12 +203,16 @@ void main() {
         child: FabricTypeEditorDialog(initialName: '  Woven  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Woven');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('CareInstructionFormCubit trims initialName into the name field', (tester) async {
+  testWidgets(
+    'CareInstructionFormCubit trims initialName into the name field',
+    (tester) async {
     final cubit = _CareInstructionCubit();
     _stubCubit(cubit, const CareInstructionFormIdle());
     await _pump(
@@ -180,7 +222,9 @@ void main() {
         child: CareInstructionEditorDialog(initialName: '  Hand wash  '),
       ),
     );
-    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    final name = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
     expect(name.controller!.text, 'Hand wash');
     expect(tester.takeException(), isNull);
   });
