@@ -26,7 +26,7 @@ void main() {
     registerFallbackValue(const CatalogTagDraft(name: '', slug: ''));
   });
 
-  testWidgets('tag editor switch reaches the form cubit draft', (tester) async {
+  testWidgets('tag editor prefill derives slug and saves', (tester) async {
     final create = _CreateTag();
     final update = _UpdateTag();
     final flash = _FlashMessages();
@@ -55,7 +55,8 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showTagEditor(context),
+              onPressed: () =>
+                  showTagEditor(context, initialName: '  New Arrival  '),
               child: const Text('Open'),
             ),
           ),
@@ -66,8 +67,20 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text(TagsKeys.active.en), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).at(0), 'New Arrival');
-    await tester.enterText(find.byType(TextFormField).at(1), 'new-arrival');
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(0))
+          .controller!
+          .text,
+      'New Arrival',
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
+          .controller!
+          .text,
+      'new-arrival',
+    );
     await tester.tap(find.byType(Switch).first);
     await tester.tap(find.text(TagsKeys.save.en).last);
     await tester.pumpAndSettle();
