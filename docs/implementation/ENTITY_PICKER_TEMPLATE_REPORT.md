@@ -88,3 +88,9 @@
 - مراجعة D9: `CrudEditorDialog` يفعّل الحفظ عندما لا يكون مشغولاً (`saveEnabled: !busy`) ولا يشترط dirty؛ التحقق من الحقول يتم عند الضغط على الحفظ. لم يظهر مبرر لتعديل Core المشترك.
 - الاختبارات المطلوبة المتبقية: تغطية trim/edit-isolation/derived-fields/save لكل محرر، واختبار أن جميع `QuickCreateKind.values` تمرر `initialName` إلى handler الصحيح.
 - لا توجد تغييرات backend أو database أو packages، ولا تغييرات في WP3/WP4.
+
+
+تحديث تغطية الاختبارات:
+- أضيف اختبار يغطي كل `QuickCreateKind.values`، ويتحقق من وجود default handler ومن تمرير `initialName` إلى handler.
+- أضيفت اختبارات سلوكية لاسم الإنشاء المسبق في brand وcolor وsport وtag؛ اختبار brand يحفظ مباشرة دون إعادة كتابة الاسم، واختبار tag يتحقق من اشتقاق slug والحفظ.
+- لا تزال اختبارات UI المماثلة للمحررات العشرة الأخرى مطلوبة؛ لذلك WP2 غير مغلق بعد.
