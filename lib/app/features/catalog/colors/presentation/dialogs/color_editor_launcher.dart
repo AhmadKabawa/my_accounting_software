@@ -24,8 +24,8 @@ Future<int?> showColorEditor(
         color: duplicate ? null : color,
         seed: seed,
         duplicate: duplicate,
+        initialName: initialName,
       ),
-      initialName: initialName,
     ),
   );
 }
