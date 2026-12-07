@@ -48,9 +48,7 @@ void main() {
       expect(
         references,
         isEmpty,
-        reason:
-      'Migrate these consumers before deleting legacy lookup wrappers: '
-      '${references.join(', ')}',
+        reason: 'Legacy lookup consumers: ${references.join(', ')}',
       );
     },
   );
