@@ -92,6 +92,23 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return null;
   }
 
+  /// Clears only the remote search term when the owning picker closes.
+  /// Active filters and sorting are intentionally retained.
+  void resetRemoteSearch() {
+    _debounce?.cancel();
+    _debounce = null;
+    if (_query.trim().isEmpty) return;
+
+    _query = '';
+    _searchController.clear();
+    if (_picker.onQueryChanged != null) {
+      _notifyRemoteQuery();
+    } else {
+      _picker.onSearchChanged?.call('');
+    }
+    if (mounted) setState(() => _visibleCache = null);
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
