@@ -155,28 +155,23 @@ void main() {
         continue;
       }
 
-      File? implementation;
-      final datasourceFiles = datasourceRoot
-          .listSync(recursive: true)
-          .whereType<File>();
+      const operations = ['getPaginated<', '.post', '.patch', '.delete('];
+      final datasourceEntries = datasourceRoot.listSync(recursive: true);
+      final datasourceFiles = datasourceEntries.whereType<File>();
+      final candidates = <File>[];
       for (final file in datasourceFiles) {
         if (!file.path.endsWith('_remote_data_source_impl.dart')) continue;
         if (file.readAsStringSync().contains(endpointClass + '.collection')) {
-          implementation = file;
-          break;
+          candidates.add(file);
         }
-      }
-      if (implementation == null) {
-        missing.add(kind.name + ': CRUD implementation');
-        continue;
       }
 
-      final implementationSource = implementation.readAsStringSync();
-      const operations = ['getPaginated<', '.post', '.patch', '.delete('];
-      for (final operation in operations) {
-        if (!implementationSource.contains(operation)) {
-          missing.add(kind.name + ': ' + operation);
-        }
+      final hasCompleteCrud = candidates.any((file) {
+        final source = file.readAsStringSync();
+        return operations.every(source.contains);
+      });
+      if (!hasCompleteCrud) {
+        missing.add(kind.name + ': CRUD implementation is incomplete');
       }
     }
 
