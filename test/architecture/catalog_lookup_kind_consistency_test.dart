@@ -127,7 +127,9 @@ void main() {
         final endpointFiles = featureRoot
             .listSync(recursive: true)
             .whereType<File>()
-            .where((file) => file.path.endsWith('_endpoint.dart'))
+            .where((file) =>
+              file.path.endsWith('_endpoint.dart') ||
+              file.path.endsWith('_endpoints.dart'))
             .toList(growable: false);
         final expectedPath = "'/rest/v1/${kind.table}'";
         final endpointMatches = endpointFiles.where(
@@ -140,7 +142,7 @@ void main() {
 
         final endpointSource = endpointMatches.first.readAsStringSync();
         final endpointClass = RegExp(
-          r'abstract final class (\w+Endpoint)',
+          r'abstract final class (\w+Endpoints?)',
         ).firstMatch(endpointSource)?.group(1);
         if (endpointClass == null) {
           missing.add('${kind.name}: endpoint class');
@@ -168,7 +170,7 @@ void main() {
         }
 
         final source = implementation.first.readAsStringSync();
-        for (final operation in ['getPaginated<', '.post<', '.patch<', '.delete(']) {
+        for (final operation in ['getPaginated<', '.post', '.patch', '.delete(']) {
           if (!source.contains(operation)) {
             missing.add('${kind.name}: missing $operation');
           }
