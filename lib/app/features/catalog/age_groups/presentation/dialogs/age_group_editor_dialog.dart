@@ -41,7 +41,11 @@ class _AgeGroupEditorDialogState extends State<AgeGroupEditorDialog> {
     _active = _initialActive;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': x?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            x?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'minAge': x?.minAge?.toString() ?? '',
         'maxAge': x?.maxAge?.toString() ?? '',
         'sortOrder': (x?.sortOrder ?? 0).toString(),
