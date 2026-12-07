@@ -109,7 +109,9 @@ Future<void> _pumpEditor(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-  testWidgets('quick-create name is trimmed, derives slug and saves immediately', (
+  testWidgets(
+    'quick-create name is trimmed, derives slug and saves immediately',
+    (
     tester,
   ) async {
     final repository = FakeBrandsRepository();
