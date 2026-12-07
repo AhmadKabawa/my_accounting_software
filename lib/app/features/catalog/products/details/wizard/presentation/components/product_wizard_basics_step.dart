@@ -1,24 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-
-typedef WizardQuickAddBuilder =
-    AppEntityQuickAdd<int>? Function(
-      CatalogLookupKind kind,
-      LookupPickerCubit cubit,
-    );
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 
 class ProductWizardBasicsStep extends StatelessWidget {
   const ProductWizardBasicsStep({
@@ -31,7 +22,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
     required this.types,
     required this.brands,
     required this.countries,
-    required this.quickAdd,
   });
 
   final ProductWizardState state;
@@ -42,129 +32,6 @@ class ProductWizardBasicsStep extends StatelessWidget {
   final LookupPickerCubit types;
   final LookupPickerCubit brands;
   final LookupPickerCubit countries;
-  final WizardQuickAddBuilder quickAdd;
-
-  Widget _singlePicker({
-    required BuildContext context,
-    required AppKey labelKey,
-    required LookupPickerCubit cubit,
-    required int? selectedId,
-    required String? selectedName,
-    required ValueChanged<CatalogLookup?> onChanged,
-    AppEntityQuickAdd<int>? quickAdd,
-  }) => BlocBuilder<LookupPickerCubit, LookupPickerState>(
-    bloc: cubit,
-    builder: (context, pickerState) {
-      final options = <int, CatalogLookup>{
-        for (final item in pickerState.items) item.id: item,
-        if (selectedId != null &&
-            !pickerState.items.any((item) => item.id == selectedId))
-          selectedId: CatalogLookup(id: selectedId, name: selectedName ?? ''),
-      };
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppEntityPicker<int>(
-            options: [
-              for (final item in options.values)
-                AppEntityOption<int>(
-                  value: item.id,
-                  label: item.name,
-                  code: item.code,
-                ),
-            ],
-            selectionMode: AppEntitySelectionMode.single,
-            selected: selectedId == null ? const [] : [selectedId],
-            label: labelKey.tr(context: context),
-            enabled: !state.isBusy,
-            clearable: true,
-            isLoading:
-                pickerState.status == LookupPickerStatus.loading ||
-                pickerState.status == LookupPickerStatus.loadingMore,
-            loadError: pickerState.status == LookupPickerStatus.error
-                ? (pickerState.failure?.messageKey ??
-                          ProductWizardKeys.lookupLoadFailed)
-                      .tr(context: context)
-                : null,
-            onRetry: state.isBusy ? null : cubit.retry,
-            hasMore: pickerState.hasMore,
-            onLoadMore: cubit.loadMore,
-            onSearchChanged: cubit.searchImmediately,
-            filters: pickerState.hasMore
-                ? null
-                : [
-                    AppEntityFilter<int>(
-                      id: 'lookup_code',
-                      label: ProductWizardKeys.lookupCodeFilter.tr(
-                        context: context,
-                      ),
-                      values: [
-                        AppEntityFilterValue<int>(
-                          id: 'with_code',
-                          label: ProductWizardKeys.lookupHasCode.tr(
-                            context: context,
-                          ),
-                          matches: (option) =>
-                              option.code?.trim().isNotEmpty ?? false,
-                        ),
-                        AppEntityFilterValue<int>(
-                          id: 'without_code',
-                          label: ProductWizardKeys.lookupWithoutCode.tr(
-                            context: context,
-                          ),
-                          matches: (option) =>
-                              option.code?.trim().isNotEmpty != true,
-                        ),
-                      ],
-                    ),
-                  ],
-            sorts: pickerState.hasMore
-                ? null
-                : [
-                    AppEntitySort<int>(
-                      id: 'lookup_name',
-                      label: ProductWizardKeys.lookupSortName.tr(
-                        context: context,
-                      ),
-                      compare: (a, b) => a.label.toLowerCase().compareTo(
-                        b.label.toLowerCase(),
-                      ),
-                    ),
-                    AppEntitySort<int>(
-                      id: 'lookup_code',
-                      label: ProductWizardKeys.lookupSortCode.tr(
-                        context: context,
-                      ),
-                      compare: (a, b) => (a.code ?? '').toLowerCase().compareTo(
-                        (b.code ?? '').toLowerCase(),
-                      ),
-                    ),
-                  ],
-            quickAdd: quickAdd,
-            onChanged: (values) {
-              if (values.isEmpty) {
-                onChanged(null);
-                return;
-              }
-              final id = values.first;
-              CatalogLookup? selected;
-              for (final item in cubit.state.items) {
-                if (item.id == id) {
-                  selected = item;
-                  break;
-                }
-              }
-              onChanged(
-                selected ??
-                    options[id] ??
-                    CatalogLookup(id: id, name: selectedName ?? ''),
-              );
-            },
-          ),
-        ],
-      );
-    },
-  );
 
   Widget _fieldPair(BuildContext context, Widget first, Widget second) =>
       LayoutBuilder(
@@ -206,38 +73,47 @@ class ProductWizardBasicsStep extends StatelessWidget {
       SizedBox(height: context.ui.spacing.md),
       _fieldPair(
         context,
-        _singlePicker(
-          context: context,
-          labelKey: ProductWizardKeys.productType,
+        LookupSinglePickerField(
+          spec: LookupFieldSpecs.productType.copyWith(
+            labelKey: ProductWizardKeys.productType,
+            quickAddLabelKey: ProductWizardKeys.addNew,
+          ),
           cubit: types,
           selectedId: state.productTypeId,
           selectedName: state.productTypeName,
+          enabled: !state.isBusy,
+          loadErrorFallbackKey: ProductWizardKeys.lookupLoadFailed,
           onChanged: (value) =>
               wizard.selectProductType(value?.id, value?.name),
-          quickAdd: quickAdd(CatalogLookupKind.productTypes, types),
         ),
-        _singlePicker(
-          context: context,
-          labelKey: ProductWizardKeys.brand,
+        LookupSinglePickerField(
+          spec: LookupFieldSpecs.brand.copyWith(
+            labelKey: ProductWizardKeys.brand,
+            quickAddLabelKey: ProductWizardKeys.addNew,
+          ),
           cubit: brands,
           selectedId: state.brandId,
           selectedName: state.brandName,
+          enabled: !state.isBusy,
+          loadErrorFallbackKey: ProductWizardKeys.lookupLoadFailed,
           onChanged: (value) => wizard.selectBrand(value?.id, value?.name),
-          quickAdd: quickAdd(CatalogLookupKind.brands, brands),
         ),
       ),
       SizedBox(height: context.ui.spacing.md),
       _fieldPair(
         context,
-        _singlePicker(
-          context: context,
-          labelKey: ProductWizardKeys.originCountry,
+        LookupSinglePickerField(
+          spec: LookupFieldSpecs.country.copyWith(
+            labelKey: ProductWizardKeys.originCountry,
+            quickAddLabelKey: ProductWizardKeys.addNew,
+          ),
           cubit: countries,
           selectedId: state.originCountryId,
           selectedName: state.originCountryName,
+          enabled: !state.isBusy,
+          loadErrorFallbackKey: ProductWizardKeys.lookupLoadFailed,
           onChanged: (value) =>
               wizard.selectOriginCountry(value?.id, value?.name),
-          quickAdd: quickAdd(CatalogLookupKind.countries, countries),
         ),
         AppTextField(
           enabled: !state.isBusy,
