@@ -20,7 +20,6 @@ import 'package:accounting_software/app/features/catalog/fabric_types/presentati
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/dialogs/fabric_types_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/cubit/care_instruction_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/dialogs/care_instruction_editor_dialog.dart';
-import 'package:accounting_software/app/core/foundation/image/image_upload_cubit.dart';
 import 'package:dartz/dartz.dart';
 import '../../helpers/localized_app.dart';
 
@@ -171,6 +170,7 @@ void main() {
             initialName: '  Essentials  ',
             imageUploader: (_) async => Right(''),
           ),
+        ),
       );
       final name = tester.widget<TextFormField>(
         find.byType(TextFormField).first,
