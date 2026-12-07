@@ -74,7 +74,10 @@ void main() {
         "CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order'",
       ),
     );
-    expect(source, contains("CatalogLookupKind.units => 'id,name,symbol,unit_type'"));
+    expect(
+      source,
+      contains("CatalogLookupKind.units => 'id,name,symbol,unit_type'"),
+    );
     expect(
       source,
       contains(
@@ -109,7 +112,8 @@ void main() {
       }
 
       final endpointFiles = <File>[];
-      final featureFiles = featureRoot.listSync(recursive: true).whereType<File>();
+      final featureEntries = featureRoot.listSync(recursive: true);
+      final featureFiles = featureEntries.whereType<File>();
       for (final file in featureFiles) {
         if (file.path.endsWith('_endpoint.dart') ||
             file.path.endsWith('_endpoints.dart')) {
