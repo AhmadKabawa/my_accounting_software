@@ -1181,4 +1181,127 @@ void main() {
     expect(selected, isNull);
     expect(tester.takeException(), isNull);
   });
+
+  for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+    testWidgets('renders leading and trailing option slots in $direction', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: direction,
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: [
+                AppEntityOption<int>(
+                  value: 1,
+                  label: 'Slot item',
+                  leading: const Icon(Icons.star, key: ValueKey('leading')),
+                  trailing: const Icon(Icons.check, key: ValueKey('trailing')),
+                ),
+              ],
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppEntityPicker<int>),
+          matching: find.byType(InkWell),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('leading')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trailing')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders leading and trailing slots in selected values ($direction)', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: direction,
+          home: Scaffold(
+            body: Column(
+              children: [
+                AppEntityPicker<int>(
+                  options: [
+                    AppEntityOption<int>(
+                      value: 1,
+                      label: 'Single slot',
+                      leading: const Icon(Icons.star, key: ValueKey('single-leading')),
+                      trailing: const Icon(Icons.check, key: ValueKey('single-trailing')),
+                    ),
+                  ],
+                  selected: const [1],
+                  onChanged: (_) {},
+                ),
+                AppEntityPicker<int>(
+                  options: [
+                    AppEntityOption<int>(
+                      value: 2,
+                      label: 'Multi slot',
+                      leading: const Icon(Icons.star, key: ValueKey('multi-leading')),
+                      trailing: const Icon(Icons.check, key: ValueKey('multi-trailing')),
+                    ),
+                  ],
+                  selectionMode: AppEntitySelectionMode.multi,
+                  selected: const [2],
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('single-leading')), findsOneWidget);
+      expect(find.byKey(const ValueKey('single-trailing')), findsOneWidget);
+      expect(find.byKey(const ValueKey('multi-leading')), findsOneWidget);
+      expect(find.byKey(const ValueKey('multi-trailing')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('does not offer quick add when the quick-add contract is disabled', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [],
+            quickAdd: AppEntityQuickAdd<int>(
+              label: 'Add item',
+              enabled: false,
+              onAdd: (_, name) async => AppEntityOption<int>(
+                value: 9,
+                label: name,
+              ),
+            ),
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppEntityPicker<int>),
+        matching: find.byType(InkWell),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'New item');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add item: New item'), findsNothing);
+    expect(find.byTooltip('Add item'), findsNothing);
+  });
+
 }
