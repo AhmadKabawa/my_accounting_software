@@ -218,6 +218,89 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('every close route resets a non-empty remote search once', (
+    tester,
+  ) async {
+    Future<void> verifyRoute({
+      required Size size,
+      required bool multi,
+      required Future<void> Function(WidgetTester tester) close,
+    }) async {
+      setScreenSize(tester, size);
+      final queries = <String>[];
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: const [AppEntityOption<int>(value: 1, label: 'Alpha')],
+              selectionMode: multi
+                  ? AppEntitySelectionMode.multi
+                  : AppEntitySelectionMode.single,
+              label: 'Route picker',
+              onSearchChanged: queries.add,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Alpha');
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(queries, ['Alpha']);
+      await close(tester);
+      await tester.pumpAndSettle();
+      expect(queries, ['Alpha', '']);
+
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, isEmpty);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(queries, ['Alpha', '']);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }
+
+    await verifyRoute(
+      size: const Size(390, 844),
+      multi: false,
+      close: (t) async => t.tap(find.byTooltip('Close')),
+    );
+    await verifyRoute(
+      size: const Size(1366, 900),
+      multi: false,
+      close: (t) async => t.sendKeyEvent(LogicalKeyboardKey.escape),
+    );
+    await verifyRoute(
+      size: const Size(1366, 900),
+      multi: false,
+      close: (t) async => t.tapAt(const Offset(10, 10)),
+    );
+    await verifyRoute(
+      size: const Size(390, 844),
+      multi: false,
+      close: (t) async => t.tapAt(const Offset(10, 10)),
+    );
+    await verifyRoute(
+      size: const Size(390, 844),
+      multi: false,
+      close: (t) async => t.tap(find.text('Alpha').last),
+    );
+    await verifyRoute(
+      size: const Size(390, 844),
+      multi: true,
+      close: (t) async => t.tap(find.text('Cancel')),
+    );
+    await verifyRoute(
+      size: const Size(390, 844),
+      multi: true,
+      close: (t) async => t.tap(find.text('Done')),
+    );
+  });
+
   testWidgets('multi picker commits two selected entries only on Done', (
     tester,
   ) async {
