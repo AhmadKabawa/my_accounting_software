@@ -61,6 +61,7 @@ void main() {
   testWidgets('query reset retains active filters and sort', (tester) async {
     setScreenSize(tester, const Size(900, 900));
     String? query;
+    final queries = <String>[];
     Map<String, Set<String>>? receivedFilters;
     String? sortId;
     AppEntitySortDirection? direction;
@@ -96,6 +97,7 @@ void main() {
             ],
             onChanged: (_) {},
             onQueryChanged: (q, filters, sort, order) {
+              queries.add(q);
               query = q;
               receivedFilters = filters;
               sortId = sort;
@@ -121,6 +123,7 @@ void main() {
     expect(receivedFilters, {'status': {'active'}});
     expect(sortId, 'name');
     expect(direction, AppEntitySortDirection.ascending);
+    expect(queries, ['Alpha']);
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -128,6 +131,13 @@ void main() {
     expect(receivedFilters, {'status': {'active'}});
     expect(sortId, 'name');
     expect(direction, AppEntitySortDirection.ascending);
+    expect(queries, ['Alpha', '']);
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(queries, ['Alpha', '']);
   });
 
   testWidgets('closing before debounce cancels pending search and sends reset', (
