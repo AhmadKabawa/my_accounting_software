@@ -338,7 +338,8 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Alpha');
     await tester.pump(const Duration(milliseconds: 350));
     expect(queries, ['Alpha']);
-    await tester.dragFrom(const Offset(1200, 800), const Offset(0, -1100));
+    scrollController.jumpTo(scrollController.position.maxScrollExtent);
+    await tester.pump();
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey<String>('app-entity-picker-panel')),
