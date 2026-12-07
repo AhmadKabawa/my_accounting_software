@@ -83,6 +83,11 @@ void main() {
     Localization.load(
       const Locale('en'),
       translations: Translations({
+        'common.cancel': 'Cancel',
+        'common.save': 'Save',
+        'template.clearAllFields': 'Clear all fields',
+        'template.restoreOriginalValues': 'Restore original values',
+        'template.closeForm': 'Close form',
         'categories.add': 'Add category',
         'categories.edit': 'Edit category',
         'categories.editorSubtitle': 'Category details',
