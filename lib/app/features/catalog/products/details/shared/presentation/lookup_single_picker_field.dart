@@ -40,6 +40,9 @@ class LookupSinglePickerField extends StatelessWidget {
       value: selectedId == null ? const <int>[] : [selectedId!],
       readOnly: readOnly,
       enabled: enabled,
+      fallbackNames: selectedId == null || selectedName == null
+          ? const <int, String>{}
+          : {selectedId!: selectedName!},
       onChanged: (ids) {
         if (ids.isEmpty) {
           onChanged(null);

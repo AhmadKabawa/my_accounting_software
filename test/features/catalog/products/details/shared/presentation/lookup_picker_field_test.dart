@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart';
@@ -23,75 +23,6 @@ LookupPickerCubit _cubit(FakeCatalogApiClient api) {
     getLookup: GetCatalogLookupUseCase(repository),
     kind: CatalogLookupKind.brands,
   );
-
-  testWidgets('hides quick-add when the user has no master-data permission', (
-    tester,
-  ) async {
-    await sl.reset();
-    setScreenSize(tester, const Size(600, 900));
-    final cubit = _cubit(FakeCatalogApiClient());
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: LookupPickerField(
-            spec: LookupFieldSpecs.brand,
-            cubit: cubit,
-            value: const [],
-            readOnly: false,
-            onChanged: (_) {},
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'New brand');
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add brand: New brand'), findsNothing);
-    expect(find.byTooltip('Add brand'), findsNothing);
-    await cubit.close();
-    await sl.reset();
-  });
-
-  testWidgets('hides quick-add for read-only and disabled fields', (
-    tester,
-  ) async {
-    await sl.reset();
-    setScreenSize(tester, const Size(600, 900));
-    final cubit = _cubit(FakeCatalogApiClient());
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: Column(
-            children: [
-              LookupPickerField(
-                spec: LookupFieldSpecs.brand,
-                cubit: cubit,
-                value: const [],
-                readOnly: true,
-                onChanged: (_) {},
-              ),
-              LookupPickerField(
-                spec: LookupFieldSpecs.brand,
-                cubit: cubit,
-                value: const [],
-                readOnly: false,
-                enabled: false,
-                onChanged: (_) {},
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    expect(find.byType(LookupPickerField), findsNWidgets(2));
-    await cubit.close();
-    await sl.reset();
-  });
-
 }
 
 void main() {
@@ -107,6 +38,7 @@ void main() {
         {'id': 1, 'name': 'Known brand', 'slug': 'known'},
       ];
     final cubit = _cubit(api);
+    addTearDown(cubit.close);
     await cubit.load();
 
     api.rows = [
@@ -134,7 +66,7 @@ void main() {
 
     expect(find.text('Known brand'), findsOneWidget);
     expect(find.text('Fallback brand'), findsNothing);
-    await cubit.close();
+    expect(find.text('1'), findsNothing);
   });
 
   testWidgets('selected name falls back to fallbackNames when not known', (
@@ -142,6 +74,7 @@ void main() {
   ) async {
     setScreenSize(tester, const Size(600, 900));
     final cubit = _cubit(FakeCatalogApiClient());
+    addTearDown(cubit.close);
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
@@ -161,7 +94,6 @@ void main() {
 
     expect(find.text('Fallback brand'), findsOneWidget);
     expect(find.text('77'), findsNothing);
-    await cubit.close();
   });
 
   testWidgets('unknown selected ID displays noValue and never the numeric ID', (
@@ -169,6 +101,7 @@ void main() {
   ) async {
     setScreenSize(tester, const Size(600, 900));
     final cubit = _cubit(FakeCatalogApiClient());
+    addTearDown(cubit.close);
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
@@ -187,6 +120,74 @@ void main() {
 
     expect(find.text(CommonKeys.noValue.en), findsOneWidget);
     expect(find.text('999'), findsNothing);
-    await cubit.close();
+  });
+
+  testWidgets('hides quick-add when the user has no master-data permission', (
+    tester,
+  ) async {
+    await sl.reset();
+    addTearDown(sl.reset);
+    setScreenSize(tester, const Size(600, 900));
+    final cubit = _cubit(FakeCatalogApiClient());
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: LookupPickerField(
+            spec: LookupFieldSpecs.brand,
+            cubit: cubit,
+            value: const [],
+            readOnly: false,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'New brand');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add brand: New brand'), findsNothing);
+    expect(find.byTooltip('Add brand'), findsNothing);
+  });
+
+  testWidgets('read-only and disabled fields do not expose quick-add', (
+    tester,
+  ) async {
+    await sl.reset();
+    addTearDown(sl.reset);
+    setScreenSize(tester, const Size(600, 900));
+    final cubit = _cubit(FakeCatalogApiClient());
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              LookupPickerField(
+                spec: LookupFieldSpecs.brand,
+                cubit: cubit,
+                value: const [],
+                readOnly: true,
+                onChanged: (_) {},
+              ),
+              LookupPickerField(
+                spec: LookupFieldSpecs.brand,
+                cubit: cubit,
+                value: const [],
+                readOnly: false,
+                enabled: false,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(LookupPickerField), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
   });
 }
