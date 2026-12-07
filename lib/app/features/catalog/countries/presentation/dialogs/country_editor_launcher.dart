@@ -6,11 +6,12 @@ import 'package:accounting_software/app/features/catalog/countries/domain/entity
 import 'package:accounting_software/app/features/catalog/countries/presentation/cubit/country_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/countries/presentation/dialogs/country_editor_dialog.dart';
 
-Future<int?> showCountryEditor(BuildContext context, {Country? country}) =>
+Future<int?> showCountryEditor(BuildContext context, {
+  String? initialName,Country? country}) =>
     showAppFormDialog<int>(
       context,
       (_) => BlocProvider(
         create: (_) => sl<CountryFormCubit>(),
-        child: CountryEditorDialog(country: country),
+        child: CountryEditorDialog(country: country, initialName: initialName),
       ),
     );
