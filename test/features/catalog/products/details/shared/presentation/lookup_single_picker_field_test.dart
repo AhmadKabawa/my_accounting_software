@@ -32,7 +32,7 @@ void main() {
     final api = FakeCatalogApiClient()
       ..totalCount = 1
       ..rows = [
-        {'id': 7, 'name': 'Resolved brand', 'slug': 'resolved'},
+        {'id': 8, 'name': 'Resolved brand', 'slug': 'resolved'},
       ];
     final cubit = _cubit(api);
     addTearDown(cubit.close);
