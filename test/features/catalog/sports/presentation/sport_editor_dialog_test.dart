@@ -58,7 +58,10 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showSportEditor(context, initialName: '  Running  '),
+              onPressed: () => showSportEditor(
+                context,
+                initialName: '  Running  ',
+              ),
               child: const Text('Open'),
             ),
           ),
