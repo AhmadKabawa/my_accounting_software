@@ -75,3 +75,16 @@
 - C1/C2: `7fbbae75`, `21d0f0bb`
 - C3: `983bfdc9`
 - C4/C5/C6: `7adc8cbc`
+
+
+## WP2 — الاسم الأولي لمحررات Quick Create
+
+الحالة: تنفيذ أولي للكود؛ اختبارات المحررات الـ14 واختبار تغطية كل handlers وCI ما زالت قيد الاستكمال.
+
+- أضيف تمرير `initialName` إلى handlers الخمسة عشر في `AppQuickCreateLauncher`، بما فيها الأنواع المحلية والمقسّمة من الخادم.
+- أضيف استقبال `initialName` إلى محررات product type وcategory وcolor وcountry وgender وunit وage group وseason وcollection وsport وtag وmaterial وfabric type وcare instruction. محرر brand كان يستقبل الاسم مسبقاً.
+- قيمة الاسم المسبق تُقصّ المسافات الخارجية، وتُستخدم فقط كقيمة إنشاء افتراضية عند غياب الكيان الحالي؛ قيم edit/seed الموجودة لها الأولوية.
+- أُصلح اشتقاق slug عند فتح محرر brand، وأُضيف اشتقاق slug للـtag. محرر category يمرر الاسم المسبق إلى CategoryFormCubit حتى تتطابق قيمة الحقل وحالة الحفظ والـslug.
+- مراجعة D9: `CrudEditorDialog` يفعّل الحفظ عندما لا يكون مشغولاً (`saveEnabled: !busy`) ولا يشترط dirty؛ التحقق من الحقول يتم عند الضغط على الحفظ. لم يظهر مبرر لتعديل Core المشترك.
+- الاختبارات المطلوبة المتبقية: تغطية trim/edit-isolation/derived-fields/save لكل محرر، واختبار أن جميع `QuickCreateKind.values` تمرر `initialName` إلى handler الصحيح.
+- لا توجد تغييرات backend أو database أو packages، ولا تغييرات في WP3/WP4.
