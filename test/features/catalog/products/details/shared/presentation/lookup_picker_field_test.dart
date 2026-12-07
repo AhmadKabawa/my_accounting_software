@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -23,6 +32,48 @@ LookupPickerCubit _cubit(FakeCatalogApiClient api) {
     getLookup: GetCatalogLookupUseCase(repository),
     kind: CatalogLookupKind.brands,
   );
+}
+
+
+class _AccessRepository implements AccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
+    AccessSnapshot(
+      userId: 'test-user',
+      username: 'Test',
+      email: null,
+      isSuperAdmin: false,
+      roles: const [],
+      permissions: {Permissions.masterData.manage},
+      branches: const [
+        AccessBranch(
+          id: 1,
+          code: 'MAIN',
+          name: 'Main',
+          canView: true,
+          canOperate: true,
+        ),
+      ],
+      warehouses: const [],
+      posTerminals: const [],
+    ),
+  );
+}
+
+class _QuickCreateLauncher implements QuickCreateLauncher {
+  @override
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async =>
+      null;
+}
+
+Future<AccessCubit> _grantMasterDataPermission() async {
+  final access = AccessCubit(
+    getMyAccess: GetMyAccessUseCase(_AccessRepository()),
+  );
+  await access.load();
+  sl.registerSingleton<AccessCubit>(access);
+  sl.registerSingleton<QuickCreateLauncher>(_QuickCreateLauncher());
+  return access;
 }
 
 void main() {
@@ -190,4 +241,84 @@ void main() {
     expect(find.byType(LookupPickerField), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('shows quick-add button and add row when permission is granted', (
+    tester,
+  ) async {
+    await sl.reset();
+    final access = await _grantMasterDataPermission();
+    addTearDown(() async {
+      await access.close();
+      await sl.reset();
+    });
+    setScreenSize(tester, const Size(600, 900));
+    final cubit = _cubit(FakeCatalogApiClient());
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: LookupPickerField(
+            spec: LookupFieldSpecs.brand,
+            cubit: cubit,
+            value: const [],
+            readOnly: false,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Add brand'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'New brand');
+    await tester.pumpAndSettle();
+    expect(find.text('Add brand: New brand'), findsOneWidget);
+  });
+
+  testWidgets('does not pass quick-add permission for read-only or disabled fields', (
+    tester,
+  ) async {
+    await sl.reset();
+    final access = await _grantMasterDataPermission();
+    addTearDown(() async {
+      await access.close();
+      await sl.reset();
+    });
+    setScreenSize(tester, const Size(600, 900));
+    final cubit = _cubit(FakeCatalogApiClient());
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              LookupPickerField(
+                spec: LookupFieldSpecs.brand,
+                cubit: cubit,
+                value: const [],
+                readOnly: true,
+                onChanged: (_) {},
+              ),
+              LookupPickerField(
+                spec: LookupFieldSpecs.brand,
+                cubit: cubit,
+                value: const [],
+                readOnly: false,
+                enabled: false,
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final pickers = tester.widgetList<AppEntityPicker<int>>(
+      find.byType(AppEntityPicker<int>),
+    );
+    expect(pickers, hasLength(2));
+    expect(pickers.every((picker) => !picker.canQuickAdd), isTrue);
+  });
+
 }
