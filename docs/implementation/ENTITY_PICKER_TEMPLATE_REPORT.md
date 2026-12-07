@@ -75,3 +75,26 @@
 - C1/C2: `7fbbae75`, `21d0f0bb`
 - C3: `983bfdc9`
 - C4/C5/C6: `7adc8cbc`
+
+
+## WP4 — الحارس والاتساق والوثيقة
+
+الحالة: **قيد التنفيذ؛ تدقيق الحارس الأولي واختبارات العقود أُضيفت، ولم يُتحقق CI بعد**.
+
+### ما نُفّذ
+- استبدال استثناءات المجلدات في `lookup_picker_template_guard_test.dart` بخريطة مسارات دقيقة وأسباب مكتوبة، مع اختبار يمنع بقاء مسار قديم في القائمة بعد زوال استخدام `AppEntityPicker<`.
+- أُضيف اختبار عقد يمر على أنواع `CatalogLookupKind` الخمسة عشر ويتحقق من التحويل إلى `QuickCreateKind` وصلاحية `masterdata.manage`.
+- أُضيف اختبار لمصدر lookup يثبت وجود عقود select/order/code column والتحويلات الخاصة بـslug وsymbol وsort_order.
+- أُضيف مسح أولي لمصادر CRUD بحثاً عن endpoint لكل جدول، مع التحقق من عمود الرمز وsort_order حيث يستخدمه lookup. أي جدول لا يُعثر على مصدره سيظهر صراحةً في فشل الاختبار ليُوثّق كفجوة بدلاً من ادعاء الاتساق.
+- تحديث `docs/ui/selection-components.md`: توثيق `LookupSinglePickerField` و`copyWith` و`loadErrorFallbackKey` ووصفة `initialName`، وإزالة `AppChipSelect` من قائمة الحذف المرشحة.
+
+### الملفات
+- `test/architecture/lookup_picker_template_guard_test.dart`
+- `test/architecture/catalog_lookup_kind_consistency_test.dart` (جديد)
+- `docs/ui/selection-components.md`
+
+### ما لم يُتحقق منه
+- قائمة الاستثناءات الدقيقة حالياً تتضمن ملفات التصنيفات المعروفة فقط؛ يجب أن يحدد CI أي استخدامات مباشرة إضافية في الألوان والمقاسات والخصائص وsheets حتى تُضاف بمساراتها الدقيقة وأسباب D11.
+- لم يُثبت بعد أن جميع CRUD datasources تعرض endpoint حرفياً أو تضم أعمدة الرمز/الترتيب؛ الاختبار سيحدد الملفات غير القابلة للكشف.
+- لم يُشغّل CI بعد هذه التغييرات؛ لا أدّعي نجاح التنسيق أو الاختبارات.
+- لم يُفتح PR بعد.
