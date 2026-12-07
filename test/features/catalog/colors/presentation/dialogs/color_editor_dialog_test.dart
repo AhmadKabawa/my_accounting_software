@@ -77,7 +77,6 @@ Future<void> _tapSave(WidgetTester tester) async {
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-
   testWidgets('color editor trims quick-create name', (tester) async {
     await _pumpEditor(
       tester,
