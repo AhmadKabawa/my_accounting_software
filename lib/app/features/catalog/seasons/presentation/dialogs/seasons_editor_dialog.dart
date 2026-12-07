@@ -14,11 +14,7 @@ import 'package:accounting_software/app/features/catalog/seasons/presentation/se
 import 'package:accounting_software/app/features/catalog/seasons/presentation/widgets/season_field_validators.dart';
 
 class SeasonEditorDialog extends StatefulWidget {
-  const SeasonEditorDialog({
-    super.key,
-    this.item,
-    this.initialName,
-  });
+  const SeasonEditorDialog({super.key, this.item, this.initialName});
   final String? initialName;
   final CatalogSeason? item;
   @override
