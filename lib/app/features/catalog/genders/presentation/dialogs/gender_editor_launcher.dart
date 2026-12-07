@@ -10,8 +10,7 @@ Future<int?> showGenderEditor(
   BuildContext context, {
   String? initialName,
   Gender? gender,
-}) =>
-    showAppFormDialog<int>(
+}) => showAppFormDialog<int>(
       context,
       (_) => BlocProvider(
         create: (_) => sl<GenderFormCubit>(),
