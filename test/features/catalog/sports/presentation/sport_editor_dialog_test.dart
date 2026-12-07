@@ -58,7 +58,7 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showSportEditor(context),
+              onPressed: () => showSportEditor(context, initialName: '  Running  '),
               child: const Text('Open'),
             ),
           ),
@@ -69,7 +69,10 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text(SportsKeys.active.en), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).at(0), 'Running');
+    expect(
+      tester.widget<TextFormField>(find.byType(TextFormField).at(0)).controller!.text,
+      'Running',
+    );
     await tester.enterText(find.byType(TextFormField).at(1), 'RUNNING');
     await tester.tap(find.byType(Switch).first);
     await tester.tap(find.text(SportsKeys.save.en).last);
