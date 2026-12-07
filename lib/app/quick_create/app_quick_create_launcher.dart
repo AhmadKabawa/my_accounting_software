@@ -41,33 +41,33 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
   static final Map<QuickCreateKind, QuickCreateDialogHandler> _defaultHandlers =
       {
         QuickCreateKind.productType: (context, initialName) =>
-            showProductTypeEditor(context),
+            showProductTypeEditor(context, initialName: initialName),
         QuickCreateKind.brand: (context, initialName) =>
             showBrandEditor(context, initialName: initialName),
         QuickCreateKind.category: (context, initialName) =>
-            showCategoryEditor(context),
+            showCategoryEditor(context, initialName: initialName),
         QuickCreateKind.color: (context, initialName) =>
-            showColorEditor(context),
+            showColorEditor(context, initialName: initialName),
         QuickCreateKind.country: (context, initialName) =>
-            showCountryEditor(context),
+            showCountryEditor(context, initialName: initialName),
         QuickCreateKind.gender: (context, initialName) =>
-            showGenderEditor(context),
-        QuickCreateKind.unit: (context, initialName) => showUnitEditor(context),
+            showGenderEditor(context, initialName: initialName),
+        QuickCreateKind.unit: (context, initialName) => showUnitEditor(context, initialName: initialName),
         QuickCreateKind.ageGroup: (context, initialName) =>
-            showAgeGroupEditor(context),
+            showAgeGroupEditor(context, initialName: initialName),
         QuickCreateKind.season: (context, initialName) =>
-            showSeasonEditor(context),
+            showSeasonEditor(context, initialName: initialName),
         QuickCreateKind.collection: (context, initialName) =>
-            showCollectionEditor(context),
+            showCollectionEditor(context, initialName: initialName),
         QuickCreateKind.sport: (context, initialName) =>
-            showSportEditor(context),
-        QuickCreateKind.tag: (context, initialName) => showTagEditor(context),
+            showSportEditor(context, initialName: initialName),
+        QuickCreateKind.tag: (context, initialName) => showTagEditor(context, initialName: initialName),
         QuickCreateKind.material: (context, initialName) =>
-            showMaterialEditor(context),
+            showMaterialEditor(context, initialName: initialName),
         QuickCreateKind.fabricType: (context, initialName) =>
-            showFabricTypeEditor(context),
+            showFabricTypeEditor(context, initialName: initialName),
         QuickCreateKind.careInstruction: (context, initialName) =>
-            showCareInstructionEditor(context),
+            showCareInstructionEditor(context, initialName: initialName),
       };
 
   static bool hasDefaultHandlerFor(QuickCreateKind kind) =>
