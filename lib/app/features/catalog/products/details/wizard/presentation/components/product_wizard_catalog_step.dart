@@ -8,11 +8,19 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+
+typedef WizardQuickAddBuilder =
+    AppEntityQuickAdd<int>? Function(
+      CatalogLookupKind kind,
+      LookupPickerCubit cubit,
+    );
 
 class ProductWizardCatalogStep extends StatelessWidget {
   const ProductWizardCatalogStep({
@@ -248,105 +256,17 @@ class ProductWizardCatalogStep extends StatelessWidget {
       SizedBox(height: context.ui.spacing.lg),
       AppText(ProductWizardKeys.genders, type: AppTextType.titleSmall),
       SizedBox(height: context.ui.spacing.xs),
-      BlocBuilder<LookupPickerCubit, LookupPickerState>(
-        bloc: genders,
-        builder: (context, lookupState) {
-          if (lookupState.status == LookupPickerStatus.loading &&
-              lookupState.items.isEmpty) {
-            return const AppSkeleton.tableRow(columns: 3);
-          }
-          final genderOptions = <int, CatalogLookup>{
-            for (final item in lookupState.items) item.id: item,
-          };
-          final genderQuickAdd = quickAdd(CatalogLookupKind.genders, genders);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppEntityPicker<int>(
-                options: [
-                  for (final item in genderOptions.values)
-                    AppEntityOption<int>(
-                      value: item.id,
-                      label: item.name,
-                      code: item.code,
-                    ),
-                  for (final id in state.genderIds)
-                    if (!genderOptions.containsKey(id))
-                      AppEntityOption<int>(value: id, label: '$id'),
-                ],
-                selectionMode: AppEntitySelectionMode.multi,
-                selected: state.genderIds.toList(growable: false),
-                label: ProductWizardKeys.genders.tr(context: context),
-                enabled: !state.isBusy,
-                clearable: true,
-                isLoading:
-                    lookupState.status == LookupPickerStatus.loading ||
-                    lookupState.status == LookupPickerStatus.loadingMore,
-                loadError: lookupState.status == LookupPickerStatus.error
-                    ? (lookupState.failure?.messageKey ??
-                              ProductWizardKeys.lookupLoadFailed)
-                          .tr(context: context)
-                    : null,
-                onRetry: state.isBusy ? null : genders.retry,
-                hasMore: lookupState.hasMore,
-                onLoadMore: genders.loadMore,
-                onSearchChanged: genders.searchImmediately,
-                filters: lookupState.hasMore
-                    ? null
-                    : [
-                        AppEntityFilter<int>(
-                          id: 'gender_code',
-                          label: ProductWizardKeys.lookupCodeFilter.tr(
-                            context: context,
-                          ),
-                          values: [
-                            AppEntityFilterValue<int>(
-                              id: 'with_code',
-                              label: ProductWizardKeys.lookupHasCode.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  option.code?.trim().isNotEmpty ?? false,
-                            ),
-                            AppEntityFilterValue<int>(
-                              id: 'without_code',
-                              label: ProductWizardKeys.lookupWithoutCode.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  option.code?.trim().isNotEmpty != true,
-                            ),
-                          ],
-                        ),
-                      ],
-                sorts: lookupState.hasMore
-                    ? null
-                    : [
-                        AppEntitySort<int>(
-                          id: 'gender_name',
-                          label: ProductWizardKeys.lookupSortName.tr(
-                            context: context,
-                          ),
-                          compare: (a, b) => a.label.toLowerCase().compareTo(
-                            b.label.toLowerCase(),
-                          ),
-                        ),
-                        AppEntitySort<int>(
-                          id: 'gender_code',
-                          label: ProductWizardKeys.lookupSortCode.tr(
-                            context: context,
-                          ),
-                          compare: (a, b) => (a.code ?? '')
-                              .toLowerCase()
-                              .compareTo((b.code ?? '').toLowerCase()),
-                        ),
-                      ],
-                quickAdd: genderQuickAdd,
-                onChanged: (values) => wizard.setGenders(values.toSet()),
-              ),
-            ],
-          );
-        },
+      LookupPickerField(
+        spec: LookupFieldSpecs.gender.copyWith(
+          labelKey: ProductWizardKeys.genders,
+          quickAddLabelKey: ProductWizardKeys.addNew,
+        ),
+        value: state.genderIds.toList(),
+        readOnly: false,
+        enabled: !state.isBusy,
+        loadErrorFallbackKey: ProductWizardKeys.lookupLoadFailed,
+        onChanged: (values) => wizard.setGenders(values.toSet()),
+        cubit: genders,
       ),
       SizedBox(height: context.ui.spacing.md),
       AppText(ProductWizardKeys.sizingHint, type: AppTextType.bodySmall),
