@@ -10,8 +10,7 @@ Future<int?> showCountryEditor(
   BuildContext context, {
   String? initialName,
   Country? country,
-}) =>
-    showAppFormDialog<int>(
+}) => showAppFormDialog<int>(
       context,
       (_) => BlocProvider(
         create: (_) => sl<CountryFormCubit>(),
