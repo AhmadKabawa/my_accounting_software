@@ -10,7 +10,8 @@ import 'package:accounting_software/app/features/catalog/countries/presentation/
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 
 class CountryEditorDialog extends StatefulWidget {
-  const CountryEditorDialog({super.key, this.country});
+  const CountryEditorDialog({super.key, this.country, this.initialName});
+  final String? initialName;
   final Country? country;
 
   @override
@@ -33,7 +34,14 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
     _initialActive = item?.isActive ?? true;
     _active = _initialActive;
     _fields = CrudEditorFields(
-      initialValues: {'name': item?.name ?? '', 'code': item?.code ?? ''},
+      initialValues: {
+        'name':
+            item?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
+        'code': item?.code ?? '',
+      },
     );
   }
 
