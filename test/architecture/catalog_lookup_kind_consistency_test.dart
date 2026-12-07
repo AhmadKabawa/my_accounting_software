@@ -92,26 +92,26 @@ void main() {
         );
       }
 
-      expect(source, contains("CatalogLookupKind.brands => 'id,name,slug'"));
+      expect(codeSection, contains("CatalogLookupKind.brands => 'id,name,slug'"));
       expect(
-        source,
+        codeSection,
         contains(
           "CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order'",
         ),
       );
       expect(
-        source,
+        codeSection,
         contains("CatalogLookupKind.units => 'id,name,symbol,unit_type'"),
       );
       expect(
-        source,
+        codeSection,
         contains(
           "CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug'",
         ),
       );
-      expect(source, contains("CatalogLookupKind.units => 'symbol'"));
-      expect(source, contains("_ => 'code'"));
-      expect(source, contains('sort_order.asc.nullslast,name.asc,id.asc'));
+      expect(codeSection, contains("CatalogLookupKind.units => 'symbol'"));
+      expect(codeSection, contains("_ => 'code'"));
+      expect(orderSection, contains('sort_order.asc.nullslast,name.asc,id.asc'));
     },
   );
 
