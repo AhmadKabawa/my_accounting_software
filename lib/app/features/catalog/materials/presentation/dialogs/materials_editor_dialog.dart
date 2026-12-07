@@ -48,7 +48,11 @@ class _MaterialEditorDialogState extends State<MaterialEditorDialog> {
     _selectedType = _initialType;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': item?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            item?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': item?.code ?? '',
         'description': item?.description ?? '',
       },
