@@ -7,7 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
-  test('local lookup searches code and applies sort_order then name', () async {
+  test('local lookup loads all rows with sort_order ordering', () async {
     final api = FakeCatalogApiClient()
       ..rows = [
         {'id': 3, 'name': 'Shirts', 'code': 'TS', 'sort_order': 2},
@@ -18,18 +18,21 @@ void main() {
       CatalogLookupRemoteDataSourceImpl(api),
     );
 
-    final result = await repository.searchLookup(
+    final result = await repository.getLookup(
       CatalogLookupKind.productTypes,
-      const LookupQuery(search: 'TS', pageSize: 1),
     );
 
-    result.fold((failure) => fail('Unexpected failure: $failure'), (page) {
-      expect(page.items, const [
+    result.fold((failure) => fail('Unexpected failure: $failure'), (items) {
+      expect(items, const [
         CatalogLookup(id: 3, name: 'Shirts', code: 'TS', sortOrder: 2),
+        CatalogLookup(id: 2, name: 'Shoes', code: 'SH', sortOrder: 1),
+        CatalogLookup(id: 1, name: 'Trousers', code: 'TR', sortOrder: 2),
       ]);
-      expect(page.totalCount, 1);
-      expect(page.hasMore, isFalse);
     });
+    expect(
+      api.lastRequest.query['order'],
+      'sort_order.asc.nullslast,name.asc,id.asc',
+    );
   });
 
   test('server lookup returns a paged result and stable ordering', () async {
