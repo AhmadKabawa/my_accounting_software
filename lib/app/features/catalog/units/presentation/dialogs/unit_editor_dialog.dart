@@ -14,7 +14,10 @@ import 'package:accounting_software/app/features/catalog/units/presentation/dial
 import 'package:accounting_software/app/features/catalog/units/presentation/localization/units_keys.dart';
 
 class UnitEditorDialog extends StatefulWidget {
-  const UnitEditorDialog({super.key, this.unit  this.initialName,
+  const UnitEditorDialog({
+    super.key,
+    this.unit,
+    this.initialName,
   });
   final String? initialName;
   final CatalogUnit? unit;
