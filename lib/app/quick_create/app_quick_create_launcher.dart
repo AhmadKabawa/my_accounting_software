@@ -52,7 +52,8 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
             showCountryEditor(context, initialName: initialName),
         QuickCreateKind.gender: (context, initialName) =>
             showGenderEditor(context, initialName: initialName),
-        QuickCreateKind.unit: (context, initialName) => showUnitEditor(context, initialName: initialName),
+        QuickCreateKind.unit: (context, initialName) =>
+            showUnitEditor(context, initialName: initialName),
         QuickCreateKind.ageGroup: (context, initialName) =>
             showAgeGroupEditor(context, initialName: initialName),
         QuickCreateKind.season: (context, initialName) =>
