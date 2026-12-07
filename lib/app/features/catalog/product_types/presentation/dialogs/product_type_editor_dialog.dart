@@ -18,8 +18,8 @@ class ProductTypeEditorDialog extends StatefulWidget {
     super.key,
     this.productType,
     this.duplicate = false,
-  ,
-    this.initialName});
+    this.initialName,
+  });
 
   final ProductType? productType;
   final bool duplicate;
