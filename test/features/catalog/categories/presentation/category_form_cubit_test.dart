@@ -61,9 +61,7 @@ void main() {
   });
 
 
-  testWidgets('quick-create name initializes category state and slug', (
-    tester,
-  ) async {
+  testWidgets('category quick-create sets name and slug', (tester) async {
     final cubit = _cubit(FakeCategoriesRepository());
     await tester.pumpWidget(
       MaterialApp(
@@ -85,9 +83,7 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('quick-create name does not override an existing category', (
-    tester,
-  ) async {
+  testWidgets('category edit ignores quick-create name', (tester) async {
     final category = _category(2, name: 'Existing Category');
     final cubit = _cubit(
       FakeCategoriesRepository(categories: [category]),
