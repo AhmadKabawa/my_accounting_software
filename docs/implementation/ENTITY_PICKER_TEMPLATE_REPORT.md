@@ -147,3 +147,8 @@
 - تشغيل WP2 السابق على الفرع القديم كشف إخفاقات تابعة لنسخة WP1 القديمة: اختبار الحدود بسبب استيراد ProductBasicKeys من basic، واختبار local lookup الذي استدعى searchLookup لنوع محلي، واختبار quick-add دون تسجيل AccessCubit. تغييرات WP1 المدمجة تعالج هذه النقاط.
 - اختبار category initialName كان يفشل بسبب غياب ترجمات عناوين وأزرار CrudEditorDialog في Localization test fixture؛ أضيفت مفاتيح categories.add/edit/editorSubtitle/save/cancel/title إلى fixture. يلزم CI جديد للتحقق.
 - لم تكتمل اختبارات المحررات العشرة التي لا تملك اختبارات سلوكية مخصصة بعد؛ WP2 ما زال غير مغلق.
+
+تحديث اختبار التصنيف في WP2:
+- بقي فشل اختباري initialName للتصنيف بعد إضافة مفاتيح الترجمة، واتضح من CI أن الاختبار كان يركّب `CategoryEditorDialog` مباشرة داخل `Scaffold` بدلاً من فتحه عبر `showAppFormDialog`؛ لذلك كان يختبر layout غير مدعوم وينتج overflow ضخم.
+- أُضيف helper يفتح المحرر عبر `showAppFormDialog` الحقيقي، مع الإبقاء على assertions للاسم والـslug في الإنشاء وعدم تأثير initialName في التعديل.
+- يلزم تشغيل CI جديد للتحقق من إصلاح الاختبار.
