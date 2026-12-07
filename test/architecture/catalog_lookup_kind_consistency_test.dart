@@ -1,0 +1,113 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
+import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_add_coordinator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create_permissions.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+
+void main() {
+  test('all catalog lookups map to a quick-create kind and master-data permission', () {
+    final kinds = CatalogLookupKind.values;
+    expect(kinds, hasLength(15));
+    expect(kinds.map((kind) => kind.table).toSet(), hasLength(kinds.length));
+
+    for (final kind in kinds) {
+      final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
+      expect(QuickCreateKind.values, contains(quickKind), reason: kind.name);
+      expect(
+        QuickCreatePermissions.permissionFor(quickKind),
+        Permissions.masterData.manage,
+        reason: kind.name,
+      );
+    }
+  });
+
+  test('lookup datasource defines select, code projection and ordering per kind', () {
+    final source = File(
+      '${Directory.current.path}/lib/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart',
+    ).readAsStringSync();
+
+    expect(source, contains("AppEndpoint('/rest/v1/${kind.table}')"));
+    expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
+    expect(source, contains('String _orderFor(CatalogLookupKind kind'));
+    expect(source, contains('String _codeColumn(CatalogLookupKind kind)'));
+
+    for (final kind in CatalogLookupKind.values) {
+      expect(
+        source,
+        contains('CatalogLookupKind.${kind.name}'),
+        reason: '${kind.name} must be covered by the lookup query contract',
+      );
+    }
+
+    expect(source, contains('CatalogLookupKind.brands => \'id,name,slug\''));
+    expect(source, contains('CatalogLookupKind.categories => \'id,name,slug,parent_id,sort_order\''));
+    expect(source, contains('CatalogLookupKind.units => \'id,name,symbol,unit_type\''));
+    expect(source, contains('CatalogLookupKind.brands || CatalogLookupKind.categories => \'slug\''));
+    expect(source, contains('CatalogLookupKind.units => \'symbol\''));
+    expect(source, contains('_ => \'code\''));
+    expect(source, contains('sort_order.asc.nullslast,name.asc,id.asc'));
+  });
+
+  test('CRUD datasource endpoints are discoverable for each catalog lookup', () {
+    final featureRoot = Directory(
+      '${Directory.current.path}/lib/app/features/catalog',
+    );
+    final files = featureRoot
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .where((file) => !file.path.endsWith('catalog_lookup_remote_data_source.dart'))
+        .toList(growable: false);
+
+    final missing = <String>[];
+    for (final kind in CatalogLookupKind.values) {
+      final endpoint = "'/rest/v1/${kind.table}'";
+      final matches = files.where((file) {
+        return file.readAsStringSync().contains(endpoint);
+      }).toList(growable: false);
+      if (matches.isEmpty) {
+        missing.add(kind.name);
+        continue;
+      }
+
+      final expectedCodeColumn = switch (kind) {
+        CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
+        CatalogLookupKind.units => 'symbol',
+        _ => 'code',
+      };
+      for (final file in matches) {
+        final body = file.readAsStringSync();
+        expect(
+          body,
+          contains(expectedCodeColumn),
+          reason: '${file.path} should project lookup code column $expectedCodeColumn',
+        );
+        if (const {
+          CatalogLookupKind.productTypes,
+          CatalogLookupKind.categories,
+          CatalogLookupKind.colors,
+          CatalogLookupKind.ageGroups,
+          CatalogLookupKind.sports,
+          CatalogLookupKind.careInstructions,
+          CatalogLookupKind.genders,
+        }.contains(kind)) {
+          expect(
+            body,
+            contains('sort_order'),
+            reason: '${file.path} should retain sort_order for ${kind.name}',
+          );
+        }
+      }
+    }
+
+    expect(
+      missing,
+      isEmpty,
+      reason:
+          'CRUD datasource endpoint could not be located for: ${missing.join(', ')}. Record unresolved files/paths in ENTITY_PICKER_TEMPLATE_REPORT.md.',
+    );
+  });
+}
