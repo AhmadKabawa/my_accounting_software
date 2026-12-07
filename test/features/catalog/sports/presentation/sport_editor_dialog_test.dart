@@ -70,7 +70,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(SportsKeys.active.en), findsOneWidget);
     expect(
-      tester.widget<TextFormField>(find.byType(TextFormField).at(0)).controller!.text,
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(0))
+          .controller!
+          .text,
       'Running',
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'RUNNING');
