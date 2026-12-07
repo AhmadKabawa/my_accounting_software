@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/age_groups/presentation
 
 Future<int?> showAgeGroupEditor(
   BuildContext context, {
+  String? initialName,
   AgeGroup? ageGroup,
   List<AgeGroup> existingGroups = const [],
 }) => showAppFormDialog<int>(
@@ -17,6 +18,7 @@ Future<int?> showAgeGroupEditor(
     child: AgeGroupEditorDialog(
       ageGroup: ageGroup,
       existingGroups: existingGroups,
+      initialName: initialName,
     ),
   ),
 );
