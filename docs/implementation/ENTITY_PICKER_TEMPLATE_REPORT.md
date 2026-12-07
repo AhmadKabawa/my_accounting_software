@@ -167,4 +167,4 @@
 ### Final WP3 verification — 2026-12-07
 - PR #113 head `603cf87726ce022f622c156ec0bd71b90943c744` passed CI run #5498: Dart format, Flutter analyze, all three full-test shards, and the CI gate.
 - The legacy wrapper consumer audit passed before deletion; `BasicLookupField`, `BasicBrandField`, and `BasicProductTypeField` were then deleted.
-- The passing run #5498 includes the wrapper deletions and the report update. No remaining WP3 CI failure is known.
+- Run #5498 includes the wrapper deletions and passed before this report-only verification note; the latest commit changes documentation only. No remaining WP3 code CI failure is known.
