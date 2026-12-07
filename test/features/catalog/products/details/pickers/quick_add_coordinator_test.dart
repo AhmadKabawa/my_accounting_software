@@ -1,6 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
@@ -36,6 +41,39 @@ class _LookupRepository implements CatalogLookupRepository {
     CatalogLookupKind kind,
     LookupQuery query,
   ) async => Right(LookupPage(items: [], totalCount: 0, page: 1, pageSize: 25));
+}
+
+class _AccessRepository implements AccessRepository {
+  @override
+  Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
+    AccessSnapshot(
+      userId: 'test-user',
+      username: 'Test',
+      email: null,
+      isSuperAdmin: false,
+      roles: const [],
+      permissions: {Permissions.masterData.manage},
+      branches: const [
+        AccessBranch(
+          id: 1,
+          code: 'MAIN',
+          name: 'Main',
+          canView: true,
+          canOperate: true,
+        ),
+      ],
+      warehouses: const [],
+      posTerminals: const [],
+    ),
+  );
+}
+
+Future<void> _grantMasterDataPermission() async {
+  final access = AccessCubit(
+    getMyAccess: GetMyAccessUseCase(_AccessRepository()),
+  );
+  await access.load();
+  sl.registerSingleton<AccessCubit>(access);
 }
 
 void main() {
@@ -119,6 +157,7 @@ void main() {
         return 12;
       }),
     );
+    await _grantMasterDataPermission();
     final repository = _LookupRepository();
     final cubit = LookupPickerCubit(
       kind: CatalogLookupKind.countries,

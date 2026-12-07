@@ -1,246 +1,183 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
+import 'package:accounting_software/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/data/repositories/catalog_lookup_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import '../../../support/fake_catalog_api_client.dart';
+
+LookupPickerCubit _createCubit(
+  FakeCatalogApiClient api,
+  CatalogLookupKind kind, {
+  Set<int> selectedIds = const {},
+}) {
+  final repository = CatalogLookupRepositoryImpl(
+    CatalogLookupRemoteDataSourceImpl(api),
+  );
+  return LookupPickerCubit(
+    searchLookup: SearchCatalogLookupUseCase(repository),
+    getLookup: GetCatalogLookupUseCase(repository),
+    kind: kind,
+    selectedIds: selectedIds,
+  );
+}
 
 void main() {
-  test('loads results and retains selected IDs across refresh', () async {
-    final repository = _LookupRepository()
-      ..allItems = const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')];
-    final cubit = LookupPickerCubit(
-      searchLookup: SearchCatalogLookupUseCase(repository),
-      getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.productTypes,
-      selectedIds: {9},
-    );
-
-    await cubit.load();
-    expect(cubit.state.status, LookupPickerStatus.content);
-    expect(cubit.state.items, const [
-      CatalogLookup(id: 1, name: 'Shoes', code: 'SH'),
-    ]);
-    expect(cubit.state.selectedIds, {9});
-
-    cubit.setSelected({1, 9});
-    await cubit.refresh();
-    expect(cubit.state.selectedIds, {1, 9});
-    await cubit.close();
-  });
-
-  test('debounces query changes and only fetches the latest value', () async {
-    final repository = _LookupRepository()
-      ..allItems = const [CatalogLookup(id: 1, name: 'Shoes', code: 'SH')];
-    final cubit = LookupPickerCubit(
-      searchLookup: SearchCatalogLookupUseCase(repository),
-      getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.productTypes,
-    );
-
-    cubit.search('s');
-    cubit.search('sh');
-    expect(repository.searchCalls, 0);
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    expect(repository.searchCalls, 0);
-    expect(cubit.state.items, const [
-      CatalogLookup(id: 1, name: 'Shoes', code: 'SH'),
-    ]);
-    await cubit.close();
-  });
-
-  test('appends pages without losing the selection', () async {
-    final repository = _LookupRepository()..totalCount = 26;
-    final cubit = LookupPickerCubit(
-      searchLookup: SearchCatalogLookupUseCase(repository),
-      getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.categories,
-    );
-
-    await cubit.load();
-    cubit.setSelected({1});
-    expect(cubit.state.hasMore, isTrue);
-    await cubit.loadMore();
-    expect(cubit.state.items.map((item) => item.id), [1, 2]);
-    expect(cubit.state.selectedIds, {1});
-    expect(cubit.state.hasMore, isFalse);
-    await cubit.close();
-  });
-
   test(
-    'applies active-only and parent filters without dropping selections',
+    'local genders load their code and sort_order from the real datasource',
     () async {
-      final repository = _LookupRepository();
-      final cubit = LookupPickerCubit(
-        searchLookup: SearchCatalogLookupUseCase(repository),
-        getLookup: GetCatalogLookupUseCase(repository),
-        kind: CatalogLookupKind.categories,
-        selectedIds: {7},
-      );
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {'id': 2, 'name': 'Women', 'code': 'W', 'sort_order': 2},
+          {'id': 1, 'name': 'Men', 'code': 'M', 'sort_order': 1},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.genders);
+      await cubit.load();
 
-      await cubit.setActiveOnly(false);
-      await cubit.setParentId(4);
-      expect(repository.queries.last.activeOnly, isFalse);
-      expect(repository.queries.last.parentId, 4);
-      expect(cubit.state.selectedIds, {7});
-      await cubit.setParentId(null);
-      expect(repository.queries.last.parentId, isNull);
-      expect(cubit.state.selectedIds, {7});
-      await cubit.close();
-    },
-  );
-
-  test('loads a newly created item outside the current server page', () async {
-    final repository = _LookupRepository()
-      ..totalCount = 30
-      ..allItems = const [
-        CatalogLookup(id: 1, name: 'First page item'),
-        CatalogLookup(id: 29, name: 'Newly created item'),
-      ];
-    final cubit = LookupPickerCubit(
-      searchLookup: SearchCatalogLookupUseCase(repository),
-      getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.categories,
-    );
-
-    await cubit.load();
-    expect(cubit.state.items.map((item) => item.id), [1]);
-
-    final created = await cubit.loadById(29);
-
-    expect(created, const CatalogLookup(id: 29, name: 'Newly created item'));
-    expect(cubit.state.items.map((item) => item.id), [1, 29]);
-    expect(cubit.state.selectedIds, {29});
-    await cubit.close();
-  });
-
-  test('keeps an ID-hydrated local item in cache after refresh', () async {
-    final repository = _LookupRepository()
-      ..allItems = const [CatalogLookup(id: 1, name: 'Existing')];
-    final cubit = LookupPickerCubit(
-      searchLookup: SearchCatalogLookupUseCase(repository),
-      getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.productTypes,
-    );
-
-    await cubit.load();
-    repository.allItems = const [
-      CatalogLookup(id: 1, name: 'Existing'),
-      CatalogLookup(id: 2, name: 'Newly created'),
-    ];
-
-    expect(
-      await cubit.loadById(2),
-      const CatalogLookup(id: 2, name: 'Newly created'),
-    );
-    await cubit.refresh();
-
-    expect(cubit.state.items.map((item) => item.id), [1, 2]);
-    expect(cubit.state.selectedIds, {2});
-    await cubit.close();
-  });
-
-  test(
-    'applyQuery resets the page and loadMore retains filters and sort',
-    () async {
-      final repository = _LookupRepository()..totalCount = 26;
-      final cubit = LookupPickerCubit(
-        searchLookup: SearchCatalogLookupUseCase(repository),
-        getLookup: GetCatalogLookupUseCase(repository),
-        kind: CatalogLookupKind.categories,
-      );
-
-      await cubit.applyQuery(
-        search: 'shoe',
-        hasCode: true,
-        level: LookupLevel.rootsOnly,
-        sort: const LookupSort(field: LookupSortField.code, ascending: false),
-      );
-      expect(repository.queries.last.page, 1);
-      expect(repository.queries.last.search, 'shoe');
-      expect(repository.queries.last.hasCode, true);
-      expect(repository.queries.last.level, LookupLevel.rootsOnly);
+      expect(cubit.state.items, const [
+        CatalogLookup(id: 2, name: 'Women', code: 'W', sortOrder: 2),
+        CatalogLookup(id: 1, name: 'Men', code: 'M', sortOrder: 1),
+      ]);
+      expect(api.lastRequest.query['select'], 'id,name,code,sort_order');
       expect(
-        repository.queries.last.sort,
-        const LookupSort(field: LookupSortField.code, ascending: false),
+        api.lastRequest.query['order'],
+        'sort_order.asc.nullslast,name.asc,id.asc',
       );
-
-      await cubit.loadMore();
-      expect(repository.queries.last.page, 2);
-      expect(repository.queries.last.hasCode, true);
-      expect(repository.queries.last.sort?.field, LookupSortField.code);
       await cubit.close();
     },
   );
 
-  test('exposes an error and retry recovers', () async {
-    final repository = _LookupRepository()..failNext = true;
-    final cubit = LookupPickerCubit(
-      searchLookup: SearchCatalogLookupUseCase(repository),
-      getLookup: GetCatalogLookupUseCase(repository),
-      kind: CatalogLookupKind.brands,
-    );
+  test(
+    'local catalogs ignore search text and return every loaded row',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {'id': 1, 'name': 'Men', 'code': 'M', 'sort_order': 1},
+          {'id': 2, 'name': 'Women', 'code': 'W', 'sort_order': 2},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.genders);
+
+      await cubit.searchImmediately('there-is-no-match');
+
+      expect(cubit.state.items.map((item) => item.name), ['Men', 'Women']);
+      expect(api.requests, hasLength(1));
+      expect(api.lastRequest.method, 'GET');
+      await cubit.close();
+    },
+  );
+
+  test(
+    'failed loadMore retries the same append page without duplicating page one',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..totalCount = 50
+        ..rows = [
+          {'id': 1, 'name': 'First', 'slug': 'first'},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.brands);
+      await cubit.load();
+      expect(cubit.state.items.map((item) => item.id), [1]);
+
+      api.rows = [
+        {'id': 2, 'name': 'Second', 'slug': 'second'},
+      ];
+      api.nextPaginatedFailure = CacheException();
+      await cubit.loadMore();
+      expect(cubit.state.status, LookupPickerStatus.error);
+      expect(api.lastRequest.page, 2);
+
+      await cubit.retry();
+
+      expect(api.lastRequest.page, 2);
+      expect(cubit.state.items.map((item) => item.id), [1, 2]);
+      await cubit.close();
+    },
+  );
+
+  test('failed initial load retries page one', () async {
+    final api = FakeCatalogApiClient()
+      ..totalCount = 30
+      ..rows = [
+        {'id': 1, 'name': 'First', 'slug': 'first'},
+      ];
+    final cubit = _createCubit(api, CatalogLookupKind.brands);
+    api.nextPaginatedFailure = CacheException();
 
     await cubit.load();
     expect(cubit.state.status, LookupPickerStatus.error);
     await cubit.retry();
-    expect(cubit.state.status, LookupPickerStatus.content);
+
+    expect(api.lastRequest.page, 1);
+    expect(cubit.state.items.single.id, 1);
     await cubit.close();
   });
-}
 
-class _LookupRepository implements CatalogLookupRepository {
-  int searchCalls = 0;
-  int totalCount = 1;
-  List<CatalogLookup> allItems = const [];
-  bool failNext = false;
-  final queries = <LookupQuery>[];
+  test(
+    'known retains selected names across server searches and resolve returns them',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..totalCount = 30
+        ..rows = [
+          {'id': 1, 'name': 'First', 'slug': 'first'},
+        ];
+      final cubit = _createCubit(
+        api,
+        CatalogLookupKind.brands,
+        selectedIds: {1},
+      );
+      await cubit.load();
 
-  @override
-  Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind, {
-    bool activeOnly = true,
-  }) async => Right(allItems);
+      api.rows = [
+        {'id': 2, 'name': 'Second', 'slug': 'second'},
+      ];
+      await cubit.searchImmediately('second');
 
-  @override
-  Future<Either<Failure, CatalogLookup?>> getLookupById(
-    CatalogLookupKind kind,
-    int id,
-  ) async {
-    for (final item in allItems) {
-      if (item.id == id) return Right(item);
-    }
-    return const Right(null);
-  }
+      expect(cubit.state.items.map((item) => item.id), [2]);
+      expect(
+        cubit.resolve(1),
+        const CatalogLookup(id: 1, name: 'First', code: 'first'),
+      );
+      await cubit.close();
+    },
+  );
 
-  @override
-  Future<Either<Failure, LookupPage>> searchLookup(
-    CatalogLookupKind kind,
-    LookupQuery query,
-  ) async {
-    searchCalls++;
-    queries.add(query);
-    if (failNext) {
-      failNext = false;
-      return const Left(PermissionFailure());
-    }
-    final item = CatalogLookup(
-      id: query.page,
-      name: query.page == 1 ? 'Shoes' : 'Shirts',
-      code: query.page == 1 ? 'SH' : 'TS',
-    );
-    return Right(
-      LookupPage(
-        items: [item],
-        totalCount: totalCount,
-        page: query.page,
-        pageSize: query.pageSize,
-      ),
-    );
-  }
+  test('setActiveOnly false omits is_active for local catalogs', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 1, 'name': 'Women', 'code': 'W', 'sort_order': 1},
+      ];
+    final cubit = _createCubit(api, CatalogLookupKind.genders);
+
+    await cubit.setActiveOnly(false);
+
+    expect(api.lastRequest.query.containsKey('is_active'), isFalse);
+    await cubit.close();
+  });
+
+  test(
+    'refresh refetches local catalogs and preserves created items',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {'id': 1, 'name': 'Existing', 'code': 'EX', 'sort_order': 1},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.genders);
+      await cubit.load();
+      cubit.insertCreated(const CatalogLookup(id: 99, name: 'Created'));
+
+      final requestCount = api.requests.length;
+      api.rows = [
+        {'id': 2, 'name': 'Refreshed', 'code': 'RF', 'sort_order': 2},
+      ];
+      await cubit.refresh();
+
+      expect(api.requests, hasLength(requestCount + 1));
+      expect(cubit.state.items.map((item) => item.id), containsAll([2, 99]));
+      expect(cubit.resolve(99), const CatalogLookup(id: 99, name: 'Created'));
+      await cubit.close();
+    },
+  );
 }

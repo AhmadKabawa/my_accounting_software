@@ -21,6 +21,7 @@ class LookupPickerField extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
     this.fallbackNames = const <int, String>{},
+    this.loadErrorFallbackKey,
   });
 
   final LookupFieldSpec spec;
@@ -29,6 +30,7 @@ class LookupPickerField extends StatelessWidget {
   final bool readOnly;
   final bool enabled;
   final Map<int, String> fallbackNames;
+  final AppKey? loadErrorFallbackKey;
   final ValueChanged<List<int>> onChanged;
 
   @override
@@ -65,13 +67,13 @@ class LookupPickerField extends StatelessWidget {
         ];
         for (final id in value) {
           if (options.any((option) => option.value == id)) continue;
-          options.add(
-            AppEntityOption<int>(
-              value: id,
-              label:
-                  fallbackNames[id] ?? CommonKeys.noValue.tr(context: context),
-            ),
-          );
+          final knownName = state.known[id]?.name;
+          final fallbackName = fallbackNames[id];
+          final label =
+              knownName ??
+              fallbackName ??
+              CommonKeys.noValue.tr(context: context);
+          options.add(AppEntityOption<int>(value: id, label: label));
         }
         final loading =
             state.status == LookupPickerStatus.loading ||
@@ -83,6 +85,12 @@ class LookupPickerField extends StatelessWidget {
                 kind: spec.kind,
                 cubit: cubit,
               );
+        final canQuickAdd = !readOnly && enabled && quickAdd != null;
+        final loadError = state.status == LookupPickerStatus.error
+            ? (state.failure?.messageKey ?? loadErrorFallbackKey)?.tr(
+                context: context,
+              )
+            : null;
         return AppEntityPicker<int>(
           key: ValueKey(spec.kind),
           options: options,
@@ -96,14 +104,14 @@ class LookupPickerField extends StatelessWidget {
           enabled: enabled,
           readOnly: readOnly,
           isLoading: loading,
-          loadError: state.failure?.messageKey.tr(context: context),
+          loadError: loadError,
           onRetry: readOnly ? null : cubit.retry,
           hasMore: state.hasMore,
           onLoadMore: cubit.loadMore,
           filters: filters,
           sorts: sorts,
           quickAdd: quickAdd,
-          canQuickAdd: quickAdd != null,
+          canQuickAdd: canQuickAdd,
           onSearchChanged: null,
           onQueryChanged: spec.kind.isServerPaged
               ? (search, filters, sortId, direction) {

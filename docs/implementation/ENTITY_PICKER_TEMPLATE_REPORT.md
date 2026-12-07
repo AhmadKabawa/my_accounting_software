@@ -75,3 +75,51 @@
 - C1/C2: `7fbbae75`, `21d0f0bb`
 - C3: `983bfdc9`
 - C4/C5/C6: `7adc8cbc`
+
+## WP1 — النواة المشتركة والاختبارات
+
+الحالة: **تنفيذ الكود والاختبارات على فرع WP1؛ اعتماد الحزمة معلق على CI**.
+
+### ما نُفّذ
+
+- `LookupFieldSpec.copyWith` ينسخ مواصفات الحقل ويدعم مسح `quickAddLabelKey` و`optionBuilder` و`maxSelected` صراحةً.
+- `LookupPickerField` يحل الاسم بالترتيب المقفل: `state.items` ثم `state.known` ثم `fallbackNames` ثم `CommonKeys.noValue`؛ لا يعرض المعرّف الرقمي.
+- ظهور الإضافة السريعة يمر عبر `canQuickAdd = !readOnly && enabled && quickAdd != null`؛ وتبقى الإضافة المعطلة ظاهرة كصف وزر لكنهما غير قابلين للتفعيل وفق `AppEntityQuickAdd.enabled`.
+- أضيف `loadErrorFallbackKey` لمعالجة حالة الخطأ دون مفتاح فشل.
+- أضيف `LookupSinglePickerField` فوق `LookupPickerField` دون `BlocBuilder` إضافي، مع تحويل الاختيار الفارغ إلى `null` وتمرير `selectedName` كاسم احتياطي للعنصر المحدد.
+- `LookupFieldSpec.gender` يستخدم الآن `ProductBasicKeys.quickAddGenderLabel`.
+- `refresh()` للأنواع المحلية يبطل علامة تحميل القائمة ويعيد الجلب مع إبقاء قائمة العناصر المحلية لدمج العناصر المنشأة.
+- اختبارات datasource تثبت تحويل slug/symbol/code وparentId للتصنيفات وsortOrder، وتغطي hasCode=false وأولوية parentId على level.
+- اختبارات Cubit تستخدم `CatalogLookupRepositoryImpl` و`CatalogLookupRemoteDataSourceImpl` و`FakeCatalogApiClient` الحقيقي، وتغطي local lookups والبحث المحلي وretry وknown/resolve وactiveOnly وrefresh.
+- أضيفت اختبارات presets وspec/copyWith والصلاحيات ورفض launcher عند غياب الإذن، واختبارات widget لحل الاسم والـsingle picker وslots في RTL/LTR وquick-add المعطل وعودة العنصر المنشأ وتغيير مفتاح النوع.
+
+### الملفات
+
+- `lib/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart`
+- `lib/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart`
+- `lib/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart`
+- `lib/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart` (جديد)
+- `lib/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart`
+- `lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_panel.dart`
+- اختبارات `catalog_lookup_remote_data_source` و`lookup_picker_cubit` و`lookup_picker_field` و`lookup_single_picker_field` و`lookup_field_spec` و`lookup_filter_presets` و`quick_create_permissions` و`app_entity_picker` و`app_quick_create_launcher`.
+
+### التحقق والانحرافات
+
+- لم تُشغّل Flutter/Dart محلياً؛ لا أدّعي نجاح `dart format` أو `flutter analyze` أو الاختبارات محلياً.
+- رابط CI: **بانتظار تشغيل PR**.
+- لم تُنفّذ تغييرات WP2 أو WP3 أو WP4.
+- تبقى مراجعة نتائج CI وإصلاح أي فشل فعلي قبل اعتبار WP1 مغلقة.
+
+
+تحديث WP1 بعد إعادة التحقق:
+- أُزيلت مخالفة حدود الاستيراد في ملفات lookup المشتركة بنقل تعريف `ProductBasicKeys` إلى `details/shared/presentation/localization/product_basic_keys.dart` مع إبقاء `basic_keys.dart` كإعادة تصدير، وتحديث مستهلكي lookup للاستيراد من shared.
+- أُصلح اختبار quick-add لتهيئة صلاحية `masterData.manage` قبل فتح الإضافة، وأُصلح اختبار local repository ليستخدم `getLookup` للأنواع المحلية ويتحقق من ترتيب الطلب؛ البحث المحلي يُختبر في Cubit.
+- أُصلحت اختبارات ظهور صف quick-add المعطّل وفتح خيارات `LookupSinglePickerField`.
+- CI: `dart format` ناجح في التشغيل [47747952041](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47747952041). نجح shard 0 وshard 2؛ فشل shard 1 فقط في `product_wizard_layout_matrix_test` بسبب عدم تسجيل `GetCatalogLookupUseCase` في اختبار Wizard، وهو خارج WP1 وموجود على الأساس.
+- `flutter analyze` ما زال يتوقف على 11 تحذير unused-import في ملفات WP3 الأساسية، وقد ثبت وجودها على الفرع الأساسي؛ لم أعدل ملفات WP3 ضمن WP1.
+- الحالة: تغييرات WP1 واختباراته الخاصة ناجحة، لكن بوابة CI الكاملة ليست خضراء بسبب العائقين السابقين. PR #97 يبقى Draft ولا يُدمج حتى معالجة العوائق خارج النطاق أو اعتمادها منفصلة.
+
+تحديث WP1 بعد تحليل فشل shard 1:
+- سبب الفشل مثبت: `product_wizard_layout_matrix_test.dart` كان يسجل `SearchCatalogLookupUseCase` فقط، بينما `registerPickersDi()` يطلب أيضاً `GetCatalogLookupUseCase`.
+- أُضيف تسجيل `GetCatalogLookupUseCase` باستخدام repository fake نفسه في اختبار المصفوفة؛ لا تغيير في الإنتاج ولا تعطيل للاختبار.
+- يلزم تشغيل CI جديد للتحقق من الإصلاح؛ التشغيل السابق [47748862358](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47748862358) يظل فاشلاً ولا يُعد هذا الإصلاح متحققاً بعد.

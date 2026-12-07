@@ -32,4 +32,39 @@ class LookupFieldSpec {
   final bool showFilters;
   final bool showSort;
   final bool showCode;
+
+  LookupFieldSpec copyWith({
+    CatalogLookupKind? kind,
+    AppKey? labelKey,
+    AppKey? quickAddLabelKey,
+    bool clearQuickAddLabelKey = false,
+    LookupFieldSelectionMode? selectionMode,
+    int? maxSelected,
+    bool clearMaxSelected = false,
+    bool? clearable,
+    List<AppEntityFilter<int>>? filters,
+    List<AppEntitySort<int>>? sorts,
+    AppEntityOption<int> Function(CatalogLookup item)? optionBuilder,
+    bool clearOptionBuilder = false,
+    bool? showFilters,
+    bool? showSort,
+    bool? showCode,
+  }) => LookupFieldSpec(
+    kind: kind ?? this.kind,
+    labelKey: labelKey ?? this.labelKey,
+    quickAddLabelKey: clearQuickAddLabelKey
+        ? null
+        : quickAddLabelKey ?? this.quickAddLabelKey,
+    selectionMode: selectionMode ?? this.selectionMode,
+    maxSelected: clearMaxSelected ? null : maxSelected ?? this.maxSelected,
+    clearable: clearable ?? this.clearable,
+    filters: filters ?? this.filters,
+    sorts: sorts ?? this.sorts,
+    optionBuilder: clearOptionBuilder
+        ? null
+        : optionBuilder ?? this.optionBuilder,
+    showFilters: showFilters ?? this.showFilters,
+    showSort: showSort ?? this.showSort,
+    showCode: showCode ?? this.showCode,
+  );
 }
