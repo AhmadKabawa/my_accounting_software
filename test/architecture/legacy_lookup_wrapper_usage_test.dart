@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('legacy Basic* lookup wrappers have no consumers outside declarations', () {
+  test(
+    'legacy Basic* lookup wrappers have no consumers outside declarations',
+    () {
     const symbols = [
       'BasicLookupField',
       'BasicBrandField',
