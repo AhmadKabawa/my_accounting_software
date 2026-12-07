@@ -9,6 +9,7 @@ import 'package:accounting_software/app/features/catalog/colors/presentation/dia
 /// Opens the color editor and owns the form Cubit lifetime.
 Future<int?> showColorEditor(
   BuildContext context, {
+  String? initialName,
   CatalogColor? color,
   bool duplicate = false,
 }) {
@@ -24,6 +25,7 @@ Future<int?> showColorEditor(
         seed: seed,
         duplicate: duplicate,
       ),
+      initialName: initialName,
     ),
   );
 }
