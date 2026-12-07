@@ -38,7 +38,14 @@ class _CountryEditorDialogState extends State<CountryEditorDialog> {
     _initialActive = item?.isActive ?? true;
     _active = _initialActive;
     _fields = CrudEditorFields(
-      initialValues: {'name': item?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''), 'code': item?.code ?? ''},
+      initialValues: {
+        'name':
+            item?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
+        'code': item?.code ?? '',
+      },
     );
   }
 
