@@ -1319,9 +1319,7 @@ void main() {
         ),
       );
       expect(addRow.enabled, isFalse);
-      final addButton = tester.widget<IconButton>(
-        find.byTooltip('Add item'),
-      );
+      final addButton = tester.widget<IconButton>(find.byTooltip('Add item'));
       expect(addButton.onPressed, isNull);
     },
   );
