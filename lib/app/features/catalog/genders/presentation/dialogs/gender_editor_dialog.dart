@@ -9,11 +9,7 @@ import 'package:accounting_software/app/features/catalog/genders/presentation/di
 import 'package:accounting_software/app/features/catalog/genders/presentation/widgets/gender_editor_fields.dart';
 
 class GenderEditorDialog extends StatefulWidget {
-  const GenderEditorDialog({
-    super.key,
-    this.gender,
-    this.initialName,
-  });
+  const GenderEditorDialog({super.key, this.gender, this.initialName});
   final String? initialName;
   final Gender? gender;
 
@@ -38,7 +34,11 @@ class _GenderEditorDialogState extends State<GenderEditorDialog> {
     _active = _initialActive;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': gender?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            gender?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': gender?.code ?? '',
         'sortOrder': (gender?.sortOrder ?? 0).toString(),
       },

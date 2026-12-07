@@ -116,10 +116,7 @@ void main() {
 
     for (final kind in QuickCreateKind.values) {
       expect(AppQuickCreateLauncher.hasDefaultHandlerFor(kind), isTrue);
-      expect(
-        await launcher.launch(kind, initialName: '  New entry  '),
-        42,
-      );
+      expect(await launcher.launch(kind, initialName: '  New entry  '), 42);
       expect(received[kind], '  New entry  ');
     }
   });

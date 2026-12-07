@@ -12,11 +12,7 @@ import 'package:accounting_software/app/features/catalog/fabric_types/presentati
 import 'package:accounting_software/app/features/catalog/fabric_types/presentation/widgets/fabric_type_field_validators.dart';
 
 class FabricTypeEditorDialog extends StatefulWidget {
-  const FabricTypeEditorDialog({
-    super.key,
-    this.item,
-    this.initialName,
-  });
+  const FabricTypeEditorDialog({super.key, this.item, this.initialName});
   final String? initialName;
   final CatalogFabricType? item;
 
@@ -48,7 +44,11 @@ class _FabricTypeEditorDialogState extends State<FabricTypeEditorDialog> {
     _selectedCategory = _initialCategory;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': item?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            item?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': item?.code ?? '',
         'description': item?.description ?? '',
       },
