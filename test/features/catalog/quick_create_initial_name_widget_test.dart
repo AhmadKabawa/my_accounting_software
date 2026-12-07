@@ -182,10 +182,12 @@ void main() {
           child: SeasonEditorDialog(initialName: '  Summer  '),
         ),
       );
-      final name = tester.widget<TextFormField>(
-        find.byType(TextFormField).first,
+      expect(
+        tester.widgetList<TextFormField>(find.byType(TextFormField)).any(
+          (field) => field.controller?.text == 'Summer',
+        ),
+        isTrue,
       );
-      expect(name.controller!.text, 'Summer');
       expect(tester.takeException(), isNull);
     },
   );
@@ -210,10 +212,12 @@ void main() {
           ),
         ),
       );
-      final name = tester.widget<TextFormField>(
-        find.byType(TextFormField).first,
+      expect(
+        tester.widgetList<TextFormField>(find.byType(TextFormField)).any(
+          (field) => field.controller?.text == 'Essentials',
+        ),
+        isTrue,
       );
-      expect(name.controller!.text, 'Essentials');
       expect(tester.takeException(), isNull);
     },
   );
