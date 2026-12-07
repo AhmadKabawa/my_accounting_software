@@ -209,3 +209,17 @@
 - لم تُضف بعد تغطية `onQueryChanged` مع حفظ الفلاتر والترتيب، ومسارات Escape والنقر الخارجي وbarrier والإغلاق بالتمرير، وحالة إلغاء debounce قبل انتهائه، واختباري التكامل مع Cubit حقيقي و`FakeCatalogApiClient` للماركة والتصنيفات.
 - قائمة الحارس الحالية تتضمن المسارات المباشرة التي تم التحقق منها أثناء مراجعة الملفات؛ يجب أن يثبت CI عدم وجود استخدام مباشر آخر غير مدرج قبل اعتمادها.
 - لم يُعتمد `flutter analyze` أو أي اختبار على أنه ناجح حتى تظهر نتائج GitHub Actions لهذا الفرع. حالة الهندسة والاختبارات غير المنفذة أعلاه **NOT_VERIFIED**.
+
+
+### استكمال التنفيذ (مراجعة الفرع بعد إنشاء PR #123)
+
+- اكتملت تغطية Core المطلوبة في الاختبارات: تصفير `onSearchChanged` عند الإغلاق بزر X وEscape والنقر الخارجي وbarrier الهاتف والاختيار المفرد وإلغاء/تأكيد الاختيار المتعدد والإغلاق عند تمرير الحقل خارج مجال العرض؛ والتحقق من إعادة الفتح بحقل فارغ وعدم إرسال callback إضافي عندما يكون البحث فارغاً.
+- أضيف اختبار `onQueryChanged` يثبت أن التصفير يرسل نصاً فارغاً مع الفلاتر والترتيب الحاليين، واختبار إغلاق قبل انتهاء debounce يثبت إلغاء النص المعلّق وعدم وصوله لاحقاً.
+- أضيف اختبارا تكامل باستخدام `LookupPickerCubit` حقيقي و`FakeCatalogApiClient`: الماركة عبر `LookupPickerField` والتصنيفات عبر `BasicCategoriesField`. يتحقق كلاهما من رجوع query إلى فارغ والصفحة إلى 1 وتحميل 25 نتيجة الصفحة الأولى بعد الإغلاق وإعادة الفتح.
+- جرى فحص ملفات Dart الـ161 تحت `details/` بحثاً عن `AppEntityPicker<`. الاستخدامات السبعة المباشرة هي: `basic/presentation/sections/basic_categories_field.dart`، `wizard/presentation/components/product_wizard_catalog_step.dart`، `colors/presentation/components/product_color_editor_component_fields.dart`، `colors/presentation/sections/product_color_reference_picker.dart`، `sizes/presentation/sections/sizes_group_picker.dart`، `sizes/presentation/sections/sizes_selected_group_card.dart`، و`shared/presentation/lookup_picker_field.dart`. لا يوجد استخدام مباشر في مجلدي attributes أو sheets ضمن هذا النطاق؛ لذلك لم تُضف استثناءات وهمية لهما.
+- أضيفت إلى `_buildOverlayPanel` حراسة موضعية: التحقق من `hasSize` و`attached` قبل قراءة القياسات، والتحقق من finite/non-negative للإحداثيات والأبعاد والقيود، وإرجاع `SizedBox.shrink()` عند القيود/الأبعاد الصفرية، واستبدال clamp غير الآمن بحساب حدود آمن عندما يكون الحد الأعلى أصغر من الهامش.
+- اختبار مؤشر الماوس يستخدم `TestPointer` من نوع mouse ويحرك المؤشر فوق الحقل واللوحة في شاشة ضيقة وداخل Scrollable، ثم يعيد الفتح ويتأكد من عدم وجود استثناء Widget-test.
+
+**حدود الإثبات:** لم يتوفر تشغيل Chrome debug تفاعلي أو `flutter --version` من GitHub connector. لذلك فإن إصلاح الهندسة مبني على العيب الحسابي/الهندسي الظاهر مباشرة في `_buildOverlayPanel` واختبار Widget؛ ولا أدّعي التقاط stack trace للمتصفح أو إثبات أن هذا هو ذات الاستثناء المسجل سابقاً. تبقى هذه النقطة **NOT_VERIFIED_RUNTIME** إلى أن يشغّل التطبيق فعلياً على Chrome debug.
+
+**حالة CI:** تُحدّث بعد آخر commit في PR #123؛ لا تُعلن أي نتيجة خضراء قبل قراءة تشغيلات GitHub Actions الفعلية.
