@@ -67,7 +67,11 @@ class _CollectionEditorDialogState extends State<CollectionEditorDialog> {
     _endDate = _initialEndDate;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': item?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            item?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': item?.code ?? '',
         'description': item?.description ?? '',
         'image': item?.image ?? '',
