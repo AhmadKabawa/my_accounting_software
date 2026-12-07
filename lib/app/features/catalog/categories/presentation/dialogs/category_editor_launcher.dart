@@ -81,7 +81,8 @@ class CategoryEditorDialog extends StatefulWidget {
     required this.imageUploader,
     this.imagePicker,
     this.dropTargetAdapter,
-  });
+  ,
+    this.initialName});
 
   final Category? category;
   final CategoryDraft? seed;
@@ -90,6 +91,7 @@ class CategoryEditorDialog extends StatefulWidget {
   final ImagePickerPort? imagePicker;
   final FileDropTargetAdapter? dropTargetAdapter;
 
+  final String? initialName;
   @override
   State<CategoryEditorDialog> createState() => _CategoryEditorDialogState();
 }
@@ -104,7 +106,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
     final category = widget.category;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': widget.seed?.name ?? category?.name ?? '',
+        'name': widget.seed?.name ?? category?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
         'slug': widget.seed?.slug ?? category?.slug ?? '',
         'description': widget.seed?.description ?? category?.description ?? '',
         'image': widget.seed?.image ?? category?.image ?? '',
