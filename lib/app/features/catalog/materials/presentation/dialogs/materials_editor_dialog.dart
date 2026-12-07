@@ -12,7 +12,9 @@ import 'package:accounting_software/app/features/catalog/materials/presentation/
 import 'package:accounting_software/app/features/catalog/materials/presentation/widgets/material_field_validators.dart';
 
 class MaterialEditorDialog extends StatefulWidget {
-  const MaterialEditorDialog({super.key, this.item});
+  const MaterialEditorDialog({super.key, this.item  this.initialName,
+  });
+  final String? initialName;
   final CatalogMaterial? item;
 
   @override
@@ -43,7 +45,7 @@ class _MaterialEditorDialogState extends State<MaterialEditorDialog> {
     _selectedType = _initialType;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': item?.name ?? '',
+        'name': item?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
         'code': item?.code ?? '',
         'description': item?.description ?? '',
       },
