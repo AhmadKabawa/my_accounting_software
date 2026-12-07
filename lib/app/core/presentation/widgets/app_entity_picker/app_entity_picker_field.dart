@@ -249,10 +249,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     }
     _scrollCheckScheduled = true;
     final generation = ++_scrollCheckGeneration;
-    // Rebuild the portal immediately: addPostFrameCallback alone does not
-    // schedule a frame for a jumpTo-driven scroll, so the overlay can remain
-    // at its old global position while the anchor has already moved.
-    setState(() {});
+    // Keep the panel state mounted until the post-layout visibility check.
+    // Rebuilding the overlay first can remove an off-screen panel before
+    // _closePanel has a chance to reset its remote query.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollCheckScheduled = false;
       if (!mounted ||
@@ -278,7 +277,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         }
         searchFrom = viewport.parent;
       }
+      if (mounted && _overlayController.isShowing) setState(() {});
     });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void _syncPanelLayout(_AppEntityLayout currentLayout) {
