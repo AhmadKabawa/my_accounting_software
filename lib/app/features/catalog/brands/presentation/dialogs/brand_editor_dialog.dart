@@ -68,7 +68,14 @@ class _BrandEditorDialogState extends State<BrandEditorDialog> {
             (widget.initialName?.trim().isNotEmpty == true
                 ? widget.initialName!.trim()
                 : ''),
-        'slug': seed?.slug ?? brand?.slug ?? (brand == null && seed == null && widget.initialName?.trim().isNotEmpty == true ? brandSlugFrom(widget.initialName!.trim()) : ''),
+        'slug':
+            seed?.slug ??
+            brand?.slug ??
+            (brand == null &&
+                    seed == null &&
+                    widget.initialName?.trim().isNotEmpty == true
+                ? brandSlugFrom(widget.initialName!.trim())
+                : ''),
         'logo': seed?.logo ?? brand?.logo ?? '',
         'description': seed?.description ?? brand?.description ?? '',
       },
