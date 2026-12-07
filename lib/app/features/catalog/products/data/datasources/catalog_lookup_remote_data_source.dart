@@ -7,15 +7,14 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 
 abstract interface class CatalogLookupRemoteDataSource {
-  Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind);
+  Future<ApiResult<List<CatalogLookup>>> getLookup(
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  });
   Future<ApiResult<List<CatalogLookup>>> getLookupById(
     CatalogLookupKind kind,
     int id,
   );
-  Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(
-    CatalogLookupKind kind, {
-    required bool activeOnly,
-  });
   Future<ApiResult<PaginatedResult<CatalogLookup>>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
@@ -28,29 +27,19 @@ class CatalogLookupRemoteDataSourceImpl
   final IApiClient _apiClient;
 
   @override
-  Future<ApiResult<List<CatalogLookup>>> getLookup(CatalogLookupKind kind) =>
-      _apiClient.get<List<CatalogLookup>>(
-        AppEndpoint('/rest/v1/${kind.table}'),
-        queryParameters: {
-          'select': 'id,name',
-          'order': 'name.asc',
-          'is_active': 'eq.true',
-        },
-        fromJsonList: (rows) => rows.map((row) {
-          if (row is! Map<String, dynamic>) {
-            throw const FormatException('Invalid catalog lookup row');
-          }
-          final rawId = row['id'];
-          final id = rawId is int
-              ? rawId
-              : int.tryParse(rawId?.toString() ?? '');
-          final name = row['name'];
-          if (id == null || name is! String) {
-            throw const FormatException('Invalid catalog lookup fields');
-          }
-          return CatalogLookup(id: id, name: name);
-        }).toList(),
-      );
+  Future<ApiResult<List<CatalogLookup>>> getLookup(
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) => _apiClient.get<List<CatalogLookup>>(
+    AppEndpoint('/rest/v1/${kind.table}'),
+    queryParameters: {
+      'select': _selectFor(kind),
+      'order': _orderFor(kind),
+      if (activeOnly) 'is_active': 'eq.true',
+    },
+    fromJsonList: (rows) =>
+        rows.map((row) => _parseRow(row, kind)).toList(growable: false),
+  );
 
   @override
   Future<ApiResult<List<CatalogLookup>>> getLookupById(
@@ -69,20 +58,6 @@ class CatalogLookupRemoteDataSourceImpl
   );
 
   @override
-  Future<ApiResult<List<CatalogLookup>>> getLookupForSearch(
-    CatalogLookupKind kind, {
-    required bool activeOnly,
-  }) => _apiClient.get<List<CatalogLookup>>(
-    AppEndpoint('/rest/v1/${kind.table}'),
-    queryParameters: {
-      'select': _selectFor(kind),
-      'order': _orderFor(kind),
-      if (activeOnly) 'is_active': 'eq.true',
-    },
-    fromJsonList: (rows) => rows.map((row) => _parseRow(row, kind)).toList(),
-  );
-
-  @override
   Future<ApiResult<PaginatedResult<CatalogLookup>>> searchLookup(
     CatalogLookupKind kind,
     LookupQuery query,
@@ -97,22 +72,20 @@ class CatalogLookupRemoteDataSourceImpl
     final search = query.search.trim();
     final searchFilter = search.isEmpty ? null : _searchFilter(kind, search);
     final codeColumn = _codeColumn(kind);
-    final withoutCodeFilter = '(${codeColumn}.is.null,${codeColumn}.eq."")';
     final filters = <String, dynamic>{
       'select': _selectFor(kind),
       'order': _orderFor(kind, query.sort),
       if (query.activeOnly) 'is_active': 'eq.true',
-      if (searchFilter != null && query.hasCode != false) 'or': searchFilter,
-      if (searchFilter != null && query.hasCode == false)
-        'and': '($searchFilter,$withoutCodeFilter)',
-      if (searchFilter == null && query.hasCode == false)
-        'or': withoutCodeFilter,
-      if (kind == CatalogLookupKind.categories && query.parentId != null)
-        'parent_id': 'eq.${query.parentId}',
+      if (searchFilter != null) 'or': searchFilter,
       if (query.hasCode == true)
-        'and': '(${codeColumn}.not.is.null,${codeColumn}.neq."")',
-      if (query.level == LookupLevel.rootsOnly) 'parent_id': 'is.null',
-      if (query.level == LookupLevel.childrenOnly) 'parent_id': 'not.is.null',
+        'and': '($codeColumn.not.is.null,$codeColumn.neq."")',
+      if (query.hasCode == false)
+        'and': '($codeColumn.is.null,$codeColumn.eq."")',
+      if (query.parentId != null) 'parent_id': 'eq.${query.parentId}',
+      if (query.parentId == null && query.level == LookupLevel.rootsOnly)
+        'parent_id': 'is.null',
+      if (query.parentId == null && query.level == LookupLevel.childrenOnly)
+        'parent_id': 'not.is.null',
     };
     return _apiClient.getPaginated<CatalogLookup>(
       AppEndpoint('/rest/v1/${kind.table}'),
@@ -126,13 +99,13 @@ class CatalogLookupRemoteDataSourceImpl
   String _selectFor(CatalogLookupKind kind) => switch (kind) {
     CatalogLookupKind.brands => 'id,name,slug',
     CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order',
-    CatalogLookupKind.colors => 'id,name,code,hex_code,sort_order',
+    CatalogLookupKind.colors => 'id,name,code,sort_order',
     CatalogLookupKind.units => 'id,name,symbol,unit_type',
     CatalogLookupKind.ageGroups => 'id,name,min_age,max_age,sort_order',
     CatalogLookupKind.seasons => 'id,name,code,season_type',
     CatalogLookupKind.collections => 'id,name,code',
     CatalogLookupKind.sports => 'id,name,code,sort_order',
-    CatalogLookupKind.tags => 'id,name,slug',
+    CatalogLookupKind.tags => 'id,name,code',
     CatalogLookupKind.materials => 'id,name,code,material_type',
     CatalogLookupKind.fabricTypes => 'id,name,code,fabric_category',
     CatalogLookupKind.careInstructions => 'id,name,code,care_type,sort_order',
@@ -164,6 +137,7 @@ class CatalogLookupRemoteDataSourceImpl
 
   String _codeColumn(CatalogLookupKind kind) => switch (kind) {
     CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
+    CatalogLookupKind.units => 'symbol',
     _ => 'code',
   };
 

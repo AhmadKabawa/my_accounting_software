@@ -14,8 +14,9 @@ class _CatalogLookupRepository implements CatalogLookupRepository {
 
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind,
-  ) async => Right([const CatalogLookup(id: 1, name: 'Clothing')]);
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) async => Right([const CatalogLookup(id: 1, name: 'Clothing')]);
 
   @override
   Future<Either<Failure, CatalogLookup?>> getLookupById(

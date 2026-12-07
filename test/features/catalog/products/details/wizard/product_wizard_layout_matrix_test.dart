@@ -92,8 +92,9 @@ class _CatalogLookupRepository implements CatalogLookupRepository {
 
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind,
-  ) async => Right(_items(kind));
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) async => Right(_items(kind));
 
   @override
   Future<Either<Failure, CatalogLookup?>> getLookupById(

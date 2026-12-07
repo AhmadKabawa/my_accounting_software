@@ -6,8 +6,10 @@ import 'package:accounting_software/app/features/catalog/products/domain/reposit
 class GetCatalogLookupUseCase {
   const GetCatalogLookupUseCase(this._repository);
   final CatalogLookupRepository _repository;
-  Future<Either<Failure, List<CatalogLookup>>> call(CatalogLookupKind kind) =>
-      _repository.getLookup(kind);
+  Future<Either<Failure, List<CatalogLookup>>> call(
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) => _repository.getLookup(kind, activeOnly: activeOnly);
 
   Future<Either<Failure, CatalogLookup?>> byId(
     CatalogLookupKind kind,

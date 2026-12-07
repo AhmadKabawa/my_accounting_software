@@ -19,8 +19,9 @@ import '../../../../../helpers/localized_app.dart';
 class _LookupRepository implements CatalogLookupRepository {
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind,
-  ) async => const Right([CatalogLookup(id: 12, name: 'New country')]);
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) async => const Right([CatalogLookup(id: 12, name: 'New country')]);
 
   @override
   Future<Either<Failure, CatalogLookup?>> getLookupById(

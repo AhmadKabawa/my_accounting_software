@@ -6,8 +6,9 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 abstract interface class CatalogLookupRepository {
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind,
-  );
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  });
 
   Future<Either<Failure, CatalogLookup?>> getLookupById(
     CatalogLookupKind kind,

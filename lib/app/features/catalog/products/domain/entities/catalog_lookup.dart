@@ -22,95 +22,111 @@ enum CatalogLookupKind {
 
   LookupKindCapabilities get capabilities => switch (this) {
     CatalogLookupKind.productTypes => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.brands => const LookupKindCapabilities(
+      serverPaged: true,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.countries => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.categories => const LookupKindCapabilities(
+      serverPaged: true,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
       supportsLevelFilter: true,
     ),
     CatalogLookupKind.genders => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.colors => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.units => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: false,
       supportsSortByName: true,
       supportsSortByCode: false,
     ),
     CatalogLookupKind.ageGroups => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: false,
       supportsSortByName: true,
       supportsSortByCode: false,
     ),
     CatalogLookupKind.seasons => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.collections => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.sports => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.tags => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: false,
       supportsSortByName: true,
       supportsSortByCode: false,
     ),
     CatalogLookupKind.materials => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.fabricTypes => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
     CatalogLookupKind.careInstructions => const LookupKindCapabilities(
+      serverPaged: false,
       supportsCodeFilter: true,
       supportsSortByName: true,
       supportsSortByCode: true,
     ),
   };
 
-  bool get isServerPaged =>
-      this == CatalogLookupKind.brands || this == CatalogLookupKind.categories;
+  bool get isServerPaged => capabilities.serverPaged;
 }
 
 class LookupKindCapabilities {
   const LookupKindCapabilities({
+    required this.serverPaged,
     required this.supportsCodeFilter,
     required this.supportsSortByName,
     required this.supportsSortByCode,
     this.supportsLevelFilter = false,
   });
 
+  final bool serverPaged;
   final bool supportsCodeFilter;
   final bool supportsSortByName;
   final bool supportsSortByCode;

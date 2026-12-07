@@ -75,8 +75,9 @@ class _ProductsRepository implements ProductsRepository {
 class _LookupRepository implements CatalogLookupRepository {
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind,
-  ) async => Right(
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) async => Right(
     kind == CatalogLookupKind.brands
         ? const [CatalogLookup(id: 2, name: 'VAUDE')]
         : const [CatalogLookup(id: 3, name: 'Swimwear')],

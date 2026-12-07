@@ -9,9 +9,7 @@ void registerPickersDi() {
   sl.registerFactoryParam<LookupPickerCubit, CatalogLookupPickerParams, void>(
     (params, _) => LookupPickerCubit(
       searchLookup: sl<SearchCatalogLookupUseCase>(),
-      getLookup: sl.isRegistered<GetCatalogLookupUseCase>()
-          ? sl<GetCatalogLookupUseCase>()
-          : null,
+      getLookup: sl<GetCatalogLookupUseCase>(),
       kind: params.kind,
       selectedIds: params.selectedIds,
       parentId: params.parentId,

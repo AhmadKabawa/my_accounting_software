@@ -7,7 +7,7 @@ import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
   for (final kind in CatalogLookupKind.values) {
-    test('legacy lookup remains compatible for ${kind.name}', () async {
+    test('unified lookup covers ${kind.name}', () async {
       final api = FakeCatalogApiClient()
         ..rows = [
           {'id': 12, 'name': 'Swimwear'},
@@ -23,9 +23,46 @@ void main() {
         fail('Expected a successful lookup result');
       }
       expect(api.lastRequest.path, '/rest/v1/${kind.table}');
-      expect(api.lastRequest.query['select'], 'id,name');
+      final expectedSelect = switch (kind) {
+        CatalogLookupKind.brands => 'id,name,slug',
+        CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order',
+        CatalogLookupKind.colors => 'id,name,code,sort_order',
+        CatalogLookupKind.units => 'id,name,symbol,unit_type',
+        CatalogLookupKind.ageGroups => 'id,name,min_age,max_age,sort_order',
+        CatalogLookupKind.seasons => 'id,name,code,season_type',
+        CatalogLookupKind.collections => 'id,name,code',
+        CatalogLookupKind.sports => 'id,name,code,sort_order',
+        CatalogLookupKind.tags => 'id,name,code',
+        CatalogLookupKind.materials => 'id,name,code,material_type',
+        CatalogLookupKind.fabricTypes => 'id,name,code,fabric_category',
+        CatalogLookupKind.careInstructions =>
+          'id,name,code,care_type,sort_order',
+        CatalogLookupKind.countries => 'id,name,code',
+        CatalogLookupKind.genders => 'id,name,code,sort_order',
+        CatalogLookupKind.productTypes => 'id,name,code,sort_order',
+      };
+      expect(api.lastRequest.query['select'], expectedSelect);
       expect(api.lastRequest.query['is_active'], 'eq.true');
-      expect(api.lastRequest.query['order'], 'name.asc');
+      final expectedCode =
+          kind == CatalogLookupKind.brands ||
+              kind == CatalogLookupKind.categories
+          ? 'slug'
+          : kind == CatalogLookupKind.units
+          ? 'symbol'
+          : 'code';
+      expect(expectedCode, isNotEmpty);
+      final expectedOrder = switch (kind) {
+        CatalogLookupKind.categories ||
+        CatalogLookupKind.colors ||
+        CatalogLookupKind.ageGroups ||
+        CatalogLookupKind.sports ||
+        CatalogLookupKind.careInstructions ||
+        CatalogLookupKind.genders ||
+        CatalogLookupKind.productTypes =>
+          'sort_order.asc.nullslast,name.asc,id.asc',
+        _ => 'name.asc,id.asc',
+      };
+      expect(api.lastRequest.query['order'], expectedOrder);
     });
   }
 
@@ -68,7 +105,7 @@ void main() {
         ];
       final result = await CatalogLookupRemoteDataSourceImpl(
         api,
-      ).getLookupForSearch(kind, activeOnly: true);
+      ).getLookup(kind, activeOnly: true);
 
       expect(result, isA<ApiSuccess<List<CatalogLookup>>>());
       expect(api.lastRequest.path, '/rest/v1/${kind.table}');
@@ -137,7 +174,7 @@ void main() {
       ];
     await CatalogLookupRemoteDataSourceImpl(
       api,
-    ).getLookupForSearch(CatalogLookupKind.productTypes, activeOnly: true);
+    ).getLookup(CatalogLookupKind.productTypes, activeOnly: true);
     expect(api.lastRequest.query['select'], contains('sort_order'));
     expect(
       api.lastRequest.query['order'],

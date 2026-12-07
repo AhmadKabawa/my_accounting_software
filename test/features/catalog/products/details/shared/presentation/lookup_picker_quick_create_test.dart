@@ -17,8 +17,9 @@ class _PagedLookupRepository implements CatalogLookupRepository {
 
   @override
   Future<Either<Failure, List<CatalogLookup>>> getLookup(
-    CatalogLookupKind kind,
-  ) async => const Right(allItems);
+    CatalogLookupKind kind, {
+    bool activeOnly = true,
+  }) async => const Right(allItems);
 
   @override
   Future<Either<Failure, CatalogLookup?>> getLookupById(
