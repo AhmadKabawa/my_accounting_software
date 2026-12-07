@@ -67,11 +67,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(TagsKeys.active.en), findsOneWidget);
     expect(
-      tester.widget<TextFormField>(find.byType(TextFormField).at(0)).controller!.text,
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(0))
+          .controller!
+          .text,
       'New Arrival',
     );
     expect(
-      tester.widget<TextFormField>(find.byType(TextFormField).at(1)).controller!.text,
+      tester
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
+          .controller!
+          .text,
       'new-arrival',
     );
     await tester.tap(find.byType(Switch).first);
