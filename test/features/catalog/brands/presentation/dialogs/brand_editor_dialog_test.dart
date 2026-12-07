@@ -54,6 +54,7 @@ Future<void> _pumpEditor(
   FakeBrandsRepository repository, {
   Brand? brand,
   BrandDraft? seed,
+  String? initialName,
   bool duplicate = false,
   ImagePickerPort? picker,
   ValueChanged<int?>? onResult,
@@ -83,6 +84,7 @@ Future<void> _pumpEditor(
                   child: BrandEditorDialog(
                     brand: brand,
                     seed: seed,
+                    initialName: initialName,
                     duplicate: duplicate,
                     logoUploader: UploadBrandLogoUseCase(repository).call,
                     logoPicker: picker ?? _Picker(() async => null),
@@ -106,6 +108,52 @@ Future<void> _pumpEditor(
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+
+
+  testWidgets('quick-create name is trimmed, derives slug and saves immediately', (
+    tester,
+  ) async {
+    final repository = FakeBrandsRepository();
+    int? result;
+    await _pumpEditor(
+      tester,
+      repository,
+      initialName: '  Vaude Store  ',
+      onResult: (value) => result = value,
+    );
+
+    final fields = find.byType(TextFormField);
+    expect(tester.widget<TextFormField>(fields.at(0)).controller!.text, 'Vaude Store');
+    expect(tester.widget<TextFormField>(fields.at(1)).controller!.text, 'vaude-store');
+
+    await tester.tap(find.text(BrandsKeys.save.en));
+    await tester.pumpAndSettle();
+
+    expect(result, 12);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('initial quick-create name does not override edit values', (
+    tester,
+  ) async {
+    const brand = Brand(
+      id: 7,
+      name: 'Existing Brand',
+      slug: 'existing-brand',
+      isActive: true,
+      productCount: 0,
+    );
+    await _pumpEditor(
+      tester,
+      FakeBrandsRepository(),
+      brand: brand,
+      initialName: 'Must not replace',
+    );
+
+    final fields = find.byType(TextFormField);
+    expect(tester.widget<TextFormField>(fields.at(0)).controller!.text, 'Existing Brand');
+    expect(tester.widget<TextFormField>(fields.at(1)).controller!.text, 'existing-brand');
+  });
 
   testWidgets('successful save closes with true and auto-generates slug', (
     tester,
