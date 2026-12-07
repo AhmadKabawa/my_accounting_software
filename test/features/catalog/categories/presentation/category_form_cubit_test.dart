@@ -1,6 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/src/localization.dart';
-import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +15,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_effect.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_editor_launcher.dart';
 
+import '../../../../helpers/localized_app.dart';
 import '../support/fake_categories_repository.dart';
 
 Category _category(int id, {int? parentId, String? name, bool active = true}) =>
@@ -49,7 +48,7 @@ Future<void> _pumpCategoryEditor(
   String? initialName,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
+    buildTestApp(
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -79,34 +78,7 @@ Future<void> _pumpCategoryEditor(
 }
 
 void main() {
-  setUpAll(() async {
-    await Localization.load(
-      const Locale('en'),
-      translations: Translations({
-        'common.cancel': 'Cancel',
-        'common.save': 'Save',
-        'template.clearAllFields': 'Clear all fields',
-        'template.restoreOriginalValues': 'Restore original values',
-        'template.closeForm': 'Close form',
-        'categories.add': 'Add category',
-        'categories.edit': 'Edit category',
-        'categories.editorSubtitle': 'Category details',
-        'categories.save': 'Save',
-        'categories.cancel': 'Cancel',
-        'categories.title': 'Categories',
-        'categories.required': 'Required',
-        'categories.nameTooLong': 'Name too long',
-        'categories.slugTooLong': 'Slug too long',
-        'categories.slugFormat': 'Invalid slug',
-        'categories.imageFormat': 'Invalid URL',
-        'categories.imageTooLong': 'URL too long',
-        'categories.sortOrderFormat': 'Invalid order',
-        'categories.maxDepthExceeded': 'Maximum hierarchy depth is six levels',
-        'categoryfailures.slugTaken': 'Slug already used',
-        'categories.saved': 'Saved',
-      }),
-    );
-  });
+  setUpAll(() => useTranslations(const Locale('en')));
 
   testWidgets('category quick-create sets name and slug', (tester) async {
     final cubit = _cubit(FakeCategoriesRepository());
