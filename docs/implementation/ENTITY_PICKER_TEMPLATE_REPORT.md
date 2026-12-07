@@ -190,3 +190,22 @@
 - أضيفت اختبارات Widget أولية للمحررات التسعة التي كانت تفتقر إلى تغطية سلوكية: country, gender, unit, age group, season, collection, material, fabric type, care instruction. تتحقق من تمرير الاسم وتقليم المسافات وعرضه في حقل الاسم.
 - اختبارات source contract وlauncher تغطي جميع الأنواع والـhandlers، واختبارات brand/color/sport/tag/category تحتفظ بتغطيتها السابقة.
 - هذه الإضافة تعالج فجوة غياب Widget tests التسعة؛ يبقى التحقق النهائي رهناً بنتيجة CI على الفرع النظيف، وأي فشل في تشغيل الاختبارات سيُصلح قبل الدمج.
+
+
+## إصلاح البحث والأخطاء
+
+### ما تغيّر على `fix/picker-search-reset`
+- أضيفت `resetRemoteSearch()` إلى `_AppEntityPanelState`: تلغي debounce دائماً، ولا ترسل تصفيراً إذا كان البحث فارغاً، وعند وجود بحث تصفّر النص وترسل `''` عبر `onQueryChanged` مع الفلاتر والترتيب الحاليين أو عبر `onSearchChanged` عند غياب callback الجديد.
+- أصبح `_closePanel` يستدعي تصفير البحث قبل إخفاء Overlay وقبل تنفيذ commit؛ وبذلك تمر مسارات الإغلاق التي تستخدم هذه الدالة من نقطة واحدة.
+- أضيف اختبار widget أساسي لمسار `onSearchChanged`: انتظار debounce، الإغلاق بزر X، إعادة الفتح بحقل فارغ، وعدم إرسال callback ثانٍ عند إغلاق بحث فارغ.
+- أعيدت كتابة حارس الاستخدام المباشر ليستخدم استثناءات بمسارات دقيقة وأسباب، ويتحقق من وجود كل ملف استثناء وبقاء `AppEntityPicker<` فيه، كما يفحص جميع ملفات Dart تحت details ويرفض أي استخدام غير مسجل.
+
+### تصحيح سجل PR #118
+- PR #118 بعنوان `test(picker): complete WP4 guard and CRUD consistency` دُمج فعلياً في `feat/entity-picker-template` بتاريخ 2026-12-07، بواقع 3 commits و3 ملفات: `docs/implementation/ENTITY_PICKER_TEMPLATE_REPORT.md` (+13)، و`docs/ui/selection-components.md` (+7/-5)، وإضافة `test/architecture/catalog_lookup_kind_consistency_test.dart` (+180).
+- لم يكن PR #118 ترحيلاً لحقول إضافية أو تغييراً في واجهات الإنتاج؛ كان تحديثاً توثيقياً واختبار اتساق أنواع الـlookup.
+
+### التحقق والقيود الحالية
+- لم أشغّل Flutter محلياً، ولا أملك في اتصال GitHub وحده بيئة Chrome debug تفاعلية لتشغيل سيناريو الماوس، أو مسح Console، أو التقاط أول stack trace، أو استخراج `flutter --version`. لذلك لا يوجد سبب جذري مثبت لأخطاء `geometry.dart:422` و`mouse_tracker.dart:199` ولا يجوز نسبة الإصلاح إلى `_buildOverlayPanel` دون stack trace.
+- لم تُضف بعد تغطية `onQueryChanged` مع حفظ الفلاتر والترتيب، ومسارات Escape والنقر الخارجي وbarrier والإغلاق بالتمرير، وحالة إلغاء debounce قبل انتهائه، واختباري التكامل مع Cubit حقيقي و`FakeCatalogApiClient` للماركة والتصنيفات.
+- قائمة الحارس الحالية تتضمن المسارات المباشرة التي تم التحقق منها أثناء مراجعة الملفات؛ يجب أن يثبت CI عدم وجود استخدام مباشر آخر غير مدرج قبل اعتمادها.
+- لم يُعتمد `flutter analyze` أو أي اختبار على أنه ناجح حتى تظهر نتائج GitHub Actions لهذا الفرع. حالة الهندسة والاختبارات غير المنفذة أعلاه **NOT_VERIFIED**.
