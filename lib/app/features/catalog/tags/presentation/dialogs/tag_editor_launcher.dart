@@ -9,6 +9,7 @@ import 'package:accounting_software/app/features/catalog/tags/presentation/dialo
 /// Opens the tag editor and owns the form Cubit lifetime.
 Future<int?> showTagEditor(
   BuildContext context, {
+  String? initialName,
   CatalogTag? tag,
   bool duplicate = false,
 }) {
@@ -21,6 +22,7 @@ Future<int?> showTagEditor(
         tag: duplicate ? null : tag,
         seed: seed,
         duplicate: duplicate,
+        initialName: initialName,
       ),
     ),
   );
