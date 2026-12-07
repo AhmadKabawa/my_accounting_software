@@ -29,66 +29,67 @@ void main() {
   testWidgets(
     'tag quick-create prefill derives slug and saves the form draft',
     (tester) async {
-    final create = _CreateTag();
-    final update = _UpdateTag();
-    final flash = _FlashMessages();
-    CatalogTagDraft? saved;
-    when(() => create(any())).thenAnswer((invocation) async {
-      saved = invocation.positionalArguments.single as CatalogTagDraft;
-      return Right<Failure, CatalogTag>(
-        const CatalogTag(
-          id: 9,
-          name: 'New Arrival',
-          slug: 'new-arrival',
-          isActive: false,
-        ),
+      final create = _CreateTag();
+      final update = _UpdateTag();
+      final flash = _FlashMessages();
+      CatalogTagDraft? saved;
+      when(() => create(any())).thenAnswer((invocation) async {
+        saved = invocation.positionalArguments.single as CatalogTagDraft;
+        return Right<Failure, CatalogTag>(
+          const CatalogTag(
+            id: 9,
+            name: 'New Arrival',
+            slug: 'new-arrival',
+            isActive: false,
+          ),
+        );
+      });
+      await sl.reset();
+      final cubit = TagFormCubit(
+        createTag: create,
+        updateTag: update,
+        flashMessages: flash,
       );
-    });
-    await sl.reset();
-    final cubit = TagFormCubit(
-      createTag: create,
-      updateTag: update,
-      flashMessages: flash,
-    );
-    sl.registerFactory<TagFormCubit>(() => cubit);
-    addTearDown(() async => sl.reset());
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => showTagEditor(
-                context,
-                initialName: '  New Arrival  ',
+      sl.registerFactory<TagFormCubit>(() => cubit);
+      addTearDown(() async => sl.reset());
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showTagEditor(
+                  context,
+                  initialName: '  New Arrival  ',
+                ),
+                child: const Text('Open'),
               ),
-              child: const Text('Open'),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(find.text(TagsKeys.active.en), findsOneWidget);
-    expect(
-      tester
-          .widget<TextFormField>(find.byType(TextFormField).at(0))
-          .controller!
-          .text,
-      'New Arrival',
-    );
-    expect(
-      tester
-          .widget<TextFormField>(find.byType(TextFormField).at(1))
-          .controller!
-          .text,
-      'new-arrival',
-    );
-    await tester.tap(find.byType(Switch).first);
-    await tester.tap(find.text(TagsKeys.save.en).last);
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.text(TagsKeys.active.en), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField).at(0))
+            .controller!
+            .text,
+        'New Arrival',
+      );
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField).at(1))
+            .controller!
+            .text,
+        'new-arrival',
+      );
+      await tester.tap(find.byType(Switch).first);
+      await tester.tap(find.text(TagsKeys.save.en).last);
+      await tester.pumpAndSettle();
 
-    expect(saved?.isActive, isFalse);
-  });
+      expect(saved?.isActive, isFalse);
+    },
+  );
 }
