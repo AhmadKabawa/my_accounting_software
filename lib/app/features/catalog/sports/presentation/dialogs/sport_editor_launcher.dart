@@ -9,6 +9,7 @@ import 'package:accounting_software/app/features/catalog/sports/presentation/dia
 /// Opens the sport editor and owns the form Cubit lifetime.
 Future<int?> showSportEditor(
   BuildContext context, {
+  String? initialName,
   Sport? sport,
   bool duplicate = false,
 }) {
@@ -24,6 +25,7 @@ Future<int?> showSportEditor(
         seed: seed,
         duplicate: duplicate,
       ),
+      initialName: initialName,
     ),
   );
 }
