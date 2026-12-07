@@ -66,8 +66,8 @@ Future<int?> showCategoryEditor(
             (sl.isRegistered<FileDropTargetAdapter>()
                 ? sl<FileDropTargetAdapter>()
                 : null),
+        initialName: initialName,
       ),
-      initialName: initialName,
     ),
   );
 }
@@ -81,8 +81,8 @@ class CategoryEditorDialog extends StatefulWidget {
     required this.imageUploader,
     this.imagePicker,
     this.dropTargetAdapter,
-  ,
-    this.initialName});
+    this.initialName,
+  });
 
   final Category? category;
   final CategoryDraft? seed;
@@ -104,10 +104,16 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
   void initState() {
     super.initState();
     final category = widget.category;
+    final initialName =
+        category == null && widget.seed == null && !widget.duplicate
+        ? widget.initialName?.trim() ?? ''
+        : '';
+    final cubit = context.read<CategoryFormCubit>();
+    if (initialName.isNotEmpty) cubit.nameChanged(initialName);
     _fields = CrudEditorFields(
       initialValues: {
-        'name': widget.seed?.name ?? category?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
-        'slug': widget.seed?.slug ?? category?.slug ?? '',
+        'name': widget.seed?.name ?? category?.name ?? initialName,
+        'slug': widget.seed?.slug ?? category?.slug ?? cubit.state.slug,
         'description': widget.seed?.description ?? category?.description ?? '',
         'image': widget.seed?.image ?? category?.image ?? '',
         'sortOrder': '${widget.seed?.sortOrder ?? category?.sortOrder ?? 0}',
