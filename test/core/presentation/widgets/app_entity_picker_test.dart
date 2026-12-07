@@ -301,6 +301,54 @@ void main() {
     );
   });
 
+  testWidgets('scrolling the anchor out of view resets remote search', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(1366, 900));
+    final queries = <String>[];
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: scrollController,
+            child: Column(
+              children: [
+                const SizedBox(height: 600),
+                AppEntityPicker<int>(
+                  options: const [
+                    AppEntityOption<int>(value: 1, label: 'Alpha'),
+                  ],
+                  label: 'Scrollable lookup',
+                  onSearchChanged: queries.add,
+                  onChanged: (_) {},
+                ),
+                const SizedBox(height: 1200),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Alpha');
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(queries, ['Alpha']);
+    await tester.dragFrom(const Offset(1200, 800), const Offset(0, -1100));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      findsNothing,
+    );
+    expect(queries, ['Alpha', '']);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(queries, ['Alpha', '']);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('multi picker commits two selected entries only on Done', (
     tester,
   ) async {
