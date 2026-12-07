@@ -35,7 +35,7 @@ void main() {
           .where((file) => file.path.endsWith('.dart'))) {
         final relative = file.path
             .replaceFirst('\${root.path}\${Platform.pathSeparator}', '')
-            .replaceAll('\\\\', '/');
+            .replaceAll(Platform.pathSeparator, '/');
         if (file.readAsStringSync().contains('AppEntityPicker<')) {
           actual.add(relative);
         }
