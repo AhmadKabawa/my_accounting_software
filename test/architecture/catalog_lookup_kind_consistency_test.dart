@@ -30,9 +30,20 @@ void main() {
   test(
     'lookup datasource defines select, code projection and ordering per kind',
     () {
-      final source = File(
-        '${Directory.current.path}/lib/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart',
-      ).readAsStringSync();
+      final sourceFile = File(
+        [
+          Directory.current.path,
+          'lib',
+          'app',
+          'features',
+          'catalog',
+          'products',
+          'data',
+          'datasources',
+          'catalog_lookup_remote_data_source.dart',
+        ].join(Platform.pathSeparator),
+      );
+      final source = sourceFile.readAsStringSync();
 
       expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
       expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
@@ -50,7 +61,9 @@ void main() {
       expect(source, contains("CatalogLookupKind.brands => 'id,name,slug'"));
       expect(
         source,
-        contains("CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order'"),
+        contains(
+          "CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order'",
+        ),
       );
       expect(
         source,
@@ -58,7 +71,9 @@ void main() {
       );
       expect(
         source,
-        contains("CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug'"),
+        contains(
+          "CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug'",
+        ),
       );
       expect(source, contains("CatalogLookupKind.units => 'symbol'"));
       expect(source, contains("_ => 'code'"));
@@ -66,66 +81,75 @@ void main() {
     },
   );
 
-  test('CRUD datasource endpoints are discoverable for each catalog lookup', () {
-    final featureRoot = Directory(
-      '${Directory.current.path}/lib/app/features/catalog',
-    );
-    final files = featureRoot
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((file) => file.path.endsWith('.dart'))
-        .where(
-          (file) => !file.path.endsWith('catalog_lookup_remote_data_source.dart'),
-        )
-        .toList(growable: false);
-
-    final missing = <String>[];
-    for (final kind in CatalogLookupKind.values) {
-      final endpoint = "'/rest/v1/${kind.table}'";
-      final matches = files
-          .where((file) => file.readAsStringSync().contains(endpoint))
+  test(
+    'CRUD datasource endpoints are discoverable for each catalog lookup',
+    () {
+      final featureRoot = Directory(
+        [
+          Directory.current.path,
+          'lib',
+          'app',
+          'features',
+          'catalog',
+        ].join(Platform.pathSeparator),
+      );
+      final files = featureRoot
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart'))
+          .where(
+            (file) =>
+                !file.path.endsWith('catalog_lookup_remote_data_source.dart'),
+          )
           .toList(growable: false);
-      if (matches.isEmpty) {
-        missing.add(kind.name);
-        continue;
-      }
 
-      final expectedCodeColumn = switch (kind) {
-        CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
-        CatalogLookupKind.units => 'symbol',
-        _ => 'code',
-      };
-      for (final file in matches) {
-        final body = file.readAsStringSync();
-        expect(
-          body,
-          contains(expectedCodeColumn),
-          reason:
-              '${file.path} should project lookup code column $expectedCodeColumn',
-        );
-        if (const {
-          CatalogLookupKind.productTypes,
-          CatalogLookupKind.categories,
-          CatalogLookupKind.colors,
-          CatalogLookupKind.ageGroups,
-          CatalogLookupKind.sports,
-          CatalogLookupKind.careInstructions,
-          CatalogLookupKind.genders,
-        }.contains(kind)) {
+      final missing = <String>[];
+      for (final kind in CatalogLookupKind.values) {
+        final endpoint = "'/rest/v1/${kind.table}'";
+        final matches = files
+            .where((file) => file.readAsStringSync().contains(endpoint))
+            .toList(growable: false);
+        if (matches.isEmpty) {
+          missing.add(kind.name);
+          continue;
+        }
+
+        final expectedCodeColumn = switch (kind) {
+          CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
+          CatalogLookupKind.units => 'symbol',
+          _ => 'code',
+        };
+        for (final file in matches) {
+          final body = file.readAsStringSync();
           expect(
             body,
-            contains('sort_order'),
-            reason: '${file.path} should retain sort_order for ${kind.name}',
+            contains(expectedCodeColumn),
+            reason:
+                '${file.path} should project lookup code column $expectedCodeColumn',
           );
+          if (const {
+            CatalogLookupKind.productTypes,
+            CatalogLookupKind.categories,
+            CatalogLookupKind.colors,
+            CatalogLookupKind.ageGroups,
+            CatalogLookupKind.sports,
+            CatalogLookupKind.careInstructions,
+            CatalogLookupKind.genders,
+          }.contains(kind)) {
+            expect(
+              body,
+              contains('sort_order'),
+              reason: '${file.path} should retain sort_order for ${kind.name}',
+            );
+          }
         }
       }
-    }
 
-    expect(
-      missing,
-      isEmpty,
-      reason:
-          'CRUD datasource endpoint could not be located for: ${missing.join(', ')}. Record unresolved files/paths in ENTITY_PICKER_TEMPLATE_REPORT.md.',
-    );
-  });
+      expect(
+        missing,
+        isEmpty,
+        reason: 'CRUD datasource endpoints not found for: ${missing.join(', ')}',
+      );
+    },
+  );
 }
