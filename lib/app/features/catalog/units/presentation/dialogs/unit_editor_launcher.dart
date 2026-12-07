@@ -10,10 +10,10 @@ Future<int?> showUnitEditor(
   BuildContext context, {
   String? initialName,
   CatalogUnit? unit,
-}) => showAppFormDialog<int>(
-      context,
-      (_) => BlocProvider(
-        create: (_) => sl<UnitFormCubit>(),
-        child: UnitEditorDialog(unit: unit, initialName: initialName),
-      ),
-    );
+} ) => showAppFormDialog<int>(
+  context,
+  (_) => BlocProvider(
+    create: (_) => sl<UnitFormCubit>(),
+    child: UnitEditorDialog(unit: unit, initialName: initialName),
+  ),
+);
