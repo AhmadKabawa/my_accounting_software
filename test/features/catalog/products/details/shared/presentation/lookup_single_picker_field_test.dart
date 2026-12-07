@@ -68,7 +68,7 @@ void main() {
 
     expect(
       changed,
-      const CatalogLookup(id: 7, name: 'Resolved brand', code: 'resolved'),
+      const CatalogLookup(id: 8, name: 'Resolved brand', code: 'resolved'),
     );
     expect(selectedName, 'Resolved brand');
   });
