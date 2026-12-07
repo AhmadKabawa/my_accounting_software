@@ -8,12 +8,13 @@ import 'package:accounting_software/app/features/catalog/seasons/presentation/di
 
 Future<int?> showSeasonEditor(
   BuildContext context, {
+  String? initialName,
   CatalogSeason? item,
   bool duplicate = false,
 }) => showAppFormDialog<int>(
   context,
   (_) => BlocProvider(
     create: (_) => sl<SeasonFormCubit>(),
-    child: SeasonEditorDialog(item: item),
+    child: SeasonEditorDialog(item: item, initialName: initialName),
   ),
 );
