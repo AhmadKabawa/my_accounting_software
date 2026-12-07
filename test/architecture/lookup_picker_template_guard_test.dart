@@ -12,8 +12,24 @@ void main() {
       final allowed = <String, String>{
         'basic/presentation/sections/basic_categories_field.dart':
             'Hierarchical categories require category paths and primary-category selection.',
+        'basic/presentation/sections/basic_lookup_field.dart':
+            'Legacy wrapper retained only until WP3 consumer migration and zero-reference audit are complete.',
+        'basic/presentation/sections/catalog_placement_block.dart':
+            'Temporary WP3 migration target: the duplicated gender picker is replaced by LookupPickerField.',
+        'colors/presentation/components/product_color_editor_component_fields.dart':
+            'Deferred to the next migration round: color-specific placement and composition UI.',
+        'colors/presentation/sections/product_color_reference_picker.dart':
+            'Deferred to the next migration round: color-specific picker behavior.',
+        'shared/presentation/lookup_picker_field.dart':
+            'Sanctioned shared adapter: this is the implementation that composes Core AppEntityPicker.',
+        'sizes/presentation/sections/sizes_group_picker.dart':
+            'Deferred to the next migration round: size-system group selection behavior.',
+        'sizes/presentation/sections/sizes_selected_group_card.dart':
+            'Deferred to the next migration round: selected size-group presentation.',
         'wizard/presentation/components/product_wizard_catalog_step.dart':
             'Wizard categories retain hierarchy and primary-category selection.',
+        'wizard/presentation/components/product_wizard_basics_step.dart':
+            'Temporary WP3 migration target: single lookups and gender are moved to shared picker fields.',
       };
 
       final actual = <String>{};
