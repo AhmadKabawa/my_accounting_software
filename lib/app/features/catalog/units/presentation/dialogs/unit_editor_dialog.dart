@@ -45,7 +45,14 @@ class _UnitEditorDialogState extends State<UnitEditorDialog> {
     _initialActive = unit?.isActive ?? true;
     _active = _initialActive;
     _fields = CrudEditorFields(
-      initialValues: {'name': unit?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''), 'symbol': unit?.symbol ?? ''},
+      initialValues: {
+        'name':
+            unit?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
+        'symbol': unit?.symbol ?? '',
+      },
     );
   }
 
