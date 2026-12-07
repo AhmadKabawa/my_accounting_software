@@ -1218,164 +1218,117 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('renders leading and trailing slots in selected values ($direction)', (
-      tester,
-    ) async {
+    testWidgets(
+      'renders leading and trailing slots in selected values ($direction)',
+      (tester) async {
+        setScreenSize(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          buildTestApp(
+            direction: direction,
+            home: Scaffold(
+              body: Column(
+                children: [
+                  AppEntityPicker<int>(
+                    options: [
+                      AppEntityOption<int>(
+                        value: 1,
+                        label: 'Single slot',
+                        leading: const Icon(
+                          Icons.star,
+                          key: ValueKey('single-leading'),
+                        ),
+                        trailing: const Icon(
+                          Icons.check,
+                          key: ValueKey('single-trailing'),
+                        ),
+                      ),
+                    ],
+                    selected: const [1],
+                    onChanged: (_) {},
+                  ),
+                  AppEntityPicker<int>(
+                    options: [
+                      AppEntityOption<int>(
+                        value: 2,
+                        label: 'Multi slot',
+                        leading: const Icon(
+                          Icons.star,
+                          key: ValueKey('multi-leading'),
+                        ),
+                        trailing: const Icon(
+                          Icons.check,
+                          key: ValueKey('multi-trailing'),
+                        ),
+                      ),
+                    ],
+                    selectionMode: AppEntitySelectionMode.multi,
+                    selected: const [2],
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        expect(find.byKey(const ValueKey('single-leading')), findsOneWidget);
+        expect(find.byKey(const ValueKey('single-trailing')), findsOneWidget);
+        expect(find.byKey(const ValueKey('multi-leading')), findsOneWidget);
+        expect(find.byKey(const ValueKey('multi-trailing')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'does not offer quick add when the quick-add contract is disabled',
+    (tester) async {
       setScreenSize(tester, const Size(390, 844));
       await tester.pumpWidget(
         buildTestApp(
-          direction: direction,
           home: Scaffold(
-            body: Column(
-              children: [
-                AppEntityPicker<int>(
-                  options: [
-                    AppEntityOption<int>(
-                      value: 1,
-                      label: 'Single slot',
-                      leading: const Icon(Icons.star, key: ValueKey('single-leading')),
-                      trailing: const Icon(Icons.check, key: ValueKey('single-trailing')),
-                    ),
-                  ],
-                  selected: const [1],
-                  onChanged: (_) {},
-                ),
-                AppEntityPicker<int>(
-                  options: [
-                    AppEntityOption<int>(
-                      value: 2,
-                      label: 'Multi slot',
-                      leading: const Icon(Icons.star, key: ValueKey('multi-leading')),
-                      trailing: const Icon(Icons.check, key: ValueKey('multi-trailing')),
-                    ),
-                  ],
-                  selectionMode: AppEntitySelectionMode.multi,
-                  selected: const [2],
-                  onChanged: (_) {},
-                ),
-              ],
+            body: AppEntityPicker<int>(
+              options: const [],
+              quickAdd: AppEntityQuickAdd<int>(
+                label: 'Add item',
+                enabled: false,
+                onAdd: (_, name) async =>
+                    AppEntityOption<int>(value: 9, label: name),
+              ),
+              onChanged: (_) {},
             ),
           ),
         ),
       );
 
-      expect(find.byKey(const ValueKey('single-leading')), findsOneWidget);
-      expect(find.byKey(const ValueKey('single-trailing')), findsOneWidget);
-      expect(find.byKey(const ValueKey('multi-leading')), findsOneWidget);
-      expect(find.byKey(const ValueKey('multi-trailing')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  testWidgets('does not offer quick add when the quick-add contract is disabled', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(390, 844));
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: AppEntityPicker<int>(
-            options: const [],
-            quickAdd: AppEntityQuickAdd<int>(
-              label: 'Add item',
-              enabled: false,
-              onAdd: (_, name) async => AppEntityOption<int>(
-                value: 9,
-                label: name,
-              ),
-            ),
-            onChanged: (_) {},
-          ),
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppEntityPicker<int>),
+          matching: find.byType(InkWell),
         ),
-      ),
-    );
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'New item');
+      await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppEntityPicker<int>),
-        matching: find.byType(InkWell),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'New item');
-    await tester.pumpAndSettle();
+      expect(find.text('Add item: New item'), findsNothing);
+      expect(find.byTooltip('Add item'), findsNothing);
+    },
+  );
 
-    expect(find.text('Add item: New item'), findsNothing);
-    expect(find.byTooltip('Add item'), findsNothing);
-  });
-
-
-  testWidgets('quick-created option is not duplicated after it arrives in options', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(390, 844));
-    var options = const <AppEntityOption<int>>[
-      AppEntityOption<int>(value: 1, label: 'Existing'),
-    ];
-    var selected = <int>[];
-    await tester.pumpWidget(
-      buildTestApp(
-        home: StatefulBuilder(
-          builder: (context, setState) => Scaffold(
-            body: AppEntityPicker<int>(
-              options: options,
-              selected: selected,
-              quickAdd: AppEntityQuickAdd<int>(
-                label: 'Add entity',
-                onAdd: (_, name) async =>
-                    AppEntityOption<int>(value: 2, label: name),
-              ),
-              canQuickAdd: true,
-              onChanged: (values) => setState(() {
-                selected = values;
-                if (values.contains(2)) {
-                  options = const [
-                    AppEntityOption<int>(value: 1, label: 'Existing'),
-                    AppEntityOption<int>(value: 2, label: 'Created'),
-                  ];
-                }
-              }),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Created');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add entity: Created'));
-    await tester.pumpAndSettle();
-    expect(selected, [2]);
-
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Created');
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add entity: Created'), findsNothing);
-    expect(find.text('Created'), findsWidgets);
-  });
-
-  testWidgets('changing the picker key clears an extra option from the prior kind', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(390, 844));
-    var kind = 'brand';
-    var options = const <AppEntityOption<int>>[
-      AppEntityOption<int>(value: 1, label: 'Existing'),
-    ];
-    var selected = <int>[];
-    late StateSetter updatePicker;
-    await tester.pumpWidget(
-      buildTestApp(
-        home: StatefulBuilder(
-          builder: (context, setState) {
-            updatePicker = setState;
-            return Scaffold(
+  testWidgets(
+    'quick-created option is not duplicated after it arrives in options',
+    (tester) async {
+      setScreenSize(tester, const Size(390, 844));
+      var options = const <AppEntityOption<int>>[
+        AppEntityOption<int>(value: 1, label: 'Existing'),
+      ];
+      var selected = <int>[];
+      await tester.pumpWidget(
+        buildTestApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
               body: AppEntityPicker<int>(
-                key: ValueKey(kind),
                 options: options,
                 selected: selected,
                 quickAdd: AppEntityQuickAdd<int>(
@@ -1394,33 +1347,92 @@ void main() {
                   }
                 }),
               ),
-            );
-          },
+            ),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Created');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add entity: Created'));
-    await tester.pumpAndSettle();
-    expect(selected, [2]);
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Created');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add entity: Created'));
+      await tester.pumpAndSettle();
+      expect(selected, [2]);
 
-    updatePicker(() {
-      kind = 'gender';
-      options = const [];
-      selected = [];
-    });
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Created');
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Created');
-    await tester.pumpAndSettle();
+      expect(find.text('Add entity: Created'), findsNothing);
+      expect(find.text('Created'), findsWidgets);
+    },
+  );
 
-    expect(find.text('Add entity: Created'), findsOneWidget);
-  });
+  testWidgets(
+    'changing the picker key clears an extra option from the prior kind',
+    (tester) async {
+      setScreenSize(tester, const Size(390, 844));
+      var kind = 'brand';
+      var options = const <AppEntityOption<int>>[
+        AppEntityOption<int>(value: 1, label: 'Existing'),
+      ];
+      var selected = <int>[];
+      late StateSetter updatePicker;
+      await tester.pumpWidget(
+        buildTestApp(
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              updatePicker = setState;
+              return Scaffold(
+                body: AppEntityPicker<int>(
+                  key: ValueKey(kind),
+                  options: options,
+                  selected: selected,
+                  quickAdd: AppEntityQuickAdd<int>(
+                    label: 'Add entity',
+                    onAdd: (_, name) async =>
+                        AppEntityOption<int>(value: 2, label: name),
+                  ),
+                  canQuickAdd: true,
+                  onChanged: (values) => setState(() {
+                    selected = values;
+                    if (values.contains(2)) {
+                      options = const [
+                        AppEntityOption<int>(value: 1, label: 'Existing'),
+                        AppEntityOption<int>(value: 2, label: 'Created'),
+                      ];
+                    }
+                  }),
+                ),
+              );
+            },
+          ),
+        ),
+      );
 
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Created');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add entity: Created'));
+      await tester.pumpAndSettle();
+      expect(selected, [2]);
+
+      updatePicker(() {
+        kind = 'gender';
+        options = const [];
+        selected = [];
+      });
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Created');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add entity: Created'), findsOneWidget);
+    },
+  );
 }

@@ -69,7 +69,8 @@ class LookupPickerField extends StatelessWidget {
           if (options.any((option) => option.value == id)) continue;
           final knownName = state.known[id]?.name;
           final fallbackName = fallbackNames[id];
-          final label = knownName ??
+          final label =
+              knownName ??
               fallbackName ??
               CommonKeys.noValue.tr(context: context);
           options.add(AppEntityOption<int>(value: id, label: label));

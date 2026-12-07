@@ -43,9 +43,7 @@ void main() {
       buildTestApp(
         home: Scaffold(
           body: LookupSinglePickerField(
-            spec: LookupFieldSpecs.brand.copyWith(
-              clearQuickAddLabelKey: true,
-            ),
+            spec: LookupFieldSpecs.brand.copyWith(clearQuickAddLabelKey: true),
             cubit: cubit,
             selectedId: 7,
             selectedName: 'Persisted brand',
@@ -68,11 +66,10 @@ void main() {
     await tester.tap(find.text('Resolved brand').last);
     await tester.pumpAndSettle();
 
-    expect(changed, const CatalogLookup(
-      id: 7,
-      name: 'Resolved brand',
-      code: 'resolved',
-    ));
+    expect(
+      changed,
+      const CatalogLookup(id: 7, name: 'Resolved brand', code: 'resolved'),
+    );
     expect(selectedName, 'Resolved brand');
   });
 
@@ -91,9 +88,7 @@ void main() {
       buildTestApp(
         home: Scaffold(
           body: LookupSinglePickerField(
-            spec: LookupFieldSpecs.brand.copyWith(
-              clearQuickAddLabelKey: true,
-            ),
+            spec: LookupFieldSpecs.brand.copyWith(clearQuickAddLabelKey: true),
             cubit: cubit,
             selectedId: 7,
             selectedName: 'Before',

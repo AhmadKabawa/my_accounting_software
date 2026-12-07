@@ -34,7 +34,6 @@ LookupPickerCubit _cubit(FakeCatalogApiClient api) {
   );
 }
 
-
 class _AccessRepository implements AccessRepository {
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
@@ -102,9 +101,7 @@ void main() {
         theme: AppTheme.light(),
         home: Scaffold(
           body: LookupPickerField(
-            spec: LookupFieldSpecs.brand.copyWith(
-              clearQuickAddLabelKey: true,
-            ),
+            spec: LookupFieldSpecs.brand.copyWith(clearQuickAddLabelKey: true),
             cubit: cubit,
             value: const [1],
             readOnly: false,
@@ -130,9 +127,7 @@ void main() {
       buildTestApp(
         home: Scaffold(
           body: LookupPickerField(
-            spec: LookupFieldSpecs.brand.copyWith(
-              clearQuickAddLabelKey: true,
-            ),
+            spec: LookupFieldSpecs.brand.copyWith(clearQuickAddLabelKey: true),
             cubit: cubit,
             value: const [77],
             readOnly: false,
@@ -157,9 +152,7 @@ void main() {
       buildTestApp(
         home: Scaffold(
           body: LookupPickerField(
-            spec: LookupFieldSpecs.brand.copyWith(
-              clearQuickAddLabelKey: true,
-            ),
+            spec: LookupFieldSpecs.brand.copyWith(clearQuickAddLabelKey: true),
             cubit: cubit,
             value: const [999],
             readOnly: false,
@@ -276,49 +269,49 @@ void main() {
     expect(find.text('Add brand: New brand'), findsOneWidget);
   });
 
-  testWidgets('does not pass quick-add permission for read-only or disabled fields', (
-    tester,
-  ) async {
-    await sl.reset();
-    final access = await _grantMasterDataPermission();
-    addTearDown(() async {
-      await access.close();
+  testWidgets(
+    'does not pass quick-add permission for read-only or disabled fields',
+    (tester) async {
       await sl.reset();
-    });
-    setScreenSize(tester, const Size(600, 900));
-    final cubit = _cubit(FakeCatalogApiClient());
-    addTearDown(cubit.close);
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: Column(
-            children: [
-              LookupPickerField(
-                spec: LookupFieldSpecs.brand,
-                cubit: cubit,
-                value: const [],
-                readOnly: true,
-                onChanged: (_) {},
-              ),
-              LookupPickerField(
-                spec: LookupFieldSpecs.brand,
-                cubit: cubit,
-                value: const [],
-                readOnly: false,
-                enabled: false,
-                onChanged: (_) {},
-              ),
-            ],
+      final access = await _grantMasterDataPermission();
+      addTearDown(() async {
+        await access.close();
+        await sl.reset();
+      });
+      setScreenSize(tester, const Size(600, 900));
+      final cubit = _cubit(FakeCatalogApiClient());
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                LookupPickerField(
+                  spec: LookupFieldSpecs.brand,
+                  cubit: cubit,
+                  value: const [],
+                  readOnly: true,
+                  onChanged: (_) {},
+                ),
+                LookupPickerField(
+                  spec: LookupFieldSpecs.brand,
+                  cubit: cubit,
+                  value: const [],
+                  readOnly: false,
+                  enabled: false,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final pickers = tester.widgetList<AppEntityPicker<int>>(
-      find.byType(AppEntityPicker<int>),
-    );
-    expect(pickers, hasLength(2));
-    expect(pickers.every((picker) => !picker.canQuickAdd), isTrue);
-  });
-
+      final pickers = tester.widgetList<AppEntityPicker<int>>(
+        find.byType(AppEntityPicker<int>),
+      );
+      expect(pickers, hasLength(2));
+      expect(pickers.every((picker) => !picker.canQuickAdd), isTrue);
+    },
+  );
 }

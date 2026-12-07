@@ -26,64 +26,76 @@ LookupPickerCubit _createCubit(
 }
 
 void main() {
-  test('local genders load their code and sort_order from the real datasource', () async {
-    final api = FakeCatalogApiClient()
-      ..rows = [
-        {'id': 2, 'name': 'Women', 'code': 'W', 'sort_order': 2},
-        {'id': 1, 'name': 'Men', 'code': 'M', 'sort_order': 1},
+  test(
+    'local genders load their code and sort_order from the real datasource',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {'id': 2, 'name': 'Women', 'code': 'W', 'sort_order': 2},
+          {'id': 1, 'name': 'Men', 'code': 'M', 'sort_order': 1},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.genders);
+      await cubit.load();
+
+      expect(cubit.state.items, const [
+        CatalogLookup(id: 2, name: 'Women', code: 'W', sortOrder: 2),
+        CatalogLookup(id: 1, name: 'Men', code: 'M', sortOrder: 1),
+      ]);
+      expect(api.lastRequest.query['select'], 'id,name,code,sort_order');
+      expect(
+        api.lastRequest.query['order'],
+        'sort_order.asc.nullslast,name.asc,id.asc',
+      );
+      await cubit.close();
+    },
+  );
+
+  test(
+    'local catalogs ignore search text and return every loaded row',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {'id': 1, 'name': 'Men', 'code': 'M', 'sort_order': 1},
+          {'id': 2, 'name': 'Women', 'code': 'W', 'sort_order': 2},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.genders);
+
+      await cubit.searchImmediately('there-is-no-match');
+
+      expect(cubit.state.items.map((item) => item.name), ['Men', 'Women']);
+      expect(api.requests, hasLength(1));
+      expect(api.lastRequest.method, 'GET');
+      await cubit.close();
+    },
+  );
+
+  test(
+    'failed loadMore retries the same append page without duplicating page one',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..totalCount = 50
+        ..rows = [
+          {'id': 1, 'name': 'First', 'slug': 'first'},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.brands);
+      await cubit.load();
+      expect(cubit.state.items.map((item) => item.id), [1]);
+
+      api.rows = [
+        {'id': 2, 'name': 'Second', 'slug': 'second'},
       ];
-    final cubit = _createCubit(api, CatalogLookupKind.genders);
-    await cubit.load();
+      api.nextPaginatedFailure = CacheException();
+      await cubit.loadMore();
+      expect(cubit.state.status, LookupPickerStatus.error);
+      expect(api.lastRequest.page, 2);
 
-    expect(cubit.state.items, const [
-      CatalogLookup(id: 2, name: 'Women', code: 'W', sortOrder: 2),
-      CatalogLookup(id: 1, name: 'Men', code: 'M', sortOrder: 1),
-    ]);
-    expect(api.lastRequest.query['select'], 'id,name,code,sort_order');
-    expect(api.lastRequest.query['order'], 'sort_order.asc.nullslast,name.asc,id.asc');
-    await cubit.close();
-  });
+      await cubit.retry();
 
-  test('local catalogs ignore search text and return every loaded row', () async {
-    final api = FakeCatalogApiClient()
-      ..rows = [
-        {'id': 1, 'name': 'Men', 'code': 'M', 'sort_order': 1},
-        {'id': 2, 'name': 'Women', 'code': 'W', 'sort_order': 2},
-      ];
-    final cubit = _createCubit(api, CatalogLookupKind.genders);
-
-    await cubit.searchImmediately('there-is-no-match');
-
-    expect(cubit.state.items.map((item) => item.name), ['Men', 'Women']);
-    expect(api.requests, hasLength(1));
-    expect(api.lastRequest.method, 'GET');
-    await cubit.close();
-  });
-
-  test('failed loadMore retries the same append page without duplicating page one', () async {
-    final api = FakeCatalogApiClient()
-      ..totalCount = 50
-      ..rows = [
-        {'id': 1, 'name': 'First', 'slug': 'first'},
-      ];
-    final cubit = _createCubit(api, CatalogLookupKind.brands);
-    await cubit.load();
-    expect(cubit.state.items.map((item) => item.id), [1]);
-
-    api.rows = [
-      {'id': 2, 'name': 'Second', 'slug': 'second'},
-    ];
-    api.nextPaginatedFailure = CacheException();
-    await cubit.loadMore();
-    expect(cubit.state.status, LookupPickerStatus.error);
-    expect(api.lastRequest.page, 2);
-
-    await cubit.retry();
-
-    expect(api.lastRequest.page, 2);
-    expect(cubit.state.items.map((item) => item.id), [1, 2]);
-    await cubit.close();
-  });
+      expect(api.lastRequest.page, 2);
+      expect(cubit.state.items.map((item) => item.id), [1, 2]);
+      await cubit.close();
+    },
+  );
 
   test('failed initial load retries page one', () async {
     final api = FakeCatalogApiClient()
@@ -103,28 +115,34 @@ void main() {
     await cubit.close();
   });
 
-  test('known retains selected names across server searches and resolve returns them', () async {
-    final api = FakeCatalogApiClient()
-      ..totalCount = 30
-      ..rows = [
-        {'id': 1, 'name': 'First', 'slug': 'first'},
+  test(
+    'known retains selected names across server searches and resolve returns them',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..totalCount = 30
+        ..rows = [
+          {'id': 1, 'name': 'First', 'slug': 'first'},
+        ];
+      final cubit = _createCubit(
+        api,
+        CatalogLookupKind.brands,
+        selectedIds: {1},
+      );
+      await cubit.load();
+
+      api.rows = [
+        {'id': 2, 'name': 'Second', 'slug': 'second'},
       ];
-    final cubit = _createCubit(
-      api,
-      CatalogLookupKind.brands,
-      selectedIds: {1},
-    );
-    await cubit.load();
+      await cubit.searchImmediately('second');
 
-    api.rows = [
-      {'id': 2, 'name': 'Second', 'slug': 'second'},
-    ];
-    await cubit.searchImmediately('second');
-
-    expect(cubit.state.items.map((item) => item.id), [2]);
-    expect(cubit.resolve(1), const CatalogLookup(id: 1, name: 'First', code: 'first'));
-    await cubit.close();
-  });
+      expect(cubit.state.items.map((item) => item.id), [2]);
+      expect(
+        cubit.resolve(1),
+        const CatalogLookup(id: 1, name: 'First', code: 'first'),
+      );
+      await cubit.close();
+    },
+  );
 
   test('setActiveOnly false omits is_active for local catalogs', () async {
     final api = FakeCatalogApiClient()
@@ -139,24 +157,27 @@ void main() {
     await cubit.close();
   });
 
-  test('refresh refetches local catalogs and preserves created items', () async {
-    final api = FakeCatalogApiClient()
-      ..rows = [
-        {'id': 1, 'name': 'Existing', 'code': 'EX', 'sort_order': 1},
+  test(
+    'refresh refetches local catalogs and preserves created items',
+    () async {
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {'id': 1, 'name': 'Existing', 'code': 'EX', 'sort_order': 1},
+        ];
+      final cubit = _createCubit(api, CatalogLookupKind.genders);
+      await cubit.load();
+      cubit.insertCreated(const CatalogLookup(id: 99, name: 'Created'));
+
+      final requestCount = api.requests.length;
+      api.rows = [
+        {'id': 2, 'name': 'Refreshed', 'code': 'RF', 'sort_order': 2},
       ];
-    final cubit = _createCubit(api, CatalogLookupKind.genders);
-    await cubit.load();
-    cubit.insertCreated(const CatalogLookup(id: 99, name: 'Created'));
+      await cubit.refresh();
 
-    final requestCount = api.requests.length;
-    api.rows = [
-      {'id': 2, 'name': 'Refreshed', 'code': 'RF', 'sort_order': 2},
-    ];
-    await cubit.refresh();
-
-    expect(api.requests, hasLength(requestCount + 1));
-    expect(cubit.state.items.map((item) => item.id), containsAll([2, 99]));
-    expect(cubit.resolve(99), const CatalogLookup(id: 99, name: 'Created'));
-    await cubit.close();
-  });
+      expect(api.requests, hasLength(requestCount + 1));
+      expect(cubit.state.items.map((item) => item.id), containsAll([2, 99]));
+      expect(cubit.resolve(99), const CatalogLookup(id: 99, name: 'Created'));
+      await cubit.close();
+    },
+  );
 }

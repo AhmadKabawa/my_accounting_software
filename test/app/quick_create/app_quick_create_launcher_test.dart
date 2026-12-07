@@ -87,7 +87,9 @@ void main() {
     expect(await Future.wait([first, second]), [1, 2]);
   });
 
-  testWidgets('does not invoke a handler when permission is denied', (tester) async {
+  testWidgets('does not invoke a handler when permission is denied', (
+    tester,
+  ) async {
     late BuildContext appContext;
     var invoked = false;
     await tester.pumpWidget(

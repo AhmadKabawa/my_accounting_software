@@ -4,10 +4,10 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 void main() {
   test('empty filter state maps to no code filter and any level', () {
-    expect(
-      LookupFilterPresets.toQuery(const {}),
-      (hasCode: null, level: LookupLevel.any),
-    );
+    expect(LookupFilterPresets.toQuery(const {}), (
+      hasCode: null,
+      level: LookupLevel.any,
+    ));
   });
 
   test('with-code selection maps to true', () {
