@@ -1,0 +1,1 @@
+Temporary formatter trigger for exact-path guard and consistency test formatting. Delete after formatter run.
