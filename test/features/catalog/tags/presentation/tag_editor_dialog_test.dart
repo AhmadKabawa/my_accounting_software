@@ -26,7 +26,9 @@ void main() {
     registerFallbackValue(const CatalogTagDraft(name: '', slug: ''));
   });
 
-  testWidgets('tag quick-create prefill derives slug and saves the form draft', (tester) async {
+  testWidgets(
+    'tag quick-create prefill derives slug and saves the form draft',
+    (tester) async {
     final create = _CreateTag();
     final update = _UpdateTag();
     final flash = _FlashMessages();
@@ -55,7 +57,10 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showTagEditor(context, initialName: '  New Arrival  '),
+              onPressed: () => showTagEditor(
+                context,
+                initialName: '  New Arrival  ',
+              ),
               child: const Text('Open'),
             ),
           ),
