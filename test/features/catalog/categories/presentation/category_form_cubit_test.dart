@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category.dart';
@@ -13,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/categories/domain/useca
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/update_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_effect.dart';
+import 'package:accounting_software/app/features/catalog/categories/presentation/dialogs/category_editor_launcher.dart';
 
 import '../support/fake_categories_repository.dart';
 
@@ -56,6 +58,60 @@ void main() {
         'categories.saved': 'Saved',
       }),
     );
+  });
+
+
+  testWidgets('quick-create name initializes category state and slug', (
+    tester,
+  ) async {
+    final cubit = _cubit(FakeCategoriesRepository());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: Scaffold(
+            body: CategoryEditorDialog(
+              initialName: '  Men Running Shoes  ',
+              imageUploader: (_) async => const Right(''),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(cubit.state.name, 'Men Running Shoes');
+    expect(cubit.state.slug, 'men-running-shoes');
+    expect(cubit.state.slugManuallyEdited, isFalse);
+    await cubit.close();
+  });
+
+  testWidgets('quick-create name does not override an existing category', (
+    tester,
+  ) async {
+    final category = _category(2, name: 'Existing Category');
+    final cubit = _cubit(
+      FakeCategoriesRepository(categories: [category]),
+      category: category,
+      tree: CategoryTree([category]),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: Scaffold(
+            body: CategoryEditorDialog(
+              category: category,
+              initialName: 'Must not replace',
+              imageUploader: (_) async => const Right(''),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(cubit.state.name, 'Existing Category');
+    expect(cubit.state.slug, 'category-2');
+    await cubit.close();
   });
 
   test('Latin names generate slugs automatically', () async {
