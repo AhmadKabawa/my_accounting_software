@@ -183,6 +183,13 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   @override
   void didUpdateWidget(covariant AppEntityPicker<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final optionValues = widget.options.map((option) => option.value).toSet();
+    final retained = _extra.value
+        .where((option) => !optionValues.contains(option.value))
+        .toList(growable: false);
+    if (retained.length != _extra.value.length) {
+      _extra.value = retained;
+    }
     // Keep the overlay panel in sync without marking it dirty during the
     // parent's build phase.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -563,7 +570,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           _sortDescending = descending;
         },
         onOptionAdded: (option) {
-          _extra.value = <AppEntityOption<T>>[..._extra.value, option];
+          final retained = _extra.value
+              .where((existing) => existing.value != option.value)
+              .toList(growable: false);
+          _extra.value = <AppEntityOption<T>>[...retained, option];
         },
         onClose: _closePanel,
         onQuickAddOpenChanged: _handleQuickAddOpenChanged,
@@ -725,19 +735,48 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
       final suffix = option != null && !option.isActive && inactiveLabel != null
           ? ' · $inactiveLabel'
           : '';
-      return Text(
-        '${option?.label ?? widget.unknownItemLabel ?? CommonKeys.noValue.tr(context: context)}$suffix',
-        style: context.ui.text.of(AppTextType.bodyLarge),
-        overflow: TextOverflow.ellipsis,
+      final label =
+          '${option?.label ?? widget.unknownItemLabel ?? CommonKeys.noValue.tr(context: context)}$suffix';
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (option?.leading != null)
+            ExcludeSemantics(
+              child: SizedBox(
+                width: context.ui.icon.sm,
+                height: context.ui.icon.sm,
+                child: option!.leading,
+              ),
+            ),
+          Flexible(
+            child: Text(
+              label,
+              style: context.ui.text.of(AppTextType.bodyLarge),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (option?.trailing != null)
+            ExcludeSemantics(
+              child: SizedBox(
+                width: context.ui.icon.sm,
+                height: context.ui.icon.sm,
+                child: option!.trailing,
+              ),
+            ),
+        ],
       );
     }
-    final labels = <String>[
+    final selectedOptions = <AppEntityOption<T>>[
       for (final v in selected)
-        _findOption(v, all)?.label ??
-            widget.unknownItemLabel ??
-            CommonKeys.noValue.tr(context: context),
+        _findOption(v, all) ??
+            AppEntityOption<T>(
+              value: v,
+              label:
+                  widget.unknownItemLabel ??
+                  CommonKeys.noValue.tr(context: context),
+            ),
     ];
-    final rest = labels.length - 2;
+    final rest = selectedOptions.length - 2;
     return Wrap(
       spacing: context.ui.spacing.xs,
       runSpacing: context.ui.spacing.xs,
@@ -749,7 +788,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
               .of(AppTextType.labelLarge)
               .copyWith(color: scheme.primary),
         ),
-        for (final l in labels.take(2)) _MiniChip(label: l),
+        for (final option in selectedOptions.take(2))
+          _MiniChip(
+            label: option.label,
+            leading: option.leading,
+            trailing: option.trailing,
+          ),
         if (rest > 0) _MiniChip(label: '+$rest'),
       ],
     );

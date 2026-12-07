@@ -463,6 +463,48 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final single = _picker.selectionMode == AppEntitySelectionMode.single;
     final subtitle = _subtitleOf(o);
 
+    final leadingWidgets = <Widget>[];
+    if (o.leading != null) {
+      leadingWidgets.add(
+        ExcludeSemantics(
+          child: SizedBox(
+            width: context.ui.icon.md,
+            height: context.ui.icon.md,
+            child: o.leading,
+          ),
+        ),
+      );
+    }
+    if (single) {
+      leadingWidgets.add(
+        selected
+            ? const AppIcon(AppIcons.check, tone: AppIconTone.primary)
+            : const SizedBox.shrink(),
+      );
+    } else {
+      leadingWidgets.add(
+        IgnorePointer(
+          child: Checkbox(value: selected, onChanged: disabled ? null : (_) {}),
+        ),
+      );
+    }
+    final trailingWidgets = <Widget>[
+      if (o.trailing != null)
+        ExcludeSemantics(
+          child: SizedBox(
+            width: context.ui.icon.sm,
+            height: context.ui.icon.sm,
+            child: o.trailing,
+          ),
+        ),
+      if (!o.isActive && _picker.inactiveItemLabelKey != null)
+        Text(
+          _picker.inactiveItemLabelKey!.tr(context: context),
+          style: context.ui.text
+              .of(AppTextType.labelSmall)
+              .copyWith(color: scheme.error),
+        ),
+    ];
     return ListTile(
       key: rowKey,
       dense: isDesktop || _layoutOf(context) == _AppEntityLayout.tablet,
@@ -474,16 +516,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       selectedTileColor: scheme.primaryContainer,
       selectedColor: scheme.onPrimaryContainer,
       onTap: disabled ? null : () => _toggle(o),
-      leading: single
-          ? (selected
-                ? const AppIcon(AppIcons.check, tone: AppIconTone.primary)
-                : null)
-          : IgnorePointer(
-              child: Checkbox(
-                value: selected,
-                onChanged: disabled ? null : (_) {},
-              ),
-            ),
+      leading: leadingWidgets.isEmpty
+          ? null
+          : Row(mainAxisSize: MainAxisSize.min, children: leadingWidgets),
       title: Text(
         o.label,
         style: context.ui.text.of(AppTextType.bodyLarge),
@@ -496,14 +531,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               style: context.ui.text.of(AppTextType.bodySmall),
               overflow: TextOverflow.ellipsis,
             ),
-      trailing: o.isActive || _picker.inactiveItemLabelKey == null
+      trailing: trailingWidgets.isEmpty
           ? null
-          : Text(
-              _picker.inactiveItemLabelKey!.tr(context: context),
-              style: context.ui.text
-                  .of(AppTextType.labelSmall)
-                  .copyWith(color: scheme.error),
-            ),
+          : Row(mainAxisSize: MainAxisSize.min, children: trailingWidgets),
     );
   }
 
@@ -511,7 +541,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return ListTile(
       leading: const AppIcon(AppIcons.add),
       title: Text('${_picker.quickAdd!.label}: $name'),
-      onTap: _quickAdd,
+      enabled: _picker.quickAdd!.enabled,
+      onTap: _picker.quickAdd!.enabled ? _quickAdd : null,
     );
   }
 

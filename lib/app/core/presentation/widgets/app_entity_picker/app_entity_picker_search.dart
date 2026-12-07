@@ -1,9 +1,11 @@
 ﻿part of 'app_entity_picker.dart';
 
 class _MiniChip extends StatelessWidget {
-  const _MiniChip({required this.label});
+  const _MiniChip({required this.label, this.leading, this.trailing});
 
   final String label;
+  final Widget? leading;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -17,10 +19,33 @@ class _MiniChip extends StatelessWidget {
         color: scheme.secondaryContainer,
         borderRadius: context.ui.radius.sm,
       ),
-      child: Text(
-        label,
-        style: context.ui.text.of(AppTextType.labelMedium),
-        overflow: TextOverflow.ellipsis,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (leading != null)
+            ExcludeSemantics(
+              child: SizedBox(
+                width: context.ui.icon.sm,
+                height: context.ui.icon.sm,
+                child: leading,
+              ),
+            ),
+          Flexible(
+            child: Text(
+              label,
+              style: context.ui.text.of(AppTextType.labelMedium),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (trailing != null)
+            ExcludeSemantics(
+              child: SizedBox(
+                width: context.ui.icon.sm,
+                height: context.ui.icon.sm,
+                child: trailing,
+              ),
+            ),
+        ],
       ),
     );
   }
