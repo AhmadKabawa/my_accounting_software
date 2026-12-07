@@ -195,6 +195,7 @@ void main() {
     );
     final field = find.byType(InkWell).first;
     final initialCenter = tester.getCenter(field);
+    await tester.sendEventToBinding(mouse.addPointer(location: initialCenter));
     await tester.sendEventToBinding(mouse.hover(initialCenter));
     await tester.sendEventToBinding(mouse.down(initialCenter));
     await tester.sendEventToBinding(mouse.up());
