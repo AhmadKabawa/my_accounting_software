@@ -1,0 +1,1 @@
+Temporary formatting trigger for the picker WP4 branch. This file must be deleted after the formatter run.
