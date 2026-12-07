@@ -48,7 +48,6 @@ void main() {
       expect(
         references,
         isEmpty,
-        reason: 'Legacy lookup consumers: ${references.join(', ')}',
       );
     },
   );
