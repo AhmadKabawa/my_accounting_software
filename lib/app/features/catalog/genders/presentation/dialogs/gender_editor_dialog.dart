@@ -38,7 +38,11 @@ class _GenderEditorDialogState extends State<GenderEditorDialog> {
     _active = _initialActive;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': gender?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            gender?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': gender?.code ?? '',
         'sortOrder': (gender?.sortOrder ?? 0).toString(),
       },
