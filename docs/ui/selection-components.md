@@ -16,10 +16,13 @@
 ## كيف أضيف حقل اختيار جديد
 
 1. أضف spec في ملف الإعدادات المركزي.
-2. استخدم `LookupPickerField(spec: LookupFieldSpecs.<name>, ...)`.
-3. عرّف الكتالوج وقدراته في `CatalogLookupKind`.
-4. استخدم `LookupFilterPresets` و`LookupSortPresets` دون نسخ الفلاتر.
-5. أضف الإضافة السريعة عبر `ProductDetailsQuickAdd.quickAdd` فقط.
+2. استخدم `LookupSinglePickerField(spec: LookupFieldSpecs.<name>, ...)` للاختيار المفرد أو `LookupPickerField(...)` للمتعدد.
+3. خصّص النصوص دون نسخ spec باستخدام `LookupFieldSpecs.<name>.copyWith(labelKey: ..., quickAddLabelKey: ...)`؛ استخدم `loadErrorFallbackKey` عند اختلاف نص الخطأ.
+4. أضف `initialName` إلى `showXEditor` والـdialog؛ املأ حقل الاسم الأساسي عند الإنشاء فقط بعد `trim`، ولا تغيّر قيمة التعديل أو التكرار. احسب الحقول المشتقة باستدعاء دالة الاشتقاق نفسها المستخدمة عند الكتابة.
+5. اربط المحرر بـ `QuickCreateKind` ومعالج `AppQuickCreateLauncher`، وأضف صلاحية `masterdata.manage` إلى جدول `QuickCreatePermissions` واختبارات الإنشاء السريع.
+6. عرّف الكتالوج وقدراته في `CatalogLookupKind`.
+7. استخدم `LookupFilterPresets` و`LookupSortPresets` دون نسخ الفلاتر.
+8. أضف الإضافة السريعة عبر `ProductDetailsQuickAdd.quickAdd` فقط.
 
 ## أنواع الكتالوج الـ15
 
@@ -64,7 +67,6 @@
 - `app_lookup_picker/`
 - `AppQuickCreateDialog`
 - `SearchableDropdown`
-- `AppChipSelect`
 - `ProductColorQuickAddCoordinator`
 
 ## وصفة إضافة حقل اختيار من ثلاث خطوات
