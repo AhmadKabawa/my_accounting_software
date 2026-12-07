@@ -19,8 +19,10 @@ class ColorEditorDialog extends StatefulWidget {
     this.color,
     this.seed,
     this.duplicate = false,
+    this.initialName,
   }) : assert(!duplicate || (color == null && seed != null));
 
+  final String? initialName;
   final CatalogColor? color;
   final CatalogColorDraft? seed;
   final bool duplicate;
@@ -45,7 +47,7 @@ class _ColorEditorDialogState extends State<ColorEditorDialog> {
     final seed = widget.seed;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': seed?.name ?? color?.name ?? '',
+        'name': seed?.name ?? color?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
         'code': seed?.code ?? color?.code ?? '',
         'hex': seed?.hexCode ?? color?.hexCode ?? '',
         'sortOrder': (seed?.sortOrder ?? color?.sortOrder ?? 0).toString(),
