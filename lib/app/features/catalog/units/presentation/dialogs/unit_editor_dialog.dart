@@ -14,7 +14,8 @@ import 'package:accounting_software/app/features/catalog/units/presentation/dial
 import 'package:accounting_software/app/features/catalog/units/presentation/localization/units_keys.dart';
 
 class UnitEditorDialog extends StatefulWidget {
-  const UnitEditorDialog({super.key, this.unit});
+  const UnitEditorDialog({super.key, this.unit, this.initialName});
+  final String? initialName;
   final CatalogUnit? unit;
 
   @override
@@ -40,7 +41,14 @@ class _UnitEditorDialogState extends State<UnitEditorDialog> {
     _initialActive = unit?.isActive ?? true;
     _active = _initialActive;
     _fields = CrudEditorFields(
-      initialValues: {'name': unit?.name ?? '', 'symbol': unit?.symbol ?? ''},
+      initialValues: {
+        'name':
+            unit?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
+        'symbol': unit?.symbol ?? '',
+      },
     );
   }
 
