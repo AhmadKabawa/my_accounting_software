@@ -164,6 +164,12 @@
 - التشغيل السابق #5440: الشاردات الثلاثة ناجحة، والتحليل فشل فقط بسبب تحذيرات unused-import؛ لم يُشغّل بعد اختبار التدقيق الجديد.
 
 
+### Final WP3 verification — 2026-12-07
+- PR #113 head `603cf87726ce022f622c156ec0bd71b90943c744` passed CI run #5498: Dart format, Flutter analyze, all three full-test shards, and the CI gate.
+- The legacy wrapper consumer audit passed before deletion; `BasicLookupField`, `BasicBrandField`, and `BasicProductTypeField` were then deleted.
+- Run #5498 includes the wrapper deletions and passed before this report-only verification note; the latest commit changes documentation only. No remaining WP3 code CI failure is known.
+
+
 ## WP4 — الحارس والاتساق والوثيقة
 
 الحالة: اجتاز WP4 تشغيل CI رقم #5499؛ اكتمل التنسيق والتحليل وجميع test shards الثلاثة ونجح CI gate.
