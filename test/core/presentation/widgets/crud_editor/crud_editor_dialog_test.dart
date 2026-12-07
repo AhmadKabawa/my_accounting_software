@@ -356,4 +356,24 @@ void main() {
     expect(tester.takeException(), isNull);
     await _disposeEditor(tester, fields, cubit);
   });
+
+  testWidgets('clean edit keeps save enabled (D9)', (tester) async {
+    final cubit = _EditorCubit();
+    final fields = _fields();
+    await _open(
+      tester,
+      cubit: cubit,
+      fields: fields,
+      mode: CrudEditorMode.edit,
+    );
+
+    expect(fields.dirty, isFalse);
+    final saveButton = tester.widget<AppButton>(_action(_save));
+    expect(saveButton.onPressed, isNotNull);
+
+    await tester.tap(_action(_save));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFormDialog), findsNothing);
+    await _disposeEditor(tester, fields, cubit);
+  });
 }
