@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/units/presentation/cubi
 import 'package:accounting_software/app/features/catalog/units/presentation/cubit/unit_form/unit_form_effect.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/dialogs/unit_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/cubit/age_group_form/age_group_form_cubit.dart';
+import 'package:accounting_software/app/features/catalog/age_groups/presentation/cubit/age_group_form/age_group_form_effect.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/dialogs/age_group_editor_dialog.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/cubit/seasons_form/season_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/dialogs/seasons_editor_dialog.dart';
