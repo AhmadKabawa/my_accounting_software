@@ -24,8 +24,8 @@ Future<int?> showSportEditor(
         sport: duplicate ? null : sport,
         seed: seed,
         duplicate: duplicate,
+        initialName: initialName,
       ),
-      initialName: initialName,
     ),
   );
 }
