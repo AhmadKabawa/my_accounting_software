@@ -10,7 +10,10 @@ import 'package:accounting_software/app/features/catalog/countries/presentation/
 import 'package:accounting_software/app/features/catalog/countries/presentation/localization/countries_keys.dart';
 
 class CountryEditorDialog extends StatefulWidget {
-  const CountryEditorDialog({super.key, this.country  this.initialName,
+  const CountryEditorDialog({
+    super.key,
+    this.country,
+    this.initialName,
   });
   final String? initialName;
   final Country? country;
