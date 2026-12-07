@@ -123,3 +123,27 @@
 - سبب الفشل مثبت: `product_wizard_layout_matrix_test.dart` كان يسجل `SearchCatalogLookupUseCase` فقط، بينما `registerPickersDi()` يطلب أيضاً `GetCatalogLookupUseCase`.
 - أُضيف تسجيل `GetCatalogLookupUseCase` باستخدام repository fake نفسه في اختبار المصفوفة؛ لا تغيير في الإنتاج ولا تعطيل للاختبار.
 - يلزم تشغيل CI جديد للتحقق من الإصلاح؛ التشغيل السابق [47748862358](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47748862358) يظل فاشلاً ولا يُعد هذا الإصلاح متحققاً بعد.
+
+## WP2 — الاسم الأولي لمحررات Quick Create
+
+الحالة: تنفيذ أولي للكود؛ اختبارات المحررات الـ14 واختبار تغطية كل handlers وCI ما زالت قيد الاستكمال.
+
+- أضيف تمرير `initialName` إلى handlers الخمسة عشر في `AppQuickCreateLauncher`، بما فيها الأنواع المحلية والمقسّمة من الخادم.
+- أضيف استقبال `initialName` إلى محررات product type وcategory وcolor وcountry وgender وunit وage group وseason وcollection وsport وtag وmaterial وfabric type وcare instruction. محرر brand كان يستقبل الاسم مسبقاً.
+- قيمة الاسم المسبق تُقصّ المسافات الخارجية، وتُستخدم فقط كقيمة إنشاء افتراضية عند غياب الكيان الحالي؛ قيم edit/seed الموجودة لها الأولوية.
+- أُصلح اشتقاق slug عند فتح محرر brand، وأُضيف اشتقاق slug للـtag. محرر category يمرر الاسم المسبق إلى CategoryFormCubit حتى تتطابق قيمة الحقل وحالة الحفظ والـslug.
+- مراجعة D9: `CrudEditorDialog` يفعّل الحفظ عندما لا يكون مشغولاً (`saveEnabled: !busy`) ولا يشترط dirty؛ التحقق من الحقول يتم عند الضغط على الحفظ. لم يظهر مبرر لتعديل Core المشترك.
+- الاختبارات المطلوبة المتبقية: تغطية trim/edit-isolation/derived-fields/save لكل محرر، واختبار أن جميع `QuickCreateKind.values` تمرر `initialName` إلى handler الصحيح.
+- لا توجد تغييرات backend أو database أو packages، ولا تغييرات في WP3/WP4.
+
+
+تحديث تغطية الاختبارات:
+- أضيف اختبار يغطي كل `QuickCreateKind.values`، ويتحقق من وجود default handler ومن تمرير `initialName` إلى handler.
+- أضيفت اختبارات سلوكية لاسم الإنشاء المسبق في brand وcolor وsport وtag؛ اختبار brand يحفظ مباشرة دون إعادة كتابة الاسم، واختبار tag يتحقق من اشتقاق slug والحفظ.
+- لا تزال اختبارات UI المماثلة للمحررات العشرة الأخرى مطلوبة؛ لذلك WP2 غير مغلق بعد.
+
+تحديث إعادة الأساس بعد دمج WP1:
+- أُنشئ فرع WP2 جديد من أحدث `feat/entity-picker-template` بعد دمج WP1، ونُقلت إليه تغييرات المحررات والـlauncher والاختبارات؛ لذلك لم يعد يعتمد على نسخة lookup القديمة.
+- تشغيل WP2 السابق على الفرع القديم كشف إخفاقات تابعة لنسخة WP1 القديمة: اختبار الحدود بسبب استيراد ProductBasicKeys من basic، واختبار local lookup الذي استدعى searchLookup لنوع محلي، واختبار quick-add دون تسجيل AccessCubit. تغييرات WP1 المدمجة تعالج هذه النقاط.
+- اختبار category initialName كان يفشل بسبب غياب ترجمات عناوين وأزرار CrudEditorDialog في Localization test fixture؛ أضيفت مفاتيح categories.add/edit/editorSubtitle/save/cancel/title إلى fixture. يلزم CI جديد للتحقق.
+- لم تكتمل اختبارات المحررات العشرة التي لا تملك اختبارات سلوكية مخصصة بعد؛ WP2 ما زال غير مغلق.
