@@ -376,5 +376,4 @@ void main() {
     expect(find.byType(AppFormDialog), findsNothing);
     await _disposeEditor(tester, fields, cubit);
   });
-
 }
