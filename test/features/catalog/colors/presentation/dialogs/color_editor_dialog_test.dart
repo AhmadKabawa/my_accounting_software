@@ -78,9 +78,7 @@ void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
 
-  testWidgets('quick-create initial name is trimmed into the name field', (
-    tester,
-  ) async {
+  testWidgets('color editor trims quick-create name', (tester) async {
     await _pumpEditor(
       tester,
       FakeColorsRepository(),
