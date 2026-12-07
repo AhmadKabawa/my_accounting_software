@@ -1319,7 +1319,12 @@ void main() {
         ),
       );
       expect(addRow.enabled, isFalse);
-      final addButton = tester.widget<IconButton>(find.byTooltip('Add item'));
+      final addButton = tester.widget<IconButton>(
+        find.descendant(
+          of: find.byTooltip('Add item'),
+          matching: find.byType(IconButton),
+        ),
+      );
       expect(addButton.onPressed, isNull);
     },
   );
