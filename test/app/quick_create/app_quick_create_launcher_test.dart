@@ -87,9 +87,7 @@ void main() {
     expect(await Future.wait([first, second]), [1, 2]);
   });
 
-  testWidgets('all kinds have handlers and forward the initial name', (
-    tester,
-  ) async {
+  testWidgets('quick-create handlers forward initial names', (tester) async {
     late BuildContext appContext;
     await tester.pumpWidget(
       MaterialApp(
@@ -122,12 +120,8 @@ void main() {
         await launcher.launch(kind, initialName: '  New entry  '),
         42,
       );
+      expect(received[kind], '  New entry  ');
     }
-
-    final expected = {
-      for (final kind in QuickCreateKind.values) kind: '  New entry  ',
-    };
-    expect(received, expected);
   });
 
   testWidgets('fails closed when no handler is registered', (tester) async {
