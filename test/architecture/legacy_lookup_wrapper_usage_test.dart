@@ -45,10 +45,7 @@ void main() {
         }
       }
 
-      expect(
-        references,
-        isEmpty,
-      );
+      expect(references, isEmpty);
     },
   );
 }
