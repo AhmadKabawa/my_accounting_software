@@ -63,6 +63,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
+      - name: Get dependencies
+        run: flutter pub get
+
       - name: Format Dart files
         run: dart format lib test
 
