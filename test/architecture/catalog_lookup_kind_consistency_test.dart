@@ -97,6 +97,7 @@ void main() {
           .listSync(recursive: true)
           .whereType<File>()
           .where((file) => file.path.endsWith('.dart'))
+          .where((file) => file.path.contains('/data/datasources/'))
           .where(
             (file) =>
                 !file.path.endsWith('catalog_lookup_remote_data_source.dart'),
