@@ -111,34 +111,33 @@ void main() {
 
   testWidgets(
     'quick-create name is trimmed, derives slug and saves immediately',
-    (
-    tester,
-  ) async {
-    final repository = FakeBrandsRepository();
-    int? result;
-    await _pumpEditor(
-      tester,
-      repository,
-      initialName: '  Vaude Store  ',
-      onResult: (value) => result = value,
-    );
+    (tester) async {
+      final repository = FakeBrandsRepository();
+      int? result;
+      await _pumpEditor(
+        tester,
+        repository,
+        initialName: '  Vaude Store  ',
+        onResult: (value) => result = value,
+      );
 
-    final fields = find.byType(TextFormField);
-    expect(
-      tester.widget<TextFormField>(fields.at(0)).controller!.text,
-      'Vaude Store',
-    );
-    expect(
-      tester.widget<TextFormField>(fields.at(1)).controller!.text,
-      'vaude-store',
-    );
+      final fields = find.byType(TextFormField);
+      expect(
+        tester.widget<TextFormField>(fields.at(0)).controller!.text,
+        'Vaude Store',
+      );
+      expect(
+        tester.widget<TextFormField>(fields.at(1)).controller!.text,
+        'vaude-store',
+      );
 
-    await tester.tap(find.text(BrandsKeys.save.en));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(BrandsKeys.save.en));
+      await tester.pumpAndSettle();
 
-    expect(result, 12);
-    expect(tester.takeException(), isNull);
-  });
+      expect(result, 12);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('initial quick-create name does not override edit values', (
     tester,
