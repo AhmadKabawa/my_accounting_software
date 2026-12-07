@@ -55,11 +55,6 @@ class ProductWizardForm extends StatelessWidget {
         types: types,
         brands: brands,
         countries: countries,
-        quickAdd: (kind, cubit) => ProductDetailsQuickAdd.quickAdd(
-          label: ProductWizardKeys.addNew.tr(context: context),
-          kind: kind,
-          cubit: cubit,
-        ),
       );
 
   Widget _catalog(BuildContext context, ProductWizardState state) =>

@@ -4,9 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/access/permissions.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -21,12 +18,10 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_lookup_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 
 class BasicInfoBlock extends StatefulWidget {
   const BasicInfoBlock({super.key, required this.scope});
@@ -73,14 +68,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
       text: value,
       selection: TextSelection.collapsed(offset: value.length),
     );
-  }
-
-  CatalogLookup? _selected(List<CatalogLookup> items, int? id, String? name) {
-    if (id == null) return null;
-    for (final item in items) {
-      if (item.id == id) return item;
-    }
-    return name == null ? null : CatalogLookup(id: id, name: name);
   }
 
   Future<void> _changeType(CatalogLookup value) async {
@@ -154,15 +141,19 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
           ),
           SizedBox(height: context.ui.spacing.md),
           _pair(
-            BasicProductTypeField(
+            LookupSinglePickerField(
+              spec: LookupFieldSpecs.productType,
               cubit: _types,
               selectedId: state.productTypeId,
               selectedName: state.productTypeName,
               enabled: !state.typeLocked,
               readOnly: widget.scope.readOnly,
-              onChanged: _changeType,
+              onChanged: (value) {
+                if (value != null) _changeType(value);
+              },
             ),
-            BasicBrandField(
+            LookupSinglePickerField(
+              spec: LookupFieldSpecs.brand,
               cubit: _brands,
               selectedId: state.brandId,
               selectedName: state.brandName,
@@ -180,23 +171,12 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
           ],
           SizedBox(height: context.ui.spacing.md),
           _pair(
-            BasicLookupField(
-              labelKey: ProductBasicKeys.originCountryLabel,
+            LookupSinglePickerField(
+              spec: LookupFieldSpecs.country,
               cubit: _countries,
-              value: _selected(
-                _countries.state.items,
-                state.originCountryId,
-                state.originCountryName,
-              ),
-              enabled: true,
+              selectedId: state.originCountryId,
+              selectedName: state.originCountryName,
               readOnly: widget.scope.readOnly,
-              quickAdd: ProductDetailsQuickAdd.quickAdd(
-                label: ProductBasicKeys.quickAddCountryLabel.tr(
-                  context: context,
-                ),
-                kind: CatalogLookupKind.countries,
-                cubit: _countries,
-              ),
               onChanged: (value) =>
                   _sections.header.updateOriginCountry(value?.id, value?.name),
             ),

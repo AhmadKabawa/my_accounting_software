@@ -123,3 +123,48 @@
 - سبب الفشل مثبت: `product_wizard_layout_matrix_test.dart` كان يسجل `SearchCatalogLookupUseCase` فقط، بينما `registerPickersDi()` يطلب أيضاً `GetCatalogLookupUseCase`.
 - أُضيف تسجيل `GetCatalogLookupUseCase` باستخدام repository fake نفسه في اختبار المصفوفة؛ لا تغيير في الإنتاج ولا تعطيل للاختبار.
 - يلزم تشغيل CI جديد للتحقق من الإصلاح؛ التشغيل السابق [47748862358](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47748862358) يظل فاشلاً ولا يُعد هذا الإصلاح متحققاً بعد.
+
+## WP3 — ترحيل التفاصيل والـWizard
+
+الحالة: **قيد التنفيذ؛ لا يُعد مغلقاً قبل اكتمال الترحيل واختبارات CI**.
+
+### ما نُفّذ على فرع WP3
+- استبدال منتقي نوع المنتج والماركة والبلد في `basic_info_block.dart` بـ `LookupSinglePickerField` مع الإبقاء على تأكيد تغيير نوع المنتج وقفل `typeLocked`.
+- استبدال منتقي الجنس المنسوخ في `catalog_placement_block.dart` بـ `LookupPickerField` مع تمرير أسماء الجنس المحفوظة من `state.genders`.
+- استبدال `_singlePicker` في خطوة الأساسيات بالـ `LookupSinglePickerField` واستخدام `copyWith` للحفاظ على مفاتيح Wizard و`addNew`.
+- استبدال منتقي الجنس في خطوة الكتالوج بـ `LookupPickerField`، مع إبقاء منتقي التصنيفات والتصنيف الأساسي دون تغيير.
+- نقل `WizardQuickAddBuilder` إلى `ProductWizardCatalogStep` وإزالة الإضافة السريعة من `ProductWizardBasicsStep`؛ بقيت في خطوة الكتالوج للتصنيفات.
+- إصلاح تسجيل `GetCatalogLookupUseCase` في اختبار `product_wizard_layout_matrix_test.dart` بعد أن أثبت CI فشل GetIt بسبب غياب التسجيل.
+- إضافة تمرير `loadErrorFallbackKey` إلى `LookupSinglePickerField` في WP1 ونسخة WP3 التابعة له كي يدعم نص الخطأ الاحتياطي للـWizard.
+
+### الملفات المعدلة
+- `details/basic/presentation/sections/basic_info_block.dart`
+- `details/basic/presentation/sections/catalog_placement_block.dart`
+- `details/wizard/presentation/components/product_wizard_basics_step.dart`
+- `details/wizard/presentation/components/product_wizard_catalog_step.dart`
+- `details/wizard/presentation/widgets/product_wizard_form.dart`
+- `details/shared/presentation/lookup_single_picker_field.dart`
+- `test/features/catalog/products/details/wizard/product_wizard_layout_matrix_test.dart`
+
+### ما لم يُتحقق منه بعد
+- لم يُشغّل CI على فرع WP3 بعد هذه التعديلات؛ لا أدّعي نجاح format أو analyze أو الاختبارات.
+- لم تكتمل بعد اختبارات ترحيل الحقول القديمة إلى الحقول الجديدة، ولم يُبحث عن جميع مستهلكي `BasicBrandField` و`BasicProductTypeField` و`BasicLookupField` عبر `lib/test/docs/exports` قبل الحذف؛ لذلك لم تُحذف هذه الملفات.
+- لم يُفتح PR بعد.
+- منتقي التصنيفات والتصنيف الأساسي بقي كما هو عمداً وفق D11.
+
+تحديث WP3 بعد أول CI:
+- التشغيل [47751668621](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47751668621): فشل فحص التنسيق فقط في `catalog_placement_block.dart`؛ خطوة Analyze لم تبدأ بسبب توقف job عند التنسيق.
+- الاختبارات الثلاثة كانت قيد التنفيذ عند آخر قراءة؛ لم تُسجل نتيجة نهائية لها بعد.
+- سيُعاد التحقق بعد تطبيق تنسيق Dart الرسمي، ولا يُعد فشل التنسيق خطأ تحليل أو اختبار.
+
+تحديث WP3 — ترحيل اختبارات الحقول القديمة:
+- نُقلت اختبارات الماركة ونوع المنتج والبلد من wrappers القديمة إلى `LookupSinglePickerField` في اختبار التفاصيل الحالي، مع إبقاء اختبارات التصنيفات كما هي.
+- أُضيف `legacy_lookup_wrapper_usage_test.dart` لمسح `lib/test/docs/exports` قبل حذف `BasicLookupField` و`BasicBrandField` و`BasicProductTypeField`.
+- بعد نجاح اختبار انعدام المستهلكين، حُذفت ملفات wrappers الثلاثة؛ يعيد CI التحقق من عدم وجود imports أو مراجع متبقية.
+- التشغيل السابق #5440: الشاردات الثلاثة ناجحة، والتحليل فشل فقط بسبب تحذيرات unused-import؛ لم يُشغّل بعد اختبار التدقيق الجديد.
+
+
+### Final WP3 verification — 2026-12-07
+- PR #113 head `603cf87726ce022f622c156ec0bd71b90943c744` passed CI run #5498: Dart format, Flutter analyze, all three full-test shards, and the CI gate.
+- The legacy wrapper consumer audit passed before deletion; `BasicLookupField`, `BasicBrandField`, and `BasicProductTypeField` were then deleted.
+- Run #5498 includes the wrapper deletions and passed before this report-only verification note; the latest commit changes documentation only. No remaining WP3 code CI failure is known.
