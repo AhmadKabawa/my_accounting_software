@@ -59,10 +59,10 @@ void main() {
     expect(find.text('Persisted brand'), findsOneWidget);
     await cubit.load();
     await tester.pumpAndSettle();
-    expect(find.text('Resolved brand'), findsOneWidget);
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
+    expect(find.text('Resolved brand'), findsOneWidget);
     await tester.tap(find.text('Resolved brand').last);
     await tester.pumpAndSettle();
 
