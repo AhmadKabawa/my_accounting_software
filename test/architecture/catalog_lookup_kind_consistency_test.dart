@@ -8,7 +8,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 void main() {
-  test('all catalog lookups map to a quick-create kind and master-data permission', () {
+  test(
+    'all catalog lookups map to a quick-create kind and master-data permission',
+    () {
     final kinds = CatalogLookupKind.values;
     expect(kinds, hasLength(15));
     expect(kinds.map((kind) => kind.table).toSet(), hasLength(kinds.length));
@@ -22,14 +24,17 @@ void main() {
         reason: kind.name,
       );
     }
-  });
+    },
+  );
 
-  test('lookup datasource defines select, code projection and ordering per kind', () {
+  test(
+    'lookup datasource defines select, code projection and ordering per kind',
+    () {
     final source = File(
       '${Directory.current.path}/lib/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart',
     ).readAsStringSync();
 
-    expect(source, contains("AppEndpoint('/rest/v1/${kind.table}')"));
+    expect(source, contains(r"AppEndpoint('/rest/v1/${kind.table}')"));
     expect(source, contains('String _selectFor(CatalogLookupKind kind)'));
     expect(source, contains('String _orderFor(CatalogLookupKind kind'));
     expect(source, contains('String _codeColumn(CatalogLookupKind kind)'));
@@ -49,9 +54,12 @@ void main() {
     expect(source, contains('CatalogLookupKind.units => \'symbol\''));
     expect(source, contains('_ => \'code\''));
     expect(source, contains('sort_order.asc.nullslast,name.asc,id.asc'));
-  });
+    },
+  );
 
-  test('CRUD datasource endpoints are discoverable for each catalog lookup', () {
+  test(
+    'CRUD datasource endpoints are discoverable for each catalog lookup',
+    () {
     final featureRoot = Directory(
       '${Directory.current.path}/lib/app/features/catalog',
     );
@@ -109,5 +117,6 @@ void main() {
       reason:
           'CRUD datasource endpoint could not be located for: ${missing.join(', ')}. Record unresolved files/paths in ENTITY_PICKER_TEMPLATE_REPORT.md.',
     );
-  });
+    },
+  );
 }
