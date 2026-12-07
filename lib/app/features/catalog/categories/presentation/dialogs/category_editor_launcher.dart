@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/catalog/categories/presentation
 
 Future<int?> showCategoryEditor(
   BuildContext context, {
+  String? initialName,
   Category? category,
   CategoryTree? tree,
   bool duplicate = false,
@@ -66,6 +67,7 @@ Future<int?> showCategoryEditor(
                 ? sl<FileDropTargetAdapter>()
                 : null),
       ),
+      initialName: initialName,
     ),
   );
 }
