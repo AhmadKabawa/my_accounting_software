@@ -47,7 +47,12 @@ class _ColorEditorDialogState extends State<ColorEditorDialog> {
     final seed = widget.seed;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': seed?.name ?? color?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            seed?.name ??
+            color?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': seed?.code ?? color?.code ?? '',
         'hex': seed?.hexCode ?? color?.hexCode ?? '',
         'sortOrder': (seed?.sortOrder ?? color?.sortOrder ?? 0).toString(),
