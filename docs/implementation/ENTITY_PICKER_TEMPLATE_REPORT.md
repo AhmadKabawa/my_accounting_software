@@ -118,3 +118,32 @@
 - CI: `dart format` ناجح في التشغيل [47747952041](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47747952041). نجح shard 0 وshard 2؛ فشل shard 1 فقط في `product_wizard_layout_matrix_test` بسبب عدم تسجيل `GetCatalogLookupUseCase` في اختبار Wizard، وهو خارج WP1 وموجود على الأساس.
 - `flutter analyze` ما زال يتوقف على 11 تحذير unused-import في ملفات WP3 الأساسية، وقد ثبت وجودها على الفرع الأساسي؛ لم أعدل ملفات WP3 ضمن WP1.
 - الحالة: تغييرات WP1 واختباراته الخاصة ناجحة، لكن بوابة CI الكاملة ليست خضراء بسبب العائقين السابقين. PR #97 يبقى Draft ولا يُدمج حتى معالجة العوائق خارج النطاق أو اعتمادها منفصلة.
+
+
+## WP3 — ترحيل التفاصيل والـWizard
+
+الحالة: **قيد التنفيذ؛ لا يُعد مغلقاً قبل اكتمال الترحيل واختبارات CI**.
+
+### ما نُفّذ على فرع WP3
+- استبدال منتقي نوع المنتج والماركة والبلد في `basic_info_block.dart` بـ `LookupSinglePickerField` مع الإبقاء على تأكيد تغيير نوع المنتج وقفل `typeLocked`.
+- استبدال منتقي الجنس المنسوخ في `catalog_placement_block.dart` بـ `LookupPickerField` مع تمرير أسماء الجنس المحفوظة من `state.genders`.
+- استبدال `_singlePicker` في خطوة الأساسيات بالـ `LookupSinglePickerField` واستخدام `copyWith` للحفاظ على مفاتيح Wizard و`addNew`.
+- استبدال منتقي الجنس في خطوة الكتالوج بـ `LookupPickerField`، مع إبقاء منتقي التصنيفات والتصنيف الأساسي دون تغيير.
+- نقل `WizardQuickAddBuilder` إلى `ProductWizardCatalogStep` وإزالة الإضافة السريعة من `ProductWizardBasicsStep`؛ بقيت في خطوة الكتالوج للتصنيفات.
+- إصلاح تسجيل `GetCatalogLookupUseCase` في اختبار `product_wizard_layout_matrix_test.dart` بعد أن أثبت CI فشل GetIt بسبب غياب التسجيل.
+- إضافة تمرير `loadErrorFallbackKey` إلى `LookupSinglePickerField` في WP1 ونسخة WP3 التابعة له كي يدعم نص الخطأ الاحتياطي للـWizard.
+
+### الملفات المعدلة
+- `details/basic/presentation/sections/basic_info_block.dart`
+- `details/basic/presentation/sections/catalog_placement_block.dart`
+- `details/wizard/presentation/components/product_wizard_basics_step.dart`
+- `details/wizard/presentation/components/product_wizard_catalog_step.dart`
+- `details/wizard/presentation/widgets/product_wizard_form.dart`
+- `details/shared/presentation/lookup_single_picker_field.dart`
+- `test/features/catalog/products/details/wizard/product_wizard_layout_matrix_test.dart`
+
+### ما لم يُتحقق منه بعد
+- لم يُشغّل CI على فرع WP3 بعد هذه التعديلات؛ لا أدّعي نجاح format أو analyze أو الاختبارات.
+- لم تكتمل بعد اختبارات ترحيل الحقول القديمة إلى الحقول الجديدة، ولم يُبحث عن جميع مستهلكي `BasicBrandField` و`BasicProductTypeField` و`BasicLookupField` عبر `lib/test/docs/exports` قبل الحذف؛ لذلك لم تُحذف هذه الملفات.
+- لم يُفتح PR بعد.
+- منتقي التصنيفات والتصنيف الأساسي بقي كما هو عمداً وفق D11.
