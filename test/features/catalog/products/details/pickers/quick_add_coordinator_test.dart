@@ -43,7 +43,6 @@ class _LookupRepository implements CatalogLookupRepository {
   ) async => Right(LookupPage(items: [], totalCount: 0, page: 1, pageSize: 25));
 }
 
-
 class _AccessRepository implements AccessRepository {
   @override
   Future<Either<Failure, AccessSnapshot>> getMyAccess() async => Right(
