@@ -73,10 +73,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   bool get _multi => _picker.selectionMode == AppEntitySelectionMode.multi;
 
-  bool get _canQuickAdd =>
-      _picker.quickAdd != null &&
-      _picker.quickAdd!.enabled &&
-      _picker.canQuickAdd;
+  bool get _canQuickAdd => _picker.quickAdd != null && _picker.canQuickAdd;
 
   bool get _maxReached {
     final max = _picker.maxSelected;

@@ -84,7 +84,7 @@
 
 - `LookupFieldSpec.copyWith` ينسخ مواصفات الحقل ويدعم مسح `quickAddLabelKey` و`optionBuilder` و`maxSelected` صراحةً.
 - `LookupPickerField` يحل الاسم بالترتيب المقفل: `state.items` ثم `state.known` ثم `fallbackNames` ثم `CommonKeys.noValue`؛ لا يعرض المعرّف الرقمي.
-- ظهور الإضافة السريعة يمر عبر `canQuickAdd = !readOnly && enabled && quickAdd != null`، وأصلح Core شرط `AppEntityQuickAdd.enabled` حتى لا يظهر زر/صف الإضافة عند تعطيله.
+- ظهور الإضافة السريعة يمر عبر `canQuickAdd = !readOnly && enabled && quickAdd != null`؛ وتبقى الإضافة المعطلة ظاهرة كصف وزر لكنهما غير قابلين للتفعيل وفق `AppEntityQuickAdd.enabled`.
 - أضيف `loadErrorFallbackKey` لمعالجة حالة الخطأ دون مفتاح فشل.
 - أضيف `LookupSinglePickerField` فوق `LookupPickerField` دون `BlocBuilder` إضافي، مع تحويل الاختيار الفارغ إلى `null` وتمرير `selectedName` كاسم احتياطي للعنصر المحدد.
 - `LookupFieldSpec.gender` يستخدم الآن `ProductBasicKeys.quickAddGenderLabel`.

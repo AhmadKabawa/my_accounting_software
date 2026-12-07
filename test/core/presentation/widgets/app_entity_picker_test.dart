@@ -1281,7 +1281,7 @@ void main() {
   }
 
   testWidgets(
-    'does not offer quick add when the quick-add contract is disabled',
+    'disables the quick-add row when the quick-add contract is disabled',
     (tester) async {
       setScreenSize(tester, const Size(390, 844));
       await tester.pumpWidget(
