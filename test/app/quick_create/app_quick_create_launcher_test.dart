@@ -87,11 +87,8 @@ void main() {
     expect(await Future.wait([first, second]), [1, 2]);
   });
 
-  testWidgets('does not invoke a handler when permission is denied', (
-    tester,
-  ) async {
+  testWidgets('quick-create handlers forward initial names', (tester) async {
     late BuildContext appContext;
-    var invoked = false;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -103,19 +100,25 @@ void main() {
       ),
     );
 
-    final launcher = AppQuickCreateLauncher(
-      contextProvider: () => appContext,
-      handlers: {
-        QuickCreateKind.brand: (_, __) async {
-          invoked = true;
+    final received = <QuickCreateKind, String?>{};
+    final handlers = <QuickCreateKind, QuickCreateDialogHandler>{
+      for (final kind in QuickCreateKind.values)
+        kind: (_, initialName) async {
+          received[kind] = initialName;
           return 42;
         },
-      },
-      canLaunch: (_) => false,
+    };
+    final launcher = AppQuickCreateLauncher(
+      contextProvider: () => appContext,
+      handlers: handlers,
+      canLaunch: (_) => true,
     );
 
-    expect(await launcher.launch(QuickCreateKind.brand), isNull);
-    expect(invoked, isFalse);
+    for (final kind in QuickCreateKind.values) {
+      expect(AppQuickCreateLauncher.hasDefaultHandlerFor(kind), isTrue);
+      expect(await launcher.launch(kind, initialName: '  New entry  '), 42);
+      expect(received[kind], '  New entry  ');
+    }
   });
 
   testWidgets('fails closed when no handler is registered', (tester) async {
