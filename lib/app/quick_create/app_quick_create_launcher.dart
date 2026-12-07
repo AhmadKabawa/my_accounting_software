@@ -62,7 +62,8 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
             showCollectionEditor(context, initialName: initialName),
         QuickCreateKind.sport: (context, initialName) =>
             showSportEditor(context, initialName: initialName),
-        QuickCreateKind.tag: (context, initialName) => showTagEditor(context, initialName: initialName),
+        QuickCreateKind.tag: (context, initialName) =>
+            showTagEditor(context, initialName: initialName),
         QuickCreateKind.material: (context, initialName) =>
             showMaterialEditor(context, initialName: initialName),
         QuickCreateKind.fabricType: (context, initialName) =>
