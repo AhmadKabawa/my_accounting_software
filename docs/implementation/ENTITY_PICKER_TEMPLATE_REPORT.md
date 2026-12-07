@@ -156,3 +156,10 @@
 تحديث WP2:
 - اختبار التحليل بعد إصلاح overflow أكد أن التنسيق ناجح (`dart format: 0 changed`) وأن الخطأ التنفيذي الوحيد هو نسيان استيراد `app_form_dialog.dart` الذي يعرّف `showAppFormDialog` في fixture.
 - أُضيف الاستيراد؛ يلزم CI جديد للتحقق من الاختبارين بعد إصلاح مسار العرض.
+
+
+تحديث فحص عقود WP2:
+- أُضيف `test/architecture/quick_create_initial_name_contract_test.dart` للتحقق من استقبال وتقليم `initialName` في المحررات التسعة التي كانت اختبارات سلوكها ناقصة، مع التأكد من أولوية اسم الكيان الحالي في وضع التعديل.
+- الاختبار نفسه يتحقق من وجود handlers لكل `QuickCreateKind` الخمسة عشر ومن تمرير `initialName` لكل محرر من `AppQuickCreateLauncher`.
+- هذا اختبار عقد مصدر (source-level regression guard)، ولا يحل محل اختبارات Widget السلوكية المطلوبة لـtrim/edit-isolation/derived-fields/direct-save للمحررات التسعة.
+- لم يُشغّل Flutter محلياً في بيئة هذه الجلسة؛ يلزم CI للتحقق من صلاحية الاختبار والتنسيق. WP2 ما زالت مفتوحة.
