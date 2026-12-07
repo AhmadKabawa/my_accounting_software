@@ -55,10 +55,8 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showTagEditor(
-                context,
-                initialName: '  New Arrival  ',
-              ),
+              onPressed: () =>
+                  showTagEditor(context, initialName: '  New Arrival  '),
               child: const Text('Open'),
             ),
           ),
