@@ -22,8 +22,8 @@ Future<int?> showTagEditor(
         tag: duplicate ? null : tag,
         seed: seed,
         duplicate: duplicate,
+        initialName: initialName,
       ),
-      initialName: initialName,
     ),
   );
 }
