@@ -75,9 +75,19 @@ void main() {
       expect(orderStart, greaterThan(selectStart));
       expect(codeStart, greaterThan(orderStart));
       expect(parseStart, greaterThan(codeStart));
+      final parseSection = source.substring(parseStart);
       final selectSection = source.substring(selectStart, orderStart);
       final orderSection = source.substring(orderStart, codeStart);
       final codeSection = source.substring(codeStart, parseStart);
+      const sortOrderedKinds = {
+        CatalogLookupKind.categories,
+        CatalogLookupKind.colors,
+        CatalogLookupKind.ageGroups,
+        CatalogLookupKind.sports,
+        CatalogLookupKind.careInstructions,
+        CatalogLookupKind.genders,
+        CatalogLookupKind.productTypes,
+      };
 
       for (final kind in CatalogLookupKind.values) {
         expect(
@@ -85,12 +95,26 @@ void main() {
           contains('CatalogLookupKind.${kind.name}'),
           reason: '${kind.name} must have an explicit select projection',
         );
-        expect(
-          orderSection,
-          contains('CatalogLookupKind.${kind.name}'),
-          reason: '${kind.name} must be covered by the lookup ordering contract',
-        );
+        if (sortOrderedKinds.contains(kind)) {
+          expect(
+            orderSection,
+            contains('CatalogLookupKind.${kind.name}'),
+            reason: '${kind.name} must use sort_order ordering',
+          );
+        } else {
+          expect(
+            orderSection,
+            contains("_ => 'name.asc,id.asc'"),
+            reason: '${kind.name} must have a deterministic default order',
+          );
+        }
       }
+
+      expect(
+        parseSection,
+        contains('parentId: kind == CatalogLookupKind.categories'),
+      );
+      expect(parseSection, contains("sortOrder: parseInt(row['sort_order'])"));
 
       expect(codeSection, contains("CatalogLookupKind.brands => 'id,name,slug'"));
       expect(
