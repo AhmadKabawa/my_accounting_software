@@ -21,25 +21,27 @@ void main() {
       final references = <String>[];
 
       for (final root in roots) {
-        final directory = Directory('${Directory.current.path}/$root');
+        final directory = Directory(
+          Directory.current.path + Platform.pathSeparator + root,
+        );
         if (!directory.existsSync()) continue;
-        for (final file in directory
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((file) {
-              return file.path.endsWith('.dart') || file.path.endsWith('.md');
-            })) {
+
+        final files = directory.listSync(recursive: true).whereType<File>();
+        for (final file in files) {
+          final isDart = file.path.endsWith('.dart');
+          final isMarkdown = file.path.endsWith('.md');
+          if (!isDart && !isMarkdown) continue;
+
           final name = file.uri.pathSegments.last;
           if (declarationFiles.contains(name) || excludedDocs.contains(name)) {
             continue;
           }
-          if (file.path.endsWith('legacy_lookup_wrapper_usage_test.dart')) {
-            continue;
-          }
+          if (name == 'legacy_lookup_wrapper_usage_test.dart') continue;
+
           final source = file.readAsStringSync();
           for (final symbol in symbols) {
             if (source.contains(symbol)) {
-              references.add('${file.path}: $symbol');
+              references.add(file.path + ': ' + symbol);
             }
           }
         }
