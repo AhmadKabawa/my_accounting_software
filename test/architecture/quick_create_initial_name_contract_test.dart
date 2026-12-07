@@ -53,7 +53,8 @@ void main() {
           expect(
             source.indexOf(entry.value),
             lessThan(source.indexOf('widget.initialName!.trim()')),
-            reason: 'Existing entity values must take precedence in ${entry.key}',
+            reason:
+                'Existing entity values must take precedence in ${entry.key}',
           );
         }
       },
