@@ -49,7 +49,8 @@ void main() {
         references,
         isEmpty,
         reason:
-            'Migrate these consumers before deleting legacy lookup wrappers: ${references.join(', ')}',
+            'Migrate these consumers before deleting legacy lookup wrappers: '
+            '${references.join(', ')}',
       );
     },
   );
