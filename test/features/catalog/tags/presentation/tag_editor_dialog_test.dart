@@ -26,9 +26,7 @@ void main() {
     registerFallbackValue(const CatalogTagDraft(name: '', slug: ''));
   });
 
-  testWidgets('tag quick-create prefill derives slug and saves the form draft', (
-    tester,
-  ) async {
+  testWidgets('tag editor prefill derives slug and saves', (tester) async {
     final create = _CreateTag();
     final update = _UpdateTag();
     final flash = _FlashMessages();
