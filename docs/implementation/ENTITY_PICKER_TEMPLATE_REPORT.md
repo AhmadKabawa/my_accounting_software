@@ -98,3 +98,9 @@
 - لم يُثبت بعد أن جميع CRUD datasources تعرض endpoint حرفياً أو تضم أعمدة الرمز/الترتيب؛ الاختبار سيحدد الملفات غير القابلة للكشف.
 - لم يُشغّل CI بعد هذه التغييرات؛ لا أدّعي نجاح التنسيق أو الاختبارات.
 - لم يُفتح PR بعد.
+
+تحديث تدقيق WP4 بعد تشغيل الحارس الأولي #5433:
+- كشف المسح المباشر هذه المسارات الإضافية: `basic_lookup_field.dart`، `catalog_placement_block.dart`، `wizard_basics_step.dart`، ملفي الألوان `product_color_editor_component_fields.dart` و`product_color_reference_picker.dart`، ملفي المقاسات `sizes_group_picker.dart` و`sizes_selected_group_card.dart`، و`shared/presentation/lookup_picker_field.dart` بوصفه adapter مشتركاً معتمداً.
+- أضيفت جميع هذه المسارات إلى خريطة الحارس بأسباب دقيقة؛ مسارا الجنس/الـWizard مؤقتان حتى اكتمال WP3، و`basic_lookup_field.dart` ينتظر تدقيق المستهلكين قبل الحذف. الألوان والمقاسات مؤجلة وفق D11.
+- فشل مسح CRUD الأولي لأنه التقط `product_draft_endpoints.dart` (ليس CRUD datasource) عبر endpoint مشترك؛ ضُيّق البحث إلى ملفات `data/datasources` فقط. لم يُتحقق CI من النسخة المصححة بعد.
+- التشغيل #5433 سبق دمج WP1، لذلك ظهرت فيه مخالفات الحدود واختبار local lookup من النسخة القديمة؛ لا يُستخدم للحكم على الفرع بعد دمج WP1.
