@@ -162,3 +162,9 @@
 - أُضيف `legacy_lookup_wrapper_usage_test.dart` لمسح `lib/test/docs/exports` قبل حذف `BasicLookupField` و`BasicBrandField` و`BasicProductTypeField`.
 - بعد نجاح اختبار انعدام المستهلكين، حُذفت ملفات wrappers الثلاثة؛ يعيد CI التحقق من عدم وجود imports أو مراجع متبقية.
 - التشغيل السابق #5440: الشاردات الثلاثة ناجحة، والتحليل فشل فقط بسبب تحذيرات unused-import؛ لم يُشغّل بعد اختبار التدقيق الجديد.
+
+
+### Final WP3 verification — 2026-12-07
+- PR #113 head `603cf87726ce022f622c156ec0bd71b90943c744` passed CI run #5498: Dart format, Flutter analyze, all three full-test shards, and the CI gate.
+- The legacy wrapper consumer audit passed before deletion; `BasicLookupField`, `BasicBrandField`, and `BasicProductTypeField` were then deleted.
+- The passing run #5498 includes the wrapper deletions and the report update. No remaining WP3 CI failure is known.
