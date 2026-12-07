@@ -81,75 +81,72 @@ void main() {
     },
   );
 
-  test(
-    'CRUD datasource endpoints are discoverable for each catalog lookup',
-    () {
-      final featureRoot = Directory(
-        [
-          Directory.current.path,
-          'lib',
-          'app',
-          'features',
-          'catalog',
-        ].join(Platform.pathSeparator),
-      );
-      final files = featureRoot
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((file) => file.path.endsWith('.dart'))
-          .where(
-            (file) =>
-                !file.path.endsWith('catalog_lookup_remote_data_source.dart'),
-          )
+  test('CRUD datasource endpoints are discoverable for each catalog lookup', () {
+    final featureRoot = Directory(
+      [
+        Directory.current.path,
+        'lib',
+        'app',
+        'features',
+        'catalog',
+      ].join(Platform.pathSeparator),
+    );
+    final files = featureRoot
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .where(
+          (file) =>
+              !file.path.endsWith('catalog_lookup_remote_data_source.dart'),
+        )
+        .toList(growable: false);
+
+    final missing = <String>[];
+    for (final kind in CatalogLookupKind.values) {
+      final endpoint = "'/rest/v1/${kind.table}'";
+      final matches = files
+          .where((file) => file.readAsStringSync().contains(endpoint))
           .toList(growable: false);
-
-      final missing = <String>[];
-      for (final kind in CatalogLookupKind.values) {
-        final endpoint = "'/rest/v1/${kind.table}'";
-        final matches = files
-            .where((file) => file.readAsStringSync().contains(endpoint))
-            .toList(growable: false);
-        if (matches.isEmpty) {
-          missing.add(kind.name);
-          continue;
-        }
-
-        final expectedCodeColumn = switch (kind) {
-          CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
-          CatalogLookupKind.units => 'symbol',
-          _ => 'code',
-        };
-        for (final file in matches) {
-          final body = file.readAsStringSync();
-          expect(
-            body,
-            contains(expectedCodeColumn),
-            reason:
-                '${file.path} should project lookup code column $expectedCodeColumn',
-          );
-          if (const {
-            CatalogLookupKind.productTypes,
-            CatalogLookupKind.categories,
-            CatalogLookupKind.colors,
-            CatalogLookupKind.ageGroups,
-            CatalogLookupKind.sports,
-            CatalogLookupKind.careInstructions,
-            CatalogLookupKind.genders,
-          }.contains(kind)) {
-            expect(
-              body,
-              contains('sort_order'),
-              reason: '${file.path} should retain sort_order for ${kind.name}',
-            );
-          }
-        }
+      if (matches.isEmpty) {
+        missing.add(kind.name);
+        continue;
       }
 
-      expect(
-        missing,
-        isEmpty,
-        reason: 'CRUD datasource endpoints not found for: ${missing.join(', ')}',
-      );
-    },
-  );
+      final expectedCodeColumn = switch (kind) {
+        CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
+        CatalogLookupKind.units => 'symbol',
+        _ => 'code',
+      };
+      for (final file in matches) {
+        final body = file.readAsStringSync();
+        expect(
+          body,
+          contains(expectedCodeColumn),
+          reason:
+              '${file.path} should project lookup code column $expectedCodeColumn',
+        );
+        if (const {
+          CatalogLookupKind.productTypes,
+          CatalogLookupKind.categories,
+          CatalogLookupKind.colors,
+          CatalogLookupKind.ageGroups,
+          CatalogLookupKind.sports,
+          CatalogLookupKind.careInstructions,
+          CatalogLookupKind.genders,
+        }.contains(kind)) {
+          expect(
+            body,
+            contains('sort_order'),
+            reason: '${file.path} should retain sort_order for ${kind.name}',
+          );
+        }
+      }
+    }
+
+    expect(
+      missing,
+      isEmpty,
+      reason: 'CRUD datasource endpoints not found for: ${missing.join(', ')}',
+    );
+  });
 }

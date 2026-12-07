@@ -17,10 +17,11 @@ void main() {
       };
 
       final actual = <String>{};
-      for (final file in detailsRoot
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((file) => file.path.endsWith('.dart'))) {
+      for (final file
+          in detailsRoot
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('.dart'))) {
         final relative = file.path.replaceFirst(
           '${detailsRoot.path}${Platform.pathSeparator}',
           '',
@@ -34,14 +35,16 @@ void main() {
       expect(
         missingReasons,
         isEmpty,
-        reason: 'Unlisted direct picker files: ${missingReasons.toList()..sort()}',
+        reason:
+            'Unlisted direct picker files: ${missingReasons.toList()..sort()}',
       );
 
       final staleEntries = allowed.keys.toSet().difference(actual);
       expect(
         staleEntries,
         isEmpty,
-        reason: 'Stale picker allowlist entries: ${staleEntries.toList()..sort()}',
+        reason:
+            'Stale picker allowlist entries: ${staleEntries.toList()..sort()}',
       );
 
       for (final entry in allowed.entries) {
