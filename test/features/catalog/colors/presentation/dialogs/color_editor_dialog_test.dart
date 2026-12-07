@@ -78,19 +78,18 @@ void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
 
-  testWidgets(
-    'quick-create initial name is trimmed into the name field',
-    (tester) async {
-      await _pumpEditor(
-        tester,
-        FakeColorsRepository(),
-        initialName: '  Navy  ',
-      );
+  testWidgets('quick-create initial name is trimmed into the name field', (
+    tester,
+  ) async {
+    await _pumpEditor(
+      tester,
+      FakeColorsRepository(),
+      initialName: '  Navy  ',
+    );
 
-      expect(_controller(tester, 0).text, 'Navy');
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(_controller(tester, 0).text, 'Navy');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('required fields block saving', (tester) async {
     final repository = FakeColorsRepository();
