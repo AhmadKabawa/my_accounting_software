@@ -109,7 +109,6 @@ Future<void> _pumpEditor(
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
-
   testWidgets('quick-create name is trimmed, derives slug and saves immediately', (
     tester,
   ) async {
@@ -123,8 +122,14 @@ void main() {
     );
 
     final fields = find.byType(TextFormField);
-    expect(tester.widget<TextFormField>(fields.at(0)).controller!.text, 'Vaude Store');
-    expect(tester.widget<TextFormField>(fields.at(1)).controller!.text, 'vaude-store');
+    expect(
+      tester.widget<TextFormField>(fields.at(0)).controller!.text,
+      'Vaude Store',
+    );
+    expect(
+      tester.widget<TextFormField>(fields.at(1)).controller!.text,
+      'vaude-store',
+    );
 
     await tester.tap(find.text(BrandsKeys.save.en));
     await tester.pumpAndSettle();
@@ -151,8 +156,14 @@ void main() {
     );
 
     final fields = find.byType(TextFormField);
-    expect(tester.widget<TextFormField>(fields.at(0)).controller!.text, 'Existing Brand');
-    expect(tester.widget<TextFormField>(fields.at(1)).controller!.text, 'existing-brand');
+    expect(
+      tester.widget<TextFormField>(fields.at(0)).controller!.text,
+      'Existing Brand',
+    );
+    expect(
+      tester.widget<TextFormField>(fields.at(1)).controller!.text,
+      'existing-brand',
+    );
   });
 
   testWidgets('successful save closes with true and auto-generates slug', (
