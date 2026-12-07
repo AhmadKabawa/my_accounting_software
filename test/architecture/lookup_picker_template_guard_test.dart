@@ -7,7 +7,7 @@ void main() {
     'direct AppEntityPicker usage is restricted to exact documented files',
     () {
       final root = Directory(
-        '\${Directory.current.path}/lib/app/features/catalog/products/details',
+        '${Directory.current.path}/lib/app/features/catalog/products/details',
       );
       final allowed = <String, String>{
         'basic/presentation/sections/basic_categories_field.dart':
@@ -34,7 +34,7 @@ void main() {
           .whereType<File>()
           .where((file) => file.path.endsWith('.dart'))) {
         final relative = file.path
-            .replaceFirst('\${root.path}\${Platform.pathSeparator}', '')
+            .replaceFirst('${root.path}${Platform.pathSeparator}', '')
             .replaceAll(Platform.pathSeparator, '/');
         if (file.readAsStringSync().contains('AppEntityPicker<')) {
           actual.add(relative);
@@ -59,7 +59,7 @@ void main() {
         expect(
           entry.key.endsWith('/'),
           isFalse,
-          reason: 'Directory-wide exceptions are forbidden: \${entry.key}',
+          reason: 'Directory-wide exceptions are forbidden: ${entry.key}',
         );
         expect(entry.value.trim(), isNotEmpty, reason: entry.key);
       }
