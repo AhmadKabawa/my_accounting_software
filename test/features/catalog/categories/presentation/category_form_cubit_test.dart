@@ -79,8 +79,8 @@ Future<void> _pumpCategoryEditor(
 }
 
 void main() {
-  setUpAll(() {
-    Localization.load(
+  setUpAll(() async {
+    await Localization.load(
       const Locale('en'),
       translations: Translations({
         'common.cancel': 'Cancel',
