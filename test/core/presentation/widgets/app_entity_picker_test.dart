@@ -1320,7 +1320,7 @@ void main() {
       );
       expect(addRow.enabled, isFalse);
       final addButton = tester.widget<IconButton>(
-        find.descendant(
+        find.ancestor(
           of: find.byTooltip('Add item'),
           matching: find.byType(IconButton),
         ),
