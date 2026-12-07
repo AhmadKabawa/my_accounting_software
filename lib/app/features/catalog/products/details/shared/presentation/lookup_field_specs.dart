@@ -29,7 +29,7 @@ abstract final class LookupFieldSpecs {
   static const gender = LookupFieldSpec(
     kind: CatalogLookupKind.genders,
     labelKey: ProductBasicKeys.gendersLabel,
-    quickAddLabelKey: null,
+    quickAddLabelKey: ProductBasicKeys.quickAddGenderLabel,
     selectionMode: LookupFieldSelectionMode.multi,
   );
 }

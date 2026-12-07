@@ -87,6 +87,35 @@ void main() {
     expect(await Future.wait([first, second]), [1, 2]);
   });
 
+  testWidgets('does not invoke a handler when permission is denied', (tester) async {
+    late BuildContext appContext;
+    var invoked = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            appContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    final launcher = AppQuickCreateLauncher(
+      contextProvider: () => appContext,
+      handlers: {
+        QuickCreateKind.brand: (_, __) async {
+          invoked = true;
+          return 42;
+        },
+      },
+      canLaunch: (_) => false,
+    );
+
+    expect(await launcher.launch(QuickCreateKind.brand), isNull);
+    expect(invoked, isFalse);
+  });
+
   testWidgets('fails closed when no handler is registered', (tester) async {
     late BuildContext appContext;
     await tester.pumpWidget(

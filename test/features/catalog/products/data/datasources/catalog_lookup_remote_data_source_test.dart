@@ -43,14 +43,6 @@ void main() {
       };
       expect(api.lastRequest.query['select'], expectedSelect);
       expect(api.lastRequest.query['is_active'], 'eq.true');
-      final expectedCode =
-          kind == CatalogLookupKind.brands ||
-              kind == CatalogLookupKind.categories
-          ? 'slug'
-          : kind == CatalogLookupKind.units
-          ? 'symbol'
-          : 'code';
-      expect(expectedCode, isNotEmpty);
       final expectedOrder = switch (kind) {
         CatalogLookupKind.categories ||
         CatalogLookupKind.colors ||
@@ -91,16 +83,17 @@ void main() {
   });
 
   for (final kind in CatalogLookupKind.values) {
-    test('search projection maps the real columns for ${kind.name}', () async {
+    test('search projection maps code and metadata for ${kind.name}', () async {
       final api = FakeCatalogApiClient()
         ..rows = [
           {
             'id': 12,
             'name': 'Example',
             'code': 'EX',
-            'slug': 'example',
+            'slug': 'example-slug',
             'symbol': 'ea',
-            'parent_id': 3,
+            'parent_id': 7,
+            'sort_order': 14,
           },
         ];
       final result = await CatalogLookupRemoteDataSourceImpl(
@@ -108,9 +101,20 @@ void main() {
       ).getLookup(kind, activeOnly: true);
 
       expect(result, isA<ApiSuccess<List<CatalogLookup>>>());
+      final item = (result as ApiSuccess<List<CatalogLookup>>).data.single;
+      final expectedCode = switch (kind) {
+        CatalogLookupKind.brands || CatalogLookupKind.categories =>
+          'example-slug',
+        CatalogLookupKind.units => 'ea',
+        _ => 'EX',
+      };
+      expect(item.code, expectedCode);
+      expect(
+        item.parentId,
+        kind == CatalogLookupKind.categories ? 7 : isNull,
+      );
+      expect(item.sortOrder, 14);
       expect(api.lastRequest.path, '/rest/v1/${kind.table}');
-      expect(api.lastRequest.query['select'], contains('id,name'));
-      expect(api.lastRequest.query['is_active'], 'eq.true');
     });
   }
 
@@ -149,23 +153,43 @@ void main() {
     expect(api.lastRequest.query['parent_id'], 'is.null');
   });
 
-  test(
-    'categories apply parent filter only when a parent is selected',
-    () async {
-      final api = FakeCatalogApiClient()..totalCount = 1;
-      await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
-        CatalogLookupKind.categories,
-        const LookupQuery(parentId: 7, page: 2),
-      );
+  test('hasCode false filters rows without a code', () async {
+    final api = FakeCatalogApiClient()..totalCount = 1;
+    await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
+      CatalogLookupKind.brands,
+      const LookupQuery(hasCode: false),
+    );
 
-      expect(api.lastRequest.query['parent_id'], 'eq.7');
-      expect(api.lastRequest.page, 2);
-      expect(
-        api.lastRequest.query['order'],
-        'sort_order.asc.nullslast,name.asc,id.asc',
-      );
-    },
-  );
+    expect(api.lastRequest.query['and'], '(slug.is.null,slug.eq."")');
+  });
+
+  test('parent ID takes precedence over roots-only level filter', () async {
+    final api = FakeCatalogApiClient()..totalCount = 1;
+    await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
+      CatalogLookupKind.categories,
+      const LookupQuery(parentId: 7, level: LookupLevel.rootsOnly),
+    );
+
+    expect(api.lastRequest.query['parent_id'], 'eq.7');
+    expect(api.lastRequest.query.containsKey('parent_id'), isTrue);
+    expect(api.lastRequest.query.values.where((value) =>
+      value == 'is.null' || value == 'not.is.null'), isEmpty);
+  });
+
+  test('categories apply parent filter only when a parent is selected', () async {
+    final api = FakeCatalogApiClient()..totalCount = 1;
+    await CatalogLookupRemoteDataSourceImpl(api).searchLookup(
+      CatalogLookupKind.categories,
+      const LookupQuery(parentId: 7, page: 2),
+    );
+
+    expect(api.lastRequest.query['parent_id'], 'eq.7');
+    expect(api.lastRequest.page, 2);
+    expect(
+      api.lastRequest.query['order'],
+      'sort_order.asc.nullslast,name.asc,id.asc',
+    );
+  });
 
   test('local product type lookups use sort_order before name', () async {
     final api = FakeCatalogApiClient()
@@ -182,19 +206,16 @@ void main() {
     );
   });
 
-  test(
-    'rejects malformed legacy lookup rows instead of inventing labels',
-    () async {
-      final api = FakeCatalogApiClient()
-        ..rows = [
-          {'id': 'not-an-id', 'name': null},
-        ];
-      await expectLater(
-        CatalogLookupRemoteDataSourceImpl(
-          api,
-        ).getLookup(CatalogLookupKind.brands),
-        throwsA(isA<FormatException>()),
-      );
-    },
-  );
+  test('rejects malformed legacy lookup rows instead of inventing labels', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 'not-an-id', 'name': null},
+      ];
+    await expectLater(
+      CatalogLookupRemoteDataSourceImpl(
+        api,
+      ).getLookup(CatalogLookupKind.brands),
+      throwsA(isA<FormatException>()),
+    );
+  });
 }

@@ -136,6 +136,10 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   Future<void> refresh() {
     _debounce?.cancel();
     _requestVersion++;
+    // Local catalogs are cached as a complete list. Invalidate the fetched
+    // snapshot but retain _allItems so insertCreated entries survive the merge
+    // performed by _fetch after the remote reload.
+    if (!_kind.isServerPaged) _hasLoadedAllItems = false;
     return _fetch(page: 1, search: state.query, append: false);
   }
 
