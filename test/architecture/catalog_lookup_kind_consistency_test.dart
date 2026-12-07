@@ -17,7 +17,24 @@ void main() {
 
       for (final kind in kinds) {
         final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
-        expect(QuickCreateKind.values, contains(quickKind), reason: kind.name);
+        final expectedQuickKind = switch (kind) {
+          CatalogLookupKind.productTypes => QuickCreateKind.productType,
+          CatalogLookupKind.brands => QuickCreateKind.brand,
+          CatalogLookupKind.categories => QuickCreateKind.category,
+          CatalogLookupKind.colors => QuickCreateKind.color,
+          CatalogLookupKind.countries => QuickCreateKind.country,
+          CatalogLookupKind.genders => QuickCreateKind.gender,
+          CatalogLookupKind.units => QuickCreateKind.unit,
+          CatalogLookupKind.ageGroups => QuickCreateKind.ageGroup,
+          CatalogLookupKind.seasons => QuickCreateKind.season,
+          CatalogLookupKind.collections => QuickCreateKind.collection,
+          CatalogLookupKind.sports => QuickCreateKind.sport,
+          CatalogLookupKind.tags => QuickCreateKind.tag,
+          CatalogLookupKind.materials => QuickCreateKind.material,
+          CatalogLookupKind.fabricTypes => QuickCreateKind.fabricType,
+          CatalogLookupKind.careInstructions => QuickCreateKind.careInstruction,
+        };
+        expect(quickKind, expectedQuickKind, reason: kind.name);
         expect(
           QuickCreatePermissions.permissionFor(quickKind),
           Permissions.masterData.manage,
@@ -50,11 +67,28 @@ void main() {
       expect(source, contains('String _orderFor(CatalogLookupKind kind'));
       expect(source, contains('String _codeColumn(CatalogLookupKind kind)'));
 
+      final selectStart = source.indexOf('String _selectFor');
+      final orderStart = source.indexOf('String _orderFor');
+      final codeStart = source.indexOf('String _codeColumn');
+      final parseStart = source.indexOf('CatalogLookup _parseRow');
+      expect(selectStart, greaterThanOrEqualTo(0));
+      expect(orderStart, greaterThan(selectStart));
+      expect(codeStart, greaterThan(orderStart));
+      expect(parseStart, greaterThan(codeStart));
+      final selectSection = source.substring(selectStart, orderStart);
+      final orderSection = source.substring(orderStart, codeStart);
+      final codeSection = source.substring(codeStart, parseStart);
+
       for (final kind in CatalogLookupKind.values) {
         expect(
-          source,
+          selectSection,
           contains('CatalogLookupKind.${kind.name}'),
-          reason: '${kind.name} must be covered by the lookup query contract',
+          reason: '${kind.name} must have an explicit select projection',
+        );
+        expect(
+          orderSection,
+          contains('CatalogLookupKind.${kind.name}'),
+          reason: '${kind.name} must be covered by the lookup ordering contract',
         );
       }
 
