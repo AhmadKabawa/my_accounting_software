@@ -1,0 +1,1 @@
+Temporary file to trigger the official Dart formatter for picker WP3 and WP4 tests. Remove after the formatter completes.
