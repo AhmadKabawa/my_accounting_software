@@ -12,13 +12,10 @@ import 'package:accounting_software/app/core/access/domain/get_my_access_usecase
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/pickers.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_brand_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_lookup_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_product_type_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
@@ -82,14 +79,17 @@ class _TestAccessCubit extends AccessCubit {
 }
 
 class _Launcher implements QuickCreateLauncher {
-  const _Launcher({this.id = 44, this.pending});
+  const _Launcher({this.id = 44, this.pending, this.onLaunch});
 
   final int? id;
   final Completer<int?>? pending;
+  final ValueChanged<String?>? onLaunch;
 
   @override
-  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async =>
-      pending == null ? id : await pending!.future;
+  Future<int?> launch(QuickCreateKind kind, {String? initialName}) async {
+    onLaunch?.call(initialName);
+    return pending == null ? id : await pending!.future;
+  }
 }
 
 void main() {
@@ -124,7 +124,8 @@ void main() {
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
-          body: BasicBrandField(
+          body: LookupSinglePickerField(
+            spec: LookupFieldSpecs.brand,
             cubit: cubit,
             selectedId: selectedId,
             selectedName: selectedName,
@@ -397,7 +398,8 @@ void main() {
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
-          body: BasicProductTypeField(
+          body: LookupSinglePickerField(
+            spec: LookupFieldSpecs.productType,
             cubit: cubit,
             selectedId: 1,
             selectedName: 'Type A',
@@ -437,7 +439,8 @@ void main() {
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
-          body: BasicProductTypeField(
+          body: LookupSinglePickerField(
+            spec: LookupFieldSpecs.productType,
             cubit: cubit,
             selectedId: 1,
             selectedName: 'Type A',
@@ -611,43 +614,43 @@ void main() {
     );
   });
 
-  testWidgets('basic lookup field quick add selects refreshed lookup', (
+  testWidgets('country single picker quick add selects refreshed lookup', (
     tester,
   ) async {
-    final cubit = createCubit(
+    final serverItems = <CatalogLookup>[
+      const CatalogLookup(id: 1, name: 'Germany'),
+    ];
+    final repository = _LookupRepository(serverItems: serverItems);
+    final cubit = LookupPickerCubit(
       kind: CatalogLookupKind.countries,
-      serverItems: const [CatalogLookup(id: 1, name: 'Germany')],
+      searchLookup: SearchCatalogLookupUseCase(repository),
+      getLookup: GetCatalogLookupUseCase(repository),
     );
     addTearDown(cubit.close);
+    sl.registerSingleton<QuickCreateLauncher>(
+      _Launcher(
+        id: 2,
+        onLaunch: (name) {
+          serverItems.add(CatalogLookup(id: 2, name: name ?? ''));
+        },
+      ),
+    );
     CatalogLookup? selected;
 
     await tester.pumpWidget(
       buildTestApp(
         home: Scaffold(
-          body: BasicLookupField(
-            labelKey: ProductBasicKeys.originCountryLabel,
+          body: LookupSinglePickerField(
+            spec: LookupFieldSpecs.country,
             cubit: cubit,
-            value: const CatalogLookup(id: 1, name: 'Germany'),
-            enabled: true,
+            selectedId: 1,
+            selectedName: 'Germany',
             readOnly: false,
-            quickAdd: AppEntityQuickAdd<int>(
-              label: 'Add country',
-              onAdd: (context, name) async {
-                final created = CatalogLookup(id: 2, name: name);
-                await cubit.refresh();
-                cubit.insertCreated(created);
-                return AppEntityOption<int>(
-                  value: created.id,
-                  label: created.name,
-                );
-              },
-            ),
             onChanged: (value) => selected = value,
           ),
         ),
       ),
     );
-    expect(find.text('Add country'), findsNothing);
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
