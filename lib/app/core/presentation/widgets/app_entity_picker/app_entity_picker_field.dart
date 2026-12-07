@@ -391,6 +391,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   }
 
   void _closePanel(List<T>? result) {
+    _panelKey.currentState?.resetRemoteSearch();
     _panelOpenBelow = null;
     _panelOpenLayout = null;
     _panelPreferredHeight = null;
