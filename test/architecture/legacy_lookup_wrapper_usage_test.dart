@@ -23,10 +23,10 @@ void main() {
       for (final root in roots) {
         final directory = Directory('${Directory.current.path}/$root');
         if (!directory.existsSync()) continue;
-        for (final file in directory
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((file) {
+        for (final file
+            in directory.listSync(recursive: true).whereType<File>().where((
+              file,
+            ) {
               return file.path.endsWith('.dart') || file.path.endsWith('.md');
             })) {
           final name = file.uri.pathSegments.last;
