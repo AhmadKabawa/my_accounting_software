@@ -46,7 +46,12 @@ class _SportEditorDialogState extends State<SportEditorDialog> {
     _initialActive = seed?.isActive ?? sport?.isActive ?? true;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': seed?.name ?? sport?.name ?? (widget.initialName?.trim().isNotEmpty == true ? widget.initialName!.trim() : ''),
+        'name':
+            seed?.name ??
+            sport?.name ??
+            (widget.initialName?.trim().isNotEmpty == true
+                ? widget.initialName!.trim()
+                : ''),
         'code': seed?.code ?? sport?.code ?? '',
         'description': seed?.description ?? sport?.description ?? '',
         'sortOrder': (seed?.sortOrder ?? sport?.sortOrder ?? 0).toString(),
