@@ -168,7 +168,9 @@ void main() {
         BlocProvider<CollectionFormCubit>.value(
           value: cubit,
           child: CollectionEditorDialog(
-        ),
+            initialName: '  Essentials  ',
+            imageUploader: (_) async => Right(''),
+          ),
       );
       final name = tester.widget<TextFormField>(
         find.byType(TextFormField).first,
@@ -237,5 +239,4 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
 }
