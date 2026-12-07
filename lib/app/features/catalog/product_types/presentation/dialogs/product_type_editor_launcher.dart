@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 
 Future<int?> showProductTypeEditor(
   BuildContext context, {
+  String? initialName,
   ProductType? productType,
   bool duplicate = false,
 }) => showAppFormDialog<int>(
@@ -17,6 +18,7 @@ Future<int?> showProductTypeEditor(
     child: ProductTypeEditorDialog(
       productType: productType,
       duplicate: duplicate,
+      initialName: initialName,
     ),
   ),
 );
