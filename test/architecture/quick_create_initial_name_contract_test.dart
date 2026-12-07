@@ -34,19 +34,30 @@ void main() {
           'item?.name ??',
     };
 
-    test('all nine remaining editors preserve edit values before quick-create name', () {
-      for (final entry in editorNameOwners.entries) {
-        final source = readRepositoryFile(entry.key);
-        expect(source, contains('final String? initialName;'), reason: entry.key);
-        expect(source, contains('widget.initialName!.trim()'), reason: entry.key);
-        expect(source, contains(entry.value), reason: entry.key);
-        expect(
-          source.indexOf(entry.value),
-          lessThan(source.indexOf('widget.initialName!.trim()')),
-          reason: 'Existing entity values must take precedence in ${entry.key}',
-        );
-      }
-    });
+    test(
+      'all nine remaining editors preserve edit values before quick-create name',
+      () {
+        for (final entry in editorNameOwners.entries) {
+          final source = readRepositoryFile(entry.key);
+          expect(
+            source,
+            contains('final String? initialName;'),
+            reason: entry.key,
+          );
+          expect(
+            source,
+            contains('widget.initialName!.trim()'),
+            reason: entry.key,
+          );
+          expect(source, contains(entry.value), reason: entry.key);
+          expect(
+            source.indexOf(entry.value),
+            lessThan(source.indexOf('widget.initialName!.trim()')),
+            reason: 'Existing entity values must take precedence in ${entry.key}',
+          );
+        }
+      },
+    );
 
     test('every quick-create kind forwards initialName to its editor', () {
       final source = readRepositoryFile(
