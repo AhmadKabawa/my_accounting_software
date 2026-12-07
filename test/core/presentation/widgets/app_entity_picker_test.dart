@@ -163,7 +163,7 @@ void main() {
     tester,
   ) async {
     setScreenSize(tester, const Size(640, 420));
-    final mouse = TestPointer(41, kind: PointerDeviceKind.mouse);
+    final mouse = TestPointer(41, PointerDeviceKind.mouse);
     final scrollController = ScrollController();
     addTearDown(scrollController.dispose);
     await tester.pumpWidget(
