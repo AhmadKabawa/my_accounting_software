@@ -78,11 +78,7 @@ void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
   testWidgets('color editor trims quick-create name', (tester) async {
-    await _pumpEditor(
-      tester,
-      FakeColorsRepository(),
-      initialName: '  Navy  ',
-    );
+    await _pumpEditor(tester, FakeColorsRepository(), initialName: '  Navy  ');
 
     expect(_controller(tester, 0).text, 'Navy');
     expect(tester.takeException(), isNull);
