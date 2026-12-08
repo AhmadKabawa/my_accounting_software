@@ -1459,7 +1459,14 @@ void main() {
               );
               await tester.tap(find.text('Done'));
               await tester.pumpAndSettle();
-              expect(selected, [1]);
+              expect(find.byKey(
+                const ValueKey<String>('app-entity-picker-panel'),
+              ), findsNothing);
+              expect(
+                selected,
+                isNull,
+                reason: 'Confirming an unchanged draft must not emit a selection.',
+              );
             }
             await tester.pumpWidget(const SizedBox.shrink());
             await tester.pumpAndSettle();

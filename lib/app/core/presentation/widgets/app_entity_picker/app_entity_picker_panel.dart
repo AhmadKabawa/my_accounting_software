@@ -64,7 +64,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final chromeRows = _multi ? 4 : 3;
     final largeHeight = AppComponentSize.large.of(context);
     final mediumHeight = AppComponentSize.medium.of(context);
-    final chromeHeight = largeHeight * chromeRows + context.ui.spacing.md * 2;
+    final chromeHeight =
+        largeHeight * chromeRows +
+        context.ui.spacing.md * 2 +
+        context.ui.spacing.sm +
+        (_multi ? context.ui.spacing.sm : 0.0);
     final rowsHeight = mediumHeight * rowCount;
     final quickAddHeight = _showAddNewRow(all) ? mediumHeight : 0.0;
     final selectedHeight = _multi && _draft.isNotEmpty ? mediumHeight * 2 : 0.0;
@@ -601,6 +605,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _addNewRow(String name) {
     return ListTile(
+      minTileHeight: AppComponentSize.medium.of(context),
       leading: const AppIcon(AppIcons.add),
       title: Text('${_picker.quickAdd!.label}: $name'),
       enabled: _picker.quickAdd!.enabled,
