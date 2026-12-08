@@ -39,25 +39,25 @@
 
 تحقق الإسقاطات: `CatalogLookupRemoteDataSourceImpl._selectFor` يحتوي projection صريحاً لكل نوع أدناه، و`CatalogLookupKind.table` يحدد اسم endpoint. هذا يثبت إعداد العميل فقط، ولا يثبت وجود الجداول في قاعدة بيانات حية.
 
-| النوع | الجدول | Projection في datasource | QuickCreateKind / محرر كامل يعيد int? |
+| النوع | الجدول | Projection في datasource | QuickCreateKind موجود؟ / QuickAdd مفعّل؟ |
 |---|---|---|---|
-| ageGroups | `age_groups` | `id,name,min_age,max_age,sort_order` | لا |
-| seasons | `seasons` | `id,name,code,season_type` | لا |
-| collections | `collections` | `id,name,code` | لا |
-| sports | `sports` | `id,name,code,sort_order` | لا |
-| tags | `tags` | `id,name,code` | لا |
-| materials | `materials` | `id,name,code,material_type` | لا |
-| fabricTypes | `fabric_types` | `id,name,code,fabric_category` | لا |
-| careInstructions | `care_instructions` | `id,name,code,care_type,sort_order` | لا |
+| ageGroups | `age_groups` | `id,name,min_age,max_age,sort_order` | نعم — handler كامل |
+| seasons | `seasons` | `id,name,code,season_type` | نعم — handler كامل |
+| collections | `collections` | `id,name,code` | نعم — handler كامل |
+| sports | `sports` | `id,name,code,sort_order` | نعم — handler كامل |
+| tags | `tags` | `id,name,code` | نعم — handler كامل |
+| materials | `materials` | `id,name,code,material_type` | نعم — handler كامل |
+| fabricTypes | `fabric_types` | `id,name,code,fabric_category` | نعم — handler كامل |
+| careInstructions | `care_instructions` | `id,name,code,care_type,sort_order` | نعم — handler كامل |
 
-أضيفت مفاتيح عربية وإنجليزية في `ProductBasicKeys` وتعريفات `LookupFieldSpecs` للأنواع الثمانية. لا توجد `quickAddLabelKey` لها، كما يعيد `QuickAddCoordinator.quickCreateKindFor` القيمة `null` لهذه الأنواع لعدم وجود محرر كامل مثبت يعيد `int?`.
+أضيفت مفاتيح عربية وإنجليزية للتسمية ولإجراء Quick Add، وربطت الـspecs بالأنواع الثمانية. أثبت فحص `AppQuickCreateLauncher._defaultHandlers` وجود handler كامل لكل نوع؛ كما أن `QuickCreateDialogHandler` معرف كـ`Future<int?> Function(BuildContext, String?)`. لذلك رُبطت الأنواع بـ`QuickCreateKind` وفُعّل Quick Add لها. `QuickCreateSpecs.values` يخص direct adapters (brand/productType) ولا ينفي وجود full-editor handlers في مسار picker.
 
 القدرات تُقرأ من `CatalogLookupKind.capabilities` ولا تُتجاوز في الـspecs:
 - `units` و`ageGroups` و`tags`: لا فلتر رمز ولا ترتيب بالرمز؛ يبقى ترتيب الاسم مدعوماً.
 - الأنواع الستة الأخرى أعلاه تدعم فلتر الرمز وترتيبه وفق القدرات المعرفة.
 - `ageGroups` يخفي حقل الرمز لأن projection لا يحتوي عمود رمز.
 
-الاختبارات التي أضيفت/عُدلت تغطي تعريفات الأنواع، مفاتيح الترجمة، عدم وجود quick-create، ومصفوفة القدرات. وقد تم دفع أول commit لهذا البند قبل بقية التغييرات كي يمكن للمسار C البناء عليه.
+الاختبارات التي أضيفت/عُدلت تغطي تعريفات الأنواع، مفاتيح الترجمة، وجود quick-create للأنواع التي لها full editor، ومصفوفة القدرات. وقد تم دفع أول commit لهذا البند قبل بقية التغييرات كي يمكن للمسار C البناء عليه.
 
 ## 3. نقل الطبقة المشتركة إلى مستوى catalog
 
@@ -119,6 +119,12 @@
 | `f5f93c5414ec7f0792a799563e2a1d8ee53a3c17` | تحديث اختبار اتساق quick-create |
 | `48e33e017e6af807e36a909c804d78fa487a1ebe` | توسيع حارس AppEntityPicker إلى كامل features |
 | `18bf4c833e9a3979051d691382b394dbd5318fb5` | توثيق نطاق options في حقل السمات دون تغيير الحفظ |
+| `30baaa8cb73156f3e3c8a83b976c23da6d0829a4` | تفعيل quick-add للأنواع الثمانية بعد إثبات وجود full editor handlers |
+| `1f6bc35681d234cfe8ef2e30f82af45022ba9732` | مفاتيح إجراء quick-add للأنواع الثمانية |
+| `ead151fe60a5787e1e3af8c6e9835621be2ce824` | ربط lookup specs بمحررات quick-add الكاملة |
+| `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
+| `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
+| `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
 
 ## 9. التحقق والقيود
 
