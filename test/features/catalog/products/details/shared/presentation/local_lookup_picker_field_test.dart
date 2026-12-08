@@ -4,7 +4,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 
 void main() {
-  test('feature-owned lookup snapshot is available without a repository', () async {
+  test(
+    'feature-owned lookup snapshot is available without a repository',
+    () async {
     final cubit = LookupPickerCubit.fromItems(
       kind: CatalogLookupKind.colors,
       items: const [
@@ -19,11 +21,16 @@ void main() {
 
     expect(cubit.state.status, LookupPickerStatus.content);
     expect(cubit.state.items, hasLength(2));
-    expect(cubit.resolve(1), const CatalogLookup(id: 1, name: 'Black', code: 'BLK'));
+    expect(
+      cubit.resolve(1),
+      const CatalogLookup(id: 1, name: 'Black', code: 'BLK'),
+    );
     expect(cubit.state.selectedIds, {1});
   });
 
-  test('local lookup refresh preserves selection and updates known values', () async {
+  test(
+    'local lookup refresh preserves selection and updates known values',
+    () async {
     final cubit = LookupPickerCubit.fromItems(
       kind: CatalogLookupKind.colors,
       items: const [CatalogLookup(id: 1, name: 'Black')],
@@ -40,7 +47,13 @@ void main() {
 
     expect(cubit.state.items, hasLength(2));
     expect(cubit.state.selectedIds, {1});
-    expect(cubit.resolve(1), const CatalogLookup(id: 1, name: 'Jet black', code: 'JET'));
-    expect(cubit.resolve(2), const CatalogLookup(id: 2, name: 'Red', code: 'RED'));
+    expect(
+      cubit.resolve(1),
+      const CatalogLookup(id: 1, name: 'Jet black', code: 'JET'),
+    );
+    expect(
+      cubit.resolve(2),
+      const CatalogLookup(id: 2, name: 'Red', code: 'RED'),
+    );
   });
 }
