@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -46,7 +44,6 @@ class ProductAttributesSection extends ChangeNotifier
   Map<int, Object?> values = const {};
   Map<int, List<AttributeOption>> options = const {};
   Map<int, Object?> _baseline = const {};
-
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
@@ -75,7 +72,6 @@ class ProductAttributesSection extends ChangeNotifier
     loading = true;
     failed = false;
     notifyListeners();
-
     final definitionsResult = await api.get<List<AttributeDefinition>>(
       const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
       queryParameters: {
@@ -110,7 +106,6 @@ class ProductAttributesSection extends ChangeNotifier
           .toList(growable: false),
       requiresAuth: true,
     );
-
     definitionsResult.when(
       success: (loaded) => definitions = loaded,
       failure: (_) => failed = true,
@@ -137,7 +132,6 @@ class ProductAttributesSection extends ChangeNotifier
     );
     values = loadedValues;
     _baseline = Map<int, Object?>.from(loadedValues);
-
     final optionSetIds = {
       for (final definition in definitions)
         if (definition.dataType == 'option' && definition.optionSetId != null)
@@ -174,7 +168,6 @@ class ProductAttributesSection extends ChangeNotifier
     loading = false;
     notifyListeners();
   }
-
   void update(int attributeId, Object? value) {
     final next = <int, Object?>{...values};
     if (value == null || (value is String && value.isEmpty)) {
@@ -185,7 +178,6 @@ class ProductAttributesSection extends ChangeNotifier
     values = next;
     notifyListeners();
   }
-
   @override
   List<SectionIssue> validate() => [
     for (final definition in definitions)
@@ -241,7 +233,6 @@ class ProductAttributesSection extends ChangeNotifier
     }
     return {'attributes': attributes, 'option_values': optionValues};
   }
-
   @override
   void onSaved(
     ProductDefinitionSaveResult result, {
