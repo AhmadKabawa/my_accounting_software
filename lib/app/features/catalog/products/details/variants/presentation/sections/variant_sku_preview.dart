@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -60,7 +60,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
           textDirection: TextDirection.ltr,
           onChanged: (_) => setState(() => _manual.text = _preview),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.ui.spacing.xs),
         AppTextField(
           controller: _color,
           enabled: !readOnly,
@@ -69,7 +69,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
           textDirection: TextDirection.ltr,
           onChanged: (_) => setState(() => _manual.text = _preview),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.ui.spacing.xs),
         AppTextField(
           controller: _size,
           enabled: !readOnly,
@@ -78,9 +78,9 @@ class _VariantsBlockState extends State<VariantsBlock> {
           textDirection: TextDirection.ltr,
           onChanged: (_) => setState(() => _manual.text = _preview),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.ui.spacing.md),
         AppText.raw(_preview, type: AppTextType.titleMedium),
-        const SizedBox(height: 8),
+        SizedBox(height: context.ui.spacing.xs),
         AppTextField(
           controller: _manual,
           enabled: !readOnly,
