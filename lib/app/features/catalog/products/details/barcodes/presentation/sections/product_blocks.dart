@@ -28,6 +28,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   final Map<int, TextEditingController> _factoryControllers = {};
   bool _duplicateFactory = false;
   bool _duplicateInternal = false;
+  StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
 
   @override
   void initState() {
@@ -45,6 +46,9 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
               )
               as ProductBarcodesSection;
       unawaited(_section!.load());
+      _eventsSubscription = scope.events?.stream.listen((event) {
+        if (event is SaveCompleted) unawaited(_section!.load());
+      });
     }
   }
 
@@ -211,6 +215,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
 
   @override
   void dispose() {
+    _eventsSubscription?.cancel();
     for (final controller in _factoryControllers.values) {
       controller.dispose();
     }
