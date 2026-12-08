@@ -1334,9 +1334,21 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Created');
     await tester.pumpAndSettle();
     final addCreatedLabel = find.text('Add entity: Created');
-    // The desktop overlay is not a descendant of the page scrollable. Calling
-    // ensureVisible here can scroll the underlying route and invalidate the
-    // OverlayPortal hit-test target; tap the already visible suggestion itself.
+    final panel = find.byKey(
+      const ValueKey<String>('app-entity-picker-panel'),
+    );
+    final panelList = find.descendant(
+      of: panel,
+      matching: find.byType(Scrollable),
+    );
+    // The suggestion can be laid out just beyond the clipped panel viewport.
+    // Scroll the panel's own list (not the page route) until the row is visible
+    // before tapping it; otherwise the overlay absorbs the pointer.
+    await tester.scrollUntilVisible(
+      addCreatedLabel,
+      80,
+      scrollable: panelList,
+    );
     await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
     expect(find.text('Add entity: Created'), findsNothing);
