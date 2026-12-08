@@ -281,6 +281,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
 
   @override
   void discard() {
+    _submittedEntries = null;
     entries = List.unmodifiable(_baseline);
     notifyListeners();
   }
