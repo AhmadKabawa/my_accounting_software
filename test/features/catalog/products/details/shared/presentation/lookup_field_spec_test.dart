@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_add_coordinator.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 void main() {
@@ -48,5 +49,42 @@ void main() {
   test('color and unit specs use catalog lookup kinds', () {
     expect(LookupFieldSpecs.color.kind, CatalogLookupKind.colors);
     expect(LookupFieldSpecs.unit.kind, CatalogLookupKind.units);
+  });
+
+  test('all remaining catalog lookup kinds have translated field specs', () {
+    final specs = <CatalogLookupKind, LookupFieldSpec>{
+      CatalogLookupKind.ageGroups: LookupFieldSpecs.ageGroups,
+      CatalogLookupKind.seasons: LookupFieldSpecs.seasons,
+      CatalogLookupKind.collections: LookupFieldSpecs.collections,
+      CatalogLookupKind.sports: LookupFieldSpecs.sports,
+      CatalogLookupKind.tags: LookupFieldSpecs.tags,
+      CatalogLookupKind.materials: LookupFieldSpecs.materials,
+      CatalogLookupKind.fabricTypes: LookupFieldSpecs.fabricTypes,
+      CatalogLookupKind.careInstructions: LookupFieldSpecs.careInstructions,
+    };
+
+    expect(specs.keys, hasLength(8));
+    for (final entry in specs.entries) {
+      expect(entry.value.kind, entry.key);
+      expect(entry.value.labelKey.ar, isNotEmpty);
+      expect(entry.value.labelKey.en, isNotEmpty);
+      expect(entry.value.quickAddLabelKey, isNull);
+      expect(
+        QuickAddCoordinator.quickCreateKindFor(entry.key),
+        isNull,
+        reason: '${entry.key} has no complete int?-returning editor.',
+      );
+    }
+  });
+
+  test('unit, age group and tag capabilities do not expose code filtering or sorting', () {
+    for (final kind in [
+      CatalogLookupKind.units,
+      CatalogLookupKind.ageGroups,
+      CatalogLookupKind.tags,
+    ]) {
+      expect(kind.capabilities.supportsCodeFilter, isFalse);
+      expect(kind.capabilities.supportsSortByCode, isFalse);
+    }
   });
 }
