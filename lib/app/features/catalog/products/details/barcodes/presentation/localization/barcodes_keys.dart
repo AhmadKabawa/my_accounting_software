@@ -18,7 +18,10 @@ enum ProductBarcodesKeys implements AppKey {
     ar: 'يوجد باركود مالك فعال لهذا المتغير بالفعل.',
     en: 'An active owner barcode already exists for this variant.',
   ),
-  retry(ar: 'إعادة المحاولة', en: 'Retry');
+  retry(ar: 'إعادة المحاولة', en: 'Retry'),
+  loadFailed(ar: 'تعذر تحميل باركودات المنتج.', en: 'Could not load product barcodes.'),
+  deactivateBarcode(ar: 'إيقاف', en: 'Deactivate'),
+  inactiveBarcode(ar: 'متوقف', en: 'Inactive');
 
   const ProductBarcodesKeys({required this.ar, required this.en});
   @override
