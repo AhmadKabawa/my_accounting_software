@@ -77,7 +77,9 @@ Future<void> _grantMasterDataPermission() async {
 }
 
 void main() {
-  test('maps only lookup kinds with a complete editor to the shared Core launcher', () async {
+  test(
+    'maps only lookup kinds with a complete editor to the shared Core launcher',
+    () async {
     final launched = <QuickCreateKind>[];
     final coordinator = QuickAddCoordinator(
       canManage: true,
@@ -90,16 +92,17 @@ void main() {
     for (final kind in CatalogLookupKind.values) {
       await coordinator.add(kind);
     }
-    expect(launched, [
-      QuickCreateKind.productType,
+      expect(launched, [
+        QuickCreateKind.productType,
       QuickCreateKind.brand,
       QuickCreateKind.country,
       QuickCreateKind.category,
       QuickCreateKind.gender,
       QuickCreateKind.color,
-      QuickCreateKind.unit,
-    ]);
-  });
+        QuickCreateKind.unit,
+      ]);
+    },
+  );
 
   test('does not expose quick add without catalog.manage', () async {
     var launched = false;
