@@ -4,6 +4,16 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 
 void main() {
   group('identity navigation order', () {
+    test('secondary navigation groups follow the required order', () {
+      expect(ProductStageGroup.values, [
+        ProductStageGroup.identity,
+        ProductStageGroup.classification,
+        ProductStageGroup.description,
+        ProductStageGroup.attributes,
+        ProductStageGroup.productType,
+        ProductStageGroup.advanced,
+      ]);
+    });
     test('category validation issues navigate to the category block', () {
       final location = ProductDetailsNavigationMapper.locationForIssue(
         ProductSectionKey.categories,

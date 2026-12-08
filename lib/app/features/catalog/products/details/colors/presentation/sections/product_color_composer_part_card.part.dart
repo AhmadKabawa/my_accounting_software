@@ -154,6 +154,7 @@ class ProductColorPartCard extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: AppButton(
+              key: ValueKey<String>('product-color-part-add-component-$index'),
               ProductColorsKeys.addComponent,
               variant: AppButtonVariant.secondary,
               size: AppButtonSize.small,
