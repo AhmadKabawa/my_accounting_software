@@ -5,7 +5,7 @@
 - الفرع: `feat/catalog-stream-2`
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- Final SHA (code/test) لمرحلة B: `440d2b3d2103ad5b8b85a4ab162d61349a19ae39`. تشغيل CI على هذا SHA [#5629](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983504936) انتهى بالإلغاء؛ لا يوجد CI أخضر نهائي لمرحلة B. تشغيل CI أحدث على الفرع الذي يضم المرحلتين [#5789](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986996118) قيد الانتظار على SHA `d7501b6677ad2f57c36d05bfc435968e6899047e`.
+- Final SHA (code/test) لمرحلة B: `440d2b3d2103ad5b8b85a4ab162d61349a19ae39`. تشغيل CI على هذا SHA [#5629](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983504936) انتهى بالإلغاء؛ لا يوجد CI أخضر نهائي لمرحلة B. تشغيل CI الأحدث المتاح [#47987107786](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47987107786) على SHA `678b3c1c8a3221710481bc042462651a16cf297e` انتهى بالفشل؛ أُصلحت مشكلة الاختبار المملوكة لهذا المسار بعده، لكن يلزم CI جديد على HEAD النهائي.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
 - حدود التحقق: لا توجد بيئة Flutter محلية. لا يُعلن أي اختبار DONE قبل CI أخضر على SHA النهائي.
@@ -75,3 +75,10 @@
 - لا يوجد تنفيذ `dart format` أو `flutter analyze` أو `flutter test` محلياً.
 - لا تصنيف DONE لأي سلوك يتطلب تشغيل CI على SHA النهائي.
 - لم يُجرَ تحقق Supabase/PostgREST أو Runtime.
+
+
+## 9. تحديث تحقق CI
+
+- فشل التشغيل #47987107786 على SHA `678b3c1` بسبب أخطاء Analyze/compile في اختبار وصف المنتج؛ صُححت في commits `2b5f0386d566db5a3e3d00ad390b297bdb195d5b` و`825b293d747eff57252846d941466c08a2dba65d`.
+- إخفاقات الاختبارات المتبقية في التشغيل القديم تخص Core وملفات تفاصيل Basic/Colors المملوكة لمسارات أخرى، ولا تُعد إصلاحات Phase B. لم تُعدل هذه الملفات.
+- لم يصل CI جديد يغطي HEAD النهائي بعد إصلاحات الاختبار؛ لذلك لا يوجد إعلان نجاح.
