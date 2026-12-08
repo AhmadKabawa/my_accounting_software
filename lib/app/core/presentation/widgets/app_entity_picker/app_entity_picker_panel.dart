@@ -765,17 +765,18 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       final created = await quickAdd.onAdd(context, name);
       if (created == null || !mounted) return;
 
-      widget.onOptionAdded(created);
       if (!_multi) {
+        widget.onOptionAdded(created);
         widget.onClose(<T>[created.value]);
         return;
       }
-      if (!_maxReached) {
-        setState(() => _draft = [..._draft, created.value]);
-      }
-      if (mounted) {
-        setState(() => _quickAddSuggestionDismissed = true);
-      }
+      setState(() {
+        if (!_maxReached) _draft = [..._draft, created.value];
+        _quickAddSuggestionDismissed = true;
+      });
+      // Update the parent's option cache only after the panel state has
+      // dismissed the suggestion, so a parent rebuild cannot revive the row.
+      widget.onOptionAdded(created);
     } finally {
       if (mounted) setState(() => _quickAddBusy = false);
       widget.onQuickAddOpenChanged(false);

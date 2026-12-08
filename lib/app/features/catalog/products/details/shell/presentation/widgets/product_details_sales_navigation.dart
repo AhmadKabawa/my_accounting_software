@@ -4,8 +4,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 
 /// Secondary navigation for variants and their associated barcode records.
 class ProductDetailsSalesNavigation extends StatelessWidget {
@@ -29,14 +28,14 @@ class ProductDetailsSalesNavigation extends StatelessWidget {
         location: const ProductDetailsLocation(
           tab: ProductDetailsTab.variants,
         ),
-        label: ProductVariantsKeys.variantsTitle,
+        label: ProductDetailsShellKeys.variantsLabel,
       ),
       (
         location: const ProductDetailsLocation(
           tab: ProductDetailsTab.details,
           section: ProductDetailsSection.barcodes,
         ),
-        label: ProductBarcodesKeys.barcodesTitle,
+        label: ProductDetailsShellKeys.barcodesTab,
       ),
     ];
 
