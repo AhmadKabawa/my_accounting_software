@@ -78,6 +78,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   List<ProductBarcodeVariant> variants = const [];
   List<ProductBarcodeEntry> entries = const [];
   List<ProductBarcodeEntry> _baseline = const [];
+  List<ProductBarcodeEntry>? _submittedEntries;
   int _nextTempId = 0;
 
   @override
@@ -247,27 +248,34 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   }
 
   @override
-  Map<String, Object?> buildPayload() => {
-    'barcodes': [for (final entry in entries) entry.toPayload()],
-  };
+  Map<String, Object?> buildPayload() {
+    _submittedEntries = List.unmodifiable(entries);
+    final baselineByKey = {
+      for (final entry in _baseline) _entryKey(entry): entry,
+    };
+    return {
+      'barcodes': [
+        for (final entry in entries)
+          if (!_sameEntry(entry, baselineByKey[_entryKey(entry)]))
+            entry.toPayload(),
+      ],
+    };
+  }
 
   @override
   void onSaved(
     ProductDefinitionSaveResult result, {
     required Map<String, Object?> submittedPayload,
   }) {
+    final submitted = _submittedEntries ?? entries;
+    final savedBaseline = submitted
+        .map((entry) => _applySaveResult(entry, result))
+        .toList(growable: false);
     entries = [
-      for (final entry in entries)
-        if (entry.tempId != null)
-          entry.copyWith(
-            id: result.barcodeIdMap[entry.tempId!],
-            barcode: result.generatedBarcodeMap[entry.tempId!] ?? entry.barcode,
-            generateInternal: false,
-          )
-        else
-          entry,
+      for (final entry in entries) _applySaveResult(entry, result),
     ];
-    _baseline = List.unmodifiable(entries);
+    _baseline = List.unmodifiable(savedBaseline);
+    _submittedEntries = null;
     notifyListeners();
   }
 
@@ -280,21 +288,54 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   bool _hasVariant(int id) => variants.any((item) => item.id == id);
   String _tempId() => 'barcode-$productId-${++_nextTempId}';
 
+  ProductBarcodeEntry _applySaveResult(
+    ProductBarcodeEntry entry,
+    ProductDefinitionSaveResult result,
+  ) {
+    final tempId = entry.tempId;
+    final savedId = tempId == null ? null : result.barcodeIdMap[tempId];
+    final generatedBarcode = tempId == null
+        ? null
+        : result.generatedBarcodeMap[tempId];
+    final generated = entry.generateInternal && generatedBarcode != null;
+    return ProductBarcodeEntry(
+      id: savedId ?? entry.id,
+      tempId: savedId == null ? tempId : null,
+      variantId: entry.variantId,
+      barcode: generated ? generatedBarcode : entry.barcode,
+      barcodeType: entry.barcodeType,
+      source: entry.source,
+      isPrimary: entry.isPrimary,
+      isActive: entry.isActive,
+      generateInternal: entry.generateInternal && !generated,
+    );
+  }
+
+  String _entryKey(ProductBarcodeEntry entry) =>
+      entry.id != null ? 'id:${entry.id}' : 'temp:${entry.tempId}';
+
   bool _sameEntries(
     List<ProductBarcodeEntry> left,
     List<ProductBarcodeEntry> right,
   ) {
     if (left.length != right.length) return false;
-    for (var index = 0; index < left.length; index++) {
-      final a = left[index];
-      final b = right[index];
-      if (a.id != b.id || a.tempId != b.tempId ||
-          a.variantId != b.variantId || a.barcode != b.barcode ||
-          a.barcodeType != b.barcodeType || a.source != b.source ||
-          a.isPrimary != b.isPrimary || a.isActive != b.isActive ||
-          a.generateInternal != b.generateInternal) return false;
-    }
-    return true;
+    final rightByKey = {for (final entry in right) _entryKey(entry): entry};
+    return left.every(
+      (entry) => _sameEntry(entry, rightByKey[_entryKey(entry)]),
+    );
+  }
+
+  bool _sameEntry(ProductBarcodeEntry left, ProductBarcodeEntry? right) {
+    if (right == null) return false;
+    return left.id == right.id &&
+        left.tempId == right.tempId &&
+        left.variantId == right.variantId &&
+        left.barcode == right.barcode &&
+        left.barcodeType == right.barcodeType &&
+        left.source == right.source &&
+        left.isPrimary == right.isPrimary &&
+        left.isActive == right.isActive &&
+        left.generateInternal == right.generateInternal;
   }
 
   int? _asInt(Object? value) =>
