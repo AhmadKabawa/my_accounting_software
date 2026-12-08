@@ -80,25 +80,25 @@ void main() {
   test(
     'maps only lookup kinds with a complete editor to the shared Core launcher',
     () async {
-    final launched = <QuickCreateKind>[];
-    final coordinator = QuickAddCoordinator(
-      canManage: true,
-      launcher: _Launcher((kind) async {
-        launched.add(kind);
-        return 1;
-      }),
-      refreshAfterReturn: () async {},
-    );
-    for (final kind in CatalogLookupKind.values) {
-      await coordinator.add(kind);
-    }
+      final launched = <QuickCreateKind>[];
+      final coordinator = QuickAddCoordinator(
+        canManage: true,
+        launcher: _Launcher((kind) async {
+          launched.add(kind);
+          return 1;
+        }),
+        refreshAfterReturn: () async {},
+      );
+      for (final kind in CatalogLookupKind.values) {
+        await coordinator.add(kind);
+      }
       expect(launched, [
         QuickCreateKind.productType,
-      QuickCreateKind.brand,
-      QuickCreateKind.country,
-      QuickCreateKind.category,
-      QuickCreateKind.gender,
-      QuickCreateKind.color,
+        QuickCreateKind.brand,
+        QuickCreateKind.country,
+        QuickCreateKind.category,
+        QuickCreateKind.gender,
+        QuickCreateKind.color,
         QuickCreateKind.unit,
       ]);
     },
