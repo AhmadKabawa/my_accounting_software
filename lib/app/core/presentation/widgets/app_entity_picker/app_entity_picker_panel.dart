@@ -192,7 +192,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                           ),
                         ),
                       Expanded(
-                        flex: 2,
+                        flex: 4,
                         child: _body(all, visible),
                       ),
                     ],
