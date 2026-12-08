@@ -28,6 +28,7 @@ class ProductColorComposerFormContent extends StatelessWidget {
     required this.onSuggestName,
     required this.onError,
     required this.onAddPart,
+    required this.lockRemoval,
   });
 
   final bool editing;
@@ -45,6 +46,7 @@ class ProductColorComposerFormContent extends StatelessWidget {
   final VoidCallback onSuggestName;
   final ValueChanged<AppKey> onError;
   final VoidCallback onAddPart;
+  final bool lockRemoval;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +85,10 @@ class ProductColorComposerFormContent extends StatelessWidget {
                 ProductColorPreviewBar(parts: parts),
                 SizedBox(height: ui.spacing.md),
               ],
+              if (lockRemoval) ...[
+                AppText(ProductColorsKeys.usedByVariant, type: AppTextType.bodySmall),
+                SizedBox(height: ui.spacing.sm),
+              ],
               for (var p = 0; p < parts.length; p++) ...[
                 ProductColorPartCard(
                   parts: parts,
@@ -91,6 +97,7 @@ class ProductColorComposerFormContent extends StatelessWidget {
                   cubit: cubit,
                   canManage: canManage,
                   busy: busy,
+                  lockRemoval: lockRemoval,
                   onMutate: onMutate,
                   onSuggestName: onSuggestName,
                   onError: onError,

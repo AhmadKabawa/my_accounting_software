@@ -10,6 +10,7 @@ class ProductColorPartCard extends StatelessWidget {
     required this.cubit,
     required this.canManage,
     required this.busy,
+    required this.lockRemoval,
     required this.onMutate,
     required this.onSuggestName,
     required this.onError,
@@ -21,6 +22,7 @@ class ProductColorPartCard extends StatelessWidget {
   final ProductColorsCubit cubit;
   final bool canManage;
   final bool busy;
+  final bool lockRemoval;
   final ValueChanged<VoidCallback> onMutate;
   final VoidCallback onSuggestName;
   final ValueChanged<AppKey> onError;
@@ -119,7 +121,9 @@ class ProductColorPartCard extends StatelessWidget {
                 ),
               if (multi)
                 Tooltip(
-                  message: ProductColorsKeys.removePart.tr(context: context),
+                  message: (lockRemoval
+                      ? ProductColorsKeys.usedByVariant
+                      : ProductColorsKeys.removePart).tr(context: context),
                   child: Semantics(
                     label: ProductColorsKeys.removePart.tr(context: context),
                     button: true,
@@ -128,7 +132,9 @@ class ProductColorPartCard extends StatelessWidget {
                       icon: AppIcons.delete,
                       size: AppButtonSize.small,
                       variant: AppButtonVariant.secondary,
-                      onPressed: _editable ? () => _removePart(index) : null,
+                      onPressed: _editable && !lockRemoval
+                          ? () => _removePart(index)
+                          : null,
                     ),
                   ),
                 ),
@@ -145,6 +151,7 @@ class ProductColorPartCard extends StatelessWidget {
               cubit: cubit,
               canManage: canManage,
               busy: busy,
+              lockRemoval: lockRemoval,
               onMutate: onMutate,
               onSuggestName: onSuggestName,
               onError: onError,

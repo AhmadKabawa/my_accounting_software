@@ -13,6 +13,7 @@ class ProductColorComponentRow extends StatelessWidget {
     required this.cubit,
     required this.canManage,
     required this.busy,
+    required this.lockRemoval,
     required this.onMutate,
     required this.onSuggestName,
     required this.onError,
@@ -26,6 +27,7 @@ class ProductColorComponentRow extends StatelessWidget {
   final ProductColorsCubit cubit;
   final bool canManage;
   final bool busy;
+  final bool lockRemoval;
   final ValueChanged<VoidCallback> onMutate;
   final VoidCallback onSuggestName;
   final ValueChanged<AppKey> onError;
@@ -150,7 +152,9 @@ class ProductColorComponentRow extends StatelessWidget {
             ),
             if (part.components.length > 1)
               Tooltip(
-                message: ProductColorsKeys.removeComponent.tr(context: context),
+                message: (lockRemoval
+                    ? ProductColorsKeys.usedByVariant
+                    : ProductColorsKeys.removeComponent).tr(context: context),
                 child: Semantics(
                   label: ProductColorsKeys.removeComponent.tr(context: context),
                   button: true,
@@ -159,7 +163,7 @@ class ProductColorComponentRow extends StatelessWidget {
                     icon: AppIcons.close,
                     size: AppButtonSize.small,
                     variant: AppButtonVariant.secondary,
-                    onPressed: canManage && !busy ? _remove : null,
+                    onPressed: canManage && !busy && !lockRemoval ? _remove : null,
                   ),
                 ),
               ),
