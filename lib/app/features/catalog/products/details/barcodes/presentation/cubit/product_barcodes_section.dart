@@ -101,7 +101,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         final map = row as Map<String, dynamic>;
         return ProductBarcodeVariant(
           id: _asInt(map['id']) ?? 0,
-          sku: '\${map['sku'] ?? ''}',
+          sku: '${map['sku'] ?? ''}',
         );
       }).where((item) => item.id > 0).toList(growable: false),
       requiresAuth: true,
@@ -124,7 +124,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
       const AppEndpoint('/rest/v1/barcodes'),
       queryParameters: {
         'select': 'id,variant_id,barcode,barcode_type,source,is_primary,is_active',
-        'variant_id': 'in.(\${variantIds.join(',')})',
+        'variant_id': 'in.(${variantIds.join(',')})',
         'order': 'variant_id.asc,id.asc',
       },
       fromJsonList: (rows) => rows.map((row) {
@@ -132,9 +132,9 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         return ProductBarcodeEntry(
           id: _asInt(map['id']),
           variantId: _asInt(map['variant_id']) ?? 0,
-          barcode: '\${map['barcode'] ?? ''}',
-          barcodeType: '\${map['barcode_type'] ?? 'EAN13'}',
-          source: '\${map['source'] ?? 'factory'}',
+          barcode: '${map['barcode'] ?? ''}',
+          barcodeType: '${map['barcode_type'] ?? 'EAN13'}',
+          source: '${map['source'] ?? 'factory'}',
           isPrimary: map['is_primary'] == true,
           isActive: map['is_active'] == true,
         );
@@ -277,7 +277,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   }
 
   bool _hasVariant(int id) => variants.any((item) => item.id == id);
-  String _tempId() => 'barcode-$productId-\${++_nextTempId}';
+  String _tempId() => 'barcode-$productId-${++_nextTempId}';
 
   bool _sameEntries(
     List<ProductBarcodeEntry> left,
