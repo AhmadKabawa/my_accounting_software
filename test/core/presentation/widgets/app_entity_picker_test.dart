@@ -1334,21 +1334,25 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Created');
     await tester.pumpAndSettle();
     final addCreatedLabel = find.text('Add entity: Created');
-    final panel = find.byKey(
-      const ValueKey<String>('app-entity-picker-panel'),
+    final addCreatedRow = find.ancestor(
+      of: addCreatedLabel,
+      matching: find.byType(ListTile),
     );
-    final panelList = find.descendant(
-      of: panel,
-      matching: find.byType(ListView),
-    ).first;
-    // The suggestion can be laid out just beyond the clipped panel viewport.
-    // Scroll the panel's own list (not the page route) until the row is visible
-    // before tapping it; otherwise the overlay absorbs the pointer.
-    await tester.scrollUntilVisible(
-      addCreatedLabel,
-      80,
-      scrollable: panelList,
+    final panelRect = tester.getRect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
     );
+    final rowRect = tester.getRect(addCreatedRow);
+
+    expect(addCreatedRow, findsOneWidget);
+    expect(
+      rowRect.left >= panelRect.left &&
+          rowRect.right <= panelRect.right &&
+          rowRect.top >= panelRect.top &&
+          rowRect.bottom <= panelRect.bottom,
+      isTrue,
+      reason: 'Quick-add row must be fully inside the picker panel.',
+    );
+
     await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
     expect(find.text('Add entity: Created'), findsNothing);
