@@ -5,7 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/cubit/size_form/size_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/cubit/size_form/size_form_effect.dart';
 import 'package:accounting_software/app/features/catalog/size_systems/sizes/presentation/dialogs/size_editor_dialog.dart';
-import '../../helpers/localized_app.dart';
+import '../../../helpers/localized_app.dart';
 
 class _SizeFormCubit extends Mock implements SizeFormCubit {}
 
