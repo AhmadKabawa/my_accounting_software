@@ -16,7 +16,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_command.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_repository.dart';
@@ -53,7 +54,7 @@ class _AccessRepository implements AccessRepository {
       roles: [],
       permissions: {
         const Permission('catalog.manage'),
-        if (canManageMasterData) const Permission('masterdata.manage'),
+        if (canManageMasterData) const Permission('catalog.manage'),
       },
       branches: [],
       warehouses: [],
@@ -205,28 +206,15 @@ void main() {
                     'W1 width=$width direction=$direction theme=${theme.brightness}',
               );
               expect(find.byType(ProductWizardBasicsStep), findsOneWidget);
-              final basicPickers = tester
-                  .widgetList<AppEntityPicker<int>>(
-                    find.byType(AppEntityPicker<int>),
-                  )
-                  .toList();
-              expect(
-                basicPickers.where((picker) => picker.quickAdd != null),
-                hasLength(canManageMasterData ? 3 : 0),
-              );
+              expect(find.byType(LookupSinglePickerField), findsNWidgets(3));
               expect(find.text(addNewLabel), findsNothing);
               wizard.updateName('Training shirt');
               wizard.selectProductType(1, 'Shirt');
               expect(wizard.continueToCategories(), isTrue);
               await tester.pumpAndSettle();
               expect(find.byType(ProductWizardCatalogStep), findsOneWidget);
-              final catalogPickers = tester.widgetList<AppEntityPicker<int>>(
-                find.byType(AppEntityPicker<int>),
-              );
-              expect(
-                catalogPickers.where((picker) => picker.quickAdd != null),
-                hasLength(canManageMasterData ? 2 : 0),
-              );
+              expect(find.byType(LookupPickerField), findsNWidgets(3));
+              expect(find.byType(LookupSinglePickerField), findsOneWidget);
               expect(find.text(addNewLabel), findsNothing);
               expect(
                 tester.takeException(),

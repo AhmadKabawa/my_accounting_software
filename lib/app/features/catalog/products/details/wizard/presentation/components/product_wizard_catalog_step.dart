@@ -62,7 +62,21 @@ class ProductWizardCatalogStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               LookupPickerField(
-                spec: LookupFieldSpecs.category,
+                spec: LookupFieldSpecs.category.copyWith(
+                  optionBuilder: (item) {
+                    final parent = item.parentId == null
+                        ? null
+                        : categoryOptions[item.parentId];
+                    return AppEntityOption<int>(
+                      value: item.id,
+                      label: parent == null
+                          ? item.name
+                          : '${parent.name} › ${item.name}',
+                      code: item.code,
+                      data: {'parentId': item.parentId},
+                    );
+                  },
+                ),
                 cubit: categories,
                 value: state.categoryIds.toList(growable: false),
                 readOnly: state.isBusy,

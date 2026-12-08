@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_sort_presets.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class LookupPickerField extends StatelessWidget {
   const LookupPickerField({
@@ -22,6 +23,8 @@ class LookupPickerField extends StatelessWidget {
     this.enabled = true,
     this.fallbackNames = const <int, String>{},
     this.loadErrorFallbackKey,
+    this.quickAdd,
+    this.fallbackItems = const <int, CatalogLookup>{},
   });
 
   final LookupFieldSpec spec;
@@ -31,6 +34,8 @@ class LookupPickerField extends StatelessWidget {
   final bool enabled;
   final Map<int, String> fallbackNames;
   final AppKey? loadErrorFallbackKey;
+  final AppEntityQuickAdd<int>? quickAdd;
+  final Map<int, CatalogLookup> fallbackItems;
   final ValueChanged<List<int>> onChanged;
 
   @override
@@ -73,18 +78,40 @@ class LookupPickerField extends StatelessWidget {
               knownName ??
               fallbackName ??
               CommonKeys.noValue.tr(context: context);
-          options.add(AppEntityOption<int>(value: id, label: label));
+          final fallbackItem = state.known[id] ?? fallbackItems[id];
+          final fallbackOption = fallbackItem == null
+              ? null
+              : spec.optionBuilder?.call(
+                  CatalogLookup(
+                    id: fallbackItem.id,
+                    name: label,
+                    code: fallbackItem.code,
+                    parentId: fallbackItem.parentId,
+                  ),
+                );
+          options.add(
+            fallbackOption ??
+                AppEntityOption<int>(
+                  value: id,
+                  label: label,
+                  data: fallbackItem == null
+                      ? null
+                      : {'parentId': fallbackItem.parentId},
+                ),
+          );
         }
         final loading =
             state.status == LookupPickerStatus.loading ||
             state.status == LookupPickerStatus.loadingMore;
-        final quickAdd = spec.quickAddLabelKey == null
-            ? null
-            : ProductDetailsQuickAdd.quickAdd(
-                label: spec.quickAddLabelKey!.tr(context: context),
-                kind: spec.kind,
-                cubit: cubit,
-              );
+        final quickAdd =
+            this.quickAdd ??
+            (spec.quickAddLabelKey == null
+                ? null
+                : ProductDetailsQuickAdd.quickAdd(
+                    label: spec.quickAddLabelKey!.tr(context: context),
+                    kind: spec.kind,
+                    cubit: cubit,
+                  ));
         final canQuickAdd = !readOnly && enabled && quickAdd != null;
         final loadError = state.status == LookupPickerStatus.error
             ? (state.failure?.messageKey ?? loadErrorFallbackKey)?.tr(

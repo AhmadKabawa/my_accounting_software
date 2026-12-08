@@ -575,9 +575,12 @@ void main() {
       ),
     );
 
-    final picker = tester
-        .widgetList<AppEntityPicker<int>>(find.byType(AppEntityPicker<int>))
-        .first;
+    final picker = tester.widget<AppEntityPicker<int>>(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('basic-categories-picker')),
+        matching: find.byType(AppEntityPicker<int>),
+      ),
+    );
     final subcategory = picker.options.singleWhere(
       (option) => option.value == 2,
     );

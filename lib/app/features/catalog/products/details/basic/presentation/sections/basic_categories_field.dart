@@ -48,12 +48,33 @@ class BasicCategoriesField extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               LookupPickerField(
-                spec: LookupFieldSpecs.category,
+                key: const ValueKey<String>('basic-categories-picker'),
+                spec: LookupFieldSpecs.category.copyWith(
+                  optionBuilder: (item) {
+                    final matches = options.where(
+                      (candidate) => candidate.id == item.id,
+                    );
+                    final path = matches.isEmpty ? null : matches.first;
+                    return AppEntityOption<int>(
+                      value: item.id,
+                      label: path?.name ?? item.name,
+                      code: item.code,
+                      data: {'parentId': item.parentId},
+                    );
+                  },
+                ),
                 cubit: cubit,
                 value: selectedIds.toList(growable: false),
                 readOnly: readOnly,
                 enabled: !readOnly,
-                fallbackNames: selectedNames,
+                fallbackNames: <int, String>{
+                  ...selectedNames,
+                  for (final item in options) item.id: item.name,
+                },
+                fallbackItems: {
+                  for (final item in knownCategories) item.id: item,
+                },
+                quickAdd: quickAdd,
                 onChanged: (values) {
                   final ids = values.toSet();
                   onChanged(

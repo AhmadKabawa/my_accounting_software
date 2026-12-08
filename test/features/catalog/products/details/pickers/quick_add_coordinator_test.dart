@@ -52,7 +52,7 @@ class _AccessRepository implements AccessRepository {
       email: null,
       isSuperAdmin: false,
       roles: const [],
-      permissions: {Permissions.masterData.manage},
+      permissions: {Permissions.catalog.manage},
       branches: const [
         AccessBranch(
           id: 1,

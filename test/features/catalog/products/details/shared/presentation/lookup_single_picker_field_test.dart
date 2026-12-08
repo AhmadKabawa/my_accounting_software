@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/repositories/catalog_lookup_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -98,7 +99,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(IconButton).first);
+    await tester.tap(find.byType(AppIconButton).first);
     await tester.pumpAndSettle();
     expect(changed, isNull);
   });
