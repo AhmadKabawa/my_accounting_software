@@ -66,7 +66,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
 
   void _generateInternalBarcode(int variantId) {
-    final added = _section?.requestInternalBarcode(variantId: variantId) ?? false;
+    final added =
+        _section?.requestInternalBarcode(variantId: variantId) ?? false;
     setState(() {
       _duplicateInternal = !added;
       _duplicateFactory = false;
@@ -133,7 +134,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                 (item) => item.variantId == variant.id,
               ))
                 Padding(
-                  padding: context.ui.padding.vertical(AppSpacing.xs),
+                  padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
                   child: Row(
                     children: [
                       Expanded(child: AppText.raw(entry.barcode)),
@@ -146,7 +147,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                       SizedBox(width: context.ui.spacing.xs),
                       AppText.raw(entry.barcodeType),
                       if (!entry.isActive)
-                        AppText(ProductBarcodesKeys.inactiveBarcode, type: AppTextType.bodySmall),
+                        AppText(
+                          ProductBarcodesKeys.inactiveBarcode,
+                          type: AppTextType.bodySmall,
+                        ),
                       if (!widget.scope!.readOnly)
                         AppButton(
                           ProductBarcodesKeys.deactivateBarcode,
