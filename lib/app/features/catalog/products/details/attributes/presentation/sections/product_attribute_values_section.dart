@@ -69,8 +69,17 @@ class ProductAttributesSection extends ChangeNotifier
 
   Future<void> load(int typeId) async {
     productTypeId = typeId;
-    loading = true;
     failed = false;
+    if (typeId <= 0) {
+      loading = false;
+      definitions = const [];
+      values = const {};
+      options = const {};
+      _baseline = const {};
+      notifyListeners();
+      return;
+    }
+    loading = true;
     notifyListeners();
     final definitionsResult = await api.get<List<AttributeDefinition>>(
       const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
@@ -116,13 +125,14 @@ class ProductAttributesSection extends ChangeNotifier
       return;
     }
 
+    final definitionIds = definitions.map((item) => item.id).toSet();
     final loadedValues = <int, Object?>{};
     valuesResult.when(
       success: (rows) {
         for (final row in rows) {
           if (row['kind'] != 'attribute') continue;
           final id = int.tryParse('${row['item_id']}');
-          if (id == null) continue;
+          if (id == null || !definitionIds.contains(id)) continue;
           final optionId = int.tryParse('${row['option_id']}');
           loadedValues[id] =
               optionId ?? row['display_value'] ?? row['value'] ?? null;
