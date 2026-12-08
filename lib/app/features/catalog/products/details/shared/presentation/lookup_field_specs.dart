@@ -61,4 +61,45 @@ abstract final class LookupFieldSpecs {
     quickAddLabelKey: ProductBasicKeys.quickAddGenderLabel,
     selectionMode: LookupFieldSelectionMode.multi,
   );
+
+  static const ageGroups = LookupFieldSpec(
+    kind: CatalogLookupKind.ageGroups,
+    labelKey: ProductBasicKeys.ageGroupsLabel,
+    showCode: false,
+  );
+
+  static const seasons = LookupFieldSpec(
+    kind: CatalogLookupKind.seasons,
+    labelKey: ProductBasicKeys.seasonsLabel,
+  );
+
+  static const collections = LookupFieldSpec(
+    kind: CatalogLookupKind.collections,
+    labelKey: ProductBasicKeys.collectionsLabel,
+  );
+
+  static const sports = LookupFieldSpec(
+    kind: CatalogLookupKind.sports,
+    labelKey: ProductBasicKeys.sportsLabel,
+  );
+
+  static const tags = LookupFieldSpec(
+    kind: CatalogLookupKind.tags,
+    labelKey: ProductBasicKeys.tagsLabel,
+  );
+
+  static const materials = LookupFieldSpec(
+    kind: CatalogLookupKind.materials,
+    labelKey: ProductBasicKeys.materialsLabel,
+  );
+
+  static const fabricTypes = LookupFieldSpec(
+    kind: CatalogLookupKind.fabricTypes,
+    labelKey: ProductBasicKeys.fabricTypesLabel,
+  );
+
+  static const careInstructions = LookupFieldSpec(
+    kind: CatalogLookupKind.careInstructions,
+    labelKey: ProductBasicKeys.careInstructionsLabel,
+  );
 }
