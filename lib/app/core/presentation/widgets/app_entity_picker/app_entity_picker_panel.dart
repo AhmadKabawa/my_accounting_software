@@ -177,7 +177,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                     children: [
                       if (_filtersOpen)
                         Flexible(
-                          flex: 1,
+                          // Filter chips need enough viewport height for their
+                          // touch target, especially with increased text scale.
+                          // Give filters priority while keeping the results
+                          // list independently scrollable below.
+                          flex: 3,
                           fit: FlexFit.loose,
                           child: SingleChildScrollView(
                             child: _filtersSection(),
