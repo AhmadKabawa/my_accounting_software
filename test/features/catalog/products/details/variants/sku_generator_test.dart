@@ -3,17 +3,32 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 
 void main() {
   test('SKU preview uses model-color-size and normalizes tokens', () {
-    expect(
-      ProductSkuGenerator.generate(
-        modelCode: ' TS-01 ',
-        colorCode: 'navy',
-        sizeCode: 'XL',
-      ),
-      'TS01-NAVY-XL',
+    final draft = ProductSkuDraft(
+      modelCode: ' TS-01 ',
+      colorCode: 'navy',
+      sizeCode: 'XL',
     );
+
+    expect(draft.generatedSku, 'TS01-NAVY-XL');
+    expect(draft.manualSku, 'TS01-NAVY-XL');
   });
 
-  test('SKU preview skips empty parts without stray separators', () {
+  test('manual SKU override survives later color and size changes', () {
+    final draft = ProductSkuDraft(
+      modelCode: 'TS-01',
+      colorCode: 'navy',
+      sizeCode: 'XL',
+    );
+    draft.updateManualSku('VAUDE-CUSTOM');
+
+    draft.updateParts(colorCode: 'black', sizeCode: '2XL');
+
+    expect(draft.generatedSku, 'TS01-BLACK-2XL');
+    expect(draft.manualSku, 'VAUDE-CUSTOM');
+    expect(draft.hasManualOverride, isTrue);
+  });
+
+  test('SKU generation skips empty parts without stray separators', () {
     expect(
       ProductSkuGenerator.generate(
         modelCode: '',
