@@ -160,6 +160,20 @@ void main() {
     expect(header.validate(), isEmpty);
   });
 
+  test('header validates the 2000-character description limit', () async {
+    final header = BasicSections.ensure(scope).header;
+    await header.loader.load();
+    await Future<void>.delayed(Duration.zero);
+
+    header.updateDescription('a' * 2000);
+    expect(header.validate(), isEmpty);
+    header.updateDescription('a' * 2001);
+    expect(
+      header.validate().single.messageKey,
+      ProductBasicKeys.descriptionTooLong,
+    );
+  });
+
   test('refreshes type-lock counts after SaveCompleted', () async {
     final header = BasicSections.ensure(scope).header;
     await header.loader.load();

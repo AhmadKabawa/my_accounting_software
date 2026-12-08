@@ -41,6 +41,10 @@ enum ProductBasicKeys implements AppKey {
   brandSortCode(ar: 'الرمز', en: 'Code'),
   originCountryLabel(ar: 'بلد المنشأ', en: 'Country of origin'),
   descriptionLabel(ar: 'الوصف', en: 'Description'),
+  descriptionTooLong(
+    ar: 'الوصف يتجاوز الحد المسموح وهو 2000 حرف.',
+    en: 'Description exceeds the 2000-character limit.',
+  ),
   slugLabel(ar: 'الرابط المختصر', en: 'Slug'),
   authenticityLabel(ar: 'حالة الأصالة', en: 'Authenticity'),
   original(ar: 'أصلي', en: 'Original'),

@@ -61,6 +61,15 @@ abstract final class ProductHeaderMapper {
         ),
       ];
     }
+    if (state.description.length > 2000) {
+      return [
+        SectionIssue(
+          sectionKey: ProductSectionKey.header,
+          fieldKey: 'description',
+          messageKey: ProductBasicKeys.descriptionTooLong,
+        ),
+      ];
+    }
     return const [];
   }
 

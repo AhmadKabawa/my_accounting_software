@@ -40,7 +40,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   );
   final _name = TextEditingController();
   final _modelCode = TextEditingController();
-  final _description = TextEditingController();
   StreamSubscription<ProductHeaderState>? _subscription;
 
   LookupPickerCubit _picker(CatalogLookupKind kind) =>
@@ -59,7 +58,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   void _syncControllers(ProductHeaderState state) {
     _setController(_name, state.name);
     _setController(_modelCode, state.modelCode);
-    _setController(_description, state.description);
   }
 
   void _setController(TextEditingController controller, String value) {
@@ -189,14 +187,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               onChanged: _sections.header.updateModelCode,
             ),
           ),
-          SizedBox(height: context.ui.spacing.md),
-          AppTextField(
-            controller: _description,
-            enabled: !widget.scope.readOnly,
-            labelKey: ProductBasicKeys.descriptionLabel,
-            maxLines: 3,
-            onChanged: _sections.header.updateDescription,
-          ),
         ],
       );
     },
@@ -210,7 +200,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
     _countries.close();
     _name.dispose();
     _modelCode.dispose();
-    _description.dispose();
     super.dispose();
   }
 }

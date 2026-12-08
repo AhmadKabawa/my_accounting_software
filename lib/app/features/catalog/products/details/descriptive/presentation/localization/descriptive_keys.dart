@@ -1,6 +1,9 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum ProductDescriptiveKeys implements AppKey {
+  descriptionTitle(ar: 'الوصف', en: 'Description'),
+  descriptionLabel(ar: 'وصف المنتج', en: 'Product description'),
+  characterCount(ar: '{count}/2000 حرف', en: '{count}/2000 characters'),
   classificationTitle(ar: 'التصنيف الوصفي', en: 'Descriptive classification'),
   classificationDescription(
     ar: 'البيانات الوصفية للمنتج.',
