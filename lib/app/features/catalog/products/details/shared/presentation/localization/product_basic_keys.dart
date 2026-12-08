@@ -75,6 +75,17 @@ enum ProductBasicKeys implements AppKey {
   materialsLabel(ar: 'الخامات', en: 'Materials'),
   fabricTypesLabel(ar: 'أنواع الأقمشة', en: 'Fabric types'),
   careInstructionsLabel(ar: 'تعليمات العناية', en: 'Care instructions'),
+  quickAddAgeGroupLabel(ar: 'إضافة فئة عمرية', en: 'Add age group'),
+  quickAddSeasonLabel(ar: 'إضافة موسم', en: 'Add season'),
+  quickAddCollectionLabel(ar: 'إضافة مجموعة', en: 'Add collection'),
+  quickAddSportLabel(ar: 'إضافة رياضة', en: 'Add sport'),
+  quickAddTagLabel(ar: 'إضافة وسم', en: 'Add tag'),
+  quickAddMaterialLabel(ar: 'إضافة خامة', en: 'Add material'),
+  quickAddFabricTypeLabel(ar: 'إضافة نوع قماش', en: 'Add fabric type'),
+  quickAddCareInstructionLabel(
+    ar: 'إضافة تعليمات عناية',
+    en: 'Add care instructions',
+  ),
   typeLockedReason(
     ar: 'لا يمكن تغيير النوع لوجود متغيرات أو قيم خصائص مرتبطة بالمنتج.',
     en: 'The type is locked because variants or attribute values are linked to this product.',
