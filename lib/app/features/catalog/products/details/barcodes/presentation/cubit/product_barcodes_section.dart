@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 class ProductBarcodeVariant {
@@ -224,7 +224,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
           !seen.add(entry.barcode.trim())) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.barcodes,
-          messageKey: ProductBarcodeValidationKeys.duplicate,
+          messageKey: ProductBarcodesKeys.duplicateBarcode,
           fieldKey: entry.tempId ?? entry.id?.toString(),
         ));
       }
@@ -232,7 +232,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
           !activeInternal.add(entry.variantId)) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.barcodes,
-          messageKey: ProductBarcodeValidationKeys.duplicateInternal,
+          messageKey: ProductBarcodesKeys.duplicateInternalBarcode,
           fieldKey: entry.tempId ?? entry.id?.toString(),
         ));
       }
@@ -294,5 +294,3 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   int? _asInt(Object? value) =>
       value is int ? value : int.tryParse(value?.toString() ?? '');
 }
-
-enum ProductBarcodeValidationKeys { duplicate, duplicateInternal }
