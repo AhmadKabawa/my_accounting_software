@@ -80,14 +80,14 @@ void main() {
   test(
     'unit, age group and tag capabilities do not expose code filtering or sorting',
     () {
-    for (final kind in [
-      CatalogLookupKind.units,
-      CatalogLookupKind.ageGroups,
-      CatalogLookupKind.tags,
-    ]) {
-      expect(kind.capabilities.supportsCodeFilter, isFalse);
-      expect(kind.capabilities.supportsSortByCode, isFalse);
-    }
+      for (final kind in [
+        CatalogLookupKind.units,
+        CatalogLookupKind.ageGroups,
+        CatalogLookupKind.tags,
+      ]) {
+        expect(kind.capabilities.supportsCodeFilter, isFalse);
+        expect(kind.capabilities.supportsSortByCode, isFalse);
+      }
     },
   );
 }
