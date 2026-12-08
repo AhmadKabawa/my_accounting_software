@@ -5,7 +5,28 @@ enum ProductBarcodesKeys implements AppKey {
   barcodesDescription(
     ar: 'إدارة باركودات متغيرات المنتج.',
     en: 'Manage product variant barcodes.',
-  );
+  ),
+  factorySource(ar: 'باركود المصنع', en: 'Factory barcode'),
+  internalSource(ar: 'باركود المالك', en: 'Owner barcode'),
+  factoryBarcodeLabel(ar: 'أدخل باركود المصنع', en: 'Enter factory barcode'),
+  addFactoryBarcode(ar: 'إضافة باركود مصنع', en: 'Add factory barcode'),
+  generateInternalBarcode(ar: 'توليد باركود المالك', en: 'Generate owner barcode'),
+  noVariants(ar: 'لا توجد متغيرات لهذا المنتج بعد.', en: 'No variants exist for this product yet.'),
+  noBarcodes(ar: 'لا توجد باركودات لهذا المتغير.', en: 'No barcodes exist for this variant.'),
+  duplicateBarcode(ar: 'هذا الباركود مستخدم بالفعل.', en: 'This barcode is already in use.'),
+  duplicateInternalBarcode(
+    ar: 'يوجد باركود مالك فعال لهذا المتغير بالفعل.',
+    en: 'An active owner barcode already exists for this variant.',
+  ),
+  retry(ar: 'إعادة المحاولة', en: 'Retry'),
+  loadFailed(ar: 'تعذر تحميل باركودات المنتج.', en: 'Could not load product barcodes.'),
+  deactivateBarcode(ar: 'إيقاف', en: 'Deactivate'),
+  inactiveBarcode(ar: 'متوقف', en: 'Inactive'),
+  pendingGeneration(
+    ar: 'سيُولّد الباركود عند الحفظ.',
+    en: 'Barcode will be generated when saved.',
+  ),
+  invalidBarcode(ar: 'أدخل قيمة باركود صحيحة.', en: 'Enter a valid barcode value.');
 
   const ProductBarcodesKeys({required this.ar, required this.en});
   @override

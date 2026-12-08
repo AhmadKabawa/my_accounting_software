@@ -1,4 +1,7 @@
+export 'attribute_value_models.dart';
+
 import 'package:flutter/foundation.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/attribute_value_models.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -6,30 +9,6 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
-class AttributeDefinition {
-  const AttributeDefinition({
-    required this.id,
-    required this.name,
-    required this.code,
-    required this.dataType,
-    required this.isRequired,
-    required this.optionSetId,
-  });
-
-  final int id;
-  final String name;
-  final String code;
-  final String dataType;
-  final bool isRequired;
-  final int? optionSetId;
-}
-
-class AttributeOption {
-  const AttributeOption({required this.id, required this.name});
-
-  final int id;
-  final String name;
-}
 
 class ProductAttributesSection extends ChangeNotifier
     implements ProductSection {
@@ -44,6 +23,7 @@ class ProductAttributesSection extends ChangeNotifier
   Map<int, Object?> values = const {};
   Map<int, List<AttributeOption>> options = const {};
   Map<int, Object?> _baseline = const {};
+  Map<int, Object?>? _submittedValues;
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
@@ -69,8 +49,21 @@ class ProductAttributesSection extends ChangeNotifier
 
   Future<void> load(int typeId) async {
     productTypeId = typeId;
-    loading = true;
     failed = false;
+    if (typeId <= 0) {
+      loading = false;
+      definitions = const [];
+      values = const {};
+      options = const {};
+      _baseline = const {};
+      notifyListeners();
+      return;
+    }
+    loading = true;
+    definitions = const [];
+    values = const {};
+    options = const {};
+    _baseline = const {};
     notifyListeners();
     final definitionsResult = await api.get<List<AttributeDefinition>>(
       const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
@@ -116,13 +109,14 @@ class ProductAttributesSection extends ChangeNotifier
       return;
     }
 
+    final definitionIds = definitions.map((item) => item.id).toSet();
     final loadedValues = <int, Object?>{};
     valuesResult.when(
       success: (rows) {
         for (final row in rows) {
           if (row['kind'] != 'attribute') continue;
           final id = int.tryParse('${row['item_id']}');
-          if (id == null) continue;
+          if (id == null || !definitionIds.contains(id)) continue;
           final optionId = int.tryParse('${row['option_id']}');
           loadedValues[id] =
               optionId ?? row['display_value'] ?? row['value'] ?? null;
@@ -194,6 +188,7 @@ class ProductAttributesSection extends ChangeNotifier
 
   @override
   Map<String, Object?> buildPayload() {
+    _submittedValues = Map<int, Object?>.from(values);
     final attributes = <Map<String, Object?>>[];
     final optionValues = <Map<String, Object?>>[];
     for (final definition in definitions) {
@@ -238,12 +233,14 @@ class ProductAttributesSection extends ChangeNotifier
     ProductDefinitionSaveResult result, {
     required Map<String, Object?> submittedPayload,
   }) {
-    _baseline = Map<int, Object?>.from(values);
+    _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _submittedValues = null;
     notifyListeners();
   }
 
   @override
   void discard() {
+    _submittedValues = null;
     values = Map<int, Object?>.from(_baseline);
     notifyListeners();
   }

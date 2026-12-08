@@ -10,7 +10,8 @@ enum ProductVariantsKeys implements AppKey {
   manualSku(ar: 'SKU يدوي', en: 'Manual SKU'),
   modelCode(ar: 'رمز النموذج', en: 'Model code'),
   colorCode(ar: 'رمز اللون', en: 'Color code'),
-  sizeCode(ar: 'رمز المقاس', en: 'Size code');
+  sizeCode(ar: 'رمز المقاس', en: 'Size code'),
+  advanced(ar: 'متقدم', en: 'Advanced');
 
   const ProductVariantsKeys({required this.ar, required this.en});
   @override
