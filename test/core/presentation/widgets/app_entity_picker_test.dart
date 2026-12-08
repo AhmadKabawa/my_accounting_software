@@ -1559,6 +1559,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
+      final diagnosticPanel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
+      final diagnosticToolbar = find.byKey(const ValueKey<String>('picker-toolbar-diagnostic'));
+      final diagnosticExpanded = find.byKey(const ValueKey<String>('picker-expanded-diagnostic'));
+      final diagnosticFilters = find.byKey(const ValueKey<String>('picker-filters-diagnostic'));
+      final diagnosticSelection = find.byKey(const ValueKey<String>('picker-selection-diagnostic'));
+      final diagnosticBody = find.byKey(const ValueKey<String>('picker-body-diagnostic'));
+      final diagnosticFooter = find.byKey(const ValueKey<String>('picker-footer-diagnostic'));
+      final diagnosticLog = <String, double>{
+        'panel': tester.getSize(diagnosticPanel).height,
+        'toolbar': tester.getSize(diagnosticToolbar).height,
+        'remaining_between_toolbar_and_footer': tester.getSize(diagnosticExpanded).height,
+        'filters_section': tester.getSize(diagnosticFilters).height,
+        'selection_section': tester.getSize(diagnosticSelection).height,
+        'top_section_total': tester.getSize(diagnosticFilters).height + tester.getSize(diagnosticSelection).height,
+        'body': tester.getSize(diagnosticBody).height,
+        'footer': tester.getSize(diagnosticFooter).height,
+      };
+      // ignore: avoid_print
+      print('PICKER_LAYOUT_DIAGNOSTICS: $diagnosticLog');
+
       await tester.tap(find.byType(Badge));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
