@@ -6,10 +6,10 @@
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
 - Merge commits من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` ثم `9408c51cf30221d379d1ce0ebf381bf9a7f094ba` (أحدث HEAD `03ce8f87360cfd6418db4041cfd511d82130a95d`).
-- Final SHA: `c6b7783eba580e6c6da24bb18531e7b0e1502bbd` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
+- Final SHA: `52f23e2d7d7398552a8b06308af2d5e46ca20dea` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
-- CI للفرع عند آخر تحديث: [Flutter CI #5751](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985951339) — قيد الانتظار على SHA `c6b7783eba580e6c6da24bb18531e7b0e1502bbd`.
+- CI للفرع عند آخر تحديث: [Flutter CI #5766](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986290583) — قيد الانتظار على SHA `52f23e2d7d7398552a8b06308af2d5e46ca20dea`.
 
 ## 2. بوابة المزامنة مع Executor 1
 
@@ -27,7 +27,7 @@
 | الخصائص | PARTIAL | تمت إضافة مسح للقيم غير المنتمية لتعريفات النوع الحالي، وتفريغ الحالة عند typeId فارغ/صفر. أضيفت اختبارات empty type وtype switch، مع اختبار payload والتحقق المطلوب الموجود. أضيف snapshot للحمولة حتى لا تضيع تعديلات المستخدم أثناء الحفظ. CI مطلوب |
 | نوع المنتج | PARTIAL | أضيف `ProductTypeBlock` يستخدم `LookupSinglePickerField` و`LookupFieldSpecs.productType`، ويحافظ على confirmation dialog وسبب typeLocked. لم يُربط كـtab لأن تسجيله يتطلب تعديل enum/registry خارج ملكية Phase C |
 | مولد SKU | PARTIAL | أزيل fallback `X`، وتُتخطى الأجزاء الفارغة دون فواصل زائدة. يستمد color code من اللون المحدد وsize code من المقاس المحدد في Cubit state، لا يستدعي picker مباشرة. أضيف `ProductSkuDraft` لحفظ manual override عند تغير الأجزاء، وقسم Advanced لعرض slug. اختبارات التوليد والفراغات والـoverride أضيفت؛ CI مطلوب |
-| الباركود | PARTIAL | أضيف `ProductBarcodesSection` وواجهة قائمة متغيرات تعرض factory/internal، مع إضافة factory barcode، وطلب internal عبر B-57، ومنع التكرار، والتعطيل عبر `is_active=false`. أضيف fake-client tests للحالة الفارغة والتكرار وB-57 وتطابق variant_id، مع upsert للعناصر الجديدة/المعدلة/الموقوفة فقط، ومزامنة temp IDs وgenerated_barcode_map مع الحفاظ على تغييرات أثناء الحفظ. الواجهة تستقبل scope اختيارياً، لكن builder الحالي لا يمرره؛ لذلك تبقى الشاشة الفعلية placeholder حتى wiring خارجي |
+| الباركود | PARTIAL | أضيف `ProductBarcodesSection` وواجهة قائمة متغيرات تعرض factory/internal، مع إضافة factory barcode، وطلب internal عبر B-57، ومنع التكرار، والتعطيل عبر `is_active=false`. أضيف fake-client tests للحالة الفارغة والتكرار وB-57 وتطابق variant_id. الحمولة ترسل العناصر الجديدة/المعدلة/الموقوفة فقط، وتزامن temp IDs وgenerated_barcode_map مع الحفاظ على تغييرات أثناء الحفظ. التوليد الداخلي pending يظهر للمستخدم قبل الحفظ، وإيقاف عنصر غير محفوظ يحذفه محلياً. الواجهة تستقبل scope اختيارياً، لكن builder الحالي لا يمرره؛ لذلك تبقى الشاشة الفعلية placeholder حتى wiring خارجي |
 | ترتيب التبويبات والحفاظ على التعديلات | NOT_DONE | يحتاج تعديل ProductDetailsTab والـblock registry والحارس/التنقل؛ هذه الملفات خارج ملكية Phase C المحددة. لم يُنشأ unsaved-changes guard جديد |
 
 ## 4. فحص المخطط والباركود
