@@ -126,6 +126,59 @@ void main() {
     expect(section.validate(), isEmpty);
   });
 
+  test('factory barcode type is preserved in the save payload', () async {
+    final section = ProductBarcodesSection(
+      productId: 91,
+      api: _BarcodeApi(),
+    );
+    await section.load();
+
+    expect(
+      section.addFactoryBarcode(
+        variantId: 5,
+        barcode: 'CODE-128-123',
+        barcodeType: 'CODE128',
+      ),
+      isTrue,
+    );
+    final rows = section.buildPayload()['barcodes'] as List;
+    final row = rows.single as Map<String, Object?>;
+    expect(row['barcode'], 'CODE-128-123');
+    expect(row['barcode_type'], 'CODE128');
+    expect(row['source'], 'factory');
+  });
+
+  test('first factory barcode is primary and primary can be changed', () async {
+    final api = _BarcodeApi()..barcodeRows.clear();
+    final section = ProductBarcodesSection(productId: 91, api: api);
+    await section.load();
+
+    expect(
+      section.addFactoryBarcode(variantId: 5, barcode: 'factory-first'),
+      isTrue,
+    );
+    expect(section.entries.single.isPrimary, isTrue);
+
+    expect(
+      section.addFactoryBarcode(
+        variantId: 5,
+        barcode: 'factory-second',
+        barcodeType: 'CODE128',
+      ),
+      isTrue,
+    );
+    final second = section.entries.last;
+    expect(second.isPrimary, isFalse);
+    expect(
+      section.setPrimary(id: second.id, tempId: second.tempId),
+      isTrue,
+    );
+    expect(
+      section.entries.where((entry) => entry.isPrimary).map((entry) => entry.barcode),
+      ['factory-second'],
+    );
+  });
+
   test(
     'internal barcode generation is unique and uses the B-57 contract',
     () async {

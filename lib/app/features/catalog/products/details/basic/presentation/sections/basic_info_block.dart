@@ -9,9 +9,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
@@ -19,8 +17,8 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 
 class BasicInfoBlock extends StatefulWidget {
@@ -33,7 +31,6 @@ class BasicInfoBlock extends StatefulWidget {
 
 class _BasicInfoBlockState extends State<BasicInfoBlock> {
   late final BasicSections _sections = BasicSections.ensure(widget.scope);
-  late final LookupPickerCubit _types = _picker(CatalogLookupKind.productTypes);
   late final LookupPickerCubit _brands = _picker(CatalogLookupKind.brands);
   late final LookupPickerCubit _countries = _picker(
     CatalogLookupKind.countries,
@@ -50,7 +47,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
     super.initState();
     _subscription = _sections.header.stream.listen(_syncControllers);
     _syncControllers(_sections.header.state);
-    _types.load();
     _brands.load();
     _countries.load();
   }
@@ -66,23 +62,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
       text: value,
       selection: TextSelection.collapsed(offset: value.length),
     );
-  }
-
-  Future<void> _changeType(CatalogLookup value) async {
-    if (widget.scope.readOnly) return;
-    final state = _sections.header.state;
-    if (state.typeLocked || value.id == state.productTypeId) return;
-    final confirmed = await showConfirmDialog(
-      context,
-      titleKey: ProductBasicKeys.confirmTypeChangeTitle,
-      messageKey: ProductBasicKeys.confirmTypeChangeMessage,
-      severity: ConfirmDialogSeverity.warning,
-      confirmLabelKey: ProductBasicKeys.confirmTypeChangeAction,
-      cancelLabelKey: ProductBasicKeys.keepCurrentType,
-    );
-    if (confirmed && mounted) {
-      _sections.header.updateProductType(value.id, value.name);
-    }
   }
 
   Widget _pair(Widget first, Widget second) => LayoutBuilder(
@@ -140,17 +119,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
           SizedBox(height: context.ui.spacing.md),
           _pair(
             LookupSinglePickerField(
-              spec: LookupFieldSpecs.productType,
-              cubit: _types,
-              selectedId: state.productTypeId,
-              selectedName: state.productTypeName,
-              enabled: !state.typeLocked,
-              readOnly: widget.scope.readOnly,
-              onChanged: (value) {
-                if (value != null) _changeType(value);
-              },
-            ),
-            LookupSinglePickerField(
               spec: LookupFieldSpecs.brand,
               cubit: _brands,
               selectedId: state.brandId,
@@ -159,16 +127,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
             ),
-          ),
-          if (state.typeLocked) ...[
-            SizedBox(height: context.ui.spacing.xs),
-            AppText(
-              ProductBasicKeys.typeLockedReason,
-              type: AppTextType.bodySmall,
-            ),
-          ],
-          SizedBox(height: context.ui.spacing.md),
-          _pair(
             LookupSinglePickerField(
               spec: LookupFieldSpecs.country,
               cubit: _countries,
@@ -178,14 +136,15 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               onChanged: (value) =>
                   _sections.header.updateOriginCountry(value?.id, value?.name),
             ),
-            AppTextField(
-              controller: _modelCode,
-              enabled: !widget.scope.readOnly,
-              labelKey: ProductBasicKeys.modelCodeLabel,
-              inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              textDirection: TextDirection.ltr,
-              onChanged: _sections.header.updateModelCode,
-            ),
+          ),
+          SizedBox(height: context.ui.spacing.md),
+          AppTextField(
+            controller: _modelCode,
+            enabled: !widget.scope.readOnly,
+            labelKey: ProductBasicKeys.modelCodeLabel,
+            inputFormatters: [LengthLimitingTextInputFormatter(100)],
+            textDirection: TextDirection.ltr,
+            onChanged: _sections.header.updateModelCode,
           ),
         ],
       );
@@ -195,7 +154,6 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
   @override
   void dispose() {
     _subscription?.cancel();
-    _types.close();
     _brands.close();
     _countries.close();
     _name.dispose();

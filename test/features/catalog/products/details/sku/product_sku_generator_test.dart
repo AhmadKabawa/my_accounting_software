@@ -28,14 +28,27 @@ void main() {
     expect(draft.hasManualOverride, isTrue);
   });
 
-  test('SKU generation skips empty parts without stray separators', () {
+  test('clearing a manual override restores the live generated SKU', () {
+    final draft = ProductSkuDraft(
+      modelCode: 'M01',
+      colorCode: 'BLACK',
+      sizeCode: 'L',
+    );
+    draft.updateManualSku('CUSTOM');
+    draft.updateManualSku('');
+
+    expect(draft.hasManualOverride, isFalse);
+    expect(draft.manualSku, 'M01-BLACK-L');
+  });
+
+  test('SKU generation uses stable X tokens for missing parts', () {
     expect(
       ProductSkuGenerator.generate(
         modelCode: '',
         colorCode: ' navy ',
         sizeCode: '',
       ),
-      'NAVY',
+      'X-NAVY-X',
     );
     expect(
       ProductSkuGenerator.generate(
@@ -43,11 +56,11 @@ void main() {
         colorCode: '',
         sizeCode: 'XL',
       ),
-      'M01-XL',
+      'M01-X-XL',
     );
     expect(
       ProductSkuGenerator.generate(modelCode: '', colorCode: '', sizeCode: ''),
-      isEmpty,
+      'X-X-X',
     );
   });
 }

@@ -119,6 +119,11 @@ void main() {
                 find.textContaining('SIZE-CODE-EXTREMELY-LONG-REFERENCE'),
                 findsWidgets,
               );
+              await tester.tap(find.text('Extended product size label 1'));
+              await tester.pumpAndSettle();
+              await tester.tap(find.text('Done'));
+              await tester.pumpAndSettle();
+              expect(cubit.state.selectedSizeIds, contains(1));
               expect(tester.takeException(), isNull);
             } finally {
               // Stream cancellation must complete outside the widget test's FakeAsync zone.
@@ -148,7 +153,7 @@ class _SizesRepository implements SizesRepository {
       groups: groups,
       sizes: sizes,
       selectedGroupIds: const {1},
-      selectedSizeIds: {for (final size in sizes) size.id},
+      selectedSizeIds: const {},
       variantSizeIds: const {},
       productTypeId: 1,
       genderIds: const {},

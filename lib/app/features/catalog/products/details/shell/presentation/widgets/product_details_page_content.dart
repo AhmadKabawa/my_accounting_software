@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_configuration_navigation.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_sales_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_save_bar.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
@@ -131,6 +132,20 @@ class ProductDetailsPageContent extends StatelessWidget {
                             selected: location.tab,
                             onSelected: (tab) =>
                                 onNavigate(ProductDetailsLocation(tab: tab)),
+                          ),
+                        ),
+                      ),
+                    if (stage == ProductStage.salesUnits)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: gutter,
+                            end: gutter,
+                            top: context.ui.spacing.sm,
+                          ),
+                          child: ProductDetailsSalesNavigation(
+                            selected: location,
+                            onSelected: onNavigate,
                           ),
                         ),
                       ),

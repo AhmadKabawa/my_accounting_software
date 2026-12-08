@@ -39,7 +39,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: flutter-ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -115,6 +115,28 @@ jobs:
       - name: Run test shard
         timeout-minutes: 12
         run: flutter test --total-shards 5 --shard-index ${{ matrix.shard }} --reporter expanded --file-reporter json:test-results-shard-${{ matrix.shard }}.json
+
+      - name: Report failed tests
+        if: failure()
+        env:
+          RESULT_FILE: test-results-shard-${{ matrix.shard }}.json
+        run: |
+          if [ ! -f "$RESULT_FILE" ]; then
+            echo "Test result file not found: $RESULT_FILE" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -s -r '
+            . as $events
+            | $events[]
+            | select(.type == "testDone" and .result == "failure")
+            | .testID as $test_id
+            | ($events | map(select(.type == "testStart" and .test.id == $test_id)) | .[0].test.name // "Unknown test") as $name
+            | ($events | map(select(.type == "error" and .testID == $test_id)) | .[0].error // "No error message") as $message
+            | [$name, ($message | split("\n")[0])] | @tsv
+          ' "$RESULT_FILE" | while IFS="$(printf '\t')" read -r test_name first_message; do
+            echo "::error title=Test failed::$test_name — $first_message"
+            echo "- $test_name" >> "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Upload shard test results
         if: always()

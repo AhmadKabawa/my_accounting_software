@@ -45,6 +45,7 @@ enum ProductDetailsShellKeys implements AppKey {
     ar: 'مجموعات ومقاسات المنتج',
     en: 'Product size groups and sizes',
   ),
+  barcodesTab(ar: 'الباركود', en: 'Barcodes'),
   saveWithDefinition(
     ar: 'يُحفظ مع تعريف المنتج',
     en: 'Saved with product definition',

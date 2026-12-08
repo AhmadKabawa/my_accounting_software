@@ -220,5 +220,6 @@ class _ProductColorComposerDialogState
     onSuggestName: _suggestName,
     onError: _setError,
     onAddPart: _addPart,
+    lockRemoval: widget.initial != null && widget.cubit.isUsed(widget.initial!),
   );
 }

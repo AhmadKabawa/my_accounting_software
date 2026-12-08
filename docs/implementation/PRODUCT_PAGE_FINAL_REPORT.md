@@ -1,0 +1,93 @@
+# تقرير إغلاق صفحة المنتج — Final Stream
+
+## بيانات التنفيذ
+- الفرع: `feat/product-page-final`
+- الأساس: `feat/product-page-completion`
+- Base SHA: `31e382c3f216e496276b6e7c7416c5cf406bc423`
+- Pull Request: [#127](https://github.com/AhmadKabawa/my_accounting_software/pull/127) — Draft، مفتوح وغير مدمج.
+- آخر SHA قبل دفعة التنقل الحالية: `e58f7d1c9785915355f53b7e573c9635411a27fc`.
+
+## ما تم تنفيذه أو تحديثه
+| البند | الحالة | التفاصيل |
+|---|---|---|
+| Lookup kinds للمقاسات | DONE (تنفيذ الكود) | `sizeGroups` و`sizes` موجودان في `CatalogLookupKind` مع projections وcapabilities، واستخدام datasource العام. |
+| Lookup tests/consistency | PARTIAL | اختبارات تغطية الأنواع موجودة؛ يلزم تأكيد نجاحها في CI بعد آخر commits. |
+| Shared picker template | PARTIAL | مسار تفاصيل المنتج يستخدم shared picker field، واختبار الحارس يفحص الاستعمال المباشر؛ يلزم إثبات نجاح guard في CI. |
+| Product type block | DONE (التسجيل) | مسجل في registry بالمعرّف `01.7` مع ربطه بحالة header. |
+| Product tabs/navigation | PARTIAL — إصلاح قيد التنفيذ | أضيف مسار تنقل فرعي واضح بين Variants وBarcodes ضمن مرحلة المبيعات؛ صُححت مطابقة مجموعات التنقل للـanchors داخل أقسام الوصف والخصائص. يلزم اجتياز اختبارات CI. |
+| SKU preview | FIX COMMITTED, CI PENDING | وُحّد مولّد SKU بين مساري variants/shared، وأصبح يستخدم `X` ثابتاً لكل جزء مفقود وفق قرار CAT-02؛ بقي التحقق من CI وربط القيم الفعلية لكل variant. |
+| Quick-create permissions | FIX COMMITTED, CI PENDING | كل الأنواع، بما فيها color composer quick-add الخاص، تتحقق من `masterdata.manage`؛ يبقى `catalog.manage` شرطاً منفصلاً لتحرير المنتج نفسه. |
+| Migration الوصف | NOT REQUIRED / NOT APPLIED | `docs/backend/DATA_MODEL.md` يعرّف `products.description` مسبقاً؛ ملف migration المضاف idempotent لكنه زائد عن الحاجة. لم يُطبّق، ويجب عدم تطبيقه كترحيل جديد ما لم يثبت اختلاف المخطط الحي. |
+| CI regression: ProductBlockRegistry | FIX COMMITTED | كان الاختبار يتوقع 13 block بينما registry يسجل 14؛ أُضيف `01.7` إلى توقعات الاختبار. |
+| CI regression: picker toolbar overflow | FIX COMMITTED, CI PENDING | جعل toolbar ينتقل إلى layout عمودي عند عرض نافذة أقل من 900px لتجنب overflow على عرض 768px. |
+| CI regression: quick-add row remains visible | FIX COMMITTED, CI PENDING | أضيفت حالة تمنع إعادة إظهار اقتراح الإضافة بعد نجاح الإنشاء، وتُعاد عند إدخال استعلام جديد. |
+| Picker guard path normalization | FIX COMMITTED, CI PENDING | تم توحيد فواصل المسارات باستخدام `Platform.pathSeparator` حتى يعمل guard على Windows أيضاً. |
+| Barcode navigation | FIX COMMITTED, CI PENDING | أضيفت شريحة تنقل Variants/Barcodes لأن قسم الباركود كان ضمن مرحلة المبيعات دون مدخل تنقل ظاهر. |
+| Barcode type/primary selection | FIX COMMITTED, CI PENDING | أضيف اختيار الأنواع المعتمدة، وتعيين أول باركود كأساسي مع إمكانية نقل primary داخل variant واحد. |
+| Stage-group anchor resolution | FIX COMMITTED, CI PENDING | أصبح تحديد المجموعة يعتمد على anchor أولاً لتمييز الكتل المتقدمة داخل قسمي الوصف والخصائص. |
+
+## إخفاقات CI التي جرى تحليلها
+آخر تشغيل مكتمل قبل الإصلاحات: Flutter CI run `47998676105` على SHA `f81e399bfd551f48a25f1a9403b9b6c3cc7edd4e`.
+- Analyze: PASS.
+- Test shard 0/5: PASS.
+- Test shards 1/5 و2/5 و3/5 و4/5: FAIL.
+- Shard 1/5 و2/5 و3/5: `sizes_section_responsive_test.dart` كشف RenderFlex overflow بمقدار 6px عند عرض 768px (RTL/LTR).
+- Shard 0/5: `quick_add_coordinator_test.dart` لم يجد زر الإضافة؛ سبب الاختبار أن AccessSnapshot منح `catalog.manage` بينما quick-create يتطلب `masterdata.manage`. صُحح fixture.
+- Shard 3/5: `app_entity_picker_test.dart`، اختبار `quick add cancellation is inert and multi add preserves draft` وجد صف `Add entity: Created` بعد الإضافة؛ ما زال يحتاج إصلاحاً وتحققاً.
+- Shard 4/5: `product_details_contracts_test.dart` كان يتوقع 13 block بينما الفعلي 14؛ صُحح التوقع بإضافة `01.7`.
+
+## commits التي أُضيفت في جلسة الإكمال
+- `84c73ad55bee86444423299df267693eef52ac13` — تحديث اختبار registry إلى 14 block.
+- `50475f3544f1fd51e22eca2e8fa07ad2fc334b61` — تصحيح صلاحية quick-create في test fixture.
+- `6cf16bd3e6dfe75fb130cde3e18ae1418f06318a` — إصلاح تخطيط toolbar في أحجام الشاشات اللوحية.
+
+## إخفاقات CI الأخيرة والإصلاحات
+- تشغيل SHA `8598f72`: Analyze وShards 1/5 و2/5 و4/5 نجحت؛ Shard 3/5 كشف بقاء صف quick-add بعد الإضافة، وShard 0/5 كشف خرق حدود imports بين shell وbarcode/variants.
+- عُدّلت ملكية إخفاء quick-add query إلى `AppEntityPicker` parent عبر `ValueNotifier` حتى تبقى بعد تحديث parent options، مع اختبار ظهور اقتراح جديد لاستعلام مختلف. وأصبحت تسميات تنقل Variants/Barcodes تأتي من shell localization بدلاً من استيراد مفاتيح owners الشقيقة.
+- إصلاحات overflow على عرض 768px وملفات UI الطويلة وfixtures صلاحيات Master Data نجحت في Shards 1/5 و2/5 و4/5 في ذلك التشغيل.
+
+## ترتيب العمل المتبقي
+1. انتظار اكتمال CI على آخر commit من دفعة التنقل والإصلاحات، ثم معالجة أي shard failures جديدة من logs.
+2. تأكيد اختبارات architecture: lookup kind consistency وpicker template guard، والتحقق من عدم وجود أي استخدام مباشر خارج shared template.
+3. استكمال تدقيق Barcode block مقابل CAT-02 وB-57؛ أضيف اختيار أنواع المصنع المعتمدة. ما زال مسح الباركود لفتح المتغير وطباعة الملصقات غير منفذين، ويلزم حسمهما/تنفيذهما قبل إعلان CAT-02 كاملة.
+4. مراجعة migration الوصف مقابل schema التاريخي؛ تبقى migration ملفاً غير مطبق، وتحذف/تعدل إذا ثبت أن العمود موجود مسبقاً.
+5. تدقيق Responsive على 390/768/1366 وLTR/RTL وLight/Dark، خصوصاً المقاسات والاختيار المتعدد.
+6. تحديث التقرير بالأدلة النهائية، ثم إبقاء PR Draft حتى CI أخضر ومراجعة البنود.
+
+## دفعة إصلاحات إضافية
+- `0b9c685` — إخفاء اقتراح quick-add بعد نجاح الإنشاء، مع إظهاره مجدداً عند بدء استعلام جديد.
+- `e58f7d1` — إصلاح تطبيع مسارات guard عبر الأنظمة.
+- `86af6dc` — إتاحة الوصول إلى Barcodes من شريط مرحلة المبيعات، وتصحيح مجموعات navigation حسب anchors، وتحديث الاختبارات.
+- دفعة الباركود الحالية — إضافة اختيار نوع باركود المصنع واختبار حفظ النوع.
+- دفعة SKU الحالية — توحيد المولد وإلزام fallback ثابت `X-X-X` للأجزاء المفقودة.
+- دفعة الصلاحيات الحالية — منع quick-create للون المرجعي ما لم تتوفر `masterdata.manage`، مع إبقاء صلاحية تعديل المنتج منفصلة.
+- دفعة CI الأخيرة — نقل مفاتيح شريط Variants/Barcodes إلى shell localization، وجعل منع تكرار quick-add query محفوظاً في حالة picker الأم.
+- دفعة الباركود الإضافية — دعم تعيين باركود أساسي واحد لكل متغير من الواجهة.
+- دفعة التنقل الحالية: إضافة شريط Variants/Barcodes، تصحيح تعيين مجموعات anchors، وتحديث اختبارات ترتيب المجموعات والتبويبات؛ يجري إرسالها في commit مستقل.
+
+## حدود التحقق
+- لم تُنفذ أي migration على Supabase.
+- لا يُدّعى نجاح Flutter tests محلياً؛ مصدر نتائج الاختبارات هنا هو GitHub Actions.
+- لا يُعلن اكتمال المهمة أو جاهزية الدمج قبل CI أخضر وإغلاق البنود المتبقية أعلاه.
+
+
+## تحديث المرحلة الأولى — تشخيص وإصلاح صف quick-add
+
+- الفرع: `feat/product-page-final`، PR #127 ما زال Draft ومفتوحاً وغير مدمج.
+- التشخيص السابق على SHA `6c2fe6999f73a0a7aa973f017c346000b27ef261` (Flutter CI run [48157890297](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48157890297)، shard 3): فشل النقر على صف الإضافة السريعة.
+- رسالة Flutter الحرفية: `Warning: A call to tap() with finder "Found 1 widget with text "Add entity: Created": [Text("Add entity: Created", ...)]" derived an Offset (Offset(329.0, 348.6)) that would not hit test on the specified widget.`
+- تفاصيل hit-test الحرفية: `HitTestResult(_RenderInkFeatures#bb593@Offset(316.0, 275.1), RenderCustomPaint#effc7@Offset(316.0, 275.1), RenderPhysicalShape#2fd93@Offset(316.0, 275.1), RenderTapRegion#389be@Offset(316.0, 275.1), RenderStack#d3706@Offset(329.0, 348.6), _RenderLayoutBuilder#9d873@Offset(329.0, 348.6), _RenderDeferredLayoutBox#721fa@Offset(329.0, 348.6), _RenderTheater#f0759@Offset(329.0, 348.6), RenderAbsorbPointer#57c18@Offset(329.0, 348.6), RenderPointerListener#7655a@Offset(329.0, 348.6), RenderSemanticsAnnotations#77836@Offset(329.0, 348.6), ...)`.
+- نتيجة التأكيد الحرفية: `Expected: no matching candidates` ثم `Actual: _TextWidgetFinder:<Found 1 widget with text "Add entity: Created">`.
+- Analyze وshards 0 و1 و2 و4 نجحت في ذلك التشغيل؛ shard 3 وCI gate فشلا. الاختبار المستهدف كان SKIPPED لأن التشغيل كان push وليس workflow_dispatch.
+- أضيفت تأكيدات هندسية وhit-test قبل النقر، وأصبح صف quick-add خارج ListView ومثبتاً أعلى قائمة النتائج. ارتفاعه محسوب كصف مستقل في preferredHeight، مع إبقاء dismissedQuickAddQuery وresetRemoteSearch دون تغيير.
+- أضيفت تغطية responsive بعروض 390/900/1366، single/multi، no-results/multiple-matches، والتحقق من بقاء Done قابلاً للتفاعل في multi. أضيف أيضاً اختبار تمرير قائمة طويلة يؤكد أن صف quick-add يبقى واحداً وثابت الموضع.
+- عُدّل Flutter CI ليصدر annotations وملخصاً بأسماء الاختبارات الفاشلة لكل shard، مع توحيد concurrency على اسم الفرع.
+- **حالة التحقق:** لم يُشغّل workflow_dispatch بهذه الأدوات؛ لا يُعلن نجاح الاختبارات أو CI حتى ظهور نتائج Actions على SHA الجديد. تشغيل push الكامل سيُستخدم للتحقق من Analyze والشظايا الخمس وCI gate.
+
+
+## CI follow-up — 2026-12-08 (SHA `e8c8a387ea2440f9d142002e04df09d30ef8a2d1`)
+
+- GitHub Actions run [48171308883](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48171308883): `Analyze` succeeded; shards 1, 2, and 4 succeeded; shards 0 and 3 failed; `CI gate` failed. `Targeted test` was skipped.
+- Shard 3 failure: `quick-add row stays pinned and hit-testable across responsive layouts` at `app_entity_picker_test.dart:1449`. Exact assertion: `Expected: a value greater than <44.0>; Actual: <44.0>`. The check required a strictly taller list although the acceptance requirement is a list height at least as tall as the medium quick-add row. Updated the assertion to inclusive comparison; no behavior assertion was removed.
+- Shard 0 failure: `query reset retains active filters and sort` reported `A RenderFlex overflowed by 20 pixels on the bottom.` It occurs with the filter section expanded. The panel's preferred-height estimate counted one large row per filter, but the rendered filter section also contains its chip row and spacing. Increased the per-filter estimate to include a medium row and tokenized spacing, so the overlay reserves room for the actual filter controls.
+- These are CI-log-backed diagnoses and code changes; this report does not claim the new commit or subsequent CI has passed. Runtime/Chrome and targeted workflow-dispatch remain unverified.

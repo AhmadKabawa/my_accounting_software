@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
@@ -1333,19 +1334,204 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Created');
     await tester.pumpAndSettle();
+    final addCreatedLabel = find.text('Add entity: Created');
     final addCreatedRow = find.ancestor(
-      of: find.text('Add entity: Created'),
+      of: addCreatedLabel,
       matching: find.byType(ListTile),
     );
-    await tester.ensureVisible(find.text('Add entity: Created'));
+    final panelRect = tester.getRect(
+      find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+    );
+    final rowRect = tester.getRect(addCreatedRow);
+    final listView = find.descendant(
+      of: find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+      matching: find.byType(ListView),
+    );
+    final hitTestResult = tester.hitTestOnBinding(
+      tester.getCenter(addCreatedRow),
+    );
+    final addRowRenderObject = tester.renderObject(addCreatedRow);
+
+    expect(addCreatedRow, findsOneWidget);
+    expect(
+      rowRect.left >= panelRect.left &&
+          rowRect.right <= panelRect.right &&
+          rowRect.top >= panelRect.top &&
+          rowRect.bottom <= panelRect.bottom,
+      isTrue,
+      reason: 'Quick-add row must be fully inside the picker panel.',
+    );
+    expect(listView, findsOneWidget);
+    expect(
+      tester.getSize(listView).height,
+      greaterThan(tester.getSize(addCreatedRow).height),
+      reason: 'The list viewport must be taller than the quick-add row.',
+    );
+    expect(
+      hitTestResult.path.any(
+        (entry) => identical(entry.target, addRowRenderObject),
+      ),
+      isTrue,
+      reason: 'The quick-add row must be present in the center hit-test path.',
+    );
+
+    await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
-    await tester.tap(addCreatedRow);
+    expect(find.text('Add entity: Created'), findsNothing);
+    await tester.enterText(find.byType(TextField).last, 'Another');
     await tester.pumpAndSettle();
-    expect(find.text('2 Selected'), findsOneWidget);
+    expect(find.text('Add entity: Another'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(selected, [1, 2]);
   });
+
+  testWidgets(
+    'quick-add row stays pinned and hit-testable across responsive layouts',
+    (tester) async {
+      for (final size in [
+        const Size(390, 844),
+        const Size(900, 1000),
+        const Size(1366, 900),
+      ]) {
+        for (final multi in [false, true]) {
+          for (final query in ['No matching result', 'Item']) {
+            setScreenSize(tester, size);
+            List<int>? selected;
+            await tester.pumpWidget(
+              buildTestApp(
+                direction: TextDirection.ltr,
+                home: Scaffold(
+                  body: AppEntityPicker<int>(
+                    options: const [
+                      AppEntityOption<int>(value: 1, label: 'Item Alpha'),
+                      AppEntityOption<int>(value: 2, label: 'Item Beta'),
+                    ],
+                    selected: multi ? const [1] : const [],
+                    selectionMode: multi
+                        ? AppEntitySelectionMode.multi
+                        : AppEntitySelectionMode.single,
+                    quickAdd: AppEntityQuickAdd<int>(
+                      label: 'Add entity',
+                      onAdd: (_, name) async => null,
+                    ),
+                    onChanged: (values) => selected = values,
+                  ),
+                ),
+              ),
+            );
+            await tester.tap(find.byType(InkWell).first);
+            await tester.pumpAndSettle();
+            await tester.enterText(find.byType(TextField).last, query);
+            await tester.pumpAndSettle();
+
+            final rowLabel = find.text('Add entity: $query');
+            final row = find.ancestor(
+              of: rowLabel,
+              matching: find.byType(ListTile),
+            );
+            final panelFinder = find.byKey(
+              const ValueKey<String>('app-entity-picker-panel'),
+            );
+            final list = find.descendant(
+              of: panelFinder,
+              matching: find.byType(ListView),
+            );
+            expect(row, findsOneWidget);
+            expect(list, findsOneWidget);
+            expect(
+              tester.getSize(row).height,
+              lessThanOrEqualTo(AppComponentSize.medium.of(
+                tester.element(row),
+              )),
+              reason: 'The pinned quick-add row must honor the medium size token.',
+            );
+            expect(
+              tester.getSize(list).height,
+              greaterThanOrEqualTo(tester.getSize(row).height),
+              reason: 'The responsive panel must reserve a usable list viewport.',
+            );
+            final hit = tester.hitTestOnBinding(tester.getCenter(row));
+            final rowRenderObject = tester.renderObject(row);
+            expect(
+              hit.path.any(
+                (entry) => identical(entry.target, rowRenderObject),
+              ),
+              isTrue,
+            );
+            if (multi) {
+              expect(find.text('Done'), findsOneWidget);
+              expect(
+                tester.hitTestOnBinding(tester.getCenter(find.text('Done')))
+                    .path,
+                isNotEmpty,
+              );
+              await tester.tap(find.text('Done'));
+              await tester.pumpAndSettle();
+              expect(find.byKey(
+                const ValueKey<String>('app-entity-picker-panel'),
+              ), findsNothing);
+              expect(
+                selected,
+                isNull,
+                reason: 'Confirming an unchanged draft must not emit a selection.',
+              );
+            }
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pumpAndSettle();
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'quick-add row remains single and pinned while a long result list scrolls',
+    (tester) async {
+      setScreenSize(tester, const Size(900, 1000));
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: [
+                for (var index = 0; index < 30; index++)
+                  AppEntityOption<int>(value: index, label: 'Item $index'),
+              ],
+              quickAdd: AppEntityQuickAdd<int>(
+                label: 'Add entity',
+                onAdd: (_, name) async => null,
+              ),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Item');
+      await tester.pumpAndSettle();
+
+      final rowLabel = find.text('Add entity: Item');
+      final row = find.ancestor(
+        of: rowLabel,
+        matching: find.byType(ListTile),
+      );
+      final list = find.descendant(
+        of: find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+        matching: find.byType(ListView),
+      );
+      expect(row, findsOneWidget);
+      final initialRect = tester.getRect(row);
+
+      await tester.drag(list, const Offset(0, -1200));
+      await tester.pumpAndSettle();
+
+      expect(rowLabel, findsOneWidget);
+      expect(row, findsOneWidget);
+      expect(tester.getRect(row).top, initialRect.top);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('cancelled quick add does not change selection', (tester) async {
     setScreenSize(tester, const Size(900, 1000));

@@ -6,21 +6,21 @@ import 'package:accounting_software/app/core/foundation/quick_create/quick_creat
 
 abstract final class QuickCreatePermissions {
   static Permission permissionFor(QuickCreateKind kind) => switch (kind) {
-    QuickCreateKind.productType => Permissions.catalog.manage,
-    QuickCreateKind.brand => Permissions.catalog.manage,
-    QuickCreateKind.category => Permissions.catalog.manage,
-    QuickCreateKind.color => Permissions.catalog.manage,
-    QuickCreateKind.country => Permissions.catalog.manage,
-    QuickCreateKind.gender => Permissions.catalog.manage,
-    QuickCreateKind.unit => Permissions.catalog.manage,
-    QuickCreateKind.ageGroup => Permissions.catalog.manage,
-    QuickCreateKind.season => Permissions.catalog.manage,
-    QuickCreateKind.collection => Permissions.catalog.manage,
-    QuickCreateKind.sport => Permissions.catalog.manage,
-    QuickCreateKind.tag => Permissions.catalog.manage,
-    QuickCreateKind.material => Permissions.catalog.manage,
-    QuickCreateKind.fabricType => Permissions.catalog.manage,
-    QuickCreateKind.careInstruction => Permissions.catalog.manage,
+    QuickCreateKind.productType => Permissions.masterData.manage,
+    QuickCreateKind.brand => Permissions.masterData.manage,
+    QuickCreateKind.category => Permissions.masterData.manage,
+    QuickCreateKind.color => Permissions.masterData.manage,
+    QuickCreateKind.country => Permissions.masterData.manage,
+    QuickCreateKind.gender => Permissions.masterData.manage,
+    QuickCreateKind.unit => Permissions.masterData.manage,
+    QuickCreateKind.ageGroup => Permissions.masterData.manage,
+    QuickCreateKind.season => Permissions.masterData.manage,
+    QuickCreateKind.collection => Permissions.masterData.manage,
+    QuickCreateKind.sport => Permissions.masterData.manage,
+    QuickCreateKind.tag => Permissions.masterData.manage,
+    QuickCreateKind.material => Permissions.masterData.manage,
+    QuickCreateKind.fabricType => Permissions.masterData.manage,
+    QuickCreateKind.careInstruction => Permissions.masterData.manage,
   };
 
   static bool canQuickCreate(QuickCreateKind kind) {

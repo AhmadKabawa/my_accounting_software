@@ -304,12 +304,19 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
       for (final item in _allItems) {
         known[item.id] = item;
       }
+      final scopedItems = _kind == CatalogLookupKind.sizes
+          ? (_parentId == null
+                ? const <CatalogLookup>[]
+                : _allItems
+                      .where((item) => item.parentId == _parentId)
+                      .toList(growable: false))
+          : _allItems;
       emit(
         state.copyWith(
-          status: _allItems.isEmpty
+          status: scopedItems.isEmpty
               ? LookupPickerStatus.empty
               : LookupPickerStatus.content,
-          items: _allItems,
+          items: scopedItems,
           known: known,
           page: 1,
           hasMore: false,
