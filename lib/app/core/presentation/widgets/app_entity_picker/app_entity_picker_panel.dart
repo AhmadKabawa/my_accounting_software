@@ -271,8 +271,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         ),
     ];
 
-    final compactToolbar =
-        context.ui.screen.isMobile || MediaQuery.sizeOf(context).width < 900;
+    final compactToolbar = context.ui.screen.isMobile;
 
     return Padding(
       padding: context.ui.padding.only(bottom: AppSpacing.sm),
@@ -370,6 +369,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final actions = <Widget>[
       if (selectableVisible > 0)
         TextButton(
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: context.ui.spacing.xs),
+            minimumSize: Size(0, AppComponentSize.hitArea.of(context)),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           onPressed: () => _selectVisible(visible),
           child: Text(
             '${CatalogUiKeys.selectPage.tr(context: context)} ($selectableVisible)',
@@ -377,6 +381,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         ),
       if (_draft.isNotEmpty)
         TextButton(
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: context.ui.spacing.xs),
+            minimumSize: Size(0, AppComponentSize.hitArea.of(context)),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           onPressed: _clearDraft,
           child: Text(CatalogUiKeys.clearAll.tr(context: context)),
         ),
@@ -385,8 +394,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (context.ui.screen.isMobile ||
-            MediaQuery.sizeOf(context).width < 900) ...[
+        if (context.ui.screen.isMobile) ...[
           counter,
           if (actions.isNotEmpty)
             Align(
@@ -765,7 +773,6 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       if (!_maxReached) {
         setState(() => _draft = [..._draft, created.value]);
       }
-      _clearQuery();
       if (mounted) {
         setState(() => _quickAddSuggestionDismissed = true);
       }
