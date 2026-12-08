@@ -38,18 +38,7 @@ void main() {
       final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
       if (quickKind == null) {
         expect(
-          {
-            CatalogLookupKind.sizeGroups,
-            CatalogLookupKind.sizes,
-            CatalogLookupKind.ageGroups,
-            CatalogLookupKind.seasons,
-            CatalogLookupKind.collections,
-            CatalogLookupKind.sports,
-            CatalogLookupKind.tags,
-            CatalogLookupKind.materials,
-            CatalogLookupKind.fabricTypes,
-            CatalogLookupKind.careInstructions,
-          },
+          {CatalogLookupKind.sizeGroups, CatalogLookupKind.sizes},
           contains(kind),
         );
         continue;
