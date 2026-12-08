@@ -149,6 +149,9 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
           children: [
             AppText.raw(definition.name, type: AppTextType.labelMedium),
             SizedBox(height: context.ui.spacing.xs),
+            // Attribute options are scoped by option_set_id and are already
+            // loaded with their definition. Keep this local selector rather than
+            // misrepresenting option rows as a global CatalogLookupKind.
             AppChipSelect<int>(
               options: [
                 for (final option in options)
