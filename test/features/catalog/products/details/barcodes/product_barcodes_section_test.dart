@@ -81,6 +81,18 @@ void main() {
     },
   );
 
+  test('empty state returns when the product has no variants', () async {
+    final api = _BarcodeApi()..variantRows.clear();
+    final section = ProductBarcodesSection(productId: 91, api: api);
+
+    await section.load();
+
+    expect(section.variants, isEmpty);
+    expect(section.entries, isEmpty);
+    expect(section.loading, isFalse);
+    expect(api.requests, hasLength(1));
+  });
+
   test('duplicate barcode is blocked across the product', () async {
     final section = ProductBarcodesSection(
       productId: 91,
