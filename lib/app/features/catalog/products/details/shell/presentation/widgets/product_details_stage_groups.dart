@@ -70,8 +70,7 @@ class ProductDetailsStageGroups extends StatelessWidget {
 
   AppKey _groupLabel(ProductStageGroup group) => switch (group) {
     ProductStageGroup.identity => ProductDetailsShellKeys.identityGroup,
-    ProductStageGroup.classification =>
-      ProductDetailsShellKeys.classificationGroup,
+    ProductStageGroup.classification => ProductBasicKeys.categoriesLabel,
     ProductStageGroup.description => ProductDescriptiveKeys.descriptionTitle,
     ProductStageGroup.attributes => ProductAttributesKeys.attributesTitle,
     ProductStageGroup.productType => ProductBasicKeys.productTypeLabel,
