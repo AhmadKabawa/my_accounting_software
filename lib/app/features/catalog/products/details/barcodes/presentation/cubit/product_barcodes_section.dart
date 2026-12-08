@@ -160,7 +160,12 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final normalized = barcode.trim();
     if (!_hasVariant(variantId) ||
         normalized.isEmpty ||
-        entries.any((item) => item.barcode == normalized)) return false;
+        entries.any((item) => item.barcode == normalized) ||
+        (isPrimary &&
+            entries.any(
+              (item) => item.variantId == variantId &&
+                  item.isActive && item.isPrimary,
+            ))) return false;
     entries = [
       ...entries,
       ProductBarcodeEntry(
