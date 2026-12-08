@@ -4,10 +4,10 @@
 
 | الحاجة | المكوّن المعتمد | ملاحظة |
 |---|---|---|
-| حقل اختيار كيان من الكتالوج (مفرد أو متعدد) | `LookupPickerField` فوق `AppEntityPicker` | الاستخدام الافتراضي في كل مكان |
+| حقل اختيار كيان من الكتالوج (مفرد أو متعدد) | `LookupPickerField` أو `LookupSinglePickerField` فوق `AppEntityPicker` | الاستخدام الافتراضي في تفاصيل المنتج |
 | إضافة عدة عناصر إلى جدول | `AppEntityPicker` بوضع trigger | يعيد `List<T>` ثم الجدول يحمل الإلزامي والترتيب |
 | قائمة قصيرة ثابتة (حالة أو نوع أو enum) | `AppChipSelect` أو `AppDropdownMenu` | ليست كياناً من الكتالوج |
-| اختيار كيان بدون إضافة سريعة أو فلاتر | `AppEntityPicker` بلا `quickAdd` ولا `filters` | لا تستخدم المنتقيات القديمة |
+| قائمة lookup محلية تملك الميزة مصدرها | `LocalLookupPickerField` | يكيّف القائمة المملوكة للميزة مع `LookupPickerCubit.fromItems` والقالب المشترك |
 | `AppLookupPicker` وأغلفته | قديم (LEGACY) | عام على كيان `T`، يبقى لمستهلكيه الحاليين |
 | منتقيات وفلتر الاقتطاعات القديمة | قديم (LEGACY) | مرشحة للحذف بعد التعميم |
 | `SearchableDropdown` | قديم للكتالوجات | يبقى في تبويب نوع المنتج حتى نقله إلى وضع trigger |
@@ -74,6 +74,14 @@
 1. أضف النوع إلى `CatalogLookupKind` وحدد `_selectFor` و`_codeColumn` و`_orderFor` والقدرات وإضافة Quick Create ومفتاح الصلاحية والمحرر.
 2. أضف `LookupFieldSpec` ثابتاً في `LookupFieldSpecs` وحدد `showFilters/showSort/showCode` عند الحاجة.
 3. استخدم `LookupPickerField`؛ لا تنسخ فلاتر الرمز أو معرّفات الفرز خارج الـpresets.
+
+## حالة ترحيل منتقيات تفاصيل المنتج
+
+- حقول اللون المرجعي في محرر اللون ومؤلف التركيبة تستخدم `LocalLookupPickerField`؛ مصدر الألوان وتحديثه يظلان ضمن feature colors.
+- حقول التصنيفات في شاشة التفاصيل والمعالج تستخدم `LookupPickerField` و`LookupSinglePickerField`، مع عرض مسار التصنيف الهرمي.
+- ترحيل المقاسات لم يُغلق بعد: `CatalogLookupKind` لا يعرّف `sizeGroups` أو `sizes`. لا تستخدم نوعاً آخر مثل `colors` أو `tags` كبديل دلالي. يلزم أن يضيف مالك طبقة Catalog النوعين وقدراتهما ومصدر بياناتهما؛ بعد ذلك تضاف المواصفات إلى `LookupFieldSpecs` وتزال استثناءات الحارس.
+- `sizes_selected_group_card.dart` عنصر تفاعلي وليس display-only: يختار مجموعة المقاسات والمقاسات المتاحة. لا تستبدله ببطاقة عرض ثابتة لأن ذلك يحذف وظيفة التحرير.
+- لا يُسمح بأي استخدام مباشر جديد لـ`AppEntityPicker<` خارج تنفيذ القالب، باستثناء موضعي المقاسات المسميين في اختبار الحارس إلى حين اكتمال نوعي lookup.
 
 ## قاعدة الخروج من القالب
 

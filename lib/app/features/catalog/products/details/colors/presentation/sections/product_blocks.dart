@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
@@ -62,7 +63,7 @@ class _ColorPaletteContent extends StatelessWidget {
     builder: (context, state) {
       if (state.status == ProductColorsLoadStatus.loading ||
           state.status == ProductColorsLoadStatus.initial) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: AppLoadingIndicator());
       }
       if (state.status == ProductColorsLoadStatus.error) {
         return Column(

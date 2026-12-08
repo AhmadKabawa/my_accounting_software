@@ -34,12 +34,49 @@ class BasicCategoriesField extends StatelessWidget {
   final ValueChanged<int?> onPrimaryChanged;
   final AppEntityQuickAdd<int>? quickAdd;
 
+  List<CatalogLookup> _categoryPathOptions({
+    required List<CatalogLookup> options,
+    required List<CatalogLookup> knownCategories,
+    required Map<int, String> knownNames,
+  }) {
+    final byId = <int, CatalogLookup>{
+      for (final item in knownCategories) item.id: item,
+      for (final item in options) item.id: item,
+      for (final entry in knownNames.entries)
+        if (!knownCategories.any((item) => item.id == entry.key) &&
+            !options.any((item) => item.id == entry.key))
+          entry.key: CatalogLookup(id: entry.key, name: entry.value),
+    };
+    String pathFor(CatalogLookup item) {
+      final names = <String>[item.name];
+      final visited = <int>{item.id};
+      var parentId = item.parentId;
+      while (parentId != null && visited.add(parentId)) {
+        final parent = byId[parentId];
+        if (parent == null) break;
+        names.insert(0, parent.name);
+        parentId = parent.parentId;
+      }
+      return names.join(' › ');
+    }
+
+    return [
+      for (final item in byId.values)
+        CatalogLookup(
+          id: item.id,
+          name: pathFor(item),
+          code: item.code,
+          parentId: item.parentId,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<LookupPickerCubit, LookupPickerState>(
         bloc: cubit,
         builder: (context, state) {
-          final options = buildCategoryPathOptions(
+          final options = _categoryPathOptions(
             options: state.items,
             knownCategories: knownCategories,
             knownNames: selectedNames,

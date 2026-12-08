@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
@@ -20,6 +21,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
        _searchLookup = searchLookup,
        _getLookup = getLookup,
        _kind = kind,
+       _localItems = null,
        super(
          LookupPickerState(
            selectedIds: selectedIds,
@@ -28,8 +30,33 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
          ),
        );
 
-  final SearchCatalogLookupUseCase _searchLookup;
-  final GetCatalogLookupUseCase _getLookup;
+  /// Creates a picker backed by an already-loaded, bounded set of values.
+  ///
+  /// This is used when a feature owns the source and lifecycle of its lookup
+  /// data (for example, product color references and size options).
+  LookupPickerCubit.fromItems({
+    required CatalogLookupKind kind,
+    required List<CatalogLookup> items,
+    Set<int> selectedIds = const {},
+  }) : _parentId = null,
+       _searchLookup = null,
+       _getLookup = null,
+       _kind = kind,
+       _localItems = List<CatalogLookup>.unmodifiable(items),
+       super(
+         LookupPickerState(
+           status: items.isEmpty
+               ? LookupPickerStatus.empty
+               : LookupPickerStatus.content,
+           items: items,
+           known: {for (final item in items) item.id: item},
+           selectedIds: selectedIds,
+         ),
+       );
+
+  final SearchCatalogLookupUseCase? _searchLookup;
+  final GetCatalogLookupUseCase? _getLookup;
+  List<CatalogLookup>? _localItems;
   final CatalogLookupKind _kind;
   int? _parentId;
   List<CatalogLookup> _allItems = const [];
@@ -42,12 +69,37 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
     append: false,
   );
 
-  Future<void> load() => _fetch(page: 1, search: state.query, append: false);
+  Future<void> load() {
+    if (_localItems != null) return Future<void>.value();
+    return _fetch(page: 1, search: state.query, append: false);
+  }
+
+  /// Replaces the bounded local snapshot without resetting selected IDs.
+  void replaceLocalItems(List<CatalogLookup> items) {
+    if (_localItems == null || isClosed) return;
+    _localItems = List<CatalogLookup>.unmodifiable(items);
+    final known = <int, CatalogLookup>{...state.known};
+    for (final item in items) {
+      known[item.id] = item;
+    }
+    emit(
+      state.copyWith(
+        status: items.isEmpty
+            ? LookupPickerStatus.empty
+            : LookupPickerStatus.content,
+        items: items,
+        known: known,
+        page: 1,
+        hasMore: false,
+        clearFailure: true,
+      ),
+    );
+  }
 
   /// Debounced entry point for text fields that do not debounce themselves.
   void search(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () {
+    _debounce = Timer(AppEntityPickerTokens.searchDebounce, () {
       applyQuery(search: value, replaceFilters: false);
     });
   }
@@ -147,7 +199,9 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   /// the currently loaded page, then pins it in the local options.
   Future<CatalogLookup?> loadById(int id) async {
     if (isClosed) return null;
-    final result = await _getLookup.byId(_kind, id);
+    final getLookup = _getLookup;
+    if (getLookup == null) return null;
+    final result = await getLookup.byId(_kind, id);
     if (isClosed) return null;
     return result.fold((_) => null, (found) {
       if (found == null || found.id != id) return null;
@@ -197,9 +251,31 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
         clearFailure: true,
       ),
     );
+    if (_localItems != null) {
+      final items = _localItems!;
+      final known = <int, CatalogLookup>{...state.known};
+      for (final item in items) {
+        known[item.id] = item;
+      }
+      emit(
+        state.copyWith(
+          status: items.isEmpty
+              ? LookupPickerStatus.empty
+              : LookupPickerStatus.content,
+          items: items,
+          known: known,
+          page: 1,
+          hasMore: false,
+          clearFailure: true,
+        ),
+      );
+      return;
+    }
     if (!_kind.isServerPaged) {
       if (!_hasLoadedAllItems) {
-        final lookupResult = await _getLookup(
+        final getLookup = _getLookup;
+        if (getLookup == null) return;
+        final lookupResult = await getLookup(
           _kind,
           activeOnly: state.activeOnly,
         );
@@ -243,7 +319,9 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
       return;
     }
 
-    final result = await _searchLookup(
+    final searchLookup = _searchLookup;
+    if (searchLookup == null) return;
+    final result = await searchLookup(
       _kind,
       LookupQuery(
         search: search,

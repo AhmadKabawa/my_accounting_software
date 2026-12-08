@@ -340,4 +340,155 @@ void main() {
     expect(cubit.state.colors, [_savedColor()]);
     expect(cubit.isDirty, isFalse);
   });
+
+  test('payload preserves the same black reference across two parts', () async {
+    cubit = createCubit(_FakeProductColorRepository());
+    await cubit.load();
+    cubit.add(
+      const ProductColor(
+        tempId: 'tmp-all-black',
+        name: 'All black',
+        sortOrder: 0,
+        parts: [
+          ProductColorPart(
+            partName: 'Top',
+            components: [
+              ProductColorComponent(
+                colorId: 1,
+                colorName: 'Black',
+                percentage: 100,
+                isPrimary: true,
+                sortOrder: 0,
+                isActive: true,
+              ),
+            ],
+          ),
+          ProductColorPart(
+            partName: 'Trousers',
+            components: [
+              ProductColorComponent(
+                colorId: 1,
+                colorName: 'Black',
+                percentage: 100,
+                isPrimary: false,
+                sortOrder: 1,
+                isActive: true,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final rows =
+        (cubit.buildPayload()['colors']! as List<Map<String, Object?>>)
+            .single['components']! as List<Map<String, Object?>>;
+    expect(rows.map((row) => row['part_name']), ['Top', 'Trousers']);
+    expect(rows.map((row) => row['color_id']), [1, 1]);
+    expect(rows.map((row) => row['percentage']), [100, 100]);
+  });
+
+  test('payload maps black trousers and red top to their own parts', () async {
+    cubit = createCubit(_FakeProductColorRepository());
+    await cubit.load();
+    cubit.add(
+      const ProductColor(
+        tempId: 'tmp-black-red',
+        name: 'Black trousers red top',
+        sortOrder: 0,
+        parts: [
+          ProductColorPart(
+            partName: 'Top',
+            components: [
+              ProductColorComponent(
+                colorId: 2,
+                colorName: 'Red',
+                percentage: 100,
+                isPrimary: true,
+                sortOrder: 0,
+                isActive: true,
+              ),
+            ],
+          ),
+          ProductColorPart(
+            partName: 'Trousers',
+            components: [
+              ProductColorComponent(
+                colorId: 1,
+                colorName: 'Black',
+                percentage: 100,
+                isPrimary: false,
+                sortOrder: 1,
+                isActive: true,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final rows =
+        (cubit.buildPayload()['colors']! as List<Map<String, Object?>>)
+            .single['components']! as List<Map<String, Object?>>;
+    expect(
+      rows.map((row) => '${row['part_name']}:${row['color_id']}'),
+      ['Top:2', 'Trousers:1'],
+    );
+  });
+
+  test('payload supports a two-color top and one-color trousers', () async {
+    cubit = createCubit(_FakeProductColorRepository());
+    await cubit.load();
+    cubit.add(
+      const ProductColor(
+        tempId: 'tmp-two-one',
+        name: 'Two tone top',
+        sortOrder: 0,
+        parts: [
+          ProductColorPart(
+            partName: 'Top',
+            components: [
+              ProductColorComponent(
+                colorId: 2,
+                colorName: 'Red',
+                percentage: 60,
+                isPrimary: true,
+                sortOrder: 0,
+                isActive: true,
+              ),
+              ProductColorComponent(
+                colorId: 1,
+                colorName: 'Black',
+                percentage: 40,
+                isPrimary: false,
+                sortOrder: 1,
+                isActive: true,
+              ),
+            ],
+          ),
+          ProductColorPart(
+            partName: 'Trousers',
+            components: [
+              ProductColorComponent(
+                colorId: 1,
+                colorName: 'Black',
+                percentage: 100,
+                isPrimary: false,
+                sortOrder: 2,
+                isActive: true,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final rows =
+        (cubit.buildPayload()['colors']! as List<Map<String, Object?>>)
+            .single['components']! as List<Map<String, Object?>>;
+    expect(rows.map((row) => row['part_name']), ['Top', 'Top', 'Trousers']);
+    expect(rows.map((row) => row['color_id']), [2, 1, 1]);
+    expect(rows.map((row) => row['percentage']), [60, 40, 100]);
+  });
+
 }

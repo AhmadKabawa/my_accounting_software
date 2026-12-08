@@ -38,6 +38,46 @@ class ProductColorPartCard extends StatelessWidget {
     });
   }
 
+  String? _copyPartName(BuildContext context, String sourceName) {
+    if (sourceName.isEmpty) return null;
+    final suffix = ProductColorsKeys.copyNameSuffix.tr(context: context);
+    final existing = parts
+        .map((part) => part.nameController.text.trim().toLowerCase())
+        .toSet();
+    var candidate = '$sourceName ($suffix)';
+    var sequence = 2;
+    while (existing.contains(candidate.toLowerCase())) {
+      candidate = '$sourceName ($suffix $sequence)';
+      sequence++;
+    }
+    return candidate;
+  }
+
+  void _duplicatePart(BuildContext context, ProductColorPartDraft source) {
+    final sourceName = source.nameController.text.trim();
+    final copy = ProductColorPartDraft(
+      name: _copyPartName(context, sourceName),
+      components: [
+        for (final component in source.components)
+          ProductColorComponentDraft(
+            reference: component.reference?.isActive == true
+                ? component.reference
+                : null,
+            // A repeated part creates new links; inactive historical links
+            // cannot be copied as new references.
+            original: null,
+            isPrimary: false,
+            percentage:
+                int.tryParse(component.percentageController.text) ?? 100,
+          ),
+      ],
+    );
+    onMutate(() {
+      parts.insert(index + 1, copy);
+      syncPrimary(parts);
+    });
+  }
+
   void _removePart(int partIndex) {
     onMutate(() {
       parts[partIndex].dispose();
@@ -70,6 +110,13 @@ class ProductColorPartCard extends StatelessWidget {
                   onChanged: (_) => onMutate(() {}),
                 ),
               ),
+              if (_editable)
+                AppButton(
+                  ProductColorsKeys.duplicatePart,
+                  variant: AppButtonVariant.secondary,
+                  size: AppButtonSize.small,
+                  onPressed: () => _duplicatePart(context, part),
+                ),
               if (multi)
                 Tooltip(
                   message: ProductColorsKeys.removePart.tr(context: context),
