@@ -6,6 +6,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
     required this.picker,
     required this.initialSelected,
     required this.extraOptions,
+    required this.dismissedQuickAddQuery,
     required this.filterState,
     required this.sortId,
     required this.sortDescending,
@@ -20,6 +21,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
   final AppEntityPicker<T> picker;
   final List<T> initialSelected;
   final ValueListenable<List<AppEntityOption<T>>> extraOptions;
+  final ValueListenable<String?> dismissedQuickAddQuery;
   final Map<String, Set<String>> filterState;
   final String? sortId;
   final bool sortDescending;
@@ -46,7 +48,6 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   Timer? _debounce;
   bool _filtersOpen = false;
   bool _quickAddBusy = false;
-  bool _quickAddSuggestionDismissed = false;
   List<AppEntityOption<T>>? _cachedBase;
   List<AppEntityOption<T>>? _cachedExtra;
   List<AppEntityOption<T>>? _cachedAll;
@@ -436,10 +437,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _body(List<AppEntityOption<T>> all, List<AppEntityOption<T>> visible) {
     final trimmed = _query.trim();
+    final dismissedQuery = widget.dismissedQuickAddQuery.value;
     final canAddNew =
         _canQuickAdd &&
         trimmed.isNotEmpty &&
-        !_quickAddSuggestionDismissed &&
+        (dismissedQuery == null ||
+            _normalize(dismissedQuery) != _normalize(trimmed)) &&
         !all.any((o) => _normalize(o.label) == _normalize(trimmed));
     if (all.isEmpty && !canAddNew) {
       if (_picker.isLoading) {
@@ -604,7 +607,6 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   void _onQueryChanged(String value) {
     setState(() {
       _query = value;
-      if (value.trim().isNotEmpty) _quickAddSuggestionDismissed = false;
       _visibleCache = null;
     });
     _debounce?.cancel();
@@ -770,9 +772,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         widget.onClose(<T>[created.value]);
         return;
       }
+      widget.dismissedQuickAddQuery.value = name;
       setState(() {
         if (!_maxReached) _draft = [..._draft, created.value];
-        _quickAddSuggestionDismissed = true;
       });
       // Update the parent's option cache only after the panel state has
       // dismissed the suggestion, so a parent rebuild cannot revive the row.

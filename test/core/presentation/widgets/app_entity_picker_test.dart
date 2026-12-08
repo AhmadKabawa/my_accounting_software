@@ -1339,6 +1339,9 @@ void main() {
     await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
     expect(find.text('Add entity: Created'), findsNothing);
+    await tester.enterText(find.byType(TextField).last, 'Another');
+    await tester.pumpAndSettle();
+    expect(find.text('Add entity: Another'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(selected, [1, 2]);

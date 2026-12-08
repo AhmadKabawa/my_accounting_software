@@ -102,6 +102,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   );
   final ValueNotifier<List<AppEntityOption<T>>> _extra =
       ValueNotifier<List<AppEntityOption<T>>>(<AppEntityOption<T>>[]);
+  final ValueNotifier<String?> _dismissedQuickAddQuery = ValueNotifier(null);
   final Map<int, Offset> _outsidePointerDowns = <int, Offset>{};
   late final ValueNotifier<AppEntityPicker<T>> _pickerWidget;
 
@@ -216,6 +217,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     _outsidePointerDowns.clear();
     _fieldFocusNode.dispose();
     _extra.dispose();
+    _dismissedQuickAddQuery.dispose();
     _pickerWidget.dispose();
     super.dispose();
   }
@@ -622,6 +624,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         picker: picker,
         initialSelected: _selected,
         extraOptions: _extra,
+        dismissedQuickAddQuery: _dismissedQuickAddQuery,
         filterState: _filterState,
         sortId: _sortId,
         sortDescending: _sortDescending,

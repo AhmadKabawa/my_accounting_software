@@ -43,7 +43,7 @@
 
 ## إخفاقات CI الأخيرة والإصلاحات
 - تشغيل SHA `8598f72`: Analyze وShards 1/5 و2/5 و4/5 نجحت؛ Shard 3/5 كشف بقاء صف quick-add بعد الإضافة، وShard 0/5 كشف خرق حدود imports بين shell وbarcode/variants.
-- عُدّل ترتيب تحديث حالة panel قبل تحديث parent options، وأصبحت تسميات تنقل Variants/Barcodes تأتي من shell localization بدلاً من استيراد مفاتيح owners الشقيقة.
+- عُدّلت ملكية إخفاء quick-add query إلى `AppEntityPicker` parent عبر `ValueNotifier` حتى تبقى بعد تحديث parent options، مع اختبار ظهور اقتراح جديد لاستعلام مختلف. وأصبحت تسميات تنقل Variants/Barcodes تأتي من shell localization بدلاً من استيراد مفاتيح owners الشقيقة.
 - إصلاحات overflow على عرض 768px وملفات UI الطويلة وfixtures صلاحيات Master Data نجحت في Shards 1/5 و2/5 و4/5 في ذلك التشغيل.
 
 ## ترتيب العمل المتبقي
@@ -61,7 +61,7 @@
 - دفعة الباركود الحالية — إضافة اختيار نوع باركود المصنع واختبار حفظ النوع.
 - دفعة SKU الحالية — توحيد المولد وإلزام fallback ثابت `X-X-X` للأجزاء المفقودة.
 - دفعة الصلاحيات الحالية — منع quick-create للون المرجعي ما لم تتوفر `masterdata.manage`، مع إبقاء صلاحية تعديل المنتج منفصلة.
-- دفعة CI الأخيرة — نقل مفاتيح شريط Variants/Barcodes إلى shell localization وإعادة ترتيب تحديث حالة quick-add قبل تحديث cache.
+- دفعة CI الأخيرة — نقل مفاتيح شريط Variants/Barcodes إلى shell localization، وجعل منع تكرار quick-add query محفوظاً في حالة picker الأم.
 - دفعة الباركود الإضافية — دعم تعيين باركود أساسي واحد لكل متغير من الواجهة.
 - دفعة التنقل الحالية: إضافة شريط Variants/Barcodes، تصحيح تعيين مجموعات anchors، وتحديث اختبارات ترتيب المجموعات والتبويبات؛ يجري إرسالها في commit مستقل.
 
