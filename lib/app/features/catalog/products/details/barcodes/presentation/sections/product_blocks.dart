@@ -178,14 +178,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                           ProductBarcodesKeys.inactiveBarcode,
                           type: AppTextType.bodySmall,
                         ),
-                      if (!widget.scope!.readOnly)
+                      if (!widget.scope!.readOnly && entry.isActive)
                         AppButton(
                           ProductBarcodesKeys.deactivateBarcode,
                           size: AppButtonSize.small,
                           variant: AppButtonVariant.text,
-                          onPressed: entry.isActive
-                              ? () => section.deactivate(entry.id, entry.tempId)
-                              : null,
+                          onPressed: () =>
+                              section.deactivate(entry.id, entry.tempId),
                         ),
                     ],
                   ),
