@@ -9,6 +9,7 @@ enum ProductBarcodesKeys implements AppKey {
   factorySource(ar: 'باركود المصنع', en: 'Factory barcode'),
   internalSource(ar: 'باركود المالك', en: 'Owner barcode'),
   factoryBarcodeLabel(ar: 'أدخل باركود المصنع', en: 'Enter factory barcode'),
+  barcodeTypeLabel(ar: 'نوع الباركود', en: 'Barcode type'),
   addFactoryBarcode(ar: 'إضافة باركود مصنع', en: 'Add factory barcode'),
   generateInternalBarcode(ar: 'توليد باركود المالك', en: 'Generate owner barcode'),
   noVariants(ar: 'لا توجد متغيرات لهذا المنتج بعد.', en: 'No variants exist for this product yet.'),

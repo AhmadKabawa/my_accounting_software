@@ -23,6 +23,7 @@
 | CI regression: quick-add row remains visible | FIX COMMITTED, CI PENDING | أضيفت حالة تمنع إعادة إظهار اقتراح الإضافة بعد نجاح الإنشاء، وتُعاد عند إدخال استعلام جديد. |
 | Picker guard path normalization | FIX COMMITTED, CI PENDING | تم توحيد فواصل المسارات باستخدام `Platform.pathSeparator` حتى يعمل guard على Windows أيضاً. |
 | Barcode navigation | FIX COMMITTED, CI PENDING | أضيفت شريحة تنقل Variants/Barcodes لأن قسم الباركود كان ضمن مرحلة المبيعات دون مدخل تنقل ظاهر. |
+| Barcode type selection | FIX COMMITTED, CI PENDING | أضيف اختيار EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14 وحفظ النوع مع باركود المصنع. |
 | Stage-group anchor resolution | FIX COMMITTED, CI PENDING | أصبح تحديد المجموعة يعتمد على anchor أولاً لتمييز الكتل المتقدمة داخل قسمي الوصف والخصائص. |
 
 ## إخفاقات CI التي جرى تحليلها
@@ -43,7 +44,7 @@
 ## ترتيب العمل المتبقي
 1. انتظار اكتمال CI على آخر commit من دفعة التنقل والإصلاحات، ثم معالجة أي shard failures جديدة من logs.
 2. تأكيد اختبارات architecture: lookup kind consistency وpicker template guard، والتحقق من عدم وجود أي استخدام مباشر خارج shared template.
-3. استكمال تدقيق Barcode block (نوع الرمز/المسح/الطباعة) مقابل CAT-02 وB-57، وتحديد ما يدخل ضمن نطاق هذا الـPR وما يحتاج تسليماً منفصلاً.
+3. استكمال تدقيق Barcode block مقابل CAT-02 وB-57؛ أضيف اختيار أنواع المصنع المعتمدة. ما زال مسح الباركود لفتح المتغير وطباعة الملصقات غير منفذين، ويلزم حسمهما/تنفيذهما قبل إعلان CAT-02 كاملة.
 4. مراجعة migration الوصف مقابل schema التاريخي؛ تبقى migration ملفاً غير مطبق، وتحذف/تعدل إذا ثبت أن العمود موجود مسبقاً.
 5. تدقيق Responsive على 390/768/1366 وLTR/RTL وLight/Dark، خصوصاً المقاسات والاختيار المتعدد.
 6. تحديث التقرير بالأدلة النهائية، ثم إبقاء PR Draft حتى CI أخضر ومراجعة البنود.
@@ -52,6 +53,7 @@
 - `0b9c685` — إخفاء اقتراح quick-add بعد نجاح الإنشاء، مع إظهاره مجدداً عند بدء استعلام جديد.
 - `e58f7d1` — إصلاح تطبيع مسارات guard عبر الأنظمة.
 - `86af6dc` — إتاحة الوصول إلى Barcodes من شريط مرحلة المبيعات، وتصحيح مجموعات navigation حسب anchors، وتحديث الاختبارات.
+- دفعة الباركود الحالية — إضافة اختيار نوع باركود المصنع واختبار حفظ النوع.
 - دفعة التنقل الحالية: إضافة شريط Variants/Barcodes، تصحيح تعيين مجموعات anchors، وتحديث اختبارات ترتيب المجموعات والتبويبات؛ يجري إرسالها في commit مستقل.
 
 ## حدود التحقق

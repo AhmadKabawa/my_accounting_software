@@ -26,6 +26,16 @@ class BarcodesBlock extends StatefulWidget {
 class _BarcodesBlockState extends State<BarcodesBlock> {
   ProductBarcodesSection? _section;
   final Map<int, TextEditingController> _factoryControllers = {};
+  final Map<int, String> _factoryBarcodeTypes = {};
+  static const _barcodeTypes = <String>[
+    'EAN13',
+    'EAN8',
+    'UPC',
+    'UPCE',
+    'CODE128',
+    'CODE39',
+    'ITF14',
+  ];
   bool _duplicateFactory = false;
   bool _duplicateInternal = false;
   bool _invalidFactory = false;
@@ -58,6 +68,9 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   TextEditingController _controllerFor(int variantId) =>
       _factoryControllers.putIfAbsent(variantId, TextEditingController.new);
 
+  String _barcodeTypeFor(int variantId) =>
+      _factoryBarcodeTypes[variantId] ?? 'EAN13';
+
   void _addFactoryBarcode(int variantId) {
     final section = _section;
     if (section == null) return;
@@ -73,6 +86,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     final added = section.addFactoryBarcode(
       variantId: variantId,
       barcode: value,
+      barcodeType: _barcodeTypeFor(variantId),
     );
     setState(() {
       _duplicateFactory = !added;
@@ -204,7 +218,26 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                 Wrap(
                   spacing: context.ui.spacing.xs,
                   runSpacing: context.ui.spacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    AppText(
+                      ProductBarcodesKeys.barcodeTypeLabel,
+                      type: AppTextType.bodySmall,
+                    ),
+                    DropdownButton<String>(
+                      value: _barcodeTypeFor(variant.id),
+                      items: [
+                        for (final type in _barcodeTypes)
+                          DropdownMenuItem<String>(
+                            value: type,
+                            child: Text(type),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _factoryBarcodeTypes[variant.id] = value);
+                      },
+                    ),
                     AppButton(
                       ProductBarcodesKeys.addFactoryBarcode,
                       size: AppButtonSize.small,

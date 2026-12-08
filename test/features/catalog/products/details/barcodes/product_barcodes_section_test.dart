@@ -126,6 +126,28 @@ void main() {
     expect(section.validate(), isEmpty);
   });
 
+  test('factory barcode type is preserved in the save payload', () async {
+    final section = ProductBarcodesSection(
+      productId: 91,
+      api: _BarcodeApi(),
+    );
+    await section.load();
+
+    expect(
+      section.addFactoryBarcode(
+        variantId: 5,
+        barcode: 'CODE-128-123',
+        barcodeType: 'CODE128',
+      ),
+      isTrue,
+    );
+    final rows = section.buildPayload()['barcodes'] as List;
+    final row = rows.single as Map<String, Object?>;
+    expect(row['barcode'], 'CODE-128-123');
+    expect(row['barcode_type'], 'CODE128');
+    expect(row['source'], 'factory');
+  });
+
   test(
     'internal barcode generation is unique and uses the B-57 contract',
     () async {
