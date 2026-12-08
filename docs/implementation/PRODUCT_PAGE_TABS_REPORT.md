@@ -9,7 +9,7 @@
 - Final SHA: `c6b7783eba580e6c6da24bb18531e7b0e1502bbd` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
-- CI للفرع عند آخر تحديث: [Flutter CI #5704](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985003647) — قيد الانتظار على SHA `05544d82b623034ae3ca572d39619c7fdf7308ff`. تشغيل لاحق على SHA أحدث يُسجل في إغلاق المهمة.
+- CI للفرع عند آخر تحديث: [Flutter CI #5751](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985951339) — قيد الانتظار على SHA `c6b7783eba580e6c6da24bb18531e7b0e1502bbd`.
 
 ## 2. بوابة المزامنة مع Executor 1
 
