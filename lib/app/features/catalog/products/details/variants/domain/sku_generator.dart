@@ -4,18 +4,18 @@ abstract final class ProductSkuGenerator {
     required String colorCode,
     required String sizeCode,
   }) {
-    final model = _token(modelCode, 'X');
-    final color = _token(colorCode, 'X');
-    final size = _token(sizeCode, 'X');
-    return '$model-$color-$size';
+    final parts = [
+      _token(modelCode),
+      _token(colorCode),
+      _token(sizeCode),
+    ].where((part) => part.isNotEmpty);
+    return parts.join('-');
   }
 
-  static String _token(String value, String fallback) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) return fallback;
-    return trimmed
+  static String _token(String value) {
+    return value
+        .trim()
         .toUpperCase()
-        .replaceAll(RegExp(r'[^A-Z0-9]'), '')
-        .replaceAll(RegExp(r'^$'), fallback);
+        .replaceAll(RegExp(r'[^A-Z0-9]'), '');
   }
 }
