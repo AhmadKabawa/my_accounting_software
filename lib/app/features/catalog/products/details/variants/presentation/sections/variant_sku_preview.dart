@@ -35,10 +35,10 @@ class _VariantsBlockState extends State<VariantsBlock> {
   }
 
   void _sync(ProductHeaderState state) {
-    if (_model.text != state.modelCode) {
-      _model.text = state.modelCode;
-      if (!_manualOverride) _manual.text = _preview;
-    }
+    if (_model.text == state.modelCode) return;
+    _model.text = state.modelCode;
+    if (!_manualOverride) _manual.text = _preview;
+    if (mounted) setState(() {});
   }
 
   String get _preview => ProductSkuGenerator.generate(
@@ -77,7 +77,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
           labelKey: ProductVariantsKeys.colorCode,
           hideLabel: true,
           textDirection: TextDirection.ltr,
-          onChanged: (_) => setState(() => _manual.text = _preview),
+          onChanged: (_) => _refreshGeneratedSku(),
         ),
         SizedBox(height: context.ui.spacing.xs),
         AppTextField(
@@ -101,8 +101,8 @@ class _VariantsBlockState extends State<VariantsBlock> {
         SizedBox(height: context.ui.spacing.xs),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: AppText.raw(
-            ProductVariantsKeys.advanced.ar,
+          title: AppText(
+            ProductVariantsKeys.advanced,
             type: AppTextType.bodyMedium,
           ),
           children: [
