@@ -68,11 +68,11 @@ void main() {
       expect(entry.value.kind, entry.key);
       expect(entry.value.labelKey.ar, isNotEmpty);
       expect(entry.value.labelKey.en, isNotEmpty);
-      expect(entry.value.quickAddLabelKey, isNull);
+      expect(entry.value.quickAddLabelKey, isNotNull);
       expect(
         QuickAddCoordinator.quickCreateKindFor(entry.key),
-        isNull,
-        reason: '${entry.key} has no complete int?-returning editor.',
+        isNotNull,
+        reason: '${entry.key} has a full editor registered by AppQuickCreateLauncher.',
       );
     }
   });
