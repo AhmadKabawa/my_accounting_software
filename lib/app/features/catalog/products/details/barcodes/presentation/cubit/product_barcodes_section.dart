@@ -214,8 +214,17 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
       (item) => id != null ? item.id == id : item.tempId == tempId,
     );
     if (index < 0) return false;
+    final entry = entries[index];
+    final submittedInFlight = _submittedEntries?.any(
+          (submitted) => submitted.tempId == entry.tempId,
+        ) ??
+        false;
     final next = [...entries];
-    next[index] = next[index].copyWith(isActive: false, isPrimary: false);
+    if (entry.id == null && !submittedInFlight) {
+      next.removeAt(index);
+    } else {
+      next[index] = entry.copyWith(isActive: false, isPrimary: false);
+    }
     entries = next;
     notifyListeners();
     return true;
