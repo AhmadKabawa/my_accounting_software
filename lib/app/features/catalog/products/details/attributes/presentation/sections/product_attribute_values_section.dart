@@ -80,6 +80,10 @@ class ProductAttributesSection extends ChangeNotifier
       return;
     }
     loading = true;
+    definitions = const [];
+    values = const {};
+    options = const {};
+    _baseline = const {};
     notifyListeners();
     final definitionsResult = await api.get<List<AttributeDefinition>>(
       const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
