@@ -6,7 +6,7 @@
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
 - Merge commits من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` ثم `9408c51cf30221d379d1ce0ebf381bf9a7f094ba` (أحدث HEAD `03ce8f87360cfd6418db4041cfd511d82130a95d`).
-- Final SHA: `ad9dbbd49289f480b248b1be5cd2675d5fca5331` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
+- Final SHA: `c6b7783eba580e6c6da24bb18531e7b0e1502bbd` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
 - CI للفرع عند آخر تحديث: [Flutter CI #5704](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985003647) — قيد الانتظار على SHA `05544d82b623034ae3ca572d39619c7fdf7308ff`. تشغيل لاحق على SHA أحدث يُسجل في إغلاق المهمة.
@@ -15,7 +15,7 @@
 
 - HEAD الذي جرى فحصه ودمجه من `feat/picker-template-stream-1`: `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed`.
 - وُجدت commits مؤهلة تبدأ بـ`feat(picker)` و`refactor(picker)`، ومنها `21c322a38e15eb831bd3f32ee46d29f69a92fe33`.
-- HEAD الأخير من Executor 1: `03ce8f87360cfd6418db4041cfd511d82130a95d`. تشغيل CI [#566?](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985311902) على هذا SHA قيد الانتظار عند آخر فحص؛ التشغيل الأسبق #5661 أُلغي بعد نجاح Analyze. لا توجد نتيجة خضراء نهائية.
+- HEAD الأخير من Executor 1: `03ce8f87360cfd6418db4041cfd511d82130a95d`. تشغيل CI [#5726](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985311902) على هذا SHA قيد التنفيذ؛ Analyze نجح والخمسة shards قيد التشغيل. التشغيل الأسبق #5661 أُلغي بعد نجاح Analyze. لا توجد نتيجة خضراء نهائية.
 - دُمج HEAD الأول كـmerge commit مستقل `ed0ef3d156bd30d2a96bac26248ab4344509ba6c`، ثم دُمج التحديث اللاحق HEAD `03ce8f8` كـmerge commit مستقل `9408c51cf30221d379d1ce0ebf381bf9a7f094ba`. لم يوجد أي ملف متداخل بين تغييرات كل تحديث وتغييراتنا اللاحقة، ولم تُسجل تعارضات.
 - تم احترام ملكية Executor 1: لم تُعدّل ملفات Core أو shared أو colors أو sizes أو wizard أو basic sections.
 
