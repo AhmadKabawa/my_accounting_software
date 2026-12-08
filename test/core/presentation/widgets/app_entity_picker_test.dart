@@ -1609,32 +1609,64 @@ void main() {
       );
       expect(addRow, findsOneWidget);
       expect(list, findsOneWidget);
-      final diagnosticPanel = find.byKey(const ValueKey<String>('app-entity-picker-panel'));
-      final diagnosticToolbar = find.byKey(const ValueKey<String>('picker-toolbar-diagnostic'));
-      final diagnosticExpanded = find.byKey(const ValueKey<String>('picker-expanded-diagnostic'));
-      final diagnosticFilters = find.byKey(const ValueKey<String>('picker-filters-diagnostic'));
-      final diagnosticSelection = find.byKey(const ValueKey<String>('picker-selection-diagnostic'));
-      final diagnosticBody = find.byKey(const ValueKey<String>('picker-body-diagnostic'));
-      final diagnosticFooter = find.byKey(const ValueKey<String>('picker-footer-diagnostic'));
-      final diagnosticAddRow = find.ancestor(of: find.text('Add entity: New item'), matching: find.byType(ListTile));
-      final diagnosticLog = <String, double>{
-        'panel': tester.getSize(diagnosticPanel).height,
-        'toolbar': tester.getSize(diagnosticToolbar).height,
-        'remaining_between_toolbar_and_footer': tester.getSize(diagnosticExpanded).height,
-        'filters_section': tester.getSize(diagnosticFilters).height,
-        'selection_section': tester.getSize(diagnosticSelection).height,
-        'top_section_total': tester.getSize(diagnosticFilters).height + tester.getSize(diagnosticSelection).height,
-        'body': tester.getSize(diagnosticBody).height,
-        'add_row': tester.getSize(diagnosticAddRow).height,
-        'list_view': tester.getSize(list).height,
-        'footer': tester.getSize(diagnosticFooter).height,
-      };
-      // ignore: avoid_print
-      print('PICKER_LAYOUT_DIAGNOSTICS: $diagnosticLog');
       expect(
         tester.getSize(list).height,
         greaterThanOrEqualTo(44),
         reason: 'The list viewport must remain usable on a short tablet.',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'multi picker without filters gives the results list all remaining body space',
+    (tester) async {
+      setScreenSize(tester, const Size(900, 600));
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: const [
+                AppEntityOption<int>(value: 1, label: 'Existing Alpha'),
+                AppEntityOption<int>(value: 2, label: 'Existing Beta'),
+              ],
+              selected: const [1, 2],
+              selectionMode: AppEntitySelectionMode.multi,
+              quickAdd: AppEntityQuickAdd<int>(
+                label: 'Add entity',
+                onAdd: (_, name) async => null,
+              ),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'New item');
+      await tester.pumpAndSettle();
+
+      final panel = find.byKey(
+        const ValueKey<String>('app-entity-picker-panel'),
+      );
+      final list = find.descendant(of: panel, matching: find.byType(ListView));
+      final addRow = find.ancestor(
+        of: find.text('Add entity: New item'),
+        matching: find.byType(ListTile),
+      );
+      final body = find.ancestor(
+        of: list,
+        matching: find.byType(Column),
+      ).first;
+      expect(list, findsOneWidget);
+      expect(addRow, findsOneWidget);
+      expect(
+        tester.getSize(list).height,
+        closeTo(
+          tester.getSize(body).height - tester.getSize(addRow).height,
+          0.1,
+        ),
+        reason: 'Without filters, the list must consume the full body space left after quick-add.',
       );
       expect(tester.takeException(), isNull);
     },
