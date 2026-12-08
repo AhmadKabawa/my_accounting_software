@@ -49,6 +49,7 @@ ProductColor _savedColor() => const ProductColor(
           sortOrder: 0,
           isActive: true,
           hex: '#112233',
+          code: 'NVY',
           persistedColorId: 12,
         ),
       ],
@@ -117,10 +118,11 @@ void main() {
       expect(cubit.state.colors, hasLength(1));
       expect(cubit.state.references.single.id, 12);
       expect(cubit.isUsed(_savedColor()), isTrue);
-      expect(
-        slices.whereType<ColorsPreviewSlice>().single.values.single['key'],
-        'id:4',
-      );
+      final colorPreview = slices.whereType<ColorsPreviewSlice>().single.values.single;
+      final parts = colorPreview['parts']! as List<Map<String, Object?>>;
+      final components = parts.single['components']! as List<Map<String, Object?>>;
+      expect(colorPreview['key'], 'id:4');
+      expect(components.single['code'], 'NVY');
       expect(slices.whereType<StepStatusSlice>().last.step, 3);
       await subscription.cancel();
     },

@@ -103,9 +103,9 @@ class ProductDetailsNavigationMapper {
 
   static ProductDetailsLocation locationForIssue(ProductSectionKey key) =>
       switch (key) {
-        ProductSectionKey.header ||
-        ProductSectionKey.categories ||
-        ProductSectionKey.genders => const ProductDetailsLocation(),
+        ProductSectionKey.header => const ProductDetailsLocation(),
+        ProductSectionKey.categories || ProductSectionKey.genders =>
+          const ProductDetailsLocation(anchor: 'block-01-2'),
         ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
           const ProductDetailsLocation(tab: ProductDetailsTab.sizes),
         ProductSectionKey.colors => const ProductDetailsLocation(

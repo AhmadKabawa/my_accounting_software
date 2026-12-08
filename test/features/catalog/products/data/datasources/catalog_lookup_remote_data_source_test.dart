@@ -97,6 +97,7 @@ void main() {
             'slug': 'example-slug',
             'symbol': 'ea',
             'parent_id': 7,
+            'size_group_id': 7,
             'sort_order': 14,
           },
         ];

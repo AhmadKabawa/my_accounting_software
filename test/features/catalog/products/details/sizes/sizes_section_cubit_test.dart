@@ -76,10 +76,9 @@ void main() {
       expect(cubit.state.showSuggestionComparison, isFalse);
       expect(cubit.state.selectedGroupIds, {1});
       expect(cubit.state.selectedSizeIds, {11});
-      expect(
-        published.whereType<SizesPreviewSlice>().single.values.single,
-        containsPair('group_name', 'Group 1'),
-      );
+      final sizePreview = published.whereType<SizesPreviewSlice>().single.values.single;
+      expect(sizePreview, containsPair('group_name', 'Group 1'));
+      expect(sizePreview['code'], isNotEmpty);
       expect(
         published.whereType<StepStatusSlice>().any(
           (slice) => slice.step == 4 && slice.isComplete,
