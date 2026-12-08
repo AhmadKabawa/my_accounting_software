@@ -66,9 +66,11 @@ class ProductWizardCatalogStep extends StatelessWidget {
             return const AppSkeleton.tableRow(columns: 3);
           }
           final categoryOptions = <int, CatalogLookup>{
+            ...lookupState.known,
             for (final item in lookupState.items) item.id: item,
             for (final entry in state.categoryNames.entries)
-              if (!lookupState.items.any((item) => item.id == entry.key))
+              if (!lookupState.known.containsKey(entry.key) &&
+                  !lookupState.items.any((item) => item.id == entry.key))
                 entry.key: CatalogLookup(id: entry.key, name: entry.value),
           };
           return Column(
