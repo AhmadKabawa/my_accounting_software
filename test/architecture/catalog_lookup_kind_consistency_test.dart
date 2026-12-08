@@ -12,6 +12,8 @@ const _featureFolders = <CatalogLookupKind, String>{
   CatalogLookupKind.brands: 'brands',
   CatalogLookupKind.countries: 'countries',
   CatalogLookupKind.categories: 'categories',
+  CatalogLookupKind.sizeGroups: 'size_systems/groups',
+  CatalogLookupKind.sizes: 'size_systems/sizes',
   CatalogLookupKind.genders: 'genders',
   CatalogLookupKind.colors: 'colors',
   CatalogLookupKind.units: 'units',
@@ -26,20 +28,37 @@ const _featureFolders = <CatalogLookupKind, String>{
 };
 
 void main() {
-  test('all 15 lookup kinds map to quick-create and catalog access', () {
+  test('all 17 lookup kinds map to a catalog feature and supported quick-create', () {
     final kinds = CatalogLookupKind.values;
-    expect(kinds, hasLength(15));
+    expect(kinds, hasLength(17));
     expect(_featureFolders.keys.toSet(), kinds.toSet());
-    expect(kinds.map((kind) => kind.table).toSet(), hasLength(15));
+    expect(kinds.map((kind) => kind.table).toSet(), hasLength(17));
 
     for (final kind in kinds) {
       final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
+      if (quickKind == null) {
+        expect(
+          {CatalogLookupKind.sizeGroups, CatalogLookupKind.sizes},
+          contains(kind),
+        );
+        continue;
+      }
       expect(QuickCreateKind.values, contains(quickKind));
       expect(
         QuickCreatePermissions.permissionFor(quickKind),
-        Permissions.catalog.manage,
+        Permissions.masterData.manage,
       );
     }
+  });
+
+  test('size lookups are local and scoped by their parent group', () {
+    expect(CatalogLookupKind.sizeGroups.capabilities.serverPaged, isFalse);
+    expect(CatalogLookupKind.sizes.capabilities.serverPaged, isFalse);
+    expect(CatalogLookupKind.sizes.capabilities.supportsParentFilter, isTrue);
+    expect(
+      CatalogLookupKind.sizeGroups.capabilities.supportsParentFilter,
+      isFalse,
+    );
   });
 
   test('lookup datasource covers each kind and its query projection', () {
@@ -68,6 +87,11 @@ void main() {
     }
 
     expect(source, contains("CatalogLookupKind.brands => 'id,name,slug'"));
+    expect(source, contains("CatalogLookupKind.sizeGroups => 'id,name,code,is_active'"));
+    expect(
+      source,
+      contains("CatalogLookupKind.sizes =>\n      'id,name,code,size_group_id,sort_order,is_active'"),
+    );
     expect(
       source,
       contains(

@@ -613,7 +613,14 @@ class ProductDetailsLocation extends Equatable {
 
 enum ProductStage { identity, configuration, salesUnits, visualContent, review }
 
-enum ProductStageGroup { identity, classification, advanced }
+enum ProductStageGroup {
+  identity,
+  classification,
+  description,
+  attributes,
+  productType,
+  advanced,
+}
 
 enum ProductBlockSaveMode { definition }
 

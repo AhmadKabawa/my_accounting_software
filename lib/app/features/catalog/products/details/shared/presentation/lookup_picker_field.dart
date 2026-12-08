@@ -67,6 +67,7 @@ class LookupPickerField extends StatelessWidget {
                   value: item.id,
                   label: item.name,
                   code: spec.showCode ? item.code : null,
+                  isActive: item.isActive,
                   data: {'parentId': item.parentId},
                 ),
         ];

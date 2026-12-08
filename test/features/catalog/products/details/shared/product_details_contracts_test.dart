@@ -288,7 +288,7 @@ void main() {
     final ids = sl<ProductBlockRegistry>().all
         .map((block) => block.id)
         .toList();
-    expect(ids, hasLength(13));
+    expect(ids, hasLength(14));
     expect(ids.toSet(), {
       '01.1',
       '01.2',
@@ -296,6 +296,7 @@ void main() {
       '01.3',
       '01.4',
       '01.5',
+      '01.7',
       '02.1',
       '02.2',
       '02.3',
@@ -310,7 +311,7 @@ void main() {
           .where((block) => block.stageGroup == ProductStageGroup.identity)
           .map((block) => block.id)
           .toSet(),
-      {'01.1', '01.2'},
+      {'01.1'},
     );
     expect(
       blocks
@@ -319,14 +320,35 @@ void main() {
           )
           .map((block) => block.id)
           .toSet(),
-      {'01.3', '01.4'},
+      {'01.2'},
+    );
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.description)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.3'},
+    );
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.attributes)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.5'},
+    );
+    expect(
+      blocks
+          .where((block) => block.stageGroup == ProductStageGroup.productType)
+          .map((block) => block.id)
+          .toSet(),
+      {'01.7'},
     );
     expect(
       blocks
           .where((block) => block.stageGroup == ProductStageGroup.advanced)
           .map((block) => block.id)
           .toSet(),
-      {'01.5', '01.6'},
+      {'01.4', '01.6'},
     );
     expect(ProductStage.values, hasLength(5));
   });

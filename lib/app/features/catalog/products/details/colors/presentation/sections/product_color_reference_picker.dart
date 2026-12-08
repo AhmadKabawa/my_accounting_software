@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create_permissions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/domain/repositories/product_color_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
@@ -44,7 +45,11 @@ class ProductColorReferencePicker extends StatelessWidget {
     final launcher = sl.isRegistered<QuickCreateLauncher>()
         ? sl<QuickCreateLauncher>()
         : null;
-    final quickAddEnabled = canManage && !busy && launcher != null;
+    final canCreateColorReference = QuickCreatePermissions.canQuickCreate(
+      QuickCreateKind.color,
+    );
+    final quickAddEnabled =
+        canManage && !busy && launcher != null && canCreateColorReference;
     final items = [
       for (final reference in references)
         CatalogLookup(
@@ -130,7 +135,7 @@ class ProductColorReferencePicker extends StatelessWidget {
             label: ProductColorsKeys.addReferenceColor.tr(context: context),
             onAdd: (dialogContext, name) async {
               final coordinator = ProductColorQuickAddCoordinator(
-                canManage: canManage,
+                canManage: quickAddEnabled,
                 launcher: launcher,
                 refreshAfterReturn: cubit.refreshReferences,
               );

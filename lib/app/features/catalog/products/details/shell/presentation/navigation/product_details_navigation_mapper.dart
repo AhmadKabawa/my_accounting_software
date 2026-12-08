@@ -66,12 +66,30 @@ class ProductDetailsNavigationMapper {
       };
 
   static ProductStageGroup? groupFor(ProductDetailsLocation location) {
+    // Anchor identity is more precise than the containing section: the
+    // descriptive and attributes sections each contain both primary and
+    // advanced blocks.
+    switch (location.anchor) {
+      case 'block-01-1':
+        return ProductStageGroup.identity;
+      case 'block-01-2':
+        return ProductStageGroup.classification;
+      case 'block-01-3':
+        return ProductStageGroup.description;
+      case 'block-01-4':
+      case 'block-01-6':
+        return ProductStageGroup.advanced;
+      case 'block-01-5':
+        return ProductStageGroup.attributes;
+      case 'block-01-7':
+        return ProductStageGroup.productType;
+    }
     if (location.tab == ProductDetailsTab.basic) {
       return ProductStageGroup.identity;
     }
     return switch (location.section) {
-      ProductDetailsSection.descriptive => ProductStageGroup.classification,
-      ProductDetailsSection.attributes => ProductStageGroup.advanced,
+      ProductDetailsSection.descriptive => ProductStageGroup.description,
+      ProductDetailsSection.attributes => ProductStageGroup.attributes,
       _ => null,
     };
   }
@@ -99,9 +117,9 @@ class ProductDetailsNavigationMapper {
 
   static ProductDetailsLocation locationForIssue(ProductSectionKey key) =>
       switch (key) {
-        ProductSectionKey.header ||
-        ProductSectionKey.categories ||
-        ProductSectionKey.genders => const ProductDetailsLocation(),
+        ProductSectionKey.header => const ProductDetailsLocation(),
+        ProductSectionKey.categories || ProductSectionKey.genders =>
+          const ProductDetailsLocation(anchor: 'block-01-2'),
         ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
           const ProductDetailsLocation(tab: ProductDetailsTab.sizes),
         ProductSectionKey.colors => const ProductDetailsLocation(

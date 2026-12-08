@@ -193,6 +193,7 @@ class ProductColorsCubit extends Cubit<ProductColorsState>
                       {
                         'color_id': component.colorId,
                         'color_name': component.colorName,
+                        'code': component.code,
                         'hex': component.hex,
                         'percentage': component.percentage,
                         'is_primary': component.isPrimary,

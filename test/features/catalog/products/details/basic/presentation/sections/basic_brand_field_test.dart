@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/access/domain/access_repository.dar
 import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
 import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create_permissions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -369,14 +370,7 @@ void main() {
 
     tester.view.physicalSize = const Size(1366, 900);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find
-          .ancestor(
-            of: find.byTooltip('Close'),
-            matching: find.byType(IconButton),
-          )
-          .first,
-    );
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(panel, findsNothing);
   });
@@ -631,6 +625,10 @@ void main() {
       getLookup: GetCatalogLookupUseCase(repository),
     );
     addTearDown(cubit.close);
+    expect(
+      QuickCreatePermissions.canQuickCreate(QuickCreateKind.country),
+      isTrue,
+    );
     sl.registerSingleton<QuickCreateLauncher>(
       _Launcher(
         id: 2,

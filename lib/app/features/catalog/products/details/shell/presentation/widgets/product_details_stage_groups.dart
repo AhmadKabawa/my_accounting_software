@@ -5,9 +5,10 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/co
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 
-/// Secondary navigation inside the identity stage. Three short chips, so they
-/// wrap instead of hiding behind a horizontal scroll.
+/// Secondary navigation inside the identity stage. The ordered chips wrap
+/// instead of hiding behind a horizontal scroll.
 class ProductDetailsStageGroups extends StatelessWidget {
   const ProductDetailsStageGroups({
     required this.selected,
@@ -25,6 +26,9 @@ class ProductDetailsStageGroups extends StatelessWidget {
     final groups = [
       ProductStageGroup.identity,
       ProductStageGroup.classification,
+      ProductStageGroup.description,
+      ProductStageGroup.attributes,
+      ProductStageGroup.productType,
       ProductStageGroup.advanced,
     ];
     return Wrap(
@@ -64,8 +68,10 @@ class ProductDetailsStageGroups extends StatelessWidget {
 
   AppKey _groupLabel(ProductStageGroup group) => switch (group) {
     ProductStageGroup.identity => ProductDetailsShellKeys.identityGroup,
-    ProductStageGroup.classification =>
-      ProductDetailsShellKeys.classificationGroup,
+    ProductStageGroup.classification => ProductBasicKeys.categoriesLabel,
+    ProductStageGroup.description => ProductBasicKeys.descriptionGroup,
+    ProductStageGroup.attributes => ProductBasicKeys.attributesGroup,
+    ProductStageGroup.productType => ProductBasicKeys.productTypeLabel,
     ProductStageGroup.advanced => ProductDetailsShellKeys.advancedGroup,
   };
 }

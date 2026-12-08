@@ -13,6 +13,7 @@ LookupPickerCubit _createCubit(
   FakeCatalogApiClient api,
   CatalogLookupKind kind, {
   Set<int> selectedIds = const {},
+  int? parentId,
 }) {
   final repository = CatalogLookupRepositoryImpl(
     CatalogLookupRemoteDataSourceImpl(api),
@@ -22,6 +23,7 @@ LookupPickerCubit _createCubit(
     getLookup: GetCatalogLookupUseCase(repository),
     kind: kind,
     selectedIds: selectedIds,
+    parentId: parentId,
   );
 }
 
@@ -68,6 +70,42 @@ void main() {
       await cubit.close();
     },
   );
+
+  test('empty size group returns an empty lookup state', () async {
+    final api = FakeCatalogApiClient()..rows = [];
+    final cubit = _createCubit(
+      api,
+      CatalogLookupKind.sizes,
+      parentId: 7,
+    );
+
+    await cubit.load();
+
+    expect(cubit.state.status, LookupPickerStatus.empty);
+    expect(cubit.state.items, isEmpty);
+    await cubit.close();
+  });
+
+  test('sizes lookup is scoped to the selected size group', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 1, 'name': 'Small', 'code': 'S', 'size_group_id': 7, 'sort_order': 1},
+        {'id': 2, 'name': 'Large', 'code': 'L', 'size_group_id': 8, 'sort_order': 2},
+      ];
+    final cubit = _createCubit(
+      api,
+      CatalogLookupKind.sizes,
+      parentId: 7,
+    );
+
+    await cubit.load();
+    expect(cubit.state.items.map((item) => item.id), [1]);
+    expect(cubit.state.items.single.parentId, 7);
+
+    await cubit.setParentId(8);
+    expect(cubit.state.items.map((item) => item.id), [2]);
+    await cubit.close();
+  });
 
   test(
     'failed loadMore retries the same append page without duplicating page one',

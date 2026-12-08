@@ -13,7 +13,8 @@ class ProductDetailsQuickAdd {
     required LookupPickerCubit cubit,
   }) {
     final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
-    if (!QuickCreatePermissions.canQuickCreate(quickKind) ||
+    if (quickKind == null ||
+        !QuickCreatePermissions.canQuickCreate(quickKind) ||
         !sl.isRegistered<QuickCreateLauncher>()) {
       return null;
     }

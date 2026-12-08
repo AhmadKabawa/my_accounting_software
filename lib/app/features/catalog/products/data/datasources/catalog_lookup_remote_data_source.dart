@@ -99,6 +99,9 @@ class CatalogLookupRemoteDataSourceImpl
   String _selectFor(CatalogLookupKind kind) => switch (kind) {
     CatalogLookupKind.brands => 'id,name,slug',
     CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order',
+    CatalogLookupKind.sizeGroups => 'id,name,code,is_active',
+    CatalogLookupKind.sizes =>
+      'id,name,code,size_group_id,sort_order,is_active',
     CatalogLookupKind.colors => 'id,name,code,sort_order',
     CatalogLookupKind.units => 'id,name,symbol,unit_type',
     CatalogLookupKind.ageGroups => 'id,name,min_age,max_age,sort_order',
@@ -128,6 +131,7 @@ class CatalogLookupRemoteDataSourceImpl
       CatalogLookupKind.ageGroups ||
       CatalogLookupKind.sports ||
       CatalogLookupKind.careInstructions ||
+      CatalogLookupKind.sizes ||
       CatalogLookupKind.genders ||
       CatalogLookupKind.productTypes =>
         'sort_order.asc.nullslast,name.asc,id.asc',
@@ -172,10 +176,13 @@ class CatalogLookupRemoteDataSourceImpl
       id: id,
       name: name,
       code: rawCode is String ? rawCode : null,
-      parentId: kind == CatalogLookupKind.categories
-          ? parseInt(row['parent_id'])
-          : null,
+      parentId: switch (kind) {
+        CatalogLookupKind.categories => parseInt(row['parent_id']),
+        CatalogLookupKind.sizes => parseInt(row['size_group_id']),
+        _ => null,
+      },
       sortOrder: parseInt(row['sort_order']),
+      isActive: row['is_active'] is bool ? row['is_active'] as bool : true,
     );
   }
 }

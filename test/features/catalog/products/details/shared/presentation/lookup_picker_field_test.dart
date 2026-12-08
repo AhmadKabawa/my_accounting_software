@@ -47,7 +47,7 @@ class _AccessRepository implements AccessRepository {
       email: null,
       isSuperAdmin: false,
       roles: const [],
-      permissions: {Permissions.catalog.manage},
+      permissions: {Permissions.masterData.manage},
       branches: const [
         AccessBranch(
           id: 1,

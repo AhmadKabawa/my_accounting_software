@@ -16,11 +16,19 @@ void main() {
   });
 
   test('every lookup kind maps to one quick-create kind', () {
-    final mapped = <QuickCreateKind>{
-      for (final kind in CatalogLookupKind.values)
-        QuickAddCoordinator.quickCreateKindFor(kind),
-    };
+    final mapped = CatalogLookupKind.values
+        .map(QuickAddCoordinator.quickCreateKindFor)
+        .whereType<QuickCreateKind>()
+        .toSet();
 
     expect(mapped, QuickCreateKind.values.toSet());
+    expect(
+      QuickAddCoordinator.quickCreateKindFor(CatalogLookupKind.sizeGroups),
+      isNull,
+    );
+    expect(
+      QuickAddCoordinator.quickCreateKindFor(CatalogLookupKind.sizes),
+      isNull,
+    );
   });
 }

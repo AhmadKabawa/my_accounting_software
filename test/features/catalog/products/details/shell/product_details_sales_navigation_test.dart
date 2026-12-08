@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_sales_navigation.dart';
+import '../../../../../helpers/localized_app.dart';
+
+void main() {
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    testWidgets('sales navigation opens barcodes and reflects selection ($locale)', (
+      tester,
+    ) async {
+      useTranslations(locale);
+      ProductDetailsLocation? selected;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: locale,
+          home: Scaffold(
+            body: ProductDetailsSalesNavigation(
+              selected: const ProductDetailsLocation(
+                tab: ProductDetailsTab.variants,
+              ),
+              onSelected: (location) => selected = location,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(ChoiceChip), findsNWidgets(2));
+      await tester.tap(find.byType(ChoiceChip).last);
+      await tester.pump();
+
+      expect(
+        selected,
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.barcodes,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+}
