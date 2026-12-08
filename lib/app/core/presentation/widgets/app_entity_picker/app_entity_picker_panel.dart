@@ -58,22 +58,6 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   int _keyboardIndex = -1;
   double? _reportedPreferredHeight;
   bool? _reportedQuickAddVisibility;
-  int _diagnosticFrame = 0;
-  final GlobalKey _diagnosticHeaderKey = GlobalKey();
-  final GlobalKey _diagnosticToolbarKey = GlobalKey();
-  final GlobalKey _diagnosticFiltersKey = GlobalKey();
-  final GlobalKey _diagnosticSelectionKey = GlobalKey();
-  final GlobalKey _diagnosticFooterKey = GlobalKey();
-  final GlobalKey _diagnosticBodyKey = GlobalKey();
-
-  String _diagnosticSize(GlobalKey key) {
-    final object = key.currentContext?.findRenderObject();
-    if (object is RenderBox && object.attached && object.hasSize) {
-      return object.size.height.toStringAsFixed(1);
-    }
-    return 'unlaid';
-  }
-
   double preferredHeight(List<AppEntityOption<T>> all) {
     final rowCount = math.max(1, math.min(_keyboardOptions.length, 4));
     final compactLayout = context.ui.screen.isMobile;
@@ -182,64 +166,39 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         }
         return LayoutBuilder(
           builder: (context, constraints) {
-            final panelPadding = context.ui.spacing.md * 2;
-            final selectionHeight = AppComponentSize.medium.of(context) * 2;
-            final overflow = math.max(
-              0.0,
-              preferredHeight(all) - constraints.maxHeight - panelPadding,
-            );
-            final maxSelectionHeight = math.max(
-              0.0,
-              selectionHeight - overflow,
-            );
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              final root = context.findRenderObject();
-              final panelHeight = root is RenderBox && root.hasSize
-                  ? root.size.height.toStringAsFixed(1)
-                  : 'unlaid';
-              debugPrint(
-                '[ENTITY_PICKER_FRAME] frame=${++_diagnosticFrame} '
-                'panel=$panelHeight constraints=${constraints.maxHeight.toStringAsFixed(1)} '
-                'preferred=${nextPreferredHeight.toStringAsFixed(1)} '
-                'multi=$_multi filtersOpen=$_filtersOpen '
-                'activeFilters=$_activeFilterCount chips=${_filters.values.fold<int>(0, (n, values) => n + values.length)} '
-                'query="$_query" draft=${_draft.length} '
-                'header=${_diagnosticSize(_diagnosticHeaderKey)} '
-                'toolbar=${_diagnosticSize(_diagnosticToolbarKey)} '
-                'filters=${_diagnosticSize(_diagnosticFiltersKey)} '
-                'selection=${_diagnosticSize(_diagnosticSelectionKey)} '
-                'footer=${_diagnosticSize(_diagnosticFooterKey)} '
-                'body=${_diagnosticSize(_diagnosticBodyKey)}',
-              );
-            });
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                KeyedSubtree(key: _diagnosticHeaderKey, child: _header()),
-                KeyedSubtree(key: _diagnosticToolbarKey, child: _toolbar()),
-                if (_filtersOpen)
-                  KeyedSubtree(
-                    key: _diagnosticFiltersKey,
-                    child: _filtersSection(),
-                  ),
-                if (_multi)
-                  KeyedSubtree(
-                    key: _diagnosticSelectionKey,
-                    child: _selectionBar(
-                      all,
-                      visible,
-                      maxSelectionHeight: maxSelectionHeight,
-                    ),
-                  ),
+                _header(),
+                _toolbar(),
                 Expanded(
-                  child: KeyedSubtree(
-                    key: _diagnosticBodyKey,
-                    child: _body(all, visible),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_filtersOpen)
+                        Flexible(
+                          flex: 1,
+                          fit: FlexFit.loose,
+                          child: SingleChildScrollView(
+                            child: _filtersSection(),
+                          ),
+                        ),
+                      if (_multi)
+                        Flexible(
+                          flex: 1,
+                          fit: FlexFit.loose,
+                          child: SingleChildScrollView(
+                            child: _selectionBar(all, visible),
+                          ),
+                        ),
+                      Expanded(
+                        flex: 2,
+                        child: _body(all, visible),
+                      ),
+                    ],
                   ),
                 ),
-                if (_multi)
-                  KeyedSubtree(key: _diagnosticFooterKey, child: _footer()),
+                if (_multi) _footer(),
               ],
             );
           },
@@ -418,9 +377,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _selectionBar(
     List<AppEntityOption<T>> all,
-    List<AppEntityOption<T>> visible, {
-    required double maxSelectionHeight,
-  }) {
+    List<AppEntityOption<T>> visible,
+  ) {
     final scheme = context.ui.theme.colors;
     final max = _picker.maxSelected;
     final remaining = max == null
@@ -482,25 +440,20 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             ],
           ),
         if (_draft.isNotEmpty)
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxSelectionHeight),
-            child: SingleChildScrollView(
-              child: Wrap(
-                spacing: context.ui.spacing.xs,
-                runSpacing: context.ui.spacing.xs,
-                children: [
-                  for (final v in _draft)
-                    InputChip(
-                      label: Text(
-                        _findOption(v, all)?.label ??
-                            _picker.unknownItemLabel ??
-                            CommonKeys.noValue.tr(context: context),
-                      ),
-                      onDeleted: () => _removeDraft(v),
-                    ),
-                ],
-              ),
-            ),
+          Wrap(
+            spacing: context.ui.spacing.xs,
+            runSpacing: context.ui.spacing.xs,
+            children: [
+              for (final v in _draft)
+                InputChip(
+                  label: Text(
+                    _findOption(v, all)?.label ??
+                        _picker.unknownItemLabel ??
+                        CommonKeys.noValue.tr(context: context),
+                  ),
+                  onDeleted: () => _removeDraft(v),
+                ),
+            ],
           ),
         SizedBox(height: context.ui.spacing.sm),
       ],
