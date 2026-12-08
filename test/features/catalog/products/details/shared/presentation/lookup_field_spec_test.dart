@@ -44,4 +44,9 @@ void main() {
       ProductBasicKeys.quickAddGenderLabel,
     );
   });
+
+  test('color and unit specs use catalog lookup kinds', () {
+    expect(LookupFieldSpecs.color.kind, CatalogLookupKind.colors);
+    expect(LookupFieldSpecs.unit.kind, CatalogLookupKind.units);
+  });
 }

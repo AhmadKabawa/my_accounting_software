@@ -45,6 +45,8 @@ enum ProductBasicKeys implements AppKey {
     ar: 'الوصف يتجاوز الحد المسموح وهو 2000 حرف.',
     en: 'Description exceeds the 2000-character limit.',
   ),
+  colorLabel(ar: 'اللون', en: 'Color'),
+  unitLabel(ar: 'الوحدة', en: 'Unit'),
   slugLabel(ar: 'الرابط المختصر', en: 'Slug'),
   authenticityLabel(ar: 'حالة الأصالة', en: 'Authenticity'),
   original(ar: 'أصلي', en: 'Original'),
