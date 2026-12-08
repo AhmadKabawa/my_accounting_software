@@ -89,7 +89,9 @@ void main() {
 
   Future<void> pumpDescription(WidgetTester tester) async {
     await tester.pumpWidget(
-      buildTestApp(home: ProductDescriptionBlock(scope: scope)),
+      buildTestApp(
+        home: Scaffold(body: ProductDescriptionBlock(scope: scope)),
+      ),
     );
     await tester.pumpAndSettle();
   }
