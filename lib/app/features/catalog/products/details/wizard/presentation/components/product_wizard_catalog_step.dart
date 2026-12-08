@@ -77,14 +77,9 @@ class ProductWizardCatalogStep extends StatelessWidget {
               LookupPickerField(
                 spec: LookupFieldSpecs.category.copyWith(
                   optionBuilder: (item) {
-                    final parent = item.parentId == null
-                        ? null
-                        : categoryOptions[item.parentId];
                     return AppEntityOption<int>(
                       value: item.id,
-                      label: parent == null
-                          ? _categoryPath(item, categoryOptions)
-                          : _categoryPath(item, categoryOptions),
+                      label: _categoryPath(item, categoryOptions),
                       code: item.code,
                       data: {'parentId': item.parentId},
                     );
