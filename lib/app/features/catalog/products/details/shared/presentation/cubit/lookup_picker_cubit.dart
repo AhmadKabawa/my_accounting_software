@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
@@ -98,7 +99,7 @@ class LookupPickerCubit extends Cubit<LookupPickerState> {
   /// Debounced entry point for text fields that do not debounce themselves.
   void search(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () {
+    _debounce = Timer(AppEntityPickerTokens.searchDebounce, () {
       applyQuery(search: value, replaceFilters: false);
     });
   }
