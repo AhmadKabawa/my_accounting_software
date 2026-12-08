@@ -61,7 +61,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   double preferredHeight(List<AppEntityOption<T>> all) {
     final rowCount = math.max(1, math.min(_keyboardOptions.length, 4));
-    final chromeRows = _multi ? 4 : 3;
+    final compactLayout = context.ui.screen.isMobile;
+    final chromeRows =
+        1 +
+        (compactLayout ? 2 : 1) +
+        (_multi ? (compactLayout ? 2 : 1) + 1 : 0);
     final largeHeight = AppComponentSize.large.of(context);
     final mediumHeight = AppComponentSize.medium.of(context);
     final chromeHeight =
@@ -605,7 +609,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _addNewRow(String name) {
     return ListTile(
+      dense: true,
       minTileHeight: AppComponentSize.medium.of(context),
+      minVerticalPadding: 0,
       leading: const AppIcon(AppIcons.add),
       title: Text('${_picker.quickAdd!.label}: $name'),
       enabled: _picker.quickAdd!.enabled,

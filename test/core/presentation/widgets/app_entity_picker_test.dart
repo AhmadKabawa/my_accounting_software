@@ -1439,8 +1439,16 @@ void main() {
             expect(row, findsOneWidget);
             expect(list, findsOneWidget);
             expect(
+              tester.getSize(row).height,
+              lessThanOrEqualTo(AppComponentSize.medium.of(
+                tester.element(row),
+              )),
+              reason: 'The pinned quick-add row must honor the medium size token.',
+            );
+            expect(
               tester.getSize(list).height,
               greaterThan(tester.getSize(row).height),
+              reason: 'The responsive panel must reserve a usable list viewport.',
             );
             final hit = tester.hitTestOnBinding(tester.getCenter(row));
             final rowRenderObject = tester.renderObject(row);
