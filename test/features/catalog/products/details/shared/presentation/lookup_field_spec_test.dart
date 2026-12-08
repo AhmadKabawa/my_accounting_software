@@ -77,7 +77,9 @@ void main() {
     }
   });
 
-  test('unit, age group and tag capabilities do not expose code filtering or sorting', () {
+  test(
+    'unit, age group and tag capabilities do not expose code filtering or sorting',
+    () {
     for (final kind in [
       CatalogLookupKind.units,
       CatalogLookupKind.ageGroups,
@@ -86,5 +88,6 @@ void main() {
       expect(kind.capabilities.supportsCodeFilter, isFalse);
       expect(kind.capabilities.supportsSortByCode, isFalse);
     }
-  });
+    },
+  );
 }
