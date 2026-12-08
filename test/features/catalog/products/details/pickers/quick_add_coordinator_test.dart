@@ -77,7 +77,7 @@ Future<void> _grantMasterDataPermission() async {
 }
 
 void main() {
-  test('maps every simple lookup kind to the shared Core launcher', () async {
+  test('maps only lookup kinds with a complete editor to the shared Core launcher', () async {
     final launched = <QuickCreateKind>[];
     final coordinator = QuickAddCoordinator(
       canManage: true,
@@ -98,14 +98,6 @@ void main() {
       QuickCreateKind.gender,
       QuickCreateKind.color,
       QuickCreateKind.unit,
-      QuickCreateKind.ageGroup,
-      QuickCreateKind.season,
-      QuickCreateKind.collection,
-      QuickCreateKind.sport,
-      QuickCreateKind.tag,
-      QuickCreateKind.material,
-      QuickCreateKind.fabricType,
-      QuickCreateKind.careInstruction,
     ]);
   });
 
