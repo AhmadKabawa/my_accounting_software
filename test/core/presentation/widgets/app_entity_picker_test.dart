@@ -1334,8 +1334,9 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Created');
     await tester.pumpAndSettle();
     final addCreatedLabel = find.text('Add entity: Created');
-    await tester.ensureVisible(addCreatedLabel);
-    await tester.pumpAndSettle();
+    // The desktop overlay is not a descendant of the page scrollable. Calling
+    // ensureVisible here can scroll the underlying route and invalidate the
+    // OverlayPortal hit-test target; tap the already visible suggestion itself.
     await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
     expect(find.text('Add entity: Created'), findsNothing);
