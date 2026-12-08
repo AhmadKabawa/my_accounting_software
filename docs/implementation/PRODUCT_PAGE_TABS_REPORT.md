@@ -5,50 +5,64 @@
 - الفرع: `feat/catalog-stream-2`
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- Final SHA: يثبت عند إغلاق هذا الفرع.
-- Draft PR: سيضاف بعد اكتمال مراجعة الفرع.
+- Merge commit من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c`
+- Final SHA: يثبت عند إغلاق Phase C.
+- Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
-- حالة بوابة المزامنة: **BLOCKED**؛ لم يبدأ تنفيذ أي تغيير يعتمد على قالب Executor 1.
+- CI للفرع عند آخر تحديث: [Flutter CI #5672](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984410928) — قيد الانتظار على SHA `61bbdd007f1f426dd3dcf84afab12d93b15c7531`. تشغيل لاحق على SHA أحدث يُسجل في إغلاق المهمة.
 
 ## 2. بوابة المزامنة مع Executor 1
 
-- الفرع المفحوص: `feat/picker-template-stream-1`، HEAD عند الفحص `121d8103f1da1792411529781412c9e1b667665f`.
-- وُجد commit مؤهل بعنوان `feat(picker): add shared color and unit lookup specs`، SHA `21c322a38e15eb831bd3f32ee46d29f69a92fe33`.
-- CI لهذا الـSHA: [Flutter CI #5566](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47978960278) — **failure**.
-- تقرير Executor 1 الحالي يذكر صراحة أنه لم تُسجل نتيجة CI على الفرع، ولا يربط نتيجة تشغيل ناجح بالـSHA النهائي.
-- لذلك لم أدمج `feat/picker-template-stream-1` ولم أبدأ أي تغيير في product type picker أو الحقول المملوكة لـExecutor 1.
-- لا يوجد تعارض دمج؛ لم تبدأ عملية merge.
+- HEAD الذي جرى فحصه ودمجه من `feat/picker-template-stream-1`: `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed`.
+- وُجدت commits مؤهلة تبدأ بـ`feat(picker)` و`refactor(picker)`، ومنها `21c322a38e15eb831bd3f32ee46d29f69a92fe33`.
+- أحدث تشغيل CI مسجل في تقرير Executor 1: [Flutter CI #5661](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599)، على HEAD `5271df1`. فحص الوظائف أظهر Analyze ناجحاً، وخمسة shards كانت قيد التنفيذ عند الفحص؛ لم تثبت نتيجة خضراء نهائية.
+- دُمج HEAD كـmerge commit مستقل `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` في فرعنا، بعد مقارنة تغييرات الفرعين. لم يوجد أي ملف متداخل بين تغييرات Executor 1 وتغييرات هذا الفرع، ولم تُسجل تعارضات.
+- تم احترام ملكية Executor 1: لم تُعدّل ملفات Core أو shared أو colors أو sizes أو wizard أو basic sections.
 
-## 3. حالة العناصر غير المعتمدة على Picker
+## 3. حالة العناصر
 
-| العنصر | الحالة | نتيجة فحص المصدر والاختبارات |
+| العنصر | الحالة | التنفيذ والاختبارات |
 |---|---|---|
-| وصف المنتج | PARTIAL | الحقل موجود في `descriptive/presentation/sections/product_blocks.dart`، حد 2000 عبر LengthLimitingTextInputFormatter، عداد حي، واتجاه RTL/LTR؛ `products.description` موثق كموجود. لا توجد حزمة اختبارات مستقلة كاملة للحالات الخمس المطلوبة ولا CI أخضر لهذا الفرع |
-| الخصائص | PARTIAL | قسم `ProductAttributesSection` يحمّل تعريفات النوع والقيم والخيارات، يطبق required validation ويبني payload؛ توجد اختبارات للقسم والحمولة. يلزم إكمال/إثبات type-change وempty-type behavior وتشغيل CI |
-| مولد SKU | PARTIAL — يحتاج إصلاح | المولد الحالي `ProductSkuGenerator` يستخدم fallback ثابتاً `X` لكل جزء، ويضيف الفواصل دائماً. واجهة المعاينة الحالية تدخل اللون والمقاس يدوياً، ولا تحفظ override يدوي عند تغيير اللون/المقاس، ولا تعرض slug في Advanced. الاختبار الحالي يغطي تركيباً واحداً و`X-X-X` فقط؛ لا يحقق العقد المطلوب |
-| قائمة الباركود | NOT_DONE | مجلد `details/barcodes` يحتوي README/DI/Localization/placeholder فقط؛ لا توجد Data/Domain/Repository/Cubit أو قائمة فعلية ولا اختبارات التكرار/حل الباركودين لنفس product id |
-| تبويب نوع المنتج | NOT_DONE | يعتمد على lookup picker؛ بوابة Executor 1 لم تجتز التحقق. لم يتم تعديل basic section أو إنشاء تبويب بديل |
-| ترتيب التبويبات والحفاظ على التعديلات | NOT_DONE | لم يُعدّل ترتيب التبويبات أو الحارس؛ لا يُنشأ حارس جديد. يلزم التحقق بعد استكمال التبويبات والبوابة |
+| الوصف | PARTIAL | الحقل موجود ومربوط بـProductHeaderSection، حد 2000 مع عداد حي واتجاه RTL/LTR. أضيفت خمسة Widget tests: فارغ، 2000، منع 2001، payload، تحميل القيمة. CI لم يثبت بعد |
+| الخصائص | PARTIAL | تمت إضافة مسح للقيم غير المنتمية لتعريفات النوع الحالي، وتفريغ الحالة عند typeId فارغ/صفر. أضيفت اختبارات empty type وtype switch، مع اختبار payload والتحقق المطلوب الموجود. CI مطلوب |
+| نوع المنتج | PARTIAL | أضيف `ProductTypeBlock` يستخدم `LookupSinglePickerField` و`LookupFieldSpecs.productType`، ويحافظ على confirmation dialog وسبب typeLocked. لم يُربط كـtab لأن تسجيله يتطلب تعديل enum/registry خارج ملكية Phase C |
+| مولد SKU | PARTIAL | أزيل fallback `X`، وتُتخطى الأجزاء الفارغة دون فواصل زائدة. يستمد color code من اللون المحدد وsize code من المقاس المحدد في Cubit state، لا يستدعي picker مباشرة. أضيف `ProductSkuDraft` لحفظ manual override عند تغير الأجزاء، وقسم Advanced لعرض slug. اختبارات التوليد والفراغات والـoverride أضيفت؛ CI مطلوب |
+| الباركود | PARTIAL | أضيف `ProductBarcodesSection` لقراءة variants ثم barcodes وربطها بـvariant_id، مع إضافة factory barcode، وطلب internal barcode عبر B-57، ومنع التكرار، والتعطيل عبر is_active=false، وبناء payload. أضيف fake-client test للتحقق أن factory وinternal يعودان إلى variant/product نفسه. واجهة القائمة لم تُربط بعد |
+| ترتيب التبويبات والحفاظ على التعديلات | NOT_DONE | يحتاج تعديل ProductDetailsTab والـblock registry والحارس/التنقل؛ هذه الملفات خارج ملكية Phase C المحددة. لم يُنشأ unsaved-changes guard جديد |
 
-## 4. فحص المخطط
+## 4. فحص المخطط والباركود
 
-- وصف المنتج موجود في `products.description` وفق سجل القرار R14؛ لم تُنشأ migration.
-- لا migration جديدة أُنشئت أو طُبقت.
-- مجلد الباركود الحالي لا يثبت وحده شكل schema أو دعم تعدد الباركودات؛ لم أضف عمود نوع أو علاقة بوحدة تغليف.
+- `products.description` موجود؛ لم تُنشأ migration للوصف.
+- جدول `barcodes` مرتبط بـ`product_variants.variant_id`، ويدعم عدة factory barcodes للمتغير، وباركود internal فعالاً واحداً لكل متغير.
+- `barcode_type` موجود بالفعل ويمثل symbology؛ لذلك لم تُضف migration أو عمود نوع جديد.
+- لا توجد علاقة بين barcode ووحدة تغليف، ولم يُضف أي ربط بالعبوة.
+- uniqueness على `barcodes.barcode` على مستوى النظام، وتُجرى المطابقة المحلية على كامل قائمة المنتج قبل الحفظ.
+- لم تُطبق أي migration.
 
-## 5. Pending migrations
+## 5. القرارات R33–R39
 
-- لا توجد migrations جديدة من هذا الفرع.
-- لا توجد migrations طُبقت.
+- **R33 — حد الوصف:** 2000 حرف، مع عداد حي وRTL-safe.
+- **R34 — migration مفقودة:** تكتب كملف جديد فقط ولا تطبق؛ لم تظهر حاجة migration في هذا التنفيذ.
+- **R35 — نوع الباركود:** لا يضاف عمود؛ `barcode_type` موجود في schema ويدعم تعدد factory barcodes.
+- **R36 — بوابة المزامنة:** تم دمج HEAD المسجل من Executor 1 بعد فحص عدم تداخل الملفات. لا يُعلن نجاح الاختبارات قبل CI أخضر.
+- **R37 — تعارض التنفيذ:** لم يظهر تعارض في الدمج؛ تم الحفاظ على تنفيذ المواصفة الحالي.
+- **R38 — تحقق Runtime:** `NOT_VERIFIED_RUNTIME`؛ لا توجد جلسة تشغيل Flutter محلية.
+- **R39 — تكامل التبويبات:** لا يغيّر هذا المسار ملفات shared أو shell/registry خارج الملكية. يُسلّم wiring المطلوب للمسار المالك بدلاً من تعديلها من هذا الفرع.
 
-## 6. Requests for other streams
+## 6. Pending migrations
 
-1. Executor 1: استكمال تقرير القالب مع SHA نهائي وCI run مسجل في التقرير، ومعالجة فشل CI #5566 قبل طلب الدمج.
-2. Executor 1: إبلاغ هذا المسار عند وجود commit مؤهل جديد ونتيجة CI مرتبطة به؛ لن أستهلك تغييرات picker قبل ذلك.
+- لا توجد migrations جديدة.
+- لا توجد migrations مطبقة.
 
-## 7. الفجوات المعروفة
+## 7. Requests for other streams
 
-- لم تُنفذ أو تُشغّل Flutter format/analyze/tests محلياً.
-- لا يصح تصنيف أي عنصر Phase C على أنه DONE دون CI أخضر يغطيه على SHA النهائي.
-- SKU وBarcode وProduct type tab تبقى عناصر عمل فعلية وليست مجرد فجوات توثيقية.
-- لا يوجد تحقق Runtime أو REST/JWT في هذا الفرع.
+1. يلزم تمرير `ProductDetailsScope` إلى `BarcodesBlock` من builder الحالي في `lib/app/features/catalog/products/di/product_details_blocks_di.dart` (حالياً builder ينشئ `const BarcodesBlock()`). الملف خارج ملكية Phase C؛ لذلك أضيفت طبقة البيانات والـpayload والاختبارات دون تعديل registry.
+2. يلزم إضافة Product Type tab إلى `ProductDetailsTab` وترتيب التنقل، وتسجيل `ProductTypeBlock` في `product_details_blocks_di.dart`. تعريف enum داخل `details/shared` خارج ملكية Phase C؛ لم أعدّل هذا المسار.
+3. بعد wiring، يجب التأكد أن وجود product type field في BasicInfoBlock لا يؤدي إلى تكرار غير مقصود، وأن كلا المدخلين يشتركان في نفس `ProductHeaderSection`.
+
+## 8. الفجوات المعروفة
+
+- لم تُشغّل Flutter format/analyze/tests محلياً؛ لا توجد بيئة Flutter محلية.
+- لا يصنف أي عنصر DONE قبل CI أخضر على SHA نهائي يغطي الاختبارات الجديدة.
+- واجهة الباركود وتسجيل تبويب نوع المنتج ما زالا يحتاجان wiring في ملفات خارج ملكية هذا المنفذ.
+- لا يوجد تحقق REST/JWT أو Runtime؛ نتائج الاختبارات لا تثبت صلاحيات قاعدة البيانات.
