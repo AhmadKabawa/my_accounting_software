@@ -1333,15 +1333,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Created');
     await tester.pumpAndSettle();
-    final addCreatedRow = find.ancestor(
-      of: find.text('Add entity: Created'),
-      matching: find.byType(ListTile),
+    final addCreatedLabel = find.text('Add entity: Created');
+    await tester.ensureVisible(addCreatedLabel);
+    await tester.pumpAndSettle();
+    await tester.tap(addCreatedLabel);
+    await tester.pumpAndSettle();
+    expect(find.byType(InputChip), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(InputChip),
+        matching: find.text('Created'),
+      ),
+      findsOneWidget,
     );
-    await tester.ensureVisible(find.text('Add entity: Created'));
-    await tester.pumpAndSettle();
-    await tester.tap(addCreatedRow);
-    await tester.pumpAndSettle();
-    expect(find.text('2 Selected'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(selected, [1, 2]);
