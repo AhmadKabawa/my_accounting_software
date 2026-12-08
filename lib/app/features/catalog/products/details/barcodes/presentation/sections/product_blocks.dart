@@ -93,7 +93,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               InlineBanner(
-                messageKey: ProductBarcodesKeys.barcodesDescription,
+                messageKey: ProductBarcodesKeys.loadFailed,
                 variant: InlineBannerVariant.error,
               ),
               Align(
@@ -145,9 +145,11 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                       ),
                       SizedBox(width: context.ui.spacing.xs),
                       AppText.raw(entry.barcodeType),
+                      if (!entry.isActive)
+                        AppText(ProductBarcodesKeys.inactiveBarcode, type: AppTextType.bodySmall),
                       if (!widget.scope!.readOnly)
                         AppButton(
-                          ProductBarcodesKeys.retry,
+                          ProductBarcodesKeys.deactivateBarcode,
                           size: AppButtonSize.small,
                           variant: AppButtonVariant.text,
                           onPressed: entry.isActive
