@@ -1333,13 +1333,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Created');
     await tester.pumpAndSettle();
-    final addCreatedRow = find.ancestor(
-      of: find.text('Add entity: Created'),
-      matching: find.byType(ListTile),
-    );
-    await tester.ensureVisible(find.text('Add entity: Created'));
+    final addCreatedLabel = find.text('Add entity: Created');
+    await tester.ensureVisible(addCreatedLabel);
     await tester.pumpAndSettle();
-    await tester.tap(addCreatedRow);
+    // Tap the visible label rather than the ListTile center: the row can be
+    // partially clipped by the anchored panel at this viewport size.
+    await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
     expect(find.text('2 Selected'), findsOneWidget);
     await tester.tap(find.text('Done'));
