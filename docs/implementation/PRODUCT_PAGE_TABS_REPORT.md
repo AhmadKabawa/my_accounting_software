@@ -6,10 +6,10 @@
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
 - Merge commits من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` ثم `9408c51cf30221d379d1ce0ebf381bf9a7f094ba` (أحدث HEAD `03ce8f87360cfd6418db4041cfd511d82130a95d`).
-- Final code/test SHA: `d7501b6677ad2f57c36d05bfc435968e6899047e`.
+- Final code/test SHA بعد إصلاحات مراجعة CI: `d3e883ff72bf493ad31d8a0e655ba75e38b44927`.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
-- CI للفرع: [Flutter CI #5789](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986996118) — قيد الانتظار على SHA `d7501b6677ad2f57c36d05bfc435968e6899047e`.
+- آخر CI متاح وقت تحديث التقرير: [Flutter CI #47987107786](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47987107786) على SHA `678b3c1c8a3221710481bc042462651a16cf297e`؛ انتهى بالفشل. أُصلحت أخطاء هذا المسار بعده، لكن لم يظهر تشغيل CI جديد على SHA النهائي بعد.
 
 ## 2. بوابة المزامنة مع Executor 1
 
@@ -71,3 +71,13 @@
 - لا يصنف أي عنصر DONE قبل CI أخضر على SHA نهائي يغطي الاختبارات الجديدة.
 - واجهة الباركود وتسجيل تبويب نوع المنتج ما زالا يحتاجان wiring في ملفات خارج ملكية هذا المنفذ.
 - لا يوجد تحقق REST/JWT أو Runtime؛ نتائج الاختبارات لا تثبت صلاحيات قاعدة البيانات.
+
+
+## 9. مراجعة CI والإصلاحات اللاحقة
+
+- فشل Analyze وبدأت جميع shards على SHA `678b3c1`. أخطاء التجميع في اختبار الوصف كانت بسبب تعريف getter محلي غير صالح ومراجع لم تستدعِ accessor؛ أُصلحت في commitين منفصلين: `2b5f0386d566db5a3e3d00ad390b297bdb195d5b` و`825b293d747eff57252846d941466c08a2dba65d`.
+- كشف CI أيضاً مخالفة حدود الملكية: ProductTypeBlock استورد Basic owner مباشرة؛ أُعيد تصميمه كواجهة تستقبل الحالة والتحديث عبر callback وتستخدم shared contracts فقط (`5fe0b41f7352a27782c000f5b34731086b81c782`).
+- كشف CI مفتاح ترجمة غير مسجل؛ أزيل enum `ProductTypeKeys` غير المسجل وأعيد استخدام `ProductBasicKeys` المشتركة والمسجلة (`b28db11653d5f98c0643c50976cdd23b124ef896`).
+- تجاوز ملف الخصائص حد 250 سطراً؛ نُقلت نماذج `AttributeDefinition` و`AttributeOption` إلى `attribute_value_models.dart` مع الحفاظ على exports، وأصبح الملف 248 سطراً (`fcd0c5c9cd56e62f1c7ce60117e98f613dceaa1f`, `51c0348c251d0a2240a08591eec8141344697715`, `d3e883ff72bf493ad31d8a0e655ba75e38b44927`).
+- إخفاقات CI الأخرى في SHA القديم خارج ملكية Phase C وتُسلم للمالكين: `app_entity_picker_test.dart` (لا يظهر `2 Selected`)، `product_color_composer_widget_test.dart` (2 tooltips بدلاً من 3)، و`basic_brand_field_test.dart` (`Bad state: No element` في اختبار resize).
+- لم أعدّل Core أو colors أو basic أو architecture tests. لم يُثبت نجاح الإصلاحات بعد؛ يلزم CI أخضر على HEAD النهائي.
