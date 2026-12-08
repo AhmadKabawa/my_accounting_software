@@ -349,7 +349,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                 SizedBox(height: context.ui.spacing.xs),
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final maxLabelWidth = constraints.maxWidth * 0.75;
+                    final maxLabelWidth = math.max(
+                      0.0,
+                      constraints.maxWidth - context.ui.spacing.xl * 2,
+                    );
                     return Wrap(
                       spacing: context.ui.spacing.sm,
                       runSpacing: context.ui.spacing.sm,
