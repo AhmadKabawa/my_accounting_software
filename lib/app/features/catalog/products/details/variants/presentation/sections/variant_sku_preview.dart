@@ -86,7 +86,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
           labelKey: ProductVariantsKeys.sizeCode,
           hideLabel: true,
           textDirection: TextDirection.ltr,
-          onChanged: (_) => setState(() => _manual.text = _preview),
+          onChanged: (_) => _refreshGeneratedSku(),
         ),
         SizedBox(height: context.ui.spacing.md),
         AppText.raw(_preview, type: AppTextType.titleMedium),
