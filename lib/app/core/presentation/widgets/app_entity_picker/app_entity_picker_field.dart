@@ -546,8 +546,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           }
           final suggestedOpenBelow =
               spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
-          final openBelow = _panelOpenBelow ?? suggestedOpenBelow;
-          _panelOpenBelow ??= openBelow;
+          // Re-evaluate the side when the measured preferred height changes.
+          // The initial estimate can fit below the anchor, while expanded filters
+          // or quick-add later require the larger space above it.
+          final openBelow = suggestedOpenBelow;
+          _panelOpenBelow = openBelow;
           final availableHeight = math.max(
             0.0,
             openBelow ? spaceBelow : spaceAbove,
