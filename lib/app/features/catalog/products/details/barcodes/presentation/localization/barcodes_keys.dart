@@ -21,7 +21,12 @@ enum ProductBarcodesKeys implements AppKey {
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   loadFailed(ar: 'تعذر تحميل باركودات المنتج.', en: 'Could not load product barcodes.'),
   deactivateBarcode(ar: 'إيقاف', en: 'Deactivate'),
-  inactiveBarcode(ar: 'متوقف', en: 'Inactive');
+  inactiveBarcode(ar: 'متوقف', en: 'Inactive'),
+  pendingGeneration(
+    ar: 'سيُولّد الباركود عند الحفظ.',
+    en: 'Barcode will be generated when saved.',
+  ),
+  invalidBarcode(ar: 'أدخل قيمة باركود صحيحة.', en: 'Enter a valid barcode value.');
 
   const ProductBarcodesKeys({required this.ar, required this.en});
   @override
