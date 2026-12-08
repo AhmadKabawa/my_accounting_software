@@ -90,6 +90,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
     final colors = [...?_colorsSection?.state.colors]
       ..sort((left, right) => left.sortOrder.compareTo(right.sortOrder));
     if (colors.isEmpty) return '';
+    final codes = <String>[];
     for (final part in colors.first.parts) {
       final components = [...part.components]
         ..sort((left, right) => left.sortOrder.compareTo(right.sortOrder));
@@ -98,9 +99,9 @@ class _VariantsBlockState extends State<VariantsBlock> {
           ? selected.first
           : (components.isEmpty ? null : components.first);
       final code = component?.code?.trim() ?? '';
-      if (code.isNotEmpty) return code;
+      if (code.isNotEmpty) codes.add(code);
     }
-    return '';
+    return codes.join('-');
   }
 
   String _readSizeCode() {
