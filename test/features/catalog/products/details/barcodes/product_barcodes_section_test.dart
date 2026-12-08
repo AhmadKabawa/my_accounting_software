@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -59,7 +60,9 @@ class _BarcodeApi extends FakeCatalogApiClient {
 }
 
 void main() {
-  test('factory and owner barcodes resolve through the same product variant', () async {
+  test(
+    'factory and owner barcodes resolve through the same product variant',
+    () async {
     final api = _BarcodeApi();
     final section = ProductBarcodesSection(productId: 91, api: api);
 
@@ -75,7 +78,8 @@ void main() {
       'factory',
       'internal',
     ]);
-  });
+    },
+  );
 
   test('duplicate barcode is blocked across the product', () async {
     final section = ProductBarcodesSection(
