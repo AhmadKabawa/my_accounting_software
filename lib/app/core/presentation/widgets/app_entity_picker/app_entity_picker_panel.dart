@@ -59,14 +59,21 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   double get preferredHeight {
     final rowCount = math.min(_keyboardOptions.length, 4);
     final chromeRows = _multi ? 4 : 3;
+    final largeHeight = AppComponentSize.large.of(context);
+    final mediumHeight = AppComponentSize.medium.of(context);
     final chromeHeight =
-        AppComponentSize.large.of(context) * chromeRows +
-        context.ui.spacing.md * 2;
-    final rowsHeight = AppComponentSize.medium.of(context) * rowCount;
+        largeHeight * chromeRows + context.ui.spacing.md * 2;
+    final rowsHeight = mediumHeight * rowCount;
     final selectedHeight = _multi && _draft.isNotEmpty
-        ? AppComponentSize.medium.of(context) * 2
+        ? mediumHeight * 2
         : 0.0;
-    return chromeHeight + rowsHeight + selectedHeight;
+    final filters = _picker.filters ?? <AppEntityFilter<T>>[];
+    final filtersHeight = _filtersOpen && filters.isNotEmpty
+        ? largeHeight * filters.length +
+              (_activeFilterCount > 0 ? mediumHeight : 0.0) +
+              context.ui.spacing.md
+        : 0.0;
+    return chromeHeight + rowsHeight + selectedHeight + filtersHeight;
   }
 
   AppEntityPicker<T> get _picker => widget.picker;
@@ -90,6 +97,23 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       if (s.id == id) return s;
     }
     return null;
+  }
+
+  /// Clears only the remote search term when the owning picker closes.
+  /// Active filters and sorting are intentionally retained.
+  void resetRemoteSearch() {
+    _debounce?.cancel();
+    _debounce = null;
+    if (_query.trim().isEmpty) return;
+
+    _query = '';
+    _searchController.clear();
+    if (_picker.onQueryChanged != null) {
+      _notifyRemoteQuery();
+    } else {
+      _picker.onSearchChanged?.call('');
+    }
+    if (mounted) setState(() => _visibleCache = null);
   }
 
   @override

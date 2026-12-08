@@ -18,19 +18,23 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_field.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import '../../../../support/fake_catalog_api_client.dart';
 import '../../../../../../helpers/localized_app.dart';
 
-LookupPickerCubit _cubit(FakeCatalogApiClient api) {
+LookupPickerCubit _cubit(
+  FakeCatalogApiClient api, {
+  CatalogLookupKind kind = CatalogLookupKind.brands,
+}) {
   final repository = CatalogLookupRepositoryImpl(
     CatalogLookupRemoteDataSourceImpl(api),
   );
   return LookupPickerCubit(
     searchLookup: SearchCatalogLookupUseCase(repository),
     getLookup: GetCatalogLookupUseCase(repository),
-    kind: CatalogLookupKind.brands,
+    kind: kind,
   );
 }
 
@@ -314,4 +318,121 @@ void main() {
       expect(pickers.every((picker) => !picker.canQuickAdd), isTrue);
     },
   );
+
+  testWidgets('brand picker close resets the real cubit to the first full page', (
+    tester,
+  ) async {
+    await sl.reset();
+    addTearDown(sl.reset);
+    setScreenSize(tester, const Size(900, 900));
+    final rows = List.generate(
+      25,
+      (index) => <String, dynamic>{
+        'id': index + 1,
+        'name': 'Brand ${index + 1}',
+        'slug': 'brand-${index + 1}',
+        'code': 'B${index + 1}',
+      },
+    );
+    final api = FakeCatalogApiClient()
+      ..rows = rows
+      ..totalCount = rows.length;
+    final cubit = _cubit(api);
+    addTearDown(cubit.close);
+    await cubit.load();
+    expect(cubit.state.items, hasLength(25));
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: LookupPickerField(
+            spec: LookupFieldSpecs.brand.copyWith(clearQuickAddLabelKey: true),
+            cubit: cubit,
+            value: const [],
+            readOnly: false,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Brand 2');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(cubit.state.query, 'Brand 2');
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(cubit.state.query, isEmpty);
+    expect(cubit.state.page, 1);
+    expect(cubit.state.items, hasLength(25));
+    expect(api.lastRequest.page, 1);
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, isEmpty);
+    expect(cubit.state.items, hasLength(25));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('categories picker close resets the real cubit to page one', (
+    tester,
+  ) async {
+    setScreenSize(tester, const Size(900, 900));
+    final rows = List.generate(
+      25,
+      (index) => <String, dynamic>{
+        'id': index + 1,
+        'name': 'Category ${index + 1}',
+        'slug': 'category-${index + 1}',
+        'code': 'C${index + 1}',
+        'parent_id': null,
+      },
+    );
+    final api = FakeCatalogApiClient()
+      ..rows = rows
+      ..totalCount = rows.length;
+    final cubit = _cubit(api, kind: CatalogLookupKind.categories);
+    addTearDown(cubit.close);
+    await cubit.load();
+    expect(cubit.state.items, hasLength(25));
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BasicCategoriesField(
+            cubit: cubit,
+            selectedIds: const {},
+            selectedNames: const {},
+            knownCategories: const [],
+            primaryCategoryId: null,
+            readOnly: false,
+            onChanged: (_, __) {},
+            onPrimaryChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Category 2');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(cubit.state.query, 'Category 2');
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(cubit.state.query, isEmpty);
+    expect(cubit.state.page, 1);
+    expect(cubit.state.items, hasLength(25));
+    expect(api.lastRequest.page, 1);
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, isEmpty);
+    expect(cubit.state.items, hasLength(25));
+    expect(tester.takeException(), isNull);
+  });
+
 }

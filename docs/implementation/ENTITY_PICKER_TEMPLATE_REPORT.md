@@ -190,3 +190,49 @@
 - أضيفت اختبارات Widget أولية للمحررات التسعة التي كانت تفتقر إلى تغطية سلوكية: country, gender, unit, age group, season, collection, material, fabric type, care instruction. تتحقق من تمرير الاسم وتقليم المسافات وعرضه في حقل الاسم.
 - اختبارات source contract وlauncher تغطي جميع الأنواع والـhandlers، واختبارات brand/color/sport/tag/category تحتفظ بتغطيتها السابقة.
 - هذه الإضافة تعالج فجوة غياب Widget tests التسعة؛ يبقى التحقق النهائي رهناً بنتيجة CI على الفرع النظيف، وأي فشل في تشغيل الاختبارات سيُصلح قبل الدمج.
+
+
+## إصلاح البحث والأخطاء
+
+### ما تغيّر على `fix/picker-search-reset`
+- أضيفت `resetRemoteSearch()` إلى `_AppEntityPanelState`: تلغي debounce دائماً، ولا ترسل تصفيراً إذا كان البحث فارغاً، وعند وجود بحث تصفّر النص وترسل `''` عبر `onQueryChanged` مع الفلاتر والترتيب الحاليين أو عبر `onSearchChanged` عند غياب callback الجديد.
+- أصبح `_closePanel` يستدعي تصفير البحث قبل إخفاء Overlay وقبل تنفيذ commit؛ وبذلك تمر مسارات الإغلاق التي تستخدم هذه الدالة من نقطة واحدة.
+- أضيف اختبار widget أساسي لمسار `onSearchChanged`: انتظار debounce، الإغلاق بزر X، إعادة الفتح بحقل فارغ، وعدم إرسال callback ثانٍ عند إغلاق بحث فارغ.
+- أعيدت كتابة حارس الاستخدام المباشر ليستخدم استثناءات بمسارات دقيقة وأسباب، ويتحقق من وجود كل ملف استثناء وبقاء `AppEntityPicker<` فيه، كما يفحص جميع ملفات Dart تحت details ويرفض أي استخدام غير مسجل.
+
+### تصحيح سجل PR #118
+- PR #118 بعنوان `test(picker): complete WP4 guard and CRUD consistency` دُمج فعلياً في `feat/entity-picker-template` بتاريخ 2026-12-07، بواقع 3 commits و3 ملفات: `docs/implementation/ENTITY_PICKER_TEMPLATE_REPORT.md` (+13)، و`docs/ui/selection-components.md` (+7/-5)، وإضافة `test/architecture/catalog_lookup_kind_consistency_test.dart` (+180).
+- لم يكن PR #118 ترحيلاً لحقول إضافية أو تغييراً في واجهات الإنتاج؛ كان تحديثاً توثيقياً واختبار اتساق أنواع الـlookup.
+
+### التحقق والقيود الحالية
+- لم أشغّل Flutter محلياً، ولا أملك في اتصال GitHub وحده بيئة Chrome debug تفاعلية لتشغيل سيناريو الماوس، أو مسح Console، أو التقاط أول stack trace، أو استخراج `flutter --version`. لذلك لا يوجد سبب جذري مثبت لأخطاء `geometry.dart:422` و`mouse_tracker.dart:199` ولا يجوز نسبة الإصلاح إلى `_buildOverlayPanel` دون stack trace.
+- لم تُضف بعد تغطية `onQueryChanged` مع حفظ الفلاتر والترتيب، ومسارات Escape والنقر الخارجي وbarrier والإغلاق بالتمرير، وحالة إلغاء debounce قبل انتهائه، واختباري التكامل مع Cubit حقيقي و`FakeCatalogApiClient` للماركة والتصنيفات.
+- قائمة الحارس الحالية تتضمن المسارات المباشرة التي تم التحقق منها أثناء مراجعة الملفات؛ يجب أن يثبت CI عدم وجود استخدام مباشر آخر غير مدرج قبل اعتمادها.
+- لم يُعتمد `flutter analyze` أو أي اختبار على أنه ناجح حتى تظهر نتائج GitHub Actions لهذا الفرع. حالة الهندسة والاختبارات غير المنفذة أعلاه **NOT_VERIFIED**.
+
+
+### استكمال التنفيذ (مراجعة الفرع بعد إنشاء PR #123)
+
+- اكتملت تغطية Core المطلوبة في الاختبارات: تصفير `onSearchChanged` عند الإغلاق بزر X وEscape والنقر الخارجي وbarrier الهاتف والاختيار المفرد وإلغاء/تأكيد الاختيار المتعدد والإغلاق عند تمرير الحقل خارج مجال العرض؛ والتحقق من إعادة الفتح بحقل فارغ وعدم إرسال callback إضافي عندما يكون البحث فارغاً.
+- أضيف اختبار `onQueryChanged` يثبت أن التصفير يرسل نصاً فارغاً مع الفلاتر والترتيب الحاليين، واختبار إغلاق قبل انتهاء debounce يثبت إلغاء النص المعلّق وعدم وصوله لاحقاً.
+- أضيف اختبارا تكامل باستخدام `LookupPickerCubit` حقيقي و`FakeCatalogApiClient`: الماركة عبر `LookupPickerField` والتصنيفات عبر `BasicCategoriesField`. يتحقق كلاهما من رجوع query إلى فارغ والصفحة إلى 1 وتحميل 25 نتيجة الصفحة الأولى بعد الإغلاق وإعادة الفتح.
+- جرى فحص ملفات Dart الـ161 تحت `details/` بحثاً عن `AppEntityPicker<`. الاستخدامات السبعة المباشرة هي: `basic/presentation/sections/basic_categories_field.dart`، `wizard/presentation/components/product_wizard_catalog_step.dart`، `colors/presentation/components/product_color_editor_component_fields.dart`، `colors/presentation/sections/product_color_reference_picker.dart`، `sizes/presentation/sections/sizes_group_picker.dart`، `sizes/presentation/sections/sizes_selected_group_card.dart`، و`shared/presentation/lookup_picker_field.dart`. لا يوجد استخدام مباشر في مجلدي attributes أو sheets ضمن هذا النطاق؛ لذلك لم تُضف استثناءات وهمية لهما.
+- أضيفت إلى `_buildOverlayPanel` حراسة موضعية: التحقق من `hasSize` و`attached` قبل قراءة القياسات، والتحقق من finite/non-negative للإحداثيات والأبعاد والقيود، وإرجاع `SizedBox.shrink()` عند القيود/الأبعاد الصفرية، واستبدال clamp غير الآمن بحساب حدود آمن عندما يكون الحد الأعلى أصغر من الهامش.
+- اختبار مؤشر الماوس يستخدم `TestPointer` من نوع mouse ويحرك المؤشر فوق الحقل واللوحة في شاشة ضيقة وداخل Scrollable، ثم يعيد الفتح ويتأكد من عدم وجود استثناء Widget-test.
+
+**حدود الإثبات:** لم يتوفر تشغيل Chrome debug تفاعلي أو `flutter --version` من GitHub connector. لذلك فإن إصلاح الهندسة مبني على العيب الحسابي/الهندسي الظاهر مباشرة في `_buildOverlayPanel` واختبار Widget؛ ولا أدّعي التقاط stack trace للمتصفح أو إثبات أن هذا هو ذات الاستثناء المسجل سابقاً. تبقى هذه النقطة **NOT_VERIFIED_RUNTIME** إلى أن يشغّل التطبيق فعلياً على Chrome debug.
+
+**حالة CI:** تُحدّث بعد آخر commit في PR #123؛ لا تُعلن أي نتيجة خضراء قبل قراءة تشغيلات GitHub Actions الفعلية.
+
+
+### تشخيص مسار التمرير ونتائج CI
+
+- كشف اختبار الإغلاق بالتمرير أن إعادة بناء الـOverlay كانت تحدث داخل `_handleAncestorScroll` قبل فحص ظهور الحقل. عند خروج الحقل من الـViewport، كان هذا التحديث قد يزيل لوحة المنتقي قبل استدعاء `_closePanel`؛ لذلك كان `_panelKey.currentState` فارغاً ولا يصل reset إلى الـCubit. عُدّل التسلسل في `app_entity_picker_field.dart:252-282`: يُفحص ظهور الحقل بعد الإطار أولاً، ويُنفّذ `_closePanel` بينما حالة اللوحة ما زالت متاحة، ولا يُعاد بناء اللوحة إلا إذا بقي الحقل ظاهراً. اختبار التمرير أصبح أخضر في CI بعد هذا الإصلاح.
+- حراسة الهندسة في `app_entity_picker_field.dart:466-550`: التحقق من `hasSize` وfinite/non-negative للـanchor والقيود والأبعاد، وإرجاع shrink للقيم الصفرية، واستخدام `safePosition` بدلاً من clamp ذي حد أعلى قد يقل عن الهامش.
+- تعديل ارتفاع اللوحة عند فتح الفلاتر في `app_entity_picker_panel.dart:71-76` حتى يستوعب صف الفلاتر وزر مسحها؛ كشف CI أن اللوحة كانت تقصر بمقدار 21px عند تفعيل الفلتر. لا يغيّر هذا منطق الفلاتر أو الترتيب، بل يمنع overflow في التخطيط.
+- شُغّل GitHub Actions على Flutter SDK المضبوط `3.38.1`. في التشغيل #5553 (`47948788649`) نجح `Analyze` وجميع shards الثلاثة للاختبارات و`CI gate`. نتيجة التحليل: 119 ملاحظة lint/info موجودة، دون أخطاء تحليل، والـjob أخضر.
+- أضيف بعد ذلك تحقق صريح من عدم صدور callback ثانٍ عند إعادة فتح المنتقي وإغلاقه وبحثه فارغ، حتى يشمل ذلك `onQueryChanged` أيضاً. لذلك يجب انتظار تشغيل CI الجديد على آخر SHA قبل اعتماد النتيجة النهائية.
+
+### ما لم يمكن إثباته من اتصال GitHub
+
+لم تتوفر جلسة Chrome debug تفاعلية لتشغيل التطبيق ومسح Console واستخراج أول stack trace، ولم ينفذ الأمر الحرفي `flutter --version` داخل job. المثبت هو أن CI استخدم Flutter SDK version `3.38.1`. لذلك لا أزعم أن استثناء `geometry.dart:422` أو `mouse_tracker.dart:199` تم التقاطه وإثبات سببه runtime؛ حراسة المصدر واختبار مؤشر الماوس ناجحان في Widget tests، أما مطابقة stack trace الأصلي فتبقى **NOT_VERIFIED_RUNTIME**.
