@@ -14,11 +14,13 @@ class SizeEditorDialog extends StatefulWidget {
     super.key,
     required this.sizeGroupId,
     this.size,
+    this.initialName,
     this.onCreated,
   });
 
   final int sizeGroupId;
   final CatalogSize? size;
+  final String? initialName;
   final ValueChanged<CatalogSize>? onCreated;
 
   @override
@@ -43,7 +45,7 @@ class _SizeEditorDialogState extends State<SizeEditorDialog> {
     _active = _initialActive;
     _fields = CrudEditorFields(
       initialValues: {
-        'name': size?.name ?? '',
+        'name': size?.name ?? widget.initialName?.trim() ?? '',
         'code': size?.code ?? '',
         'numericValue': size?.numericValue?.toString() ?? '',
         'sortOrder': (size?.sortOrder ?? 0).toString(),
