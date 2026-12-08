@@ -369,14 +369,8 @@ void main() {
 
     tester.view.physicalSize = const Size(1366, 900);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find
-          .ancestor(
-            of: find.byTooltip('Close'),
-            matching: find.byType(IconButton),
-          )
-          .first,
-    );
+    // AppIconButton owns the tooltip surface; it is not an IconButton.
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(panel, findsNothing);
   });
