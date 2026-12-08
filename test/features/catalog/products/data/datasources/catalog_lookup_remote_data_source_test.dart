@@ -26,6 +26,9 @@ void main() {
       final expectedSelect = switch (kind) {
         CatalogLookupKind.brands => 'id,name,slug',
         CatalogLookupKind.categories => 'id,name,slug,parent_id,sort_order',
+        CatalogLookupKind.sizeGroups => 'id,name,code,is_active',
+        CatalogLookupKind.sizes =>
+          'id,name,code,size_group_id,sort_order,is_active',
         CatalogLookupKind.colors => 'id,name,code,sort_order',
         CatalogLookupKind.units => 'id,name,symbol,unit_type',
         CatalogLookupKind.ageGroups => 'id,name,min_age,max_age,sort_order',
@@ -49,6 +52,7 @@ void main() {
         CatalogLookupKind.ageGroups ||
         CatalogLookupKind.sports ||
         CatalogLookupKind.careInstructions ||
+        CatalogLookupKind.sizes ||
         CatalogLookupKind.genders ||
         CatalogLookupKind.productTypes =>
           'sort_order.asc.nullslast,name.asc,id.asc',
@@ -109,11 +113,35 @@ void main() {
         _ => 'EX',
       };
       expect(item.code, expectedCode);
-      expect(item.parentId, kind == CatalogLookupKind.categories ? 7 : isNull);
+      expect(
+        item.parentId,
+        switch (kind) {
+          CatalogLookupKind.categories => 7,
+          CatalogLookupKind.sizes => 7,
+          _ => isNull,
+        },
+      );
       expect(item.sortOrder, 14);
+      expect(item.isActive, isTrue);
       expect(api.lastRequest.path, '/rest/v1/${kind.table}');
     });
   }
+
+  test('size lookups map size_group_id to the parent lookup field', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 12, 'name': 'Large', 'code': 'L', 'size_group_id': 7, 'sort_order': 2},
+      ];
+    final result = await CatalogLookupRemoteDataSourceImpl(
+      api,
+    ).getLookup(CatalogLookupKind.sizes);
+
+    final item = (result as ApiSuccess<List<CatalogLookup>>).data.single;
+    expect(api.lastRequest.path, '/rest/v1/sizes');
+    expect(api.lastRequest.query['select'], 'id,name,code,size_group_id,sort_order,is_active');
+    expect(item.parentId, 7);
+    expect(item.sortOrder, 2);
+  });
 
   test('brands use server pagination and escaped name/slug search', () async {
     final api = FakeCatalogApiClient()

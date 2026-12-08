@@ -5,6 +5,8 @@ enum CatalogLookupKind {
   brands('brands'),
   countries('countries'),
   categories('categories'),
+  sizeGroups('size_groups'),
+  sizes('sizes'),
   genders('genders'),
   colors('colors'),
   units('units'),
@@ -45,6 +47,19 @@ enum CatalogLookupKind {
       supportsSortByName: true,
       supportsSortByCode: true,
       supportsLevelFilter: true,
+    ),
+    CatalogLookupKind.sizeGroups => const LookupKindCapabilities(
+      serverPaged: false,
+      supportsCodeFilter: true,
+      supportsSortByName: true,
+      supportsSortByCode: true,
+    ),
+    CatalogLookupKind.sizes => const LookupKindCapabilities(
+      serverPaged: false,
+      supportsCodeFilter: true,
+      supportsSortByName: true,
+      supportsSortByCode: true,
+      supportsParentFilter: true,
     ),
     CatalogLookupKind.genders => const LookupKindCapabilities(
       serverPaged: false,
@@ -124,6 +139,7 @@ class LookupKindCapabilities {
     required this.supportsSortByName,
     required this.supportsSortByCode,
     this.supportsLevelFilter = false,
+    this.supportsParentFilter = false,
   });
 
   final bool serverPaged;
@@ -131,6 +147,7 @@ class LookupKindCapabilities {
   final bool supportsSortByName;
   final bool supportsSortByCode;
   final bool supportsLevelFilter;
+  final bool supportsParentFilter;
 }
 
 class CatalogLookup extends Equatable {
@@ -140,6 +157,7 @@ class CatalogLookup extends Equatable {
     this.code,
     this.parentId,
     this.sortOrder,
+    this.isActive = true,
   });
 
   final int id;
@@ -147,7 +165,8 @@ class CatalogLookup extends Equatable {
   final String? code;
   final int? parentId;
   final int? sortOrder;
+  final bool isActive;
 
   @override
-  List<Object?> get props => [id, name, code, parentId, sortOrder];
+  List<Object?> get props => [id, name, code, parentId, sortOrder, isActive];
 }
