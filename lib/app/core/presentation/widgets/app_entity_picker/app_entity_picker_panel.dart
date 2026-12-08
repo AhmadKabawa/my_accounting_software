@@ -184,9 +184,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        IconButton(
-          tooltip: MessageKeys.close.tr(context: context),
-          icon: const AppIcon(AppIcons.close),
+        AppIconButton(
+          AppIcons.close,
+          tooltipKey: MessageKeys.close,
           onPressed: () => widget.onClose(null),
         ),
       ],
@@ -237,10 +237,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         Badge(
           isLabelVisible: active > 0,
           label: Text('$active'),
-          child: IconButton(
-            tooltip: CatalogUiKeys.filters.tr(context: context),
-            isSelected: _filtersOpen,
-            icon: const AppIcon(AppIcons.filter),
+          child: AppIconButton(
+            AppIcons.filter,
+            tooltipKey: CatalogUiKeys.filters,
+            variant: _filtersOpen || active > 0
+                ? AppButtonVariant.primary
+                : AppButtonVariant.text,
             onPressed: () => setState(() => _filtersOpen = !_filtersOpen),
           ),
         ),
@@ -261,11 +263,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           ],
         ),
       if (sorts.isNotEmpty && _sortId != null)
-        IconButton(
-          tooltip: CatalogUiKeys.sortDirection.tr(context: context),
-          icon: AppIcon(
-            _sortDescending ? AppIcons.sortDescending : AppIcons.sortAscending,
-          ),
+        AppIconButton(
+          _sortDescending ? AppIcons.sortDescending : AppIcons.sortAscending,
+          tooltipKey: CatalogUiKeys.sortDirection,
           onPressed: _toggleDirection,
         ),
     ];
