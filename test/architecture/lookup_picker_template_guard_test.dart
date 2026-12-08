@@ -18,7 +18,7 @@ void main() {
     for (final file in dartFiles) {
       final relative = file.path
           .replaceFirst('${root.path}${Platform.pathSeparator}', '')
-          .replaceAll('\\\\', '/');
+          .replaceAll(Platform.pathSeparator, '/');
       sources[relative] = file.readAsStringSync();
     }
 
