@@ -47,7 +47,9 @@ class ProductColorPartCard extends StatelessWidget {
         for (final component in source.components)
           ProductColorComponentDraft(
             reference: component.reference,
-            original: component.original,
+            // A repeated part creates new links; inactive historical links
+            // cannot be copied as new references.
+            original: null,
             isPrimary: false,
             percentage:
                 int.tryParse(component.percentageController.text) ?? 100,
