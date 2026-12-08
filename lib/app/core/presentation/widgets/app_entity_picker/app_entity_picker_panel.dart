@@ -58,6 +58,21 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   int _keyboardIndex = -1;
   double? _reportedPreferredHeight;
   bool? _reportedQuickAddVisibility;
+  int _diagnosticFrame = 0;
+  final GlobalKey _diagnosticHeaderKey = GlobalKey();
+  final GlobalKey _diagnosticToolbarKey = GlobalKey();
+  final GlobalKey _diagnosticFiltersKey = GlobalKey();
+  final GlobalKey _diagnosticSelectionKey = GlobalKey();
+  final GlobalKey _diagnosticFooterKey = GlobalKey();
+  final GlobalKey _diagnosticBodyKey = GlobalKey();
+
+  String _diagnosticSize(GlobalKey key) {
+    final object = key.currentContext?.findRenderObject();
+    if (object is RenderBox && object.attached && object.hasSize) {
+      return object.size.height.toStringAsFixed(1);
+    }
+    return 'unlaid';
+  }
 
   double preferredHeight(List<AppEntityOption<T>> all) {
     final rowCount = math.max(1, math.min(_keyboardOptions.length, 4));
@@ -177,20 +192,54 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               0.0,
               selectionHeight - overflow,
             );
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              final root = context.findRenderObject();
+              final panelHeight = root is RenderBox && root.hasSize
+                  ? root.size.height.toStringAsFixed(1)
+                  : 'unlaid';
+              debugPrint(
+                '[ENTITY_PICKER_FRAME] frame=${++_diagnosticFrame} '
+                'panel=$panelHeight constraints=${constraints.maxHeight.toStringAsFixed(1)} '
+                'preferred=${nextPreferredHeight.toStringAsFixed(1)} '
+                'multi=$_multi filtersOpen=$_filtersOpen '
+                'activeFilters=$_activeFilterCount chips=${_filters.values.fold<int>(0, (n, values) => n + values.length)} '
+                'query="$_query" draft=${_draft.length} '
+                'header=${_diagnosticSize(_diagnosticHeaderKey)} '
+                'toolbar=${_diagnosticSize(_diagnosticToolbarKey)} '
+                'filters=${_diagnosticSize(_diagnosticFiltersKey)} '
+                'selection=${_diagnosticSize(_diagnosticSelectionKey)} '
+                'footer=${_diagnosticSize(_diagnosticFooterKey)} '
+                'body=${_diagnosticSize(_diagnosticBodyKey)}',
+              );
+            });
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _header(),
-                _toolbar(),
-                if (_filtersOpen) _filtersSection(),
-                if (_multi)
-                  _selectionBar(
-                    all,
-                    visible,
-                    maxSelectionHeight: maxSelectionHeight,
+                KeyedSubtree(key: _diagnosticHeaderKey, child: _header()),
+                KeyedSubtree(key: _diagnosticToolbarKey, child: _toolbar()),
+                if (_filtersOpen)
+                  KeyedSubtree(
+                    key: _diagnosticFiltersKey,
+                    child: _filtersSection(),
                   ),
-                Expanded(child: _body(all, visible)),
-                if (_multi) _footer(),
+                if (_multi)
+                  KeyedSubtree(
+                    key: _diagnosticSelectionKey,
+                    child: _selectionBar(
+                      all,
+                      visible,
+                      maxSelectionHeight: maxSelectionHeight,
+                    ),
+                  ),
+                Expanded(
+                  child: KeyedSubtree(
+                    key: _diagnosticBodyKey,
+                    child: _body(all, visible),
+                  ),
+                ),
+                if (_multi)
+                  KeyedSubtree(key: _diagnosticFooterKey, child: _footer()),
               ],
             );
           },
