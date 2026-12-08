@@ -1,5 +1,5 @@
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_specs.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/quick_create/product_quick_create_key_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
@@ -45,13 +45,13 @@ abstract final class LookupFieldSpecs {
 
   static const sizeGroup = LookupFieldSpec(
     kind: CatalogLookupKind.sizeGroups,
-    labelKey: ProductSizesKeys.addGroup,
+    labelKey: ProductBasicKeys.sizeGroupLabel,
     clearable: false,
   );
 
   static const size = LookupFieldSpec(
     kind: CatalogLookupKind.sizes,
-    labelKey: ProductSizesKeys.selectionTitle,
+    labelKey: ProductBasicKeys.sizeSelectionLabel,
     selectionMode: LookupFieldSelectionMode.multi,
   );
 

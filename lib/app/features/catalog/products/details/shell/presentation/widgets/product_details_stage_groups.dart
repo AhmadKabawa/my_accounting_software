@@ -6,8 +6,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 
 /// Secondary navigation inside the identity stage. The ordered chips wrap
 /// instead of hiding behind a horizontal scroll.
@@ -71,8 +69,8 @@ class ProductDetailsStageGroups extends StatelessWidget {
   AppKey _groupLabel(ProductStageGroup group) => switch (group) {
     ProductStageGroup.identity => ProductDetailsShellKeys.identityGroup,
     ProductStageGroup.classification => ProductBasicKeys.categoriesLabel,
-    ProductStageGroup.description => ProductDescriptiveKeys.descriptionTitle,
-    ProductStageGroup.attributes => ProductAttributesKeys.attributesTitle,
+    ProductStageGroup.description => ProductBasicKeys.descriptionGroup,
+    ProductStageGroup.attributes => ProductBasicKeys.attributesGroup,
     ProductStageGroup.productType => ProductBasicKeys.productTypeLabel,
     ProductStageGroup.advanced => ProductDetailsShellKeys.advancedGroup,
   };

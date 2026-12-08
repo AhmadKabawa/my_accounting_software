@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sku/domain/product_sku_generator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';

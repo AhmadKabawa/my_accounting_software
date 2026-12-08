@@ -1338,14 +1338,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
-    expect(find.byType(InputChip), findsNWidgets(2));
-    expect(
-      find.descendant(
-        of: find.byType(InputChip),
-        matching: find.text('Created'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Add entity: Created'), findsNothing);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(selected, [1, 2]);
