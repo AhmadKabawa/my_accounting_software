@@ -47,7 +47,9 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
               as ProductBarcodesSection;
       unawaited(_section!.load());
       _eventsSubscription = scope.events?.stream.listen((event) {
-        if (event is SaveCompleted) unawaited(_section!.load());
+        if (event is SaveCompleted && !_section!.isDirty) {
+          unawaited(_section!.load());
+        }
       });
     }
   }
