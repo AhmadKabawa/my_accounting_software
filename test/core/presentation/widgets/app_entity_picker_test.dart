@@ -141,16 +141,23 @@ void main() {
     );
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.tap(find.byType(Badge));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.tap(find.byType(FilterChip));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.tap(find.text('Name'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.enterText(find.byType(TextField).last, 'Alpha');
     await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(query, 'Alpha');
     expect(receivedFilters, {
       'status': {'active'},
@@ -1482,6 +1489,92 @@ void main() {
           }
         }
       }
+    },
+  );
+
+  testWidgets(
+    'short tablet keeps filters and multi-selection scrollable with a usable quick-add list',
+    (tester) async {
+      setScreenSize(tester, const Size(900, 600));
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(1.5),
+              ),
+              child: Scaffold(
+                body: AppEntityPicker<int>(
+                  options: const [
+                    AppEntityOption<int>(value: 1, label: 'Item Alpha'),
+                    AppEntityOption<int>(value: 2, label: 'Item Beta'),
+                    AppEntityOption<int>(value: 3, label: 'Item Gamma'),
+                  ],
+                  selected: const [1, 2, 3],
+                  selectionMode: AppEntitySelectionMode.multi,
+                  filters: [
+                    for (var filterIndex = 0; filterIndex < 3; filterIndex++)
+                      AppEntityFilter<int>(
+                        id: 'filter-$filterIndex',
+                        label: 'Filter group $filterIndex',
+                        values: [
+                          for (var valueIndex = 0; valueIndex < 6; valueIndex++)
+                            AppEntityFilterValue<int>(
+                              id: 'value-$valueIndex',
+                              label: 'Choice $valueIndex with a longer label',
+                              matches: (_) => true,
+                            ),
+                        ],
+                      ),
+                  ],
+                  quickAdd: AppEntityQuickAdd<int>(
+                    label: 'Add entity',
+                    onAdd: (_, name) async => null,
+                  ),
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byType(Badge));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byType(FilterChip).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.enterText(find.byType(TextField).last, 'New item');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final panel = find.byKey(
+        const ValueKey<String>('app-entity-picker-panel'),
+      );
+      final list = find.descendant(
+        of: panel,
+        matching: find.byType(ListView),
+      );
+      final addRow = find.ancestor(
+        of: find.text('Add entity: New item'),
+        matching: find.byType(ListTile),
+      );
+      expect(addRow, findsOneWidget);
+      expect(list, findsOneWidget);
+      expect(
+        tester.getSize(list).height,
+        greaterThanOrEqualTo(44),
+        reason: 'The list viewport must remain usable on a short tablet.',
+      );
+      expect(tester.takeException(), isNull);
     },
   );
 
