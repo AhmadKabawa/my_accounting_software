@@ -50,7 +50,9 @@ void main() {
     },
   );
 
-  test('empty product type clears previous attribute definitions and values', () async {
+  test(
+    'empty product type clears previous attribute definitions and values',
+    () async {
     final api = FakeCatalogApiClient()
       ..rows = [
         {
@@ -75,9 +77,12 @@ void main() {
     expect(section.options, isEmpty);
     expect(section.loading, isFalse);
     expect(api.requests.length, 2);
-  });
+    },
+  );
 
-  test('changing product type discards values outside its definitions', () async {
+  test(
+    'changing product type discards values outside its definitions',
+    () async {
     final api = FakeCatalogApiClient()
       ..rows = [
         {
@@ -110,5 +115,6 @@ void main() {
     expect(section.productTypeId, 5);
     expect(section.values, {22: 'Cotton'});
     expect(section.values.containsKey(11), isFalse);
-  });
+    },
+  );
 }
