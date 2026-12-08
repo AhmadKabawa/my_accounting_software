@@ -369,6 +369,26 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     return false;
   }
 
+  double _initialPanelPreferredHeight(BuildContext context) {
+    final compactLayout = context.ui.screen.isMobile;
+    final multi = widget.selectionMode == AppEntitySelectionMode.multi;
+    final largeHeight = AppComponentSize.large.of(context);
+    final mediumHeight = AppComponentSize.medium.of(context);
+    final chromeRows =
+        1 + (compactLayout ? 2 : 1) + (multi ? (compactLayout ? 2 : 1) + 1 : 0);
+    final chromeHeight =
+        largeHeight * chromeRows +
+        context.ui.spacing.md * 2 +
+        context.ui.spacing.sm +
+        (multi ? context.ui.spacing.sm : 0.0);
+    final optionCount = widget.options.length + _extra.value.length;
+    final rowCount = math.max(1, math.min(optionCount, 4));
+    final selectedHeight = multi && _selected.isNotEmpty
+        ? mediumHeight * 2
+        : 0.0;
+    return chromeHeight + mediumHeight * rowCount + selectedHeight;
+  }
+
   Future<void> _open() async {
     if (!mounted || _overlayController.isShowing || _opening) return;
     _panelPreferredHeight = null;
@@ -392,6 +412,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         }
       }
       if (!mounted || _overlayController.isShowing) return;
+      _panelPreferredHeight = _initialPanelPreferredHeight(context);
       // Ignore the visibility check queued by ensureVisible while opening.
       _scrollCheckGeneration++;
       _overlayController.show();
@@ -510,9 +531,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
               (isTablet
                   ? AppEntityPickerTokens.tabletPanelHeight
                   : AppEntityPickerTokens.desktopPanelHeight);
-          final preferredHeight =
-              _panelPreferredHeight ?? AppComponentSize.large.of(context) * 6;
+          final preferredHeight = _panelPreferredHeight;
           if (!maxPanelHeight.isFinite ||
+              preferredHeight == null ||
               !preferredHeight.isFinite ||
               maxPanelHeight <= 0 ||
               preferredHeight <= 0) {
@@ -534,14 +555,6 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           final height = math.min(
             math.min(maxPanelHeight, preferredHeight),
             availableHeight,
-          );
-          debugPrint(
-            '[ENTITY_PICKER_OVERLAY] preferredState=${_panelPreferredHeight?.toStringAsFixed(1) ?? 'null'} '
-            'fallback=${(_panelPreferredHeight == null).toString()} '
-            'preferredUsed=${preferredHeight.toStringAsFixed(1)} '
-            'panelHeight=${height.toStringAsFixed(1)} maxPanel=${maxPanelHeight.toStringAsFixed(1)} '
-            'available=${availableHeight.toStringAsFixed(1)} '
-            'tablet=$isTablet below=$openBelow',
           );
           final availableWidth = math.max(
             0.0,
