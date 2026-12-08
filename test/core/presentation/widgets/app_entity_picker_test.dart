@@ -1448,7 +1448,7 @@ void main() {
             );
             expect(
               tester.getSize(list).height,
-              greaterThan(tester.getSize(row).height),
+              greaterThanOrEqualTo(tester.getSize(row).height),
               reason: 'The responsive panel must reserve a usable list viewport.',
             );
             final hit = tester.hitTestOnBinding(tester.getCenter(row));

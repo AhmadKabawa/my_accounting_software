@@ -83,3 +83,11 @@
 - أضيفت تغطية responsive بعروض 390/900/1366، single/multi، no-results/multiple-matches، والتحقق من بقاء Done قابلاً للتفاعل في multi. أضيف أيضاً اختبار تمرير قائمة طويلة يؤكد أن صف quick-add يبقى واحداً وثابت الموضع.
 - عُدّل Flutter CI ليصدر annotations وملخصاً بأسماء الاختبارات الفاشلة لكل shard، مع توحيد concurrency على اسم الفرع.
 - **حالة التحقق:** لم يُشغّل workflow_dispatch بهذه الأدوات؛ لا يُعلن نجاح الاختبارات أو CI حتى ظهور نتائج Actions على SHA الجديد. تشغيل push الكامل سيُستخدم للتحقق من Analyze والشظايا الخمس وCI gate.
+
+
+## CI follow-up — 2026-12-08 (SHA `e8c8a387ea2440f9d142002e04df09d30ef8a2d1`)
+
+- GitHub Actions run [48171308883](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48171308883): `Analyze` succeeded; shards 1, 2, and 4 succeeded; shards 0 and 3 failed; `CI gate` failed. `Targeted test` was skipped.
+- Shard 3 failure: `quick-add row stays pinned and hit-testable across responsive layouts` at `app_entity_picker_test.dart:1449`. Exact assertion: `Expected: a value greater than <44.0>; Actual: <44.0>`. The check required a strictly taller list although the acceptance requirement is a list height at least as tall as the medium quick-add row. Updated the assertion to inclusive comparison; no behavior assertion was removed.
+- Shard 0 failure: `query reset retains active filters and sort` reported `A RenderFlex overflowed by 20 pixels on the bottom.` It occurs with the filter section expanded. The panel's preferred-height estimate counted one large row per filter, but the rendered filter section also contains its chip row and spacing. Increased the per-filter estimate to include a medium row and tokenized spacing, so the overlay reserves room for the actual filter controls.
+- These are CI-log-backed diagnoses and code changes; this report does not claim the new commit or subsequent CI has passed. Runtime/Chrome and targeted workflow-dispatch remain unverified.

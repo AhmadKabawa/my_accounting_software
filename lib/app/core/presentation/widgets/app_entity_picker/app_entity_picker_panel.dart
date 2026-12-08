@@ -78,7 +78,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final selectedHeight = _multi && _draft.isNotEmpty ? mediumHeight * 2 : 0.0;
     final filters = _picker.filters ?? <AppEntityFilter<T>>[];
     final filtersHeight = _filtersOpen && filters.isNotEmpty
-        ? largeHeight * filters.length +
+        ? (largeHeight + mediumHeight) * filters.length +
+              context.ui.spacing.xs * filters.length +
               (_activeFilterCount > 0 ? mediumHeight : 0.0) +
               context.ui.spacing.md
         : 0.0;
