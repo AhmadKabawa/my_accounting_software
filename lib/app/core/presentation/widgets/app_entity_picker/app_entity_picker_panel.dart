@@ -21,7 +21,7 @@ class _AppEntityPanel<T> extends StatefulWidget {
   final AppEntityPicker<T> picker;
   final List<T> initialSelected;
   final ValueListenable<List<AppEntityOption<T>>> extraOptions;
-  final ValueListenable<String?> dismissedQuickAddQuery;
+  final ValueNotifier<String?> dismissedQuickAddQuery;
   final Map<String, Set<String>> filterState;
   final String? sortId;
   final bool sortDescending;
