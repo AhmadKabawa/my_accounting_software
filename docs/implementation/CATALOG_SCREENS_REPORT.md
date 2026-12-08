@@ -5,7 +5,7 @@
 - الفرع: `feat/catalog-stream-2`
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- Final SHA (code/test): `c1705fe836e3440f293dd1b0888abfe3e6a1929b`؛ يوجد commit توثيقي لاحق لهذا التقرير.
+- Final SHA (code/test) لمرحلة B: `440d2b3d2103ad5b8b85a4ab162d61349a19ae39`. تشغيل CI على هذا SHA [#5629](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983504936) انتهى بالإلغاء؛ لا يوجد CI أخضر نهائي لمرحلة B.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
 - حدود التحقق: لا توجد بيئة Flutter محلية. لا يُعلن أي اختبار DONE قبل CI أخضر على SHA النهائي.
@@ -71,6 +71,7 @@
 ## 8. الفجوات المعروفة
 
 - أضيف `initialName` الاختياري إلى `SizeEditorDialog` ومرره launcher إلى الحقل بعد trim؛ أضيف اختبار Widget مخصص.
+- CI على SHA `68e78434c6aca200d86981100ace2cff50e09bda` كشف خطأ compile في الاختبار (`TestFlutterView.setPhysicalSize` و`setDevicePixelRatio` غير معرفتين). أصلح في `440d2b3` باستخدام setters وreset APIs على `tester.view`؛ تشغيل CI لهذا SHA أُلغي قبل اكتماله.
 - لا يوجد تنفيذ `dart format` أو `flutter analyze` أو `flutter test` محلياً.
 - لا تصنيف DONE لأي سلوك يتطلب تشغيل CI على SHA النهائي.
 - لم يُجرَ تحقق Supabase/PostgREST أو Runtime.
