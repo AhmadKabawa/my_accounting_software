@@ -44,6 +44,7 @@ class ProductAttributesSection extends ChangeNotifier
   Map<int, Object?> values = const {};
   Map<int, List<AttributeOption>> options = const {};
   Map<int, Object?> _baseline = const {};
+  Map<int, Object?>? _submittedValues;
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
@@ -208,6 +209,7 @@ class ProductAttributesSection extends ChangeNotifier
 
   @override
   Map<String, Object?> buildPayload() {
+    _submittedValues = Map<int, Object?>.from(values);
     final attributes = <Map<String, Object?>>[];
     final optionValues = <Map<String, Object?>>[];
     for (final definition in definitions) {
@@ -252,12 +254,14 @@ class ProductAttributesSection extends ChangeNotifier
     ProductDefinitionSaveResult result, {
     required Map<String, Object?> submittedPayload,
   }) {
-    _baseline = Map<int, Object?>.from(values);
+    _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _submittedValues = null;
     notifyListeners();
   }
 
   @override
   void discard() {
+    _submittedValues = null;
     values = Map<int, Object?>.from(_baseline);
     notifyListeners();
   }
