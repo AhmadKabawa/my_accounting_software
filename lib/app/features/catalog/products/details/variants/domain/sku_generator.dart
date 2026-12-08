@@ -12,10 +12,49 @@ abstract final class ProductSkuGenerator {
     return parts.join('-');
   }
 
-  static String _token(String value) {
-    return value
-        .trim()
-        .toUpperCase()
-        .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+  static String _token(String value) => value
+      .trim()
+      .toUpperCase()
+      .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+}
+
+class ProductSkuDraft {
+  ProductSkuDraft({
+    String modelCode = '',
+    String colorCode = '',
+    String sizeCode = '',
+  }) : _modelCode = modelCode,
+       _colorCode = colorCode,
+       _sizeCode = sizeCode;
+
+  String _modelCode;
+  String _colorCode;
+  String _sizeCode;
+  String _manualSku = '';
+  bool _manualOverride = false;
+
+  String get generatedSku => ProductSkuGenerator.generate(
+    modelCode: _modelCode,
+    colorCode: _colorCode,
+    sizeCode: _sizeCode,
+  );
+
+  String get manualSku => _manualOverride ? _manualSku : generatedSku;
+  bool get hasManualOverride => _manualOverride;
+
+  void updateParts({
+    String? modelCode,
+    String? colorCode,
+    String? sizeCode,
+  }) {
+    _modelCode = modelCode ?? _modelCode;
+    _colorCode = colorCode ?? _colorCode;
+    _sizeCode = sizeCode ?? _sizeCode;
+    if (!_manualOverride) _manualSku = generatedSku;
+  }
+
+  void updateManualSku(String value) {
+    _manualSku = value;
+    _manualOverride = value != generatedSku;
   }
 }
