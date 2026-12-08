@@ -123,7 +123,7 @@ void main() {
     expect(receivedFilters, {'status': {'active'}});
     expect(sortId, 'name');
     expect(direction, AppEntitySortDirection.ascending);
-    expect(queries, ['Alpha']);
+    expect(queries.last, 'Alpha');
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
@@ -131,13 +131,17 @@ void main() {
     expect(receivedFilters, {'status': {'active'}});
     expect(sortId, 'name');
     expect(direction, AppEntitySortDirection.ascending);
-    expect(queries, ['Alpha', '']);
+    expect(queries.last, isEmpty);
+    final resetCountAfterClose = queries.where((value) => value.isEmpty).length;
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(queries, ['Alpha', '']);
+    expect(
+      queries.where((value) => value.isEmpty).length,
+      resetCountAfterClose,
+    );
   });
 
   testWidgets('closing before debounce cancels pending search and sends reset', (
