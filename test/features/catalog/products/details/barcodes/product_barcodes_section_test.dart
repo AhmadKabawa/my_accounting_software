@@ -126,7 +126,9 @@ void main() {
     expect(section.validate(), isEmpty);
   });
 
-  test('internal barcode generation is unique and uses the B-57 contract', () async {
+  test(
+    'internal barcode generation is unique and uses the B-57 contract',
+    () async {
     final api = _BarcodeApi()
       ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
     final section = ProductBarcodesSection(productId: 91, api: api);
@@ -143,9 +145,12 @@ void main() {
     expect(row['generate_internal'], isTrue);
     expect(row.containsKey('barcode'), isFalse);
     expect(row.containsKey('id'), isFalse);
-  });
+    },
+  );
 
-  test('save maps generated barcode while retaining edits made in flight', () async {
+  test(
+    'save maps generated barcode while retaining edits made in flight',
+    () async {
     final api = _BarcodeApi()
       ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
     final section = ProductBarcodesSection(productId: 91, api: api);
@@ -174,5 +179,6 @@ void main() {
     expect(section.entries.last.isActive, isTrue);
     expect(section.entries.last.barcode, 'owner-generated-73');
     expect(section.isDirty, isFalse);
-  });
+    },
+  );
 }
