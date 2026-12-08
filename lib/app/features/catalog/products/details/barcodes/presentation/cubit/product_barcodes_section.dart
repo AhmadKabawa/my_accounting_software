@@ -1,0 +1,298 @@
+import 'package:flutter/foundation.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+
+class ProductBarcodeVariant {
+  const ProductBarcodeVariant({required this.id, required this.sku});
+  final int id;
+  final String sku;
+}
+
+class ProductBarcodeEntry {
+  const ProductBarcodeEntry({
+    this.id,
+    this.tempId,
+    required this.variantId,
+    required this.barcode,
+    required this.barcodeType,
+    required this.source,
+    required this.isPrimary,
+    required this.isActive,
+    this.generateInternal = false,
+  });
+  final int? id;
+  final String? tempId;
+  final int variantId;
+  final String barcode;
+  final String barcodeType;
+  final String source;
+  final bool isPrimary;
+  final bool isActive;
+  final bool generateInternal;
+
+  ProductBarcodeEntry copyWith({
+    int? id,
+    String? barcode,
+    String? barcodeType,
+    String? source,
+    bool? isPrimary,
+    bool? isActive,
+    bool? generateInternal,
+  }) => ProductBarcodeEntry(
+    id: id ?? this.id,
+    tempId: tempId,
+    variantId: variantId,
+    barcode: barcode ?? this.barcode,
+    barcodeType: barcodeType ?? this.barcodeType,
+    source: source ?? this.source,
+    isPrimary: isPrimary ?? this.isPrimary,
+    isActive: isActive ?? this.isActive,
+    generateInternal: generateInternal ?? this.generateInternal,
+  );
+
+  Map<String, Object?> toPayload() => {
+    if (id != null) 'id': id,
+    if (tempId != null) 'temp_id': tempId,
+    'variant_id': variantId,
+    if (generateInternal)
+      'generate_internal': true
+    else
+      'barcode': barcode.trim(),
+    'barcode_type': barcodeType,
+    'source': source,
+    'is_primary': isPrimary,
+    'is_active': isActive,
+  };
+}
+
+class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
+  ProductBarcodesSection({required this.productId, required this.api});
+  final int productId;
+  final IApiClient api;
+  bool loading = true;
+  bool failed = false;
+  List<ProductBarcodeVariant> variants = const [];
+  List<ProductBarcodeEntry> entries = const [];
+  List<ProductBarcodeEntry> _baseline = const [];
+  int _nextTempId = 0;
+
+  @override
+  ProductSectionKey get sectionKey => ProductSectionKey.barcodes;
+  @override
+  bool get isDirty => !_sameEntries(entries, _baseline);
+  @override
+  int get dirtyChanges => isDirty ? 1 : 0;
+
+  Future<void> load() async {
+    loading = true;
+    failed = false;
+    notifyListeners();
+    final variantsResult = await api.get<List<ProductBarcodeVariant>>(
+      const AppEndpoint('/rest/v1/product_variants'),
+      queryParameters: {
+        'select': 'id,sku',
+        'product_id': 'eq.$productId',
+        'order': 'id.asc',
+      },
+      fromJsonList: (rows) => rows.map((row) {
+        final map = row as Map<String, dynamic>;
+        return ProductBarcodeVariant(
+          id: _asInt(map['id']) ?? 0,
+          sku: '\${map['sku'] ?? ''}',
+        );
+      }).where((item) => item.id > 0).toList(growable: false),
+      requiresAuth: true,
+    );
+    List<ProductBarcodeVariant> loadedVariants = const [];
+    variantsResult.when(
+      success: (value) => loadedVariants = value,
+      failure: (_) => failed = true,
+    );
+    if (failed || loadedVariants.isEmpty) {
+      variants = loadedVariants;
+      entries = const [];
+      _baseline = const [];
+      loading = false;
+      notifyListeners();
+      return;
+    }
+    final variantIds = loadedVariants.map((item) => item.id).toList();
+    final barcodeResult = await api.get<List<ProductBarcodeEntry>>(
+      const AppEndpoint('/rest/v1/barcodes'),
+      queryParameters: {
+        'select': 'id,variant_id,barcode,barcode_type,source,is_primary,is_active',
+        'variant_id': 'in.(\${variantIds.join(',')})',
+        'order': 'variant_id.asc,id.asc',
+      },
+      fromJsonList: (rows) => rows.map((row) {
+        final map = row as Map<String, dynamic>;
+        return ProductBarcodeEntry(
+          id: _asInt(map['id']),
+          variantId: _asInt(map['variant_id']) ?? 0,
+          barcode: '\${map['barcode'] ?? ''}',
+          barcodeType: '\${map['barcode_type'] ?? 'EAN13'}',
+          source: '\${map['source'] ?? 'factory'}',
+          isPrimary: map['is_primary'] == true,
+          isActive: map['is_active'] == true,
+        );
+      }).toList(growable: false),
+      requiresAuth: true,
+    );
+    barcodeResult.when(
+      success: (value) => entries = value,
+      failure: (_) => failed = true,
+    );
+    variants = loadedVariants;
+    _baseline = List.unmodifiable(entries);
+    loading = false;
+    notifyListeners();
+  }
+
+  bool addFactoryBarcode({
+    required int variantId,
+    required String barcode,
+    String barcodeType = 'EAN13',
+    bool isPrimary = false,
+  }) {
+    final normalized = barcode.trim();
+    if (!_hasVariant(variantId) ||
+        normalized.isEmpty ||
+        entries.any((item) => item.barcode == normalized)) return false;
+    entries = [
+      ...entries,
+      ProductBarcodeEntry(
+        tempId: _tempId(),
+        variantId: variantId,
+        barcode: normalized,
+        barcodeType: barcodeType,
+        source: 'factory',
+        isPrimary: isPrimary,
+        isActive: true,
+      ),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  bool requestInternalBarcode({required int variantId}) {
+    if (!_hasVariant(variantId) ||
+        entries.any(
+          (item) => item.variantId == variantId &&
+              item.source == 'internal' && item.isActive,
+        )) return false;
+    entries = [
+      ...entries,
+      ProductBarcodeEntry(
+        tempId: _tempId(),
+        variantId: variantId,
+        barcode: '',
+        barcodeType: 'EAN13',
+        source: 'internal',
+        isPrimary: entries.every(
+          (item) => item.variantId != variantId || !item.isActive,
+        ),
+        isActive: true,
+        generateInternal: true,
+      ),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  bool deactivate(int? id, String? tempId) {
+    final index = entries.indexWhere(
+      (item) => id != null ? item.id == id : item.tempId == tempId,
+    );
+    if (index < 0) return false;
+    final next = [...entries];
+    next[index] = next[index].copyWith(isActive: false, isPrimary: false);
+    entries = next;
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  List<SectionIssue> validate() {
+    final issues = <SectionIssue>[];
+    final seen = <String>{};
+    final activeInternal = <int>{};
+    for (final entry in entries) {
+      if (!entry.generateInternal && entry.barcode.trim().isNotEmpty &&
+          !seen.add(entry.barcode.trim())) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodeValidationKeys.duplicate,
+          fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
+      if (entry.source == 'internal' && entry.isActive &&
+          !activeInternal.add(entry.variantId)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodeValidationKeys.duplicateInternal,
+          fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
+    }
+    return List.unmodifiable(issues);
+  }
+
+  @override
+  Map<String, Object?> buildPayload() => {
+    'barcodes': [for (final entry in entries) entry.toPayload()],
+  };
+
+  @override
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
+    entries = [
+      for (final entry in entries)
+        if (entry.tempId != null)
+          entry.copyWith(
+            id: result.barcodeIdMap[entry.tempId!],
+            barcode: result.generatedBarcodeMap[entry.tempId!] ?? entry.barcode,
+            generateInternal: false,
+          )
+        else
+          entry,
+    ];
+    _baseline = List.unmodifiable(entries);
+    notifyListeners();
+  }
+
+  @override
+  void discard() {
+    entries = List.unmodifiable(_baseline);
+    notifyListeners();
+  }
+
+  bool _hasVariant(int id) => variants.any((item) => item.id == id);
+  String _tempId() => 'barcode-$productId-\${++_nextTempId}';
+
+  bool _sameEntries(
+    List<ProductBarcodeEntry> left,
+    List<ProductBarcodeEntry> right,
+  ) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      final a = left[index];
+      final b = right[index];
+      if (a.id != b.id || a.tempId != b.tempId ||
+          a.variantId != b.variantId || a.barcode != b.barcode ||
+          a.barcodeType != b.barcodeType || a.source != b.source ||
+          a.isPrimary != b.isPrimary || a.isActive != b.isActive ||
+          a.generateInternal != b.generateInternal) return false;
+    }
+    return true;
+  }
+
+  int? _asInt(Object? value) =>
+      value is int ? value : int.tryParse(value?.toString() ?? '');
+}
+
+enum ProductBarcodeValidationKeys { duplicate, duplicateInternal }
