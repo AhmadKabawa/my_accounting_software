@@ -65,41 +65,49 @@ abstract final class LookupFieldSpecs {
   static const ageGroups = LookupFieldSpec(
     kind: CatalogLookupKind.ageGroups,
     labelKey: ProductBasicKeys.ageGroupsLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddAgeGroupLabel,
     showCode: false,
   );
 
   static const seasons = LookupFieldSpec(
     kind: CatalogLookupKind.seasons,
     labelKey: ProductBasicKeys.seasonsLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddSeasonLabel,
   );
 
   static const collections = LookupFieldSpec(
     kind: CatalogLookupKind.collections,
     labelKey: ProductBasicKeys.collectionsLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddCollectionLabel,
   );
 
   static const sports = LookupFieldSpec(
     kind: CatalogLookupKind.sports,
     labelKey: ProductBasicKeys.sportsLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddSportLabel,
   );
 
   static const tags = LookupFieldSpec(
     kind: CatalogLookupKind.tags,
     labelKey: ProductBasicKeys.tagsLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddTagLabel,
   );
 
   static const materials = LookupFieldSpec(
     kind: CatalogLookupKind.materials,
     labelKey: ProductBasicKeys.materialsLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddMaterialLabel,
   );
 
   static const fabricTypes = LookupFieldSpec(
     kind: CatalogLookupKind.fabricTypes,
     labelKey: ProductBasicKeys.fabricTypesLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddFabricTypeLabel,
   );
 
   static const careInstructions = LookupFieldSpec(
     kind: CatalogLookupKind.careInstructions,
     labelKey: ProductBasicKeys.careInstructionsLabel,
+    quickAddLabelKey: ProductBasicKeys.quickAddCareInstructionLabel,
   );
 }
