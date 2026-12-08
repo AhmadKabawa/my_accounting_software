@@ -97,7 +97,7 @@ void main() {
   TextFormField descriptionField(WidgetTester tester) =>
       tester.widget<TextFormField>(find.byType(TextFormField));
 
-  ProductHeaderSection get header =>
+  ProductHeaderSection header() =>
       scope.loadedSections.whereType<ProductHeaderSection>().single;
 
   testWidgets('empty description loads as an empty field', (tester) async {
@@ -111,8 +111,8 @@ void main() {
     await pumpDescription(tester);
     await tester.enterText(find.byType(TextFormField), 'a' * 2000);
 
-    expect(header.state.description, hasLength(2000));
-    expect(header.validate(), isEmpty);
+    expect(header().state.description, hasLength(2000));
+    expect(header().validate(), isEmpty);
   });
 
   testWidgets('description blocks input beyond 2000 characters', (
@@ -131,7 +131,7 @@ void main() {
     await pumpDescription(tester);
     await tester.enterText(find.byType(TextFormField), 'Lightweight fabric');
 
-    final payload = header.buildPayload()['header']! as Map<String, Object?>;
+    final payload = header().buildPayload()['header']! as Map<String, Object?>;
     expect(payload['description'], 'Lightweight fabric');
   });
 
