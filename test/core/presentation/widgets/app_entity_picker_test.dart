@@ -1340,7 +1340,16 @@ void main() {
     // partially clipped by the anchored panel at this viewport size.
     await tester.tap(addCreatedLabel);
     await tester.pumpAndSettle();
-    expect(find.text('2 Selected'), findsOneWidget);
+    // The draft is represented by selected chips; avoid coupling this
+    // interaction test to the localized counter's exact wording.
+    expect(find.byType(InputChip), findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(InputChip),
+        matching: find.text('Created'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(selected, [1, 2]);
