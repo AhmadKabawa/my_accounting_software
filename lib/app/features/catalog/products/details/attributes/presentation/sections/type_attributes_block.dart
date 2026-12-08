@@ -1,0 +1,211 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_values_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+
+class TypeAttributesBlock extends StatefulWidget {
+  const TypeAttributesBlock({super.key, required this.scope});
+
+  final ProductDetailsScope scope;
+
+  @override
+  State<TypeAttributesBlock> createState() => _TypeAttributesBlockState();
+}
+
+class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
+  late final ProductAttributesSection _section =
+      widget.scope.ensure(
+            ProductSectionKey.attributes,
+            () => ProductAttributesSection(
+              productId: widget.scope.productId ?? 0,
+              api: sl<IApiClient>(),
+            ),
+          )
+          as ProductAttributesSection;
+  late final ProductHeaderSection _header = BasicSections.ensure(
+    widget.scope,
+  ).header;
+  StreamSubscription<ProductHeaderState>? _headerSubscription;
+  final Map<int, TextEditingController> _controllers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _section.addListener(_onSectionChanged);
+    _headerSubscription = _header.stream.listen(_onHeaderChanged);
+    _onHeaderChanged(_header.state);
+  }
+
+  void _onHeaderChanged(ProductHeaderState state) {
+    if (state.productTypeId > 0 &&
+        state.productTypeId != _section.productTypeId) {
+      unawaited(_section.load(state.productTypeId));
+    }
+  }
+
+  void _onSectionChanged() {
+    if (mounted) setState(() {});
+  }
+
+  TextEditingController _controller(AttributeDefinition definition) {
+    final controller = _controllers.putIfAbsent(
+      definition.id,
+      TextEditingController.new,
+    );
+    final value = _section.values[definition.id];
+    final text = value == null ? '' : '$value';
+    if (controller.text != text) {
+      controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    }
+    return controller;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_section.loading) return const AppSkeleton.tableRow(columns: 2);
+    if (_section.failed) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const InlineBanner(
+            messageKey: ProductAttributesKeys.loadFailed,
+            variant: InlineBannerVariant.error,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              TemplateKeys.retry,
+              variant: AppButtonVariant.text,
+              onPressed: _section.productTypeId == null
+                  ? null
+                  : () => _section.load(_section.productTypeId!),
+            ),
+          ),
+        ],
+      );
+    }
+    if (_section.definitions.isEmpty) {
+      return const AppEmptyState(
+        icon: AppIcons.info,
+        titleKey: ProductAttributesKeys.attributesTitle,
+        descriptionKey: ProductAttributesKeys.attributesDescription,
+        compact: true,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final definition in _section.definitions) ...[
+          _field(context, definition),
+          SizedBox(height: context.ui.spacing.md),
+        ],
+      ],
+    );
+  }
+
+  Widget _field(BuildContext context, AttributeDefinition definition) {
+    final enabled = !widget.scope.readOnly;
+    switch (definition.dataType) {
+      case 'boolean':
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText.raw(definition.name, type: AppTextType.labelMedium),
+            AppSwitch(
+              value: _section.values[definition.id] == true,
+              semanticsKey: ProductAttributesKeys.attributesTitle,
+              onChanged: enabled
+                  ? (value) => _section.update(definition.id, value)
+                  : null,
+            ),
+          ],
+        );
+      case 'option':
+        final options =
+            _section.options[definition.optionSetId] ??
+            const <AttributeOption>[];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppText.raw(definition.name, type: AppTextType.labelMedium),
+            SizedBox(height: context.ui.spacing.xs),
+            AppChipSelect<int>(
+              options: [
+                for (final option in options)
+                  AppChipOption(value: option.id, label: option.name),
+              ],
+              selected: _section.values[definition.id] is int
+                  ? {_section.values[definition.id] as int}
+                  : const <int>{},
+              multiple: false,
+              searchable: options.length > 8,
+              enabled: enabled,
+              onChanged: (values) => _section.update(
+                definition.id,
+                values.isEmpty ? null : values.first,
+              ),
+            ),
+          ],
+        );
+      default:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppText.raw(definition.name, type: AppTextType.labelMedium),
+            SizedBox(height: context.ui.spacing.xs),
+            AppTextField(
+              controller: _controller(definition),
+              enabled: enabled,
+              readOnly: widget.scope.readOnly,
+              labelKey: ProductAttributesKeys.attributesTitle,
+              hideLabel: true,
+              keyboardType: definition.dataType == 'number'
+                  ? const TextInputType.numberWithOptions(decimal: true)
+                  : definition.dataType == 'date'
+                  ? TextInputType.datetime
+                  : TextInputType.text,
+              inputFormatters: definition.dataType == 'number'
+                  ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,-]'))]
+                  : null,
+              maxLines: definition.dataType == 'text' ? 3 : 1,
+              onChanged: (value) =>
+                  _section.update(definition.id, value.isEmpty ? null : value),
+            ),
+          ],
+        );
+    }
+  }
+
+  @override
+  void dispose() {
+    _headerSubscription?.cancel();
+    _section.removeListener(_onSectionChanged);
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    widget.scope.registry.unregister(ProductSectionKey.attributes);
+    super.dispose();
+  }
+}
