@@ -71,6 +71,21 @@ void main() {
     },
   );
 
+  test('empty size group returns an empty lookup state', () async {
+    final api = FakeCatalogApiClient()..rows = [];
+    final cubit = _createCubit(
+      api,
+      CatalogLookupKind.sizes,
+      parentId: 7,
+    );
+
+    await cubit.load();
+
+    expect(cubit.state.status, LookupPickerStatus.empty);
+    expect(cubit.state.items, isEmpty);
+    await cubit.close();
+  });
+
   test('sizes lookup is scoped to the selected size group', () async {
     final api = FakeCatalogApiClient()
       ..rows = [

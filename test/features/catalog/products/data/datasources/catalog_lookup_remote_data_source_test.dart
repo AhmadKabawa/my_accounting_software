@@ -127,6 +127,23 @@ void main() {
     });
   }
 
+  test('size group lookup maps its active state and reference code', () async {
+    final api = FakeCatalogApiClient()
+      ..rows = [
+        {'id': 8, 'name': 'Apparel', 'code': 'APP', 'is_active': true},
+      ];
+    final result = await CatalogLookupRemoteDataSourceImpl(
+      api,
+    ).getLookup(CatalogLookupKind.sizeGroups);
+
+    final item = (result as ApiSuccess<List<CatalogLookup>>).data.single;
+    expect(api.lastRequest.path, '/rest/v1/size_groups');
+    expect(api.lastRequest.query['select'], 'id,name,code,is_active');
+    expect(item.code, 'APP');
+    expect(item.isActive, isTrue);
+    expect(item.parentId, isNull);
+  });
+
   test('size lookups map size_group_id to the parent lookup field', () async {
     final api = FakeCatalogApiClient()
       ..rows = [

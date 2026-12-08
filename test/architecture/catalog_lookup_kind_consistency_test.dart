@@ -32,7 +32,7 @@ void main() {
     final kinds = CatalogLookupKind.values;
     expect(kinds, hasLength(17));
     expect(_featureFolders.keys.toSet(), kinds.toSet());
-    expect(kinds.map((kind) => kind.table).toSet(), hasLength(15));
+    expect(kinds.map((kind) => kind.table).toSet(), hasLength(17));
 
     for (final kind in kinds) {
       final quickKind = QuickAddCoordinator.quickCreateKindFor(kind);
@@ -49,6 +49,16 @@ void main() {
         Permissions.masterData.manage,
       );
     }
+  });
+
+  test('size lookups are local and scoped by their parent group', () {
+    expect(CatalogLookupKind.sizeGroups.capabilities.serverPaged, isFalse);
+    expect(CatalogLookupKind.sizes.capabilities.serverPaged, isFalse);
+    expect(CatalogLookupKind.sizes.capabilities.supportsParentFilter, isTrue);
+    expect(
+      CatalogLookupKind.sizeGroups.capabilities.supportsParentFilter,
+      isFalse,
+    );
   });
 
   test('lookup datasource covers each kind and its query projection', () {
@@ -77,6 +87,11 @@ void main() {
     }
 
     expect(source, contains("CatalogLookupKind.brands => 'id,name,slug'"));
+    expect(source, contains("CatalogLookupKind.sizeGroups => 'id,name,code,is_active'"));
+    expect(
+      source,
+      contains("CatalogLookupKind.sizes =>\n      'id,name,code,size_group_id,sort_order,is_active'"),
+    );
     expect(
       source,
       contains(
