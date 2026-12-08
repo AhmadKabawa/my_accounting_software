@@ -5,8 +5,8 @@
 - الفرع: `feat/catalog-stream-2`
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- Final SHA: يثبت عند إغلاق Phase B؛ هذا التقرير أول commit توثيقي.
-- Draft PR: سيضاف بعد اكتمال المراجعة.
+- Final SHA (code/test): `c1705fe836e3440f293dd1b0888abfe3e6a1929b`؛ يوجد commit توثيقي لاحق لهذا التقرير.
+- Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
 - حدود التحقق: لا توجد بيئة Flutter محلية. لا يُعلن أي اختبار DONE قبل CI أخضر على SHA النهائي.
 
@@ -18,10 +18,10 @@
 |---|---|---|---|---|
 | الوحدات | `units/presentation/pages/units_screen.dart` | `UnitEditorDialog` | موجود | ضمن اختبار QuickCreate المشترك |
 | أنواع المنتجات | `product_types/presentation/pages/product_types_screen.dart` | `ProductTypeEditorDialog` | موجود | اختبارات الشاشة والمحرر موجودة |
-| التصنيفات | `categories/presentation/categories_list_page.dart` | `CategoryEditorFields` عبر محرر Core | لم يثبت في هذا التدقيق | اختبارات الشاشة وCubit موجودة |
+| التصنيفات | `categories/presentation/categories_list_page.dart` | `CategoryEditorDialog` عبر محرر Core | موجود | اختبارات الشاشة وCubit موجودة؛ لا اختبار مخصص initialName مثبت |
 | الماركات | `brands/presentation/pages/brands_screen.dart` | `BrandEditorDialog` | موجود | اختبار المحرر والشاشة موجود |
 | الألوان | `colors/presentation/pages/colors_screen.dart` | `ColorEditorDialog` | موجود | اختبار المحرر والشاشة موجود |
-| المقاسات | `size_systems/sizes/presentation/pages/sizes_screen.dart` | `SizeEditorDialog` | غير موجود حالياً | اختبارات المقاسات موجودة؛ لا اختبار initialName |
+| المقاسات | `size_systems/sizes/presentation/pages/sizes_screen.dart` | `SizeEditorDialog` | أضيف في هذا الفرع | أضيف `size_editor_initial_name_test.dart`؛ CI مطلوب
 | الفئات العمرية | `age_groups/presentation/pages/age_groups_screen.dart` | `AgeGroupEditorDialog` | موجود | ضمن اختبار QuickCreate المشترك |
 | المواسم | `seasons/presentation/pages/seasons_screen.dart` | `SeasonEditorDialog` | موجود | ضمن اختبار QuickCreate المشترك |
 | المجموعات | `collections/presentation/pages/collections_screen.dart` | `CollectionEditorDialog` | موجود | ضمن اختبار QuickCreate المشترك |
@@ -38,8 +38,8 @@
 | البند | الحالة | الدليل/الملاحظة |
 |---|---|---|
 | نمط CRUD المشترك | PARTIAL | الشاشات الـ16 تستخدم `CrudListScreen` / `CrudListConfig`؛ لم يُنفذ تشغيل Flutter على هذا الفرع بعد |
-| محررات Core | PARTIAL | المحررات تستعمل `CrudEditorDialog` في الأجزاء التي فُحصت؛ لم يثبت وجود/ملاءمة `AppFormDialog` المطلوب بالاسم. وفق D-P2-3 لا يُنشأ Core بديل من هذا الفرع |
-| Quick-add / initialName | PARTIAL | تسعة اختبارات Widget موجودة في `quick_create_initial_name_widget_test.dart` (Country, Gender, Unit, AgeGroup, Season, Collection, Material, FabricType, CareInstruction)؛ فحص المصدر كشف فجوة مقاسات، وفجوة محتملة للتصنيفات |
+| محررات Core | PARTIAL | Launchers المفحوصة تستخدم `showAppFormDialog` وتستضيف `CrudEditorDialog` للمحتوى؛ لم يكتمل جرد كل المحررات ولا تحقق CI
+| Quick-add / initialName | PARTIAL | تسعة اختبارات Widget موجودة في `quick_create_initial_name_widget_test.dart` (Country, Gender, Unit, AgeGroup, Season, Collection, Material, FabricType, CareInstruction). Category يقبل `initialName`؛ أضيف دعم واختبار Size في هذا الفرع
 | حالات التحميل والخطأ والفراغ | PARTIAL | `CrudListScreen` يربط حالات التحميل والخطأ وإعادة المحاولة وحالة الفراغ؛ يلزم إثبات سلوك كل شاشة عبر CI |
 | الأيقونات | PARTIAL | تكوينات عديدة تستخدم `AppIcons`؛ لم يكتمل تدقيق كل renderer |
 | Toast / effects | PARTIAL | تدفق effects موجود في تكوينات الشاشات؛ يلزم تشغيل الاختبارات للتحقق |
@@ -51,7 +51,7 @@
 
 - **R30 — نمط CRUD:** تعتمد شاشات الكتالوج نمط `CrudListScreen` و`CrudListConfig` الموجود؛ لا يعاد بناء قوائم مستقلة.
 - **R31 — الصلاحيات:** القراءة متاحة للمستخدم المصادق عليه. لا يُبدّل `masterdata.manage` إلى `catalog.manage` على كيانات Master Data قبل مواءمة RLS/السياسات؛ هذا تعارض بين تعليمات المهمة ومواصفة CAT-07/سياسات القاعدة، وليس مجرد اختلاف واجهة.
-- **R32 — فجوة Core:** يُستخدم أقرب محرر Core موجود (`CrudEditorDialog`) ولا ينشأ مكوّن Core جديد من هذا المسار. يلزم حسم ما إذا كان `AppFormDialog` اسماً إلزامياً أم أن محرر CRUD الحالي هو العقد المعتمد.
+- **R32 — فجوة Core:** تُستخدم طبقة `showAppFormDialog` الحالية مع `CrudEditorDialog`؛ لا ينشأ مكوّن Core جديد من هذا المسار.
 
 ## 5. مراجعات ومراجع
 
@@ -66,11 +66,11 @@
 ## 7. Requests for other streams
 
 1. مواءمة عقد صلاحيات شاشات Master Data: هل يبقى `masterdata.manage` المتوافق مع RLS، أم تُعدّل سياسات الجداول لتقبل `catalog.manage`؟ لا يُنفذ تغيير UI منفرداً.
-2. تأكيد عقد Core: هل `CrudEditorDialog` هو البديل المعتمد لـ`AppFormDialog` أم توجد فجوة Core فعلية؟
-3. إضافة `initialName` إلى `SizeEditorDialog`، وإضافة اختبار Widget يثبت تمرير الاسم بعد trim؛ فحص المصدر لم يجد هذا المدخل حالياً.
+2. استكمال تدقيق initialName واختباراته للمحررات التي لا يغطيها الاختبار المشترك.
 
 ## 8. الفجوات المعروفة
 
+- أضيف `initialName` الاختياري إلى `SizeEditorDialog` ومرره launcher إلى الحقل بعد trim؛ أضيف اختبار Widget مخصص.
 - لا يوجد تنفيذ `dart format` أو `flutter analyze` أو `flutter test` محلياً.
 - لا تصنيف DONE لأي سلوك يتطلب تشغيل CI على SHA النهائي.
 - لم يُجرَ تحقق Supabase/PostgREST أو Runtime.
