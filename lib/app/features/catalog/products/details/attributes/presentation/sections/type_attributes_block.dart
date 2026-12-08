@@ -203,7 +203,6 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
     for (final controller in _controllers.values) {
       controller.dispose();
     }
-    widget.scope.registry.unregister(ProductSectionKey.attributes);
     super.dispose();
   }
 }

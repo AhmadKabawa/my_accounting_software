@@ -24,8 +24,7 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
 
-/// Composition root for the stable P1 placeholder inventory. Owner DI hooks
-/// remain empty until their prompts add data/domain/presentation dependencies.
+/// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
   final registry = sl<ProductBlockRegistry>();
 
@@ -133,7 +132,7 @@ void registerProductDetailBlocks() {
         );
       },
       titleKey: ProductBasicKeys.productTypeLabel,
-      descriptionKey: ProductBasicKeys.catalogPlacementDescription,
+      descriptionKey: ProductBasicKeys.productTypeDescription,
       anchorId: 'block-01-7',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.productType,

@@ -66,11 +66,11 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const AppText(
-        ProductBasicKeys.catalogPlacementTitle,
+        ProductBasicKeys.productTypeLabel,
         type: AppTextType.titleSmall,
       ),
       SizedBox(height: context.ui.spacing.xs),
-      const AppText(ProductBasicKeys.catalogPlacementDescription),
+      const AppText(ProductBasicKeys.productTypeDescription),
       SizedBox(height: context.ui.spacing.md),
       LookupSinglePickerField(
         spec: LookupFieldSpecs.productType,

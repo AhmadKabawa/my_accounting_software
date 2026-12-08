@@ -9,8 +9,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 
-/// Secondary navigation inside the identity stage. Three short chips, so they
-/// wrap instead of hiding behind a horizontal scroll.
+/// Secondary navigation inside the identity stage. The ordered chips wrap
+/// instead of hiding behind a horizontal scroll.
 class ProductDetailsStageGroups extends StatelessWidget {
   const ProductDetailsStageGroups({
     required this.selected,
