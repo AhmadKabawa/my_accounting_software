@@ -59,9 +59,13 @@ class ProductColorReferencePicker extends StatelessWidget {
     final spec = LookupFieldSpecs.color.copyWith(
       labelKey: ProductColorsKeys.referenceColorLabel,
       optionBuilder: (item) {
-        final reference = references
-            .where((candidate) => candidate.id == item.id)
-            .firstOrNull;
+        ProductColorReference? reference;
+        for (final candidate in references) {
+          if (candidate.id == item.id) {
+            reference = candidate;
+            break;
+          }
+        }
         return AppEntityOption<int>(
           value: item.id,
           label: item.name,
