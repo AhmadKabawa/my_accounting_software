@@ -5,7 +5,7 @@
 - الفرع: `feat/catalog-stream-2`
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- Final SHA (code/test) لمرحلة B: `440d2b3d2103ad5b8b85a4ab162d61349a19ae39`. تشغيل CI على هذا SHA [#5629](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983504936) انتهى بالإلغاء؛ لا يوجد CI أخضر نهائي لمرحلة B.
+- Final SHA (code/test) لمرحلة B: `440d2b3d2103ad5b8b85a4ab162d61349a19ae39`. تشغيل CI على هذا SHA [#5629](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983504936) انتهى بالإلغاء؛ لا يوجد CI أخضر نهائي لمرحلة B. تشغيل CI أحدث على الفرع الذي يضم المرحلتين [#5766](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986290583) قيد الانتظار.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
 - حدود التحقق: لا توجد بيئة Flutter محلية. لا يُعلن أي اختبار DONE قبل CI أخضر على SHA النهائي.
