@@ -207,9 +207,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         prefixIcon: const AppIcon(AppIcons.search),
         suffixIcon: _query.isEmpty
             ? null
-            : IconButton(
-                tooltip: CatalogUiKeys.clearSelection.tr(context: context),
-                icon: const AppIcon(AppIcons.close),
+            : AppIconButton(
+                AppIcons.close,
+                tooltipKey: CatalogUiKeys.clearSearch,
                 onPressed: _clearQuery,
               ),
         border: OutlineInputBorder(borderRadius: context.ui.radius.md),

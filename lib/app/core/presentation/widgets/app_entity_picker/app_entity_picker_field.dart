@@ -28,7 +28,7 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.onLoadMore,
     this.onSearchChanged,
     this.onQueryChanged,
-    this.searchDebounce = const Duration(milliseconds: 300),
+    this.searchDebounce = AppEntityPickerTokens.searchDebounce,
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
   }) : assert(

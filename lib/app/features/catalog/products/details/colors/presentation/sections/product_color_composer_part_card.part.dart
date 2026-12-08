@@ -38,6 +38,30 @@ class ProductColorPartCard extends StatelessWidget {
     });
   }
 
+  void _duplicatePart(BuildContext context, ProductColorPartDraft source) {
+    final sourceName = source.nameController.text.trim();
+    final suffix = ProductColorsKeys.copyNameSuffix.tr(context: context);
+    final copy = ProductColorPartDraft(
+      name: sourceName.isEmpty ? null : '$sourceName ($suffix)',
+      components: [
+        for (final component in source.components)
+          ProductColorComponentDraft(
+            reference: component.reference,
+            // A repeated part creates new links; inactive historical links
+            // cannot be copied as new references.
+            original: null,
+            isPrimary: false,
+            percentage:
+                int.tryParse(component.percentageController.text) ?? 100,
+          ),
+      ],
+    );
+    onMutate(() {
+      parts.insert(index + 1, copy);
+      syncPrimary(parts);
+    });
+  }
+
   void _removePart(int partIndex) {
     onMutate(() {
       parts[partIndex].dispose();
@@ -70,6 +94,13 @@ class ProductColorPartCard extends StatelessWidget {
                   onChanged: (_) => onMutate(() {}),
                 ),
               ),
+              if (_editable)
+                AppButton(
+                  ProductColorsKeys.duplicatePart,
+                  variant: AppButtonVariant.secondary,
+                  size: AppButtonSize.small,
+                  onPressed: () => _duplicatePart(context, part),
+                ),
               if (multi)
                 Tooltip(
                   message: ProductColorsKeys.removePart.tr(context: context),

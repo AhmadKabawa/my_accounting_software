@@ -30,6 +30,7 @@ enum ProductColorsKeys implements AppKey {
   addSimpleColor(ar: 'لون بسيط', en: 'Simple color'),
   addCompositeColor(ar: 'لون مركّب', en: 'Composite color'),
   addPart(ar: 'إضافة جزء', en: 'Add part'),
+  duplicatePart(ar: 'تكرار الجزء', en: 'Repeat part'),
   addComponent(ar: 'إضافة لون للجزء', en: 'Add color to part'),
   removePart(ar: 'إزالة الجزء', en: 'Remove part'),
   removeComponent(ar: 'إزالة المكوّن', en: 'Remove component'),

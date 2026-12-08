@@ -4,10 +4,10 @@
 
 | الحاجة | المكوّن المعتمد | ملاحظة |
 |---|---|---|
-| حقل اختيار كيان من الكتالوج (مفرد أو متعدد) | `LookupPickerField` فوق `AppEntityPicker` | الاستخدام الافتراضي في كل مكان |
+| حقل اختيار كيان من الكتالوج (مفرد أو متعدد) | `LookupPickerField` أو `LookupSinglePickerField` فوق `AppEntityPicker` | الاستخدام الافتراضي في تفاصيل المنتج |
 | إضافة عدة عناصر إلى جدول | `AppEntityPicker` بوضع trigger | يعيد `List<T>` ثم الجدول يحمل الإلزامي والترتيب |
 | قائمة قصيرة ثابتة (حالة أو نوع أو enum) | `AppChipSelect` أو `AppDropdownMenu` | ليست كياناً من الكتالوج |
-| اختيار كيان بدون إضافة سريعة أو فلاتر | `AppEntityPicker` بلا `quickAdd` ولا `filters` | لا تستخدم المنتقيات القديمة |
+| قائمة lookup محلية تملك الميزة مصدرها | `LocalLookupPickerField` | يكيّف القائمة المملوكة للميزة مع `LookupPickerCubit.fromItems` والقالب المشترك |
 | `AppLookupPicker` وأغلفته | قديم (LEGACY) | عام على كيان `T`، يبقى لمستهلكيه الحاليين |
 | منتقيات وفلتر الاقتطاعات القديمة | قديم (LEGACY) | مرشحة للحذف بعد التعميم |
 | `SearchableDropdown` | قديم للكتالوجات | يبقى في تبويب نوع المنتج حتى نقله إلى وضع trigger |

@@ -37,6 +37,19 @@ class ProductWizardCatalogStep extends StatelessWidget {
   final LookupPickerCubit genders;
   final WizardQuickAddBuilder quickAdd;
 
+  String _categoryPath(CatalogLookup item, Map<int, CatalogLookup> options) {
+    final path = <String>[item.name];
+    final visited = <int>{item.id};
+    var parentId = item.parentId;
+    while (parentId != null && visited.add(parentId)) {
+      final parent = options[parentId];
+      if (parent == null) break;
+      path.insert(0, parent.name);
+      parentId = parent.parentId;
+    }
+    return path.join(' › ');
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,9 +66,11 @@ class ProductWizardCatalogStep extends StatelessWidget {
             return const AppSkeleton.tableRow(columns: 3);
           }
           final categoryOptions = <int, CatalogLookup>{
+            ...lookupState.known,
             for (final item in lookupState.items) item.id: item,
             for (final entry in state.categoryNames.entries)
-              if (!lookupState.items.any((item) => item.id == entry.key))
+              if (!lookupState.known.containsKey(entry.key) &&
+                  !lookupState.items.any((item) => item.id == entry.key))
                 entry.key: CatalogLookup(id: entry.key, name: entry.value),
           };
           return Column(
@@ -64,19 +79,15 @@ class ProductWizardCatalogStep extends StatelessWidget {
               LookupPickerField(
                 spec: LookupFieldSpecs.category.copyWith(
                   optionBuilder: (item) {
-                    final parent = item.parentId == null
-                        ? null
-                        : categoryOptions[item.parentId];
                     return AppEntityOption<int>(
                       value: item.id,
-                      label: parent == null
-                          ? item.name
-                          : '${parent.name} › ${item.name}',
+                      label: _categoryPath(item, categoryOptions),
                       code: item.code,
                       data: {'parentId': item.parentId},
                     );
                   },
                 ),
+                quickAdd: quickAdd(CatalogLookupKind.categories, categories),
                 cubit: categories,
                 value: state.categoryIds.toList(growable: false),
                 readOnly: state.isBusy,
@@ -141,6 +152,7 @@ class ProductWizardCatalogStep extends StatelessWidget {
         readOnly: false,
         enabled: !state.isBusy,
         loadErrorFallbackKey: ProductWizardKeys.lookupLoadFailed,
+        quickAdd: quickAdd(CatalogLookupKind.genders, genders),
         onChanged: (values) => wizard.setGenders(values.toSet()),
         cubit: genders,
       ),
