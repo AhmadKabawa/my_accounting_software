@@ -2221,4 +2221,87 @@ void main() {
       expect(find.text('Add entity: Created'), findsOneWidget);
     },
   );
+
+
+  testWidgets(
+    'overlay repositions above anchor when expanded filters outgrow initial height',
+    (tester) async {
+      setScreenSize(tester, const Size(900, 900));
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: SizedBox.expand(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 430),
+                  AppEntityPicker<int>(
+                    options: const [
+                      AppEntityOption<int>(value: 1, label: 'Item Alpha'),
+                      AppEntityOption<int>(value: 2, label: 'Item Beta'),
+                      AppEntityOption<int>(value: 3, label: 'Item Gamma'),
+                    ],
+                    selectionMode: AppEntitySelectionMode.multi,
+                    filters: [
+                      for (var filterIndex = 0; filterIndex < 3; filterIndex++)
+                        AppEntityFilter<int>(
+                          id: 'filter-$filterIndex',
+                          label: 'Filter group $filterIndex',
+                          values: [
+                            for (var valueIndex = 0; valueIndex < 6; valueIndex++)
+                              AppEntityFilterValue<int>(
+                                id: 'value-$valueIndex',
+                                label: 'Choice $valueIndex with a longer label',
+                                matches: (_) => true,
+                              ),
+                          ],
+                        ),
+                    ],
+                    quickAdd: AppEntityQuickAdd<int>(
+                      label: 'Add entity',
+                      onAdd: (_, name) async => null,
+                    ),
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final field = find.byType(AppEntityPicker<int>);
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final panel = find.byKey(
+        const ValueKey<String>('app-entity-picker-panel'),
+      );
+      expect(tester.getRect(panel).top, greaterThan(tester.getRect(field).bottom));
+
+      await tester.tap(find.byType(Badge).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'New item');
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(panel).bottom,
+        lessThanOrEqualTo(tester.getRect(field).top),
+        reason:
+            'The overlay must switch above the anchor when its expanded preferred height no longer fits below and more room is available above.',
+      );
+
+      final list = find.descendant(of: panel, matching: find.byType(ListView));
+      expect(list, findsOneWidget);
+      expect(
+        tester.getSize(list).height,
+        greaterThanOrEqualTo(44),
+        reason: 'The results list must retain at least one medium row.',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
