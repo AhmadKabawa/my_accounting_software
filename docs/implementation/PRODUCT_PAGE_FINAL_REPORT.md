@@ -15,7 +15,7 @@
 | Shared picker template | PARTIAL | مسار تفاصيل المنتج يستخدم shared picker field، واختبار الحارس يفحص الاستعمال المباشر؛ يلزم إثبات نجاح guard في CI. |
 | Product type block | DONE (التسجيل) | مسجل في registry بالمعرّف `01.7` مع ربطه بحالة header. |
 | Product tabs/navigation | PARTIAL — إصلاح قيد التنفيذ | أضيف مسار تنقل فرعي واضح بين Variants وBarcodes ضمن مرحلة المبيعات؛ صُححت مطابقة مجموعات التنقل للـanchors داخل أقسام الوصف والخصائص. يلزم اجتياز اختبارات CI. |
-| SKU preview | PARTIAL | تم ربط المعاينة بالمصدر المشترك عبر `product_details_header_access.dart`؛ يلزم التحقق النهائي من التوليد وحالات اللون/المقاس. |
+| SKU preview | FIX COMMITTED, CI PENDING | وُحّد مولّد SKU بين مساري variants/shared، وأصبح يستخدم `X` ثابتاً لكل جزء مفقود وفق قرار CAT-02؛ بقي التحقق من CI وربط القيم الفعلية لكل variant. |
 | Quick-create permissions | DONE (المواءمة) | أنواع QuickCreate تستخدم `masterdata.manage`؛ تم تصحيح fixture اختبار quick-add ليمنح الصلاحية الصحيحة. |
 | Migration الوصف | NOT REQUIRED / NOT APPLIED | `docs/backend/DATA_MODEL.md` يعرّف `products.description` مسبقاً؛ ملف migration المضاف idempotent لكنه زائد عن الحاجة. لم يُطبّق، ويجب عدم تطبيقه كترحيل جديد ما لم يثبت اختلاف المخطط الحي. |
 | CI regression: ProductBlockRegistry | FIX COMMITTED | كان الاختبار يتوقع 13 block بينما registry يسجل 14؛ أُضيف `01.7` إلى توقعات الاختبار. |
@@ -54,6 +54,7 @@
 - `e58f7d1` — إصلاح تطبيع مسارات guard عبر الأنظمة.
 - `86af6dc` — إتاحة الوصول إلى Barcodes من شريط مرحلة المبيعات، وتصحيح مجموعات navigation حسب anchors، وتحديث الاختبارات.
 - دفعة الباركود الحالية — إضافة اختيار نوع باركود المصنع واختبار حفظ النوع.
+- دفعة SKU الحالية — توحيد المولد وإلزام fallback ثابت `X-X-X` للأجزاء المفقودة.
 - دفعة التنقل الحالية: إضافة شريط Variants/Barcodes، تصحيح تعيين مجموعات anchors، وتحديث اختبارات ترتيب المجموعات والتبويبات؛ يجري إرسالها في commit مستقل.
 
 ## حدود التحقق

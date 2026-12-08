@@ -8,14 +8,17 @@ abstract final class ProductSkuGenerator {
       _token(modelCode),
       _token(colorCode),
       _token(sizeCode),
-    ].where((part) => part.isNotEmpty);
+    ];
     return parts.join('-');
   }
 
-  static String _token(String value) => value
-      .trim()
-      .toUpperCase()
-      .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+  static String _token(String value) {
+    final token = value
+        .trim()
+        .toUpperCase()
+        .replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    return token.isEmpty ? 'X' : token;
+  }
 }
 
 class ProductSkuDraft {

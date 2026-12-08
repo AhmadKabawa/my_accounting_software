@@ -41,14 +41,14 @@ void main() {
     expect(draft.manualSku, 'M01-BLACK-L');
   });
 
-  test('SKU generation skips empty parts without stray separators', () {
+  test('SKU generation uses stable X tokens for missing parts', () {
     expect(
       ProductSkuGenerator.generate(
         modelCode: '',
         colorCode: ' navy ',
         sizeCode: '',
       ),
-      'NAVY',
+      'X-NAVY-X',
     );
     expect(
       ProductSkuGenerator.generate(
@@ -56,11 +56,11 @@ void main() {
         colorCode: '',
         sizeCode: 'XL',
       ),
-      'M01-XL',
+      'M01-X-XL',
     );
     expect(
       ProductSkuGenerator.generate(modelCode: '', colorCode: '', sizeCode: ''),
-      isEmpty,
+      'X-X-X',
     );
   });
 }
