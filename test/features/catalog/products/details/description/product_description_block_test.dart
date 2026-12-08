@@ -121,7 +121,7 @@ void main() {
     await pumpDescription(tester);
     await tester.enterText(find.byType(TextFormField), 'a' * 2001);
 
-    expect(header.state.description, hasLength(2000));
+    expect(header().state.description, hasLength(2000));
     expect(descriptionField(tester).controller!.text, hasLength(2000));
   });
 
