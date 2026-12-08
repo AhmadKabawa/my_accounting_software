@@ -5,7 +5,7 @@
 - الأساس: `feat/product-page-completion`
 - Base SHA: `31e382c3f216e496276b6e7c7416c5cf406bc423`
 - Pull Request: [#127](https://github.com/AhmadKabawa/my_accounting_software/pull/127) — Draft، مفتوح وغير مدمج.
-- آخر SHA بعد الإصلاحات المسجلة في هذا التقرير: `6cf16bd3e6dfe75fb130cde3e18ae1418f06318a`.
+- آخر SHA قبل دفعة التنقل الحالية: `e58f7d1c9785915355f53b7e573c9635411a27fc`.
 
 ## ما تم تنفيذه أو تحديثه
 | البند | الحالة | التفاصيل |
@@ -14,12 +14,16 @@
 | Lookup tests/consistency | PARTIAL | اختبارات تغطية الأنواع موجودة؛ يلزم تأكيد نجاحها في CI بعد آخر commits. |
 | Shared picker template | PARTIAL | مسار تفاصيل المنتج يستخدم shared picker field، واختبار الحارس يفحص الاستعمال المباشر؛ يلزم إثبات نجاح guard في CI. |
 | Product type block | DONE (التسجيل) | مسجل في registry بالمعرّف `01.7` مع ربطه بحالة header. |
-| Product tabs/navigation | PARTIAL | توجد خريطة تنقل واختبارات ترتيب، لكن لا يُعلن اكتمال تجربة التبويبات قبل نجاح مصفوفة responsive وCI. |
+| Product tabs/navigation | PARTIAL — إصلاح قيد التنفيذ | أضيف مسار تنقل فرعي واضح بين Variants وBarcodes ضمن مرحلة المبيعات؛ صُححت مطابقة مجموعات التنقل للـanchors داخل أقسام الوصف والخصائص. يلزم اجتياز اختبارات CI. |
 | SKU preview | PARTIAL | تم ربط المعاينة بالمصدر المشترك عبر `product_details_header_access.dart`؛ يلزم التحقق النهائي من التوليد وحالات اللون/المقاس. |
 | Quick-create permissions | DONE (المواءمة) | أنواع QuickCreate تستخدم `masterdata.manage`؛ تم تصحيح fixture اختبار quick-add ليمنح الصلاحية الصحيحة. |
 | Migration الوصف | REVIEW REQUIRED | ملف migration موجود كملف فقط ولم يُطبّق. يجب مطابقة وجود العمود في schema/migrations السابقة قبل اعتباره مطلوباً. |
 | CI regression: ProductBlockRegistry | FIX COMMITTED | كان الاختبار يتوقع 13 block بينما registry يسجل 14؛ أُضيف `01.7` إلى توقعات الاختبار. |
 | CI regression: picker toolbar overflow | FIX COMMITTED, CI PENDING | جعل toolbar ينتقل إلى layout عمودي عند عرض نافذة أقل من 900px لتجنب overflow على عرض 768px. |
+| CI regression: quick-add row remains visible | FIX COMMITTED, CI PENDING | أضيفت حالة تمنع إعادة إظهار اقتراح الإضافة بعد نجاح الإنشاء، وتُعاد عند إدخال استعلام جديد. |
+| Picker guard path normalization | FIX COMMITTED, CI PENDING | تم توحيد فواصل المسارات باستخدام `Platform.pathSeparator` حتى يعمل guard على Windows أيضاً. |
+| Barcode navigation | FIX COMMITTED, CI PENDING | أضيفت شريحة تنقل Variants/Barcodes لأن قسم الباركود كان ضمن مرحلة المبيعات دون مدخل تنقل ظاهر. |
+| Stage-group anchor resolution | FIX COMMITTED, CI PENDING | أصبح تحديد المجموعة يعتمد على anchor أولاً لتمييز الكتل المتقدمة داخل قسمي الوصف والخصائص. |
 
 ## إخفاقات CI التي جرى تحليلها
 آخر تشغيل مكتمل قبل الإصلاحات: Flutter CI run `47998676105` على SHA `f81e399bfd551f48a25f1a9403b9b6c3cc7edd4e`.
@@ -37,13 +41,17 @@
 - `6cf16bd3e6dfe75fb130cde3e18ae1418f06318a` — إصلاح تخطيط toolbar في أحجام الشاشات اللوحية.
 
 ## ترتيب العمل المتبقي
-1. إصلاح سلوك صف quick-add بعد الإضافة في `AppEntityPicker`، مع الحفاظ على draft والاختيار المتعدد.
-2. انتظار CI على SHA `6cf16bd3e6dfe75fb130cde3e18ae1418f06318a`، ثم معالجة أي shard failures جديدة بناءً على logs.
-3. تشغيل/تأكيد اختبارات architecture: lookup kind consistency وpicker template guard، والتأكد من عدم وجود guard exceptions.
-4. مراجعة التبويبات والتنقل: Basic/Category، Description، Attributes، Product type، Colors، Sizes، Variants/SKU، Barcodes، Images، Review، والتحقق من الترتيب وdirty navigation.
-5. تدقيق Barcode block wiring وسياق ProductDetailsScope على صفحة المنتج الفعلية.
-6. مراجعة migration الوصف مقابل schema التاريخي؛ تبقى migration ملفاً غير مطبق، وتحذف/تعدل إذا ثبت أن العمود موجود مسبقاً.
-7. تحديث هذا التقرير بالأدلة النهائية، ثم إبقاء PR Draft إلى حين اجتياز CI ومراجعة البنود.
+1. انتظار اكتمال CI على آخر commit من دفعة التنقل والإصلاحات، ثم معالجة أي shard failures جديدة من logs.
+2. تأكيد اختبارات architecture: lookup kind consistency وpicker template guard، والتحقق من عدم وجود أي استخدام مباشر خارج shared template.
+3. استكمال تدقيق Barcode block (نوع الرمز/المسح/الطباعة) مقابل CAT-02 وB-57، وتحديد ما يدخل ضمن نطاق هذا الـPR وما يحتاج تسليماً منفصلاً.
+4. مراجعة migration الوصف مقابل schema التاريخي؛ تبقى migration ملفاً غير مطبق، وتحذف/تعدل إذا ثبت أن العمود موجود مسبقاً.
+5. تدقيق Responsive على 390/768/1366 وLTR/RTL وLight/Dark، خصوصاً المقاسات والاختيار المتعدد.
+6. تحديث التقرير بالأدلة النهائية، ثم إبقاء PR Draft حتى CI أخضر ومراجعة البنود.
+
+## دفعة إصلاحات إضافية
+- `0b9c685` — إخفاء اقتراح quick-add بعد نجاح الإنشاء، مع إظهاره مجدداً عند بدء استعلام جديد.
+- `e58f7d1` — إصلاح تطبيع مسارات guard عبر الأنظمة.
+- دفعة التنقل الحالية: إضافة شريط Variants/Barcodes، تصحيح تعيين مجموعات anchors، وتحديث اختبارات ترتيب المجموعات والتبويبات؛ يجري إرسالها في commit مستقل.
 
 ## حدود التحقق
 - لم تُنفذ أي migration على Supabase.

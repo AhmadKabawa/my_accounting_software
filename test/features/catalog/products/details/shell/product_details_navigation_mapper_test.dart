@@ -14,6 +14,58 @@ void main() {
         ProductStageGroup.advanced,
       ]);
     });
+    test('tab order and sales-unit routes expose barcode navigation', () {
+      expect(ProductDetailsTab.values, [
+        ProductDetailsTab.basic,
+        ProductDetailsTab.colors,
+        ProductDetailsTab.sizes,
+        ProductDetailsTab.variants,
+        ProductDetailsTab.details,
+        ProductDetailsTab.review,
+      ]);
+      const barcodeLocation = ProductDetailsLocation(
+        tab: ProductDetailsTab.details,
+        section: ProductDetailsSection.barcodes,
+      );
+      expect(
+        ProductDetailsNavigationMapper.stageFor(barcodeLocation),
+        ProductStage.salesUnits,
+      );
+      expect(
+        ProductDetailsNavigationMapper.locationForStage(ProductStage.salesUnits),
+        const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+      );
+      expect(
+        ProductDetailsNavigationMapper.locationForIssue(
+          ProductSectionKey.barcodes,
+        ),
+        barcodeLocation,
+      );
+    });
+
+    test('advanced anchors retain their own secondary navigation group', () {
+      expect(
+        ProductDetailsNavigationMapper.groupFor(
+          const ProductDetailsLocation(
+            tab: ProductDetailsTab.details,
+            section: ProductDetailsSection.descriptive,
+            anchor: 'block-01-4',
+          ),
+        ),
+        ProductStageGroup.advanced,
+      );
+      expect(
+        ProductDetailsNavigationMapper.groupFor(
+          const ProductDetailsLocation(
+            tab: ProductDetailsTab.details,
+            section: ProductDetailsSection.attributes,
+            anchor: 'block-01-6',
+          ),
+        ),
+        ProductStageGroup.advanced,
+      );
+    });
+
     test('category validation issues navigate to the category block', () {
       final location = ProductDetailsNavigationMapper.locationForIssue(
         ProductSectionKey.categories,

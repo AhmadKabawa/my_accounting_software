@@ -66,12 +66,26 @@ class ProductDetailsNavigationMapper {
       };
 
   static ProductStageGroup? groupFor(ProductDetailsLocation location) {
+    // Anchor identity is more precise than the containing section: the
+    // descriptive and attributes sections each contain both primary and
+    // advanced blocks.
+    switch (location.anchor) {
+      case 'block-01-1':
+        return ProductStageGroup.identity;
+      case 'block-01-2':
+        return ProductStageGroup.classification;
+      case 'block-01-3':
+        return ProductStageGroup.description;
+      case 'block-01-4':
+      case 'block-01-6':
+        return ProductStageGroup.advanced;
+      case 'block-01-5':
+        return ProductStageGroup.attributes;
+      case 'block-01-7':
+        return ProductStageGroup.productType;
+    }
     if (location.tab == ProductDetailsTab.basic) {
-      return switch (location.anchor) {
-        'block-01-2' => ProductStageGroup.classification,
-        'block-01-7' => ProductStageGroup.productType,
-        _ => ProductStageGroup.identity,
-      };
+      return ProductStageGroup.identity;
     }
     return switch (location.section) {
       ProductDetailsSection.descriptive => ProductStageGroup.description,
