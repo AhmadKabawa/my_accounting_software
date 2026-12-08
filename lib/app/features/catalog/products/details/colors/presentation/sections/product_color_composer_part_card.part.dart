@@ -38,15 +38,31 @@ class ProductColorPartCard extends StatelessWidget {
     });
   }
 
+  String? _copyPartName(BuildContext context, String sourceName) {
+    if (sourceName.isEmpty) return null;
+    final suffix = ProductColorsKeys.copyNameSuffix.tr(context: context);
+    final existing = parts
+        .map((part) => part.nameController.text.trim().toLowerCase())
+        .toSet();
+    var candidate = '$sourceName ($suffix)';
+    var sequence = 2;
+    while (existing.contains(candidate.toLowerCase())) {
+      candidate = '$sourceName ($suffix $sequence)';
+      sequence++;
+    }
+    return candidate;
+  }
+
   void _duplicatePart(BuildContext context, ProductColorPartDraft source) {
     final sourceName = source.nameController.text.trim();
-    final suffix = ProductColorsKeys.copyNameSuffix.tr(context: context);
     final copy = ProductColorPartDraft(
-      name: sourceName.isEmpty ? null : '$sourceName ($suffix)',
+      name: _copyPartName(context, sourceName),
       components: [
         for (final component in source.components)
           ProductColorComponentDraft(
-            reference: component.reference,
+            reference: component.reference?.isActive == true
+                ? component.reference
+                : null,
             // A repeated part creates new links; inactive historical links
             // cannot be copied as new references.
             original: null,
