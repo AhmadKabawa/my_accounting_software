@@ -63,21 +63,21 @@ void main() {
   test(
     'factory and owner barcodes resolve through the same product variant',
     () async {
-    final api = _BarcodeApi();
-    final section = ProductBarcodesSection(productId: 91, api: api);
+      final api = _BarcodeApi();
+      final section = ProductBarcodesSection(productId: 91, api: api);
 
-    await section.load();
+      await section.load();
 
-    expect(api.requests.first.path, '/rest/v1/product_variants');
-    expect(api.requests.first.query['product_id'], 'eq.91');
-    expect(api.requests.last.path, '/rest/v1/barcodes');
-    expect(api.requests.last.query['variant_id'], 'in.(5)');
-    expect(section.entries, hasLength(2));
-    expect(section.entries.map((entry) => entry.variantId), everyElement(5));
-    expect(section.entries.map((entry) => entry.source), [
-      'factory',
-      'internal',
-    ]);
+      expect(api.requests.first.path, '/rest/v1/product_variants');
+      expect(api.requests.first.query['product_id'], 'eq.91');
+      expect(api.requests.last.path, '/rest/v1/barcodes');
+      expect(api.requests.last.query['variant_id'], 'in.(5)');
+      expect(section.entries, hasLength(2));
+      expect(section.entries.map((entry) => entry.variantId), everyElement(5));
+      expect(section.entries.map((entry) => entry.source), [
+        'factory',
+        'internal',
+      ]);
     },
   );
 
@@ -104,11 +104,12 @@ void main() {
     await section.load();
 
     expect(section.requestInternalBarcode(variantId: 5), isFalse);
-    expect(section.buildPayload()['barcodes'], hasLength(2));
+    final rows = section.buildPayload()['barcodes'] as List;
+    expect(rows, hasLength(2));
     expect(
-      (section.buildPayload()['barcodes'] as List)
-          .cast<Map<String, Object?>>()
-          .every((row) => row['variant_id'] == 5),
+      rows.cast<Map<String, Object?>>().every(
+        (row) => row['variant_id'] == 5,
+      ),
       isTrue,
     );
   });
