@@ -11,7 +11,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
 
 class VariantsBlock extends StatefulWidget {
   const VariantsBlock({super.key, required this.scope});
