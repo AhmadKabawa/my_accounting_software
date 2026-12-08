@@ -26,7 +26,7 @@
 | الوصف | PARTIAL | الحقل موجود ومربوط بـProductHeaderSection، حد 2000 مع عداد حي واتجاه RTL/LTR. أضيفت خمسة Widget tests: فارغ، 2000، منع 2001، payload، تحميل القيمة. CI لم يثبت بعد |
 | الخصائص | PARTIAL | تمت إضافة مسح للقيم غير المنتمية لتعريفات النوع الحالي، وتفريغ الحالة عند typeId فارغ/صفر. أضيفت اختبارات empty type وtype switch، مع اختبار payload والتحقق المطلوب الموجود. أضيف snapshot للحمولة حتى لا تضيع تعديلات المستخدم أثناء الحفظ. CI مطلوب |
 | نوع المنتج | PARTIAL | أضيف `ProductTypeBlock` يستخدم `LookupSinglePickerField` و`LookupFieldSpecs.productType`، ويحافظ على confirmation dialog وسبب typeLocked. لم يُربط كـtab لأن تسجيله يتطلب تعديل enum/registry خارج ملكية Phase C |
-| مولد SKU | PARTIAL | أزيل fallback `X`، وتُتخطى الأجزاء الفارغة دون فواصل زائدة. يستمد color code من اللون المحدد وsize code من المقاس المحدد في Cubit state، لا يستدعي picker مباشرة. أضيف `ProductSkuDraft` لحفظ manual override عند تغير الأجزاء، وقسم Advanced لعرض slug. اختبارات التوليد والفراغات والـoverride أضيفت؛ CI مطلوب |
+| مولد SKU | PARTIAL | أضيف `details/sku/domain/ProductSkuGenerator` و`ProductSkuDraft` مع اختبارات التوليد، تخطي الأجزاء الفارغة، وحفظ manual override. لم أعدّل `details/variants/**` لأنها خارج ملكية Phase C؛ لذلك معاينة SKU الحالية لم تُربط بعد بالمولد الجديد، وما زالت تحتاج إزالة fallback `X` وربط color/size Cubit state وعرض slug في Advanced بواسطة المسار المالك أو بعد توسيع الملكية |
 | الباركود | PARTIAL | أضيف `ProductBarcodesSection` وواجهة قائمة متغيرات تعرض factory/internal، مع إضافة factory barcode، وطلب internal عبر B-57، ومنع التكرار، والتعطيل عبر `is_active=false`. أضيف fake-client tests للحالة الفارغة والتكرار وB-57 وتطابق variant_id. الحمولة ترسل العناصر الجديدة/المعدلة/الموقوفة فقط، وتزامن temp IDs وgenerated_barcode_map مع الحفاظ على تغييرات أثناء الحفظ. التوليد الداخلي pending يظهر للمستخدم قبل الحفظ، وإيقاف عنصر غير محفوظ يحذفه محلياً. الواجهة تستقبل scope اختيارياً، لكن builder الحالي لا يمرره؛ لذلك تبقى الشاشة الفعلية placeholder حتى wiring خارجي |
 | ترتيب التبويبات والحفاظ على التعديلات | NOT_DONE | يحتاج تعديل ProductDetailsTab والـblock registry والحارس/التنقل؛ هذه الملفات خارج ملكية Phase C المحددة. لم يُنشأ unsaved-changes guard جديد |
 
@@ -62,7 +62,8 @@
    - Job `Full tests (shard 2/5)`: `test/features/catalog/products/details/colors/product_color_composer_widget_test.dart`، اختبار `adds and removes a color within one composite part` — 3 tooltips متوقعة وظهر 2، مع أخطاء Material أثناء بناء TextField/InkWell.
    - Job `Full tests (shard 2/5)`: `test/features/catalog/products/details/basic/presentation/sections/basic_brand_field_test.dart`، اختبار `open picker adapts from phone to desktop when resized` — `StateError: No element` عند السطر 372.
 2. يلزم إضافة Product Type tab إلى `ProductDetailsTab` وترتيب التنقل، وتسجيل `ProductTypeBlock` في `product_details_blocks_di.dart`. تعريف enum داخل `details/shared` خارج ملكية Phase C؛ لم أعدّل هذا المسار.
-3. بعد wiring، يجب التأكد أن وجود product type field في BasicInfoBlock لا يؤدي إلى تكرار غير مقصود، وأن كلا المدخلين يشتركان في نفس `ProductHeaderSection`.
+3. يلزم من مالك `details/variants/**` ربط `ProductSkuDraft` الجديد بمعاينة SKU الحالية، أو توسيع ملكية هذا المسار. تمت إعادة الملفات الثلاثة في `details/variants/**` إلى محتواها الأصلي لتجنب تعديل ملفات خارج الملكية.
+4. بعد wiring، يجب التأكد أن وجود product type field في BasicInfoBlock لا يؤدي إلى تكرار غير مقصود، وأن كلا المدخلين يشتركان في نفس `ProductHeaderSection`.
 
 ## 8. الفجوات المعروفة
 
