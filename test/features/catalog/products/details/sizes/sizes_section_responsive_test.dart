@@ -121,6 +121,8 @@ void main() {
               );
               await tester.tap(find.text('Extended product size label 1'));
               await tester.pumpAndSettle();
+              await tester.tap(find.text('Done'));
+              await tester.pumpAndSettle();
               expect(cubit.state.selectedSizeIds, contains(1));
               expect(tester.takeException(), isNull);
             } finally {
