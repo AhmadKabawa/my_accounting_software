@@ -6,10 +6,10 @@
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
 - Merge commits من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` ثم `9408c51cf30221d379d1ce0ebf381bf9a7f094ba` (أحدث HEAD `03ce8f87360cfd6418db4041cfd511d82130a95d`).
-- Final code/test SHA: `aabfc6e6e7c2dccea0eac03efba838ac0d5357bc`؛ آخر commit توثيقي للفرع: `85a7f092803638091b5744a65c1383c56e0681c8`.
+- Final code/test SHA: `d7501b6677ad2f57c36d05bfc435968e6899047e`.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
-- CI للفرع: [Flutter CI #5777](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986674080) — قيد الانتظار على commit التوثيق `85a7f092803638091b5744a65c1383c56e0681c8`، ويتضمن نفس code/test SHA أعلاه.
+- CI للفرع: [Flutter CI #5789](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986996118) — قيد الانتظار على SHA `d7501b6677ad2f57c36d05bfc435968e6899047e`.
 
 ## 2. بوابة المزامنة مع Executor 1
 
