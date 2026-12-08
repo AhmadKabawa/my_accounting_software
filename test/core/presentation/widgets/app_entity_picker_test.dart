@@ -146,10 +146,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final filterChip = find.byType(FilterChip).first;
-    await tester.ensureVisible(filterChip);
+    final filterScrollable = find
+        .ancestor(
+          of: filterChip,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      filterChip,
+      80,
+      scrollable: filterScrollable,
+    );
     await tester.pumpAndSettle();
+    expect(tester.getRect(filterChip).overlaps(tester.getRect(filterScrollable)), isTrue);
     await tester.tap(filterChip);
     await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(filterChip).selected, isTrue);
     expect(tester.takeException(), isNull);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
@@ -1552,10 +1564,25 @@ void main() {
       expect(tester.takeException(), isNull);
 
       final filterChip = find.byType(FilterChip).first;
-      await tester.ensureVisible(filterChip);
+      final filterScrollable = find
+          .ancestor(
+            of: filterChip,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        filterChip,
+        80,
+        scrollable: filterScrollable,
+      );
       await tester.pumpAndSettle();
+      expect(
+        tester.getRect(filterChip).overlaps(tester.getRect(filterScrollable)),
+        isTrue,
+      );
       await tester.tap(filterChip);
       await tester.pumpAndSettle();
+      expect(tester.widget<FilterChip>(filterChip).selected, isTrue);
       expect(tester.takeException(), isNull);
 
       await tester.enterText(find.byType(TextField).last, 'New item');
