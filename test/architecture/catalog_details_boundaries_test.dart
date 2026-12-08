@@ -71,6 +71,8 @@ Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
           !target.startsWith(_detailsRoot) &&
           !target.startsWith('lib/app/features/catalog/products/domain/') &&
           !target.startsWith('lib/app/features/catalog/products/di/') &&
+          target !=
+              'lib/app/features/catalog/products/presentation/product_details_header_access.dart' &&
           !target.startsWith(
             'lib/app/features/catalog/products/presentation/routing/',
           )) {

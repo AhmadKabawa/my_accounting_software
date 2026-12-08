@@ -11,10 +11,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
 
@@ -47,9 +45,9 @@ class ProductDescriptionBlock extends StatefulWidget {
 }
 
 class _ProductDescriptionBlockState extends State<ProductDescriptionBlock> {
-  late final ProductHeaderSection _header = BasicSections.ensure(
+  late final ProductHeaderSection _header = ensureProductDetailsHeader(
     widget.scope,
-  ).header;
+  );
   final TextEditingController _description = TextEditingController();
   StreamSubscription<ProductHeaderState>? _subscription;
   int _length = 0;

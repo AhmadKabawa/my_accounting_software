@@ -17,10 +17,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_values_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
 
 class TypeAttributesBlock extends StatefulWidget {
   const TypeAttributesBlock({super.key, required this.scope});
@@ -41,9 +39,9 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
             ),
           )
           as ProductAttributesSection;
-  late final ProductHeaderSection _header = BasicSections.ensure(
+  late final ProductHeaderSection _header = ensureProductDetailsHeader(
     widget.scope,
-  ).header;
+  );
   StreamSubscription<ProductHeaderState>? _headerSubscription;
   final Map<int, TextEditingController> _controllers = {};
 
