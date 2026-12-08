@@ -170,39 +170,41 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(),
-                KeyedSubtree(key: const ValueKey('picker-toolbar-diagnostic'), child: _toolbar()),
+                _toolbar(),
                 Expanded(
-                  child: Column(
-                    key: const ValueKey('picker-expanded-diagnostic'),
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_filtersOpen)
-                        Flexible(
-                          // Filter chips need enough viewport height for their
-                          // touch target, especially with increased text scale.
-                          // Give filters priority while keeping the results
-                          // list independently scrollable below.
-                          flex: 3,
-                          fit: FlexFit.loose,
-                          child: SingleChildScrollView(
-                            key: const ValueKey('picker-filters-diagnostic'),
-                            child: _filtersSection(),
-                          ),
-                        ),
-                      if (_multi)
-                        Flexible(
-                          flex: 1,
-                          fit: FlexFit.loose,
-                          child: SingleChildScrollView(
-                            key: const ValueKey('picker-selection-diagnostic'),
-                            child: _selectionBar(all, visible),
-                          ),
-                        ),
-                      Expanded(
-                        flex: 4,
-                        child: KeyedSubtree(key: const ValueKey('picker-body-diagnostic'), child: _body(all, visible)),
-                      ),
-                    ],
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final bodyMin =
+                          AppComponentSize.medium.of(context) *
+                          (showQuickAddRow ? 2 : 1);
+                      final topMaxHeight = math.max(
+                        0.0,
+                        constraints.maxHeight - bodyMin,
+                      );
+                      final hasTopSection = _filtersOpen || _multi;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (hasTopSection)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: topMaxHeight,
+                              ),
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (_filtersOpen) _filtersSection(),
+                                    if (_multi) _selectionBar(all, visible),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          Expanded(child: _body(all, visible)),
+                        ],
+                      );
+                    },
                   ),
                 ),
                 if (_multi) _footer(),
@@ -648,7 +650,6 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _footer() {
     return Padding(
-      key: const ValueKey('picker-footer-diagnostic'),
       padding: context.ui.padding.only(top: AppSpacing.smMd),
       child: Row(
         children: [
