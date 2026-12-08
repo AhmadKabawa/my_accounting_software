@@ -1,6 +1,9 @@
 part of 'app_entity_picker.dart';
 
 abstract final class AppEntityPickerTokens {
+  /// Debounce for the picker search field.
+  static const Duration searchDebounce = Duration(milliseconds: 300);
+
   /// Dismisses the scrim without affecting option contrast or hierarchy.
   static const double scrimOpacity = 0.32;
 
