@@ -1,3 +1,5 @@
+export 'attribute_value_models.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/attribute_value_models.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
