@@ -385,7 +385,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (context.ui.screen.isMobile) ...[
+        if (context.ui.screen.isMobile ||
+            MediaQuery.sizeOf(context).width < 900) ...[
           counter,
           if (actions.isNotEmpty)
             Align(

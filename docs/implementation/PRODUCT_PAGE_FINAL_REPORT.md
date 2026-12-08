@@ -17,7 +17,7 @@
 | Product tabs/navigation | PARTIAL — إصلاح قيد التنفيذ | أضيف مسار تنقل فرعي واضح بين Variants وBarcodes ضمن مرحلة المبيعات؛ صُححت مطابقة مجموعات التنقل للـanchors داخل أقسام الوصف والخصائص. يلزم اجتياز اختبارات CI. |
 | SKU preview | PARTIAL | تم ربط المعاينة بالمصدر المشترك عبر `product_details_header_access.dart`؛ يلزم التحقق النهائي من التوليد وحالات اللون/المقاس. |
 | Quick-create permissions | DONE (المواءمة) | أنواع QuickCreate تستخدم `masterdata.manage`؛ تم تصحيح fixture اختبار quick-add ليمنح الصلاحية الصحيحة. |
-| Migration الوصف | REVIEW REQUIRED | ملف migration موجود كملف فقط ولم يُطبّق. يجب مطابقة وجود العمود في schema/migrations السابقة قبل اعتباره مطلوباً. |
+| Migration الوصف | NOT REQUIRED / NOT APPLIED | `docs/backend/DATA_MODEL.md` يعرّف `products.description` مسبقاً؛ ملف migration المضاف idempotent لكنه زائد عن الحاجة. لم يُطبّق، ويجب عدم تطبيقه كترحيل جديد ما لم يثبت اختلاف المخطط الحي. |
 | CI regression: ProductBlockRegistry | FIX COMMITTED | كان الاختبار يتوقع 13 block بينما registry يسجل 14؛ أُضيف `01.7` إلى توقعات الاختبار. |
 | CI regression: picker toolbar overflow | FIX COMMITTED, CI PENDING | جعل toolbar ينتقل إلى layout عمودي عند عرض نافذة أقل من 900px لتجنب overflow على عرض 768px. |
 | CI regression: quick-add row remains visible | FIX COMMITTED, CI PENDING | أضيفت حالة تمنع إعادة إظهار اقتراح الإضافة بعد نجاح الإنشاء، وتُعاد عند إدخال استعلام جديد. |
@@ -51,6 +51,7 @@
 ## دفعة إصلاحات إضافية
 - `0b9c685` — إخفاء اقتراح quick-add بعد نجاح الإنشاء، مع إظهاره مجدداً عند بدء استعلام جديد.
 - `e58f7d1` — إصلاح تطبيع مسارات guard عبر الأنظمة.
+- `86af6dc` — إتاحة الوصول إلى Barcodes من شريط مرحلة المبيعات، وتصحيح مجموعات navigation حسب anchors، وتحديث الاختبارات.
 - دفعة التنقل الحالية: إضافة شريط Variants/Barcodes، تصحيح تعيين مجموعات anchors، وتحديث اختبارات ترتيب المجموعات والتبويبات؛ يجري إرسالها في commit مستقل.
 
 ## حدود التحقق
