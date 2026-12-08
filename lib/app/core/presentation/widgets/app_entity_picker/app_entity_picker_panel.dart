@@ -270,9 +270,12 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         ),
     ];
 
+    final compactToolbar =
+        context.ui.screen.isMobile || MediaQuery.sizeOf(context).width < 900;
+
     return Padding(
       padding: context.ui.padding.only(bottom: AppSpacing.sm),
-      child: context.ui.screen.isMobile
+      child: compactToolbar
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
