@@ -46,6 +46,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   Timer? _debounce;
   bool _filtersOpen = false;
   bool _quickAddBusy = false;
+  bool _quickAddSuggestionDismissed = false;
   List<AppEntityOption<T>>? _cachedBase;
   List<AppEntityOption<T>>? _cachedExtra;
   List<AppEntityOption<T>>? _cachedAll;
@@ -429,6 +430,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final canAddNew =
         _canQuickAdd &&
         trimmed.isNotEmpty &&
+        !_quickAddSuggestionDismissed &&
         !all.any((o) => _normalize(o.label) == _normalize(trimmed));
     if (all.isEmpty && !canAddNew) {
       if (_picker.isLoading) {
@@ -593,6 +595,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   void _onQueryChanged(String value) {
     setState(() {
       _query = value;
+      if (value.trim().isNotEmpty) _quickAddSuggestionDismissed = false;
       _visibleCache = null;
     });
     _debounce?.cancel();
@@ -762,6 +765,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         setState(() => _draft = [..._draft, created.value]);
       }
       _clearQuery();
+      if (mounted) {
+        setState(() => _quickAddSuggestionDismissed = true);
+      }
     } finally {
       if (mounted) setState(() => _quickAddBusy = false);
       widget.onQuickAddOpenChanged(false);
