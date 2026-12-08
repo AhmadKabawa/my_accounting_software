@@ -1,80 +1,131 @@
-# تقرير استكمال قالب منتقي الكيانات
+# تقرير حالة قالب منتقي الكيانات في الكتالوج
 
-## 1. بيانات التنفيذ
+## بيانات التنفيذ
 
-- الفرع: `feat/picker-template-stream-1`
-- الفرع الأساس: `feat/product-page-completion`
-- Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- آخر SHA موثق عند إعداد هذا التقرير: `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed`
-- Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/124
-- التاريخ: 2026-12-08
-- التحقق المحلي: `NOT_VERIFIED` — لا توجد بيئة Flutter محلية في هذا المسار.
-- تشغيل CI للـSHA التنفيذي أعلاه: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599 — كان قيد التنفيذ عند إعداد التقرير؛ لا توجد نتيجة خضراء مثبتة بعد.
+- الفرع: `feat/picker-generalization`
+- الفرع الأساس: `vscode`
+- Base SHA: `8e1846bf53cc0afb036647ae66432007b4f52bab`
+- Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/131
+- لا يوجد دمج تلقائي.
+- لم تُشغّل أوامر Flutter محلياً في هذه الجلسة.
+- لا migrations أو تغييرات schema أو service_role.
 
-## 2. حالة عناصر العمل
+## قواعد الحالة
 
-| العنصر | الحالة | Commit SHA | رابط CI | الاختبارات |
-|---|---|---|---|---|
-| Core picker: زر المسح، الأيقونات، التحميل، tokens | PARTIAL | `70a83a2c0d5b926b97a771196a26fd41e07ee309`, `1bfa68d4ce803a8dd373416117f5f6688dea9def`, `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | زر المسح كان يستخدم `AppIconButton` و`CatalogUiKeys.clearSelection` قبل هذا التنفيذ؛ أضيف token لتأخير البحث واستبدل مؤشر التحميل الخام في لوحة الألوان. لم تثبت CI بعد. |
-| دعم القوائم المحلية داخل القالب | PARTIAL | `b4e2f06af1c88b08e45cbb0b5dc4de9f6fd5f832`, `316338a929d8c794e2c70f648b54140baaa8ce16` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | أضيف `LookupPickerCubit.fromItems` و`LocalLookupPickerField`؛ أضيف اختباران لتحديث snapshot والاحتفاظ بالاختيار، ووُحّد debounce مع Core token. لم تثبت CI بعد. |
-| ترحيل اختيار اللون المرجعي | PARTIAL | `8230e74755f2d83ea4cb10229971735d51b3d213`, `7c254f5378cd22518ecbab51c51769c78f542e3a`, `3d9141640375247afecc85def1066e0950831722` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | يستخدم المحرر ومؤلف التركيبة `ProductColorReferencePicker` فوق `LocalLookupPickerField` مع spec اللون الموجود والفلاتر والترتيب والإضافة السريعة. لم تثبت CI بعد. |
-| ترحيل مجموعات ومقاسات المنتج | PARTIAL | — | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | متوقف عند اعتماد نوعي lookup غير الموجودين حالياً: `CatalogLookupKind.sizeGroups` و`CatalogLookupKind.sizes`. لم يُستخدم نوع بديل مضلل ولم تُحذف إمكانية اختيار المقاسات. |
-| التصنيفات في شاشة التفاصيل | PARTIAL | `74b0225a9f38f464ba9d80644bc9e7d55cc09f70` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | الحقل يستخدم القالب المشترك، مع مسار هرمي متعدد المستويات وإضافة سريعة تمر عبر `ProductDetailsQuickAdd`. لم تثبت CI بعد. |
-| Wizard | PARTIAL | `51c2749858fca5104d102fb2f23bd1e98ff8cb91`, `235e37d29b3e6fc8043ec16d8c8a6a3d31e800e0`, `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | حقول الأساس والتصنيف تستخدم Lookup template؛ أصلح تمرير QuickAdd للتصنيفات والأجناس، وعرض المسار الهرمي الكامل باستخدام العناصر المعروفة. لم تثبت CI بعد. |
-| حارس الاستخدام المباشر | PARTIAL | `627a63b06eddcbf67621973e1697343294de08e8` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | لا يسمح باستخدام مباشر جديد خارج تنفيذ القالب وحقلي المقاسات المسمّيين في الاستثناء التقني. لم تثبت CI بعد. |
-| مؤلف تركيبة اللون | PARTIAL | `52c7eb83015f9cceed318dbdbc26a3ec3493ffa7`, `5900a56bc1b9e9ce4291f80565dc05253d61947a` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599) | أضيف تكرار الجزء مع نسخ نسب الألوان، وعدم نسخ الروابط التاريخية غير الفعالة، وتوليد اسم فريد عند تكرار الجزء أكثر من مرة؛ أضيفت ثلاثة اختبارات payload واختبار widget للإضافة والحذف داخل الجزء. لم تثبت CI بعد. |
-| تدقيق المستهلكين والحذف | PARTIAL | — | لا ينطبق | لم يُحذف أي مكوّن. لم توفر عمليات البحث المتاحة نتائج شاملة قابلة للتحقق في `lib` و`test` و`docs`؛ لذلك لم يُدّعَ انعدام المستهلكين. |
-| تحقق Chrome/runtime | NOT_VERIFIED_RUNTIME | — | غير متاح | لم تُنفذ جلسة تشغيل Chrome في هذا المسار. |
+- `DONE`: اكتمل التنفيذ وثبت نجاح CI على SHA المعني.
+- `PARTIAL`: نُفذ جزء، أو بقي تحقق/اعتماد مطلوب.
+- `NOT_VERIFIED`: لم يثبت التنفيذ أو التحقق بعد.
 
-## 3. جرد الاستخدام المباشر وتدقيق المستهلكين
+لا تُستخدم `DONE` لأي بند قبل نجاح CI على رأس PR النهائي.
 
-### الملفات التي ما زالت تستدعي `AppEntityPicker<` مباشرة
+## 1. الاستقرار وPRs السابقة
 
-| الملف | الغرض | الحالة |
-|---|---|---|
-| `lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart` | تنفيذ Core الفعلي للمكوّن | موضع التنفيذ المسموح؛ يجب أن يبقى المصدر الوحيد داخل القالب |
-| `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_group_picker.dart` | اختيار مجموعة مقاسات مفردة | استثناء تقني مؤقت؛ ينتظر إضافة نوع lookup للمجموعات |
-| `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_selected_group_card.dart` | اختيار متعدد للمقاسات داخل المجموعة | استثناء تقني مؤقت؛ هذا عنصر تفاعلي يختار المقاسات فعلياً، وليس بطاقة عرض فقط |
+الحالة: **PARTIAL**.
 
-أزيل الاستخدام المباشر من:
-- `colors/presentation/components/product_color_editor_component_fields.dart`
-- `colors/presentation/sections/product_color_reference_picker.dart`
+- رأس `vscode` عند إنشاء الفرع: `8e1846bf53cc0afb036647ae66432007b4f52bab`.
+- آخر Push CI معروف على هذا الرأس: [Run 48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — `success`.
+- تشغيل Pull Request للـbaseline: [Run 48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — `success`.
+- لم تظهر في نتائج التشغيلين أعلاه إخفاقات shards 0 أو 3؛ ولا توجد سجلات فشل حديثة تدعم تشخيص سبب جذري. لذلك لا يُنسب سبب إلى إخفاقات `e8c8a38` القديمة.
 
-ولا تستخدم ملفات Wizard و`basic_categories_field.dart` المنتقي مباشرة؛ تستخدم `LookupPickerField` أو `LookupSinglePickerField`. الحارس يفحص شجرة `details/` كاملة، ويستثني فقط تنفيذ القالب نفسه وحقلي المقاسات المحددين أعلاه.
+### مراجعة PR #96 وPR #130
 
-### تدقيق المستهلكين للمكونات التي عُدّل تنفيذها
+- [PR #96](https://github.com/AhmadKabawa/my_accounting_software/pull/96) ما زال مفتوحاً وغير مدمج، وقاعدته `8b85b2494e641d840f5507c15f3a4f232c610354`. نطاقه أوسع: تغيير موضع overlay، التعامل مع التمرير وتغيّر metrics، وترحيل مسارات quick-add.
+- [PR #130](https://github.com/AhmadKabawa/my_accounting_software/pull/130) ما زال مفتوحاً وغير مدمج، وقاعدته `8e1846bf53cc0afb036647ae66432007b4f52bab`. نطاقه أضيق: إعادة تقييم موضع overlay بعد تغير الارتفاع وإضافة اختبار لهذا الانتقال.
+- **التوصية:** #130 لا يثبت أنه تجاوز كل تغييرات #96؛ هو تجربة لاحقة ومحددة على baseline أحدث. لا تغلق #96 بوصفه مكرراً بالكامل. قارن الملفات المتداخلة وسجل قراراً بشرياً قبل إغلاق أي منهما. لم يُغلق أي PR.
 
-| الصنف | نتيجة البحث/المستهلكون المعروفون | قرار الحذف |
-|---|---|---|
-| `ProductColorEditorComponentFields` | تعريف الصنف + استدعاء من `ProductColorEditorComposition`؛ لم يثبت البحث الشامل لكل `lib/test/docs` | لم يُحذف |
-| `ProductColorReferencePicker` | تعريف الصنف + استخدام من `ProductColorComponentRow` ومن `ProductColorEditorComponentFields` | لم يُحذف |
-| `LookupPickerField` | مستهلك مركزي للقالب؛ توجد مستهلكات في تفاصيل المنتج | لم يُحذف |
-| مكونات المقاسات القديمة | ما زالت تنفذ اختياراً فعلياً ولا يوجد بديل مطابق في القالب قبل إضافة أنواع المقاسات | لم تُحذف |
+## 2. LookupFieldSpecs للأنواع الثمانية
 
-لا توجد عملية حذف لأي ملف قديم في هذا المسار. نتائج بحث GitHub غير الكاملة لا تُستخدم كدليل على صفر مستهلكين.
+الحالة: **PARTIAL** — أضيفت التعريفات والترجمات والقيود، لكن CI الحالي لهذا الفرع لم يثبت بعد، كما لم يُتحقق من وجود الجداول فعلياً في قاعدة البيانات.
 
-## 4. القرارات R20–R27
+تحقق الإسقاطات: `CatalogLookupRemoteDataSourceImpl._selectFor` يحتوي projection صريحاً لكل نوع أدناه، و`CatalogLookupKind.table` يحدد اسم endpoint. هذا يثبت إعداد العميل فقط، ولا يثبت وجود الجداول في قاعدة بيانات حية.
 
-- **R20:** تُرحّل اختيارات الألوان والمقاسات إلى القالب وفق طبيعة العلاقة؛ أُنجز ترحيل الألوان، وتأجلت المقاسات لغياب نوعي lookup في domain.
-- **R21:** عنصر العرض فقط يستخدم Core display widget؛ بطاقة المقاسات الحالية تظل تفاعلية لأنها تختار المقاسات فعلياً.
-- **R22:** يحتفظ مؤلف تركيبة اللون ببنيته؛ الاختيار المفرد للون المرجعي وحده يستخدم lookup template.
-- **R23:** لا استثناءات عامة؛ الاستثناء التقني الوحيد المسمى هو حقلا المقاسات إلى حين توفير نوعي lookup الصحيحين.
-- **R24:** القراءة للمستخدم المسجل، والكتابة تتطلب `catalog.manage`؛ الإضافة السريعة في اللون وWizard تمر عبر منسق الصلاحيات المشترك أو المنسق المتخصص.
-- **R25:** لا حذف للمكونات القديمة دون إثبات انعدام مستهلكيها في `lib` و`test` و`docs`.
-- **R26:** عند غياب مكوّن Core مطابق يستخدم أقرب بديل قائم وتوثق الفجوة؛ أضيف `LocalLookupPickerField` للقوائم المملوكة للميزة بدلاً من نسخ منتقي جديد.
-- **R27:** تحقق Chrome/runtime حالته `NOT_VERIFIED_RUNTIME` ولا يمنع إكمال الأعمال الأخرى.
+| النوع | الجدول | Projection في datasource | QuickCreateKind / محرر كامل يعيد int? |
+|---|---|---|---|
+| ageGroups | `age_groups` | `id,name,min_age,max_age,sort_order` | لا |
+| seasons | `seasons` | `id,name,code,season_type` | لا |
+| collections | `collections` | `id,name,code` | لا |
+| sports | `sports` | `id,name,code,sort_order` | لا |
+| tags | `tags` | `id,name,code` | لا |
+| materials | `materials` | `id,name,code,material_type` | لا |
+| fabricTypes | `fabric_types` | `id,name,code,fabric_category` | لا |
+| careInstructions | `care_instructions` | `id,name,code,care_type,sort_order` | لا |
 
-## 5. طلبات للمسارات الأخرى
+أضيفت مفاتيح عربية وإنجليزية في `ProductBasicKeys` وتعريفات `LookupFieldSpecs` للأنواع الثمانية. لا توجد `quickAddLabelKey` لها، كما يعيد `QuickAddCoordinator.quickCreateKindFor` القيمة `null` لهذه الأنواع لعدم وجود محرر كامل مثبت يعيد `int?`.
 
-1. **طلب إلى مالك طبقة Catalog Lookup:** إضافة `CatalogLookupKind.sizeGroups` و`CatalogLookupKind.sizes` إلى `lib/app/features/catalog/products/domain/entities/catalog_lookup.dart`، مع تحديد قدرات كل نوع وربط الجدول/العمود والترتيب واختبارات repository/use-cases. هذا الملف خارج ملكية Executor 1؛ لا يمكن ترحيل المقاسات بأمان قبله.
-2. بعد إضافة النوعين، يضاف `LookupFieldSpecs.sizeGroup` و`LookupFieldSpecs.size` وتُرحّل الحقول في مجلد `sizes/` ثم تزال استثناءات الحارس.
-3. لا توجد تعديلات مطلوبة من Executor 2 على تبويبات المنتج؛ لم تُلمس ملفات attributes أو description أو product_type أو sku أو barcode.
+القدرات تُقرأ من `CatalogLookupKind.capabilities` ولا تُتجاوز في الـspecs:
+- `units` و`ageGroups` و`tags`: لا فلتر رمز ولا ترتيب بالرمز؛ يبقى ترتيب الاسم مدعوماً.
+- الأنواع الستة الأخرى أعلاه تدعم فلتر الرمز وترتيبه وفق القدرات المعرفة.
+- `ageGroups` يخفي حقل الرمز لأن projection لا يحتوي عمود رمز.
 
-## 6. الفجوات المعروفة
+الاختبارات التي أضيفت/عُدلت تغطي تعريفات الأنواع، مفاتيح الترجمة، عدم وجود quick-create، ومصفوفة القدرات. وقد تم دفع أول commit لهذا البند قبل بقية التغييرات كي يمكن للمسار C البناء عليه.
 
-1. لا يمكن إغلاق ترحيل المقاسات قبل توفير نوعي lookup الصحيحين في domain خارج نطاق ملكية هذا المنفذ.
-2. `sizes_selected_group_card.dart` ليست display-only: تحتوي اختيار مجموعة واختياراً متعددّاً للمقاسات؛ تحويلها إلى عرض فقط سيزيل وظيفة تحرير مطلوبة.
-3. لم تُثبت نتيجة CI النهائية؛ لا تصنف أي بند تنفيذي على أنه `DONE` قبل نجاح format وanalyze وشظايا الاختبارات الخمس وCI gate على SHA النهائي.
-4. لا يوجد تحقق Chrome/runtime.
-5. تدقيق صفر المستهلكين لم يكتمل؛ لم تحذف مكونات قديمة.
-6. لم تُنفذ migrations أو تغييرات schema أو تطبيق SQL؛ لا يضيف مؤلف التركيبة أي عمود جديد.
+## 3. نقل الطبقة المشتركة إلى مستوى catalog
+
+الحالة: **NOT_VERIFIED** — لم يتم النقل.
+
+الطبقة الحالية في `products/details/shared/presentation` لا تتكون من Widgets مستقلة فقط:
+- `LookupPickerCubit` يعتمد على `CatalogLookup` وuse cases موجودة في products domain.
+- `LookupPickerField` يعتمد على مفاتيح المنتج و`ProductDetailsQuickAdd`.
+- `LookupFieldSpec` يحمل نوع `CatalogLookupKind` ومفتاح ترجمة.
+- `QuickAddCoordinator` و`QuickCreatePermissions` مرتبطان بعقد quick-create والصلاحيات.
+
+نقل هذه الملفات كما هي إلى مجلد عام سيبقي اعتماداً على products أو يخرق حدّ اعتماد Features. الحل الآمن يتطلب أولاً عقد lookup وواجهات use-case/DI على مستوى `catalog`، وفصل مفاتيح الترجمة عن `ProductBasicKeys` بحيث تمررها الميزة المالكة. لم يُجرَ نقل جزئي قد يترك imports مضللة أو يكسر مستهلكين.
+
+## 4. الحارس وجرد واجهات الاختيار
+
+الحالة: **PARTIAL**.
+
+- وُسّع `lookup_picker_template_guard_test.dart` من فحص `products/details` إلى كامل `lib/app/features`.
+- يسمح الحارس باستدعاء `AppEntityPicker<` داخل `lookup_picker_field.dart` فقط.
+- لم تُثبت نتيجة الاختبار على CI لهذا التغيير بعد.
+- جرد الاستخدامات القديمة غير مكتمل؛ العناصر المؤكدة من فحص الملفات:
+  - `details/pickers/presentation/widgets/lookup_multi_picker.dart` — يستخدم `AppLookupPicker<CatalogLookup>` متعدد الاختيار.
+  - `details/pickers/presentation/widgets/lookup_single_picker.dart` — يستخدم `AppLookupPicker<CatalogLookup>` مفرد الاختيار.
+  - `details/attributes/presentation/sections/type_attributes_block.dart` — يستخدم `AppChipSelect<int>` لاختيارات options scoped بـ `option_set_id`، وليس CatalogLookup.
+  - `details/sizes/presentation/sections/sizes_group_picker.dart` — يستخدم `LookupSinglePickerField`.
+  - `details/sizes/presentation/sections/sizes_selected_group_card.dart` — يستخدم `LookupPickerField` متعدد الاختيار.
+- لم يكتمل بعد جرد `AppSearchableDropdown` و`AppDropdownMenu` عبر جميع الشاشات، ولا تُسجل استثناءات لهما دون فحص سياق كل استعمال.
+
+## 5. خيارات سمات المنتج
+
+الحالة: **PARTIAL**.
+
+`type_attributes_block.dart` يقرأ خيارات `option_set_id` من قسم السمات، ويعرضها عبر `AppChipSelect`. هذه الصفوف ليست أنواع lookup عامة، وربطها بـ`CatalogLookupKind` مثل `tags` سيكون تمثيلاً خاطئاً، كما أن `LookupPickerCubit` الحالي يفترض نوع catalog محدداً وعمليات lookup الخاصة به.
+
+أضيف تعليق يثبت حدود الملكية في موضع العرض فقط؛ لم يتغير منطق الحفظ أو `_section.update`. لم يُنفذ Cubit عام مستقل عن `CatalogLookupKind` بعد. لذلك لا يُدّعى اكتمال تعميم selector السمات.
+
+## 6. Wrappers القديمة
+
+الحالة: **NOT_VERIFIED** — لم يُحذف أي wrapper.
+
+`legacy_lookup_wrapper_usage_test.dart` يفحص `lib` و`test` و`docs` و`exports` ويستثني ملفات التعريف نفسها. يجب أن ينجح الاختبار على CI قبل حذف `BasicLookupField` أو `BasicBrandField` أو `BasicProductTypeField`. لم يثبت ذلك بعد على هذا الفرع، لذا تُركت الملفات كما هي.
+
+## 7. المقاسات وREADME
+
+الحالة: **PARTIAL**.
+
+- `sizes_group_picker.dart` يستخدم `LookupSinglePickerField`.
+- `sizes_selected_group_card.dart` يستخدم `LookupPickerField` و`LookupPickerCubit.fromItems`. البطاقة ما زالت تفاعلية وتتيح تحديد المقاسات؛ ليست display-only، لكنها لم تعد استدعاءً مباشراً لـ`AppEntityPicker`.
+- لم يتغير سلوك `AppEntityPicker` نفسه في هذه التغييرات؛ لذلك لم يتطلب README تحديثاً سلوكياً حتى الآن. يجب إعادة مراجعته بعد نقل الطبقة المشتركة.
+
+## 8. Commits على الفرع
+
+| Commit | المحتوى |
+|---|---|
+| `0c2c6f2dc634d90507877a6af15b792f5a9d5b75` | مفاتيح ترجمة عربية/إنجليزية للأنواع الثمانية |
+| `f31f4bc784d27c279a315ba920c581a3a26cff3d` | LookupFieldSpecs للأنواع الثمانية |
+| `808982498fafe84c35cd626a2b73e8b1368c1506` | تعطيل quick-add لغياب محررات كاملة |
+| `2b6a205443706d8791640d2cd7c010f5f647ff12` | اختبارات specs والقدرات وقيود quick-create |
+| `f5f93c5414ec7f0792a799563e2a1d8ee53a3c17` | تحديث اختبار اتساق quick-create |
+| `48e33e017e6af807e36a909c804d78fa487a1ebe` | توسيع حارس AppEntityPicker إلى كامل features |
+| `18bf4c833e9a3979051d691382b394dbd5318fb5` | توثيق نطاق options في حقل السمات دون تغيير الحفظ |
+
+## 9. التحقق والقيود
+
+- CI baseline على `vscode`: [48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — نجاح قبل تغييرات هذا الفرع.
+- CI PR baseline: [48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — نجاح قبل تغييرات هذا الفرع.
+- لم يظهر تشغيل Actions مرتبط برأس PR #131 عند آخر فحص؛ لذلك حالة CI لهذا الفرع **NOT_VERIFIED**.
+- لم تُشغّل Flutter محلياً.
+- لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
+- لا يوجد تحقق Chrome/runtime.
+- لم يُنفذ نقل layer أو تنظيف wrappers.
