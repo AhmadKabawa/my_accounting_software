@@ -25,6 +25,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
   final _size = TextEditingController();
   final _manual = TextEditingController();
   StreamSubscription<ProductHeaderState>? _headerSubscription;
+  bool _manualOverride = false;
 
   @override
   void initState() {
@@ -36,7 +37,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
   void _sync(ProductHeaderState state) {
     if (_model.text != state.modelCode) {
       _model.text = state.modelCode;
-      _manual.text = _preview;
+      if (!_manualOverride) _manual.text = _preview;
     }
   }
 
@@ -45,6 +46,15 @@ class _VariantsBlockState extends State<VariantsBlock> {
     colorCode: _color.text,
     sizeCode: _size.text,
   );
+
+  void _refreshGeneratedSku() {
+    if (!_manualOverride) _manual.text = _preview;
+    setState(() {});
+  }
+
+  void _onManualSkuChanged(String value) {
+    _manualOverride = value != _preview;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +68,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
           labelKey: ProductVariantsKeys.modelCode,
           hideLabel: true,
           textDirection: TextDirection.ltr,
-          onChanged: (_) => setState(() => _manual.text = _preview),
+          onChanged: (_) => _refreshGeneratedSku(),
         ),
         SizedBox(height: context.ui.spacing.xs),
         AppTextField(
@@ -86,6 +96,24 @@ class _VariantsBlockState extends State<VariantsBlock> {
           enabled: !readOnly,
           labelKey: ProductVariantsKeys.manualSku,
           textDirection: TextDirection.ltr,
+          onChanged: _onManualSkuChanged,
+        ),
+        SizedBox(height: context.ui.spacing.xs),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: AppText.raw(
+            ProductVariantsKeys.advanced.ar,
+            type: AppTextType.bodyMedium,
+          ),
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppText.raw(
+                _header.state.slug,
+                type: AppTextType.bodySmall,
+              ),
+            ),
+          ],
         ),
       ],
     );
