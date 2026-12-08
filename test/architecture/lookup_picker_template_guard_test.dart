@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('direct AppEntityPicker usage is owned only by the shared template', () {
     final root = Directory(
-      '${Directory.current.path}/lib/app/features/catalog/products/details',
+      '${Directory.current.path}/lib/app/features',
     );
     const templateImplementation =
-        'shared/presentation/lookup_picker_field.dart';
+        'catalog/products/details/shared/presentation/lookup_picker_field.dart';
 
     final dartFiles = root
         .listSync(recursive: true)
