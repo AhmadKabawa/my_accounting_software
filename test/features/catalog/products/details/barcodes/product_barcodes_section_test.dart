@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../../support/fake_catalog_api_client.dart';
 
 class _BarcodeApi extends FakeCatalogApiClient {
@@ -59,6 +60,22 @@ class _BarcodeApi extends FakeCatalogApiClient {
   }
 }
 
+ProductDefinitionSaveResult _saveResult({
+  required Map<String, int> barcodeIds,
+  required Map<String, String> generatedBarcodes,
+}) => ProductDefinitionSaveResult(
+  productId: 91,
+  updatedAt: DateTime.utc(2026, 12, 8),
+  colorIdMap: const {},
+  variantIdMap: const {},
+  barcodeIdMap: barcodeIds,
+  generatedBarcodeMap: generatedBarcodes,
+  productImageIdMap: const {},
+  colorImageIdMap: const {},
+  appliedSections: const ['barcodes'],
+  storageCleanupPaths: const [],
+);
+
 void main() {
   test(
     'factory and owner barcodes resolve through the same product variant',
@@ -78,6 +95,7 @@ void main() {
         'factory',
         'internal',
       ]);
+      expect(section.buildPayload()['barcodes'], isEmpty);
     },
   );
 
@@ -108,21 +126,53 @@ void main() {
     expect(section.validate(), isEmpty);
   });
 
-  test('internal barcode generation is unique per variant', () async {
-    final section = ProductBarcodesSection(
-      productId: 91,
-      api: _BarcodeApi(),
-    );
+  test('internal barcode generation is unique and uses the B-57 contract', () async {
+    final api = _BarcodeApi()
+      ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
+    final section = ProductBarcodesSection(productId: 91, api: api);
     await section.load();
 
+    expect(section.requestInternalBarcode(variantId: 5), isTrue);
     expect(section.requestInternalBarcode(variantId: 5), isFalse);
+
     final rows = section.buildPayload()['barcodes'] as List;
-    expect(rows, hasLength(2));
-    expect(
-      rows.cast<Map<String, Object?>>().every(
-        (row) => row['variant_id'] == 5,
+    expect(rows, hasLength(1));
+    final row = rows.single as Map<String, Object?>;
+    expect(row['variant_id'], 5);
+    expect(row['source'], 'internal');
+    expect(row['generate_internal'], isTrue);
+    expect(row.containsKey('barcode'), isFalse);
+    expect(row.containsKey('id'), isFalse);
+  });
+
+  test('save maps generated barcode while retaining edits made in flight', () async {
+    final api = _BarcodeApi()
+      ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
+    final section = ProductBarcodesSection(productId: 91, api: api);
+    await section.load();
+    section.requestInternalBarcode(variantId: 5);
+    final submitted = section.buildPayload();
+    final tempId = section.entries.last.tempId!;
+
+    section.deactivate(null, tempId);
+    section.onSaved(
+      _saveResult(
+        barcodeIds: {tempId: 73},
+        generatedBarcodes: {tempId: 'owner-generated-73'},
       ),
-      isTrue,
+      submittedPayload: submitted,
     );
+
+    final saved = section.entries.last;
+    expect(saved.id, 73);
+    expect(saved.tempId, isNull);
+    expect(saved.barcode, 'owner-generated-73');
+    expect(saved.isActive, isFalse);
+    expect(section.isDirty, isTrue);
+
+    section.discard();
+    expect(section.entries.last.isActive, isTrue);
+    expect(section.entries.last.barcode, 'owner-generated-73');
+    expect(section.isDirty, isFalse);
   });
 }
