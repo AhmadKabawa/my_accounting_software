@@ -100,6 +100,14 @@ void main() {
         QuickCreateKind.gender,
         QuickCreateKind.color,
         QuickCreateKind.unit,
+        QuickCreateKind.ageGroup,
+        QuickCreateKind.season,
+        QuickCreateKind.collection,
+        QuickCreateKind.sport,
+        QuickCreateKind.tag,
+        QuickCreateKind.material,
+        QuickCreateKind.fabricType,
+        QuickCreateKind.careInstruction,
       ]);
     },
   );
