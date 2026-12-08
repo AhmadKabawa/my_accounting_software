@@ -45,9 +45,15 @@ class BarcodeVariantCard extends StatelessWidget {
           for (final entry in entries)
             Padding(
               padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
-              child: Row(
+              child: Wrap(
+                spacing: context.ui.spacing.xs,
+                runSpacing: context.ui.spacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+                    ),
                     child: entry.generateInternal
                         ? const AppText(ProductBarcodesKeys.pendingGeneration)
                         : Text(
@@ -55,14 +61,12 @@ class BarcodeVariantCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                   ),
-                  SizedBox(width: context.ui.spacing.xs),
                   AppText(
                     entry.source == 'internal'
                         ? ProductBarcodesKeys.internalSource
                         : ProductBarcodesKeys.factorySource,
                     type: AppTextType.bodySmall,
                   ),
-                  SizedBox(width: context.ui.spacing.xs),
                   AppText.raw(entry.barcodeType),
                   if (entry.isPrimary && entry.isActive)
                     const AppText(
