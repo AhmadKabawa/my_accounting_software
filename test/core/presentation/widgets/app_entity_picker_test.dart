@@ -1575,10 +1575,17 @@ void main() {
         80,
         scrollable: filterScrollable,
       );
+      // The filter list is nested in the panel's clipped viewport. Ensure the
+      // chip is brought into view through every enclosing viewport, not merely
+      // into the nearest scrollable's bounds.
+      await tester.ensureVisible(filterChip);
       await tester.pumpAndSettle();
+      final chipRect = tester.getRect(filterChip);
+      final viewportRect = tester.getRect(filterScrollable);
       expect(
-        tester.getRect(filterChip).overlaps(tester.getRect(filterScrollable)),
+        viewportRect.contains(chipRect.center),
         isTrue,
+        reason: 'The filter chip center must be inside its scroll viewport.',
       );
       await tester.tap(filterChip);
       await tester.pumpAndSettle();
