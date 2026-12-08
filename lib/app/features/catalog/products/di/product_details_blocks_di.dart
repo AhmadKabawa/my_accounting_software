@@ -100,7 +100,7 @@ void registerProductDetailBlocks() {
       tab: ProductDetailsTab.details,
       section: ProductDetailsSection.attributes,
       order: 50,
-      builder: (_, _) => const TypeAttributesBlock(),
+      builder: (_, scope) => TypeAttributesBlock(scope: scope),
       titleKey: ProductAttributesKeys.attributesTitle,
       descriptionKey: ProductAttributesKeys.attributesDescription,
       anchorId: 'block-01-5',
