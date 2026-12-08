@@ -94,35 +94,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  TextFormField descriptionField(WidgetTester tester) =>
+      tester.widget<TextFormField>(find.byType(TextFormField));
+
+  ProductHeaderSection get header =>
+      scope.loadedSections.whereType<ProductHeaderSection>().single;
+
   testWidgets('empty description loads as an empty field', (tester) async {
     await pumpDescription(tester);
 
     expect(find.byType(TextFormField), findsOneWidget);
-    expect(
-      tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
-      isEmpty,
-    );
+    expect(descriptionField(tester).controller!.text, isEmpty);
   });
 
   testWidgets('description accepts exactly 2000 characters', (tester) async {
     await pumpDescription(tester);
     await tester.enterText(find.byType(TextFormField), 'a' * 2000);
 
-    final header = scope.loadedSections.whereType<ProductHeaderSection>().single;
     expect(header.state.description, hasLength(2000));
     expect(header.validate(), isEmpty);
   });
 
-  testWidgets('description blocks input beyond 2000 characters', (tester) async {
+  testWidgets('description blocks input beyond 2000 characters', (
+    tester,
+  ) async {
     await pumpDescription(tester);
     await tester.enterText(find.byType(TextFormField), 'a' * 2001);
 
-    final header = scope.loadedSections.whereType<ProductHeaderSection>().single;
     expect(header.state.description, hasLength(2000));
-    expect(
-      tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
-      hasLength(2000),
-    );
+    expect(descriptionField(tester).controller!.text, hasLength(2000));
   });
 
   testWidgets('description is included in the header save payload', (
@@ -131,7 +131,6 @@ void main() {
     await pumpDescription(tester);
     await tester.enterText(find.byType(TextFormField), 'Lightweight fabric');
 
-    final header = scope.loadedSections.whereType<ProductHeaderSection>().single;
     final payload = header.buildPayload()['header']! as Map<String, Object?>;
     expect(payload['description'], 'Lightweight fabric');
   });
@@ -141,7 +140,7 @@ void main() {
     await pumpDescription(tester);
 
     expect(
-      tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
+      descriptionField(tester).controller!.text,
       'Existing product description',
     );
     expect(repository.calls, 1);
