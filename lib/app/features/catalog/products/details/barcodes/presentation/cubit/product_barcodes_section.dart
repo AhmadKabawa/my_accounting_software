@@ -160,14 +160,14 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     bool isPrimary = false,
   }) {
     final normalized = barcode.trim();
+    final hasActivePrimary = entries.any(
+      (item) =>
+          item.variantId == variantId && item.isActive && item.isPrimary,
+    );
     if (!_hasVariant(variantId) ||
         normalized.isEmpty ||
         entries.any((item) => item.barcode == normalized) ||
-        (isPrimary &&
-            entries.any(
-              (item) => item.variantId == variantId &&
-                  item.isActive && item.isPrimary,
-            ))) return false;
+        (isPrimary && hasActivePrimary)) return false;
     entries = [
       ...entries,
       ProductBarcodeEntry(
@@ -176,9 +176,26 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         barcode: normalized,
         barcodeType: barcodeType,
         source: 'factory',
-        isPrimary: isPrimary,
+        isPrimary: isPrimary || !hasActivePrimary,
         isActive: true,
       ),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  bool setPrimary({required int? id, required String? tempId}) {
+    final index = entries.indexWhere(
+      (item) => id != null ? item.id == id : item.tempId == tempId,
+    );
+    if (index < 0 || !entries[index].isActive) return false;
+    final target = entries[index];
+    entries = [
+      for (final entry in entries)
+        if (entry.variantId != target.variantId)
+          entry
+        else
+          entry.copyWith(isPrimary: identical(entry, target)),
     ];
     notifyListeners();
     return true;
@@ -198,8 +215,9 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         barcode: '',
         barcodeType: 'EAN13',
         source: 'internal',
-        isPrimary: entries.every(
-          (item) => item.variantId != variantId || !item.isActive,
+        isPrimary: !entries.any(
+          (item) =>
+              item.variantId == variantId && item.isActive && item.isPrimary,
         ),
         isActive: true,
         generateInternal: true,

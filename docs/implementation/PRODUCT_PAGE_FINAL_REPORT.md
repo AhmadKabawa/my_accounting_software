@@ -23,7 +23,7 @@
 | CI regression: quick-add row remains visible | FIX COMMITTED, CI PENDING | أضيفت حالة تمنع إعادة إظهار اقتراح الإضافة بعد نجاح الإنشاء، وتُعاد عند إدخال استعلام جديد. |
 | Picker guard path normalization | FIX COMMITTED, CI PENDING | تم توحيد فواصل المسارات باستخدام `Platform.pathSeparator` حتى يعمل guard على Windows أيضاً. |
 | Barcode navigation | FIX COMMITTED, CI PENDING | أضيفت شريحة تنقل Variants/Barcodes لأن قسم الباركود كان ضمن مرحلة المبيعات دون مدخل تنقل ظاهر. |
-| Barcode type selection | FIX COMMITTED, CI PENDING | أضيف اختيار EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14 وحفظ النوع مع باركود المصنع. |
+| Barcode type/primary selection | FIX COMMITTED, CI PENDING | أضيف اختيار الأنواع المعتمدة، وتعيين أول باركود كأساسي مع إمكانية نقل primary داخل variant واحد. |
 | Stage-group anchor resolution | FIX COMMITTED, CI PENDING | أصبح تحديد المجموعة يعتمد على anchor أولاً لتمييز الكتل المتقدمة داخل قسمي الوصف والخصائص. |
 
 ## إخفاقات CI التي جرى تحليلها
@@ -56,6 +56,7 @@
 - دفعة الباركود الحالية — إضافة اختيار نوع باركود المصنع واختبار حفظ النوع.
 - دفعة SKU الحالية — توحيد المولد وإلزام fallback ثابت `X-X-X` للأجزاء المفقودة.
 - دفعة الصلاحيات الحالية — منع quick-create للون المرجعي ما لم تتوفر `masterdata.manage`، مع إبقاء صلاحية تعديل المنتج منفصلة.
+- دفعة الباركود الإضافية — دعم تعيين باركود أساسي واحد لكل متغير من الواجهة.
 - دفعة التنقل الحالية: إضافة شريط Variants/Barcodes، تصحيح تعيين مجموعات anchors، وتحديث اختبارات ترتيب المجموعات والتبويبات؛ يجري إرسالها في commit مستقل.
 
 ## حدود التحقق

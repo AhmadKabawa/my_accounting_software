@@ -22,6 +22,8 @@ enum ProductBarcodesKeys implements AppKey {
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   loadFailed(ar: 'تعذر تحميل باركودات المنتج.', en: 'Could not load product barcodes.'),
   deactivateBarcode(ar: 'إيقاف', en: 'Deactivate'),
+  makePrimaryBarcode(ar: 'تعيين كأساسي', en: 'Make primary'),
+  primaryBarcode(ar: 'الباركود الأساسي', en: 'Primary barcode'),
   inactiveBarcode(ar: 'متوقف', en: 'Inactive'),
   pendingGeneration(
     ar: 'سيُولّد الباركود عند الحفظ.',

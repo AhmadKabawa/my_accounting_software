@@ -187,10 +187,27 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                       ),
                       SizedBox(width: context.ui.spacing.xs),
                       AppText.raw(entry.barcodeType),
+                      if (entry.isPrimary && entry.isActive)
+                        const AppText(
+                          ProductBarcodesKeys.primaryBarcode,
+                          type: AppTextType.bodySmall,
+                        ),
                       if (!entry.isActive)
                         AppText(
                           ProductBarcodesKeys.inactiveBarcode,
                           type: AppTextType.bodySmall,
+                        ),
+                      if (!widget.scope!.readOnly &&
+                          entry.isActive &&
+                          !entry.isPrimary)
+                        AppButton(
+                          ProductBarcodesKeys.makePrimaryBarcode,
+                          size: AppButtonSize.small,
+                          variant: AppButtonVariant.text,
+                          onPressed: () => section.setPrimary(
+                            id: entry.id,
+                            tempId: entry.tempId,
+                          ),
                         ),
                       if (!widget.scope!.readOnly && entry.isActive)
                         AppButton(
