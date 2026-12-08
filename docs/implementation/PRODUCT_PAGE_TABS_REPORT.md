@@ -6,16 +6,16 @@
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
 - Merge commits من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` ثم `9408c51cf30221d379d1ce0ebf381bf9a7f094ba` (أحدث HEAD `03ce8f87360cfd6418db4041cfd511d82130a95d`).
-- Final SHA: `46a2849b93dd436a504426bdff76a8fe973a4135` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
+- Final SHA: `aabfc6e6e7c2dccea0eac03efba838ac0d5357bc` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
-- CI للفرع عند آخر تحديث: [Flutter CI #5772](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986418617) — قيد الانتظار على SHA `46a2849b93dd436a504426bdff76a8fe973a4135`.
+- CI للفرع عند آخر تحديث: [Flutter CI #5774](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47986481157) — قيد الانتظار على SHA `aabfc6e6e7c2dccea0eac03efba838ac0d5357bc`.
 
 ## 2. بوابة المزامنة مع Executor 1
 
 - HEAD الذي جرى فحصه ودمجه من `feat/picker-template-stream-1`: `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed`.
 - وُجدت commits مؤهلة تبدأ بـ`feat(picker)` و`refactor(picker)`، ومنها `21c322a38e15eb831bd3f32ee46d29f69a92fe33`.
-- HEAD الأخير من Executor 1: `03ce8f87360cfd6418db4041cfd511d82130a95d`. تشغيل CI [#5726](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985311902) على هذا SHA قيد التنفيذ؛ Analyze نجح والخمسة shards قيد التشغيل. التشغيل الأسبق #5661 أُلغي بعد نجاح Analyze. لا توجد نتيجة خضراء نهائية.
+- HEAD الأخير من Executor 1: `03ce8f87360cfd6418db4041cfd511d82130a95d`. تشغيل CI [#5726](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985311902) انتهى بالفشل: Analyze نجح، لكن shard 2/5 و3/5 فشلا. لا توجد نتيجة خضراء نهائية.
 - دُمج HEAD الأول كـmerge commit مستقل `ed0ef3d156bd30d2a96bac26248ab4344509ba6c`، ثم دُمج التحديث اللاحق HEAD `03ce8f8` كـmerge commit مستقل `9408c51cf30221d379d1ce0ebf381bf9a7f094ba`. لم يوجد أي ملف متداخل بين تغييرات كل تحديث وتغييراتنا اللاحقة، ولم تُسجل تعارضات.
 - تم احترام ملكية Executor 1: لم تُعدّل ملفات Core أو shared أو colors أو sizes أو wizard أو basic sections.
 
@@ -57,6 +57,10 @@
 ## 7. Requests for other streams
 
 1. يلزم تمرير `ProductDetailsScope` إلى `BarcodesBlock` من builder الحالي في `lib/app/features/catalog/products/di/product_details_blocks_di.dart` (حالياً builder ينشئ `const BarcodesBlock()`). الملف خارج ملكية Phase C؛ لذلك أضيفت طبقة البيانات والواجهة والـpayload والاختبارات دون تعديل registry.
+2. Executor 1: إصلاح [CI #5726](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985311902) في الملفات المملوكة له، دون تعديل من هذا الفرع:
+   - Job `Full tests (shard 3/5)`: `test/core/presentation/widgets/app_entity_picker_test.dart`، اختبار `quick add cancellation is inert and multi add preserves draft` — لم يظهر النص `2 Selected`.
+   - Job `Full tests (shard 2/5)`: `test/features/catalog/products/details/colors/product_color_composer_widget_test.dart`، اختبار `adds and removes a color within one composite part` — 3 tooltips متوقعة وظهر 2، مع أخطاء Material أثناء بناء TextField/InkWell.
+   - Job `Full tests (shard 2/5)`: `test/features/catalog/products/details/basic/presentation/sections/basic_brand_field_test.dart`، اختبار `open picker adapts from phone to desktop when resized` — `StateError: No element` عند السطر 372.
 2. يلزم إضافة Product Type tab إلى `ProductDetailsTab` وترتيب التنقل، وتسجيل `ProductTypeBlock` في `product_details_blocks_di.dart`. تعريف enum داخل `details/shared` خارج ملكية Phase C؛ لم أعدّل هذا المسار.
 3. بعد wiring، يجب التأكد أن وجود product type field في BasicInfoBlock لا يؤدي إلى تكرار غير مقصود، وأن كلا المدخلين يشتركان في نفس `ProductHeaderSection`.
 
