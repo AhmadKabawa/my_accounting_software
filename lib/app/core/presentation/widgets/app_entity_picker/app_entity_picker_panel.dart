@@ -170,9 +170,10 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(),
-                _toolbar(),
+                KeyedSubtree(key: const ValueKey('picker-toolbar-diagnostic'), child: _toolbar()),
                 Expanded(
                   child: Column(
+                    key: const ValueKey('picker-expanded-diagnostic'),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_filtersOpen)
@@ -184,6 +185,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                           flex: 3,
                           fit: FlexFit.loose,
                           child: SingleChildScrollView(
+                            key: const ValueKey('picker-filters-diagnostic'),
                             child: _filtersSection(),
                           ),
                         ),
@@ -192,12 +194,13 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                           flex: 1,
                           fit: FlexFit.loose,
                           child: SingleChildScrollView(
+                            key: const ValueKey('picker-selection-diagnostic'),
                             child: _selectionBar(all, visible),
                           ),
                         ),
                       Expanded(
                         flex: 4,
-                        child: _body(all, visible),
+                        child: KeyedSubtree(key: const ValueKey('picker-body-diagnostic'), child: _body(all, visible)),
                       ),
                     ],
                   ),
@@ -645,6 +648,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _footer() {
     return Padding(
+      key: const ValueKey('picker-footer-diagnostic'),
       padding: context.ui.padding.only(top: AppSpacing.smMd),
       child: Row(
         children: [
