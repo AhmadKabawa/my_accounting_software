@@ -9,13 +9,13 @@
 - Final SHA: يثبت عند إغلاق Phase C.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
-- CI للفرع عند آخر تحديث: [Flutter CI #5672](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984410928) — قيد الانتظار على SHA `61bbdd007f1f426dd3dcf84afab12d93b15c7531`. تشغيل لاحق على SHA أحدث يُسجل في إغلاق المهمة.
+- CI للفرع عند آخر تحديث: [Flutter CI #5704](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985003647) — قيد الانتظار على SHA `05544d82b623034ae3ca572d39619c7fdf7308ff`. تشغيل لاحق على SHA أحدث يُسجل في إغلاق المهمة.
 
 ## 2. بوابة المزامنة مع Executor 1
 
 - HEAD الذي جرى فحصه ودمجه من `feat/picker-template-stream-1`: `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed`.
 - وُجدت commits مؤهلة تبدأ بـ`feat(picker)` و`refactor(picker)`، ومنها `21c322a38e15eb831bd3f32ee46d29f69a92fe33`.
-- أحدث تشغيل CI مسجل في تقرير Executor 1: [Flutter CI #5661](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599)، على HEAD `5271df1`. فحص الوظائف أظهر Analyze ناجحاً، وخمسة shards كانت قيد التنفيذ عند الفحص؛ لم تثبت نتيجة خضراء نهائية.
+- أحدث تشغيل CI مسجل في تقرير Executor 1: [Flutter CI #5661](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599)، على HEAD `5271df1`. Analyze نجح، لكن التشغيل انتهى لاحقاً بالإلغاء، وأصبحت CI gate فاشلة بسبب إلغاء shards؛ لا توجد نتيجة خضراء نهائية.
 - دُمج HEAD كـmerge commit مستقل `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` في فرعنا، بعد مقارنة تغييرات الفرعين. لم يوجد أي ملف متداخل بين تغييرات Executor 1 وتغييرات هذا الفرع، ولم تُسجل تعارضات.
 - تم احترام ملكية Executor 1: لم تُعدّل ملفات Core أو shared أو colors أو sizes أو wizard أو basic sections.
 
@@ -27,7 +27,7 @@
 | الخصائص | PARTIAL | تمت إضافة مسح للقيم غير المنتمية لتعريفات النوع الحالي، وتفريغ الحالة عند typeId فارغ/صفر. أضيفت اختبارات empty type وtype switch، مع اختبار payload والتحقق المطلوب الموجود. CI مطلوب |
 | نوع المنتج | PARTIAL | أضيف `ProductTypeBlock` يستخدم `LookupSinglePickerField` و`LookupFieldSpecs.productType`، ويحافظ على confirmation dialog وسبب typeLocked. لم يُربط كـtab لأن تسجيله يتطلب تعديل enum/registry خارج ملكية Phase C |
 | مولد SKU | PARTIAL | أزيل fallback `X`، وتُتخطى الأجزاء الفارغة دون فواصل زائدة. يستمد color code من اللون المحدد وsize code من المقاس المحدد في Cubit state، لا يستدعي picker مباشرة. أضيف `ProductSkuDraft` لحفظ manual override عند تغير الأجزاء، وقسم Advanced لعرض slug. اختبارات التوليد والفراغات والـoverride أضيفت؛ CI مطلوب |
-| الباركود | PARTIAL | أضيف `ProductBarcodesSection` لقراءة variants ثم barcodes وربطها بـvariant_id، مع إضافة factory barcode، وطلب internal barcode عبر B-57، ومنع التكرار، والتعطيل عبر is_active=false، وبناء payload. أضيف fake-client test للتحقق أن factory وinternal يعودان إلى variant/product نفسه. واجهة القائمة لم تُربط بعد |
+| الباركود | PARTIAL | أضيف `ProductBarcodesSection` وواجهة قائمة متغيرات تعرض factory/internal، مع إضافة factory barcode، وطلب internal عبر B-57، ومنع التكرار، والتعطيل عبر `is_active=false`. أضيف fake-client test. الواجهة تستقبل scope اختيارياً، لكن builder الحالي لا يمرره؛ لذلك تبقى الشاشة الفعلية placeholder حتى wiring خارجي |
 | ترتيب التبويبات والحفاظ على التعديلات | NOT_DONE | يحتاج تعديل ProductDetailsTab والـblock registry والحارس/التنقل؛ هذه الملفات خارج ملكية Phase C المحددة. لم يُنشأ unsaved-changes guard جديد |
 
 ## 4. فحص المخطط والباركود
@@ -56,7 +56,7 @@
 
 ## 7. Requests for other streams
 
-1. يلزم تمرير `ProductDetailsScope` إلى `BarcodesBlock` من builder الحالي في `lib/app/features/catalog/products/di/product_details_blocks_di.dart` (حالياً builder ينشئ `const BarcodesBlock()`). الملف خارج ملكية Phase C؛ لذلك أضيفت طبقة البيانات والـpayload والاختبارات دون تعديل registry.
+1. يلزم تمرير `ProductDetailsScope` إلى `BarcodesBlock` من builder الحالي في `lib/app/features/catalog/products/di/product_details_blocks_di.dart` (حالياً builder ينشئ `const BarcodesBlock()`). الملف خارج ملكية Phase C؛ لذلك أضيفت طبقة البيانات والواجهة والـpayload والاختبارات دون تعديل registry.
 2. يلزم إضافة Product Type tab إلى `ProductDetailsTab` وترتيب التنقل، وتسجيل `ProductTypeBlock` في `product_details_blocks_di.dart`. تعريف enum داخل `details/shared` خارج ملكية Phase C؛ لم أعدّل هذا المسار.
 3. بعد wiring، يجب التأكد أن وجود product type field في BasicInfoBlock لا يؤدي إلى تكرار غير مقصود، وأن كلا المدخلين يشتركان في نفس `ProductHeaderSection`.
 
