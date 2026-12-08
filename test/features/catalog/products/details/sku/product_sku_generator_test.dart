@@ -28,6 +28,19 @@ void main() {
     expect(draft.hasManualOverride, isTrue);
   });
 
+  test('clearing a manual override restores the live generated SKU', () {
+    final draft = ProductSkuDraft(
+      modelCode: 'M01',
+      colorCode: 'BLACK',
+      sizeCode: 'L',
+    );
+    draft.updateManualSku('CUSTOM');
+    draft.updateManualSku('');
+
+    expect(draft.hasManualOverride, isFalse);
+    expect(draft.manualSku, 'M01-BLACK-L');
+  });
+
   test('SKU generation skips empty parts without stray separators', () {
     expect(
       ProductSkuGenerator.generate(

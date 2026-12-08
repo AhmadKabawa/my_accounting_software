@@ -53,7 +53,7 @@ class ProductSkuDraft {
   }
 
   void updateManualSku(String value) {
-    _manualSku = value;
-    _manualOverride = value != generatedSku;
+    _manualSku = value.trim();
+    _manualOverride = _manualSku.isNotEmpty && _manualSku != generatedSku;
   }
 }
