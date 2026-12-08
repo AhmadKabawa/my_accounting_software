@@ -5,66 +5,76 @@
 - الفرع: `feat/picker-template-stream-1`
 - الفرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- Final SHA: يتحدد عند إنشاء هذا التحديث؛ راجع رأس الفرع في GitHub.
-- Draft PR: سيضاف رابطه بعد إنشاء طلب السحب.
+- آخر SHA تنفيذي موثق عند إعداد هذا التقرير: `773b29ac6ec1d4d67b0738875c50208c1ad3e88c`
+- Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/124
 - التاريخ: 2026-12-08
-- تنبيه تحقق: لم يتوفر تنفيذ Dart/Flutter محلي، ولم يُقرأ تشغيل CI لهذا الفرع بعد. لذلك لا تصنف أي مهمة تنفيذية على أنها DONE.
+- التحقق المحلي: `NOT_VERIFIED` — لا توجد بيئة Flutter محلية في هذا المسار.
+- تشغيل CI للـSHA التنفيذي أعلاه: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172 — كان قيد التنفيذ عند إعداد التقرير؛ لا توجد نتيجة خضراء مثبتة بعد.
 
 ## 2. حالة عناصر العمل
 
 | العنصر | الحالة | Commit SHA | رابط CI | الاختبارات |
 |---|---|---|---|---|
-| قراءة العقود والقرارات وتسجيل R20–R27 | PARTIAL | `e10864082786ed1d6ccc080a11f91207497de1bd` | لا يوجد | تمت قراءة الملفات المرجعية الأساسية وسجل القرارات؛ يلزم استكمال الجرد الشامل |
-| زر المسح والترجمات والـCore tokens | PARTIAL | — | لا يوجد | فحص المصدر يُظهر أن زر المسح يستخدم بالفعل `AppIconButton` ومفتاح `clearSelection`؛ لم يُنشأ تشغيل CI جديد |
-| ترحيل الألوان إلى Lookup template | NOT_DONE | — | لا يوجد | لم تُنفذ اختبارات الترحيل |
-| ترحيل مجموعات ومقاسات المنتج | NOT_DONE | — | لا يوجد | لم تُنفذ اختبارات الترحيل |
-| التحقق من حقل التصنيفات والإضافة السريعة | PARTIAL | — | لا يوجد | المصدر الحالي يستخدم `LookupPickerField` و`LookupSinglePickerField` ويعرض مسارات التصنيف؛ لم يُثبت اختبار CI |
-| توحيد Wizard على القالب | PARTIAL | — | لا يوجد | ملفا widgets يعيدان تصدير مكونات الخطوات؛ يلزم فحص مكونات steps واختبارها |
-| الحارس بصفر استثناءات | NOT_DONE | — | لا يوجد | الحارس الحالي ما زال يعلن أربعة استثناءات للملفات المذكورة أدناه |
-| مؤلف تركيبة اللون والحمولات والاختبارات | PARTIAL | — | لا يوجد | البنية الحالية تحتوي أجزاء ومكونات ومعاينة؛ لم تُثبت أمثلة الحمولة واختبارات الإضافة/الحذف المطلوبة |
-| تدقيق المستهلكين قبل الحذف | PARTIAL | — | لا يوجد | لم يُحذف أي مكوّن قديم؛ يلزم بحث موثق في lib/test/docs |
-| تحقق Chrome/runtime | NOT_VERIFIED_RUNTIME | — | غير متاح | لا توجد جلسة Runtime في هذا المسار |
+| Core picker: زر المسح، الأيقونات، التحميل، tokens | PARTIAL | `70a83a2c0d5b926b97a771196a26fd41e07ee309`, `1bfa68d4ce803a8dd373416117f5f6688dea9def` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | زر المسح كان يستخدم `AppIconButton` و`CatalogUiKeys.clearSelection` قبل هذا التنفيذ؛ أضيف token لتأخير البحث واستبدل مؤشر التحميل الخام في لوحة الألوان. لم تثبت CI بعد. |
+| دعم القوائم المحلية داخل القالب | PARTIAL | `b4e2f06af1c88b08e45cbb0b5dc4de9f6fd5f832`, `316338a929d8c794e2c70f648b54140baaa8ce16` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | أضيف `LookupPickerCubit.fromItems` و`LocalLookupPickerField`؛ أضيف اختباران لتحديث snapshot والاحتفاظ بالاختيار. لم تثبت CI بعد. |
+| ترحيل اختيار اللون المرجعي | PARTIAL | `8230e74755f2d83ea4cb10229971735d51b3d213`, `7c254f5378cd22518ecbab51c51769c78f542e3a`, `3d9141640375247afecc85def1066e0950831722` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | يستخدم المحرر ومؤلف التركيبة `ProductColorReferencePicker` فوق `LocalLookupPickerField` مع spec اللون الموجود والفلاتر والترتيب والإضافة السريعة. لم تثبت CI بعد. |
+| ترحيل مجموعات ومقاسات المنتج | PARTIAL | — | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | متوقف عند اعتماد نوعي lookup غير الموجودين حالياً: `CatalogLookupKind.sizeGroups` و`CatalogLookupKind.sizes`. لم يُستخدم نوع بديل مضلل ولم تُحذف إمكانية اختيار المقاسات. |
+| التصنيفات في شاشة التفاصيل | PARTIAL | `74b0225a9f38f464ba9d80644bc9e7d55cc09f70` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | الحقل يستخدم القالب المشترك، مع مسار هرمي متعدد المستويات وإضافة سريعة تمر عبر `ProductDetailsQuickAdd`. لم تثبت CI بعد. |
+| Wizard | PARTIAL | `51c2749858fca5104d102fb2f23bd1e98ff8cb91`, `235e37d29b3e6fc8043ec16d8c8a6a3d31e800e0`, `773b29ac6ec1d4d67b0738875c50208c1ad3e88c` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | حقول الأساس والتصنيف تستخدم Lookup template؛ أصلح تمرير QuickAdd للتصنيفات والأجناس، وعرض المسار الهرمي الكامل باستخدام العناصر المعروفة. لم تثبت CI بعد. |
+| حارس الاستخدام المباشر | PARTIAL | `627a63b06eddcbf67621973e1697343294de08e8` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | لا يسمح باستخدام مباشر جديد خارج تنفيذ القالب وحقلي المقاسات المسمّيين في الاستثناء التقني. لم تثبت CI بعد. |
+| مؤلف تركيبة اللون | PARTIAL | `52c7eb83015f9cceed318dbdbc26a3ec3493ffa7`, `5900a56bc1b9e9ce4291f80565dc05253d61947a` | [CI](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47983629172) | أضيف تكرار الجزء مع نسخ نسب الألوان وإنشاء روابط جديدة؛ أضيفت ثلاثة اختبارات payload وأختبار widget للإضافة والحذف داخل الجزء. لم تثبت CI بعد. |
+| تدقيق المستهلكين والحذف | PARTIAL | — | لا ينطبق | لم يُحذف أي مكوّن. لم توفر عمليات البحث المتاحة نتائج شاملة قابلة للتحقق في `lib` و`test` و`docs`؛ لذلك لم يُدّعَ انعدام المستهلكين. |
+| تحقق Chrome/runtime | NOT_VERIFIED_RUNTIME | — | غير متاح | لم تُنفذ جلسة تشغيل Chrome في هذا المسار. |
 
 ## 3. جرد الاستخدام المباشر وتدقيق المستهلكين
 
-### الاستخدامات المباشرة المعروفة من قائمة استثناءات الحارس الحالية
+### الملفات التي ما زالت تستدعي `AppEntityPicker<` مباشرة
 
-| الملف | الغرض |
-|---|---|
-| `colors/presentation/components/product_color_editor_component_fields.dart` | اختيار لون مرجعي مفرد لكل مكوّن داخل جزء تركيبة اللون؛ هذا حقل اختيار داخل Composer وليس Composer نفسه |
-| `colors/presentation/sections/product_color_reference_picker.dart` | اختيار لون مرجعي مفرد داخل محرر/مؤلف تركيبة اللون |
-| `sizes/presentation/sections/sizes_group_picker.dart` | اختيار مجموعة مقاسات مفردة لإضافتها إلى المنتج |
-| `sizes/presentation/sections/sizes_selected_group_card.dart` | اختيار متعدد للمقاسات داخل مجموعة محددة؛ البطاقة نفسها تعرض المجموعة وتدير تفعيلها |
+| الملف | الغرض | الحالة |
+|---|---|---|
+| `lib/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart` | تنفيذ Core الفعلي للمكوّن | موضع التنفيذ المسموح؛ يجب أن يبقى المصدر الوحيد داخل القالب |
+| `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_group_picker.dart` | اختيار مجموعة مقاسات مفردة | استثناء تقني مؤقت؛ ينتظر إضافة نوع lookup للمجموعات |
+| `lib/app/features/catalog/products/details/sizes/presentation/sections/sizes_selected_group_card.dart` | اختيار متعدد للمقاسات داخل المجموعة | استثناء تقني مؤقت؛ هذا عنصر تفاعلي يختار المقاسات فعلياً، وليس بطاقة عرض فقط |
 
-كما أن `shared/presentation/lookup_picker_field.dart` يحتوي `AppEntityPicker<` بوصفه تنفيذ القالب المشترك نفسه، وليس استهلاكاً لميزة تفاصيل مستقلة. لم يكتمل بعد مسح كل ملفات details آلياً على هذا الفرع، لذا لا يُعامل الجدول على أنه جرد نهائي.
+أزيل الاستخدام المباشر من:
+- `colors/presentation/components/product_color_editor_component_fields.dart`
+- `colors/presentation/sections/product_color_reference_picker.dart`
 
-### تدقيق المكونات القديمة
+ولا تستخدم ملفات Wizard و`basic_categories_field.dart` المنتقي مباشرة؛ تستخدم `LookupPickerField` أو `LookupSinglePickerField`. الحارس يفحص شجرة `details/` كاملة، ويستثني فقط تنفيذ القالب نفسه وحقلي المقاسات المحددين أعلاه.
 
-- لم تُحذف ملفات أو أصناف قديمة في هذا التنفيذ.
-- لم يكتمل بحث استهلاك كل صنف مستبدل في `lib` و`test` و`docs`؛ لذلك لا توجد أي عملية حذف مبررة حالياً.
-- نتيجة التدقيق: `NOT_DONE` حتى توثيق نتيجة بحث صفرية لكل صنف قبل الحذف.
+### تدقيق المستهلكين للمكونات التي عُدّل تنفيذها
+
+| الصنف | نتيجة البحث/المستهلكون المعروفون | قرار الحذف |
+|---|---|---|
+| `ProductColorEditorComponentFields` | تعريف الصنف + استدعاء من `ProductColorEditorComposition`؛ لم يثبت البحث الشامل لكل `lib/test/docs` | لم يُحذف |
+| `ProductColorReferencePicker` | تعريف الصنف + استخدام من `ProductColorComponentRow` ومن `ProductColorEditorComponentFields` | لم يُحذف |
+| `LookupPickerField` | مستهلك مركزي للقالب؛ توجد مستهلكات في تفاصيل المنتج | لم يُحذف |
+| مكونات المقاسات القديمة | ما زالت تنفذ اختياراً فعلياً ولا يوجد بديل مطابق في القالب قبل إضافة أنواع المقاسات | لم تُحذف |
+
+لا توجد عملية حذف لأي ملف قديم في هذا المسار. نتائج بحث GitHub غير الكاملة لا تُستخدم كدليل على صفر مستهلكين.
 
 ## 4. القرارات R20–R27
 
-- **R20:** ترحيل اختيارات الألوان والمقاسات إلى `LookupPickerField` أو `LookupSinglePickerField` بحسب طبيعة العلاقة.
-- **R21:** عناصر العرض فقط تستخدم مكونات عرض Core ولا تستخدم منتقيات.
-- **R22:** يحتفظ مؤلف تركيبة اللون ببنيته، ويستخدم lookup لاختيار اللون المفرد داخل الجزء فقط.
-- **R23:** الهدف صفر استثناءات في حارس الاستخدام المباشر؛ الاستثناء لا يقبل إلا بسبب تقني مسمى.
-- **R24:** القراءة للمستخدم المسجل، والكتابة تتطلب `catalog.manage` مع قفل النموذج ورسالة خطأ عند محاولة الكتابة دون الإذن.
+- **R20:** تُرحّل اختيارات الألوان والمقاسات إلى القالب وفق طبيعة العلاقة؛ أُنجز ترحيل الألوان، وتأجلت المقاسات لغياب نوعي lookup في domain.
+- **R21:** عنصر العرض فقط يستخدم Core display widget؛ بطاقة المقاسات الحالية تظل تفاعلية لأنها تختار المقاسات فعلياً.
+- **R22:** يحتفظ مؤلف تركيبة اللون ببنيته؛ الاختيار المفرد للون المرجعي وحده يستخدم lookup template.
+- **R23:** لا استثناءات عامة؛ الاستثناء التقني الوحيد المسمى هو حقلا المقاسات إلى حين توفير نوعي lookup الصحيحين.
+- **R24:** القراءة للمستخدم المسجل، والكتابة تتطلب `catalog.manage`؛ الإضافة السريعة في اللون وWizard تمر عبر منسق الصلاحيات المشترك أو المنسق المتخصص.
 - **R25:** لا حذف للمكونات القديمة دون إثبات انعدام مستهلكيها في `lib` و`test` و`docs`.
-- **R26:** عند غياب مكوّن Core مناسب يستخدم أقرب بديل قائم وتوثق الفجوة.
-- **R27:** تحقق Chrome/runtime حالته `NOT_VERIFIED_RUNTIME` ولا يمنع إغلاق الأعمال الأخرى.
+- **R26:** عند غياب مكوّن Core مطابق يستخدم أقرب بديل قائم وتوثق الفجوة؛ أضيف `LocalLookupPickerField` للقوائم المملوكة للميزة بدلاً من نسخ منتقي جديد.
+- **R27:** تحقق Chrome/runtime حالته `NOT_VERIFIED_RUNTIME` ولا يمنع إكمال الأعمال الأخرى.
 
 ## 5. طلبات للمسارات الأخرى
 
-- لا توجد تعديلات مطلوبة من Executor 2 مثبتة حتى الآن.
-- يجب أن تبقى ملفات تبويبات المنتج خارج هذا الفرع؛ لم تُعدل.
+1. **طلب إلى مالك طبقة Catalog Lookup:** إضافة `CatalogLookupKind.sizeGroups` و`CatalogLookupKind.sizes` إلى `lib/app/features/catalog/products/domain/entities/catalog_lookup.dart`، مع تحديد قدرات كل نوع وربط الجدول/العمود والترتيب واختبارات repository/use-cases. هذا الملف خارج ملكية Executor 1؛ لا يمكن ترحيل المقاسات بأمان قبله.
+2. بعد إضافة النوعين، يضاف `LookupFieldSpecs.sizeGroup` و`LookupFieldSpecs.size` وتُرحّل الحقول في مجلد `sizes/` ثم تزال استثناءات الحارس.
+3. لا توجد تعديلات مطلوبة من Executor 2 على تبويبات المنتج؛ لم تُلمس ملفات attributes أو description أو product_type أو sku أو barcode.
 
 ## 6. الفجوات المعروفة
 
-1. ترحيل الألوان والمقاسات لم ينفذ بعد؛ يجب تمرير Cubit/lookup المناسب إلى الحقول قبل استبدال الواجهات، وعدم إنشاء lookup state مكرر.
-2. بطاقة المجموعة المحددة تحتاج فصل عرض المجموعة عن اختيار المقاسات؛ لا يجوز حذف اختيار المقاسات باعتباره عرضاً فقط.
-3. يلزم فحص مكونات Wizard الفعلية، وليس ملفات إعادة التصدير فقط، وإثبات أن كل الحقول المرجعية تستخدم القالب.
-4. يلزم تحديث الحارس ليكتشف أي `AppEntityPicker<` جديد في جميع `details/` مع إبقاء تنفيذ القالب المشترك خارج نطاق الاستهلاك المباشر.
-5. يلزم استكمال اختبارات Composer للتركيبات: لون واحد في جزأين، لونان في الجزء العلوي ولون في السفلي، وإضافة/حذف لون داخل جزء، مع التحقق من منع حذف لون مستخدم في متغير.
-6. لم ينفذ `dart format` ولا `flutter analyze` ولا اختبارات Flutter في بيئة محلية؛ لا توجد نتيجة CI لهذا الفرع بعد.
+1. لا يمكن إغلاق ترحيل المقاسات قبل توفير نوعي lookup الصحيحين في domain خارج نطاق ملكية هذا المنفذ.
+2. `sizes_selected_group_card.dart` ليست display-only: تحتوي اختيار مجموعة واختياراً متعددّاً للمقاسات؛ تحويلها إلى عرض فقط سيزيل وظيفة تحرير مطلوبة.
+3. لم تُثبت نتيجة CI النهائية؛ لا تصنف أي بند تنفيذي على أنه `DONE` قبل نجاح format وanalyze وشظايا الاختبارات الخمس وCI gate على SHA النهائي.
+4. لا يوجد تحقق Chrome/runtime.
+5. تدقيق صفر المستهلكين لم يكتمل؛ لم تحذف مكونات قديمة.
+6. لم تُنفذ migrations أو تغييرات schema أو تطبيق SQL؛ لا يضيف مؤلف التركيبة أي عمود جديد.
