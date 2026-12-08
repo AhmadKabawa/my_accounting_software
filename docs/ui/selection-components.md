@@ -10,7 +10,7 @@
 | قائمة lookup محلية تملك الميزة مصدرها | `LocalLookupPickerField` | يكيّف القائمة المملوكة للميزة مع `LookupPickerCubit.fromItems` والقالب المشترك |
 | `AppLookupPicker` وأغلفته | قديم (LEGACY) | عام على كيان `T`، يبقى لمستهلكيه الحاليين |
 | منتقيات وفلتر الاقتطاعات القديمة | قديم (LEGACY) | مرشحة للحذف بعد التعميم |
-| `SearchableDropdown` | قديم للكتالوجات | يبقى في تبويب نوع المنتج حتى نقله إلى وضع trigger |
+| `SearchableDropdown` | قديم للكتالوجات | لا يستخدمه حقل نوع المنتج؛ تم نقله إلى `LookupSinglePickerField` |
 | `AppQuickCreateDialog` | خارج مسار الإضافة السريعة الموحدة | لا يُستخدم في كود جديد |
 
 ## كيف أضيف حقل اختيار جديد
@@ -19,7 +19,7 @@
 2. استخدم `LookupSinglePickerField(spec: LookupFieldSpecs.<name>, ...)` للاختيار المفرد أو `LookupPickerField(...)` للمتعدد.
 3. خصّص النصوص دون نسخ spec باستخدام `LookupFieldSpecs.<name>.copyWith(labelKey: ..., quickAddLabelKey: ...)`؛ استخدم `loadErrorFallbackKey` عند اختلاف نص الخطأ.
 4. أضف `initialName` إلى `showXEditor` والـdialog؛ املأ حقل الاسم الأساسي عند الإنشاء فقط بعد `trim`، ولا تغيّر قيمة التعديل أو التكرار. احسب الحقول المشتقة باستدعاء دالة الاشتقاق نفسها المستخدمة عند الكتابة.
-5. اربط المحرر بـ `QuickCreateKind` ومعالج `AppQuickCreateLauncher`، وأضف صلاحية `catalog.manage` إلى جدول `QuickCreatePermissions` واختبارات الإنشاء السريع.
+5. اربط المحرر بـ `QuickCreateKind` ومعالج `AppQuickCreateLauncher`، وأضف صلاحية `masterdata.manage` إلى جدول `QuickCreatePermissions` واختبارات الإنشاء السريع؛ صلاحية تعديل تعريف المنتج نفسه تبقى `catalog.manage`.
 6. عرّف الكتالوج وقدراته في `CatalogLookupKind`.
 7. استخدم `LookupFilterPresets` و`LookupSortPresets` دون نسخ الفلاتر.
 8. أضف الإضافة السريعة عبر `ProductDetailsQuickAdd.quickAdd` فقط.
@@ -87,7 +87,7 @@
 
 ## قاعدة الخروج من القالب
 
-البيانات الهرمية والعلاقات المركّبة وشكل البيانات الخاص تستعمل `AppEntityPicker` مباشرة مع cubit وdatasource خاصين وتُضاف إلى استثناءات الحارس مع سبب مكتوب.
+البيانات الهرمية والعلاقات المركّبة تستخدم القالب المشترك مع `optionBuilder` أو فلترة الأب عندما يمكن ذلك. لا تُضاف استثناءات لحارس تفاصيل المنتج؛ إذا تعذر تمثيل حالة جديدة، يطلب توسيع عقد Core أولاً.
 
 ## التمييز بين منتقي الحقل وشاشة CRUD
 
@@ -105,5 +105,6 @@
 ## الديون المعروفة
 
 - بعض الأرقام التخطيطية في `app_entity_picker/` لا تزال موروثة من التنفيذ السابق ويجب نقلها إلى tokens تدريجياً.
-- تتكرر إعدادات CRUD list في الأنواع الـ15 ولا تُشارك كقالب منتقي.
+- تتكرر إعدادات CRUD list في الأنواع الـ17 ولا تُشارك كقالب منتقي.
+- `sizeGroups` و`sizes` لا يملكان بعد `QuickCreateKind` أو معالجاً في Core؛ لم نربطهما بنوع آخر غير مطابق. يلزم من مالك Core إضافة النوعين وربطهما بمساري إنشاء مجموعة المقاسات والمقاس مع صلاحية `masterdata.manage`.
 - بحث الخادم بالعربية لا يطبع العربية مركزياً ولا يحل الترتيب المحلي عكس collation.
