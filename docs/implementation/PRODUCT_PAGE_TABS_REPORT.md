@@ -6,7 +6,7 @@
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
 - Merge commits من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` ثم `9408c51cf30221d379d1ce0ebf381bf9a7f094ba` (أحدث HEAD `03ce8f87360cfd6418db4041cfd511d82130a95d`).
-- Final SHA: يثبت عند إغلاق Phase C.
+- Final SHA: `ad9dbbd49289f480b248b1be5cd2675d5fca5331` عند آخر تحديث لهذا التقرير؛ سيُحدّث إذا أضيفت إصلاحات بعده.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
 - CI للفرع عند آخر تحديث: [Flutter CI #5704](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985003647) — قيد الانتظار على SHA `05544d82b623034ae3ca572d39619c7fdf7308ff`. تشغيل لاحق على SHA أحدث يُسجل في إغلاق المهمة.
@@ -15,7 +15,7 @@
 
 - HEAD الذي جرى فحصه ودمجه من `feat/picker-template-stream-1`: `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed`.
 - وُجدت commits مؤهلة تبدأ بـ`feat(picker)` و`refactor(picker)`، ومنها `21c322a38e15eb831bd3f32ee46d29f69a92fe33`.
-- أحدث تشغيل CI مسجل في تقرير Executor 1: [Flutter CI #5661](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599)، على HEAD `5271df1`. Analyze نجح، لكن التشغيل انتهى لاحقاً بالإلغاء، وأصبحت CI gate فاشلة بسبب إلغاء shards؛ لا توجد نتيجة خضراء نهائية.
+- HEAD الأخير من Executor 1: `03ce8f87360cfd6418db4041cfd511d82130a95d`. تشغيل CI [#566?](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47985311902) على هذا SHA قيد الانتظار عند آخر فحص؛ التشغيل الأسبق #5661 أُلغي بعد نجاح Analyze. لا توجد نتيجة خضراء نهائية.
 - دُمج HEAD الأول كـmerge commit مستقل `ed0ef3d156bd30d2a96bac26248ab4344509ba6c`، ثم دُمج التحديث اللاحق HEAD `03ce8f8` كـmerge commit مستقل `9408c51cf30221d379d1ce0ebf381bf9a7f094ba`. لم يوجد أي ملف متداخل بين تغييرات كل تحديث وتغييراتنا اللاحقة، ولم تُسجل تعارضات.
 - تم احترام ملكية Executor 1: لم تُعدّل ملفات Core أو shared أو colors أو sizes أو wizard أو basic sections.
 
@@ -24,10 +24,10 @@
 | العنصر | الحالة | التنفيذ والاختبارات |
 |---|---|---|
 | الوصف | PARTIAL | الحقل موجود ومربوط بـProductHeaderSection، حد 2000 مع عداد حي واتجاه RTL/LTR. أضيفت خمسة Widget tests: فارغ، 2000، منع 2001، payload، تحميل القيمة. CI لم يثبت بعد |
-| الخصائص | PARTIAL | تمت إضافة مسح للقيم غير المنتمية لتعريفات النوع الحالي، وتفريغ الحالة عند typeId فارغ/صفر. أضيفت اختبارات empty type وtype switch، مع اختبار payload والتحقق المطلوب الموجود. CI مطلوب |
+| الخصائص | PARTIAL | تمت إضافة مسح للقيم غير المنتمية لتعريفات النوع الحالي، وتفريغ الحالة عند typeId فارغ/صفر. أضيفت اختبارات empty type وtype switch، مع اختبار payload والتحقق المطلوب الموجود. أضيف snapshot للحمولة حتى لا تضيع تعديلات المستخدم أثناء الحفظ. CI مطلوب |
 | نوع المنتج | PARTIAL | أضيف `ProductTypeBlock` يستخدم `LookupSinglePickerField` و`LookupFieldSpecs.productType`، ويحافظ على confirmation dialog وسبب typeLocked. لم يُربط كـtab لأن تسجيله يتطلب تعديل enum/registry خارج ملكية Phase C |
 | مولد SKU | PARTIAL | أزيل fallback `X`، وتُتخطى الأجزاء الفارغة دون فواصل زائدة. يستمد color code من اللون المحدد وsize code من المقاس المحدد في Cubit state، لا يستدعي picker مباشرة. أضيف `ProductSkuDraft` لحفظ manual override عند تغير الأجزاء، وقسم Advanced لعرض slug. اختبارات التوليد والفراغات والـoverride أضيفت؛ CI مطلوب |
-| الباركود | PARTIAL | أضيف `ProductBarcodesSection` وواجهة قائمة متغيرات تعرض factory/internal، مع إضافة factory barcode، وطلب internal عبر B-57، ومنع التكرار، والتعطيل عبر `is_active=false`. أضيف fake-client test. الواجهة تستقبل scope اختيارياً، لكن builder الحالي لا يمرره؛ لذلك تبقى الشاشة الفعلية placeholder حتى wiring خارجي |
+| الباركود | PARTIAL | أضيف `ProductBarcodesSection` وواجهة قائمة متغيرات تعرض factory/internal، مع إضافة factory barcode، وطلب internal عبر B-57، ومنع التكرار، والتعطيل عبر `is_active=false`. أضيف fake-client tests للحالة الفارغة والتكرار وB-57 وتطابق variant_id، مع upsert للعناصر الجديدة/المعدلة/الموقوفة فقط، ومزامنة temp IDs وgenerated_barcode_map مع الحفاظ على تغييرات أثناء الحفظ. الواجهة تستقبل scope اختيارياً، لكن builder الحالي لا يمرره؛ لذلك تبقى الشاشة الفعلية placeholder حتى wiring خارجي |
 | ترتيب التبويبات والحفاظ على التعديلات | NOT_DONE | يحتاج تعديل ProductDetailsTab والـblock registry والحارس/التنقل؛ هذه الملفات خارج ملكية Phase C المحددة. لم يُنشأ unsaved-changes guard جديد |
 
 ## 4. فحص المخطط والباركود
