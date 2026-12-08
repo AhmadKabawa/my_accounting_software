@@ -28,6 +28,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   final Map<int, TextEditingController> _factoryControllers = {};
   bool _duplicateFactory = false;
   bool _duplicateInternal = false;
+  bool _invalidFactory = false;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
 
   @override
@@ -60,13 +61,23 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   void _addFactoryBarcode(int variantId) {
     final section = _section;
     if (section == null) return;
+    final value = _controllerFor(variantId).text.trim();
+    if (value.isEmpty) {
+      setState(() {
+        _invalidFactory = true;
+        _duplicateFactory = false;
+        _duplicateInternal = false;
+      });
+      return;
+    }
     final added = section.addFactoryBarcode(
       variantId: variantId,
-      barcode: _controllerFor(variantId).text,
+      barcode: value,
     );
     setState(() {
       _duplicateFactory = !added;
       _duplicateInternal = false;
+      _invalidFactory = false;
     });
     if (added) _controllerFor(variantId).clear();
   }
@@ -77,6 +88,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     setState(() {
       _duplicateInternal = !added;
       _duplicateFactory = false;
+      _invalidFactory = false;
     });
   }
 
@@ -125,6 +137,11 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                 messageKey: ProductBarcodesKeys.duplicateBarcode,
                 variant: InlineBannerVariant.error,
               ),
+            if (_invalidFactory)
+              const InlineBanner(
+                messageKey: ProductBarcodesKeys.invalidBarcode,
+                variant: InlineBannerVariant.error,
+              ),
             if (_duplicateInternal)
               const InlineBanner(
                 messageKey: ProductBarcodesKeys.duplicateInternalBarcode,
@@ -143,7 +160,11 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                   padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
                   child: Row(
                     children: [
-                      Expanded(child: AppText.raw(entry.barcode)),
+                      Expanded(
+                        child: entry.generateInternal
+                            ? const AppText(ProductBarcodesKeys.pendingGeneration)
+                            : AppText.raw(entry.barcode),
+                      ),
                       AppText(
                         entry.source == 'internal'
                             ? ProductBarcodesKeys.internalSource
