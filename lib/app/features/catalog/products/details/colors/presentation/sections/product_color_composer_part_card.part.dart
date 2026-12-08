@@ -46,7 +46,9 @@ class ProductColorPartCard extends StatelessWidget {
       components: [
         for (final component in source.components)
           ProductColorComponentDraft(
-            reference: component.reference,
+            reference: component.reference?.isActive == true
+                ? component.reference
+                : null,
             // A repeated part creates new links; inactive historical links
             // cannot be copied as new references.
             original: null,
