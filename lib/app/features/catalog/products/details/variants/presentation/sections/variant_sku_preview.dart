@@ -1,0 +1,103 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/sku_generator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
+
+class VariantsBlock extends StatefulWidget {
+  const VariantsBlock({super.key, required this.scope});
+
+  final ProductDetailsScope scope;
+
+  @override
+  State<VariantsBlock> createState() => _VariantsBlockState();
+}
+
+class _VariantsBlockState extends State<VariantsBlock> {
+  late final _header = ensureProductDetailsHeader(widget.scope);
+  final _model = TextEditingController();
+  final _color = TextEditingController();
+  final _size = TextEditingController();
+  final _manual = TextEditingController();
+  StreamSubscription<ProductHeaderState>? _headerSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _headerSubscription = _header.stream.listen(_sync);
+    _sync(_header.state);
+  }
+
+  void _sync(ProductHeaderState state) {
+    if (_model.text != state.modelCode) {
+      _model.text = state.modelCode;
+      _manual.text = _preview;
+    }
+  }
+
+  String get _preview => ProductSkuGenerator.generate(
+    modelCode: _model.text,
+    colorCode: _color.text,
+    sizeCode: _size.text,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final readOnly = widget.scope.readOnly;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppTextField(
+          controller: _model,
+          enabled: !readOnly,
+          labelKey: ProductVariantsKeys.modelCode,
+          hideLabel: true,
+          textDirection: TextDirection.ltr,
+          onChanged: (_) => setState(() => _manual.text = _preview),
+        ),
+        const SizedBox(height: 8),
+        AppTextField(
+          controller: _color,
+          enabled: !readOnly,
+          labelKey: ProductVariantsKeys.colorCode,
+          hideLabel: true,
+          textDirection: TextDirection.ltr,
+          onChanged: (_) => setState(() => _manual.text = _preview),
+        ),
+        const SizedBox(height: 8),
+        AppTextField(
+          controller: _size,
+          enabled: !readOnly,
+          labelKey: ProductVariantsKeys.sizeCode,
+          hideLabel: true,
+          textDirection: TextDirection.ltr,
+          onChanged: (_) => setState(() => _manual.text = _preview),
+        ),
+        const SizedBox(height: 12),
+        AppText.raw(_preview, type: AppTextType.titleMedium),
+        const SizedBox(height: 8),
+        AppTextField(
+          controller: _manual,
+          enabled: !readOnly,
+          labelKey: ProductVariantsKeys.manualSku,
+          textDirection: TextDirection.ltr,
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _headerSubscription?.cancel();
+    _model.dispose();
+    _color.dispose();
+    _size.dispose();
+    _manual.dispose();
+    super.dispose();
+  }
+}

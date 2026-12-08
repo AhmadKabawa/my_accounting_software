@@ -153,7 +153,7 @@ void registerProductDetailBlocks() {
       tab: ProductDetailsTab.variants,
       section: null,
       order: 10,
-      builder: (_, _) => const VariantsBlock(),
+      builder: (_, scope) => VariantsBlock(scope: scope),
       titleKey: ProductVariantsKeys.variantsTitle,
       descriptionKey: ProductVariantsKeys.variantsDescription,
       anchorId: 'block-03-1',

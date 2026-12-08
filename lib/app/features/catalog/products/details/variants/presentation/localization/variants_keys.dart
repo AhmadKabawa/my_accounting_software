@@ -5,7 +5,12 @@ enum ProductVariantsKeys implements AppKey {
   variantsDescription(
     ar: 'متغيرات المنتج الناتجة عن الألوان والمقاسات.',
     en: 'Product variants derived from colors and sizes.',
-  );
+  ),
+  skuPreview(ar: 'معاينة SKU', en: 'SKU preview'),
+  manualSku(ar: 'SKU يدوي', en: 'Manual SKU'),
+  modelCode(ar: 'رمز النموذج', en: 'Model code'),
+  colorCode(ar: 'رمز اللون', en: 'Color code'),
+  sizeCode(ar: 'رمز المقاس', en: 'Size code');
 
   const ProductVariantsKeys({required this.ar, required this.en});
   @override
