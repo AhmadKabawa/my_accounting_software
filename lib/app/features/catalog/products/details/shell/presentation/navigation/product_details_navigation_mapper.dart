@@ -67,11 +67,15 @@ class ProductDetailsNavigationMapper {
 
   static ProductStageGroup? groupFor(ProductDetailsLocation location) {
     if (location.tab == ProductDetailsTab.basic) {
-      return ProductStageGroup.identity;
+      return switch (location.anchor) {
+        'block-01-2' => ProductStageGroup.classification,
+        'block-01-7' => ProductStageGroup.productType,
+        _ => ProductStageGroup.identity,
+      };
     }
     return switch (location.section) {
-      ProductDetailsSection.descriptive => ProductStageGroup.classification,
-      ProductDetailsSection.attributes => ProductStageGroup.advanced,
+      ProductDetailsSection.descriptive => ProductStageGroup.description,
+      ProductDetailsSection.attributes => ProductStageGroup.attributes,
       _ => null,
     };
   }

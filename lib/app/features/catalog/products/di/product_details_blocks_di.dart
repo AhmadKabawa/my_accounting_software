@@ -1,6 +1,12 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/product_type/presentation/sections/product_type_block.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart';
@@ -49,7 +55,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductBasicKeys.catalogPlacementDescription,
       anchorId: 'block-01-2',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.identity,
+      stageGroup: ProductStageGroup.classification,
     ),
   );
   registry.register(
@@ -77,7 +83,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductDescriptiveKeys.classificationDescription,
       anchorId: 'block-01-3',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.classification,
+      stageGroup: ProductStageGroup.description,
     ),
   );
   registry.register(
@@ -91,7 +97,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductDescriptiveKeys.materialsDescription,
       anchorId: 'block-01-4',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.classification,
+      stageGroup: ProductStageGroup.advanced,
     ),
   );
   registry.register(
@@ -105,7 +111,33 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductAttributesKeys.attributesDescription,
       anchorId: 'block-01-5',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.advanced,
+      stageGroup: ProductStageGroup.attributes,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.7',
+      tab: ProductDetailsTab.basic,
+      section: null,
+      order: 70,
+      builder: (context, scope) {
+        final header = BasicSections.ensure(scope).header;
+        return BlocBuilder<ProductHeaderSection, ProductHeaderState>(
+          bloc: header,
+          builder: (context, state) => ProductTypeBlock(
+            scope: scope,
+            selectedId: state.productTypeId,
+            selectedName: state.productTypeName,
+            typeLocked: state.typeLocked,
+            onChanged: (value) => header.updateProductType(value.id, value.name),
+          ),
+        );
+      },
+      titleKey: ProductBasicKeys.productTypeLabel,
+      descriptionKey: ProductBasicKeys.catalogPlacementDescription,
+      anchorId: 'block-01-7',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.productType,
     ),
   );
   registry.register(
@@ -166,7 +198,7 @@ void registerProductDetailBlocks() {
       tab: ProductDetailsTab.details,
       section: ProductDetailsSection.barcodes,
       order: 20,
-      builder: (_, _) => const BarcodesBlock(),
+      builder: (_, scope) => BarcodesBlock(scope: scope),
       titleKey: ProductBarcodesKeys.barcodesTitle,
       descriptionKey: ProductBarcodesKeys.barcodesDescription,
       anchorId: 'block-03-2',
