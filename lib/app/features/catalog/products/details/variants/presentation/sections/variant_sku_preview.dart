@@ -7,8 +7,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart'
-    show SizesSectionState;
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/sku_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
@@ -27,6 +25,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
   late final _header = ensureProductDetailsHeader(widget.scope);
   final _model = TextEditingController();
   final _manual = TextEditingController();
+  final _skuDraft = ProductSkuDraft();
   StreamSubscription<ProductHeaderState>? _headerSubscription;
   StreamSubscription<ProductColorsState>? _colorsSubscription;
   StreamSubscription<SizesSectionState>? _sizesSubscription;
@@ -34,7 +33,6 @@ class _VariantsBlockState extends State<VariantsBlock> {
   SizesSectionCubit? _sizesSection;
   String _colorCode = '';
   String _sizeCode = '';
-  bool _manualOverride = false;
 
   @override
   void initState() {
@@ -72,7 +70,8 @@ class _VariantsBlockState extends State<VariantsBlock> {
   void _syncHeader(ProductHeaderState state) {
     if (_model.text == state.modelCode) return;
     _model.text = state.modelCode;
-    if (!_manualOverride) _manual.text = _preview;
+    _skuDraft.updateParts(modelCode: state.modelCode);
+    _manual.text = _skuDraft.manualSku;
     if (mounted) setState(() {});
   }
 
@@ -82,7 +81,8 @@ class _VariantsBlockState extends State<VariantsBlock> {
     if (colorCode == _colorCode && sizeCode == _sizeCode) return;
     _colorCode = colorCode;
     _sizeCode = sizeCode;
-    if (!_manualOverride) _manual.text = _preview;
+    _skuDraft.updateParts(colorCode: colorCode, sizeCode: sizeCode);
+    _manual.text = _skuDraft.manualSku;
     if (rebuild && mounted) setState(() {});
   }
 
@@ -113,19 +113,16 @@ class _VariantsBlockState extends State<VariantsBlock> {
     return selected.isEmpty ? '' : selected.first.code;
   }
 
-  String get _preview => ProductSkuGenerator.generate(
-    modelCode: _model.text,
-    colorCode: _colorCode,
-    sizeCode: _sizeCode,
-  );
+  String get _preview => _skuDraft.generatedSku;
 
   void _refreshGeneratedSku() {
-    if (!_manualOverride) _manual.text = _preview;
+    _skuDraft.updateParts(modelCode: _model.text);
+    _manual.text = _skuDraft.manualSku;
     setState(() {});
   }
 
   void _onManualSkuChanged(String value) {
-    _manualOverride = value != _preview;
+    _skuDraft.updateManualSku(value);
   }
 
   @override
