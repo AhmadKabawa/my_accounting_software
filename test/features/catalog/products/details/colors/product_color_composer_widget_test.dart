@@ -57,10 +57,12 @@ void main() {
 
     await tester.pumpWidget(
       buildTestApp(
-        home: ProductColorComposerDialog(
-          cubit: cubit,
-          canManage: true,
-          composite: true,
+        home: Scaffold(
+          body: ProductColorComposerDialog(
+            cubit: cubit,
+            canManage: true,
+            composite: true,
+          ),
         ),
       ),
     );
