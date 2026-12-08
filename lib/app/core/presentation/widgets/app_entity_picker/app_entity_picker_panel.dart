@@ -57,14 +57,16 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   final Map<int, GlobalKey> _optionRowKeys = <int, GlobalKey>{};
   int _keyboardIndex = -1;
   double? _reportedPreferredHeight;
+  bool? _reportedQuickAddVisibility;
 
-  double get preferredHeight {
-    final rowCount = math.min(_keyboardOptions.length, 4);
+  double preferredHeight(List<AppEntityOption<T>> all) {
+    final rowCount = math.max(1, math.min(_keyboardOptions.length, 4));
     final chromeRows = _multi ? 4 : 3;
     final largeHeight = AppComponentSize.large.of(context);
     final mediumHeight = AppComponentSize.medium.of(context);
     final chromeHeight = largeHeight * chromeRows + context.ui.spacing.md * 2;
     final rowsHeight = mediumHeight * rowCount;
+    final quickAddHeight = _showAddNewRow(all) ? mediumHeight : 0.0;
     final selectedHeight = _multi && _draft.isNotEmpty ? mediumHeight * 2 : 0.0;
     final filters = _picker.filters ?? <AppEntityFilter<T>>[];
     final filtersHeight = _filtersOpen && filters.isNotEmpty
@@ -72,7 +74,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
               (_activeFilterCount > 0 ? mediumHeight : 0.0) +
               context.ui.spacing.md
         : 0.0;
-    return chromeHeight + rowsHeight + selectedHeight + filtersHeight;
+    return chromeHeight +
+        rowsHeight +
+        quickAddHeight +
+        selectedHeight +
+        filtersHeight;
   }
 
   AppEntityPicker<T> get _picker => widget.picker;
@@ -130,11 +136,19 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         final all = _mergedOptions(_picker.options, extra);
         final visible = _visibleOptions(all);
         _keyboardOptions = visible;
-        final nextPreferredHeight = preferredHeight;
-        if (_reportedPreferredHeight != nextPreferredHeight) {
+        final showQuickAddRow = _showAddNewRow(all);
+        final nextPreferredHeight = preferredHeight(all);
+        final preferredHeightChanged =
+            _reportedPreferredHeight != nextPreferredHeight;
+        final quickAddVisibilityChanged =
+            _reportedQuickAddVisibility != showQuickAddRow;
+        if (preferredHeightChanged || quickAddVisibilityChanged) {
           _reportedPreferredHeight = nextPreferredHeight;
+          _reportedQuickAddVisibility = showQuickAddRow;
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && _reportedPreferredHeight == nextPreferredHeight) {
+            if (mounted &&
+                _reportedPreferredHeight == nextPreferredHeight &&
+                _reportedQuickAddVisibility == showQuickAddRow) {
               widget.onPreferredHeightChanged(nextPreferredHeight);
             }
           });
@@ -148,7 +162,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             final selectionHeight = AppComponentSize.medium.of(context) * 2;
             final overflow = math.max(
               0.0,
-              preferredHeight - constraints.maxHeight - panelPadding,
+              preferredHeight(all) - constraints.maxHeight - panelPadding,
             );
             final maxSelectionHeight = math.max(
               0.0,
@@ -435,16 +449,20 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     );
   }
 
-  Widget _body(List<AppEntityOption<T>> all, List<AppEntityOption<T>> visible) {
+  bool _showAddNewRow(List<AppEntityOption<T>> all) {
     final trimmed = _query.trim();
     final dismissedQuery = widget.dismissedQuickAddQuery.value;
-    final canAddNew =
-        _canQuickAdd &&
+    return _canQuickAdd &&
         trimmed.isNotEmpty &&
         (dismissedQuery == null ||
             _normalize(dismissedQuery) != _normalize(trimmed)) &&
         !all.any((o) => _normalize(o.label) == _normalize(trimmed));
-    if (all.isEmpty && !canAddNew) {
+  }
+
+  Widget _body(List<AppEntityOption<T>> all, List<AppEntityOption<T>> visible) {
+    final trimmed = _query.trim();
+    final showAddNewRow = _showAddNewRow(all);
+    if (all.isEmpty && !showAddNewRow) {
       if (_picker.isLoading) {
         return const Center(child: AppLoadingIndicator());
       }
@@ -460,35 +478,41 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       );
     }
 
-    if (visible.isEmpty && !canAddNew) {
+    if (visible.isEmpty && !showAddNewRow) {
       return _StatusView(message: CatalogUiKeys.noOptions.tr(context: context));
     }
 
-    final count = visible.length + (canAddNew ? 1 : 0);
     final picker = _picker;
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (picker.hasMore &&
-            !picker.isLoading &&
-            picker.onLoadMore != null &&
-            notification.metrics.extentAfter < 200) {
-          picker.onLoadMore!();
-        }
-        return false;
-      },
-      child: ListView.builder(
-        itemCount: count + (picker.isLoading ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index < visible.length) {
-            return _optionRow(visible[index], index);
-          }
-          if (index < count) return _addNewRow(trimmed);
-          return Padding(
-            padding: context.ui.padding.all(AppSpacing.smMd),
-            child: const Center(child: AppLoadingIndicator()),
-          );
-        },
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showAddNewRow) _addNewRow(trimmed),
+        Expanded(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (picker.hasMore &&
+                  !picker.isLoading &&
+                  picker.onLoadMore != null &&
+                  notification.metrics.extentAfter < 200) {
+                picker.onLoadMore!();
+              }
+              return false;
+            },
+            child: ListView.builder(
+              itemCount: visible.length + (picker.isLoading ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index < visible.length) {
+                  return _optionRow(visible[index], index);
+                }
+                return Padding(
+                  padding: context.ui.padding.all(AppSpacing.smMd),
+                  child: const Center(child: AppLoadingIndicator()),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 

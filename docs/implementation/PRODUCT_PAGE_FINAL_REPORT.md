@@ -69,3 +69,17 @@
 - لم تُنفذ أي migration على Supabase.
 - لا يُدّعى نجاح Flutter tests محلياً؛ مصدر نتائج الاختبارات هنا هو GitHub Actions.
 - لا يُعلن اكتمال المهمة أو جاهزية الدمج قبل CI أخضر وإغلاق البنود المتبقية أعلاه.
+
+
+## تحديث المرحلة الأولى — تشخيص وإصلاح صف quick-add
+
+- الفرع: `feat/product-page-final`، PR #127 ما زال Draft ومفتوحاً وغير مدمج.
+- التشخيص السابق على SHA `6c2fe6999f73a0a7aa973f017c346000b27ef261` (Flutter CI run [48157890297](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48157890297)، shard 3): فشل النقر على صف الإضافة السريعة.
+- رسالة Flutter الحرفية: `Warning: A call to tap() with finder "Found 1 widget with text "Add entity: Created": [Text("Add entity: Created", ...)]" derived an Offset (Offset(329.0, 348.6)) that would not hit test on the specified widget.`
+- تفاصيل hit-test الحرفية: `HitTestResult(_RenderInkFeatures#bb593@Offset(316.0, 275.1), RenderCustomPaint#effc7@Offset(316.0, 275.1), RenderPhysicalShape#2fd93@Offset(316.0, 275.1), RenderTapRegion#389be@Offset(316.0, 275.1), RenderStack#d3706@Offset(329.0, 348.6), _RenderLayoutBuilder#9d873@Offset(329.0, 348.6), _RenderDeferredLayoutBox#721fa@Offset(329.0, 348.6), _RenderTheater#f0759@Offset(329.0, 348.6), RenderAbsorbPointer#57c18@Offset(329.0, 348.6), RenderPointerListener#7655a@Offset(329.0, 348.6), RenderSemanticsAnnotations#77836@Offset(329.0, 348.6), ...)`.
+- نتيجة التأكيد الحرفية: `Expected: no matching candidates` ثم `Actual: _TextWidgetFinder:<Found 1 widget with text "Add entity: Created">`.
+- Analyze وshards 0 و1 و2 و4 نجحت في ذلك التشغيل؛ shard 3 وCI gate فشلا. الاختبار المستهدف كان SKIPPED لأن التشغيل كان push وليس workflow_dispatch.
+- أضيفت تأكيدات هندسية وhit-test قبل النقر، وأصبح صف quick-add خارج ListView ومثبتاً أعلى قائمة النتائج. ارتفاعه محسوب كصف مستقل في preferredHeight، مع إبقاء dismissedQuickAddQuery وresetRemoteSearch دون تغيير.
+- أضيفت تغطية responsive بعروض 390/900/1366، single/multi، no-results/multiple-matches، والتحقق من بقاء Done قابلاً للتفاعل في multi. أضيف أيضاً اختبار تمرير قائمة طويلة يؤكد أن صف quick-add يبقى واحداً وثابت الموضع.
+- عُدّل Flutter CI ليصدر annotations وملخصاً بأسماء الاختبارات الفاشلة لكل shard، مع توحيد concurrency على اسم الفرع.
+- **حالة التحقق:** لم يُشغّل workflow_dispatch بهذه الأدوات؛ لا يُعلن نجاح الاختبارات أو CI حتى ظهور نتائج Actions على SHA الجديد. تشغيل push الكامل سيُستخدم للتحقق من Analyze والشظايا الخمس وCI gate.
