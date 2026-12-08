@@ -10,6 +10,7 @@ Future<bool?> showSizeEditor(
   BuildContext context, {
   required int sizeGroupId,
   CatalogSize? size,
+  String? initialName,
   ValueChanged<CatalogSize>? onCreated,
 }) => showAppFormDialog<bool>(
   context,
@@ -18,6 +19,7 @@ Future<bool?> showSizeEditor(
     child: SizeEditorDialog(
       sizeGroupId: sizeGroupId,
       size: size,
+      initialName: initialName,
       onCreated: onCreated,
     ),
   ),
