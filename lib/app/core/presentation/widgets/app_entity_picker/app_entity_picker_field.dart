@@ -535,6 +535,14 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
             math.min(maxPanelHeight, preferredHeight),
             availableHeight,
           );
+          debugPrint(
+            '[ENTITY_PICKER_OVERLAY] preferredState=${_panelPreferredHeight?.toStringAsFixed(1) ?? 'null'} '
+            'fallback=${(_panelPreferredHeight == null).toString()} '
+            'preferredUsed=${preferredHeight.toStringAsFixed(1)} '
+            'panelHeight=${height.toStringAsFixed(1)} maxPanel=${maxPanelHeight.toStringAsFixed(1)} '
+            'available=${availableHeight.toStringAsFixed(1)} '
+            'tablet=$isTablet below=$openBelow',
+          );
           final availableWidth = math.max(
             0.0,
             constraints.maxWidth - margin * 2,
