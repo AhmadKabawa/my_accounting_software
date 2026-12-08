@@ -8,10 +8,6 @@ void main() {
       '${Directory.current.path}/lib/app/features/catalog/products/details',
     );
     final exceptions = <String, String>{
-      'basic/presentation/sections/basic_categories_field.dart':
-          'Category hierarchy and the primary-category selection flow remain a dedicated design.',
-      'wizard/presentation/components/product_wizard_catalog_step.dart':
-          'The wizard catalog step retains category hierarchy, primary category, and navigation paths.',
       'colors/presentation/components/product_color_editor_component_fields.dart':
           'Color component lookup fields remain deferred to the next migration round.',
       'colors/presentation/sections/product_color_reference_picker.dart':

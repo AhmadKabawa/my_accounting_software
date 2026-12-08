@@ -5,10 +5,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/catalog_ui_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import '../../../helpers/localized_app.dart';
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+
+  testWidgets('clear selection tooltip distinguishes selection from search', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: AppEntityPicker<int>(
+            options: const [AppEntityOption<int>(value: 1, label: 'Alpha')],
+            selected: const [1],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byTooltip(
+        CatalogUiKeys.clearSelection.tr(
+          context: tester.element(find.byType(AppEntityPicker<int>)),
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('remote search resets once when the picker closes', (
     tester,
@@ -51,7 +79,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, '');
+    expect(
+      tester.widget<TextField>(find.byType(TextField).last).controller!.text,
+      '',
+    );
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(queries, ['brand query', '']);
@@ -120,7 +151,9 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Alpha');
     await tester.pump(const Duration(milliseconds: 350));
     expect(query, 'Alpha');
-    expect(receivedFilters, {'status': {'active'}});
+    expect(receivedFilters, {
+      'status': {'active'},
+    });
     expect(sortId, 'name');
     expect(direction, AppEntitySortDirection.ascending);
     expect(queries.last, 'Alpha');
@@ -128,7 +161,9 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(query, isEmpty);
-    expect(receivedFilters, {'status': {'active'}});
+    expect(receivedFilters, {
+      'status': {'active'},
+    });
     expect(sortId, 'name');
     expect(direction, AppEntitySortDirection.ascending);
     expect(queries.last, isEmpty);
@@ -144,94 +179,101 @@ void main() {
     );
   });
 
-  testWidgets('closing before debounce cancels pending search and sends reset', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(390, 844));
-    final queries = <String>[];
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: AppEntityPicker<int>(
-            options: const [AppEntityOption<int>(value: 1, label: 'Alpha')],
-            label: 'Searchable picker',
-            onSearchChanged: queries.add,
-            onChanged: (_) {},
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.byType(InkWell).first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'not yet debounced');
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(queries, ['']);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('mouse hover remains safe in a narrow scrollable picker overlay', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(640, 420));
-    final mouse = TestPointer(41, PointerDeviceKind.mouse);
-    final scrollController = ScrollController();
-    addTearDown(scrollController.dispose);
-    await tester.pumpWidget(
-      buildTestApp(
-        direction: TextDirection.ltr,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            controller: scrollController,
-            child: Column(
-              children: [
-                const SizedBox(height: 360),
-                SizedBox(
-                  width: 280,
-                  child: AppEntityPicker<int>(
-                    options: const [
-                      AppEntityOption<int>(value: 1, label: 'Alpha'),
-                      AppEntityOption<int>(value: 2, label: 'Beta'),
-                    ],
-                    label: 'Narrow picker',
-                    onChanged: (_) {},
-                  ),
-                ),
-                const SizedBox(height: 600),
-              ],
+  testWidgets(
+    'closing before debounce cancels pending search and sends reset',
+    (tester) async {
+      setScreenSize(tester, const Size(390, 844));
+      final queries = <String>[];
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: const [AppEntityOption<int>(value: 1, label: 'Alpha')],
+              label: 'Searchable picker',
+              onSearchChanged: queries.add,
+              onChanged: (_) {},
             ),
           ),
         ),
-      ),
-    );
-    final field = find.byType(InkWell).first;
-    final initialCenter = tester.getCenter(field);
-    await tester.sendEventToBinding(mouse.addPointer(location: initialCenter));
-    await tester.sendEventToBinding(mouse.hover(initialCenter));
-    await tester.sendEventToBinding(mouse.down(initialCenter));
-    await tester.sendEventToBinding(mouse.up());
-    await tester.pumpAndSettle();
-    final panel = find.byKey(
-      const ValueKey<String>('app-entity-picker-panel'),
-    );
-    expect(panel, findsOneWidget);
-    await tester.sendEventToBinding(mouse.hover(tester.getCenter(panel)));
-    await tester.sendEventToBinding(
-      mouse.hover(tester.getTopLeft(panel) + const Offset(2, 2)),
-    );
-    await tester.tap(find.byTooltip('Close'));
-    await tester.pumpAndSettle();
-    await tester.sendEventToBinding(mouse.hover(tester.getCenter(field)));
-    await tester.sendEventToBinding(mouse.down(tester.getCenter(field)));
-    await tester.sendEventToBinding(mouse.up());
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('app-entity-picker-panel')), findsOneWidget);
-    await tester.sendEventToBinding(mouse.hover(tester.getCenter(panel)));
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'not yet debounced');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(queries, ['']);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'mouse hover remains safe in a narrow scrollable picker overlay',
+    (tester) async {
+      setScreenSize(tester, const Size(640, 420));
+      final mouse = TestPointer(41, PointerDeviceKind.mouse);
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              controller: scrollController,
+              child: Column(
+                children: [
+                  const SizedBox(height: 360),
+                  SizedBox(
+                    width: 280,
+                    child: AppEntityPicker<int>(
+                      options: const [
+                        AppEntityOption<int>(value: 1, label: 'Alpha'),
+                        AppEntityOption<int>(value: 2, label: 'Beta'),
+                      ],
+                      label: 'Narrow picker',
+                      onChanged: (_) {},
+                    ),
+                  ),
+                  const SizedBox(height: 600),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final field = find.byType(InkWell).first;
+      final initialCenter = tester.getCenter(field);
+      await tester.sendEventToBinding(
+        mouse.addPointer(location: initialCenter),
+      );
+      await tester.sendEventToBinding(mouse.hover(initialCenter));
+      await tester.sendEventToBinding(mouse.down(initialCenter));
+      await tester.sendEventToBinding(mouse.up());
+      await tester.pumpAndSettle();
+      final panel = find.byKey(
+        const ValueKey<String>('app-entity-picker-panel'),
+      );
+      expect(panel, findsOneWidget);
+      await tester.sendEventToBinding(mouse.hover(tester.getCenter(panel)));
+      await tester.sendEventToBinding(
+        mouse.hover(tester.getTopLeft(panel) + const Offset(2, 2)),
+      );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.sendEventToBinding(mouse.hover(tester.getCenter(field)));
+      await tester.sendEventToBinding(mouse.down(tester.getCenter(field)));
+      await tester.sendEventToBinding(mouse.up());
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+        findsOneWidget,
+      );
+      await tester.sendEventToBinding(mouse.hover(tester.getCenter(panel)));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('every close route resets a non-empty remote search once', (
     tester,
@@ -270,7 +312,10 @@ void main() {
 
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, isEmpty);
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).controller!.text,
+        isEmpty,
+      );
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(queries, ['Alpha', '']);

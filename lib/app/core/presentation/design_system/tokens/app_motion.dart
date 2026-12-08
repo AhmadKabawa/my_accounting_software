@@ -14,6 +14,9 @@ enum AppMotionDuration {
   /// Hover, state change, checkbox.
   fast(Duration(milliseconds: 150)),
 
+  /// Picker field and overlay alignment transitions.
+  entityPickerPanel(Duration(milliseconds: 180)),
+
   /// Opening menus, switching tabs.
   base(Duration(milliseconds: 200)),
 

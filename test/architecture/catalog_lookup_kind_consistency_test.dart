@@ -26,7 +26,7 @@ const _featureFolders = <CatalogLookupKind, String>{
 };
 
 void main() {
-  test('all 15 lookup kinds map to quick-create and master-data access', () {
+  test('all 15 lookup kinds map to quick-create and catalog access', () {
     final kinds = CatalogLookupKind.values;
     expect(kinds, hasLength(15));
     expect(_featureFolders.keys.toSet(), kinds.toSet());
@@ -37,7 +37,7 @@ void main() {
       expect(QuickCreateKind.values, contains(quickKind));
       expect(
         QuickCreatePermissions.permissionFor(quickKind),
-        Permissions.masterData.manage,
+        Permissions.catalog.manage,
       );
     }
   });

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -10,6 +9,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
@@ -37,22 +37,6 @@ class ProductWizardCatalogStep extends StatelessWidget {
   final LookupPickerCubit genders;
   final WizardQuickAddBuilder quickAdd;
 
-  Map<int, String> _categoryPaths(
-    List<CatalogLookup> options,
-    List<CatalogLookup> selected,
-  ) {
-    final byId = <int, CatalogLookup>{
-      for (final item in options) item.id: item,
-      for (final item in selected) item.id: item,
-    };
-    return {
-      for (final item in byId.values)
-        item.id: byId[item.parentId]?.name == null
-            ? item.name
-            : '${byId[item.parentId]!.name} › ${item.name}',
-    };
-  }
-
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,133 +58,16 @@ class ProductWizardCatalogStep extends StatelessWidget {
               if (!lookupState.items.any((item) => item.id == entry.key))
                 entry.key: CatalogLookup(id: entry.key, name: entry.value),
           };
-          final paths = _categoryPaths(
-            lookupState.items,
-            categoryOptions.values.toList(growable: false),
-          );
-          final categoryQuickAdd = quickAdd(
-            CatalogLookupKind.categories,
-            categories,
-          );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppEntityPicker<int>(
-                options: [
-                  for (final item in categoryOptions.values)
-                    AppEntityOption<int>(
-                      value: item.id,
-                      label: paths[item.id] ?? item.name,
-                      code: item.code,
-                    ),
-                ],
-                selectionMode: AppEntitySelectionMode.multi,
-                selected: state.categoryIds.toList(growable: false),
-                label: ProductWizardKeys.categories.tr(context: context),
+              LookupPickerField(
+                spec: LookupFieldSpecs.category,
+                cubit: categories,
+                value: state.categoryIds.toList(growable: false),
+                readOnly: state.isBusy,
                 enabled: !state.isBusy,
-                clearable: true,
-                isLoading:
-                    lookupState.status == LookupPickerStatus.loading ||
-                    lookupState.status == LookupPickerStatus.loadingMore,
-                loadError: lookupState.status == LookupPickerStatus.error
-                    ? (lookupState.failure?.messageKey ??
-                              ProductWizardKeys.lookupLoadFailed)
-                          .tr(context: context)
-                    : null,
-                onRetry: state.isBusy ? null : categories.retry,
-                hasMore: lookupState.hasMore,
-                onLoadMore: categories.loadMore,
-                onSearchChanged: categories.searchImmediately,
-                filters: lookupState.hasMore
-                    ? null
-                    : [
-                        AppEntityFilter<int>(
-                          id: 'category_code',
-                          label: ProductWizardKeys.lookupCodeFilter.tr(
-                            context: context,
-                          ),
-                          values: [
-                            AppEntityFilterValue<int>(
-                              id: 'with_code',
-                              label: ProductWizardKeys.lookupHasCode.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  option.code?.trim().isNotEmpty ?? false,
-                            ),
-                            AppEntityFilterValue<int>(
-                              id: 'without_code',
-                              label: ProductWizardKeys.lookupWithoutCode.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  option.code?.trim().isNotEmpty != true,
-                            ),
-                          ],
-                        ),
-                        AppEntityFilter<int>(
-                          id: 'category_level',
-                          label: ProductWizardKeys.categoryHierarchyFilter.tr(
-                            context: context,
-                          ),
-                          values: [
-                            AppEntityFilterValue<int>(
-                              id: 'top_level',
-                              label: ProductWizardKeys.categoryTopLevel.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  categoryOptions[option.value]?.parentId ==
-                                  null,
-                            ),
-                            AppEntityFilterValue<int>(
-                              id: 'subcategory',
-                              label: ProductWizardKeys.categorySubcategory.tr(
-                                context: context,
-                              ),
-                              matches: (option) =>
-                                  categoryOptions[option.value]?.parentId !=
-                                  null,
-                            ),
-                          ],
-                        ),
-                      ],
-                sorts: lookupState.hasMore
-                    ? null
-                    : [
-                        AppEntitySort<int>(
-                          id: 'category_name',
-                          label: ProductWizardKeys.categorySortName.tr(
-                            context: context,
-                          ),
-                          compare: (a, b) => a.label
-                              .split(' › ')
-                              .last
-                              .toLowerCase()
-                              .compareTo(
-                                b.label.split(' › ').last.toLowerCase(),
-                              ),
-                        ),
-                        AppEntitySort<int>(
-                          id: 'category_code',
-                          label: ProductWizardKeys.lookupSortCode.tr(
-                            context: context,
-                          ),
-                          compare: (a, b) => (a.code ?? '')
-                              .toLowerCase()
-                              .compareTo((b.code ?? '').toLowerCase()),
-                        ),
-                        AppEntitySort<int>(
-                          id: 'category_path',
-                          label: ProductWizardKeys.categorySortPath.tr(
-                            context: context,
-                          ),
-                          compare: (a, b) => a.label.toLowerCase().compareTo(
-                            b.label.toLowerCase(),
-                          ),
-                        ),
-                      ],
-                quickAdd: categoryQuickAdd,
+                fallbackNames: state.categoryNames,
                 onChanged: (values) {
                   final ids = values.toSet();
                   final names = <int, String>{
@@ -229,24 +96,20 @@ class ProductWizardCatalogStep extends StatelessWidget {
                   ),
                 ),
               SizedBox(height: context.ui.spacing.sm),
-              AppEntityPicker<int>(
-                options: [
-                  for (final id in state.categoryIds)
-                    AppEntityOption<int>(
-                      value: id,
-                      label: paths[id] ?? state.categoryNames[id] ?? '$id',
-                    ),
-                ],
-                selectionMode: AppEntitySelectionMode.single,
-                selected: state.primaryCategoryId == null
-                    ? const []
-                    : [state.primaryCategoryId!],
-                label: ProductWizardKeys.primaryCategory.tr(context: context),
-                enabled: !state.isBusy && state.categoryIds.isNotEmpty,
-                clearable: false,
-                onChanged: (values) => wizard.setPrimaryCategory(
-                  values.isEmpty ? null : values.first,
+              LookupSinglePickerField(
+                spec: LookupFieldSpecs.category.copyWith(
+                  clearable: false,
+                  quickAddLabelKey: null,
+                  clearQuickAddLabelKey: true,
                 ),
+                cubit: categories,
+                selectedId: state.primaryCategoryId,
+                selectedName: state.primaryCategoryId == null
+                    ? null
+                    : state.categoryNames[state.primaryCategoryId],
+                readOnly: state.isBusy,
+                enabled: !state.isBusy && state.categoryIds.isNotEmpty,
+                onChanged: (value) => wizard.setPrimaryCategory(value?.id),
               ),
             ],
           );

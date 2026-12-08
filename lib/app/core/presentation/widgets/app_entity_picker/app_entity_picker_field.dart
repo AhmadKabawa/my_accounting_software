@@ -172,7 +172,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           Scrollable.ensureVisible(
             fieldContext,
             alignment: 0.1,
-            duration: const Duration(milliseconds: 180),
+            duration: AppMotion.duration(
+              context,
+              AppMotionDuration.entityPickerPanel,
+            ),
             curve: Curves.easeInOut,
           ),
         );
@@ -331,7 +334,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     } else if (event is PointerMoveEvent) {
       final downPosition = _outsidePointerDowns[event.pointer];
       if (downPosition != null &&
-          (event.position - downPosition).distance > kTouchSlop) {
+          (event.position - downPosition).distance >
+              AppEntityPickerTokens.touchSlop) {
         _outsidePointerDowns.remove(event.pointer);
       }
     } else if (event is PointerUpEvent) {
@@ -377,7 +381,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           await Scrollable.ensureVisible(
             fieldContext,
             alignment: 0.1,
-            duration: const Duration(milliseconds: 180),
+            duration: AppMotion.duration(
+              context,
+              AppMotionDuration.entityPickerPanel,
+            ),
             curve: Curves.easeInOut,
           );
         }
@@ -418,7 +425,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
               fit: StackFit.expand,
               children: [
                 ModalBarrier(
-                  color: context.ui.theme.colors.scrim.withValues(alpha: 0.32),
+                  color: context.ui.theme.colors.scrim.withValues(
+                    alpha: AppEntityPickerTokens.scrimOpacity,
+                  ),
                   dismissible: true,
                   onDismiss: () => _closePanel(null),
                 ),
@@ -428,7 +437,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                     padding: EdgeInsets.only(bottom: bottomInset),
                     child: SizedBox(
                       width: constraints.maxWidth,
-                      height: availableHeight * 0.88,
+                      height:
+                          availableHeight *
+                          AppEntityPickerTokens.phonePanelHeight,
                       child: Material(
                         key: _panelMaterialKey,
                         color: context.ui.theme.colors.surface,
@@ -493,7 +504,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           }
           final isTablet = _layoutOf(context) == _AppEntityLayout.tablet;
           final maxPanelHeight =
-              constraints.maxHeight * (isTablet ? 0.60 : 0.72);
+              constraints.maxHeight *
+              (isTablet
+                  ? AppEntityPickerTokens.tabletPanelHeight
+                  : AppEntityPickerTokens.desktopPanelHeight);
           final preferredHeight =
               _panelPreferredHeight ?? AppComponentSize.large.of(context) * 6;
           if (!maxPanelHeight.isFinite ||
@@ -678,7 +692,10 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                   borderRadius: context.ui.radius.md,
                   onTap: interactive ? _open : null,
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
+                    duration: AppMotion.duration(
+                      context,
+                      AppMotionDuration.fast,
+                    ),
                     constraints: AppComponentSize.large.constraints(
                       context,
                       isWidth: false,
@@ -711,20 +728,12 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                             padding: context.ui.padding.directional(
                               end: AppSpacing.xs,
                             ),
-                            child: SizedBox(
-                              width: context.ui.icon.size(AppIconSize.sm),
-                              height: context.ui.icon.size(AppIconSize.sm),
-                              child: CircularProgressIndicator(
-                                strokeWidth: AppBorderWidth.thick.of(context),
-                              ),
-                            ),
+                            child: const AppLoadingIndicator(),
                           ),
                         if (canClear)
-                          IconButton(
-                            tooltip: CatalogUiKeys.clearSearch.tr(
-                              context: context,
-                            ),
-                            icon: const AppIcon(AppIcons.close),
+                          AppIconButton(
+                            AppIcons.close,
+                            tooltipKey: CatalogUiKeys.clearSelection,
                             onPressed: () => _commit(<T>[]),
                           ),
                         if (interactive)

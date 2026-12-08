@@ -19,7 +19,7 @@
 2. استخدم `LookupSinglePickerField(spec: LookupFieldSpecs.<name>, ...)` للاختيار المفرد أو `LookupPickerField(...)` للمتعدد.
 3. خصّص النصوص دون نسخ spec باستخدام `LookupFieldSpecs.<name>.copyWith(labelKey: ..., quickAddLabelKey: ...)`؛ استخدم `loadErrorFallbackKey` عند اختلاف نص الخطأ.
 4. أضف `initialName` إلى `showXEditor` والـdialog؛ املأ حقل الاسم الأساسي عند الإنشاء فقط بعد `trim`، ولا تغيّر قيمة التعديل أو التكرار. احسب الحقول المشتقة باستدعاء دالة الاشتقاق نفسها المستخدمة عند الكتابة.
-5. اربط المحرر بـ `QuickCreateKind` ومعالج `AppQuickCreateLauncher`، وأضف صلاحية `masterdata.manage` إلى جدول `QuickCreatePermissions` واختبارات الإنشاء السريع.
+5. اربط المحرر بـ `QuickCreateKind` ومعالج `AppQuickCreateLauncher`، وأضف صلاحية `catalog.manage` إلى جدول `QuickCreatePermissions` واختبارات الإنشاء السريع.
 6. عرّف الكتالوج وقدراته في `CatalogLookupKind`.
 7. استخدم `LookupFilterPresets` و`LookupSortPresets` دون نسخ الفلاتر.
 8. أضف الإضافة السريعة عبر `ProductDetailsQuickAdd.quickAdd` فقط.

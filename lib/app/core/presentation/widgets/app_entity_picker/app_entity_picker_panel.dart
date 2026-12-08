@@ -61,12 +61,9 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final chromeRows = _multi ? 4 : 3;
     final largeHeight = AppComponentSize.large.of(context);
     final mediumHeight = AppComponentSize.medium.of(context);
-    final chromeHeight =
-        largeHeight * chromeRows + context.ui.spacing.md * 2;
+    final chromeHeight = largeHeight * chromeRows + context.ui.spacing.md * 2;
     final rowsHeight = mediumHeight * rowCount;
-    final selectedHeight = _multi && _draft.isNotEmpty
-        ? mediumHeight * 2
-        : 0.0;
+    final selectedHeight = _multi && _draft.isNotEmpty ? mediumHeight * 2 : 0.0;
     final filters = _picker.filters ?? <AppEntityFilter<T>>[];
     final filtersHeight = _filtersOpen && filters.isNotEmpty
         ? largeHeight * filters.length +
@@ -432,7 +429,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         !all.any((o) => _normalize(o.label) == _normalize(trimmed));
     if (all.isEmpty && !canAddNew) {
       if (_picker.isLoading) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: AppLoadingIndicator());
       }
       if (_picker.loadError != null) {
         return _StatusView(
@@ -471,7 +468,7 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
           if (index < count) return _addNewRow(trimmed);
           return Padding(
             padding: context.ui.padding.all(AppSpacing.smMd),
-            child: Center(child: CircularProgressIndicator()),
+            child: const Center(child: AppLoadingIndicator()),
           );
         },
       ),
