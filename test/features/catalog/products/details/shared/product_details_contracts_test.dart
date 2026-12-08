@@ -288,7 +288,7 @@ void main() {
     final ids = sl<ProductBlockRegistry>().all
         .map((block) => block.id)
         .toList();
-    expect(ids, hasLength(13));
+    expect(ids, hasLength(14));
     expect(ids.toSet(), {
       '01.1',
       '01.2',
@@ -296,6 +296,7 @@ void main() {
       '01.3',
       '01.4',
       '01.5',
+      '01.7',
       '02.1',
       '02.2',
       '02.3',
