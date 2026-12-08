@@ -1339,8 +1339,8 @@ void main() {
     );
     final panelList = find.descendant(
       of: panel,
-      matching: find.byType(Scrollable),
-    );
+      matching: find.byType(ListView),
+    ).first;
     // The suggestion can be laid out just beyond the clipped panel viewport.
     // Scroll the panel's own list (not the page route) until the row is visible
     // before tapping it; otherwise the overlay absorbs the pointer.
