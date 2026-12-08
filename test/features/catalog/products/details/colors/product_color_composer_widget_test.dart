@@ -70,7 +70,10 @@ void main() {
 
     expect(find.byTooltip('Remove component'), findsNWidgets(2));
 
-    await tester.tap(find.text('Add color to part'));
+    final addColorButton = find.text('Add color to part');
+    await tester.ensureVisible(addColorButton);
+    await tester.pumpAndSettle();
+    await tester.tap(addColorButton);
     await tester.pumpAndSettle();
     expect(find.byTooltip('Remove component'), findsNWidgets(3));
 
