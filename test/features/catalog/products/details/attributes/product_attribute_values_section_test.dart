@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_values_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_values_section.dart';
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
@@ -53,68 +53,68 @@ void main() {
   test(
     'empty product type clears previous attribute definitions and values',
     () async {
-    final api = FakeCatalogApiClient()
-      ..rows = [
-        {
-          'item_id': 11,
-          'name': 'Fit',
-          'code': 'fit',
-          'data_type': 'text',
-          'is_required': true,
-          'kind': 'attribute',
-          'display_value': 'Regular',
-        },
-      ];
-    final section = ProductAttributesSection(productId: 91, api: api);
-    await section.load(4);
-    expect(section.values, {11: 'Regular'});
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {
+            'item_id': 11,
+            'name': 'Fit',
+            'code': 'fit',
+            'data_type': 'text',
+            'is_required': true,
+            'kind': 'attribute',
+            'display_value': 'Regular',
+          },
+        ];
+      final section = ProductAttributesSection(productId: 91, api: api);
+      await section.load(4);
+      expect(section.values, {11: 'Regular'});
 
-    await section.load(0);
+      await section.load(0);
 
-    expect(section.productTypeId, 0);
-    expect(section.definitions, isEmpty);
-    expect(section.values, isEmpty);
-    expect(section.options, isEmpty);
-    expect(section.loading, isFalse);
-    expect(api.requests.length, 2);
+      expect(section.productTypeId, 0);
+      expect(section.definitions, isEmpty);
+      expect(section.values, isEmpty);
+      expect(section.options, isEmpty);
+      expect(section.loading, isFalse);
+      expect(api.requests.length, 2);
     },
   );
 
   test(
     'changing product type discards values outside its definitions',
     () async {
-    final api = FakeCatalogApiClient()
-      ..rows = [
+      final api = FakeCatalogApiClient()
+        ..rows = [
+          {
+            'item_id': 11,
+            'name': 'Fit',
+            'code': 'fit',
+            'data_type': 'text',
+            'is_required': false,
+            'kind': 'attribute',
+            'display_value': 'Regular',
+          },
+        ];
+      final section = ProductAttributesSection(productId: 91, api: api);
+      await section.load(4);
+      expect(section.values, {11: 'Regular'});
+
+      api.rows = [
         {
-          'item_id': 11,
-          'name': 'Fit',
-          'code': 'fit',
+          'item_id': 22,
+          'name': 'Fabric',
+          'code': 'fabric',
           'data_type': 'text',
           'is_required': false,
           'kind': 'attribute',
-          'display_value': 'Regular',
+          'display_value': 'Cotton',
         },
       ];
-    final section = ProductAttributesSection(productId: 91, api: api);
-    await section.load(4);
-    expect(section.values, {11: 'Regular'});
+      await section.load(5);
 
-    api.rows = [
-      {
-        'item_id': 22,
-        'name': 'Fabric',
-        'code': 'fabric',
-        'data_type': 'text',
-        'is_required': false,
-        'kind': 'attribute',
-        'display_value': 'Cotton',
-      },
-    ];
-    await section.load(5);
-
-    expect(section.productTypeId, 5);
-    expect(section.values, {22: 'Cotton'});
-    expect(section.values.containsKey(11), isFalse);
+      expect(section.productTypeId, 5);
+      expect(section.values, {22: 'Cotton'});
+      expect(section.values.containsKey(11), isFalse);
     },
   );
 }
