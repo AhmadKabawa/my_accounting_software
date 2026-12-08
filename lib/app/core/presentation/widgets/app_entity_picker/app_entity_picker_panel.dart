@@ -58,7 +58,6 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
   int _keyboardIndex = -1;
   double? _reportedPreferredHeight;
   bool? _reportedQuickAddVisibility;
-
   double preferredHeight(List<AppEntityOption<T>> all) {
     final rowCount = math.max(1, math.min(_keyboardOptions.length, 4));
     final compactLayout = context.ui.screen.isMobile;
@@ -167,29 +166,47 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         }
         return LayoutBuilder(
           builder: (context, constraints) {
-            final panelPadding = context.ui.spacing.md * 2;
-            final selectionHeight = AppComponentSize.medium.of(context) * 2;
-            final overflow = math.max(
-              0.0,
-              preferredHeight(all) - constraints.maxHeight - panelPadding,
-            );
-            final maxSelectionHeight = math.max(
-              0.0,
-              selectionHeight - overflow,
-            );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(),
                 _toolbar(),
-                if (_filtersOpen) _filtersSection(),
-                if (_multi)
-                  _selectionBar(
-                    all,
-                    visible,
-                    maxSelectionHeight: maxSelectionHeight,
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final bodyMin =
+                          AppComponentSize.medium.of(context) *
+                          (showQuickAddRow ? 2 : 1);
+                      final topMaxHeight = math.max(
+                        0.0,
+                        constraints.maxHeight - bodyMin,
+                      );
+                      final hasTopSection = _filtersOpen || _multi;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (hasTopSection)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxHeight: topMaxHeight,
+                              ),
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (_filtersOpen) _filtersSection(),
+                                    if (_multi) _selectionBar(all, visible),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          Expanded(child: _body(all, visible)),
+                        ],
+                      );
+                    },
                   ),
-                Expanded(child: _body(all, visible)),
+                ),
                 if (_multi) _footer(),
               ],
             );
@@ -339,17 +356,34 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                       .copyWith(color: scheme.onSurfaceVariant),
                 ),
                 SizedBox(height: context.ui.spacing.xs),
-                Wrap(
-                  spacing: context.ui.spacing.sm,
-                  runSpacing: context.ui.spacing.sm,
-                  children: [
-                    for (final v in f.values)
-                      FilterChip(
-                        label: Text(v.label),
-                        selected: _filters[f.id]?.contains(v.id) ?? false,
-                        onSelected: (on) => _setFilter(f.id, v.id, on),
-                      ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final maxLabelWidth = math.max(
+                      0.0,
+                      constraints.maxWidth - context.ui.spacing.xl * 2,
+                    );
+                    return Wrap(
+                      spacing: context.ui.spacing.sm,
+                      runSpacing: context.ui.spacing.sm,
+                      children: [
+                        for (final v in f.values)
+                          FilterChip(
+                            label: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: maxLabelWidth,
+                              ),
+                              child: Text(
+                                v.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            selected: _filters[f.id]?.contains(v.id) ?? false,
+                            onSelected: (on) => _setFilter(f.id, v.id, on),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
@@ -369,9 +403,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
 
   Widget _selectionBar(
     List<AppEntityOption<T>> all,
-    List<AppEntityOption<T>> visible, {
-    required double maxSelectionHeight,
-  }) {
+    List<AppEntityOption<T>> visible,
+  ) {
     final scheme = context.ui.theme.colors;
     final max = _picker.maxSelected;
     final remaining = max == null
@@ -433,25 +466,20 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             ],
           ),
         if (_draft.isNotEmpty)
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxSelectionHeight),
-            child: SingleChildScrollView(
-              child: Wrap(
-                spacing: context.ui.spacing.xs,
-                runSpacing: context.ui.spacing.xs,
-                children: [
-                  for (final v in _draft)
-                    InputChip(
-                      label: Text(
-                        _findOption(v, all)?.label ??
-                            _picker.unknownItemLabel ??
-                            CommonKeys.noValue.tr(context: context),
-                      ),
-                      onDeleted: () => _removeDraft(v),
-                    ),
-                ],
-              ),
-            ),
+          Wrap(
+            spacing: context.ui.spacing.xs,
+            runSpacing: context.ui.spacing.xs,
+            children: [
+              for (final v in _draft)
+                InputChip(
+                  label: Text(
+                    _findOption(v, all)?.label ??
+                        _picker.unknownItemLabel ??
+                        CommonKeys.noValue.tr(context: context),
+                  ),
+                  onDeleted: () => _removeDraft(v),
+                ),
+            ],
           ),
         SizedBox(height: context.ui.spacing.sm),
       ],

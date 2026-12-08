@@ -141,16 +141,38 @@ void main() {
     );
     await tester.tap(find.byType(InkWell).first);
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.tap(find.byType(Badge));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FilterChip));
+    expect(tester.takeException(), isNull);
+    final filterChip = find.byType(FilterChip).first;
+    final filterScrollable = find
+        .ancestor(
+          of: filterChip,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      filterChip,
+      80,
+      scrollable: filterScrollable,
+    );
     await tester.pumpAndSettle();
+    expect(tester.getRect(filterChip).overlaps(tester.getRect(filterScrollable)), isTrue);
+    await tester.tap(filterChip);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(filterChip).selected, isTrue);
+    expect(tester.takeException(), isNull);
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.tap(find.text('Name'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.enterText(find.byType(TextField).last, 'Alpha');
     await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(query, 'Alpha');
     expect(receivedFilters, {
       'status': {'active'},
@@ -1482,6 +1504,171 @@ void main() {
           }
         }
       }
+    },
+  );
+
+  testWidgets(
+    'short tablet keeps filters and multi-selection scrollable with a usable quick-add list',
+    (tester) async {
+      setScreenSize(tester, const Size(900, 600));
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(1.5),
+              ),
+              child: Scaffold(
+                body: AppEntityPicker<int>(
+                  options: const [
+                    AppEntityOption<int>(value: 1, label: 'Item Alpha'),
+                    AppEntityOption<int>(value: 2, label: 'Item Beta'),
+                    AppEntityOption<int>(value: 3, label: 'Item Gamma'),
+                  ],
+                  selected: const [1, 2, 3],
+                  selectionMode: AppEntitySelectionMode.multi,
+                  filters: [
+                    for (var filterIndex = 0; filterIndex < 3; filterIndex++)
+                      AppEntityFilter<int>(
+                        id: 'filter-$filterIndex',
+                        label: 'Filter group $filterIndex',
+                        values: [
+                          for (var valueIndex = 0; valueIndex < 6; valueIndex++)
+                            AppEntityFilterValue<int>(
+                              id: 'value-$valueIndex',
+                              label: 'Choice $valueIndex with a longer label',
+                              matches: (_) => true,
+                            ),
+                        ],
+                      ),
+                  ],
+                  quickAdd: AppEntityQuickAdd<int>(
+                    label: 'Add entity',
+                    onAdd: (_, name) async => null,
+                  ),
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byType(Badge));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final filterChip = find.byType(FilterChip).first;
+      final filterScrollable = find
+          .ancestor(
+            of: filterChip,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        filterChip,
+        80,
+        scrollable: filterScrollable,
+      );
+      // The filter list is nested in the panel's clipped viewport. Ensure the
+      // chip is brought into view through every enclosing viewport, not merely
+      // into the nearest scrollable's bounds.
+      await tester.ensureVisible(filterChip);
+      await tester.pumpAndSettle();
+      final chipRect = tester.getRect(filterChip);
+      final viewportRect = tester.getRect(filterScrollable);
+      expect(
+        viewportRect.contains(chipRect.center),
+        isTrue,
+        reason: 'The filter chip center must be inside its scroll viewport.',
+      );
+      await tester.tap(filterChip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilterChip>(filterChip).selected, isTrue);
+      expect(tester.takeException(), isNull);
+
+      await tester.enterText(find.byType(TextField).last, 'New item');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final panel = find.byKey(
+        const ValueKey<String>('app-entity-picker-panel'),
+      );
+      final list = find.descendant(
+        of: panel,
+        matching: find.byType(ListView),
+      );
+      final addRow = find.ancestor(
+        of: find.text('Add entity: New item'),
+        matching: find.byType(ListTile),
+      );
+      expect(addRow, findsOneWidget);
+      expect(list, findsOneWidget);
+      expect(
+        tester.getSize(list).height,
+        greaterThanOrEqualTo(44),
+        reason: 'The list viewport must remain usable on a short tablet.',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'multi picker without filters gives the results list all remaining body space',
+    (tester) async {
+      setScreenSize(tester, const Size(900, 600));
+      await tester.pumpWidget(
+        buildTestApp(
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: const [
+                AppEntityOption<int>(value: 1, label: 'Existing Alpha'),
+                AppEntityOption<int>(value: 2, label: 'Existing Beta'),
+              ],
+              selected: const [1, 2],
+              selectionMode: AppEntitySelectionMode.multi,
+              quickAdd: AppEntityQuickAdd<int>(
+                label: 'Add entity',
+                onAdd: (_, name) async => null,
+              ),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'New item');
+      await tester.pumpAndSettle();
+
+      final panel = find.byKey(
+        const ValueKey<String>('app-entity-picker-panel'),
+      );
+      final list = find.descendant(of: panel, matching: find.byType(ListView));
+      final addRow = find.ancestor(
+        of: find.text('Add entity: New item'),
+        matching: find.byType(ListTile),
+      );
+      final body = find.ancestor(
+        of: list,
+        matching: find.byType(Column),
+      ).first;
+      expect(list, findsOneWidget);
+      expect(addRow, findsOneWidget);
+      expect(
+        tester.getSize(list).height,
+        closeTo(
+          tester.getSize(body).height - tester.getSize(addRow).height,
+          0.1,
+        ),
+        reason: 'Without filters, the list must consume the full body space left after quick-add.',
+      );
+      expect(tester.takeException(), isNull);
     },
   );
 
