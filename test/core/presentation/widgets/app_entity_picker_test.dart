@@ -145,7 +145,10 @@ void main() {
     await tester.tap(find.byType(Badge));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.byType(FilterChip));
+    final filterChip = find.byType(FilterChip).first;
+    await tester.ensureVisible(filterChip);
+    await tester.pumpAndSettle();
+    await tester.tap(filterChip);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.tap(find.byType(PopupMenuButton<String>));
@@ -1548,7 +1551,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byType(FilterChip).first);
+      final filterChip = find.byType(FilterChip).first;
+      await tester.ensureVisible(filterChip);
+      await tester.pumpAndSettle();
+      await tester.tap(filterChip);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 

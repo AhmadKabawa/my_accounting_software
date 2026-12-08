@@ -347,17 +347,31 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                       .copyWith(color: scheme.onSurfaceVariant),
                 ),
                 SizedBox(height: context.ui.spacing.xs),
-                Wrap(
-                  spacing: context.ui.spacing.sm,
-                  runSpacing: context.ui.spacing.sm,
-                  children: [
-                    for (final v in f.values)
-                      FilterChip(
-                        label: Text(v.label),
-                        selected: _filters[f.id]?.contains(v.id) ?? false,
-                        onSelected: (on) => _setFilter(f.id, v.id, on),
-                      ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final maxLabelWidth = constraints.maxWidth * 0.75;
+                    return Wrap(
+                      spacing: context.ui.spacing.sm,
+                      runSpacing: context.ui.spacing.sm,
+                      children: [
+                        for (final v in f.values)
+                          FilterChip(
+                            label: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: maxLabelWidth,
+                              ),
+                              child: Text(
+                                v.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            selected: _filters[f.id]?.contains(v.id) ?? false,
+                            onSelected: (on) => _setFilter(f.id, v.id, on),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
