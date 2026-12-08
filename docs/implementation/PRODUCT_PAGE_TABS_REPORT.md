@@ -5,7 +5,7 @@
 - الفرع: `feat/catalog-stream-2`
 - فرع الأساس: `feat/product-page-completion`
 - Base SHA: `f0204778fccee2936d7beab5e876a1e391660fa6`
-- Merge commit من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c`
+- Merge commits من Executor 1: `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` ثم `9408c51cf30221d379d1ce0ebf381bf9a7f094ba` (أحدث HEAD `03ce8f87360cfd6418db4041cfd511d82130a95d`).
 - Final SHA: يثبت عند إغلاق Phase C.
 - Draft PR: https://github.com/AhmadKabawa/my_accounting_software/pull/125
 - التاريخ: 2026-12-08
@@ -16,7 +16,7 @@
 - HEAD الذي جرى فحصه ودمجه من `feat/picker-template-stream-1`: `5271df1e2a4dbb77f2183e4ebbbd1054a95d1eed`.
 - وُجدت commits مؤهلة تبدأ بـ`feat(picker)` و`refactor(picker)`، ومنها `21c322a38e15eb831bd3f32ee46d29f69a92fe33`.
 - أحدث تشغيل CI مسجل في تقرير Executor 1: [Flutter CI #5661](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/47984176599)، على HEAD `5271df1`. Analyze نجح، لكن التشغيل انتهى لاحقاً بالإلغاء، وأصبحت CI gate فاشلة بسبب إلغاء shards؛ لا توجد نتيجة خضراء نهائية.
-- دُمج HEAD كـmerge commit مستقل `ed0ef3d156bd30d2a96bac26248ab4344509ba6c` في فرعنا، بعد مقارنة تغييرات الفرعين. لم يوجد أي ملف متداخل بين تغييرات Executor 1 وتغييرات هذا الفرع، ولم تُسجل تعارضات.
+- دُمج HEAD الأول كـmerge commit مستقل `ed0ef3d156bd30d2a96bac26248ab4344509ba6c`، ثم دُمج التحديث اللاحق HEAD `03ce8f8` كـmerge commit مستقل `9408c51cf30221d379d1ce0ebf381bf9a7f094ba`. لم يوجد أي ملف متداخل بين تغييرات كل تحديث وتغييراتنا اللاحقة، ولم تُسجل تعارضات.
 - تم احترام ملكية Executor 1: لم تُعدّل ملفات Core أو shared أو colors أو sizes أو wizard أو basic sections.
 
 ## 3. حالة العناصر
