@@ -100,7 +100,7 @@ class _VariantsContentState extends State<_VariantsContent> {
                 labelKey: ProductVariantsKeys.variantName,
                 priority: DataTableColumnPriority.primary,
                 cellBuilder: (context, row) => row.variantName.trim().isEmpty
-                    ? Directionality(textDirection: TextDirection.ltr, child: AppText.raw(row.sku, type: AppTextType.bodyMedium))
+                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodyMedium)
                     : AppText.raw(row.variantName, type: AppTextType.bodyMedium),
               ),
               DataTableColumn<VariantDraft>(
@@ -142,8 +142,34 @@ class _VariantsContentState extends State<_VariantsContent> {
             cardBuilder: (context, row) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Directionality(textDirection: TextDirection.ltr, child: AppText.raw(row.sku, type: AppTextType.bodyMedium)),
-                AppText.raw('${_colorName(state, row) ?? ''} · ${_sizeName(state, row) ?? ''} · ${_unitLabel(state, row) ?? ''}', type: AppTextType.bodySmall),
+                AppText(
+                  row.variantName.trim().isEmpty
+                      ? ProductVariantsKeys.notSelected
+                      : ProductVariantsKeys.variantName,
+                  type: AppTextType.labelSmall,
+                ),
+                if (row.variantName.trim().isNotEmpty)
+                  AppText.raw(row.variantName, type: AppTextType.bodyMedium),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
+                ),
+                AppText.raw(
+                  '${_colorName(state, row) ?? ''} · ${_sizeName(state, row) ?? ''} · ${_unitLabel(state, row) ?? ''}',
+                  type: AppTextType.bodySmall,
+                ),
+                AppText(
+                  row.isActive
+                      ? ProductVariantsKeys.activeVariant
+                      : ProductVariantsKeys.inactiveVariant,
+                  type: AppTextType.bodySmall,
+                ),
+                AppText(
+                  row.isDefault
+                      ? ProductVariantsKeys.defaultVariant
+                      : ProductVariantsKeys.notSelected,
+                  type: AppTextType.bodySmall,
+                ),
               ],
             ),
             onRowActivated: (row) => unawaited(
