@@ -28,7 +28,7 @@ AppEntityPicker<String>(
   ],
   selected: [brandId],
   onChanged: (values) => setBrand(values.isEmpty ? null : values.first),
-  // يوفّره المالك عبر ProductDetailsQuickAdd.quickAdd؛ لا تنفّذ الحفظ هنا.
+  // callback تملكه الميزة المستهلكة؛ لا ينفّذ Core الحفظ أو يفتح محرراً بنفسه.
   quickAdd: brandQuickAdd,
   canQuickAdd: canManageCatalog,
 );
@@ -100,13 +100,13 @@ AppEntityOption<String>(
 ### إضافة كيان جديد للإضافة السريعة
 
 1. أضف قيمة إلى `QuickCreateKind`.
-2. أضف ربطها في `QuickAddCoordinator.quickCreateKindFor`.
+2. اربط نوع الكيان بمعالج المحرر الكامل في منسق الإضافة الذي تملكه الميزة أو التطبيق.
 3. تأكد من تسجيل Cubit وحالات الاستخدام الخاصة بالمحرر في DI.
-4. اجعل أثر الحفظ يحمل ID السجل الذي أعاده الإنشاء/التحديث.
-5. اجعل `showXEditor` يعيد `Future<int?>`، ومرر ID عبر `CrudEditorSuccess(id)`.
-6. أضف المحرر إلى `AppQuickCreateLauncher._defaultHandlers`.
-7. استخدم `ProductDetailsQuickAdd.quickAdd` من الميزة المالكة، ومرر صلاحية الإدارة وحالة الانشغال/القراءة فقط.
-8. أضف اختبار تغطية للمعالج والربط، واختبارات الحفظ والإلغاء والاختيار والـ pagination.
+4. اجعل نتيجة الحفظ تحمل ID السجل الذي أعاده الإنشاء/التحديث.
+5. اجعل callback المالك يعيد `Future<int?>`، ثم يحلّ السجل المحفوظ إلى `AppEntityOption` باستخدام هذا المعرّف؛ يعيد `null` عند الإلغاء.
+6. لا تضف استدعاءات DI أو imports من Features إلى Core؛ يمرّر المستهلك callback جاهزاً إلى `AppEntityPicker`.
+7. لا تُظهر زر الإضافة إلا بعد التحقق من الصلاحية وحالة القراءة فقط/الانشغال.
+8. أضف اختبارات للمعالج والربط والحفظ والإلغاء والاختيار والـ pagination.
 9. أضف تسمية الإجراء في العربية والإنجليزية عبر نظام الترجمة.
 10. حدّث هذا الملف وقرار ADR عند تغيير السلوك.
 
@@ -119,6 +119,42 @@ AppEntityOption<String>(
 تُضبط فلاتر الماركات وترتيبها عبر `LookupFieldSpecs.brand` و`LookupPickerField`؛ تبقى خيارات الرمز والاسم/الرمز ضمن spec المركزي. لا تُعرض فلاتر حالة النشاط لأن نموذج `CatalogLookup` الحالي لا يحمل حالة النشاط.
 
 يستخدم الهاتف Bottom Sheet مستقلاً، بينما يستخدم التابلت والديسكتوب OverlayPortal مربوطاً بالحقل. عند تغيير حجم نافذة التابلت/الديسكتوب يعاد حساب موضع اللوحة وحجمها؛ ولا يتحول المسار المفتوح تلقائياً بين نمط الهاتف والنمط الواسع.
+
+## قالب الكتالوج المشترك
+
+تستخدم ميزات الكتالوج `CatalogEntityPickerField<T>` من
+`features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart`
+كطبقة تركيب مشتركة فوق `AppEntityPicker`. يمرر المستهلك الخيارات المهيأة
+والتسمية والصلاحيات وcallback التغيير، بينما تبقى جلب البيانات والحفظ داخل
+الميزة المالكة.
+
+للقوائم المحلية/المحدودة التي تحتاج حالة اختيار منفصلة، استخدم
+`CatalogEntityPickerCubit<T>` و`CatalogEntityPickerCubitField<T>`.
+هذا الـCubit عام ولا يعتمد على `CatalogLookupKind` أو Products domain؛
+يمكن تمرير خيارات مقيدة بمصدر مثل `option_set_id` دون تحويلها إلى lookup
+عام أو ربطها بجدول آخر.
+
+مثال خيارات سمات المنتج:
+
+```dart
+CatalogEntityPickerCubitField<int>(
+  options: [
+    for (final option in optionsForThisOptionSet)
+      AppEntityOption(value: option.id, label: option.name),
+  ],
+  selected: selectedOptionId == null ? const [] : [selectedOptionId],
+  label: attributeName,
+  onChanged: (ids) => updateAttribute(
+    attributeId,
+    ids.isEmpty ? null : ids.first,
+  ),
+);
+```
+
+يجب أن تأتي `optionsForThisOptionSet` من استعلام محدد بـ
+`option_set_id` للـAttribute الحالي. لا تجمع خيارات مجموعات مختلفة في قائمة
+واحدة، ولا تمررها إلى `CatalogLookupKind`. الـCubit يدير الاختيار المحلي فقط؛
+لا يملك الشبكة أو الصلاحيات أو قواعد الحفظ.
 
 ## تكامل تفاصيل المنتج
 

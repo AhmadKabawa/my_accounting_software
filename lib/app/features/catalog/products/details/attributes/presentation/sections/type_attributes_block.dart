@@ -7,7 +7,8 @@ import 'package:accounting_software/app/core/localization/keys/template_keys.dar
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -149,17 +150,23 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
           children: [
             AppText.raw(definition.name, type: AppTextType.labelMedium),
             SizedBox(height: context.ui.spacing.xs),
-            AppChipSelect<int>(
+            // Option rows are loaded for this definition's option_set_id;
+            // they are not global CatalogLookupKind records.
+            CatalogEntityPickerCubitField<int>(
+              key: ValueKey('attribute-option-set-${definition.optionSetId}'),
               options: [
                 for (final option in options)
-                  AppChipOption(value: option.id, label: option.name),
+                  AppEntityOption<int>(
+                    value: option.id,
+                    label: option.name,
+                  ),
               ],
               selected: _section.values[definition.id] is int
-                  ? {_section.values[definition.id] as int}
-                  : const <int>{},
-              multiple: false,
-              searchable: options.length > 8,
+                  ? [_section.values[definition.id] as int]
+                  : const <int>[],
               enabled: enabled,
+              readOnly: !enabled,
+              clearable: !definition.isRequired,
               onChanged: (values) => _section.update(
                 definition.id,
                 values.isEmpty ? null : values.first,

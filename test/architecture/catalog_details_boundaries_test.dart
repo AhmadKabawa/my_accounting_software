@@ -48,6 +48,14 @@ bool _isAllowedWizardPickerImport(String importer, String target) =>
         target ==
             'lib/app/features/catalog/products/details/pickers/di/pickers_di.dart');
 
+bool _isAllowedCatalogEntityPickerImport(String importer, String target) =>
+    target ==
+        'lib/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart' &&
+    (importer ==
+            'lib/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart' ||
+        importer ==
+            'lib/app/features/catalog/products/details/attributes/presentation/sections/type_attributes_block.dart');
+
 Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
   final violations = <String>{};
   for (final entry in sources.entries) {
@@ -75,7 +83,8 @@ Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
               'lib/app/features/catalog/products/presentation/product_details_header_access.dart' &&
           !target.startsWith(
             'lib/app/features/catalog/products/presentation/routing/',
-          )) {
+          ) &&
+          !_isAllowedCatalogEntityPickerImport(importer, target)) {
         violations.add('$importer -> $target (catalog feature boundary)');
       }
     }
@@ -115,6 +124,25 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 """,
     };
     expect(catalogDetailsBoundaryViolations(sources), hasLength(2));
+  });
+
+
+  test('only approved detail consumers may use the catalog entity picker contract', () {
+    const target =
+        'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+    final allowed = catalogDetailsBoundaryViolations({
+      'lib/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart':
+          "import '$target';",
+      'lib/app/features/catalog/products/details/attributes/presentation/sections/type_attributes_block.dart':
+          "import '$target';",
+    });
+    expect(allowed, isEmpty);
+
+    final forbidden = catalogDetailsBoundaryViolations({
+      'lib/app/features/catalog/products/details/basic/example.dart':
+          "import '$target';",
+    });
+    expect(forbidden, isNotEmpty);
   });
 
   test('the boundary rule detects sibling imports', () {
