@@ -144,12 +144,12 @@ class _MatrixCellState extends State<MatrixCell> {
     final sourceLabel = switch (_value.source) {
       MatrixSource.manual => widget.layer.manualSourceLabelKey,
       MatrixSource.auto => widget.layer.autoSourceLabelKey,
-      MatrixSource.bulk => null,
+      MatrixSource.bulk => widget.layer.manualSourceLabelKey,
     };
     final sourceIcon = switch (_value.source) {
       MatrixSource.manual => AppIcons.tags,
       MatrixSource.auto => AppIcons.scan,
-      MatrixSource.bulk => null,
+      MatrixSource.bulk => AppIcons.tags,
     };
     final showSource =
         sourceLabel != null && (_value.text.isNotEmpty || _value.isPendingAuto);
