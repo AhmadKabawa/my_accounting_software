@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_batch_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_image_queue_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/cubit/product_images_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_image_tile.dart';
@@ -36,8 +32,8 @@ class ProductImagesPanel extends StatefulWidget {
   State<ProductImagesPanel> createState() => _ProductImagesPanelState();
 }
 
-class _QueuedImage {
-  _QueuedImage(this.file);
+class QueuedProductImage {
+  QueuedProductImage(this.file);
 
   final PickedImage file;
   int? colorId;
@@ -47,7 +43,7 @@ class _QueuedImage {
 }
 
 class _ProductImagesPanelState extends State<ProductImagesPanel> {
-  final List<_QueuedImage> _queue = [];
+  final List<QueuedProductImage> _queue = [];
 
   List<Map<String, Object?>> get _savedColors => widget.colors.where((color) {
     final key = color['key'];
@@ -58,12 +54,12 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
     if (!widget.canManage || files.isEmpty) return;
     setState(() {
       for (final file in files) {
-        _queue.add(_QueuedImage(file));
+        _queue.add(QueuedProductImage(file));
       }
     });
   }
 
-  Future<void> _upload(_QueuedImage queued) async {
+  Future<void> _upload(QueuedProductImage queued) async {
     if (queued.uploading) return;
     setState(() {
       queued.uploading = true;
@@ -171,109 +167,15 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
             ],
           ),
           SizedBox(height: AppSpacing.sm.of(context)),
-          for (final queued in List<_QueuedImage>.of(_queue))
-            Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.sm.of(context)),
-              child: AppCard(
-                padding: AppSpacing.smMd,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppImage.memory(
-                          queued.file.bytes,
-                          width: 88,
-                          height: 88,
-                          shape: AppImageShape.rounded,
-                        ),
-                        SizedBox(width: AppSpacing.md.of(context)),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              AppText.raw(
-                                queued.file.fileName,
-                                type: AppTextType.titleSmall,
-                              ),
-                              SizedBox(height: AppSpacing.xs.of(context)),
-                              AppDropdownMenu(
-                                anchorBuilder: (context, toggle, open) => AppButton.raw(
-                                  _colorLabel(context, queued.colorId),
-                                  onPressed: toggle,
-                                  variant: AppButtonVariant.outlined,
-                                  expand: true,
-                                ),
-                                children: [
-                                  AppDropdownItem(
-                                    label: ProductImagesKeys.wholeProduct.tr(context: context),
-                                    selected: queued.colorId == null,
-                                    onPressed: () => setState(() => queued.colorId = null),
-                                  ),
-                                  for (final color in _savedColors)
-                                    AppDropdownItem.raw(
-                                      label: '${color['name'] ?? ''}',
-                                      selected: queued.colorId == color['id'],
-                                      onPressed: () => setState(
-                                        () => queued.colorId = color['id'] as int,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: AppSpacing.sm.of(context)),
-                    AppDropdownMenu(
-                      anchorBuilder: (context, toggle, open) => AppButton.raw(
-                        _imageTypeKey(queued.imageType).tr(context: context),
-                        onPressed: toggle,
-                        variant: AppButtonVariant.outlined,
-                        expand: true,
-                      ),
-                      children: [
-                        for (final type in const ['front', 'back', 'detail', 'fabric', 'other'])
-                          AppDropdownItem(
-                            label: _imageTypeKey(type).tr(context: context),
-                            selected: queued.imageType == type,
-                            onPressed: () => setState(() => queued.imageType = type),
-                          ),
-                      ],
-                    ),
-                    if (queued.failed) ...[
-                      SizedBox(height: AppSpacing.xs.of(context)),
-                      const InlineBanner(
-                        messageKey: ProductImagesKeys.uploadFailed,
-                        variant: InlineBannerVariant.error,
-                      ),
-                    ],
-                    SizedBox(height: AppSpacing.sm.of(context)),
-                    Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: AppSpacing.sm.of(context),
-                      children: [
-                        AppButton(
-                          ProductImagesKeys.removeImage,
-                          variant: AppButtonVariant.text,
-                          onPressed: queued.uploading
-                              ? null
-                              : () => setState(() => _queue.remove(queued)),
-                        ),
-                        AppButton(
-                          ProductImagesKeys.addThisImage,
-                          onPressed: queued.uploading ? null : () => _upload(queued),
-                          isLoading: queued.uploading,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+          for (final queued in List<QueuedProductImage>.of(_queue))
+            ProductImageQueueCard(
+              queued: queued,
+              savedColors: _savedColors,
+              onColorChanged: (id) => setState(() => queued.colorId = id),
+              onTypeChanged: (type) => setState(() => queued.imageType = type),
+              onRemove: () => setState(() => _queue.remove(queued)),
+              onUpload: () => _upload(queued),
             ),
-        ],
         SizedBox(height: AppSpacing.md.of(context)),
         SizedBox(height: AppSpacing.sm.of(context)),
         LayoutBuilder(
@@ -302,7 +204,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                     ),
                   ),
                 if (images.isEmpty && !widget.canManage)
-                  const SizedBox(
+                  SizedBox(
                     width: width,
                     child: AppEmptyState(
                       icon: AppIcons.brokenImage,
