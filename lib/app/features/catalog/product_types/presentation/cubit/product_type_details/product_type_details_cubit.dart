@@ -105,6 +105,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   Future<void> loadOptions(
     ProductTypeDetailsSection section, {
     bool force = false,
+    bool showLoading = true,
   }) async {
     final current = _loaded;
     if (current == null) return;
@@ -116,12 +117,14 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     }
     final version = (_optionVersions[section] ?? 0) + 1;
     _optionVersions[section] = version;
-    final states = {...current.optionStates};
-    states[section] = previous.copyWith(
-      status: ProductTypeSectionStatus.loading,
-      clearFailure: true,
-    );
-    emit(current.copyWith(optionStates: states));
+    if (showLoading) {
+      final states = {...current.optionStates};
+      states[section] = previous.copyWith(
+        status: ProductTypeSectionStatus.loading,
+        clearFailure: true,
+      );
+      emit(current.copyWith(optionStates: states));
+    }
 
     if (section == ProductTypeDetailsSection.sizeGroups) {
       final results = await Future.wait<Object>([
