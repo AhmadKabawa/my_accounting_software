@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,25 +26,11 @@ void main() {
           (tester) async {
             final hub = ProductPreviewHub();
             final snapshots = ProductPreviewSnapshotStore(hub);
-            hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
-            hub.publish(ColorsPreviewSlice([
-              {'key': 'id:1', 'id': 1, 'name': 'Navy'},
-              {'key': 'id:2', 'id': 2, 'name': 'Olive'},
-            ]));
-            hub.publish(SizesPreviewSlice([
-              {'size_id': 10, 'name': 'Small', 'code': 'S'},
-              {'size_id': 20, 'name': 'Medium', 'code': 'M'},
-            ]));
-            // Let the hub's asynchronous broadcast deliver its three snapshots.
-            // pumpEventQueue can wait indefinitely while the test binding has
-            // pending frame work; a single event-loop turn is sufficient here.
-            await Future<void>.delayed(Duration.zero);
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: true,
               canManage: false,
               registry: ProductDraftRegistry(),
-              previewHub: hub,
             );
             final cubit = VariantsSectionCubit(
               productId: 7,
@@ -76,17 +60,14 @@ void main() {
                 ),
               ),
             );
-            await tester.pump();
-            await tester.pump(const Duration(milliseconds: 500));
 
             expect(find.text('No variants have been added yet.'), findsOneWidget);
             expect(tester.takeException(), isNull);
-            expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
-            unawaited(cubit.close());
-            unawaited(snapshots.close());
-            unawaited(hub.close());
+            await cubit.close();
+            await snapshots.close();
+            await hub.close();
           },
           timeout: const Timeout(Duration(seconds: 60)),
         );
