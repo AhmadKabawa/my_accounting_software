@@ -9,7 +9,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_upload_field.dart';
 import '../images/image_test_fakes.dart';
 import '../../../../../helpers/localized_app.dart';
-import '../../../../../helpers/screen_matrix.dart';
 
 void main() {
   for (final locale in const [Locale('en'), Locale('ar')]) {
