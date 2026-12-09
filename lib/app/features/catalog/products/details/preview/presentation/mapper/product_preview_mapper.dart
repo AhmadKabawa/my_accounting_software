@@ -189,6 +189,9 @@ abstract final class ProductPreviewMapper {
   ) {
     final sorted = [...rows]
       ..sort((left, right) {
+        final leftHasUrl = ProductImageUrlResolver.resolve(left['image_url']) != null;
+        final rightHasUrl = ProductImageUrlResolver.resolve(right['image_url']) != null;
+        if (leftHasUrl != rightHasUrl) return leftHasUrl ? -1 : 1;
         final leftPrimary = left['is_primary'] == true;
         final rightPrimary = right['is_primary'] == true;
         if (leftPrimary != rightPrimary) return leftPrimary ? -1 : 1;
