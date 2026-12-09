@@ -251,7 +251,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                               ),
                               SizedBox(height: AppSpacing.xs.of(context)),
                               AppDropdownMenu(
-                                anchorBuilder: (context, toggle, open) => AppButton(
+                                anchorBuilder: (context, toggle, open) => AppButton.raw(
                                   _colorLabel(context, queued.colorId),
                                   onPressed: toggle,
                                   variant: AppButtonVariant.outlined,
@@ -264,7 +264,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                                     onPressed: () => setState(() => queued.colorId = null),
                                   ),
                                   for (final color in _savedColors)
-                                    AppDropdownItem(
+                                    AppDropdownItem.raw(
                                       label: '${color['name'] ?? ''}',
                                       selected: queued.colorId == color['id'],
                                       onPressed: () => setState(
@@ -280,7 +280,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                     ),
                     SizedBox(height: AppSpacing.sm.of(context)),
                     AppDropdownMenu(
-                      anchorBuilder: (context, toggle, open) => AppButton(
+                      anchorBuilder: (context, toggle, open) => AppButton.raw(
                         _imageTypeKey(queued.imageType).tr(context: context),
                         onPressed: toggle,
                         variant: AppButtonVariant.outlined,
@@ -317,7 +317,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                         AppButton(
                           ProductImagesKeys.addThisImage,
                           onPressed: queued.uploading ? null : () => _upload(queued),
-                          loading: queued.uploading,
+                          isLoading: queued.uploading,
                         ),
                       ],
                     ),
