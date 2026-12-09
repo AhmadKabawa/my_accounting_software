@@ -27,16 +27,19 @@ class VariantCreatePanel extends StatelessWidget {
       children: [
         AppText(ProductVariantsKeys.matrixDescription, type: AppTextType.bodySmall),
         SizedBox(height: context.ui.spacing.sm),
-        AppEntityPicker<int>(
-          label: ProductVariantsKeys.chooseUnit.tr(context: context),
-          options: [
-            for (final unit in state.units)
-              AppEntityOption<int>(value: unit.id, label: unit.label),
-          ],
-          selected: state.selectedUnitId == null ? const [] : [state.selectedUnitId!],
-          enabled: enabled,
-          onChanged: (values) => cubit.selectUnitForNew(values.isEmpty ? null : values.first),
-        ),
+        if (state.units.isEmpty)
+          AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
+        else
+          AppEntityPicker<int>(
+            label: ProductVariantsKeys.chooseUnit.tr(context: context),
+            options: [
+              for (final unit in state.units)
+                AppEntityOption<int>(value: unit.id, label: unit.label),
+            ],
+            selected: state.selectedUnitId == null ? const [] : [state.selectedUnitId!],
+            enabled: enabled,
+            onChanged: (values) => cubit.selectUnitForNew(values.isEmpty ? null : values.first),
+          ),
         SizedBox(height: context.ui.spacing.md),
         VariantMatrixPanel(
           key: ValueKey([
