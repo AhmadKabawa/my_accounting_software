@@ -4,7 +4,6 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -27,8 +26,6 @@ void main() {
         testWidgets(
           'variants editor renders at $width, $direction, $theme',
           (tester) async {
-            sl.registerSingleton<VariantsRepository>(_VariantsRepository());
-            addTearDown(() => sl.unregister<VariantsRepository>());
             final hub = ProductPreviewHub();
             final snapshots = ProductPreviewSnapshotStore(hub);
             hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
@@ -48,6 +45,14 @@ void main() {
               registry: ProductDraftRegistry(),
               previewHub: hub,
             );
+            final cubit = VariantsSectionCubit(
+              productId: 7,
+              repository: _VariantsRepository(),
+              scope: scope,
+              previewSnapshots: snapshots,
+            );
+            await cubit.load();
+            scope.ensure(ProductSectionKey.variants, () => cubit);
 
             setScreenSize(tester, Size(width, 900));
             await tester.pumpWidget(
@@ -76,7 +81,6 @@ void main() {
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
-            final cubit = scope.loadedSections.whereType<VariantsSectionCubit>().single;
             unawaited(cubit.close());
             unawaited(snapshots.close());
             unawaited(hub.close());
