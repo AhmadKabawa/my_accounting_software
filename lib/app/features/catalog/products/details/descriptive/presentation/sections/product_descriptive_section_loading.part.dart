@@ -123,7 +123,9 @@ mixin _DescriptiveAssociationLoading on _ProductDescriptiveSectionBase {
       if (_int(row[key]) != null) _int(row[key])!,
   ];
 
+  @override
   int? _int(Object? value) => int.tryParse(value.toString());
 
+  @override
   String _string(Object? value) => value == null ? '' : value.toString();
 }
