@@ -25,7 +25,12 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 class ProductDetailsPage extends StatefulWidget {
-  const ProductDetailsPage({super.key, required this.productId, required this.previewScopeBuilder, required this.previewColumnBuilder});
+  const ProductDetailsPage({
+    super.key,
+    required this.productId,
+    required this.previewScopeBuilder,
+    required this.previewColumnBuilder,
+  });
 
   final int productId;
   final ProductPreviewScopeBuilder previewScopeBuilder;
@@ -48,7 +53,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
-
   @override
   void initState() {
     super.initState();
@@ -62,7 +66,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
     _summaryFuture = _loadSummary();
   }
-
   void _initializeRuntime() {
     _runtime = ProductDetailsRuntime(
       productId: widget.productId,
@@ -84,7 +87,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     }
     return result;
   }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -125,7 +127,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       return result.fold((failure) => failure.messageKey, (summary) {
         final previousRuntime = _runtime;
         final previousSubscription = _coordinatorSubscription;
-
         unawaited(previousSubscription?.cancel() ?? Future<void>.value());
         setState(() {
           _anchorKeys.clear();
@@ -143,7 +144,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       return ProductDetailsShellKeys.loadErrorDescription;
     }
   }
-
   @override
   void dispose() {
     _guard?.unregister(this);
@@ -151,7 +151,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     unawaited(_runtime.close());
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) =>
       FutureBuilder<Either<Failure, ProductHeaderSummary>>(
