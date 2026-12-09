@@ -37,8 +37,9 @@ A block must not implement its own save call. Product metadata, variants, barcod
 | 01.1 BasicInfoBlock | `basic` | P4 | `header` | 1 |
 | 01.2 CatalogPlacementBlock | `basic` | P4 | `categories`, `genders` | 2 |
 | 01.6 AdvancedSettingsBlock | `basic` | P4 | `header` | 1 |
-| 01.3 DescriptiveClassificationBlock | `descriptive` | P9 | `descriptive` | 7 |
+| 01.3 ProductDescriptionBlock | `descriptive` | P9 | `header` | 1 |
 | 01.4 MaterialsCompositionBlock | `descriptive` | P9 | `descriptive` | 7 |
+| 01.8 DescriptiveClassificationBlock | `descriptive` | P9 | `descriptive` | 7 |
 | 01.5 TypeAttributesBlock | `attributes` | P10 | `attributes` | 7 |
 | 02.1 ColorPaletteBlock | `colors` | P5 | `colors` | 3 |
 | 02.2 AddColorBlock | `colors` | P5 | `colors` | 3 |
@@ -61,7 +62,7 @@ The five visual stages follow UI Build Spec §10 and do not replace the six func
 4. `visualContent`: `details/images`.
 5. `review`: `review`.
 
-The first stage has three navigation groups (`ProductStageGroup`): `identity` = 01.1/01.2; `classification` = 01.3/01.4; `advanced` = 01.5/01.6. These are grouped content anchors, not extra routes, tabs, or Cubits.
+The first stage has navigation groups (`ProductStageGroup`): `identity` = 01.1/01.2; `description` = 01.3; `classification` = 01.4/01.8; `advanced` = 01.5/01.6. These are grouped content anchors, not extra routes, tabs, or Cubits. On the current implementation branch, 01.3 is the already-shipped ProductDescriptionBlock and is preserved; the separately registered classification block uses the new ID 01.8 to avoid replacing or modifying the description editor.
 
 ## ProductBlockSpec
 
