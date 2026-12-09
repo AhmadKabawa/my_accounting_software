@@ -129,7 +129,7 @@ The `StepStatusSlice.step` value is the R10 progress index, not the visual-stage
 | 2 | Catalog placement and product type | P4 | `IdentityPreviewSlice` |
 | 3 | Colors | P5 | `ColorsPreviewSlice` |
 | 4 | Sizes | P6 | `SizesPreviewSlice` |
-| 5 | Variants | P7 | `VariantsPreviewSlice` (shape to be defined by P7 before implementation) |
+| 5 | Variants | P7 | `VariantsPreviewSlice` (P7 row shape is defined in the P7 section below) |
 | 6 | Barcodes and SKU | P8 | `BarcodesPreviewSlice` (shape to be defined by P8 before implementation) |
 | 7 | Images, descriptive classification/materials, and attributes | P9, P10, P11 | Owner-specific preview slices; P12 aggregates the three sources |
 | 8 | Review | P12 | Read-only aggregation of the loaded sections and step statuses |
@@ -190,9 +190,9 @@ A list of maps. Every selected size item has:
 - P12 consumes the established P4–P11 preview contracts, aggregates review/readiness, and owns R10 step 8. P13 is read-only and consumes the same published slices/statuses; it does not redefine them.
 - P14 is a cross-step color × size matrix, not a ninth R10 step. It consumes the P5 color and P6 size contracts, plus P7 variants, and must not change their payload keys or publish a conflicting step index.
 
-### Open contract gap — aggregation of R10 step 7
+### Resolved contract gap — aggregation of R10 step 7
 
-The current P1 `StepStatusSlice` contains only `step`, `isComplete`, and `missingCount`; it has no source/owner discriminator. Decision 16 requires step 7 to aggregate three independent owners (P9, P10, P11). P12 cannot safely retain or replace each owner's latest status using `step` alone. Therefore P12 must not implement a last-write-wins or order-dependent aggregation until the shared contract is extended with a stable source identity (or an equivalent typed aggregation contract) and that change is documented. This is a known contract gap, not permission to infer source identity from event order. Resolve it in a dedicated shared-contract change before implementing P12's step-7 aggregation.
+Resolved in P7 by adding optional `StepStatusSlice.source` to the shared contract. Existing publishers remain source-compatible when they omit it; P9, P10, and P11 must publish stable `source` values (`p9`, `p10`, `p11`) so P12 can aggregate step 7 by owner rather than event order. P7 publishes step 5 with `source: p7`. The existing step, completion, and missing-count meanings are unchanged. Resolve it in a dedicated shared-contract change before implementing P12's step-7 aggregation.
 
 
 ## P4 — identity preview and R10 steps 1–2
