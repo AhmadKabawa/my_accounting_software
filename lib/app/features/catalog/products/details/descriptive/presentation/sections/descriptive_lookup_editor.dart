@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -141,9 +142,10 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
       return;
     }
     for (final cubit in _pickers.values) {
-      await cubit.refresh();
+      await cubit.close();
     }
-    setState(() => _preparing = false);
+    _pickers.clear();
+    await _prepare();
   }
 
   @override
@@ -159,9 +161,10 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
+            child: AppButton(
+              TemplateKeys.retry,
+              variant: AppButtonVariant.text,
               onPressed: _retry,
-              child: Text(TemplateKeys.retry.tr(context: context)),
             ),
           ),
         ],
@@ -180,11 +183,17 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
             value: _section.idsFor(kind),
             readOnly: widget.scope.readOnly,
             enabled: !widget.scope.readOnly,
-            onChanged: (ids) => _section.updateLookup(kind, ids),
+            onChanged: (ids) {
+            _section.updateLookup(kind, ids);
+            _pickers[kind]!.setSelected(ids.toSet());
+          },
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
-        if (widget.materialComposition) _buildComposition(context),
+        if (widget.materialComposition) ...[
+          _buildComposition(context),
+          _buildFabricPrimaries(context),
+        ],
       ],
     );
   }
@@ -225,6 +234,24 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
+      ],
+    );
+  }
+
+  Widget _buildFabricPrimaries(BuildContext context) {
+    final fabrics = _section.idsFor(CatalogLookupKind.fabricTypes);
+    if (fabrics.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final id in fabrics)
+          AppSwitch(
+            value: _section.primaryFabrics.contains(id),
+            labelKey: ProductDescriptiveKeys.primaryFabricLabel,
+            onChanged: widget.scope.readOnly
+                ? null
+                : (value) => _section.setPrimaryFabric(id, value),
+          ),
       ],
     );
   }
