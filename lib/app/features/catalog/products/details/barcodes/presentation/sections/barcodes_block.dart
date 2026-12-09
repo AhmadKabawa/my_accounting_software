@@ -98,6 +98,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
 
   void _onFactoryBarcodeChanged(int variantId, String value) {
+    final normalized = value.trim();
+    if (normalized.isEmpty || BarcodeFormat.hasValidCheckDigit(normalized)) {
+      _section?.markInvalidFactoryDraft(false);
+    }
     if (!_manualBarcodeTypes.containsKey(variantId)) setState(() {});
   }
 
@@ -106,7 +110,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     if (section == null) return;
     final value = _controllerFor(variantId).text.trim();
     if (value.isEmpty || !BarcodeFormat.hasValidCheckDigit(value)) {
-      section.hasInvalidFactoryDraft = value.isNotEmpty;
+      section.markInvalidFactoryDraft(value.isNotEmpty);
       setState(() {
         _invalidFactory = true;
         _duplicateFactory = false;
