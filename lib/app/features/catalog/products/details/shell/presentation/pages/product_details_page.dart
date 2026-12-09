@@ -10,7 +10,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_scope.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -208,7 +208,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       bloc: _coordinator,
       builder: (context, _) => ProductPreviewScope(
         key: ObjectKey(_runtime),
-        summary: summary,
+        productName: summary.name,
+        modelCode: summary.modelCode,
+        brandName: summary.brandName,
+        productStatusValue: summary.status,
+        fallbackVariantCount: summary.variantCount,
+        primaryImagePath: summary.primaryImagePath,
+        primaryImageIsPrimary: summary.primaryImageIsPrimary,
         snapshots: _runtime.previewSnapshots,
         hub: _runtime.previewHub,
         child: ProductDetailsPageContent(
