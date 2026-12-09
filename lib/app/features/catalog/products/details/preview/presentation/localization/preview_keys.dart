@@ -3,8 +3,8 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum ProductPreviewKeys implements AppKey {
   columnTitle(ar: 'معاينة المنتج', en: 'Product preview'),
   columnDescription(
-    ar: 'ستظهر معاينة المنتج هنا بعد تنفيذ كتلة المعاينة.',
-    en: 'The product preview will appear here when the preview block is implemented.',
+    ar: 'اضغط لعرض تفاصيل المنتج وصوره.',
+    en: 'Expand to view product details and images.',
   ),
   untitled(ar: 'منتج بدون اسم', en: 'Untitled product'),
 
@@ -36,7 +36,9 @@ enum ProductPreviewKeys implements AppKey {
   completenessMissing(
     ar: 'يوجد {count} عناصر ناقصة',
     en: '{count} items are missing',
-  );
+  ),
+  loadFailed(ar: 'تعذر بناء معاينة المنتج.', en: 'The product preview could not be built.'),
+  retry(ar: 'إعادة المحاولة', en: 'Retry');
 
   const ProductPreviewKeys({required this.ar, required this.en});
   @override
