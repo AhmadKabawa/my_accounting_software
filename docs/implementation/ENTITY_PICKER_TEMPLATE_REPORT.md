@@ -69,24 +69,25 @@
 
 الحالة: **PARTIAL**.
 
-- وُسّع `lookup_picker_template_guard_test.dart` من فحص `products/details` إلى كامل `lib/app/features`.
-- يسمح الحارس باستدعاء `AppEntityPicker<` داخل `catalog/shared/presentation/widgets/catalog_entity_picker_field.dart` فقط؛ و`LookupPickerField` يستخدم القالب المشترك.
-- نجح CI على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` (Run `48192166065`)، بما في ذلك shards الاختبارات الخمسة؛ لم يُشغّل Flutter محلياً.
-- جرد الاستخدامات القديمة ما زال جزئياً؛ العناصر المؤكدة من فحص الملفات:
-  - `details/pickers/presentation/widgets/lookup_multi_picker.dart` — يستخدم `AppLookupPicker<CatalogLookup>` متعدد الاختيار.
-  - `details/pickers/presentation/widgets/lookup_single_picker.dart` — يستخدم `AppLookupPicker<CatalogLookup>` مفرد الاختيار.
-  - `details/attributes/presentation/sections/type_attributes_block.dart` — يستخدم `AppChipSelect<int>` لاختيارات options scoped بـ `option_set_id`، وليس CatalogLookup.
-  - `details/sizes/presentation/sections/sizes_group_picker.dart` — يستخدم `LookupSinglePickerField`.
-  - `details/sizes/presentation/sections/sizes_selected_group_card.dart` — يستخدم `LookupPickerField` متعدد الاختيار.
-- لم يكتمل بعد جرد كل استعمالات `SearchableDropdown` و`AppDropdownMenu` عبر 1,076 ملف Dart في `lib/app/features`؛ فحص البحث النصي عبر GitHub لم يعطِ نتائج موثوقة، لذلك لم تُسجل قائمة مستهلكين شاملة أو استثناءات غير مثبتة.
+- وُسّع `lookup_picker_template_guard_test.dart` إلى كامل `lib/app/features`، ويسمح باستدعاء `AppEntityPicker<` داخل قالب catalog العام فقط.
+- حارس CAT-02 يمنع الاستيراد من feature implementations الأخرى. أضيف استثناء دقيق لاستيراد `catalog_entity_picker_field.dart` من مستهلكين اثنين فقط: `lookup_picker_field.dart` و`type_attributes_block.dart`. الاختبار الجديد يتحقق من السماح لهذين المستهلكين ورفض مستهلك ثالث من details.
+- الاستخدامات المؤكدة:
+  - `details/pickers/presentation/widgets/lookup_multi_picker.dart` و`lookup_single_picker.dart`: يستخدمان `AppLookupPicker<CatalogLookup>` في سيناريوهات الاختيار المتعدد والمفرد.
+  - `details/attributes/presentation/sections/type_attributes_block.dart`: خيارات محلية scoped بـ`option_set_id`، وتحولت الآن إلى `CatalogEntityPickerCubitField<int>`.
+  - `details/sizes/presentation/sections/sizes_group_picker.dart`: يستخدم `LookupSinglePickerField`.
+  - `details/sizes/presentation/sections/sizes_selected_group_card.dart`: يستخدم `LookupPickerField` متعدد الاختيار.
+- لم يكتمل جرد جميع استعمالات `SearchableDropdown` و`AppDropdownMenu` و`AppLookupPicker` على مستوى features؛ لا أعتبر هذا البند DONE ولا أقدم قائمة مستهلكين شاملة من دون دليل كامل.
+- التشغيل الحالي [Run 48198574174](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198574174) على SHA `3efb29e8e8005673729e010c261d0812c6e42fbf` قيد التنفيذ، ولا يعد نجاحاً حتى اكتماله.
 
 ## 5. خيارات سمات المنتج
 
-الحالة: **PARTIAL**.
+الحالة: **PARTIAL** — أصبح العرض يستخدم قالب catalog العام، لكن المصدر والملكية بقيا في Product Attributes كما ينبغي.
 
-`type_attributes_block.dart` يقرأ خيارات `option_set_id` من قسم السمات، ويعرضها عبر `AppChipSelect`. هذه الصفوف ليست أنواع lookup عامة، وربطها بـ`CatalogLookupKind` مثل `tags` سيكون تمثيلاً خاطئاً، كما أن `LookupPickerCubit` الحالي يفترض نوع catalog محدداً وعمليات lookup الخاصة به.
-
-أضيف تعليق يثبت حدود الملكية في موضع العرض فقط؛ لم يتغير منطق الحفظ أو `_section.update`. لم يُنفذ Cubit عام مستقل عن `CatalogLookupKind` بعد. لذلك لا يُدّعى اكتمال تعميم selector السمات.
+- `type_attributes_block.dart` يقرأ خيارات كل تعريف من `_section.options[definition.optionSetId]`؛ لا تُخلط هذه الصفوف مع `CatalogLookupKind`.
+- تعرض الخيارات عبر `CatalogEntityPickerCubitField<int>` و`CatalogEntityPickerCubit<int>` العامين، وهما مستقلان عن `CatalogLookupKind` وProducts domain.
+- مصدر البيانات يبقى مقيداً بـ`option_set_id` المحدد، وبـ`is_active=true` والترتيب `sort_order,name` في ProductAttributesSection. أضيف اختبار يثبت عزل الخيارات حسب option set واستبعاد غير النشطة.
+- لم يتغير `_section.update` أو payload أو حفظ `option_id` و`option_set_id`; لا migrations ولا تغييرات schema.
+- حالة هذا البند PARTIAL حتى يكتمل CI النهائي ومراجعة السلوك على التطبيق.
 
 ## 6. Wrappers القديمة
 
@@ -131,6 +132,7 @@
 | `954bc0a4c28f13f5cdc683cb8a6c4c6827049851` | توثيق القالب العام وخيارات Attributes |
 | `af57807ce2cdc42dbab245a79fea96e44cc22d61` | اختبار عزل خيارات Attributes حسب `option_set_id` |
 | `5eb10aa1c6c8f25e2e6050ff0e5c848f74f38658` | إزالة تكرار تسمية حقل Attribute فوق القالب المشترك |
+| `3efb29e8e8005673729e010c261d0812c6e42fbf` | استثناء CAT-02 الضيق لعقدة القالب المشترك مع اختبار سماح/رفض |
 | `be9839206f132bb502cced8cab3d99172f6411e5` | تدقيق دليل الجداول ومقارنة نطاق PR #96 مع baseline الحالي |
 | `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
 | `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` | تصحيح تقرير quick-create وإثبات handlers الكاملة |
@@ -148,7 +150,8 @@
 - التشغيل السابق [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على الرأس السابق فقط.
 - التشغيل [48196053760](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196053760) بدأ على SHA `af57807ce2cdc42dbab245a79fea96e44cc22d61`، ثم أُلغي أثناء دفع commit لاحق؛ لا يُحتسب نتيجة نجاح أو فشل للاختبارات.
 - كشف Analyze في [48196205744](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196205744) نقص import لـ`AppKey` على SHA `495767430e9b4877a8464431ab3f94c3fb0789e1`؛ أُصلح في commit `e16bd5afed59ff7ce1d41094401226be9b96b1f9`.
-- التشغيل [48196418905](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196418905) على SHA `e16bd5afed59ff7ce1d41094401226be9b96b1f9` بدأ بعد الإصلاح وما زال قيد التنفيذ عند تحديث هذا التقرير. هذا التقرير نفسه سيطلق CI جديداً على رأس أحدث. لم يُشغّل Flutter محلياً.
+- التشغيل [48196569605](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196569605) على SHA `a3638853b3ca658daaea5c2e986f01e774bb0e51` كشف فشل CAT-02 في shard 0: الاختبار منع استيراد عقدة القالب المشتركة من مستهلكي details. Analyze وأربعة shards نجحت، وshard 0 فشل؛ لا يُعد التشغيل نجاحاً.
+- أُصلح حد CAT-02 في commit `3efb29e8e8005673729e010c261d0812c6e42fbf` باستثناء مستهلكين محددين فقط، مع اختبار إيجابي وسلبي. التشغيل الجديد [48198574174](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198574174) على هذا SHA قيد التنفيذ عند آخر تحقق؛ Analyze وshards 0–4 لم تكتمل بعد. لا يُشغّل Flutter محلياً.
 - لم تُشغّل Flutter محلياً.
 - لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
 - لا يوجد تحقق Chrome/runtime.
