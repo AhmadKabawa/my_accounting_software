@@ -12,6 +12,13 @@ enum ProductBarcodesKeys implements AppKey {
   barcodeTypeLabel(ar: 'نوع الباركود', en: 'Barcode type'),
   addFactoryBarcode(ar: 'إضافة باركود مصنع', en: 'Add factory barcode'),
   generateInternalBarcode(ar: 'توليد باركود المالك', en: 'Generate owner barcode'),
+  listView(ar: 'قائمة الباركود', en: 'Barcode list'),
+  matrixView(ar: 'المصفوفة (تجريبي)', en: 'Matrix (preview)'),
+  matrixCellLabel(ar: 'الباركود الأساسي', en: 'Primary barcode'),
+  matrixPreviewNotice(
+    ar: 'عرض تجريبي: تظهر هنا قيمة الباركود الأساسي النشط لكل متغير فقط. التعديلات داخل المصفوفة محلية ولا تُحفظ؛ قائمة الباركود تبقى المصدر الكامل والفعلي، بما فيها الباركودات الإضافية.',
+    en: 'Preview only: this shows each variant’s active primary barcode. Matrix edits are local and are not saved; the barcode list remains the complete source of truth, including additional barcodes.',
+  ),
   noVariants(ar: 'لا توجد متغيرات لهذا المنتج بعد.', en: 'No variants exist for this product yet.'),
   noBarcodes(ar: 'لا توجد باركودات لهذا المتغير.', en: 'No barcodes exist for this variant.'),
   duplicateBarcode(ar: 'هذا الباركود مستخدم بالفعل.', en: 'This barcode is already in use.'),
