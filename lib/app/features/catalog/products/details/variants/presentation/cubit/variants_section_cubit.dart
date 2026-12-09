@@ -35,7 +35,6 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   final ProductPreviewSnapshotStore _snapshots;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
-  Future<void>? _closeFuture;
   List<VariantDraft> _baseline = const [];
   List<VariantDraft>? _submittedRows;
   int _nextTempId = 0;
@@ -408,25 +407,11 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
 
   @override
   Future<void> close() async {
-    final existing = _closeFuture;
-    if (existing != null) {
-      await existing;
-      return;
-    }
-    final completer = Completer<void>();
-    _closeFuture = completer.future;
-    try {
-      final preview = _previewSubscription;
-      final events = _eventsSubscription;
-      _previewSubscription = null;
-      _eventsSubscription = null;
-      if (preview != null) await preview.cancel();
-      if (events != null) await events.cancel();
-      await super.close();
-      completer.complete();
-    } catch (error, stackTrace) {
-      completer.completeError(error, stackTrace);
-      rethrow;
-    }
-  }
+    final preview = _previewSubscription;
+    final events = _eventsSubscription;
+    _previewSubscription = null;
+    _eventsSubscription = null;
+    if (preview != null) await preview.cancel();
+    if (events != null) await events.cancel();
+    await super.close();
 }
