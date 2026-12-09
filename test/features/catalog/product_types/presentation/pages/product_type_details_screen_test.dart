@@ -109,10 +109,16 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   _FakeLinksRepository({
     this.publishedCount = 0,
     this.attributeOptions = const [],
+    this.sizeGroupOptions = const [],
+    this.optionSetOptions = const [],
+    this.careInstructionOptions = const [],
   });
 
   final int publishedCount;
   final List<ProductTypeLinkOption> attributeOptions;
+  final List<ProductTypeLinkOption> sizeGroupOptions;
+  final List<ProductTypeLinkOption> optionSetOptions;
+  final List<ProductTypeLinkOption> careInstructionOptions;
   @override
   Future<Either<Failure, List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(
     int id,
@@ -134,7 +140,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
-  getSizeGroupOptions() async => const Right([]);
+  getSizeGroupOptions() async => Right(sizeGroupOptions);
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -142,11 +148,11 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
-  getOptionSetOptions() async => const Right([]);
+  getOptionSetOptions() async => Right(optionSetOptions);
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
-  getCareInstructionOptions() async => const Right([]);
+  getCareInstructionOptions() async => Right(careInstructionOptions);
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -254,6 +260,9 @@ void _register({
   int publishedCount = 0,
   Failure? loadFailure,
   List<ProductTypeLinkOption> attributeOptions = const [],
+  List<ProductTypeLinkOption> sizeGroupOptions = const [],
+  List<ProductTypeLinkOption> optionSetOptions = const [],
+  List<ProductTypeLinkOption> careInstructionOptions = const [],
 }) {
   final types = _FakeTypesRepository()..loadFailure = loadFailure;
   sl.registerFactory<ProductTypeDetailsCubit>(
@@ -261,6 +270,9 @@ void _register({
       repository: _FakeLinksRepository(
         publishedCount: publishedCount,
         attributeOptions: attributeOptions,
+        sizeGroupOptions: sizeGroupOptions,
+        optionSetOptions: optionSetOptions,
+        careInstructionOptions: careInstructionOptions,
       ),
       productTypesRepository: types,
     ),
@@ -416,6 +428,62 @@ void main() {
         ),
         findsNothing,
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'size group, option set and care instruction tabs use AppEntityPicker',
+    (tester) async {
+      _register(
+        sizeGroupOptions: const [
+          ProductTypeLinkOption(
+            id: 201,
+            name: 'Adult',
+            code: 'ADULT',
+            isActive: true,
+            detail: 'EU',
+          ),
+        ],
+        optionSetOptions: const [
+          ProductTypeLinkOption(
+            id: 301,
+            name: 'Color',
+            code: 'COLOR',
+            isActive: true,
+          ),
+        ],
+        careInstructionOptions: const [
+          ProductTypeLinkOption(
+            id: 401,
+            name: 'Wash',
+            code: 'WASH',
+            isActive: true,
+          ),
+        ],
+      );
+      await pumpScreenMatrix(
+        tester,
+        width: 900,
+        direction: TextDirection.ltr,
+        dark: false,
+        home: _home(canManage: true),
+      );
+
+      final pickerFinder = find.byWidgetPredicate(
+        (widget) => widget is AppEntityPicker<int>,
+      );
+      expect(pickerFinder, findsOneWidget);
+      for (final tab in [
+        ProductTypesKeys.optionSets,
+        ProductTypesKeys.careInstructions,
+      ]) {
+        final tabFinder = find.text(tab.en);
+        await tester.ensureVisible(tabFinder);
+        await tester.tap(tabFinder);
+        await tester.pumpAndSettle();
+        expect(pickerFinder, findsOneWidget);
+      }
       expect(tester.takeException(), isNull);
     },
   );
