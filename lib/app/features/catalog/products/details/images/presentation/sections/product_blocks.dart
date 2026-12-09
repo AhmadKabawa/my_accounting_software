@@ -133,7 +133,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
     widget.scope.previewHub?.publish(
       StepStatusSlice(
         7,
-        _productImages.visibleImages.isNotEmpty,
+        _productImages.visibleImages.any((image) => image.isPrimary),
         0,
         source: 'p9',
       ),
