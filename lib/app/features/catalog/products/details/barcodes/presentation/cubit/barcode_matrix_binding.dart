@@ -73,7 +73,7 @@ class BarcodeMatrixBinding {
       ..dispose();
     _built = _build(section, _noColorLabel, _noSizeLabel);
     _snapshot = snapshotOf(section);
-    section.hasInvalidDraft = false;
+    section.markInvalidMatrixDraft(false);
     _built.controller.addListener(_pushToSection);
   }
 
