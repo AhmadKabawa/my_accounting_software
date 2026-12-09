@@ -33,7 +33,8 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   static const _noColorId = '__no_color__';
   static const _noSizeId = '__no_size__';
 
-  late final MatrixController _controller;
+  late MatrixController _controller;
+  bool _initialized = false;
   bool _handlingChange = false;
 
   List<MatrixAxisItem> get _rowAxes => widget.colors.isEmpty
@@ -45,10 +46,12 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
       : [for (final size in widget.sizes) MatrixAxisItem(id: size.id.toString(), label: size.name)];
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
     _controller = _buildController();
     _controller.addListener(_onMatrixChanged);
+    _initialized = true;
   }
 
   MatrixController _buildController() {
@@ -154,14 +157,19 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
 
   @override
   void dispose() {
-    _controller.removeListener(_onMatrixChanged);
-    _controller.dispose();
+    if (_initialized) {
+      _controller.removeListener(_onMatrixChanged);
+      _controller.dispose();
+    }
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => AppMatrixEditor(
-    controller: _controller,
-    layout: AppMatrixLayout.auto,
-  );
+  Widget build(BuildContext context) {
+    if (!_initialized) return const SizedBox.shrink();
+    return AppMatrixEditor(
+      controller: _controller,
+      layout: AppMatrixLayout.auto,
+    );
+  }
 }
