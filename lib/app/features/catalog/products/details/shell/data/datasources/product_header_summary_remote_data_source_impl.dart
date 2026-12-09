@@ -17,7 +17,7 @@ class ProductHeaderSummaryRemoteDataSourceImpl
     const AppEndpoint('/rest/v1/products'),
     queryParameters: {
       'select':
-          'id,name,model_code,status,brands(name),product_variants(count),updated_at',
+          'id,name,model_code,status,brands(name),product_variants(count),product_images(image_url,is_primary,sort_order),updated_at',
       'id': 'eq.$productId',
       'limit': '1',
     },
