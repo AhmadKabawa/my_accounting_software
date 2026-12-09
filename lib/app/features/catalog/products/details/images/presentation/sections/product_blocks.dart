@@ -130,6 +130,14 @@ class _ImagesBlockState extends State<ImagesBlock> {
         },
     ];
     widget.scope.previewHub?.publish(ImagesPreviewSlice(values));
+    widget.scope.previewHub?.publish(
+      StepStatusSlice(
+        7,
+        _productImages.visibleImages.isNotEmpty,
+        0,
+        source: 'p9',
+      ),
+    );
   }
 
   @override
