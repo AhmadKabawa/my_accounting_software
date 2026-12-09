@@ -92,7 +92,6 @@ class _ProductPreviewColumnState extends State<ProductPreviewColumn> {
           );
         },
       );
-
 }
 
 Widget _buildBody(BuildContext context, ProductPreviewState state) {
@@ -123,8 +122,8 @@ Widget _buildBody(BuildContext context, ProductPreviewState state) {
         return data == null
             ? const SizedBox.shrink()
             : ProductPreviewCard(data);
-    }
   }
+}
 
 class _MobilePreviewImage extends StatelessWidget {
   const _MobilePreviewImage({required this.data});
