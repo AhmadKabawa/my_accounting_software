@@ -34,9 +34,11 @@ void main() {
             hub.publish(SizesPreviewSlice([
               {'size_id': 10, 'name': 'Small', 'code': 'S'},
             ]));
-            // Flush the hub's broadcast events without waiting for the stream
-            // to become idle (the snapshot subscription is intentionally open).
-            await tester.pump();
+            // StreamController.broadcast delivers asynchronously on the real
+            // event loop. FakeAsync pump() does not flush that delivery, so wait
+            // for the snapshot store to receive all initial slices before the
+            // lazily-mounted VariantsBlock reads its replay cache.
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
