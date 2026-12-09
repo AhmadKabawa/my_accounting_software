@@ -12,14 +12,20 @@ enum ProductBarcodesKeys implements AppKey {
   barcodeTypeLabel(ar: 'نوع الباركود', en: 'Barcode type'),
   addFactoryBarcode(ar: 'إضافة باركود مصنع', en: 'Add factory barcode'),
   generateInternalBarcode(ar: 'توليد باركود المالك', en: 'Generate owner barcode'),
-  listView(ar: 'قائمة الباركود', en: 'Barcode list'),
-  matrixView(ar: 'المصفوفة (تجريبي)', en: 'Matrix (preview)'),
   matrixCellLabel(ar: 'الباركود الأساسي', en: 'Primary barcode'),
   noColorAxis(ar: 'بدون لون', en: 'No color'),
   noSizeAxis(ar: 'بدون مقاس', en: 'No size'),
-  matrixPreviewNotice(
-    ar: 'عرض تجريبي لمصفوفة اللون × المقاس: كل خلية تمثل متغيراً وتعرض باركوده الأساسي النشط. التعديلات محلية ولا تُحفظ ولا تطبق تحقق صيغ الباركود الكامل؛ الباركودات الإضافية تبقى في قائمة الباركود.',
-    en: 'Color × size matrix preview: each cell represents a variant and shows its active primary barcode. Edits are local, are not saved, and do not apply full barcode-format validation; additional barcodes remain in the barcode list.',
+  matrixHelp(
+    ar: 'اكتب الباركود الأساسي لكل متغير في خليته، أو استخدم «تطبيق على» للتوليد. الخلايا المعطلة تركيبات لا يوجد لها متغير؛ تُدار المتغيرات من تبويب المتغيرات.',
+    en: 'Type each variant\'s primary barcode in its cell, or use Apply to generate. Disabled cells are combinations without a variant; variants are managed in the Variants tab.',
+  ),
+  invalidCheckDigit(
+    ar: 'رقم التحقق (آخر خانة) في الباركود غير صحيح.',
+    en: 'The barcode check digit (last digit) is not valid.',
+  ),
+  advancedBarcodes(
+    ar: 'إدارة متقدمة: باركودات إضافية ونوع الباركود وإيقافه',
+    en: 'Advanced: extra barcodes, barcode type and deactivation',
   ),
   noVariants(ar: 'لا توجد متغيرات لهذا المنتج بعد.', en: 'No variants exist for this product yet.'),
   noBarcodes(ar: 'لا توجد باركودات لهذا المتغير.', en: 'No barcodes exist for this variant.'),

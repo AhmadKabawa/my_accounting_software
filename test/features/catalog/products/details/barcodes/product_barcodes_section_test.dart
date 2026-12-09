@@ -245,4 +245,35 @@ void main() {
     expect(section.isDirty, isFalse);
     },
   );
+
+  test('promoting an existing owner barcode keeps a single primary', () async {
+    final section = ProductBarcodesSection(
+      productId: 91,
+      api: _BarcodeApi(),
+    );
+    await section.load();
+
+    expect(section.useInternalAsPrimary(5), isTrue);
+
+    expect(section.primaryOf(5)!.barcode, 'owner-456');
+    expect(section.entries.where((entry) => entry.isPrimary), hasLength(1));
+  });
+
+  test('an unsaved primary is dropped when it is replaced', () async {
+    final api = _BarcodeApi()..barcodeRows.clear();
+    final section = ProductBarcodesSection(productId: 91, api: api);
+    await section.load();
+
+    expect(
+      section.setPrimaryFactoryBarcode(variantId: 5, barcode: '111'),
+      isTrue,
+    );
+    expect(
+      section.setPrimaryFactoryBarcode(variantId: 5, barcode: '222'),
+      isTrue,
+    );
+
+    expect(section.entries.map((entry) => entry.barcode), ['222']);
+    expect(section.primaryOf(5)!.barcodeType, 'CODE128');
+  });
 }

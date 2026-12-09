@@ -9,7 +9,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
 
 class VariantsBlock extends StatefulWidget {
@@ -27,7 +26,6 @@ class _VariantsBlockState extends State<VariantsBlock> {
   final _manual = TextEditingController();
   StreamSubscription<ProductHeaderState>? _headerSubscription;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
-  String _slug = '';
 
   @override
   void initState() {
@@ -42,7 +40,6 @@ class _VariantsBlockState extends State<VariantsBlock> {
 
   void _syncHeader(ProductHeaderState state, {bool notify = true}) {
     _draft.updateParts(modelCode: state.modelCode);
-    _slug = state.slug;
     _syncManualController();
     if (notify && mounted) setState(() {});
   }
@@ -117,25 +114,6 @@ class _VariantsBlockState extends State<VariantsBlock> {
           labelKey: ProductVariantsKeys.manualSku,
           textDirection: TextDirection.ltr,
           onChanged: _updateManualSku,
-        ),
-        SizedBox(height: context.ui.spacing.sm),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: AppText(ProductVariantsKeys.advanced),
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppText(ProductBasicKeys.slugLabel),
-            ),
-            SizedBox(height: context.ui.spacing.xs),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppText.raw(_slug, type: AppTextType.codeMono),
-              ),
-            ),
-          ],
         ),
       ],
     );
