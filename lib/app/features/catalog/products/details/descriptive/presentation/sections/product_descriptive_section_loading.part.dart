@@ -102,12 +102,12 @@ mixin _DescriptiveAssociationLoading on ProductDescriptiveSection {
     requiresAuth: true,
   );
 
-  static List<int> _ids(List<Map<String, dynamic>> rows, String key) => [
+  List<int> _ids(List<Map<String, dynamic>> rows, String key) => [
     for (final row in rows)
       if (_int(row[key]) != null) _int(row[key])!,
   ];
 
-  static int? _int(Object? value) => int.tryParse(value.toString());
+  int? _int(Object? value) => int.tryParse(value.toString());
 
-  static String _string(Object? value) => value == null ? '' : value.toString();
+  String _string(Object? value) => value == null ? '' : value.toString();
 }
