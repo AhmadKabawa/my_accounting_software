@@ -87,6 +87,19 @@ class _VariantRowCardState extends State<VariantRowCard> {
             onChanged: (values) => widget.cubit.updateSize(row.key, values.isEmpty ? null : values.first),
           ),
           SizedBox(height: context.ui.spacing.sm),
+          AppText(ProductVariantsKeys.chooseUnit, type: AppTextType.bodySmall),
+          if (widget.state.units.isEmpty)
+            AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
+          else
+            AppChipSelect<int>(
+              options: [for (final unit in widget.state.units) AppChipOption(value: unit.id, label: unit.label)],
+              selected: row.unitId == null ? const {} : {row.unitId!},
+              multiple: false,
+              searchable: true,
+              enabled: !locked,
+              onChanged: (values) => widget.cubit.updateUnit(row.key, values.isEmpty ? null : values.first),
+            ),
+          SizedBox(height: context.ui.spacing.sm),
           AppTextField(controller: _name, labelKey: ProductVariantsKeys.variantName, enabled: !locked,
             onChanged: (value) => widget.cubit.updateVariantName(row.key, value)),
           SizedBox(height: context.ui.spacing.sm),

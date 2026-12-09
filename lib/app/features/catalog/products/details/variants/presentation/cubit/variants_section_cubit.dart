@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import '../../domain/product_variant_record.dart';
+import '../../domain/variant_unit_record.dart';
 import '../../domain/variants_repository.dart';
 import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
@@ -56,13 +57,26 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   Future<void> load() async {
     emit(state.copyWith(status: VariantsLoadStatus.loading, clearFailure: true));
     final result = await _repository.load(_productId);
+    // Units are an optional lookup: a failure leaves the list empty instead of
+    // blocking the variants editor.
+    final unitsResult = await _repository.loadUnits();
     if (isClosed) return;
+    final units = unitsResult.fold(
+      (_) => const <VariantUnitRecord>[],
+      (items) => List<VariantUnitRecord>.unmodifiable(items),
+    );
     result.fold(
       (failure) => emit(state.copyWith(status: VariantsLoadStatus.error, failure: failure)),
       (records) {
         final rows = records.map(_fromRecord).toList(growable: false);
         _baseline = List.unmodifiable(rows);
-        emit(state.copyWith(status: VariantsLoadStatus.ready, rows: List.unmodifiable(rows), clearFailure: true));
+        emit(state.copyWith(
+          status: VariantsLoadStatus.ready,
+          rows: List.unmodifiable(rows),
+          units: units,
+          clearSelectedUnit: state.selectedUnitId != null && !units.any((unit) => unit.id == state.selectedUnitId),
+          clearFailure: true,
+        ));
         _publish();
       },
     );
@@ -151,6 +165,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     emit(state.copyWith(selectedSizeId: id, clearSelectedSize: id == null));
   }
 
+  /// Unit applied to variants added next; chosen once and kept between adds.
+  void selectUnitForNew(int? id) {
+    if (_scope.readOnly) return;
+    emit(state.copyWith(selectedUnitId: id, clearSelectedUnit: id == null));
+  }
+
   bool addSelectedVariant() {
     if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return false;
     final colorMatches = state.colors.where((option) => option.key == state.selectedColorKey);
@@ -172,6 +192,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       productColorId: color?.id,
       productColorTempId: color?.id == null ? color?.tempId : null,
       sizeId: size?.id,
+      unitId: state.selectedUnitId,
       sku: _generateSku(size),
     );
     _mutate([...state.rows, row]);
@@ -196,6 +217,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final row = _findRow(rowKey);
     if (row == null || row.isProtected || _scope.readOnly) return;
     _replace(rowKey, _withGeneratedSku(row.copyWith(sizeId: sizeId, clearSizeId: sizeId == null)));
+  }
+
+  void updateUnit(String rowKey, int? unitId) {
+    final row = _findRow(rowKey);
+    if (row == null || row.isProtected || _scope.readOnly) return;
+    _replace(rowKey, row.copyWith(unitId: unitId, clearUnitId: unitId == null));
   }
 
   void updateVariantName(String rowKey, String value) {

@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import '../domain/product_variant_record.dart';
+import '../domain/variant_unit_record.dart';
 import 'variants_remote_data_source.dart';
 import 'variants_endpoints.dart';
 
@@ -20,6 +21,28 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
         fromJsonList: (rows) => rows.map(_parse).toList(growable: false),
         requiresAuth: true,
       );
+
+  @override
+  Future<ApiResult<List<VariantUnitRecord>>> loadUnits() =>
+      _api.get<List<VariantUnitRecord>>(
+        VariantsEndpoints.units,
+        queryParameters: {
+          'select': 'id,name,symbol',
+          'is_active': 'eq.true',
+          'order': 'name.asc',
+        },
+        fromJsonList: (rows) => rows.map(_parseUnit).toList(growable: false),
+        requiresAuth: true,
+      );
+
+  VariantUnitRecord _parseUnit(Object? value) {
+    if (value is! Map<Object?, Object?>) throw const FormatException('Invalid unit row');
+    final id = _asInt(value['id']);
+    final name = value['name'];
+    if (id == null || name is! String) throw const FormatException('Unit is missing id or name');
+    final symbol = value['symbol'];
+    return VariantUnitRecord(id: id, name: name, symbol: symbol is String ? symbol : '');
+  }
 
   ProductVariantRecord _parse(Object? value) {
     if (value is! Map<Object?, Object?>) throw const FormatException('Invalid product variant row');

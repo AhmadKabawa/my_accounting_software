@@ -17,6 +17,8 @@ enum ProductVariantsKeys implements AppKey {
   notSelected(ar: 'غير محدد', en: 'Not selected'),
   chooseColor(ar: 'اختر لون المنتج', en: 'Choose product color'),
   chooseSize(ar: 'اختر المقاس', en: 'Choose size'),
+  chooseUnit(ar: 'اختر وحدة البيع', en: 'Choose selling unit'),
+  noUnits(ar: 'لا توجد وحدات متاحة.', en: 'No units are available.'),
   variantName(ar: 'اسم المتغير', en: 'Variant name'),
   generatedSku(ar: 'مولّد تلقائياً', en: 'Generated'),
   manualOverride(ar: 'تعديل يدوي', en: 'Manual override'),

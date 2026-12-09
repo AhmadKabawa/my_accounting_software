@@ -36,7 +36,7 @@ class VariantDraft extends Equatable {
     int? productColorId, bool clearProductColorId = false,
     String? productColorTempId, bool clearProductColorTempId = false,
     int? sizeId, bool clearSizeId = false,
-    int? unitId, String? variantName, String? sku,
+    int? unitId, bool clearUnitId = false, String? variantName, String? sku,
     bool? isSkuManual, bool? isActive, bool? isDefault, bool? isProtected,
   }) => VariantDraft(
     id: clearId ? null : id ?? this.id,
@@ -44,7 +44,7 @@ class VariantDraft extends Equatable {
     productColorId: clearProductColorId ? null : productColorId ?? this.productColorId,
     productColorTempId: clearProductColorTempId ? null : productColorTempId ?? this.productColorTempId,
     sizeId: clearSizeId ? null : sizeId ?? this.sizeId,
-    unitId: unitId ?? this.unitId,
+    unitId: clearUnitId ? null : unitId ?? this.unitId,
     variantName: variantName ?? this.variantName,
     sku: sku ?? this.sku,
     isSkuManual: isSkuManual ?? this.isSkuManual,

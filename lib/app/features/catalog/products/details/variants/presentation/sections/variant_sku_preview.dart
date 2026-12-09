@@ -2,132 +2,209 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
+import '../../domain/variants_repository.dart';
+import '../cubit/variant_draft.dart';
+import '../cubit/variants_section_cubit.dart';
+import '../cubit/variants_section_state.dart';
+import '../localization/variants_keys.dart';
+import 'variant_create_panel.dart';
+import 'variant_row_card.dart';
 
-class VariantsBlock extends StatefulWidget {
+class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
-
   final ProductDetailsScope scope;
 
   @override
-  State<VariantsBlock> createState() => _VariantsBlockState();
+  Widget build(BuildContext context) {
+    final productId = scope.productId;
+    if (productId == null) return const AppText(ProductVariantsKeys.unavailable);
+    final section = scope.ensure(ProductSectionKey.variants, () {
+      final cubit = VariantsSectionCubit(
+        productId: productId,
+        repository: sl<VariantsRepository>(),
+        scope: scope,
+        previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+      );
+      unawaited(cubit.load());
+      return cubit;
+    }) as VariantsSectionCubit;
+
+    return BlocProvider.value(
+      value: section,
+      child: _VariantsContent(cubit: section, canManage: scope.canManage && !scope.readOnly),
+    );
+  }
 }
 
-class _VariantsBlockState extends State<VariantsBlock> {
-  late final _header = ensureProductDetailsHeader(widget.scope);
-  final _draft = ProductSkuDraft();
-  final _manual = TextEditingController();
-  StreamSubscription<ProductHeaderState>? _headerSubscription;
-  StreamSubscription<ProductPreviewSlice>? _previewSubscription;
+class _VariantsContent extends StatefulWidget {
+  const _VariantsContent({required this.cubit, required this.canManage});
+  final VariantsSectionCubit cubit;
+  final bool canManage;
 
   @override
-  void initState() {
-    super.initState();
-    _headerSubscription = _header.stream.listen(_syncHeader);
-    _previewSubscription = widget.scope.previewHub?.stream.listen(_syncPreview);
-    _syncHeader(_header.state, notify: false);
-    final snapshots = context.read<ProductPreviewSnapshotStore>();
-    _syncPreview(snapshots.latest<IdentityPreviewSlice>(), notify: false);
-    _syncPreview(snapshots.latest<ColorsPreviewSlice>(), notify: false);
-    _syncPreview(snapshots.latest<SizesPreviewSlice>(), notify: false);
-  }
+  State<_VariantsContent> createState() => _VariantsContentState();
+}
 
-  void _syncHeader(ProductHeaderState state, {bool notify = true}) {
-    _draft.updateParts(modelCode: state.modelCode);
-    _syncManualController();
-    if (notify && mounted) setState(() {});
-  }
+class _VariantsContentState extends State<_VariantsContent> {
+  String? _editingRowKey;
 
-  void _syncPreview(ProductPreviewSlice? slice, {bool notify = true}) {
-    if (slice is IdentityPreviewSlice) {
-      final modelCode = slice.values['model_code'];
-      if (modelCode is String) _draft.updateParts(modelCode: modelCode);
-    } else if (slice is ColorsPreviewSlice) {
-      _draft.updateParts(colorCode: _colorCode(slice.values));
-    } else if (slice is SizesPreviewSlice) {
-      _draft.updateParts(sizeCode: _sizeCode(slice.values));
-    } else {
-      return;
-    }
-    _syncManualController();
-    if (notify && mounted) setState(() {});
-  }
-
-  String _colorCode(List<Map<String, Object?>> colors) {
-    if (colors.isEmpty) return '';
-    final parts = colors.first['parts'];
-    if (parts is! List) return '';
-    final codes = <String>[];
-    for (final part in parts) {
-      if (part is! Map) continue;
-      final components = part['components'];
-      if (components is! List) continue;
-      final partCodes = <String>[];
-      for (final component in components) {
-        if (component is! Map) continue;
-        final code = component['code']?.toString().trim() ?? '';
-        if (code.isNotEmpty) partCodes.add(code);
+  @override
+  Widget build(BuildContext context) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+    bloc: widget.cubit,
+    builder: (context, state) {
+      if (state.status == VariantsLoadStatus.initial || state.status == VariantsLoadStatus.loading) {
+        return const Center(child: AppLoadingIndicator());
       }
-      if (partCodes.isNotEmpty) codes.add(partCodes.join());
+      if (state.status == VariantsLoadStatus.error) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InlineBanner(
+              messageKey: state.failure?.messageKey ?? ProductVariantsKeys.loadFailed,
+              variant: InlineBannerVariant.error,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton(ProductVariantsKeys.retry, onPressed: widget.cubit.load, variant: AppButtonVariant.secondary),
+            ),
+          ],
+        );
+      }
+
+      final rows = state.rows;
+      final canManage = widget.canManage;
+      final isMobile = ScreenEngine.isMobile(context);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(ProductVariantsKeys.variantsDescription, type: AppTextType.bodyMedium),
+          if (canManage)
+            VariantCreatePanel(state: state, cubit: widget.cubit, enabled: canManage),
+          AppDataView<VariantDraft>(
+            rows: rows,
+            rowId: (row) => row.key,
+            columns: [
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.variantName,
+                priority: DataTableColumnPriority.primary,
+                cellBuilder: (context, row) => row.variantName.trim().isEmpty
+                    ? Directionality(textDirection: TextDirection.ltr, child: AppText.raw(row.sku, type: AppTextType.bodyMedium))
+                    : AppText.raw(row.variantName, type: AppTextType.bodyMedium),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.manualSku,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
+                ),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.chooseColor,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => _colorName(state, row) == null
+                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall)
+                    : AppText.raw(_colorName(state, row)!, type: AppTextType.bodySmall),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.chooseSize,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => _sizeName(state, row) == null
+                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall)
+                    : AppText.raw(_sizeName(state, row)!, type: AppTextType.bodySmall),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.chooseUnit,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => _unitLabel(state, row) == null
+                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall)
+                    : AppText.raw(_unitLabel(state, row)!, type: AppTextType.bodySmall),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.manualOverride,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => AppText(
+                  row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku,
+                  type: AppTextType.bodySmall,
+                ),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.defaultVariant,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => AppText(
+                  row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected,
+                  type: AppTextType.bodySmall,
+                ),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.activeVariant,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => AppText(
+                  row.isActive ? ProductVariantsKeys.activeVariant : ProductVariantsKeys.inactiveVariant,
+                  type: AppTextType.bodySmall,
+                ),
+              ),
+            ],
+            cardBuilder: (context, row) => VariantRowCard(
+              key: ValueKey(row.key),
+              row: row,
+              state: state,
+              cubit: widget.cubit,
+              readOnly: !canManage,
+            ),
+            onRowActivated: isMobile ? null : (row) => setState(() => _editingRowKey = row.key),
+            emptyState: const AppEmptyState(
+              icon: AppIcons.products,
+              titleKey: ProductVariantsKeys.noVariants,
+              descriptionKey: ProductVariantsKeys.variantsDescription,
+              compact: true,
+            ),
+          ),
+          if (!isMobile && _editingRowKey != null)
+            for (final row in rows)
+              if (row.key == _editingRowKey)
+                VariantRowCard(
+                  key: ValueKey('edit-' + row.key),
+                  row: row,
+                  state: state,
+                  cubit: widget.cubit,
+                  readOnly: !canManage,
+                ),
+        ],
+      );
+    },
+  );
+
+  String? _colorName(VariantsSectionState state, VariantDraft row) {
+    for (final color in state.colors) {
+      if (row.productColorId != null && color.id == row.productColorId) return color.name;
+      if (row.productColorTempId != null && color.tempId == row.productColorTempId) return color.name;
     }
-    return codes.join();
+    return null;
   }
 
-  String _sizeCode(List<Map<String, Object?>> sizes) {
-    if (sizes.isEmpty) return '';
-    return sizes.first['code']?.toString() ?? '';
+  String? _unitLabel(VariantsSectionState state, VariantDraft row) {
+    for (final unit in state.units) {
+      if (row.unitId != null && unit.id == row.unitId) return unit.label;
+    }
+    return null;
   }
 
-  void _syncManualController() {
-    if (_draft.hasManualOverride || _manual.text == _draft.generatedSku) return;
-    _manual.value = TextEditingValue(
-      text: _draft.generatedSku,
-      selection: TextSelection.collapsed(offset: _draft.generatedSku.length),
-    );
-  }
-
-  void _updateManualSku(String value) {
-    _draft.updateManualSku(value);
-    _syncManualController();
-    setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final readOnly = widget.scope.readOnly;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(ProductVariantsKeys.skuPreview, type: AppTextType.titleSmall),
-        SizedBox(height: context.ui.spacing.xs),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: AppText.raw(_draft.manualSku, type: AppTextType.titleMedium),
-        ),
-        SizedBox(height: context.ui.spacing.md),
-        AppTextField(
-          controller: _manual,
-          enabled: !readOnly,
-          labelKey: ProductVariantsKeys.manualSku,
-          textDirection: TextDirection.ltr,
-          onChanged: _updateManualSku,
-        ),
-      ],
-    );
-  }
-
-  @override
-  void dispose() {
-    _headerSubscription?.cancel();
-    _previewSubscription?.cancel();
-    _manual.dispose();
-    super.dispose();
+  String? _sizeName(VariantsSectionState state, VariantDraft row) {
+    for (final size in state.sizes) {
+      if (size.id == row.sizeId) return size.name;
+    }
+    return null;
   }
 }

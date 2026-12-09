@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/design_system/theme/ap
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
@@ -34,11 +35,9 @@ void main() {
             hub.publish(SizesPreviewSlice([
               {'size_id': 10, 'name': 'Small', 'code': 'S'},
             ]));
-            // StreamController.broadcast delivers asynchronously on the real
-            // event loop. FakeAsync pump() does not flush that delivery, so wait
-            // for the snapshot store to receive all initial slices before the
-            // lazily-mounted VariantsBlock reads its replay cache.
-            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+            // Flush the hub's broadcast events without waiting for the stream
+            // to become idle (the snapshot subscription is intentionally open).
+            await tester.pump();
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
@@ -57,6 +56,7 @@ void main() {
             debugPrint('P7R after load $width $direction');
             cubit.selectColorForNew('id:7');
             cubit.selectSizeForNew(10);
+            cubit.selectUnitForNew(3);
             expect(cubit.addSelectedVariant(), isTrue);
             scope.ensure(ProductSectionKey.variants, () => cubit);
 
@@ -109,4 +109,9 @@ void main() {
 class _VariantsRepository implements VariantsRepository {
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => const Right([]);
+
+  @override
+  Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async => const Right([
+    VariantUnitRecord(id: 3, name: 'Piece', symbol: 'pc'),
+  ]);
 }

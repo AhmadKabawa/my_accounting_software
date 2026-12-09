@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -179,6 +180,55 @@ void main() {
     await fixture.close();
   });
 
+  test('new rows take the unit chosen once and send unit_id to B-57', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    expect(cubit.state.units.map((unit) => unit.id), [3, 4]);
+    cubit.selectUnitForNew(4);
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    cubit.selectSizeForNew(20);
+    cubit.addSelectedVariant();
+    expect(cubit.state.rows.map((row) => row.unitId), [4, 4]);
+    final rows = cubit.buildPayload()['variants']! as List<Map<String, Object?>>;
+    expect(rows.map((row) => row['unit_id']), [4, 4]);
+    await fixture.close();
+  });
+
+  test('a row without a unit omits unit_id and a new row unit can change', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    final key = cubit.state.rows.single.key;
+    expect(cubit.state.rows.single.unitId, isNull);
+    expect((cubit.buildPayload()['variants']! as List).single, isNot(contains('unit_id')));
+    cubit.updateUnit(key, 3);
+    expect(cubit.state.rows.single.unitId, 3);
+    cubit.updateUnit(key, null);
+    expect(cubit.state.rows.single.unitId, isNull);
+    await fixture.close();
+  });
+
+  test('persisted rows keep their unit', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 93, sku: 'SAVED-93', unitId: 3),
+    ]);
+    final key = fixture.cubit.state.rows.single.key;
+    fixture.cubit.updateUnit(key, 4);
+    expect(fixture.cubit.state.rows.single.unitId, 3);
+    await fixture.close();
+  });
+
+  test('a failing units lookup does not block the variants editor', () async {
+    final fixture = await _Fixture.create(
+      repository: const _VariantsRepository([], unitsFailure: ServerFailure()),
+    );
+    expect(fixture.cubit.state.status, VariantsLoadStatus.ready);
+    expect(fixture.cubit.state.units, isEmpty);
+    await fixture.close();
+  });
+
   test('duplicate active SKUs are rejected before B-57', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
@@ -199,7 +249,10 @@ class _Fixture {
   final ProductPreviewSnapshotStore snapshots;
   final VariantsSectionCubit cubit;
 
-  static Future<_Fixture> create({List<ProductVariantRecord> records = const []}) async {
+  static Future<_Fixture> create({
+    List<ProductVariantRecord> records = const [],
+    VariantsRepository? repository,
+  }) async {
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
     hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
@@ -221,7 +274,7 @@ class _Fixture {
     );
     final cubit = VariantsSectionCubit(
       productId: 7,
-      repository: _VariantsRepository(records),
+      repository: repository ?? _VariantsRepository(records),
       scope: scope,
       previewSnapshots: snapshots,
     );
@@ -236,11 +289,23 @@ class _Fixture {
   }
 }
 
+const _units = [
+  VariantUnitRecord(id: 3, name: 'Piece', symbol: 'pc'),
+  VariantUnitRecord(id: 4, name: 'Dozen', symbol: 'dz'),
+];
+
 class _VariantsRepository implements VariantsRepository {
-  const _VariantsRepository(this.records);
+  const _VariantsRepository(this.records, {this.unitsFailure});
   final List<ProductVariantRecord> records;
+  final Failure? unitsFailure;
   @override
   Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => Right(records);
+  @override
+  Future<Either<Failure, List<VariantUnitRecord>>> loadUnits() async {
+    final failure = unitsFailure;
+    if (failure != null) return Left(failure);
+    return const Right(_units);
+  }
 }
 
 ProductDefinitionSaveResult _saveResult({

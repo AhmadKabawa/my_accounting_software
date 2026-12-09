@@ -45,6 +45,19 @@ class VariantCreatePanel extends StatelessWidget {
               onChanged: (values) => cubit.selectSizeForNew(values.isEmpty ? null : values.first),
             ),
           SizedBox(height: context.ui.spacing.md),
+          AppText(ProductVariantsKeys.chooseUnit, type: AppTextType.titleSmall),
+          if (state.units.isEmpty)
+            AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
+          else
+            AppChipSelect<int>(
+              options: [for (final unit in state.units) AppChipOption(value: unit.id, label: unit.label)],
+              selected: state.selectedUnitId == null ? const {} : {state.selectedUnitId!},
+              multiple: false,
+              searchable: true,
+              enabled: enabled,
+              onChanged: (values) => cubit.selectUnitForNew(values.isEmpty ? null : values.first),
+            ),
+          SizedBox(height: context.ui.spacing.md),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppButton(ProductVariantsKeys.addVariant, onPressed: enabled ? cubit.addSelectedVariant : null, icon: AppIcons.add),
