@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_models.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
+import '../cubit/variant_draft.dart';
+import '../localization/variants_keys.dart';
+
+class VariantMatrixPanel extends StatefulWidget {
+  const VariantMatrixPanel({
+    super.key,
+    required this.colors,
+    required this.sizes,
+    required this.rows,
+    required this.modelCode,
+    required this.enabled,
+    required this.onSelectionChanged,
+  });
+
+  final List<VariantColorOption> colors;
+  final List<VariantSizeOption> sizes;
+  final List<VariantDraft> rows;
+  final String modelCode;
+  final bool enabled;
+  final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
+  onSelectionChanged;
+
+  @override
+  State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();
+}
+
+class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
+  static const _layerId = 'variant_sku';
+  static const _noColorId = '__no_color__';
+  static const _noSizeId = '__no_size__';
+
+  late final MatrixController _controller;
+  bool _handlingChange = false;
+
+  List<MatrixAxisItem> get _rowAxes => widget.colors.isEmpty
+      ? [MatrixAxisItem(id: _noColorId, label: ProductVariantsKeys.noColor.tr(context: context))]
+      : [for (final color in widget.colors) MatrixAxisItem(id: color.key, label: color.name)];
+
+  List<MatrixAxisItem> get _columnAxes => widget.sizes.isEmpty
+      ? [MatrixAxisItem(id: _noSizeId, label: ProductVariantsKeys.noSize.tr(context: context))]
+      : [for (final size in widget.sizes) MatrixAxisItem(id: size.id.toString(), label: size.name)];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = _buildController();
+    _controller.addListener(_onMatrixChanged);
+  }
+
+  MatrixController _buildController() {
+    final rows = _rowAxes;
+    final columns = _columnAxes;
+    final values = <MatrixCellKey, MatrixCellValue>{};
+    final states = <MatrixCellKey, MatrixCellState>{};
+
+    for (final rowAxis in rows) {
+      for (final columnAxis in columns) {
+        final color = _colorFor(rowAxis.id);
+        final sizeId = _sizeFor(columnAxis.id);
+        final matching = widget.rows.where((row) => _matches(row, color, sizeId));
+        final existing = matching.isEmpty ? null : matching.first;
+        final key = MatrixCellKey(rowAxis.id, columnAxis.id);
+        if (existing == null) {
+          states[key] = MatrixCellState.disabled;
+        } else {
+          values[key] = MatrixCellValue(existing.sku, MatrixSource.manual);
+          states[key] = existing.isProtected
+              ? MatrixCellState.locked
+              : MatrixCellState.active;
+        }
+      }
+    }
+
+    return MatrixController(
+      rows: rows,
+      columns: columns,
+      layers: const [
+        MatrixLayer(
+          id: _layerId,
+          labelKey: ProductVariantsKeys.manualSku,
+          kind: MatrixValueKind.text,
+        ),
+      ],
+      initialValues: {_layerId: values},
+      initialStates: states,
+    );
+  }
+
+  VariantColorOption? _colorFor(String rowId) {
+    if (rowId == _noColorId) return null;
+    for (final color in widget.colors) {
+      if (color.key == rowId) return color;
+    }
+    return null;
+  }
+
+  int? _sizeFor(String columnId) =>
+      columnId == _noSizeId ? null : int.tryParse(columnId);
+
+  bool _matches(VariantDraft row, VariantColorOption? color, int? sizeId) {
+    final sameColor = color == null
+        ? row.productColorId == null && row.productColorTempId == null
+        : row.productColorId != null
+            ? row.productColorId == color.id
+            : row.productColorTempId == color.tempId;
+    return sameColor && row.sizeId == sizeId;
+  }
+
+  String _generatedSku(VariantColorOption? color, int? sizeId) {
+    VariantSizeOption? size;
+    for (final option in widget.sizes) {
+      if (option.id == sizeId) {
+        size = option;
+        break;
+      }
+    }
+    return ProductSkuGenerator.generate(
+      modelCode: widget.modelCode,
+      colorCode: '',
+      sizeCode: size?.code ?? '',
+    );
+  }
+
+  void _onMatrixChanged() {
+    if (_handlingChange || !widget.enabled) return;
+    _handlingChange = true;
+    final selections = <({String? colorKey, int? sizeId, String sku})>[];
+
+    for (final key in _controller.activeKeys) {
+      final color = _colorFor(key.rowId);
+      final sizeId = _sizeFor(key.columnId);
+      final matching = widget.rows.where((row) => _matches(row, color, sizeId));
+      if (matching.any((row) => row.isProtected)) continue;
+
+      var sku = _controller.valueOf(_layerId, key).text;
+      if (sku.isEmpty) {
+        sku = _generatedSku(color, sizeId);
+        _controller.setCell(_layerId, key, sku, source: MatrixSource.auto);
+      }
+      selections.add((
+        colorKey: color?.key,
+        sizeId: sizeId,
+        sku: sku,
+      ));
+    }
+
+    _handlingChange = false;
+    widget.onSelectionChanged(selections);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onMatrixChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AppMatrixEditor(
+    controller: _controller,
+    layout: AppMatrixLayout.auto,
+  );
+}
