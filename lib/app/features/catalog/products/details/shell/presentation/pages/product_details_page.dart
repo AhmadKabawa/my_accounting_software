@@ -20,6 +20,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_unsaved_changes_handler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_dirty_tracker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
@@ -45,8 +46,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   UnsavedChangesGuard? _guard;
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
-  StreamSubscription<ProductPreviewSlice>? _previewDirtySubscription;
-  StreamSubscription<ProductDetailsEvent>? _eventsDirtySubscription;
+  late ProductDetailsDirtyTracker _dirtyTracker;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
 
   @override
@@ -73,12 +73,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
     });
-    _previewDirtySubscription = _runtime.previewHub.stream.listen((_) {
-      _coordinator.refreshDirtyCount();
-    });
-    _eventsDirtySubscription = _runtime.events.stream.listen((_) {
-      _coordinator.refreshDirtyCount();
-    });
+    _dirtyTracker = ProductDetailsDirtyTracker(
+      runtime: _runtime,
+      coordinator: _coordinator,
+    );
   }
 
   Future<Either<Failure, ProductHeaderSummary>> _loadSummary() async {
@@ -134,12 +132,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       return result.fold((failure) => failure.messageKey, (summary) {
         final previousRuntime = _runtime;
         final previousSubscription = _coordinatorSubscription;
-        final previousPreviewSubscription = _previewDirtySubscription;
-        final previousEventsSubscription = _eventsDirtySubscription;
+        final previousDirtyTracker = _dirtyTracker;
 
         unawaited(previousSubscription?.cancel() ?? Future<void>.value());
-        unawaited(previousPreviewSubscription?.cancel() ?? Future<void>.value());
-        unawaited(previousEventsSubscription?.cancel() ?? Future<void>.value());
+        unawaited(previousDirtyTracker.close());
         setState(() {
           _anchorKeys.clear();
           _anchorScheduler.reset();
@@ -161,8 +157,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   void dispose() {
     _guard?.unregister(this);
     _coordinatorSubscription?.cancel();
-    _previewDirtySubscription?.cancel();
-    _eventsDirtySubscription?.cancel();
+    unawaited(_dirtyTracker.close());
     unawaited(_runtime.close());
     super.dispose();
   }
