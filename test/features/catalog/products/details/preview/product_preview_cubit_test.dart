@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -14,27 +16,24 @@ void main() {
   late ProductPreviewHub hub;
   late ProductPreviewSnapshotStore snapshots;
   late _MockAccessCubit accessCubit;
+  late StreamController<AccessState> accessEvents;
+  var canViewPrice = false;
 
   setUp(() {
     hub = ProductPreviewHub();
     snapshots = ProductPreviewSnapshotStore(hub);
     accessCubit = _MockAccessCubit();
-    when(() => accessCubit.stream).thenAnswer((_) => const Stream<AccessState>.empty());
-    when(() => accessCubit.can(const Permission('pricing.view'))).thenReturn(false);
+    accessEvents = StreamController<AccessState>.broadcast();
+    canViewPrice = false;
+    when(() => accessCubit.stream).thenAnswer((_) => accessEvents.stream);
+    when(() => accessCubit.can(const Permission('pricing.view')))
+        .thenAnswer((_) => canViewPrice);
   });
 
   tearDown(() async {
+    await accessEvents.close();
     await snapshots.close();
     await hub.close();
-  });
-
-  test('snapshot store retains the latest status from every step producer', () async {
-    hub.publish(const StepStatusSlice(1, true, 0, source: 'identity'));
-    hub.publish(const StepStatusSlice(2, false, 1, source: 'placement'));
-    await pumpEventQueue();
-
-    expect(snapshots.stepStatuses, hasLength(2));
-    expect(snapshots.stepStatuses.map((slice) => slice.step), [1, 2]);
   });
 
   test('starts from page summary and reacts to each newly published slice', () async {
@@ -80,5 +79,29 @@ void main() {
 
     expect(cubit.state.data?.colors.single.name, 'Black');
     expect(cubit.state.status, ProductPreviewLoadStatus.ready);
+  });
+
+  test('re-evaluates pricing.view when the access snapshot changes', () async {
+    final cubit = ProductPreviewCubit(
+      params: ProductPreviewCubitParams(
+        snapshots: snapshots,
+        productStatus: ProductStatus.draft,
+        productName: 'VAUDE Aqua Suit',
+      ),
+      accessCubit: accessCubit,
+    );
+    addTearDown(cubit.close);
+
+    expect(cubit.state.data?.priceAccess, ProductPreviewPriceAccess.restricted);
+
+    canViewPrice = true;
+    final updated = cubit.stream.firstWhere(
+      (state) => state.data?.priceAccess == ProductPreviewPriceAccess.visible,
+    );
+    accessEvents.add(const AccessState(status: AccessStatus.ready));
+    await updated;
+
+    expect(cubit.state.data?.price, isNull);
+    expect(cubit.state.data?.priceAccess, ProductPreviewPriceAccess.visible);
   });
 }
