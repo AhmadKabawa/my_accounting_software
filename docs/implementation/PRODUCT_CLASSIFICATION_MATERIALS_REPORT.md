@@ -7,8 +7,8 @@
 - Working branch: `feat/product-classification-materials`
 - Target: `vscode`
 - Pull request: [#136 Draft](https://github.com/AhmadKabawa/my_accounting_software/pull/136); no auto-merge.
-- PR CI run: [48209091832](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48209091832) — pending at report update.
-- Current branch head: `f0df47249e1cfc3f1e41214097fb435df70f83cd`.
+- PR CI run: [48212141847](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212141847) — Analyze succeeded; five full-test shards are still running.
+- Implementation code SHA: `f74cbc04a1e6ab73d50b92cfeca12c1fd4b37bbb`.
 - No migration, lookup-owner change, shared picker change, or ProductDescriptionBlock change.
 - Verification policy: `DONE` is reserved for items with green CI on the final PR head.
 
@@ -83,14 +83,14 @@ Required existing guards remain in scope for CI:
 | ProductSection lifecycle | PARTIAL | Unit tests added for load, payload, validate, onSaved, discard; final CI pending. |
 | Responsive and localization matrix | PARTIAL | Widget matrix added; final CI pending. |
 | Architecture boundary and picker guards | NOT_VERIFIED | Must pass on final PR SHA. |
-| Quick Add initial-name test | NOT_VERIFIED | Named test not located; launcher interface supports initialName. Reference-color forwarding requires out-of-scope owner change. |
-| Flutter analyze / tests / CI | NOT_VERIFIED | Not run locally; no final PR CI result yet. |
+| Quick Add initial-name contract | PARTIAL | `test/app/quick_create/app_quick_create_launcher_test.dart` verifies `initialName` reaches handlers. Reference-color picker/coordinator still drop the name and require an out-of-scope owner change. |
+| Flutter analyze / tests / CI | PARTIAL | Analyze is green on the current code SHA; full test shards are still running. No DONE until the complete final-head CI is green. |
 
 ## Final verification
 
-- Implementation SHA (PR head): `f0df47249e1cfc3f1e41214097fb435df70f83cd`.
-- CI run: [48209091832](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48209091832) — pending; jobs not yet listed at last check.
-- CI status URL: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48209091832.
+- Implementation code SHA: `f74cbc04a1e6ab73d50b92cfeca12c1fd4b37bbb`.
+- CI run: [48212141847](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212141847) — Analyze succeeded; five full-test shards pending.
+- CI status URL: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212141847.
 - No item is marked DONE until the final PR-head CI is green.
 
 
