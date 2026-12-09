@@ -40,11 +40,13 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
        _productStatus = params.productStatus,
        _fallbackVariantCount = params.fallbackVariantCount,
        _primaryImagePath = params.primaryImagePath,
-       _fallbackName = params.productName,
-       _fallbackModelCode = params.modelCode,
-       _fallbackBrandName = params.brandName,
        super(const ProductPreviewState()) {
-    _identity = _mergeIdentity(_snapshots.latest<IdentityPreviewSlice>());
+    _identity = _snapshots.latest<IdentityPreviewSlice>() ??
+        IdentityPreviewSlice({
+          'name': params.productName,
+          'model_code': params.modelCode,
+          'brand_name': params.brandName,
+        });
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
@@ -61,9 +63,6 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   final ProductStatus _productStatus;
   final int? _fallbackVariantCount;
   final String? _primaryImagePath;
-  final String _fallbackName;
-  final String? _fallbackModelCode;
-  final String? _fallbackBrandName;
   StreamSubscription<ProductPreviewSlice>? _snapshotSubscription;
   StreamSubscription<AccessState>? _accessSubscription;
 
@@ -75,26 +74,9 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   BarcodesPreviewSlice? _barcodes;
   List<StepStatusSlice> _stepStatuses = const [];
 
-  IdentityPreviewSlice _mergeIdentity(IdentityPreviewSlice? slice) {
-    final values = Map<String, Object?>.from(slice?.values ?? const {});
-    final name = values['name'];
-    if (name is! String || name.trim().isEmpty) {
-      values['name'] = _fallbackName;
-    }
-    final modelCode = values['model_code'];
-    if (modelCode is! String || modelCode.trim().isEmpty) {
-      values['model_code'] = _fallbackModelCode;
-    }
-    final brandName = values['brand_name'];
-    if (brandName is! String || brandName.trim().isEmpty) {
-      values['brand_name'] = _fallbackBrandName;
-    }
-    return IdentityPreviewSlice(values);
-  }
-
   void _onSlice(ProductPreviewSlice slice) {
     if (slice is IdentityPreviewSlice) {
-      _identity = _mergeIdentity(slice);
+      _identity = slice;
     } else if (slice is ColorsPreviewSlice) {
       _colors = slice;
     } else if (slice is SizesPreviewSlice) {
@@ -138,7 +120,7 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   }
 
   void retry() {
-    _identity = _mergeIdentity(_snapshots.latest<IdentityPreviewSlice>());
+    _identity = _snapshots.latest<IdentityPreviewSlice>() ?? _identity;
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
