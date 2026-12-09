@@ -30,6 +30,9 @@ abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
   Map<int, String> materialPercentages = {};
   Set<int> primaryMaterials = {};
   Set<int> primaryFabrics = {};
+  Map<int, String?> fabricNotes = {};
+  Map<int, String?> careInstructionNotes = {};
+  Map<int, int> careInstructionSortOrders = {};
   Map<String, Object?> _baseline = {
     'age_groups': <int>[],
     'seasons': <int>[],
