@@ -76,6 +76,8 @@ class MatrixLayer {
     this.scannable = false,
     this.fractionDigits = 2,
     this.validator,
+    this.manualSourceLabelKey,
+    this.autoSourceLabelKey,
   });
 
   final String id;
@@ -99,6 +101,10 @@ class MatrixLayer {
 
   /// Extra check after the built-in kind check; return the error text key.
   final AppKey? Function(String value)? validator;
+
+  /// Optional source labels shown as per-cell icons with tooltips.
+  final AppKey? manualSourceLabelKey;
+  final AppKey? autoSourceLabelKey;
 
   bool get canGenerate => generator != null || autoOnSave;
   bool get isNumeric =>
