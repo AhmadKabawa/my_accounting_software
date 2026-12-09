@@ -151,8 +151,12 @@
 - التشغيل [48196053760](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196053760) بدأ على SHA `af57807ce2cdc42dbab245a79fea96e44cc22d61`، ثم أُلغي أثناء دفع commit لاحق؛ لا يُحتسب نتيجة نجاح أو فشل للاختبارات.
 - كشف Analyze في [48196205744](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196205744) نقص import لـ`AppKey` على SHA `495767430e9b4877a8464431ab3f94c3fb0789e1`؛ أُصلح في commit `e16bd5afed59ff7ce1d41094401226be9b96b1f9`.
 - التشغيل [48196569605](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196569605) على SHA `a3638853b3ca658daaea5c2e986f01e774bb0e51` كشف فشل CAT-02 في shard 0: الاختبار منع استيراد عقدة القالب المشتركة من مستهلكي details. Analyze وأربعة shards نجحت، وshard 0 فشل؛ لا يُعد التشغيل نجاحاً.
-- أُصلح حد CAT-02 في commit `3efb29e8e8005673729e010c261d0812c6e42fbf` باستثناء مستهلكين محددين فقط، مع اختبار إيجابي وسلبي. التشغيل الجديد [48198574174](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198574174) على هذا SHA قيد التنفيذ عند آخر تحقق؛ Analyze وshards 0–4 لم تكتمل بعد. لا يُشغّل Flutter محلياً.
+- أُصلح حد CAT-02 في commit `3efb29e8e8005673729e010c261d0812c6e42fbf` باستثناء مستهلكين محددين فقط، مع اختبار إيجابي وسلبي.
+- **CI النهائي على رأس الفرع `a1739579d122d433eff2885ab67d71625fd4f4cf`:** [Run 48198825630](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198825630) — `success`. Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان `skipped` وفق إعداد الـworkflow. هذا التشغيل على نفس SHA الحالي للفرع وPR #131.
+- التشغيل [48198666815](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198666815) كان على synthetic merge SHA أقدم؛ لا يحل محل نتيجة الرأس النهائي.
 - لم تُشغّل Flutter محلياً.
 - لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
 - لا يوجد تحقق Chrome/runtime.
-- تم توسيع نطاق الملكية بموافقة المستخدم لنقل واجهة الاختيار المشتركة وإضافة Cubit عام وخدمة اختيار محلية. لم تُنقل orchestration الخاصة بـCatalogLookup إلى shared لأن اعتمادها على Products domain حقيقي. ملفات wrapper القديمة غير موجودة في شجرة الفرع واختبار عدم وجود مستهلكين اجتاز.
+- تم توسيع نطاق الملكية بموافقة المستخدم لنقل واجهة الاختيار المشتركة وإضافة Cubit عام وخدمة اختيار محلية. لم تُنقل orchestration الخاصة بـCatalogLookup إلى shared لأن اعتمادها على Products domain حقيقي.
+- **تحديث الحالة بعد CI النهائي:** اجتاز الرأس `a1739579d122d433eff2885ab67d71625fd4f4cf` Analyze وshards 0–4 وCI gate. تبقى مراجعة runtime على التطبيق غير متحققة، كما أن جرد جميع استعمالات `SearchableDropdown` و`AppDropdownMenu` و`AppLookupPicker` على مستوى جميع features غير مكتمل؛ لذلك تبقى البنود المرتبطة بهذين الأمرين `PARTIAL`.
+- ملفات wrapper القديمة غير موجودة في شجرة الفرع واختبار عدم وجود مستهلكين اجتاز؛ لم يتم حذف ملفات أخرى بناءً على بحث غير مكتمل.
