@@ -16,24 +16,10 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     }
     _selected = {..._selected, kind: unique};
 
-    if (kind == CatalogLookupKind.materials) {
-      materialPercentages = {
-        for (final id in unique) id: materialPercentages[id] ?? '',
-      };
-      primaryMaterials = primaryMaterials.intersection(unique.toSet());
-    } else if (kind == CatalogLookupKind.fabricTypes) {
-      primaryFabrics = primaryFabrics.intersection(unique.toSet());
-      fabricNotes = {
-        for (final id in unique) id: fabricNotes[id],
-      };
-    } else if (kind == CatalogLookupKind.careInstructions) {
-      careInstructionNotes = {
-        for (final id in unique) id: careInstructionNotes[id],
-      };
-      careInstructionSortOrders = {
-        for (var index = 0; index < unique.length; index++)
-          unique[index]: careInstructionSortOrders[unique[index]] ?? index,
-      };
+    if (kind == CatalogLookupKind.careInstructions) {
+      for (var index = 0; index < unique.length; index++) {
+        careInstructionSortOrders.putIfAbsent(unique[index], () => index);
+      }
     }
     notifyListeners();
   }
@@ -182,6 +168,39 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
   }) {
     _baseline = _submitted ?? _snapshot();
     _submitted = null;
+
+    final materialIds = {
+      for (final row in _baseline['materials'] as List<Map<String, Object?>>)
+        row['material_id'] as int,
+    };
+    final fabricIds = {
+      for (final row in _baseline['fabrics'] as List<Map<String, Object?>>)
+        row['fabric_type_id'] as int,
+    };
+    final careIds = {
+      for (final row in
+          _baseline['care_instructions'] as List<Map<String, Object?>>)
+        row['care_instruction_id'] as int,
+    };
+    materialPercentages = {
+      for (final id in materialIds)
+        if (materialPercentages.containsKey(id)) id: materialPercentages[id]!,
+    };
+    primaryMaterials = primaryMaterials.intersection(materialIds);
+    primaryFabrics = primaryFabrics.intersection(fabricIds);
+    fabricNotes = {
+      for (final id in fabricIds)
+        if (fabricNotes.containsKey(id)) id: fabricNotes[id],
+    };
+    careInstructionNotes = {
+      for (final id in careIds)
+        if (careInstructionNotes.containsKey(id)) id: careInstructionNotes[id],
+    };
+    careInstructionSortOrders = {
+      for (final id in careIds)
+        if (careInstructionSortOrders.containsKey(id))
+          id: careInstructionSortOrders[id]!,
+    };
     notifyListeners();
   }
 
