@@ -231,21 +231,29 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final color = colorMatches.isEmpty ? null : colorMatches.first;
       final colorId = color?.id;
       final colorTempId = colorId == null ? color?.tempId : null;
-      final existingIndex = next.indexWhere((row) =>
-        !row.isProtected &&
-        row.productColorId == colorId &&
-        row.productColorTempId == colorTempId &&
-        row.sizeId == selection.sizeId,
-      );
+      bool matches(VariantDraft row) =>
+          row.productColorId == colorId &&
+          row.productColorTempId == colorTempId &&
+          row.sizeId == selection.sizeId &&
+          !row.isProtected;
+
+      final existingIndex = next.indexWhere(matches);
+      final previous = existingIndex >= 0
+          ? next[existingIndex]
+          : state.rows.where(matches).isEmpty ? null : state.rows.where(matches).first;
       final generated = _generateSku(_sizeFor(selection.sizeId));
       final enteredSku = selection.sku.trim();
       final sku = enteredSku.isEmpty ? generated : enteredSku;
-      if (existingIndex >= 0) {
-        final existing = next[existingIndex];
-        next[existingIndex] = existing.copyWith(
+      if (previous != null) {
+        final updated = previous.copyWith(
           sku: sku,
           isSkuManual: sku != generated,
         );
+        if (existingIndex >= 0) {
+          next[existingIndex] = updated;
+        } else {
+          next.add(updated);
+        }
       } else {
         final tempId = _productId.toString() + '-' + (++_nextTempId).toString();
         next.add(VariantDraft(
