@@ -146,7 +146,7 @@ void main() {
 
     test('does not accept unsafe storage paths or unsupported URL schemes', () {
       expect(ProductImageUrlResolver.resolve('../secret.jpg'), isNull);
-      expect(ProductPreviewMapper.publicImageUrl('file:///tmp/image.jpg'), isNull);
+      expect(ProductImageUrlResolver.resolve('file:///tmp/image.jpg'), isNull);
       expect(
         ProductPreviewMapper.publicImageUrl('https://images.example.test/a.jpg'),
         'https://images.example.test/a.jpg',
