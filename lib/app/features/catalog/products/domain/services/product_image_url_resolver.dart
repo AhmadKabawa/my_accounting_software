@@ -19,7 +19,6 @@ abstract final class ProductImageUrlResolver {
         : value;
     final segments = path.split('/');
     if (segments.length < 2 ||
-        (segments.first != 'products' && segments.first != 'colors') ||
         segments.any((segment) =>
             segment.isEmpty || segment == '.' || segment == '..')) {
       return null;
