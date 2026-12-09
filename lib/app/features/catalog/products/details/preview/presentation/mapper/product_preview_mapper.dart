@@ -26,6 +26,7 @@ abstract final class ProductPreviewMapper {
     required ProductStatus status,
     required ProductPreviewPriceAccess priceAccess,
     String? primaryImagePath,
+    bool primaryImageIsPrimary = false,
     int? fallbackVariantCount,
   }) {
     final identityValues = identity?.values ?? const <String, Object?>{};
@@ -100,7 +101,7 @@ abstract final class ProductPreviewMapper {
               {
                 'image_url': primaryImagePath,
                 'image_type': 'front',
-                'is_primary': true,
+                'is_primary': primaryImageIsPrimary,
                 'sort_order': 0,
               },
           ]);
