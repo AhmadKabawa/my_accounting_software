@@ -219,10 +219,10 @@ abstract final class ProductPreviewMapper {
   }
 
   static List<Map<String, Object?>> _asMaps(Object? value) {
-    if (value is! Iterable) return const [];
+    if (value is! Iterable<Object?>) return const [];
     return [
       for (final item in value)
-        if (item is Map) Map<String, Object?>.from(item),
+        if (item is Map<String, Object?>) Map<String, Object?>.from(item),
     ];
   }
 
