@@ -94,17 +94,21 @@ class _VariantRowCardState extends State<VariantRowCard> {
             textDirection: TextDirection.ltr, onChanged: (value) => widget.cubit.updateSku(row.key, value)),
           SizedBox(height: context.ui.spacing.xs),
           AppText(row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku, type: AppTextType.bodySmall),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: row.isDefault,
-            onChanged: locked ? null : (value) => widget.cubit.setDefault(row.key, value ?? false),
-            title: AppText(ProductVariantsKeys.defaultVariant),
-            controlAffinity: ListTileControlAffinity.leading,
+          AppText(
+            row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected,
+            type: AppTextType.bodySmall,
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppRowActions(
               primary: [
+                AppRowAction(
+                  icon: AppIcons.star,
+                  labelKey: ProductVariantsKeys.defaultVariant,
+                  iconColor: row.isDefault ? context.ui.theme.colors.primary : null,
+                  onPressed: locked ? null : () => widget.cubit.setDefault(row.key, !row.isDefault),
+                  disabledReasonKey: locked ? ProductVariantsKeys.protectedVariant : null,
+                ),
                 AppRowAction(
                   icon: AppIcons.delete,
                   labelKey: ProductVariantsKeys.removeVariant,

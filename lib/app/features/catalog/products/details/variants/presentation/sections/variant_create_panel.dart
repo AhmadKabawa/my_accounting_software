@@ -16,9 +16,7 @@ class VariantCreatePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-    child: Padding(
-      padding: context.ui.padding.all(AppSpacing.md),
-      child: Column(
+    child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText(ProductVariantsKeys.chooseColor, type: AppTextType.titleSmall),
@@ -52,7 +50,6 @@ class VariantCreatePanel extends StatelessWidget {
             child: AppButton(ProductVariantsKeys.addVariant, onPressed: enabled ? cubit.addSelectedVariant : null, icon: AppIcons.add),
           ),
         ],
-      ),
     ),
   );
 }
