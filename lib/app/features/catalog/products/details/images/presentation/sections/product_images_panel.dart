@@ -109,7 +109,7 @@ class ProductImagesPanel extends StatelessWidget {
                       },
                       label: ProductImagesKeys.imageLabel.tr(context: context),
                       policy: productImagePolicy,
-                      uploader: section.uploadImage,
+                      uploader: (image) => section.uploadImage(image),
                       labels: const AppImageUploadFieldLabels(
                         sectionTitle: ProductImagesKeys.imageLabel,
                         upload: ProductImagesKeys.uploadImage,
