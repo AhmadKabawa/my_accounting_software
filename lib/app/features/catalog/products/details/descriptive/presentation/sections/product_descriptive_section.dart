@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/descriptive_endpoints.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
@@ -14,10 +15,11 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 part 'product_descriptive_section_loading.part.dart';
 part 'product_descriptive_section_draft.part.dart';
 
-class ProductDescriptiveSection extends ChangeNotifier
-    with _DescriptiveAssociationLoading, _DescriptiveAssociationDraft
-    implements ProductSection {
-  ProductDescriptiveSection({required this.productId, required this.api});
+abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
+  _ProductDescriptiveSectionBase({
+    required this.productId,
+    required this.api,
+  });
 
   final int productId;
   final IApiClient api;
@@ -40,6 +42,12 @@ class ProductDescriptiveSection extends ChangeNotifier
   };
   Map<String, Object?>? _submitted;
   Future<void>? _loadFuture;
+}
+
+class ProductDescriptiveSection extends _ProductDescriptiveSectionBase
+    with _DescriptiveAssociationLoading, _DescriptiveAssociationDraft
+    implements ProductSection {
+  ProductDescriptiveSection({required super.productId, required super.api});
 
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.descriptive;
