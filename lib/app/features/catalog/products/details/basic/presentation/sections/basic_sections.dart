@@ -49,6 +49,7 @@ class BasicSections {
 
   void publish() {
     final identity = header.state;
+    if (identity.loading || identity.failure != null) return;
     final placement = categories.state;
     scope.previewHub?.publish(
       IdentityPreviewSlice({
