@@ -5,7 +5,6 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_image_url_resolver.dart';
 import 'package:accounting_software/app/core/foundation/image/image_policy.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
@@ -139,7 +138,8 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
       return const Left(ValidationFailure(messageKey: ImageKeys.unsupportedType));
     }
     final path = '${folderForUpload(productColorId: productColorId)}/${encodePathSegment(_uuid())}.${encodePathSegment(extension)}';
-    final url = '${AppConfig.baseUrl}/storage/v1/object/public/product-images/$path';
+    final url = ProductImageUrlResolver.resolve(path);
+    if (url == null) return const Left(UnexpectedFailure());
     try {
       final result = await api.post<String>(
         AppEndpoint('/storage/v1/object/product-images/$path'),
