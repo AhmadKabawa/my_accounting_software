@@ -52,8 +52,8 @@ class ProductImageQueueCard extends StatelessWidget {
             children: [
               AppImage.memory(
                 queued.file.bytes,
-                width: 88,
-                height: 88,
+                width: AppComponentSize.logoPreview.of(context),
+                height: AppComponentSize.logoPreview.of(context),
                 shape: AppImageShape.rounded,
               ),
               SizedBox(width: AppSpacing.md.of(context)),
