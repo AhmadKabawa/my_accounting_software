@@ -121,6 +121,11 @@ void main() {
     expect(updated.isActive, isFalse);
     expect(updated.isProtected, isTrue);
     expect(cubit.isDirty, isTrue);
+
+    final payload = cubit.buildPayload();
+    cubit.onSaved(_saveResult(), submittedPayload: payload);
+    expect(cubit.canEditVariantName(row.key), isFalse);
+    expect(cubit.canFillVariantUnit(row.key), isFalse);
     await fixture.close();
   });
 
