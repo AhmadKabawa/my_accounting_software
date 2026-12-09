@@ -17,12 +17,16 @@ Branch: `feat/cat02-variants-barcodes-ux`
 - The matrix controller is reconciled with Cubit changes without rebuilding
   its axes on every cell edit. Discarded draft cells return to disabled state;
   persisted rows become locked after a successful save.
-- The selected selling unit above the matrix is copied to new combinations.
+- The selected selling unit is picked above the matrix through
+  `LookupFieldSpecs.unit` / `LookupSinglePickerField` and copied to new
+  combinations.
   Draft rows may override their unit individually. A selected matrix unit is
   not retroactively copied into existing rows.
 - The summary list does not repeat the full editor inside each card. Selecting
-  one row opens one shared row editor. On mobile the row card remains a concise
-  summary before opening the same editor.
+  one row opens the shared editor through `showAppFormDialog` / `AppFormDialog`
+  (responsive dialog on desktop and full-height sheet on mobile). The editor
+  writes to the product draft immediately; its Done action closes the editor,
+  while the product-level save bar persists the changes.
 
 ## Field edit policy
 
