@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/localization/keys/matrix_keys.dart'
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor_style.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_controller.dart';
@@ -139,6 +140,18 @@ class _MatrixCellState extends State<MatrixCell> {
     final cursor =
         controller.scanLayerId == widget.layer.id &&
         controller.scanCursor == key;
+    final sourceLabel = switch (_value.source) {
+      MatrixSource.manual => widget.layer.manualSourceLabelKey,
+      MatrixSource.auto => widget.layer.autoSourceLabelKey,
+      MatrixSource.bulk => null,
+    };
+    final sourceIcon = switch (_value.source) {
+      MatrixSource.manual => AppIcons.tags,
+      MatrixSource.auto => AppIcons.scan,
+      MatrixSource.bulk => null,
+    };
+    final showSource =
+        sourceLabel != null && (_value.text.isNotEmpty || _value.isPendingAuto);
 
     Widget field = AppTextField(
       controller: _text,
@@ -165,7 +178,23 @@ class _MatrixCellState extends State<MatrixCell> {
             cursor: cursor,
             error: error != null,
           ),
-          child: Center(child: field),
+          child: Center(
+            child: Row(
+              children: [
+                Expanded(child: field),
+                if (showSource)
+                  Tooltip(
+                    message: sourceLabel.tr(context: context),
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: context.ui.spacing.xs,
+                      ),
+                      child: AppIcon(sourceIcon!),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
