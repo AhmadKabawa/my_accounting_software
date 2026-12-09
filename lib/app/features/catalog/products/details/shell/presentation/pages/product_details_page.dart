@@ -217,6 +217,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 productStatus: ProductPreviewMapper.parseStatus(summary.status),
                 fallbackVariantCount: summary.variantCount,
                 primaryImagePath: summary.primaryImagePath,
+                primaryImageIsPrimary: summary.primaryImageIsPrimary,
                 productName: summary.name,
                 modelCode: summary.modelCode,
                 brandName: summary.brandName,
