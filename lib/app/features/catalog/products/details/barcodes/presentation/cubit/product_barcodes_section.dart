@@ -177,25 +177,30 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   bool addFactoryBarcode({
     required int variantId,
     required String barcode,
-    String barcodeType = 'EAN13',
+    String? barcodeType,
     bool isPrimary = false,
   }) {
     final normalized = barcode.trim();
+    if (!_hasVariant(variantId) || normalized.isEmpty) return false;
+    if (!BarcodeFormat.hasValidCheckDigit(normalized)) {
+      hasInvalidFactoryDraft = true;
+      notifyListeners();
+      return false;
+    }
     final hasActivePrimary = entries.any(
       (item) =>
           item.variantId == variantId && item.isActive && item.isPrimary,
     );
-    if (!_hasVariant(variantId) ||
-        normalized.isEmpty ||
-        entries.any((item) => item.barcode == normalized) ||
+    if (entries.any((item) => item.barcode == normalized) ||
         (isPrimary && hasActivePrimary)) return false;
+    hasInvalidFactoryDraft = false;
     entries = [
       ...entries,
       ProductBarcodeEntry(
         tempId: _tempId(),
         variantId: variantId,
         barcode: normalized,
-        barcodeType: barcodeType,
+        barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
         source: 'factory',
         isPrimary: isPrimary || !hasActivePrimary,
         isActive: true,
@@ -267,6 +272,20 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   /// Set by the matrix while a cell holds a value that cannot be applied
   /// (bad check digit, duplicate...). Blocks saving until it is fixed.
   bool hasInvalidDraft = false;
+  bool hasInvalidFactoryDraft = false;
+
+  /// Requests an internal barcode for every active variant without a primary.
+  /// Existing factory primaries are left untouched; active internal secondaries
+  /// are promoted rather than duplicated.
+  int requestInternalForEmptyVariants() {
+    var requested = 0;
+    for (final variant in variants) {
+      if (primaryOf(variant.id) == null && useInternalAsPrimary(variant.id)) {
+        requested++;
+      }
+    }
+    return requested;
+  }
 
   /// Makes [barcode] the variant's primary factory barcode (matrix edit).
   /// An existing active barcode of the same variant is promoted instead of
@@ -408,7 +427,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         ));
       }
     }
-    if (hasInvalidDraft) {
+    if (hasInvalidDraft || hasInvalidFactoryDraft) {
       issues.add(
         const SectionIssue(
           sectionKey: ProductSectionKey.barcodes,
@@ -447,6 +466,8 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
       for (final entry in entries) _applySaveResult(entry, result),
     ];
     _baseline = List.unmodifiable(savedBaseline);
+    hasInvalidDraft = false;
+    hasInvalidFactoryDraft = false;
     _submittedEntries = null;
     notifyListeners();
   }
@@ -454,6 +475,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   @override
   void discard() {
     hasInvalidDraft = false;
+    hasInvalidFactoryDraft = false;
     _submittedEntries = null;
     entries = List.unmodifiable(_baseline);
     notifyListeners();
