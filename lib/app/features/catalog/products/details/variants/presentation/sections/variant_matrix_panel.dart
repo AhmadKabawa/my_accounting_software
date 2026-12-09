@@ -3,7 +3,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_models.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import '../cubit/variant_draft.dart';
 import '../../domain/variant_unit_record.dart';
@@ -206,11 +205,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
         sku = _generatedSku(sizeId);
         _controller.setCell(_layerId, key, sku, source: MatrixSource.auto);
       }
-      selections.add((
-        colorKey: color?.key,
-        sizeId: sizeId,
-        sku: sku,
-      ));
+      selections.add((colorKey: color?.key, sizeId: sizeId, sku: sku));
     }
 
     _handlingChange = false;
