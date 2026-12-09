@@ -143,3 +143,11 @@
 - لم تُشغّل Flutter محلياً عبر GitHub connector؛ لا توجد ادعاءات format/analyze/test محلية.
 - Chrome/runtime = `NOT_VERIFIED_RUNTIME` حتى تشغيل فعلي.
 - لا يُعلن أي بند DONE قبل نجاح CI على SHA النهائي؛ يجب إضافة رابط Actions ونتيجة كل shard عند توفرها.
+
+
+## 3) Barcode scan / label print — قرار التأجيل
+
+- مراجعة `BarcodesBlock` و`BarcodeVariantCard` و`ProductBarcodesSection` واختبارات القسم لم تكشف أي زر أو حقل أو callback لمسح الباركود أو طباعة الملصقات.
+- بحث المستودع عن scanner/scan/print label لم يُظهر مسار تنفيذ لهذه الميزات. لا توجد واجهة شكلية توحي بأنها متاحة كي نتركها ظاهرة.
+- القرار: **PARTIAL / مؤجل**. لا نضيف APIs للكاميرا أو الطباعة في هذه المهمة؛ التنفيذ يحتاج متطلبات UX وصلاحيات منفصلة، وعزل المنصة خلف abstraction في Core/Platform مع اختبارات platform isolation. لا تُعلن ميزة scan-to-open-variant أو label printing على أنها منفذة.
+- ما يبقى فعلياً: إدارة باركودات المصنع/الداخلية ونوع الترميز والأساسي والتعطيل عبر مسار حفظ B-57، كما هو موصوف في §1.
