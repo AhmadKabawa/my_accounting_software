@@ -7,8 +7,8 @@
 - Working branch: `feat/product-classification-materials`
 - Target: `vscode`
 - Pull request: [#136 Draft](https://github.com/AhmadKabawa/my_accounting_software/pull/136); no auto-merge.
-- PR CI run: [48212141847](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212141847) — Analyze succeeded; five full-test shards are still running.
-- Implementation code SHA: `f74cbc04a1e6ab73d50b92cfeca12c1fd4b37bbb`.
+- PR CI run: [48212515792](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212515792) — Analyze succeeded; five full-test shards are still running on the current code head.
+- Implementation code SHA: `a0ea776616214015880a2544bda4d116ddc35b89`.
 - No migration, lookup-owner change, shared picker change, or ProductDescriptionBlock change.
 - Verification policy: `DONE` is reserved for items with green CI on the final PR head.
 
@@ -88,9 +88,10 @@ Required existing guards remain in scope for CI:
 
 ## Final verification
 
-- Implementation code SHA: `f74cbc04a1e6ab73d50b92cfeca12c1fd4b37bbb`.
-- CI run: [48212141847](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212141847) — Analyze succeeded; five full-test shards pending.
-- CI status URL: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212141847.
+- Implementation code SHA: `a0ea776616214015880a2544bda4d116ddc35b89`.
+- CI run: [48212515792](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212515792) — Analyze succeeded; five full-test shards are in progress.
+- CI status URL: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212515792.
+- This report update is documentation-only; GitHub will run CI again for the resulting report commit.
 - No item is marked DONE until the final PR-head CI is green.
 
 
