@@ -3,10 +3,12 @@
 ## Execution metadata
 
 - Repository: `AhmadKabawa/my_accounting_software`
-- Base: `vscode` (after #131)
+- Base: `vscode` at branch creation (merge-base `cd53e28d90e8044d5fd9f99c3ac5d272c51a911b`); current PR base SHA `6c8e17d6d2c6becdaa7b8192772c6a3f8562f41d`
 - Working branch: `feat/product-classification-materials`
 - Target: `vscode`
-- Pull request: Draft; no auto-merge.
+- Pull request: [#136 Draft](https://github.com/AhmadKabawa/my_accounting_software/pull/136); no auto-merge.
+- PR CI run: [48209091832](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48209091832) — pending at report update.
+- Current branch head: `f0df47249e1cfc3f1e41214097fb435df70f83cd`.
 - No migration, lookup-owner change, shared picker change, or ProductDescriptionBlock change.
 - Verification policy: `DONE` is reserved for items with green CI on the final PR head.
 
@@ -86,7 +88,12 @@ Required existing guards remain in scope for CI:
 
 ## Final verification
 
-- Implementation SHA at report preparation: `d053a2058953e4cdb42138c371c797ba3deb0e8e` (report commit and later metadata updates may advance branch HEAD).
-- CI run: pending Draft PR creation.
-- CI URL: pending.
+- Implementation SHA (PR head): `f0df47249e1cfc3f1e41214097fb435df70f83cd`.
+- CI run: [48209091832](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48209091832) — pending; jobs not yet listed at last check.
+- CI status URL: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48209091832.
 - No item is marked DONE until the final PR-head CI is green.
+
+
+## Base-branch movement
+
+After this branch was created, `vscode` advanced to `6c8e17d6d2c6becdaa7b8192772c6a3f8562f41d` through PR #134. The compare from merge-base `cd53e28d90e8044d5fd9f99c3ac5d272c51a911b` shows three files changed on `vscode` and twelve different files changed on this feature branch; there is no overlapping changed path in that comparison. The PR is open against the latest `vscode`; GitHub initially reported `mergeable=false` while calculating mergeability. No merge or forced ref update was attempted.
