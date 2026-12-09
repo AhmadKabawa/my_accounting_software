@@ -36,7 +36,7 @@ class _VariantRowCardState extends State<VariantRowCard> {
 
   List<CatalogLookup> _unitItems() => [
     for (final unit in widget.state.units)
-      CatalogLookup(id: unit.id, name: unit.label, code: unit.symbol),
+      CatalogLookup(id: unit.id, name: unit.name, code: unit.symbol),
   ];
 
   @override
@@ -77,7 +77,7 @@ class _VariantRowCardState extends State<VariantRowCard> {
     final id = widget.row.unitId;
     if (id == null) return null;
     for (final unit in widget.state.units) {
-      if (unit.id == id) return unit.label;
+      if (unit.id == id) return unit.name;
     }
     return null;
   }
