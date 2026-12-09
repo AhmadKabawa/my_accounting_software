@@ -40,6 +40,19 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   List<VariantDraft>? _submittedRows;
   int _nextTempId = 0;
 
+  bool canEditVariantName(String rowKey) {
+    final row = _findRow(rowKey);
+    if (row == null || _scope.readOnly) return false;
+    return !row.isProtected ||
+        (_findBaseline(rowKey)?.variantName.trim().isEmpty ?? false);
+  }
+
+  bool canFillVariantUnit(String rowKey) {
+    final row = _findRow(rowKey);
+    if (row == null || _scope.readOnly) return false;
+    return !row.isProtected || _findBaseline(rowKey)?.unitId == null;
+  }
+
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.variants;
   @override
