@@ -95,7 +95,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductDescriptiveKeys.materialsDescription,
       anchorId: 'block-01-4',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.advanced,
+      stageGroup: ProductStageGroup.classification,
     ),
   );
   registry.register(
