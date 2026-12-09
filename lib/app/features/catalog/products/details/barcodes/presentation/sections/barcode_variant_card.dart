@@ -141,7 +141,7 @@ class BarcodeVariantCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AppIcon(internal ? AppIcons.scan : AppIcons.tags),
-                SizedBox(width: context.ui.spacing.xxs),
+                SizedBox(width: context.ui.spacing.xs),
                 AppText(sourceKey, type: AppTextType.bodySmall),
               ],
             ),
