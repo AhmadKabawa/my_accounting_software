@@ -22,9 +22,13 @@ class AttributeEditorDialog extends StatefulWidget {
     super.key,
     this.attribute,
     this.duplicate = false,
+    this.initialName,
+    this.returnId = false,
   });
   final CatalogAttribute? attribute;
   final bool duplicate;
+  final String? initialName;
+  final bool returnId;
   @override
   State<AttributeEditorDialog> createState() => _AttributeEditorDialogState();
 }
@@ -67,7 +71,7 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
       initialValues: {
         'name': widget.duplicate && item != null
             ? '${item.name} copy'
-            : item?.name ?? '',
+            : item?.name ?? widget.initialName ?? '',
         'code': code,
       },
     );
@@ -131,7 +135,8 @@ class _AttributeEditorDialogState extends State<AttributeEditorDialog> {
               labels: attributeEditorLabels,
               isSaving: (status) => status == AttributeFormStatus.saving,
               outcome: (effect) => switch (effect) {
-                AttributeSavedEffect() => const CrudEditorSuccess(),
+                AttributeSavedEffect(:final id) =>
+                  CrudEditorSuccess(widget.returnId ? id : null),
                 AttributeSaveFailedEffect(:final messageKey) =>
                   CrudEditorFailure(messageKey),
               },
