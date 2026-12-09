@@ -46,7 +46,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Test product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsNothing);
