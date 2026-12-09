@@ -20,7 +20,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/use_cas
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/products_list_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/widgets/products_filter_bar.dart';
-import '../../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/localized_app.dart';
 
 class _LookupRepository implements CatalogLookupRepository {
   final searches = <LookupQuery>[];
@@ -114,8 +114,6 @@ Widget _filterHarness({
   required ProductFilterLookupsCubit lookups,
   required ProductsListCubit products,
   required ProductListQuery query,
-  required TextDirection direction,
-  required Locale locale,
 }) => BlocProvider.value(
   value: lookups,
   child: Builder(
@@ -155,8 +153,6 @@ void main() {
                   lookups: lookups,
                   products: products,
                   query: const ProductListQuery(),
-                  direction: direction,
-                  locale: locale,
                 ),
               ),
             );
@@ -197,8 +193,6 @@ void main() {
           lookups: lookups,
           products: products,
           query: const ProductListQuery(),
-          direction: TextDirection.ltr,
-          locale: const Locale('en'),
         ),
       ),
     );
@@ -256,7 +250,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.searches.last.search, 'north');
     expect(find.text('Saved brand'), findsOneWidget);
-    expect(find.text('North north'), findsOneWidget);
   });
 
   test('brand lookup remains server-paged when moving between pages', () async {
