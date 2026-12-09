@@ -189,12 +189,14 @@ class MatrixController extends ChangeNotifier {
     final current = stateOf(key);
     if (locked && current == MatrixCellState.locked) return false;
     if (!locked && current != MatrixCellState.locked) return false;
-    _record();
     if (locked) {
       _states[key] = MatrixCellState.locked;
     } else {
       _states.remove(key);
     }
+    // A persistence boundary must not be undone by edits made before saving.
+    _undo.clear();
+    _redo.clear();
     _changed();
     return true;
   }
