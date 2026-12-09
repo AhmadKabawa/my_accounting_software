@@ -253,3 +253,18 @@ GitHub Actions PR run [48197394264](https://github.com/AhmadKabawa/my_accounting
 - Local Flutter commands: NOT_VERIFIED. Chrome/browser runtime: NOT_VERIFIED_RUNTIME.
 - Supabase migrations: NOT_APPLIED.
 - PR #132 remains Draft and open against `vscode`; no merge was performed.
+
+
+## P9 descriptive classification/materials follow-up — `feat/product-classification-materials`
+
+This addendum supersedes the 01.4 placeholder status in the historical base-SHA inventory above for the new working branch only.
+
+| ID | Block | Current branch state | Notes |
+|---|---|---|---|
+| 01.3 | ProductDescriptionBlock | preserved | Not modified by P9. |
+| 01.4 | MaterialsCompositionBlock | PARTIAL | Replaced placeholder with material/fabric/care lookup editor and B-57 descriptive section. CI pending. |
+| 01.8 | DescriptiveClassificationBlock | PARTIAL | Newly registered independent block for age groups, seasons, collections, sports and tags. Added because 01.3 is already occupied by ProductDescriptionBlock; no existing block was displaced. CI pending. |
+
+The historical inventory remains 14 entries at its recorded base SHA. The current registry adds 01.8 and therefore has 15 registered entries. Both 01.4 and 01.8 share one lazily-created `ProductSectionKey.descriptive` section and one B-57 payload; 01.3 remains its separate header description editor.
+
+See `docs/implementation/PRODUCT_CLASSIFICATION_MATERIALS_REPORT.md` for the relation-table audit, B-57 mapping, material-percentage decision, permission split, tests, CI status and the out-of-scope reference-color initial-name request. No migration was added or applied. No code in shared, barcode, SKU, variants, images, publish, preview, or lookup owners was changed.
