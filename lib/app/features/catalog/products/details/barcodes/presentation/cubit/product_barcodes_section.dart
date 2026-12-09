@@ -109,7 +109,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
       queryParameters: {
         'select': 'variant_id,sku,product_color_id,color_name,size_id,size_name',
         'product_id': 'eq.$productId',
-        'order': 'id.asc',
+        'order': 'variant_id.asc',
       },
       fromJsonList: (rows) => rows.map((row) {
         final map = row as Map<String, dynamic>;
