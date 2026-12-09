@@ -268,3 +268,38 @@ This addendum supersedes the 01.4 placeholder status in the historical base-SHA 
 The historical inventory remains 14 entries at its recorded base SHA. The current registry adds 01.8 and therefore has 15 registered entries. Both 01.4 and 01.8 share one lazily-created `ProductSectionKey.descriptive` section and one B-57 payload; 01.3 remains its separate header description editor.
 
 See `docs/implementation/PRODUCT_CLASSIFICATION_MATERIALS_REPORT.md` for the relation-table audit, B-57 mapping, material-percentage decision, permission split, tests, CI status and the out-of-scope reference-color initial-name request. No migration was added or applied. No code in shared, barcode, SKU, variants, images, publish, preview, or lookup owners was changed.
+
+
+## P7 — product variants implementation hand-off
+
+### Branch and phase commits
+- Branch: feat/product-variants-p7, based on vscode; Draft PR #137.
+- Phase 1 was committed and pushed before implementation so dependent owners can consume the contracts: 6acf0caa082ed93e2827f4c9bdea08292eabb22f.
+- Implementation head: see the current PR #137 head SHA; this report is maintained in the same PR.
+- No migration, SQL, Supabase schema, descriptive, images, preview, publish, barcodes, or picker-owner files were changed.
+
+### P7 result by requirement
+
+| Requirement | Status | Evidence / limitation |
+|---|---|---|
+| Immutable VariantsPreviewSlice row shape | DONE | P7 contract documents id/temp_id, product_color_id, product_color_temp_id, size_id, variant_name, sku, is_sku_manual, is_active, is_default. Shared constructor freezes the list and each row map; contract test covers defensive immutability. |
+| StepStatusSlice source | DONE | Optional nullable source preserves old constructors; P7 publishes step 5 with source p7. Shared tests cover omitted and supplied source. P9/P10/P11 must set their own stable sources. |
+| Read latest P4/P5/P6 slices | DONE | Variants section consumes ProductPreviewSnapshotStore latest Identity/Colors/Sizes slices and their subsequent updates. New rows are explicit color/size selections only; no Cartesian combinations are synthesized. |
+| Per-row SKU and manual override | PARTIAL | Every new row uses the current ProductSkuGenerator and its X fallback for missing color/size tokens. Manual override is held in the draft and preserved through dimension changes. B-57 has no persisted is_sku_manual column/key, so a reloaded row is conservatively treated as manual to avoid overwriting its saved SKU. |
+| Color code source | PARTIAL / owner decision required | P5's approved ColorsPreviewSlice component contract has no code key. Current runtime component maps may include colors.code, but COLORS_GENERATED_CODE_REQUEST confirms it is currently client-generated/editable and proposes a future server-generated code; it does not define a composite-color aggregation rule. P7 therefore does not consume it and keeps X for the color token. No name/ID derivation is used. |
+| Protect used variants | PARTIAL / backend contract request | B-57 exposes no catalog-readable all-warehouse usage flag/view/RPC. To fail closed, all variants loaded from product_variants are currently locked against identity changes/deactivation; newly created unsaved rows remain editable. This is safer than incorrectly treating a used variant as unused, but stricter than the CAT-02 decision to lock only critical fields after stock movement. |
+| B-57 ProductSection | PARTIAL pending CI | Implements isDirty, dirtyChanges, validate, buildPayload, onSaved, and discard. Sends only documented top-level variants and documented item keys; never sends variant_key; maps variant_id_map and color_id_map. unit_id is sent only if supplied, but no unit selector is implemented because V16 remains open and no unit option source was included in the P7 preview contract. |
+| Responsive UI | PARTIAL pending CI | Uses Core AppDataView so desktop uses the table and mobile uses cards; widget matrix covers 390/768/1366 × RTL/LTR × Light/Dark. |
+| Architecture guard tests | PENDING CI | catalog_details_boundaries_test and lookup_picker_template_guard_test are expected in the full sharded test suite; no local Flutter run was performed. |
+
+### Required follow-up requests / decisions
+1. Backend: provide a catalog.manage-readable, all-warehouse variant-usage source (for example a view/RPC returning variant_id and has_stock_movement) so P7 can lock only critical fields on actually-used variants. A direct stock_movements query is not sufficient if RLS hides warehouses outside the user's current inventory scope.
+2. Backend/schema owner: decide whether is_sku_manual should be persisted. B-57 currently accepts sku only; without a durable flag, the client cannot distinguish a generated SKU from a manually overridden one after reload.
+3. Product/backend decision: define the SKU color token for simple and composite product colors. Options: (A) use the reference colors.code for simple colors and define deterministic ordered aggregation for composite components/parts; (B) introduce a product_color-level immutable code; or (C) retain X for composite colors. P7 keeps X until this rule is explicit.
+4. Product owner: confirm whether unit_id is required for any product type (V16 remains open); if yes, define whether the unit is selected per variant or once for the product.
+5. Backend/UI contract: T4 requests duplicate-SKU preflight, but B-57 only documents the global unique constraint and response failure; the current synchronous ProductSection.validate can catch duplicates within this product draft, while global preflight needs an approved read contract or asynchronous validation path.
+
+### Verification
+- GitHub Actions status is tracked by PR #137; final verification must target the final PR head SHA, including this report update.
+- Flutter format/analyze/tests were not run locally. Chrome/browser runtime and REST/JWT B-57 acceptance remain NOT_VERIFIED.
+- PR #137 remains Draft and open against vscode; no merge or automatic merge was performed.

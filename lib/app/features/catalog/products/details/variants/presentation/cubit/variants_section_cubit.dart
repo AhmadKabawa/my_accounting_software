@@ -1,0 +1,420 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+import '../../domain/product_variant_record.dart';
+import '../../domain/variants_repository.dart';
+import '../localization/variants_keys.dart';
+import 'variant_draft.dart';
+import 'variants_section_state.dart';
+
+class VariantsSectionCubit extends Cubit<VariantsSectionState> implements ProductSection {
+  VariantsSectionCubit({
+    required int productId,
+    required VariantsRepository repository,
+    required ProductDetailsScope scope,
+    required ProductPreviewSnapshotStore previewSnapshots,
+  }) : _productId = productId,
+       _repository = repository,
+       _scope = scope,
+       _snapshots = previewSnapshots,
+       super(const VariantsSectionState()) {
+    _syncIdentity(_snapshots.latest<IdentityPreviewSlice>());
+    _syncColors(_snapshots.latest<ColorsPreviewSlice>());
+    _syncSizes(_snapshots.latest<SizesPreviewSlice>());
+    _previewSubscription = _snapshots.stream.listen(_onPreviewSlice);
+    _eventsSubscription = _scope.events?.stream.listen(_onEvent);
+  }
+
+  final int _productId;
+  final VariantsRepository _repository;
+  final ProductDetailsScope _scope;
+  final ProductPreviewSnapshotStore _snapshots;
+  StreamSubscription<ProductPreviewSlice>? _previewSubscription;
+  StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
+  List<VariantDraft> _baseline = const [];
+  List<VariantDraft>? _submittedRows;
+  int _nextTempId = 0;
+
+  @override
+  ProductSectionKey get sectionKey => ProductSectionKey.variants;
+  @override
+  bool get isDirty => !_sameRows(state.rows, _baseline);
+  @override
+  int get dirtyChanges {
+    var count = 0;
+    for (final row in state.rows) {
+      if (_findBaseline(row.key) != row) count++;
+    }
+    count += _baseline.where((row) => !_containsKey(state.rows, row.key)).length;
+    return count;
+  }
+
+  Future<void> load() async {
+    emit(state.copyWith(status: VariantsLoadStatus.loading, clearFailure: true));
+    final result = await _repository.load(_productId);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(status: VariantsLoadStatus.error, failure: failure)),
+      (records) {
+        final rows = records.map(_fromRecord).toList(growable: false);
+        _baseline = List.unmodifiable(rows);
+        emit(state.copyWith(status: VariantsLoadStatus.ready, rows: List.unmodifiable(rows), clearFailure: true));
+        _publish();
+      },
+    );
+  }
+
+  VariantDraft _fromRecord(ProductVariantRecord record) => VariantDraft(
+    id: record.id,
+    productColorId: record.productColorId,
+    sizeId: record.sizeId,
+    unitId: record.unitId,
+    variantName: record.variantName ?? '',
+    sku: record.sku,
+    // B-57 has no persisted override flag. Preserve loaded SKU values.
+    isSkuManual: true,
+    // No all-warehouse, catalog-readable usage contract exists yet: fail closed.
+    isProtected: true,
+    isActive: record.isActive,
+    isDefault: record.isDefault,
+  );
+
+  void _onPreviewSlice(ProductPreviewSlice slice) {
+    if (slice is IdentityPreviewSlice) {
+      _syncIdentity(slice);
+    } else if (slice is ColorsPreviewSlice) {
+      _syncColors(slice);
+    } else if (slice is SizesPreviewSlice) {
+      _syncSizes(slice);
+    }
+  }
+
+  void _syncIdentity(IdentityPreviewSlice? slice) {
+    final value = slice?.values['model_code'];
+    if (value is String) setModelCode(value);
+  }
+
+  void _syncColors(ColorsPreviewSlice? slice) {
+    if (slice == null) return;
+    final options = <VariantColorOption>[];
+    for (final color in slice.values) {
+      final name = color['name'];
+      final id = _asInt(color['id']);
+      final tempId = color['temp_id'] is String ? color['temp_id'] as String : null;
+      if (name is! String) continue;
+      final rawKey = color['key'];
+      final key = rawKey is String ? rawKey : id != null ? 'id:$id' : tempId == null ? null : 'temp:$tempId';
+      if (key == null) continue;
+      options.add(VariantColorOption(key: key, name: name, id: id, tempId: tempId));
+    }
+    final selected = state.selectedColorKey;
+    emit(state.copyWith(
+      colors: List.unmodifiable(options),
+      clearSelectedColor: selected != null && !options.any((option) => option.key == selected),
+    ));
+  }
+
+  void _syncSizes(SizesPreviewSlice? slice) {
+    if (slice == null) return;
+    final options = <VariantSizeOption>[];
+    for (final size in slice.values) {
+      final id = _asInt(size['size_id']);
+      final name = size['name'];
+      if (id == null || name is! String) continue;
+      options.add(VariantSizeOption(id: id, name: name, code: size['code'] is String ? size['code'] as String : null));
+    }
+    final selected = state.selectedSizeId;
+    emit(state.copyWith(
+      sizes: List.unmodifiable(options),
+      clearSelectedSize: selected != null && !options.any((option) => option.id == selected),
+    ));
+    _refreshGeneratedSkus();
+  }
+
+  void setModelCode(String value) {
+    if (value == state.modelCode) return;
+    emit(state.copyWith(modelCode: value));
+    _refreshGeneratedSkus();
+  }
+
+  void selectColorForNew(String? key) {
+    if (_scope.readOnly) return;
+    emit(state.copyWith(selectedColorKey: key, clearSelectedColor: key == null));
+  }
+
+  void selectSizeForNew(int? id) {
+    if (_scope.readOnly) return;
+    emit(state.copyWith(selectedSizeId: id, clearSelectedSize: id == null));
+  }
+
+  bool addSelectedVariant() {
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return false;
+    final colorMatches = state.colors.where((option) => option.key == state.selectedColorKey);
+    final sizeMatches = state.sizes.where((option) => option.id == state.selectedSizeId);
+    final color = colorMatches.isEmpty ? null : colorMatches.first;
+    final size = sizeMatches.isEmpty ? null : sizeMatches.first;
+    final colorId = color?.id;
+    final colorTempId = colorId == null ? color?.tempId : null;
+    final duplicate = state.rows.any((row) =>
+      row.isActive &&
+      row.productColorId == colorId &&
+      row.productColorTempId == colorTempId &&
+      row.sizeId == size?.id,
+    );
+    if (duplicate) return false;
+    final tempId = _productId.toString() + '-' + (++_nextTempId).toString();
+    final row = VariantDraft(
+      tempId: tempId,
+      productColorId: color?.id,
+      productColorTempId: color?.id == null ? color?.tempId : null,
+      sizeId: size?.id,
+      sku: _generateSku(size),
+    );
+    _mutate([...state.rows, row]);
+    return true;
+  }
+
+  void updateColor(String rowKey, String? colorKey) {
+    final row = _findRow(rowKey);
+    if (row == null || row.isProtected || _scope.readOnly) return;
+    final matches = state.colors.where((option) => option.key == colorKey);
+    final color = matches.isEmpty ? null : matches.first;
+    final next = row.copyWith(
+      productColorId: color?.id,
+      clearProductColorId: color == null,
+      productColorTempId: color?.id == null ? color?.tempId : null,
+      clearProductColorTempId: color == null || color.id != null,
+    );
+    _replace(rowKey, next);
+  }
+
+  void updateSize(String rowKey, int? sizeId) {
+    final row = _findRow(rowKey);
+    if (row == null || row.isProtected || _scope.readOnly) return;
+    _replace(rowKey, _withGeneratedSku(row.copyWith(sizeId: sizeId, clearSizeId: sizeId == null)));
+  }
+
+  void updateVariantName(String rowKey, String value) {
+    final row = _findRow(rowKey);
+    if (row == null || row.isProtected || _scope.readOnly) return;
+    _replace(rowKey, row.copyWith(variantName: value));
+  }
+
+  void updateSku(String rowKey, String value) {
+    final row = _findRow(rowKey);
+    if (row == null || row.isProtected || _scope.readOnly) return;
+    final trimmed = value.trim();
+    final generated = _generateSku(_sizeFor(row.sizeId));
+    _replace(rowKey, row.copyWith(
+      sku: trimmed.isEmpty ? generated : trimmed,
+      isSkuManual: trimmed.isNotEmpty && trimmed != generated,
+    ));
+  }
+
+  void setDefault(String rowKey, bool value) {
+    final row = _findRow(rowKey);
+    if (row == null || row.isProtected || _scope.readOnly) return;
+    if (value && state.rows.any((current) => current.key != rowKey && current.isProtected && current.isDefault)) return;
+    _mutate([
+      for (final current in state.rows)
+        current.isProtected
+            ? current
+            : current.copyWith(isDefault: current.key == rowKey ? value : (value ? false : current.isDefault)),
+    ]);
+  }
+
+  void toggleActive(String rowKey) {
+    final row = _findRow(rowKey);
+    if (row == null || row.isProtected || _scope.readOnly) return;
+    if (!row.isPersisted) {
+      _mutate(state.rows.where((item) => item.key != rowKey).toList());
+    } else {
+      _replace(rowKey, row.copyWith(isActive: !row.isActive));
+    }
+  }
+
+  void _refreshGeneratedSkus() {
+    final rows = [for (final row in state.rows) _withGeneratedSku(row)];
+    if (!_sameRows(rows, state.rows)) _mutate(rows);
+  }
+
+  VariantDraft _withGeneratedSku(VariantDraft row) {
+    if (row.isSkuManual || row.isProtected) return row;
+    return row.copyWith(sku: _generateSku(_sizeFor(row.sizeId)));
+  }
+
+  String _generateSku(VariantSizeOption? size) => ProductSkuGenerator.generate(
+    modelCode: state.modelCode,
+    // Color code/composite aggregation is not defined by the approved slice.
+    colorCode: '',
+    sizeCode: size?.code ?? '',
+  );
+
+  VariantSizeOption? _sizeFor(int? id) {
+    if (id == null) return null;
+    final matches = state.sizes.where((option) => option.id == id);
+    return matches.isEmpty ? null : matches.first;
+  }
+
+  VariantDraft? _findRow(String key) {
+    for (final row in state.rows) {
+      if (row.key == key) return row;
+    }
+    return null;
+  }
+
+  VariantDraft? _findBaseline(String key) {
+    for (final row in _baseline) {
+      if (row.key == key) return row;
+    }
+    return null;
+  }
+
+  void _replace(String key, VariantDraft next) =>
+      _mutate([for (final row in state.rows) row.key == key ? next : row]);
+
+  void _mutate(List<VariantDraft> rows) {
+    emit(state.copyWith(rows: List.unmodifiable(rows)));
+    _publish();
+  }
+
+  @override
+  List<SectionIssue> validate() {
+    final seen = <String>{};
+    final issues = <SectionIssue>[];
+    for (final row in state.rows.where((item) => item.isActive)) {
+      if (!seen.add(row.sku.trim().toUpperCase())) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.duplicateSku,
+          fieldKey: row.key,
+        ));
+      }
+    }
+    return List.unmodifiable(issues);
+  }
+
+  @override
+  Map<String, Object?> buildPayload() {
+    _submittedRows = List.unmodifiable([
+      for (final row in state.rows)
+        if (_findBaseline(row.key) != row) row,
+    ]);
+    return {
+      'variants': [
+        for (final row in _submittedRows!)
+          {
+            if (row.id != null) 'id': row.id,
+            if (row.tempId != null) 'temp_id': row.tempId,
+            if (row.isPersisted) 'product_color_id': row.productColorId,
+            if (!row.isPersisted && row.productColorId != null) 'product_color_id': row.productColorId,
+            if (row.productColorTempId != null) 'product_color_temp_id': row.productColorTempId,
+            'size_id': row.sizeId,
+            if (row.unitId != null) 'unit_id': row.unitId,
+            'sku': row.sku.trim(),
+            'variant_name': row.variantName.trim().isEmpty ? null : row.variantName.trim(),
+            'is_active': row.isActive,
+            'is_default': row.isDefault,
+          },
+      ],
+    };
+  }
+
+  @override
+  void onSaved(ProductDefinitionSaveResult result, {required Map<String, Object?> submittedPayload}) {
+    final submitted = _submittedRows ?? const <VariantDraft>[];
+    final nextBaseline = [..._baseline];
+    for (final row in submitted) {
+      final mapped = _applyIdMaps(row, result);
+      final index = nextBaseline.indexWhere((item) => item.key == row.key);
+      if (index >= 0) {
+        nextBaseline[index] = mapped;
+      } else {
+        nextBaseline.add(mapped);
+      }
+    }
+    _baseline = List.unmodifiable(nextBaseline);
+    emit(state.copyWith(rows: List.unmodifiable([
+      for (final row in state.rows) _applyIdMaps(row, result),
+    ])));
+    _submittedRows = null;
+    _publish();
+  }
+
+  VariantDraft _applyIdMaps(VariantDraft row, ProductDefinitionSaveResult result) {
+    final variantId = row.tempId == null ? null : result.variantIdMap[row.tempId!];
+    final colorId = row.productColorTempId == null ? null : result.colorIdMap[row.productColorTempId!];
+    return row.copyWith(
+      id: variantId,
+      clearTempId: variantId != null,
+      productColorId: colorId,
+      clearProductColorTempId: colorId != null,
+      isProtected: variantId != null ? true : row.isProtected,
+    );
+  }
+
+  void _onEvent(ProductDetailsEvent event) {
+    if (event is! SaveCompleted || event.result.colorIdMap.isEmpty) return;
+    final current = [for (final row in state.rows) _applyIdMaps(row, event.result)];
+    _baseline = List.unmodifiable([for (final row in _baseline) _applyIdMaps(row, event.result)]);
+    emit(state.copyWith(rows: List.unmodifiable(current)));
+    _publish();
+  }
+
+  @override
+  void discard() {
+    emit(state.copyWith(rows: _baseline));
+    _publish();
+  }
+
+  void _publish() {
+    _scope.previewHub?.publish(VariantsPreviewSlice([
+      for (final row in state.rows)
+        {
+          if (row.id != null) 'id': row.id,
+          if (row.tempId != null) 'temp_id': row.tempId,
+          'product_color_id': row.productColorId,
+          'product_color_temp_id': row.productColorTempId,
+          'size_id': row.sizeId,
+          'variant_name': row.variantName,
+          'sku': row.sku,
+          'is_sku_manual': row.isSkuManual,
+          'is_active': row.isActive,
+          'is_default': row.isDefault,
+        },
+    ]));
+    _scope.previewHub?.publish(StepStatusSlice(
+      5,
+      state.rows.any((row) => row.isActive),
+      0,
+      source: 'p7',
+    ));
+  }
+
+  int? _asInt(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
+  }
+
+  bool _sameRows(List<VariantDraft> left, List<VariantDraft> right) =>
+      left.length == right.length &&
+      List.generate(left.length, (index) => left[index] == right[index]).every((same) => same);
+
+  bool _containsKey(List<VariantDraft> rows, String key) => rows.any((row) => row.key == key);
+
+  @override
+  Future<void> close() async {
+    final preview = _previewSubscription;
+    final events = _eventsSubscription;
+    _previewSubscription = null;
+    _eventsSubscription = null;
+    if (preview != null) await preview.cancel();
+    if (events != null) await events.cancel();
+    await super.close();
+  }
+}
