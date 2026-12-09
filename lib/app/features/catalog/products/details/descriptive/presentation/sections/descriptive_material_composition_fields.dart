@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -73,7 +75,7 @@ class _DescriptiveMaterialCompositionFieldsState
       children: [
         for (final id in materials) ...[
           AppText.raw(
-            widget.materialPicker.resolve(id)?.name ?? 'Material #$id',
+            widget.materialPicker.resolve(id)?.name ?? CommonKeys.noValue.tr(context: context),
             type: AppTextType.labelMedium,
           ),
           SizedBox(height: context.ui.spacing.xs),
@@ -101,7 +103,7 @@ class _DescriptiveMaterialCompositionFieldsState
         ],
         for (final id in fabrics) ...[
           AppText.raw(
-            widget.fabricPicker.resolve(id)?.name ?? 'Fabric type #$id',
+            widget.fabricPicker.resolve(id)?.name ?? CommonKeys.noValue.tr(context: context),
             type: AppTextType.labelMedium,
           ),
           AppSwitch(
