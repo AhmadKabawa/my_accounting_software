@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 
 class ColorImageGroup extends StatelessWidget {
   const ColorImageGroup({
+    super.key,
     required this.color,
     required this.section,
     required this.canManage,
