@@ -9,12 +9,12 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/care_type_presentation.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_care_instruction_link.dart';
-import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
@@ -202,20 +202,25 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
           if (canManage &&
               optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty)
-            SearchableDropdown<ProductTypeLinkOption>(
-              options: options,
+            CatalogEntityPickerField<int>(
+              options: [
+                for (final item in options)
+                  AppEntityOption<int>(
+                    value: item.id,
+                    label: item.name,
+                    code: item.code,
+                    isActive: item.isActive,
+                    data: item,
+                  ),
+              ],
+              label: ProductTypesKeys.addCareInstruction.tr(context: context),
               enabled: section.processingKeys.isEmpty,
-              labelKey: ProductTypesKeys.addCareInstruction,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => item.code,
-              value: null,
-              onChanged: (item) {
-                if (item != null) {
-                  cubit.addCareInstruction(careInstructionId: item.id);
+              clearable: false,
+              onChanged: (ids) {
+                if (ids.isNotEmpty) {
+                  cubit.addCareInstruction(careInstructionId: ids.first);
                 }
               },
-              mode: SearchableDropdownMode.panel,
-              clearable: false,
             ),
           if (canManage) ProductTypeCareInstructionsManageButton(cubit: cubit),
           if (optionState.status == ProductTypeSectionStatus.loaded &&
