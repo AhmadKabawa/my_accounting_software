@@ -149,6 +149,7 @@ class AppImage extends StatelessWidget {
   }) : _defaultWidth = null,
        _defaultHeight = AppComponentSize.cardHeight,
        _defaultBorderRadius = AppRadius.xl,
+       memoryBytes = null,
        shape = AppImageShape.rounded,
        borderRadius = null;
 
