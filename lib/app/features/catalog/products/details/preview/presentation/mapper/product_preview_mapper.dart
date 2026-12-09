@@ -230,8 +230,7 @@ abstract final class ProductPreviewMapper {
     ];
   }
 
-  static String? _asString(Object? value) =>
-      value == null ? null : value.toString();
+  static String? _asString(Object? value) => value?.toString();
 
   static int? _asInt(Object? value) =>
       value is int ? value : int.tryParse(value?.toString() ?? '');
