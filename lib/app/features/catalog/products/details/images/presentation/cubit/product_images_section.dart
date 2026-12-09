@@ -5,6 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_image_url_resolver.dart';
 import 'package:accounting_software/app/core/foundation/image/image_policy.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
