@@ -9,7 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_link_option_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/care_type_presentation.dart';
@@ -202,20 +202,12 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
           if (canManage &&
               optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty)
-            SearchableDropdown<ProductTypeLinkOption>(
+            ProductTypeLinkOptionPicker(
               options: options,
+              label: ProductTypesKeys.addCareInstruction,
               enabled: section.processingKeys.isEmpty,
-              labelKey: ProductTypesKeys.addCareInstruction,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => item.code,
-              value: null,
-              onChanged: (item) {
-                if (item != null) {
-                  cubit.addCareInstruction(careInstructionId: item.id);
-                }
-              },
-              mode: SearchableDropdownMode.panel,
-              clearable: false,
+              onSelected: (id) =>
+                  cubit.addCareInstruction(careInstructionId: id),
             ),
           if (canManage) ProductTypeCareInstructionsManageButton(cubit: cubit),
           if (optionState.status == ProductTypeSectionStatus.loaded &&
