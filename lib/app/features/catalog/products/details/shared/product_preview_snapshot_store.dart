@@ -12,6 +12,9 @@ class ProductPreviewSnapshotStore {
     _subscription = hub.stream.listen(
       (slice) {
         _latestSlices[slice.runtimeType] = slice;
+        if (slice is StepStatusSlice) {
+          _stepStatuses[slice.source ?? 'step:${slice.step}'] = slice;
+        }
         if (!_controller.isClosed) _controller.add(slice);
       },
       onDone: () {
@@ -24,12 +27,17 @@ class ProductPreviewSnapshotStore {
   final StreamController<ProductPreviewSlice> _controller =
       StreamController<ProductPreviewSlice>.broadcast();
   final Map<Type, ProductPreviewSlice> _latestSlices = {};
+  final Map<String, StepStatusSlice> _stepStatuses = {};
   StreamSubscription<ProductPreviewSlice>? _subscription;
   Future<void>? _closeFuture;
 
   Stream<ProductPreviewSlice> get stream => _controller.stream;
 
   T? latest<T extends ProductPreviewSlice>() => _latestSlices[T] as T?;
+
+  /// All latest step statuses, keyed by source or step, not just the last event.
+  List<StepStatusSlice> get stepStatuses =>
+      List.unmodifiable(_stepStatuses.values);
 
   Future<void> close() {
     final existing = _closeFuture;
