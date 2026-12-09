@@ -42,6 +42,10 @@ abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
   };
   Map<String, Object?>? _submitted;
   Future<void>? _loadFuture;
+
+  Map<String, Object?> _snapshot();
+  int? _int(Object? value);
+  String _string(Object? value);
 }
 
 class ProductDescriptiveSection extends _ProductDescriptiveSectionBase
