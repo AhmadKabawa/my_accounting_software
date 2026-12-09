@@ -62,7 +62,7 @@ The five visual stages follow UI Build Spec §10 and do not replace the six func
 4. `visualContent`: `details/images`.
 5. `review`: `review`.
 
-The first stage has navigation groups (`ProductStageGroup`): `identity` = 01.1/01.2; `description` = 01.3; `classification` = 01.4/01.8; `advanced` = 01.5/01.6. These are grouped content anchors, not extra routes, tabs, or Cubits. On the current implementation branch, 01.3 is the already-shipped ProductDescriptionBlock and is preserved; the separately registered classification block uses the new ID 01.8 to avoid replacing or modifying the description editor.
+The first stage has navigation groups (`ProductStageGroup`): `identity` = 01.1; `classification` = 01.2/01.4/01.8; `description` = 01.3; `attributes` = 01.5; `advanced` = 01.6; `productType` = 01.7. These are grouped content anchors, not extra routes, tabs, or Cubits. On the current implementation branch, 01.3 is the already-shipped ProductDescriptionBlock and is preserved; the separately registered classification block uses the new ID 01.8 to avoid replacing or modifying the description editor.
 
 ## ProductBlockSpec
 
