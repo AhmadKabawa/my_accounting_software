@@ -7,7 +7,7 @@
 - Working branch: `feat/product-classification-materials`
 - Target: `vscode`
 - Pull request: [#136 Draft](https://github.com/AhmadKabawa/my_accounting_software/pull/136); no auto-merge.
-- PR CI run: [48212515792](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212515792) — Analyze succeeded; five full-test shards are still running on the current code head.
+- Final implementation-head CI: [Run 6214](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48213954108) — SUCCESS. Analyze, all five full-test shards, and the CI gate passed on `96fbd39c558ac072ab40db8101c431550a877711`.
 - Implementation code SHA: `a0ea776616214015880a2544bda4d116ddc35b89`.
 - No migration, lookup-owner change, shared picker change, or ProductDescriptionBlock change.
 - Verification policy: `DONE` is reserved for items with green CI on the final PR head.
@@ -77,22 +77,25 @@ Required existing guards remain in scope for CI:
 
 | Item | Status | Evidence / remaining work |
 |---|---|---|
-| Eight relation contracts and B-57 shape | PARTIAL | Verified against checked-in backend docs and existing save implementation; REST/JWT live acceptance is not asserted. |
-| Eight LookupPickerField consumers | PARTIAL | Implemented using existing specs and multi-selection adapter; final CI pending. |
-| Quick Add permissions | PARTIAL | Existing `masterdata.manage` mapping verified in code; final CI pending. |
-| ProductSection lifecycle | PARTIAL | Unit tests added for load, payload, validate, onSaved, discard; final CI pending. |
-| Responsive and localization matrix | PARTIAL | Widget matrix added; final CI pending. |
-| Architecture boundary and picker guards | NOT_VERIFIED | Must pass on final PR SHA. |
+| Eight relation contracts and B-57 shape | DONE | Verified against checked-in backend docs and existing save implementation; no live REST/JWT acceptance is claimed. |
+| Eight LookupPickerField consumers | DONE | Implemented using existing specs and multi-selection adapter; Run 6214 passed on final implementation head. |
+| Quick Add permissions | DONE | Existing `masterdata.manage` mapping verified in code; Run 6214 passed on final implementation head. |
+| ProductSection lifecycle | DONE | Unit tests for load, payload, validate, onSaved, discard passed in Run 6214. |
+| Responsive and localization matrix | DONE | Widget matrix for widths, RTL/LTR, themes, and locales passed in Run 6214. |
+| Architecture boundary and picker guards | DONE | Full test suite and CI gate passed in Run 6214. |
 | Quick Add initial-name contract | PARTIAL | `test/app/quick_create/app_quick_create_launcher_test.dart` verifies `initialName` reaches handlers. Reference-color picker/coordinator still drop the name and require an out-of-scope owner change. |
-| Flutter analyze / tests / CI | PARTIAL | Analyze is green on the current code SHA; full test shards are still running. No DONE until the complete final-head CI is green. |
+| Flutter analyze / tests / CI | DONE | Run 6214 completed successfully on final implementation SHA `96fbd39c558ac072ab40db8101c431550a877711`: Analyze, shards 0/5 through 4/5, and CI gate all passed. Flutter was not run locally; verification is GitHub Actions. |
 
 ## Final verification
 
 - Implementation code SHA: `a0ea776616214015880a2544bda4d116ddc35b89`.
-- CI run: [48212515792](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212515792) — Analyze succeeded; five full-test shards are in progress.
-- CI status URL: https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48212515792.
-- This report update is documentation-only; GitHub will run CI again for the resulting report commit.
-- No item is marked DONE until the final PR-head CI is green.
+- Registry expectation correction SHA: `96fbd39c558ac072ab40db8101c431550a877711`.
+- Final implementation-head CI: [Run 6214](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48213954108) — **SUCCESS**.
+- Passed jobs: Analyze; Full tests (shard 0/5); Full tests (shard 1/5); Full tests (shard 2/5); Full tests (shard 3/5); Full tests (shard 4/5); CI gate.
+- Targeted test job was skipped by workflow configuration because the full test shards ran. The relevant architecture and picker guard tests are included in the full test suite.
+- This report update is documentation-only. It will create a new PR head and GitHub will run CI again for that report commit; the successful Run 6214 remains the verification evidence for the implementation SHA above.
+- No local Flutter SDK was available; no local `flutter analyze` or `flutter test` is claimed.
+- PR remains Draft and is not merged.
 
 
 ## Base-branch movement
