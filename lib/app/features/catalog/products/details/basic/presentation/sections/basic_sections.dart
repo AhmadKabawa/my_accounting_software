@@ -73,7 +73,6 @@ class BasicSections {
             : placement.categoryNames[placement.primaryCategoryId],
       ),
     );
-    );
     final basicMissing = identity.name.trim().isEmpty ? 1 : 0;
     final placementMissing = identity.productTypeId > 0 ? 0 : 1;
     scope.previewHub?.publish(
