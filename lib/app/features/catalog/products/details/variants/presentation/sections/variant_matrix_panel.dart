@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_models.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/domain/product_sku_generator.dart';
 import '../cubit/variant_draft.dart';
+import '../../domain/variant_unit_record.dart';
+import 'variant_matrix_unit_picker.dart';
 import '../localization/variants_keys.dart';
 
 class VariantMatrixPanel extends StatefulWidget {
@@ -13,7 +16,10 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.sizes,
     required this.rows,
     required this.modelCode,
+    required this.units,
+    required this.selectedUnitId,
     required this.enabled,
+    required this.onUnitChanged,
     required this.onSelectionChanged,
   });
 
@@ -21,7 +27,10 @@ class VariantMatrixPanel extends StatefulWidget {
   final List<VariantSizeOption> sizes;
   final List<VariantDraft> rows;
   final String modelCode;
+  final List<VariantUnitRecord> units;
+  final int? selectedUnitId;
   final bool enabled;
+  final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
   onSelectionChanged;
 
@@ -211,9 +220,21 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   @override
   Widget build(BuildContext context) {
     if (!_initialized) return const SizedBox.shrink();
-    return AppMatrixEditor(
-      controller: _controller,
-      layout: AppMatrixLayout.auto,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        VariantMatrixUnitPicker(
+          units: widget.units,
+          selectedUnitId: widget.selectedUnitId,
+          enabled: widget.enabled,
+          onChanged: widget.onUnitChanged,
+        ),
+        SizedBox(height: context.ui.spacing.md),
+        AppMatrixEditor(
+          controller: _controller,
+          layout: AppMatrixLayout.auto,
+        ),
+      ],
     );
   }
 }
