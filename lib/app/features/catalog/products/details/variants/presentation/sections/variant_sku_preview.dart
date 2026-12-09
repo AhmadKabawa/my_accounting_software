@@ -10,7 +10,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_empty_stat
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import '../../domain/variants_repository.dart';
@@ -79,7 +78,6 @@ class _VariantsContentState extends State<_VariantsContent> {
 
       final rows = state.rows;
       final canManage = widget.canManage;
-      final isMobile = ScreenEngine.isMobile(context);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
