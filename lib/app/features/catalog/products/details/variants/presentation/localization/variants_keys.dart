@@ -20,6 +20,10 @@ enum ProductVariantsKeys implements AppKey {
   editVariant(ar: 'تعديل المتغير', en: 'Edit variant'),
   notSelected(ar: 'غير محدد', en: 'Not selected'),
   chooseColor(ar: 'اختر لون المنتج', en: 'Choose product color'),
+  editColorInMatrix(
+    ar: 'لتغيير اللون، عطّل هذه الخلية وفعّل الخلية المطلوبة في المصفوفة.',
+    en: 'To change color, disable this cell and enable the target cell in the matrix.',
+  ),
   chooseSize(ar: 'اختر المقاس', en: 'Choose size'),
   chooseUnit(ar: 'اختر وحدة البيع', en: 'Choose selling unit'),
   matrixDescription(ar: 'فعّل التركيبات المطلوبة من تقاطع ألوان المنتج ومقاساته. التركيبات المحفوظة مقفلة.', en: 'Enable the required combinations where product colors and sizes intersect. Saved combinations are locked.'),
