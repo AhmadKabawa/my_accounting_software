@@ -12,7 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 
 class ColorImageGroup extends StatelessWidget {
-  const _ColorImageGroup({
+  const ColorImageGroup({
     required this.color,
     required this.section,
     required this.canManage,
@@ -106,7 +106,7 @@ class ColorImageGroup extends StatelessWidget {
 }
 
 class ProductImageTile extends StatefulWidget {
-  const _ProductImageTile({
+  const ProductImageTile({
     super.key,
     required this.image,
     required this.section,
