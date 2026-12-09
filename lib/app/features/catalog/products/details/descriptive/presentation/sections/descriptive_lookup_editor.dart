@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
@@ -152,7 +153,7 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
               _pickers[kind]!.setSelected(ids.toSet());
             },
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.ui.spacing.md),
         ],
         if (widget.materialComposition)
           DescriptiveMaterialCompositionFields(
