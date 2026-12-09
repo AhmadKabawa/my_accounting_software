@@ -69,7 +69,7 @@ void main() {
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 500));
 
-            expect(find.text('Product variants'), findsOneWidget);
+            expect(find.text('Add variants explicitly from the selected product colors and sizes.'), findsOneWidget);
             expect(find.text('Add variant'), findsOneWidget);
             await tester.tap(find.text('Navy').first);
             await tester.pump();
