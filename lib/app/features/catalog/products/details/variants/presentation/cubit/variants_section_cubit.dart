@@ -305,14 +305,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void updateUnit(String rowKey, int? unitId) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
-    if (row.isProtected && row.unitId != null) return;
+    if (row.isProtected && _findBaseline(rowKey)?.unitId != null) return;
     _replace(rowKey, row.copyWith(unitId: unitId, clearUnitId: unitId == null));
   }
 
   void updateVariantName(String rowKey, String value) {
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return;
-    if (row.isProtected && row.variantName.trim().isNotEmpty) return;
+    if (row.isProtected && (_findBaseline(rowKey)?.variantName.trim().isNotEmpty ?? false)) return;
     _replace(rowKey, row.copyWith(variantName: value));
   }
 
