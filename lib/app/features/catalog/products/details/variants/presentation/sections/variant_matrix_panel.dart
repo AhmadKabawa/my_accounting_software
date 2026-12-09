@@ -67,9 +67,17 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   @override
   void didUpdateWidget(covariant VariantMatrixPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_initialized && oldWidget.rows != widget.rows) {
-      _syncRows();
+    if (!_initialized) return;
+    final axesChanged =
+        oldWidget.colors != widget.colors || oldWidget.sizes != widget.sizes;
+    if (axesChanged) {
+      _controller.removeListener(_onMatrixChanged);
+      _controller.dispose();
+      _controller = _buildController();
+      _controller.addListener(_onMatrixChanged);
+      return;
     }
+    if (oldWidget.rows != widget.rows) _syncRows();
   }
 
   void _syncRows() {
