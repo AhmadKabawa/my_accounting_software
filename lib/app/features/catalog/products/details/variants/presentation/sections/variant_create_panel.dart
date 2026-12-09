@@ -103,9 +103,6 @@ class _VariantCreatePanelState extends State<VariantCreatePanel> {
             for (final color in widget.state.colors) '${color.key}:${color.name}',
             '|',
             for (final size in widget.state.sizes) '${size.id}:${size.name}',
-            '|rows|',
-            for (final row in widget.state.rows)
-              '${row.key}:${row.productColorId}:${row.productColorTempId}:${row.sizeId}:${row.sku}:${row.isProtected}',
           ].join('|')),
           colors: widget.state.colors,
           sizes: widget.state.sizes,
