@@ -69,8 +69,8 @@ class _ProductPreviewColumnState extends State<ProductPreviewColumn> {
                           variant: AppButtonVariant.text,
                           expand: true,
                           icon: _expanded
-                              ? AppIcons.chevronUp
-                              : AppIcons.chevronDown,
+                              ? AppIcons.collapse
+                              : AppIcons.expand,
                           onPressed: () =>
                               setState(() => _expanded = !_expanded),
                         ),
@@ -96,7 +96,7 @@ class _ProductPreviewColumnState extends State<ProductPreviewColumn> {
 }
 
 Widget _buildBody(BuildContext context, ProductPreviewState state) {
-    switch (state.status) {
+  switch (state.status) {
       case ProductPreviewLoadStatus.loading:
         return AppCard(
           padding: AppSpacing.lg,
@@ -125,7 +125,6 @@ Widget _buildBody(BuildContext context, ProductPreviewState state) {
             : ProductPreviewCard(data);
     }
   }
-}
 
 class _MobilePreviewImage extends StatelessWidget {
   const _MobilePreviewImage({required this.data});
