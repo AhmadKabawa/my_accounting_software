@@ -205,6 +205,45 @@ void main() {
     expect(registry.section(ProductSectionKey.header), same(first));
   });
 
+  group('preview slice contracts', () {
+    test('VariantsPreviewSlice freezes each variant row and its collection', () {
+      final source = <String, Object?>{
+        'product_color_id': 12,
+        'product_color_temp_id': null,
+        'size_id': 4,
+        'variant_name': 'Navy / M',
+        'sku': 'TS01-NV-M',
+        'is_sku_manual': true,
+      };
+      final slice = VariantsPreviewSlice([source]);
+      source['sku'] = 'MUTATED';
+
+      expect(slice.values.single['sku'], 'TS01-NV-M');
+      expect(
+        () => slice.values.single['sku'] = 'CHANGED',
+        throwsUnsupportedError,
+      );
+      expect(() => slice.values.add({}), throwsUnsupportedError);
+    });
+
+    test('StepStatusSlice source is optional and retained when supplied', () {
+      const legacy = StepStatusSlice(3, true, 0);
+      const attributed = StepStatusSlice(
+        7,
+        false,
+        2,
+        source: 'p10',
+      );
+
+      expect(legacy.source, isNull);
+      expect(attributed.source, 'p10');
+      expect(attributed.step, 7);
+      expect(attributed.isComplete, isFalse);
+      expect(attributed.missingCount, 2);
+    });
+  });
+
+
   test(
     'preview hub and detail event bus publish typed slices/events',
     () async {

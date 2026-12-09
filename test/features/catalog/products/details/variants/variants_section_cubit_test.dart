@@ -1,0 +1,260 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+
+void main() {
+  test('creates explicit color/size rows with per-row generated SKU', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    expect(cubit.state.status, VariantsLoadStatus.ready);
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    cubit.selectColorForNew('temp:color-b');
+    cubit.selectSizeForNew(20);
+    expect(cubit.addSelectedVariant(), isTrue);
+    expect(cubit.state.rows.map((row) => row.sku), ['TS01-X-S', 'TS01-X-M']);
+    expect(cubit.state.rows.map((row) => row.productColorTempId), ['color-a', 'color-b']);
+    expect(cubit.state.rows.map((row) => row.sizeId), [10, 20]);
+    expect(cubit.validate(), isEmpty);
+    await fixture.close();
+  });
+
+  test('duplicate detection normalizes persisted color IDs with temp aliases', () async {
+    final fixture = await _Fixture.create();
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'id:7', 'id': 7, 'temp_id': 'color-a', 'name': 'Navy'},
+    ]));
+    await pumpEventQueue();
+
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('id:7');
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    expect(cubit.addSelectedVariant(), isFalse);
+
+    await fixture.close();
+  });
+
+  test('changing a size regenerates a non-manual row SKU', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    final row = cubit.state.rows.single;
+    cubit.updateSize(row.key, 20);
+    expect(cubit.state.rows.single.sku, 'TS01-X-M');
+    expect(cubit.state.rows.single.isSkuManual, isFalse);
+    await fixture.close();
+  });
+
+  test('manual override survives color and size changes', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    final key = cubit.state.rows.single.key;
+    cubit.updateSku(key, 'CUSTOM-001');
+    cubit.updateColor(key, 'temp:color-b');
+    cubit.updateSize(key, 20);
+    expect(cubit.state.rows.single.sku, 'CUSTOM-001');
+    expect(cubit.state.rows.single.isSkuManual, isTrue);
+    cubit.updateSku(key, '');
+    expect(cubit.state.rows.single.sku, 'TS01-X-M');
+    expect(cubit.state.rows.single.isSkuManual, isFalse);
+    await fixture.close();
+  });
+
+  test('clearing dimensions uses X and removing a new row is local only', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    final row = cubit.state.rows.single;
+    cubit.updateColor(row.key, null);
+    cubit.updateSize(row.key, null);
+    expect(cubit.state.rows.single.productColorId, isNull);
+    expect(cubit.state.rows.single.productColorTempId, isNull);
+    expect(cubit.state.rows.single.sizeId, isNull);
+    expect(cubit.state.rows.single.sku, 'TS01-X-X');
+    cubit.toggleActive(row.key);
+    expect(cubit.state.rows, isEmpty);
+    await fixture.close();
+  });
+
+  test('persisted rows fail closed and cannot be changed or removed', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 91, sku: 'SAVED-91', productColorId: 7, sizeId: 10),
+    ]);
+    final row = fixture.cubit.state.rows.single;
+    fixture.cubit.updateSku(row.key, 'CHANGED');
+    fixture.cubit.updateSize(row.key, 20);
+    fixture.cubit.updateColor(row.key, 'temp:color-b');
+    fixture.cubit.toggleActive(row.key);
+    expect(fixture.cubit.state.rows.single.sku, 'SAVED-91');
+    expect(fixture.cubit.state.rows.single.sizeId, 10);
+    expect(fixture.cubit.state.rows.single.productColorId, 7);
+    expect(fixture.cubit.state.rows.single.isActive, isTrue);
+    expect(fixture.cubit.state.rows.single.isProtected, isTrue);
+    await fixture.close();
+  });
+
+
+  test('setting a new default never mutates a protected persisted default', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 92, sku: 'DEFAULT-92', isDefault: true),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    final newRow = cubit.state.rows.last;
+
+    cubit.setDefault(newRow.key, true);
+
+    expect(cubit.state.rows.first.isDefault, isTrue);
+    expect(cubit.state.rows.last.isDefault, isFalse);
+    await fixture.close();
+  });
+
+  test('payload follows B-57 names and save maps temporary IDs', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    final key = cubit.state.rows.single.key;
+    cubit.updateVariantName(key, 'Navy / Small');
+    cubit.updateSku(key, 'TS01-NAVY-S');
+    final payload = cubit.buildPayload();
+    final rows = payload['variants']! as List<Map<String, Object?>>;
+    expect(rows, hasLength(1));
+    expect(rows.single.keys.toSet(), {
+      'temp_id', 'product_color_temp_id', 'size_id', 'sku',
+      'variant_name', 'is_active', 'is_default',
+    });
+    expect(rows.single, isNot(contains('variant_key')));
+    expect(rows.single['product_color_temp_id'], 'color-a');
+    expect(rows.single['size_id'], 10);
+    expect(rows.single['sku'], 'TS01-NAVY-S');
+    expect(rows.single['variant_name'], 'Navy / Small');
+    final tempId = cubit.state.rows.single.tempId!;
+    cubit.onSaved(
+      _saveResult(variantIds: {tempId: 501}, colorIds: {'color-a': 77}),
+      submittedPayload: payload,
+    );
+    final saved = cubit.state.rows.single;
+    expect(saved.id, 501);
+    expect(saved.tempId, isNull);
+    expect(saved.productColorId, 77);
+    expect(saved.productColorTempId, isNull);
+    expect(saved.isProtected, isTrue);
+    expect(cubit.isDirty, isFalse);
+    await fixture.close();
+  });
+
+  test('preview and P7 step status publish after each row mutation', () async {
+    final fixture = await _Fixture.create();
+    final published = <ProductPreviewSlice>[];
+    final subscription = fixture.hub.stream.listen(published.add);
+    fixture.cubit.selectSizeForNew(10);
+    fixture.cubit.addSelectedVariant();
+    await pumpEventQueue();
+    expect(published.whereType<VariantsPreviewSlice>().last.values, hasLength(1));
+    final step = published.whereType<StepStatusSlice>().lastWhere((item) => item.source == 'p7');
+    expect(step.step, 5);
+    expect(step.isComplete, isTrue);
+    fixture.cubit.discard();
+    expect(fixture.cubit.state.rows, isEmpty);
+    expect(fixture.cubit.isDirty, isFalse);
+    await subscription.cancel();
+    await fixture.close();
+  });
+
+  test('duplicate active SKUs are rejected before B-57', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    cubit.selectColorForNew('temp:color-a');
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    expect(cubit.validate(), hasLength(1));
+    expect(cubit.validate().single.messageKey, ProductVariantsKeys.duplicateSku);
+    await fixture.close();
+  });
+}
+
+class _Fixture {
+  _Fixture(this.hub, this.snapshots, this.cubit);
+  final ProductPreviewHub hub;
+  final ProductPreviewSnapshotStore snapshots;
+  final VariantsSectionCubit cubit;
+
+  static Future<_Fixture> create({List<ProductVariantRecord> records = const []}) async {
+    final hub = ProductPreviewHub();
+    final snapshots = ProductPreviewSnapshotStore(hub);
+    hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
+    hub.publish(ColorsPreviewSlice([
+      {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Navy'},
+      {'key': 'temp:color-b', 'temp_id': 'color-b', 'name': 'Olive'},
+    ]));
+    hub.publish(SizesPreviewSlice([
+      {'size_id': 10, 'name': 'Small', 'code': 'S'},
+      {'size_id': 20, 'name': 'Medium', 'code': 'M'},
+    ]));
+    await pumpEventQueue();
+    final scope = ProductDetailsScope(
+      productId: 7,
+      readOnly: false,
+      canManage: true,
+      registry: ProductDraftRegistry(),
+      previewHub: hub,
+    );
+    final cubit = VariantsSectionCubit(
+      productId: 7,
+      repository: _VariantsRepository(records),
+      scope: scope,
+      previewSnapshots: snapshots,
+    );
+    await cubit.load();
+    return _Fixture(hub, snapshots, cubit);
+  }
+
+  Future<void> close() async {
+    await cubit.close();
+    await snapshots.close();
+    await hub.close();
+  }
+}
+
+class _VariantsRepository implements VariantsRepository {
+  const _VariantsRepository(this.records);
+  final List<ProductVariantRecord> records;
+  @override
+  Future<Either<Failure, List<ProductVariantRecord>>> load(int productId) async => Right(records);
+}
+
+ProductDefinitionSaveResult _saveResult({
+  Map<String, int> variantIds = const {},
+  Map<String, int> colorIds = const {},
+}) => ProductDefinitionSaveResult(
+  productId: 7,
+  updatedAt: DateTime.utc(2026, 12, 8),
+  colorIdMap: colorIds,
+  variantIdMap: variantIds,
+  barcodeIdMap: const {},
+  generatedBarcodeMap: const {},
+  productImageIdMap: const {},
+  colorImageIdMap: const {},
+  appliedSections: const ['variants'],
+  storageCleanupPaths: const [],
+);
