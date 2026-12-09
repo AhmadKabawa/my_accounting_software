@@ -58,3 +58,27 @@ DATA_MODEL source/version: `docs/backend/DATA_MODEL.md` on `vscode`; product dec
 - Sort: name and created_at; page sizes: 10, 25, 50, 100.
 - No list statistics, no writes, no bulk actions, and no create/edit/delete actions in this step.
 - No fields are silently synthesized; nullable relations display the localized unavailable value.
+
+
+## CAT-02 descriptive associations — P9 coverage update
+
+The product editor uses the existing multi-value lookup contracts and the existing B-57 `descriptive` payload. Each association is stored in its own product link table; no lookup table or schema is changed.
+
+| Product field | Selection | Persisted association | B-57 key | Quick Add permission |
+|---|---|---|---|---|
+| Age groups | multiple | `product_age_groups.age_group_id` | `descriptive.age_groups` | `masterdata.manage` |
+| Seasons | multiple | `product_seasons.season_id` | `descriptive.seasons` | `masterdata.manage` |
+| Collections | multiple | `product_collections.collection_id` | `descriptive.collections` | `masterdata.manage` |
+| Sports | multiple | `product_sports.sport_id` | `descriptive.sports` | `masterdata.manage` |
+| Tags | multiple | `product_tags.tag_id` | `descriptive.tags` | `masterdata.manage` |
+| Materials | multiple | `product_materials.material_id` + `percentage` + `is_primary` | `descriptive.materials` | `masterdata.manage` |
+| Fabric types | multiple | `product_fabrics.fabric_type_id` + `is_primary` + `notes` | `descriptive.fabrics` | `masterdata.manage` |
+| Care instructions | multiple | `product_care_instructions.care_instruction_id` + `sort_order` + `notes` | `descriptive.care_instructions` | `masterdata.manage` |
+
+The eight existing `LookupFieldSpecs.*` are reused. Their current selection-mode default is single, so the descriptive consumer adapts each spec with `copyWith(selectionMode: multi)` to match the documented many-to-many product relations; the shared specs and shared picker implementation remain untouched.
+
+Product editing is independently gated by `catalog.manage` through `ProductDetailsScope.readOnly`. Quick Add is exposed only when the server-backed `AccessCubit` also grants `masterdata.manage`; `QuickCreatePermissions` maps all eight corresponding `QuickCreateKind` values to that permission. The backend B-57 remains the write authorization boundary.
+
+Materials composition follows the explicit schema contract: `percentage numeric(8,4)`, `percentage > 0 AND percentage <= 100`, one optional primary material per product, and the deferred `check_materials_total()` trigger. The documented trigger permits a total of 0 or 100; with one or more selected materials, the editor validates complete positive percentages totalling 100. Empty materials remain valid. No primary material is required. Fabric primary is optional and follows the existing one-primary index. No migration or RPC change is introduced.
+
+Verification status for this branch is recorded in `docs/implementation/PRODUCT_CLASSIFICATION_MATERIALS_REPORT.md`; no item is marked DONE before the final PR-head CI is green.
