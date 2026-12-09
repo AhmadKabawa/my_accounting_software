@@ -34,9 +34,9 @@ void main() {
             hub.publish(SizesPreviewSlice([
               {'size_id': 10, 'name': 'Small', 'code': 'S'},
             ]));
-            debugPrint('P7R before preview pump $width $direction');
-            await pumpEventQueue();
-            debugPrint('P7R after preview pump $width $direction');
+            // Flush the hub's broadcast events without waiting for the stream
+            // to become idle (the snapshot subscription is intentionally open).
+            await tester.pump();
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
