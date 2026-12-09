@@ -6,7 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_upload_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_batch_picker.dart';
 import '../images/image_test_fakes.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -57,7 +57,7 @@ void main() {
 
             expect(find.byType(ImagesBlock), findsOneWidget);
             expect(find.byType(ReviewBlock), findsOneWidget);
-            expect(find.byType(AppImageUploadField), findsNothing);
+            expect(find.byType(AppImageBatchPicker), findsNothing);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
             await tester.pump();
@@ -115,7 +115,7 @@ void main() {
       find.text('Save the product first to add images for this color.'),
       findsOneWidget,
     );
-    // The only upload field is for product images; no color upload control
+    // The only batch picker is for product images; no color picker
     // is rendered for a temp color.
     expect(find.byType(AppImageUploadField), findsOneWidget);
     expect(tester.takeException(), isNull);
