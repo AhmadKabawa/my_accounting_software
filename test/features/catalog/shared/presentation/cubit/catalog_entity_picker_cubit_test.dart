@@ -4,7 +4,7 @@ import 'package:accounting_software/app/features/catalog/shared/presentation/cub
 
 void main() {
   group('CatalogEntityPickerCubit', () {
-    test('stores bounded options and selected values without lookup kinds', () {
+    test('stores bounded options and selected values without lookup kinds', () async {
       final cubit = CatalogEntityPickerCubit<int>(
         options: const [
           AppEntityOption<int>(value: 1, label: 'Cotton'),
@@ -15,10 +15,10 @@ void main() {
 
       expect(cubit.state.options.map((option) => option.value), [1, 2]);
       expect(cubit.state.selected, {2});
-      cubit.close();
+      await cubit.close();
     });
 
-    test('replaces options while retaining selected values', () {
+    test('replaces options while retaining selected values', () async {
       final cubit = CatalogEntityPickerCubit<int>(
         options: const [AppEntityOption<int>(value: 1, label: 'Cotton')],
         selected: const {1},
@@ -33,10 +33,10 @@ void main() {
 
       expect(cubit.state.options.map((option) => option.value), [1, 3]);
       expect(cubit.state.selected, {1});
-      cubit.close();
+      await cubit.close();
     });
 
-    test('updates selected values independently from the option source', () {
+    test('updates selected values independently from the option source', () async {
       final cubit = CatalogEntityPickerCubit<int>(
         options: const [AppEntityOption<int>(value: 4, label: 'Silk')],
       );
@@ -45,7 +45,7 @@ void main() {
 
       expect(cubit.state.options.single.value, 4);
       expect(cubit.state.selected, {4});
-      cubit.close();
+      await cubit.close();
     });
   });
 }
