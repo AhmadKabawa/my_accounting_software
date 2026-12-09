@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -16,16 +17,12 @@ class ProductColorImagesPanel extends StatelessWidget {
     required this.section,
     required this.canManage,
     required this.loadedColorIds,
-    required this.addRevisions,
-    required this.onAdded,
   });
 
   final List<Map<String, Object?>> colors;
   final ProductColorImagesSection section;
   final bool canManage;
   final List<int> loadedColorIds;
-  final Map<int, int> addRevisions;
-  final ValueChanged<int> onAdded;
 
   @override
   Widget build(BuildContext context) {
@@ -61,32 +58,18 @@ class ProductColorImagesPanel extends StatelessWidget {
       );
     }
     if (colors.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (section.cleanupFailed) ...[
-            const InlineBanner(
-              messageKey: ProductImagesKeys.cleanupFailed,
-              variant: InlineBannerVariant.error,
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(
-                ProductImagesKeys.retryCleanup,
-                variant: AppButtonVariant.text,
-                onPressed: section.retryPendingCleanup,
-              ),
-            ),
-          ],
-          const AppEmptyState(
-            icon: AppIcons.brokenImage,
-            titleKey: ProductImagesKeys.noSavedColors,
-            descriptionKey: ProductImagesKeys.saveProductFirst,
-            compact: true,
-          ),
-        ],
+      return const AppEmptyState(
+        icon: AppIcons.brokenImage,
+        titleKey: ProductImagesKeys.noSavedColors,
+        descriptionKey: ProductImagesKeys.saveProductFirst,
+        compact: true,
       );
     }
+
+    final colorsWithImages = persisted.where((color) {
+      final id = color['id'];
+      return section.visibleImages.any((image) => image.productColorId == id);
+    }).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,13 +89,29 @@ class ProductColorImagesPanel extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.sm.of(context)),
         ],
+        AppCard(
+          padding: AppSpacing.md,
+          child: Row(
+            children: [
+              Expanded(
+                child: AppText(
+                  ProductImagesKeys.colorCoverage,
+                  type: AppTextType.titleSmall,
+                ),
+              ),
+              AppText.raw(
+                '$colorsWithImages / ${persisted.length}',
+                type: AppTextType.titleSmall,
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacing.md.of(context)),
         for (final color in persisted) ...[
           ColorImageGroup(
             color: color,
             section: section,
             canManage: canManage,
-            addRevision: addRevisions[_asInt(color['id'])] ?? 0,
-            onAdded: onAdded,
           ),
           SizedBox(height: AppSpacing.md.of(context)),
         ],
@@ -135,7 +134,4 @@ class ProductColorImagesPanel extends StatelessWidget {
       ],
     );
   }
-
-  int _asInt(Object? value) =>
-      value is int ? value : int.tryParse(value?.toString() ?? '') ?? 0;
 }
