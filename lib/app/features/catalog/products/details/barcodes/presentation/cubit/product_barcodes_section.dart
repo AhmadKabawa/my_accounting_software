@@ -110,7 +110,16 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
           },
       ]),
     );
+    _previewHub?.publish(
+      StepStatusSlice(
+        6,
+        entries.any((entry) => entry.isActive),
+        0,
+        source: 'p8',
+      ),
+    );
   }
+
   bool loading = true;
   bool failed = false;
   List<ProductBarcodeVariant> variants = const [];
