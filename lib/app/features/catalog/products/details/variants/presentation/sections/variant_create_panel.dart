@@ -47,6 +47,9 @@ class VariantCreatePanel extends StatelessWidget {
             for (final color in state.colors) '${color.key}:${color.name}',
             '|',
             for (final size in state.sizes) '${size.id}:${size.name}',
+            '|rows|',
+            for (final row in state.rows)
+              '${row.key}:${row.productColorId}:${row.productColorTempId}:${row.sizeId}:${row.sku}:${row.isProtected}',
           ].join('|')),
           colors: state.colors,
           sizes: state.sizes,
