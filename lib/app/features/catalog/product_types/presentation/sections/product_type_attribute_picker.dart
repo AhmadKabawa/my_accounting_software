@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/dialogs/attribute_editor_launcher.dart';
+import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
@@ -25,6 +26,19 @@ class ProductTypeAttributePicker extends StatelessWidget {
   final ProductTypeDetailsCubit cubit;
   final bool enabled;
   final ValueChanged<int> onSelected;
+
+  String _dataTypeLabel(BuildContext context, String type) {
+    final key = switch (type) {
+      'text' => AttributesKeys.text,
+      'number' => AttributesKeys.number,
+      'boolean' => AttributesKeys.boolean,
+      'date' => AttributesKeys.date,
+      'json' => AttributesKeys.json,
+      'option' => AttributesKeys.option,
+      _ => null,
+    };
+    return key?.tr(context: context) ?? type;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +75,7 @@ class ProductTypeAttributePicker extends StatelessWidget {
               for (final type in dataTypes)
                 AppEntityFilterValue<int>(
                   id: type,
-                  label: type,
+                  label: _dataTypeLabel(context, type),
                   matches: (option) =>
                       (option.data as ProductTypeLinkOption?)?.detail == type,
                 ),
@@ -71,7 +85,7 @@ class ProductTypeAttributePicker extends StatelessWidget {
       sorts: [
         AppEntitySort<int>(
           id: 'name',
-          label: ProductTypesKeys.attributes.tr(context: context),
+          label: ProductTypesKeys.sortByName.tr(context: context),
           compare: (a, b) => a.label.compareTo(b.label),
         ),
         AppEntitySort<int>(
