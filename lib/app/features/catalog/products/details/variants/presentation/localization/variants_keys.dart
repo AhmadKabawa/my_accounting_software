@@ -2,6 +2,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductVariantsKeys implements AppKey {
   variantsTitle(ar: 'متغيرات المنتج', en: 'Product variants'),
+  editVariant(ar: 'تعديل المتغير', en: 'Edit variant'),
+  doneEditing(ar: 'تم', en: 'Done'),
+  closeEditor(ar: 'إغلاق المحرر', en: 'Close editor'),
+  variantNotFound(ar: 'لم يعد هذا المتغير متاحاً.', en: 'This variant is no longer available.'),
   variantsDescription(
     ar: 'أنشئ المتغيرات صراحةً من ألوان المنتج ومقاساته المحددة.',
     en: 'Add variants explicitly from the selected product colors and sizes.',
