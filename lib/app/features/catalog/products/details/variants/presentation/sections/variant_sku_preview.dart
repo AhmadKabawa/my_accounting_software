@@ -17,7 +17,7 @@ import '../cubit/variant_draft.dart';
 import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
-import 'variant_create_panel.dart';
+import 'variant_matrix_panel.dart';
 import 'variant_row_card.dart';
 
 class VariantsBlock extends StatelessWidget {
@@ -82,7 +82,17 @@ class _VariantsContentState extends State<_VariantsContent> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText(ProductVariantsKeys.variantsDescription, type: AppTextType.bodyMedium),
-          if (canManage) VariantCreatePanel(state: state, cubit: widget.cubit, enabled: canManage),
+          VariantMatrixPanel(
+            colors: state.colors,
+            sizes: state.sizes,
+            rows: rows,
+            modelCode: state.modelCode,
+            units: state.units,
+            selectedUnitId: state.selectedUnitId,
+            enabled: canManage,
+            onUnitChanged: widget.cubit.selectUnitForNew,
+            onSelectionChanged: widget.cubit.syncMatrixSelection,
+          ),
           AppDataView<VariantDraft>(
             rows: rows,
             rowId: (row) => row.key,
