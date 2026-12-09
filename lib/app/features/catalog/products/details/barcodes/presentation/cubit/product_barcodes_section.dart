@@ -177,6 +177,12 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     notifyListeners();
   }
 
+  void markInvalidFactoryDraft(bool invalid) {
+    if (hasInvalidFactoryDraft == invalid) return;
+    hasInvalidFactoryDraft = invalid;
+    notifyListeners();
+  }
+
   bool addFactoryBarcode({
     required int variantId,
     required String barcode,
@@ -186,11 +192,10 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final normalized = barcode.trim();
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
     if (!BarcodeFormat.hasValidCheckDigit(normalized)) {
-      hasInvalidFactoryDraft = true;
-      notifyListeners();
+      markInvalidFactoryDraft(true);
       return false;
     }
-    hasInvalidFactoryDraft = false;
+    markInvalidFactoryDraft(false);
     final hasActivePrimary = entries.any(
       (item) =>
           item.variantId == variantId && item.isActive && item.isPrimary,
