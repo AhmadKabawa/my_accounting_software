@@ -37,7 +37,10 @@ void main() {
               {'size_id': 10, 'name': 'Small', 'code': 'S'},
               {'size_id': 20, 'name': 'Medium', 'code': 'M'},
             ]));
-            await pumpEventQueue();
+            // Let the hub's asynchronous broadcast deliver its three snapshots.
+            // pumpEventQueue can wait indefinitely while the test binding has
+            // pending frame work; a single event-loop turn is sufficient here.
+            await Future<void>.delayed(Duration.zero);
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: true,
