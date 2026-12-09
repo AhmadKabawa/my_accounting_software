@@ -162,6 +162,7 @@ enum ProductTypesKeys implements AppKey {
   detailSubtitle(ar: '{name} · {code}', en: '{name} · {code}'),
   addSizeGroup(ar: 'ربط مجموعة مقاسات', en: 'Link size group'),
   addAttribute(ar: 'ربط خاصية', en: 'Link attribute'),
+  quickAddAttribute(ar: 'إضافة خاصية جديدة', en: 'Add a new attribute'),
   manageAttributes(
     ar: 'إدارة الخصائص وإضافة خاصية جديدة',
     en: 'Manage attributes and add a new one',
