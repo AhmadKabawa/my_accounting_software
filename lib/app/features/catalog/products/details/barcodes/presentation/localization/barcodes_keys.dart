@@ -22,8 +22,8 @@ enum ProductBarcodesKeys implements AppKey {
     en: 'Generate internal for all empty variants',
   ),
   bulkInternalRequested(
-    ar: 'تم تجهيز توليد داخلي لـ {count} متغير عند حفظ المنتج.',
-    en: 'Internal barcode generation queued for {count} variants on save.',
+    ar: 'تم تعيين باركود داخلي لـ {count} متغير.',
+    en: 'An internal barcode was assigned to {count} variants.',
   ),
   bulkNoEmptyVariants(
     ar: 'لا توجد متغيرات فارغة تحتاج إلى باركود داخلي.',
