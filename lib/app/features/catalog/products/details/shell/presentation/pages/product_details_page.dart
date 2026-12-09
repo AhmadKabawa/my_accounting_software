@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
@@ -15,7 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/service
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_body.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_unsaved_changes_handler.dart';
@@ -210,43 +209,25 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       isMounted: () => mounted,
     );
 
-    return BlocBuilder<
-      ProductDraftCoordinatorCubit,
-      ProductDraftCoordinatorState
-    >(
-      bloc: _coordinator,
-      builder: (context, _) =>
-          RepositoryProvider<ProductPreviewSnapshotStore>.value(
-            value: _runtime.previewSnapshots,
-            child: RepositoryProvider<ProductPreviewHub>.value(
-              value: _runtime.previewHub,
-              child: ProductDetailsPageContent(
-                summary: summary,
-                location: location,
-                stage: stage,
-                blocks: blocks,
-                stageBlocks: stageBlocks,
-                scope: _scope,
-                coordinator: _coordinator,
-                dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
-                  _registry,
-                ),
-                anchorKeys: _anchorKeys,
-                onNavigate: (value) =>
-                    ProductDetailsNavigationMapper.navigate(context, value),
-                locationForStage:
-                    ProductDetailsNavigationMapper.locationForStage,
-                groupFor: ProductDetailsNavigationMapper.groupFor,
-                onSave: _coordinator.save,
-                onDiscard: _coordinator.discard,
-                onReloadConflict: _reloadAfterConflict,
-                onNavigateToIssue: (key) =>
-                    ProductDetailsNavigationMapper.navigate(
-                      context,
-                      ProductDetailsNavigationMapper.locationForIssue(key),
-                    ),
-              ),
-            ),
+    return ProductDetailsPageBody(
+      summary: summary,
+      location: location,
+      stage: stage,
+      blocks: blocks,
+      stageBlocks: stageBlocks,
+      scope: _scope,
+      coordinator: _coordinator,
+      runtime: _runtime,
+      anchorKeys: _anchorKeys,
+      onNavigate: (value) =>
+          ProductDetailsNavigationMapper.navigate(context, value),
+      onSave: _coordinator.save,
+      onDiscard: _coordinator.discard,
+      onReloadConflict: _reloadAfterConflict,
+      onNavigateToIssue: (key) =>
+          ProductDetailsNavigationMapper.navigate(
+            context,
+            ProductDetailsNavigationMapper.locationForIssue(key),
           ),
     );
   }
