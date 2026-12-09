@@ -149,6 +149,7 @@ void main() {
 
     expect(section.primaryOf(6), isNull);
     expect(section.hasInvalidDraft, isTrue);
+    expect(section.isDirty, isTrue);
     expect(section.validate(), isNotEmpty);
 
     binding.controller.setCell(_layer, _key('11', '22'), _validB);
