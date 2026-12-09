@@ -92,6 +92,23 @@ void main() {
     await fixture.close();
   });
 
+
+  test('setting a new default never mutates a protected persisted default', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 92, sku: 'DEFAULT-92', isDefault: true),
+    ]);
+    final cubit = fixture.cubit;
+    cubit.selectSizeForNew(10);
+    cubit.addSelectedVariant();
+    final newRow = cubit.state.rows.last;
+
+    cubit.setDefault(newRow.key, true);
+
+    expect(cubit.state.rows.first.isDefault, isTrue);
+    expect(cubit.state.rows.last.isDefault, isFalse);
+    await fixture.close();
+  });
+
   test('payload follows B-57 names and save maps temporary IDs', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
@@ -123,6 +140,7 @@ void main() {
     expect(saved.tempId, isNull);
     expect(saved.productColorId, 77);
     expect(saved.productColorTempId, isNull);
+    expect(saved.isProtected, isTrue);
     expect(cubit.isDirty, isFalse);
     await fixture.close();
   });

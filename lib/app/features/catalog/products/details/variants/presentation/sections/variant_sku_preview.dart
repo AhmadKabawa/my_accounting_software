@@ -126,6 +126,22 @@ class _VariantsContentState extends State<_VariantsContent> {
                     : AppText.raw(_sizeName(state, row)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.manualOverride,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => AppText(
+                  row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku,
+                  type: AppTextType.bodySmall,
+                ),
+              ),
+              DataTableColumn<VariantDraft>(
+                labelKey: ProductVariantsKeys.defaultVariant,
+                priority: DataTableColumnPriority.secondary,
+                cellBuilder: (context, row) => AppText(
+                  row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected,
+                  type: AppTextType.bodySmall,
+                ),
+              ),
+              DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.activeVariant,
                 priority: DataTableColumnPriority.secondary,
                 cellBuilder: (context, row) => AppText(
