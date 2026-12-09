@@ -210,7 +210,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
             : constraints.maxWidth >= 600
                 ? 2
                 : 1;
-        final gap = 16.0;
+        final gap = AppSpacing.md.of(context);
         final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
         return Wrap(
           spacing: gap,
