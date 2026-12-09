@@ -1,4 +1,4 @@
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/mapper/product_preview_image_url.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
@@ -196,41 +196,12 @@ abstract final class ProductPreviewMapper {
     return List.unmodifiable([
       for (final row in sorted)
         ProductPreviewImage(
-          url: publicImageUrl(row['image_url']),
+          url: ProductPreviewImageUrl.resolve(row['image_url']),
           altText: _asString(row['alt_text']),
           type: ProductPreviewImageType.parse(_asString(row['image_type'])),
           isPrimary: row['is_primary'] == true,
         ),
     ]);
-  }
-
-  /// Resolves the product-images bucket path without changing existing URLs.
-  static String? publicImageUrl(Object? raw) {
-    final value = _asString(raw)?.trim();
-    if (value == null || value.isEmpty) return null;
-    final parsed = Uri.tryParse(value);
-    if (parsed != null && parsed.hasScheme) {
-      if ((parsed.scheme == 'https' || parsed.scheme == 'http') &&
-          parsed.hasAuthority) {
-        return value;
-      }
-      return null;
-    }
-    const publicMarker = '/storage/v1/object/public/product-images/';
-    final path = value.startsWith(publicMarker)
-        ? value.substring(publicMarker.length)
-        : value;
-    final segments = path.split('/');
-    if (segments.length < 2 ||
-        (segments.first != 'products' && segments.first != 'colors') ||
-        segments.any((segment) =>
-            segment.isEmpty || segment == '.' || segment == '..')) {
-      return null;
-    }
-    final encodedPath = segments.map(Uri.encodeComponent).join('/');
-    return Uri.parse(AppConfig.baseUrl)
-        .resolve('/storage/v1/object/public/product-images/$encodedPath')
-        .toString();
   }
 
   static String? _colorKey(Map<String, Object?> row) {
