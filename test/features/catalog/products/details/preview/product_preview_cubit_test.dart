@@ -38,12 +38,6 @@ void main() {
   });
 
   test('starts from page summary and reacts to each newly published slice', () async {
-    hub.publish(IdentityPreviewSlice({
-      'name': '',
-      'model_code': null,
-      'brand_name': null,
-    }));
-    await pumpEventQueue();
     final cubit = ProductPreviewCubit(
       params: ProductPreviewCubitParams(
         snapshots: snapshots,
