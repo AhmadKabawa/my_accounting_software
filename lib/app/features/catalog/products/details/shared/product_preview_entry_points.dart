@@ -14,7 +14,7 @@ typedef ProductPreviewScopeBuilder = Widget Function({
   String? brandName,
   int? fallbackVariantCount,
   String? primaryImagePath,
-  bool primaryImageIsPrimary,
+  bool primaryImageIsPrimary = false,
   required ProductPreviewSnapshotStore snapshots,
   required ProductPreviewHub hub,
   required Widget child,
