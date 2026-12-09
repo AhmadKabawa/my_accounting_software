@@ -192,7 +192,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         final scope = widget.scope!;
         return BarcodesBlockContent(
           section: section,
-          readOnly: scope.readOnly,
+          readOnly: scope.readOnly || !scope.canManage,
           hasUnsavedVariants: _hasUnsavedVariantChanges ||
               _variantsAreDirty(scope),
           duplicateFactory: _duplicateFactory,
