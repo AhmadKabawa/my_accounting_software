@@ -26,18 +26,12 @@ class ProductImagesPanel extends StatefulWidget {
     required this.colorSection,
     required this.colors,
     required this.canManage,
-    required this.addRevision,
-    required this.onAdded,
-    required this.onColorAdded,
   });
 
   final ProductImagesSection section;
   final ProductColorImagesSection colorSection;
   final List<Map<String, Object?>> colors;
   final bool canManage;
-  final int addRevision;
-  final VoidCallback onAdded;
-  final ValueChanged<int> onColorAdded;
 
   @override
   State<ProductImagesPanel> createState() => _ProductImagesPanelState();
@@ -116,11 +110,6 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
         final added = target.images.last;
         target.updateImageType(added, queued.imageType);
         setState(() => _queue.remove(queued));
-        if (isColorImage) {
-          widget.onColorAdded(queued.colorId!);
-        } else {
-          widget.onAdded();
-        }
       },
     );
   }
