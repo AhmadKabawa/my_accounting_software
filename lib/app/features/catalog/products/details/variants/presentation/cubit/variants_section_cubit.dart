@@ -126,7 +126,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       options.add(VariantColorOption(key: key, name: name, id: id, tempId: tempId));
     }
     final selected = state.selectedColorKey;
-    final nextRows = state.rows.where((row) =>
+    final previousRows = state.rows;
+    final nextRows = previousRows.where((row) =>
       row.isProtected || row.productColorId == null && row.productColorTempId == null ||
       options.any((option) =>
         row.productColorId != null && option.id == row.productColorId ||
@@ -138,7 +139,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       rows: List.unmodifiable(nextRows),
       clearSelectedColor: selected != null && !options.any((option) => option.key == selected),
     ));
-    if (!_sameRows(nextRows, state.rows)) _publish();
+    if (!_sameRows(nextRows, previousRows)) _publish();
   }
 
   void _syncSizes(SizesPreviewSlice? slice) {
@@ -151,7 +152,8 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       options.add(VariantSizeOption(id: id, name: name, code: size['code'] is String ? size['code'] as String : null));
     }
     final selected = state.selectedSizeId;
-    final nextRows = state.rows.where((row) =>
+    final previousRows = state.rows;
+    final nextRows = previousRows.where((row) =>
       row.isProtected || row.sizeId == null || options.any((option) => option.id == row.sizeId),
     ).toList(growable: false);
     emit(state.copyWith(
@@ -159,7 +161,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       rows: List.unmodifiable(nextRows),
       clearSelectedSize: selected != null && !options.any((option) => option.id == selected),
     ));
-    if (!_sameRows(nextRows, state.rows)) _publish();
+    if (!_sameRows(nextRows, previousRows)) _publish();
     _refreshGeneratedSkus();
   }
 
