@@ -91,7 +91,7 @@ void main() {
             options: _options,
             selected: const [1],
             label: 'Read only fabric',
-            enabled: false,
+            enabled: true,
             readOnly: true,
             onChanged: (_) {},
           ),
