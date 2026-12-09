@@ -117,7 +117,7 @@ void main() {
     );
     // The only batch picker is for product images; no color picker
     // is rendered for a temp color.
-    expect(find.byType(AppImageUploadField), findsOneWidget);
+    expect(find.byType(AppImageBatchPicker), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
