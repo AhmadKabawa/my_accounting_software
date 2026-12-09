@@ -13,7 +13,7 @@ class ProductPreviewSnapshotStore {
       (slice) {
         _latestSlices[slice.runtimeType] = slice;
         if (slice is StepStatusSlice) {
-          _stepStatuses[slice.source ?? 'step:${slice.step}'] = slice;
+          _stepStatuses['${slice.source ?? 'step'}:${slice.step}'] = slice;
         }
         if (!_controller.isClosed) _controller.add(slice);
       },
