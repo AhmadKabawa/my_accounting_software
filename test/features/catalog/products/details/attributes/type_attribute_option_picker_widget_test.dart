@@ -142,9 +142,8 @@ void main() {
     );
     expect(panel, findsOneWidget);
     final target = find.text('Option 30');
-    final scrollable = find
-        .descendant(of: panel, matching: find.byType(Scrollable))
-        .first;
+    final scrollable = find.byType(Scrollable).last;
+    expect(scrollable, findsOneWidget);
     await tester.scrollUntilVisible(
       target,
       120,
