@@ -5,8 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/widgets/product_status_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 
 /// Name, model code, status and the static classification facts.
 class ProductPreviewIdentity extends StatelessWidget {
@@ -39,7 +38,18 @@ class ProductPreviewIdentity extends StatelessWidget {
                     ),
             ),
             context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-            ProductStatusBadge(data.status),
+            AppBadge(
+              label: switch (data.status) {
+                ProductStatus.draft => ProductPreviewKeys.statusDraft,
+                ProductStatus.published => ProductPreviewKeys.statusPublished,
+                ProductStatus.archived => ProductPreviewKeys.statusArchived,
+              },
+              tone: switch (data.status) {
+                ProductStatus.draft => AppBadgeTone.warning,
+                ProductStatus.published => AppBadgeTone.success,
+                ProductStatus.archived => AppBadgeTone.neutral,
+              },
+            ),
           ],
         ),
         if (modelCode != null && modelCode.isNotEmpty) ...[
@@ -47,7 +57,7 @@ class ProductPreviewIdentity extends StatelessWidget {
           Directionality(
             textDirection: TextDirection.ltr,
             child: AppText.raw(
-              '${ProductsKeys.modelCode.tr(context: context)}: $modelCode',
+              '${ProductPreviewKeys.modelCode.tr(context: context)}: $modelCode',
               type: AppTextType.codeMono,
               color: context.ui.theme.colors.onSurfaceVariant,
             ),
@@ -57,19 +67,19 @@ class ProductPreviewIdentity extends StatelessWidget {
         if (data.brandName case final brand?)
           _FactRow(
             icon: AppIcons.brands,
-            label: ProductsKeys.brand,
+            label: ProductPreviewKeys.brand,
             value: brand,
           ),
         if (data.categoryName case final category?)
           _FactRow(
             icon: AppIcons.categories,
-            label: ProductsKeys.category,
+            label: ProductPreviewKeys.category,
             value: category,
           ),
         if (data.productTypeName case final type?)
           _FactRow(
             icon: AppIcons.productTypes,
-            label: ProductsKeys.productType,
+            label: ProductPreviewKeys.productType,
             value: type,
           ),
       ],

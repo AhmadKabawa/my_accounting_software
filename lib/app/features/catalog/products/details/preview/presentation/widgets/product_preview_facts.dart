@@ -102,7 +102,7 @@ class _Counter extends StatelessWidget {
   );
 }
 
-/// Price row. Visible only when [access] is visible; otherwise shows a lock.
+/// Reserves the row while prices are unfinished, then enforces [access].
 class ProductPreviewPriceRow extends StatelessWidget {
   const ProductPreviewPriceRow({
     super.key,
@@ -116,6 +116,14 @@ class ProductPreviewPriceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = context.ui.theme.colors.onSurfaceVariant;
+    final current = price;
+    if (current == null) {
+      return AppText(
+        ProductPreviewKeys.priceNotSet,
+        type: AppTextType.bodySmall,
+        color: muted,
+      );
+    }
     if (access == ProductPreviewPriceAccess.restricted) {
       return Row(
         children: [
@@ -129,14 +137,6 @@ class ProductPreviewPriceRow extends StatelessWidget {
             ),
           ),
         ],
-      );
-    }
-    final current = price;
-    if (current == null) {
-      return AppText(
-        ProductPreviewKeys.priceNotSet,
-        type: AppTextType.bodySmall,
-        color: muted,
       );
     }
     final to = current.to;

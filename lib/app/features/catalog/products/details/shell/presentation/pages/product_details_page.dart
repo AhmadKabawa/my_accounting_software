@@ -10,7 +10,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -206,39 +206,44 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       ProductDraftCoordinatorState
     >(
       bloc: _coordinator,
-      builder: (context, _) =>
-          RepositoryProvider<ProductPreviewSnapshotStore>.value(
-            value: _runtime.previewSnapshots,
-            child: RepositoryProvider<ProductPreviewHub>.value(
-              value: _runtime.previewHub,
-              child: ProductDetailsPageContent(
-                summary: summary,
-                location: location,
-                stage: stage,
-                blocks: blocks,
-                stageBlocks: stageBlocks,
-                scope: _scope,
-                coordinator: _coordinator,
-                dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
-                  _registry,
-                ),
-                anchorKeys: _anchorKeys,
-                onNavigate: (value) =>
-                    ProductDetailsNavigationMapper.navigate(context, value),
-                locationForStage:
-                    ProductDetailsNavigationMapper.locationForStage,
-                groupFor: ProductDetailsNavigationMapper.groupFor,
-                onSave: _coordinator.save,
-                onDiscard: _coordinator.discard,
-                onReloadConflict: _reloadAfterConflict,
-                onNavigateToIssue: (key) =>
-                    ProductDetailsNavigationMapper.navigate(
-                      context,
-                      ProductDetailsNavigationMapper.locationForIssue(key),
-                    ),
-              ),
-            ),
+      builder: (context, _) => ProductPreviewScope(
+        key: ObjectKey(_runtime),
+        productName: summary.name,
+        modelCode: summary.modelCode,
+        brandName: summary.brandName,
+        productStatusValue: summary.status,
+        fallbackVariantCount: summary.variantCount,
+        primaryImagePath: summary.primaryImagePath,
+        primaryImageIsPrimary: summary.primaryImageIsPrimary,
+        snapshots: _runtime.previewSnapshots,
+        hub: _runtime.previewHub,
+        child: ProductDetailsPageContent(
+          summary: summary,
+          location: location,
+          stage: stage,
+          blocks: blocks,
+          stageBlocks: stageBlocks,
+          scope: _scope,
+          coordinator: _coordinator,
+          dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
+            _registry,
           ),
+          anchorKeys: _anchorKeys,
+          onNavigate: (value) =>
+              ProductDetailsNavigationMapper.navigate(context, value),
+          locationForStage:
+              ProductDetailsNavigationMapper.locationForStage,
+          groupFor: ProductDetailsNavigationMapper.groupFor,
+          onSave: _coordinator.save,
+          onDiscard: _coordinator.discard,
+          onReloadConflict: _reloadAfterConflict,
+          onNavigateToIssue: (key) =>
+              ProductDetailsNavigationMapper.navigate(
+                context,
+                ProductDetailsNavigationMapper.locationForIssue(key),
+              ),
+        ),
+      ),
     );
   }
 }
