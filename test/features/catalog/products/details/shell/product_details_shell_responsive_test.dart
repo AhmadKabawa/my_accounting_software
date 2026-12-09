@@ -9,7 +9,7 @@ import '../../../../../helpers/screen_matrix.dart';
 
 void main() {
   for (final locale in const [Locale('en'), Locale('ar')]) {
-    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+    for (final width in [390.0, 768.0, 1366.0]) {
       for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
         for (final dark in [false, true]) {
           testWidgets(

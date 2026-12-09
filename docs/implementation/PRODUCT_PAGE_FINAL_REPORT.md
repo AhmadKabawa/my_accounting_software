@@ -91,3 +91,165 @@
 - Shard 3 failure: `quick-add row stays pinned and hit-testable across responsive layouts` at `app_entity_picker_test.dart:1449`. Exact assertion: `Expected: a value greater than <44.0>; Actual: <44.0>`. The check required a strictly taller list although the acceptance requirement is a list height at least as tall as the medium quick-add row. Updated the assertion to inclusive comparison; no behavior assertion was removed.
 - Shard 0 failure: `query reset retains active filters and sort` reported `A RenderFlex overflowed by 20 pixels on the bottom.` It occurs with the filter section expanded. The panel's preferred-height estimate counted one large row per filter, but the rendered filter section also contains its chip row and spacing. Increased the per-filter estimate to include a medium row and tokenized spacing, so the overlay reserves room for the actual filter controls.
 - These are CI-log-backed diagnoses and code changes; this report does not claim the new commit or subsequent CI has passed. Runtime/Chrome and targeted workflow-dispatch remain unverified.
+
+
+## تنفيذ فرع `feat/product-page-remaining` — جرد الملكية الحالية
+
+- الفرع الجديد أُنشئ من `vscode` عند Base SHA `8e1846bf53cc0afb036647ae66432007b4f52bab`.
+- لا دمج تلقائي؛ الهدف Draft PR إلى `vscode`.
+- فُحص `feat/picker-generalization`: متقدم 24 commit عن `vscode`، وتغييره يتضمن ملفات shared picker وlookup وattributes المحظورة. لم يُدمج ولم تُنسخ ملفاته إلى هذا الفرع.
+- مراجع العمل المقروءة: `AGENTS.md`، `docs/architecture/ARCHITECTURE_RULES.md`، `docs/architecture/KNOWN_PITFALLS.md`، `docs/design/SCREEN_BUILD_PLAYBOOK.md`، هذا التقرير، `CAT-02_UI_CONTRACTS.md`، `CAT-02_step2_field_coverage.md`، و`docs/backend/DATA_MODEL.md`.
+
+### 1) جرد ProductBlockRegistry على Base SHA
+
+| ID | Block | الحالة الفعلية | الدليل/النقص |
+|---|---|---|---|
+| 01.1 | BasicInfoBlock | مكتملة وظيفياً | مرتبطة بـ ProductHeaderSection وتعرض/تعدل بيانات الرأس. |
+| 01.2 | CatalogPlacementBlock | مكتملة وظيفياً | كتلة اختيار التصنيفات/الجنس وربطها بقسم categories. |
+| 01.6 | AdvancedSettingsBlock | جزئية | مسجلة وتستخدم حالة الرأس؛ تحتاج مراجعة الحقول/التغطية مقابل العقد قبل اعتبارها مكتملة بالكامل. |
+| 01.3 | ProductDescriptionBlock | جزئية | محرر وصف حقيقي مع تحميل/تحديث/حفظ عبر header، حد 2000 حرف، عداد، وحالة تحميل/فشل؛ ليس Placeholder. |
+| 01.4 | MaterialsCompositionBlock | placeholder | يعيد `ProductDetailsPlaceholder`؛ خارج ملكية هذا الفرع وممنوع تعديله. |
+| 01.5 | TypeAttributesBlock | جزئية | كتلة مسجلة وتملك واجهة attributes؛ التنفيذ والربط التفصيلي خارج نطاق الملكية الحالية. |
+| 01.7 | ProductTypeBlock | مكتملة وظيفياً | اختيار نوع المنتج متصل بحالة الرأس مع selectedId/selectedName/typeLocked/onChanged. |
+| 02.1 | ColorPaletteBlock | مكتملة وظيفياً | تحميل وعرض وتعديل/تكرار/إزالة ألوان المنتج مع منع الإزالة عند الاستخدام. |
+| 02.2 | AddColorBlock | مكتملة وظيفياً | يفتح Composer للإضافة السريعة ضمن صلاحية إدارة البيانات. |
+| 02.3 | SizesSelectionBlock | جزئية | كتلة اختيار مرتبطة بالـlookups والاقتراحات؛ لا يعاد تدقيقها أو تعديلها ضمن ملكية هذا الفرع. |
+| 03.1 | VariantsBlock | جزئية | يعرض SKU واحداً مبنياً من أول لون/مقاس مشتركين؛ لا توجد في owner الحالي قائمة/مصفوفة متغيرات فعلية لتوليد SKU مستقل لكل variant. |
+| 03.2 | BarcodesBlock | جزئية | إدارة باركودات المصنع/الداخلية ونوعها والأساسي والإيقاف عبر B-57؛ لا يوجد مسح أو طباعة ملصقات. |
+| 04.1 | ImagesBlock | placeholder | يعيد `ProductDetailsPlaceholder`؛ لا رفع أو إدارة صور ضمن هذه الكتلة حالياً. |
+| 05.1 | ReviewBlock | placeholder | يعيد `ProductDetailsPlaceholder`؛ لا مراجعة تجميعية أو تحقق نشر في هذه الكتلة حالياً. |
+
+ملاحظة: العدد الفعلي 14 كتلة. هذا الجرد يصف الكود على Base SHA ولا يعلن نجاح CI أو اكتمال CAT-02.
+
+### قرار SKU قبل التنفيذ
+
+- مولد SKU الحالي يطبع `modelCode-colorCode-sizeCode` ويستخدم `X` لكل جزء فارغ.
+- واجهة Variants الحالية تستخرج `colors.first` و`sizes.first`؛ لذلك ليست بيانات كل variant، كما أن عقد ColorsPreviewSlice لا يضمن حقلاً باسم `code` للمكوّن.
+- عقد CAT-02 يذكر أن P7 يملك VariantsPreviewSlice، لكن التنفيذ الحالي لا يحتوي محرر/مصفوفة variants تنتج هذه القيم. لا يجوز اختلاق توليفات أو توسيع shared contract الممنوع في هذا الفرع. يُسجل ربط SKU الفعلي لكل variant كـ PARTIAL مع طلب عقد/مصدر variant-specific من مالك P7/المسار المشترك.
+
+### قرار الباركود
+
+- الموجود: إضافة باركود مصنع، طلب توليد داخلي ضمن B-57، اختيار barcode_type، primary واحد لكل variant، تعطيل/تفعيل عبر الحالة، ومنع التكرار محلياً.
+- مسح الباركود لفتح variant وطباعة الملصقات غير منفذين. لا تظهر أزرار أو مدخلات scan/print في BarcodesBlock أو BarcodeVariantCard على Base SHA؛ لذلك لا يوجد مسار شكلي لإزالته. تُؤجل الميزتان صراحةً ولا تُعلن ضمن V1 المنفذ في هذه الكتلة.
+
+### Migration الوصف
+
+- `docs/backend/DATA_MODEL.md` يعرّف مسبقاً `products.description` كعمود `text` في جدول products.
+- migration `supabase/migrations/20261208000000_cat02_product_description.sql` زائد عن الحاجة وفق المستند الحالي؛ لم يُطبق على Supabase. سيُحذف من هذا الفرع في commit مستقل، ولا تُنشأ migration بديلة.
+
+### حدود التنفيذ والتحقق
+
+- لا تُعدّل الملفات المشتركة أو owners المحظورة المذكورة في المهمة.
+- لم تُشغّل Flutter محلياً عبر GitHub connector؛ لا توجد ادعاءات format/analyze/test محلية.
+- Chrome/runtime = `NOT_VERIFIED_RUNTIME` حتى تشغيل فعلي.
+- لا يُعلن أي بند DONE قبل نجاح CI على SHA النهائي؛ يجب إضافة رابط Actions ونتيجة كل shard عند توفرها.
+
+
+## 3) Barcode scan / label print — قرار التأجيل
+
+- مراجعة `BarcodesBlock` و`BarcodeVariantCard` و`ProductBarcodesSection` واختبارات القسم لم تكشف أي زر أو حقل أو callback لمسح الباركود أو طباعة الملصقات.
+- بحث المستودع عن scanner/scan/print label لم يُظهر مسار تنفيذ لهذه الميزات. لا توجد واجهة شكلية توحي بأنها متاحة كي نتركها ظاهرة.
+- القرار: **PARTIAL / مؤجل**. لا نضيف APIs للكاميرا أو الطباعة في هذه المهمة؛ التنفيذ يحتاج متطلبات UX وصلاحيات منفصلة، وعزل المنصة خلف abstraction في Core/Platform مع اختبارات platform isolation. لا تُعلن ميزة scan-to-open-variant أو label printing على أنها منفذة.
+- ما يبقى فعلياً: إدارة باركودات المصنع/الداخلية ونوع الترميز والأساسي والتعطيل عبر مسار حفظ B-57، كما هو موصوف في §1.
+
+
+## Final execution update — `feat/product-page-remaining`
+
+### Result by requested task
+
+| المهمة | الحالة الحالية | النتيجة |
+|---|---|---|
+| 1. جرد ProductBlockRegistry | PARTIAL pending CI | أُضيف جدول الجرد أعلاه لـ14 كتلة مع تمييز placeholders والكتل الجزئية. |
+| 2. SKU per variant | PARTIAL | أضيفت اختبارات لمدخلات variant مستقلة، التكرار الحتمي، وتغيير جزء واحد. لم يُربط العرض بعد بقيم كل variant فعلية: لا يوجد حالياً producer لمصفوفة variants أو VariantsPreviewSlice في owner؛ واجهة SKU تقرأ أول لون وأول مقاس مشتركين. يتطلب الإغلاق مصدر variant-specific من تنفيذ P7/عقده، ولا يجوز اختراع قيم أو تعديل shared contracts المحظورة. |
+| 3. Barcode scan / label print | PARTIAL / deferred | لا توجد أزرار أو مدخلات scan/print في الكود الحالي؛ وثّقنا التأجيل بدلاً من إبقاء مسار شكلي. إدارة باركودات المصنع/الداخلية الحالية مستمرة عبر B-57. |
+| 4. Description migration | PARTIAL pending CI | ثبت من DATA_MODEL أن `products.description` معرف مسبقاً كـtext؛ حُذف migration الزائد من هذا الفرع. لم يُطبق أي migration على Supabase. |
+| 5. Responsive 390/768/1366 | PARTIAL | استبدلنا قيد 45% من عرض الشاشة في BarcodeVariantCard بقيد يعتمد على عرض الأب عبر LayoutBuilder، وأضفنا matrix test للباركود والوصف (390/768/1366 × RTL/LTR × Light/Dark). عُدّل shell matrix إلى العروض المطلوبة؛ wizard لديه matrix test موجود بالفعل بهذه العروض والاتجاهين والثيمين. ما زال يلزم تشغيل CI ومراجعة runtime، كما لا توجد تغطية matrix لكل من variants/preview/images/review. |
+| 6. التقرير النهائي | PARTIAL pending CI | تم تحديث هذا التقرير بنتائج الجرد والقرارات والقيود وروابط التحقق المتاحة. |
+
+### Commits على هذا الفرع
+
+- `e3b6452bf463cb26c33cd4211b17f6da2ad0b911` — جرد ProductBlockRegistry وتحديث التقرير.
+- `69a934d12fc97b46e59a6114af0c743e58fbf70` — حذف migration الوصف المكرر (لم يُطبق على Supabase).
+- `8ad254465a3bc80faa8102127ca41ca1c5662df3` — اختبارات حدود مولد SKU.
+- `0a7ac8cb5dda983205967fd43a89aebed6c1ad60` — تقييد عرض نص الباركود بعرض الحاوية الفعلي.
+- `483b41f1422c77db2874a16c83a41757d982f357` — اختبار Responsive لبطاقة الباركود.
+- `aa8fd857fc15453e37169e14c0b1838369d75dae` — توحيد عروض shell matrix إلى 390/768/1366.
+- `4937bc7b0938f24d7c527a2a5a13e3d6d0a65e60` — اختبار Responsive لمحرر الوصف.
+- `e8f8ad9d4c9feac4ad59b3504a9dda24215af074` — توثيق تأجيل المسح والطباعة.
+
+### Scope / verification
+
+- مقارنة `vscode...feat/product-page-remaining` أظهرت تعديلات في التقرير، BarcodeVariantCard، اختبارات barcode/description/shell/SKU، وحذف migration فقط. لم تتغير أي ملفات في shared picker أو shared presentation أو attributes أو sizes أو lookup owners.
+- Base SHA: `8e1846bf53cc0afb036647ae66432007b4f52bab`.
+- آخر SHA موثق قبل هذا التحديث: `e8f8ad9d4c9feac4ad59b3504a9dda24215af074`.
+- GitHub Actions على SHA السابق: Flutter CI run [48195865390](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48195865390) كان `pending` عند آخر قراءة؛ لا توجد نتيجة نجاح يمكن إعلانها بعد.
+- Flutter local format/analyze/test: `NOT_VERIFIED` (لم تُشغّل محلياً).
+- Chrome/browser runtime: `NOT_VERIFIED_RUNTIME`.
+- Supabase migrations: `NOT_APPLIED`.
+- لا يُعلن أي بند DONE قبل ظهور CI أخضر على SHA المقابل؛ سيبقى PR Draft إلى حين إغلاق المتبقي ومراجعة النتائج.
+
+
+## PR / CI hand-off — 2026-12-09
+
+- Draft PR: [#132](https://github.com/AhmadKabawa/my_accounting_software/pull/132), base `vscode`, head `feat/product-page-remaining`; لم يُدمج.
+- Head SHA عند فتح PR: `99a6b6bda3f99d6d7b18bda403a85229e9246790`.
+- Pull-request Flutter CI run [48196026197](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196026197) بدأ على SHA أعلاه؛ كانت الوظائف Analyze وshards 0–4 قيد التشغيل وآخر حالة مرصودة `in_progress`. تشغيل push على SHA نفسه أُلغي بسبب concurrency بعد بدء تشغيل PR؛ لا يُعد الإلغاء نجاحاً ولا فشلاً للاختبارات.
+- سيُعاد تشغيل CI تلقائياً على commit هذا التحديث الوثائقي. الحالة النهائية لهذا الفرع تبقى PARTIAL حتى تتوفر نتيجة CI خضراء على أحدث SHA، وتُراجع أي إخفاقات قبل تعديل الحالة.
+
+
+## CI verification update — green on SHA `9777a73ba244cf94f4be1e5ccf029a27382c7d7a`
+
+GitHub Actions run [48196178084](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196178084) completed successfully on the exact head SHA above:
+- Analyze: PASS
+- Full tests shard 0/5: PASS
+- Full tests shard 1/5: PASS
+- Full tests shard 2/5: PASS
+- Full tests shard 3/5: PASS
+- Full tests shard 4/5: PASS
+- CI gate: PASS
+- Targeted test: SKIPPED (the full sharded suite ran; no claim is made for the separate workflow-dispatch target).
+
+This green result supersedes the earlier pending/in-progress CI notes for this SHA. It verifies the current code and tests in CI, but does not close functional gaps that are explicitly listed below.
+
+### Reconfirmed P7 / SKU blocker against the approved contract
+
+- `docs/implementation/CAT-02_UI_CONTRACTS.md` states that P7 owns and must define `VariantsPreviewSlice` before P8/P12/P13/P14 consume it; the slice shape is explicitly “to be defined by P7 before implementation”.
+- The current `VariantsBlock` is only a generated/manual SKU preview. It reads `colors.first` and `sizes.first`, not a list of persisted or drafted variants.
+- The current color extractor reads `component['code']`, but the approved P5 ColorsPreviewSlice contract does not include a `code` field for color components. The current color SKU component can therefore be empty and fall back to `X`; inventing a code from a name/ID would violate the contract.
+- The approved CAT-02 product-details spec says the SKU is per variant and is editable per row; the variants table is a distinct workflow (T4/N2) and variant combinations are generated/selected before SKU assignment. It also says the matrix is not a prerequisite for the generator, but that does not create actual variant rows by itself.
+- Therefore SKU's pure generator and X-per-missing-part rule are tested and CI-green, but per-variant UI binding is still **PARTIAL / blocked by P7 source contract and producer**. Do not mark the per-variant requirement DONE or fabricate rows from first selections/cartesian combinations in this branch.
+- Required handoff to P7/shared-contract owner: define the immutable `VariantsPreviewSlice` row schema and publish each real variant's identity, product-color link/temp ID, size ID, variant name, and SKU draft/override state; define the color token source explicitly (the existing P5 contract does not expose a color code). Once that contract exists, bind SKU generation independently per variant and add widget tests for variant changes/removal/manual override.
+
+### Current state after CI
+- Registry audit: DONE (documented; code unchanged).
+- Duplicate description migration removal: DONE (file removed from this branch; never applied to Supabase).
+- SKU generator fallback and pure boundary tests: DONE; SKU per-real-variant UI integration: PARTIAL.
+- Barcode scan-to-open-variant and browser label printing: PARTIAL / explicitly deferred; existing spec requires these as later V1 deliveries, so this is not CAT-02 complete.
+- Barcode and description responsive fixes/tests: DONE for the owned widgets covered by the new matrix tests.
+- Shell responsive matrix: updated to 390/768/1366; CI-green.
+- Full responsive review of every owned block and Chrome/browser runtime: NOT_VERIFIED_RUNTIME / PARTIAL.
+- Local Flutter commands: NOT_VERIFIED (CI is the evidence).
+- No Supabase migration was applied.
+- Draft PR #132 remains open against `vscode`; no automatic merge.
+
+## CI verification update — green on SHA `37473d5c48e013b8e39e6e516ca204ca96a5469d`
+
+GitHub Actions PR run [48197394264](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48197394264) completed successfully on the exact head SHA above:
+- Analyze: PASS.
+- Full tests shards 0/5, 1/5, 2/5, 3/5, and 4/5: PASS.
+- CI gate: PASS.
+- Targeted test: SKIPPED by workflow configuration; the full sharded suite completed successfully.
+
+### Latest responsive coverage added before this run
+- Added a widget-test matrix for the owned ImagesBlock and ReviewBlock placeholder states at widths 390, 768, and 1366, in both LTR/RTL and Light/Dark.
+- This supplements the owned barcode and ProductDescriptionBlock responsive matrices and the shell width-matrix update.
+- The run above validates these tests on SHA `37473d5c48e013b8e39e6e516ca204ca96a5469d`; it does not establish Chrome/browser runtime verification.
+
+### Status and remaining boundaries
+- CI for SHA `37473d5c48e013b8e39e6e516ca204ca96a5469d`: GREEN (Analyze + all five full-test shards + CI gate).
+- SKU generator fallback and pure boundary tests: DONE; binding the SKU independently to each real variant remains PARTIAL and blocked on the P7 `VariantsPreviewSlice` producer/schema and an explicit color-code source.
+- Barcode scanning to open a variant and label printing: deferred / PARTIAL; no placeholder controls are claimed as implemented.
+- Responsive matrices cover the owned barcode, description, ImagesBlock/ReviewBlock placeholder, and shell cases listed in this report; full responsive review of every owned block remains PARTIAL.
+- Local Flutter commands: NOT_VERIFIED. Chrome/browser runtime: NOT_VERIFIED_RUNTIME.
+- Supabase migrations: NOT_APPLIED.
+- PR #132 remains Draft and open against `vscode`; no merge was performed.
