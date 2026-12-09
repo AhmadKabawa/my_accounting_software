@@ -239,8 +239,6 @@ void main() {
             brandId: 900,
             brandLabel: 'Saved brand',
           ),
-          direction: TextDirection.ltr,
-          locale: const Locale('en'),
         ),
       ),
     );
