@@ -53,7 +53,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     notifyListeners();
   }
 
-    List<SectionIssue> validate() {
+  List<SectionIssue> validate() {
     final materials = idsFor(CatalogLookupKind.materials);
     if (materials.isEmpty) return const [];
 
@@ -167,12 +167,12 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     };
   }
 
-    Map<String, Object?> buildPayload() {
+  Map<String, Object?> buildPayload() {
     _submitted = _snapshot();
     return {'descriptive': _rpcPayload(_submitted!)};
   }
 
-    void onSaved(
+  void onSaved(
     ProductDefinitionSaveResult result, {
     required Map<String, Object?> submittedPayload,
   }) {
@@ -181,9 +181,9 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     notifyListeners();
   }
 
-    void discard() {
+  void discard() {
     _submitted = null;
-    final snapshot = jsonDecode(jsonEncode(_baseline)) as Map<String, dynamic>;
+    final snapshot = jsonDecode(jsonEncode(_baseline)) as Map<String, Object?>;
     _selected = {
       CatalogLookupKind.ageGroups: List<int>.from(snapshot['age_groups'] as List),
       CatalogLookupKind.seasons: List<int>.from(snapshot['seasons'] as List),
