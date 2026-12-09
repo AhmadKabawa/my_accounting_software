@@ -49,6 +49,7 @@ class ProductPreviewColumn extends StatelessWidget {
                     type: AppTextType.titleSmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    useEllipsis: true,
                   ),
             subtitle: const AppText(
               ProductPreviewKeys.columnDescription,
@@ -106,7 +107,11 @@ class _MobilePreviewImage extends StatelessWidget {
     final size = AppComponentSize.xLarge.of(context);
     final fallback = SizedBox.square(
       dimension: size,
-      child: Center(child: AppIcon(AppIcons.image, size: AppIconSize.md)),
+      child: Center(child: AppIcon(
+        AppIcons.image,
+        size: AppIconSize.md,
+        tone: AppIconTone.neutral,
+      )),
     );
     final images = data?.productImages ?? const [];
     final url = images.isEmpty ? null : images.first.url;
