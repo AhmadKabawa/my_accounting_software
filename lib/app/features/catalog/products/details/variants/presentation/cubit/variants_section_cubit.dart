@@ -304,13 +304,15 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
 
   void updateUnit(String rowKey, int? unitId) {
     final row = _findRow(rowKey);
-    if (row == null || row.isProtected || _scope.readOnly) return;
+    if (row == null || _scope.readOnly) return;
+    if (row.isProtected && row.unitId != null) return;
     _replace(rowKey, row.copyWith(unitId: unitId, clearUnitId: unitId == null));
   }
 
   void updateVariantName(String rowKey, String value) {
     final row = _findRow(rowKey);
-    if (row == null || row.isProtected || _scope.readOnly) return;
+    if (row == null || _scope.readOnly) return;
+    if (row.isProtected && row.variantName.trim().isNotEmpty) return;
     _replace(rowKey, row.copyWith(variantName: value));
   }
 
@@ -325,21 +327,37 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     ));
   }
 
+  /// Saved SKU changes require an explicit UI confirmation and remain subject
+  /// to the database-wide unique constraint during B-57.
+  void updatePersistedSku(
+    String rowKey,
+    String value, {
+    required bool confirmed,
+  }) {
+    final row = _findRow(rowKey);
+    final trimmed = value.trim();
+    if (!confirmed || row == null || !row.isPersisted || _scope.readOnly || trimmed.isEmpty) {
+      return;
+    }
+    _replace(rowKey, row.copyWith(sku: trimmed, isSkuManual: true));
+  }
+
   void setDefault(String rowKey, bool value) {
     final row = _findRow(rowKey);
-    if (row == null || row.isProtected || _scope.readOnly) return;
-    if (value && state.rows.any((current) => current.key != rowKey && current.isProtected && current.isDefault)) return;
-    _mutate([
-      for (final current in state.rows)
-        current.isProtected
-            ? current
-            : current.copyWith(isDefault: current.key == rowKey ? value : (value ? false : current.isDefault)),
-    ]);
+    if (row == null || _scope.readOnly) return;
+    if (value) {
+      _mutate([
+        for (final current in state.rows)
+          current.copyWith(isDefault: current.key == rowKey),
+      ]);
+    } else {
+      _replace(rowKey, row.copyWith(isDefault: false));
+    }
   }
 
   void toggleActive(String rowKey) {
     final row = _findRow(rowKey);
-    if (row == null || row.isProtected || _scope.readOnly) return;
+    if (row == null || _scope.readOnly) return;
     if (!row.isPersisted) {
       _mutate(state.rows.where((item) => item.key != rowKey).toList());
     } else {
