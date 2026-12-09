@@ -9,7 +9,7 @@ import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 
 class VariantCreatePanel extends StatelessWidget {
-  const VariantCreatePanel({required this.state, required this.cubit, required this.enabled});
+  const VariantCreatePanel({super.key, required this.state, required this.cubit, required this.enabled});
   final VariantsSectionState state;
   final VariantsSectionCubit cubit;
   final bool enabled;

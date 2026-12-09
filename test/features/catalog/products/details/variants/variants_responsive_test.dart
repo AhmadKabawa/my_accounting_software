@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,7 +25,7 @@ void main() {
     for (final direction in directions) {
       for (final theme in themes) {
         testWidgets(
-          'variants editor renders at ' + width.toString() + ', ' + direction.toString() + ', ' + theme.brightness.toString(),
+          'variants editor renders at $width, $direction, $theme',
           (tester) async {
             sl.registerSingleton<VariantsRepository>(_VariantsRepository());
             addTearDown(() => sl.unregister<VariantsRepository>());
