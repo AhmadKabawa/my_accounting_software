@@ -74,7 +74,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       _syncGuardRegistration();
     });
   }
-
   Future<Either<Failure, ProductHeaderSummary>> _loadSummary() async {
     final result = await sl<GetProductHeaderSummaryUseCase>()(widget.productId);
     if (mounted) {
@@ -105,7 +104,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     }
     _syncGuardRegistration();
   }
-
   void _syncGuardRegistration() {
     final guard = _guard;
     final branchIndex = _guardBranchIndex;
@@ -118,7 +116,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       discard: _unsavedChangesHandler.discardForGuard,
     );
   }
-
   Future<AppKey?> _reloadAfterConflict() async {
     try {
       final result = await sl<GetProductHeaderSummaryUseCase>()(
