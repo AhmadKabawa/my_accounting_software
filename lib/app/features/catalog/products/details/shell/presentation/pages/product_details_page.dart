@@ -209,8 +209,21 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     >(
       bloc: _coordinator,
       builder: (context, _) =>
-          RepositoryProvider<ProductPreviewSnapshotStore>.value(
-            value: _runtime.previewSnapshots,
+          BlocProvider<ProductPreviewCubit>(
+            key: ObjectKey(_runtime),
+            create: (_) => sl<ProductPreviewCubit>(
+              param1: ProductPreviewCubitParams(
+                snapshots: _runtime.previewSnapshots,
+                productStatus: ProductPreviewMapper.parseStatus(summary.status),
+                fallbackVariantCount: summary.variantCount,
+                primaryImagePath: summary.primaryImagePath,
+                productName: summary.name,
+                modelCode: summary.modelCode,
+                brandName: summary.brandName,
+              ),
+            ),
+            child: RepositoryProvider<ProductPreviewSnapshotStore>.value(
+              value: _runtime.previewSnapshots,
             child: RepositoryProvider<ProductPreviewHub>.value(
               value: _runtime.previewHub,
               child: ProductDetailsPageContent(
