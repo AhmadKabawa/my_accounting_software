@@ -139,7 +139,7 @@ void main() {
       expect(data.productImages, hasLength(1));
       expect(
         data.productImages.single.url,
-        '${AppConfig.baseUrl}/storage/v1/object/public/product-images/products/7/front%20image.jpg',
+        Uri.parse(AppConfig.baseUrl).resolve('/storage/v1/object/public/product-images/products/7/front%20image.jpg').toString(),
       );
       expect(data.productImages.single.isPrimary, isTrue);
     });
@@ -148,7 +148,7 @@ void main() {
       expect(ProductImageUrlResolver.resolve('../secret.jpg'), isNull);
       expect(ProductImageUrlResolver.resolve('file:///tmp/image.jpg'), isNull);
       expect(
-        ProductPreviewMapper.publicImageUrl('https://images.example.test/a.jpg'),
+        ProductImageUrlResolver.resolve('https://images.example.test/a.jpg'),
         'https://images.example.test/a.jpg',
       );
     });
