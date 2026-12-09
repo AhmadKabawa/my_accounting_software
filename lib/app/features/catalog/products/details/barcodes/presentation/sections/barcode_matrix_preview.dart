@@ -150,8 +150,7 @@ class _BarcodeMatrixPreviewState extends State<BarcodeMatrixPreview> {
         child: AppMatrixEditor(
           controller: _controller,
           rowHeaderBuilder: (context, item) => AppText.raw(item.label),
-          columnHeaderBuilder: (context, item) =>
-              const AppText(ProductBarcodesKeys.matrixCellLabel),
+          columnHeaderBuilder: (context, item) => AppText.raw(item.label),
         ),
       ),
     ],
