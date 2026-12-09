@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/foundation/config/app_config.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/services/product_image_url_resolver.dart';
 import 'package:accounting_software/app/core/foundation/image/image_policy.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/foundation/image/image_validation.dart';
@@ -47,8 +47,7 @@ class ProductImageEntry {
   final bool deleted;
 
   String get key => id == null ? 'temp:$tempId' : 'id:$id';
-  String get publicUrl =>
-      '${AppConfig.baseUrl}/storage/v1/object/public/product-images/$storagePath';
+  String get publicUrl => ProductImageUrlResolver.resolve(storagePath) ?? '';
 
   ProductImageEntry copyWith({
     int? id,
