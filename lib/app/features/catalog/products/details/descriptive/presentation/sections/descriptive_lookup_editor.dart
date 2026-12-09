@@ -69,14 +69,18 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
       return;
     }
     for (final kind in widget.kinds) {
+      final selectedIds = _section.idsFor(kind);
       final cubit = sl<LookupPickerCubit>(
         param1: CatalogLookupPickerParams(
           kind,
-          selectedIds: _section.idsFor(kind).toSet(),
+          selectedIds: selectedIds.toSet(),
         ),
       );
       _pickers[kind] = cubit;
       await cubit.load();
+      for (final id in selectedIds) {
+        if (cubit.resolve(id) == null) await cubit.loadById(id);
+      }
       if (!mounted) {
         await cubit.close();
         return;
