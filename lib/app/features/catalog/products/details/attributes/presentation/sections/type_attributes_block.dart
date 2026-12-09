@@ -152,7 +152,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
             SizedBox(height: context.ui.spacing.xs),
             // Option rows are loaded for this definition's option_set_id;
             // they are not global CatalogLookupKind records.
-            CatalogEntityPickerField<int>(
+            CatalogEntityPickerCubitField<int>(
               key: ValueKey('attribute-option-set-${definition.optionSetId}'),
               options: [
                 for (final option in options)
@@ -164,7 +164,6 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
               selected: _section.values[definition.id] is int
                   ? [_section.values[definition.id] as int]
                   : const <int>[],
-              selectionMode: AppEntitySelectionMode.single,
               label: definition.name,
               enabled: enabled,
               readOnly: !enabled,
