@@ -357,7 +357,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
 
   void setDefault(String rowKey, bool value) {
     final row = _findRow(rowKey);
-    if (row == null || _scope.readOnly) return;
+    if (row == null || _scope.readOnly || (value && !row.isActive)) return;
     if (value) {
       _mutate([
         for (final current in state.rows)
