@@ -3,7 +3,6 @@ import 'package:accounting_software/app/core/foundation/image/image_upload.dart'
 import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_batch_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -166,6 +165,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
               onRemove: () => setState(() => _queue.remove(queued)),
               onUpload: () => _upload(queued),
             ),
+        ],
         SizedBox(height: AppSpacing.md.of(context)),
         SizedBox(height: AppSpacing.sm.of(context)),
         LayoutBuilder(
@@ -211,21 +211,4 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
     );
   }
 
-  String _colorLabel(BuildContext context, int? colorId) {
-    if (colorId == null) {
-      return ProductImagesKeys.wholeProduct.tr(context: context);
-    }
-    for (final color in _savedColors) {
-      if (color['id'] == colorId) return '${color['name'] ?? ''}';
-    }
-    return ProductImagesKeys.assignTo.tr(context: context);
-  }
-
-  ProductImagesKeys _imageTypeKey(String type) => switch (type) {
-    'front' => ProductImagesKeys.typeFront,
-    'back' => ProductImagesKeys.typeBack,
-    'detail' => ProductImagesKeys.typeDetail,
-    'fabric' => ProductImagesKeys.typeFabric,
-    _ => ProductImagesKeys.typeOther,
-  };
 }
