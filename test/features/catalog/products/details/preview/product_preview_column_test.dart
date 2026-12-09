@@ -48,13 +48,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Product preview'), findsOneWidget);
-    expect(find.text('Test product'), findsNothing);
+    expect(find.text('Test product'), findsOneWidget);
+    expect(find.text('Price not set yet'), findsNothing);
 
-    await tester.tap(find.text('Product preview'));
+    await tester.tap(find.text('Test product'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Test product'), findsOneWidget);
+    expect(find.text('Test product'), findsNWidgets(2));
     expect(find.text('Price not set yet'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
