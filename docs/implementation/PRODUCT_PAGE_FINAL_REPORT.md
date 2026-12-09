@@ -91,3 +91,55 @@
 - Shard 3 failure: `quick-add row stays pinned and hit-testable across responsive layouts` at `app_entity_picker_test.dart:1449`. Exact assertion: `Expected: a value greater than <44.0>; Actual: <44.0>`. The check required a strictly taller list although the acceptance requirement is a list height at least as tall as the medium quick-add row. Updated the assertion to inclusive comparison; no behavior assertion was removed.
 - Shard 0 failure: `query reset retains active filters and sort` reported `A RenderFlex overflowed by 20 pixels on the bottom.` It occurs with the filter section expanded. The panel's preferred-height estimate counted one large row per filter, but the rendered filter section also contains its chip row and spacing. Increased the per-filter estimate to include a medium row and tokenized spacing, so the overlay reserves room for the actual filter controls.
 - These are CI-log-backed diagnoses and code changes; this report does not claim the new commit or subsequent CI has passed. Runtime/Chrome and targeted workflow-dispatch remain unverified.
+
+
+## تنفيذ فرع `feat/product-page-remaining` — جرد الملكية الحالية
+
+- الفرع الجديد أُنشئ من `vscode` عند Base SHA `8e1846bf53cc0afb036647ae66432007b4f52bab`.
+- لا دمج تلقائي؛ الهدف Draft PR إلى `vscode`.
+- فُحص `feat/picker-generalization`: متقدم 24 commit عن `vscode`، وتغييره يتضمن ملفات shared picker وlookup وattributes المحظورة. لم يُدمج ولم تُنسخ ملفاته إلى هذا الفرع.
+- مراجع العمل المقروءة: `AGENTS.md`، `docs/architecture/ARCHITECTURE_RULES.md`، `docs/architecture/KNOWN_PITFALLS.md`، `docs/design/SCREEN_BUILD_PLAYBOOK.md`، هذا التقرير، `CAT-02_UI_CONTRACTS.md`، `CAT-02_step2_field_coverage.md`، و`docs/backend/DATA_MODEL.md`.
+
+### 1) جرد ProductBlockRegistry على Base SHA
+
+| ID | Block | الحالة الفعلية | الدليل/النقص |
+|---|---|---|---|
+| 01.1 | BasicInfoBlock | مكتملة وظيفياً | مرتبطة بـ ProductHeaderSection وتعرض/تعدل بيانات الرأس. |
+| 01.2 | CatalogPlacementBlock | مكتملة وظيفياً | كتلة اختيار التصنيفات/الجنس وربطها بقسم categories. |
+| 01.6 | AdvancedSettingsBlock | جزئية | مسجلة وتستخدم حالة الرأس؛ تحتاج مراجعة الحقول/التغطية مقابل العقد قبل اعتبارها مكتملة بالكامل. |
+| 01.3 | ProductDescriptionBlock | جزئية | محرر وصف حقيقي مع تحميل/تحديث/حفظ عبر header، حد 2000 حرف، عداد، وحالة تحميل/فشل؛ ليس Placeholder. |
+| 01.4 | MaterialsCompositionBlock | placeholder | يعيد `ProductDetailsPlaceholder`؛ خارج ملكية هذا الفرع وممنوع تعديله. |
+| 01.5 | TypeAttributesBlock | جزئية | كتلة مسجلة وتملك واجهة attributes؛ التنفيذ والربط التفصيلي خارج نطاق الملكية الحالية. |
+| 01.7 | ProductTypeBlock | مكتملة وظيفياً | اختيار نوع المنتج متصل بحالة الرأس مع selectedId/selectedName/typeLocked/onChanged. |
+| 02.1 | ColorPaletteBlock | مكتملة وظيفياً | تحميل وعرض وتعديل/تكرار/إزالة ألوان المنتج مع منع الإزالة عند الاستخدام. |
+| 02.2 | AddColorBlock | مكتملة وظيفياً | يفتح Composer للإضافة السريعة ضمن صلاحية إدارة البيانات. |
+| 02.3 | SizesSelectionBlock | جزئية | كتلة اختيار مرتبطة بالـlookups والاقتراحات؛ لا يعاد تدقيقها أو تعديلها ضمن ملكية هذا الفرع. |
+| 03.1 | VariantsBlock | جزئية | يعرض SKU واحداً مبنياً من أول لون/مقاس مشتركين؛ لا توجد في owner الحالي قائمة/مصفوفة متغيرات فعلية لتوليد SKU مستقل لكل variant. |
+| 03.2 | BarcodesBlock | جزئية | إدارة باركودات المصنع/الداخلية ونوعها والأساسي والإيقاف عبر B-57؛ لا يوجد مسح أو طباعة ملصقات. |
+| 04.1 | ImagesBlock | placeholder | يعيد `ProductDetailsPlaceholder`؛ لا رفع أو إدارة صور ضمن هذه الكتلة حالياً. |
+| 05.1 | ReviewBlock | placeholder | يعيد `ProductDetailsPlaceholder`؛ لا مراجعة تجميعية أو تحقق نشر في هذه الكتلة حالياً. |
+
+ملاحظة: العدد الفعلي 14 كتلة. هذا الجرد يصف الكود على Base SHA ولا يعلن نجاح CI أو اكتمال CAT-02.
+
+### قرار SKU قبل التنفيذ
+
+- مولد SKU الحالي يطبع `modelCode-colorCode-sizeCode` ويستخدم `X` لكل جزء فارغ.
+- واجهة Variants الحالية تستخرج `colors.first` و`sizes.first`؛ لذلك ليست بيانات كل variant، كما أن عقد ColorsPreviewSlice لا يضمن حقلاً باسم `code` للمكوّن.
+- عقد CAT-02 يذكر أن P7 يملك VariantsPreviewSlice، لكن التنفيذ الحالي لا يحتوي محرر/مصفوفة variants تنتج هذه القيم. لا يجوز اختلاق توليفات أو توسيع shared contract الممنوع في هذا الفرع. يُسجل ربط SKU الفعلي لكل variant كـ PARTIAL مع طلب عقد/مصدر variant-specific من مالك P7/المسار المشترك.
+
+### قرار الباركود
+
+- الموجود: إضافة باركود مصنع، طلب توليد داخلي ضمن B-57، اختيار barcode_type، primary واحد لكل variant، تعطيل/تفعيل عبر الحالة، ومنع التكرار محلياً.
+- مسح الباركود لفتح variant وطباعة الملصقات غير منفذين. لا تظهر أزرار أو مدخلات scan/print في BarcodesBlock أو BarcodeVariantCard على Base SHA؛ لذلك لا يوجد مسار شكلي لإزالته. تُؤجل الميزتان صراحةً ولا تُعلن ضمن V1 المنفذ في هذه الكتلة.
+
+### Migration الوصف
+
+- `docs/backend/DATA_MODEL.md` يعرّف مسبقاً `products.description` كعمود `text` في جدول products.
+- migration `supabase/migrations/20261208000000_cat02_product_description.sql` زائد عن الحاجة وفق المستند الحالي؛ لم يُطبق على Supabase. سيُحذف من هذا الفرع في commit مستقل، ولا تُنشأ migration بديلة.
+
+### حدود التنفيذ والتحقق
+
+- لا تُعدّل الملفات المشتركة أو owners المحظورة المذكورة في المهمة.
+- لم تُشغّل Flutter محلياً عبر GitHub connector؛ لا توجد ادعاءات format/analyze/test محلية.
+- Chrome/runtime = `NOT_VERIFIED_RUNTIME` حتى تشغيل فعلي.
+- لا يُعلن أي بند DONE قبل نجاح CI على SHA النهائي؛ يجب إضافة رابط Actions ونتيجة كل shard عند توفرها.
