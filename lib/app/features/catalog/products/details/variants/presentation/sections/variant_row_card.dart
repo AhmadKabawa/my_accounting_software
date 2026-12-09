@@ -8,6 +8,10 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import '../cubit/variant_draft.dart';
 import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
@@ -67,12 +71,22 @@ class _VariantRowCardState extends State<VariantRowCard> {
             onChanged: (values) => widget.cubit.updateColor(row.key, values.isEmpty ? null : values.first),
           ),
           SizedBox(height: context.ui.spacing.sm),
-          AppEntityPicker<int>(
-            label: ProductVariantsKeys.chooseSize.tr(context: context),
-            options: [for (final size in widget.state.sizes) AppEntityOption<int>(value: size.id, label: size.name, code: size.code)],
-            selected: row.sizeId == null ? const [] : [row.sizeId!],
+          LocalLookupPickerField(
+            spec: LookupFieldSpecs.size.copyWith(
+              selectionMode: LookupFieldSelectionMode.single,
+              clearMaxSelected: true,
+            ),
+            items: [
+              for (final size in widget.state.sizes)
+                CatalogLookup(id: size.id, name: size.name, code: size.code),
+            ],
+            value: row.sizeId == null ? const [] : [row.sizeId!],
+            readOnly: locked,
             enabled: !locked,
-            onChanged: (values) => widget.cubit.updateSize(row.key, values.isEmpty ? null : values.first),
+            onChanged: (values) => widget.cubit.updateSize(
+              row.key,
+              values.isEmpty ? null : values.first,
+            ),
           ),
           SizedBox(height: context.ui.spacing.sm),
           AppEntityPicker<int>(
