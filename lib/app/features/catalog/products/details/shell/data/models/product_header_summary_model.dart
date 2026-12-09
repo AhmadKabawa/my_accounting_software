@@ -9,6 +9,7 @@ class ProductHeaderSummaryModel {
     this.modelCode,
     this.brandName,
     this.variantCount = 0,
+    this.primaryImagePath,
   });
 
   final int id;
@@ -18,6 +19,7 @@ class ProductHeaderSummaryModel {
   final String? modelCode;
   final String? brandName;
   final int variantCount;
+  final String? primaryImagePath;
 
   factory ProductHeaderSummaryModel.fromJson(Map<String, dynamic> json) {
     final rawId = json['id'];
@@ -42,6 +44,7 @@ class ProductHeaderSummaryModel {
       status: status,
       brandName: _string(brand?['name']),
       variantCount: _integer(variants?['count']) ?? 0,
+      primaryImagePath: _primaryImagePath(json['product_images']),
       updatedAt: updatedAt,
     );
   }
@@ -52,6 +55,25 @@ class ProductHeaderSummaryModel {
         value.isNotEmpty &&
         value.first is Map<String, dynamic>) {
       return value.first as Map<String, dynamic>;
+    }
+    return null;
+  }
+
+  static String? _primaryImagePath(Object? value) {
+    if (value is! Iterable) return null;
+    final rows = [
+      for (final item in value)
+        if (item is Map) Map<String, dynamic>.from(item),
+    ]..sort((left, right) {
+        final leftPrimary = left['is_primary'] == true;
+        final rightPrimary = right['is_primary'] == true;
+        if (leftPrimary != rightPrimary) return leftPrimary ? -1 : 1;
+        return (_integer(left['sort_order']) ?? 0)
+            .compareTo(_integer(right['sort_order']) ?? 0);
+      });
+    for (final row in rows) {
+      final path = _string(row['image_url']);
+      if (path != null && path.trim().isNotEmpty) return path;
     }
     return null;
   }
@@ -68,6 +90,7 @@ class ProductHeaderSummaryModel {
     status: status,
     brandName: brandName,
     variantCount: variantCount,
+    primaryImagePath: primaryImagePath,
     updatedAt: updatedAt,
   );
 }
