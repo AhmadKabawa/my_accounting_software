@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
@@ -44,7 +45,7 @@ abstract final class ProductsFilterControls {
                 CatalogLookup(
                   id: id,
                   name: query.productTypeLabel ??
-                      ProductsKeys.unavailable.en,
+                      ProductsKeys.unavailable.tr(context: context),
                 ),
           );
         },
@@ -69,7 +70,7 @@ abstract final class ProductsFilterControls {
             selected ??
                 CatalogLookup(
                   id: id,
-                  name: query.brandLabel ?? ProductsKeys.unavailable.en,
+                  name: query.brandLabel ?? ProductsKeys.unavailable.tr(context: context),
                 ),
           );
         },
