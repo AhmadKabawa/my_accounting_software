@@ -237,5 +237,5 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 context,
                 ProductDetailsNavigationMapper.locationForIssue(key),
               ),
-                ),
+        ),
       ),
