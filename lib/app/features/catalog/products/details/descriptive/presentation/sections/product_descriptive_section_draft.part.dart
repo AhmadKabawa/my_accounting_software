@@ -1,5 +1,10 @@
 part of 'product_descriptive_section.dart';
 
+const int _basisPointsPerPercent = 10000;
+const int _maxMaterialPercentage = 100;
+const int _fullMaterialPercentageBasisPoints =
+    _basisPointsPerPercent * _maxMaterialPercentage;
+
 mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
   List<int> idsFor(CatalogLookupKind kind) =>
       List<int>.unmodifiable(_selected[kind] ?? const []);
@@ -58,7 +63,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
                 : ProductDescriptiveKeys.materialPercentageInvalid,
           ),
         );
-      } else if (basisPoints <= 0 || basisPoints > 1000000) {
+      } else if (basisPoints <= 0 || basisPoints > _fullMaterialPercentageBasisPoints) {
         allValid = false;
         issues.add(
           SectionIssue(
@@ -71,7 +76,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
         totalBasisPoints += basisPoints;
       }
     }
-    if (allValid && totalBasisPoints != 1000000) {
+    if (allValid && totalBasisPoints != _fullMaterialPercentageBasisPoints) {
       issues.add(
         const SectionIssue(
           sectionKey: ProductSectionKey.descriptive,
@@ -92,7 +97,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     final fraction = (match.group(2) ?? '').padRight(4, '0');
     final fractional = fraction.isEmpty ? 0 : int.tryParse(fraction);
     if (fractional == null) return null;
-    return whole * 10000 + fractional;
+    return whole * _basisPointsPerPercent + fractional;
   }
 
   Map<String, Object?> _snapshot() => {
