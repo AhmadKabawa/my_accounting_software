@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/cubit/product_preview_cubit.dart';
@@ -10,7 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/previe
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_card.dart';
 
-/// Responsive host for the preview card: persistent on desktop, collapsible on mobile.
+/// Responsive host: persistent on desktop, compact and collapsible on mobile.
 class ProductPreviewColumn extends StatelessWidget {
   const ProductPreviewColumn({super.key, required this.isDesktop});
 
@@ -34,9 +36,19 @@ class ProductPreviewColumn extends StatelessWidget {
               ],
             );
           }
+          final data = state.data;
+          final name = data?.name.trim() ?? '';
           return ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: const AppText(ProductPreviewKeys.columnTitle),
+            leading: _MobilePreviewImage(data: data),
+            title: name.isEmpty
+                ? const AppText(ProductPreviewKeys.columnTitle)
+                : AppText.raw(
+                    name,
+                    type: AppTextType.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
             subtitle: const AppText(
               ProductPreviewKeys.columnDescription,
               type: AppTextType.bodySmall,
@@ -80,5 +92,32 @@ class ProductPreviewColumn extends StatelessWidget {
             ? const SizedBox.shrink()
             : ProductPreviewCard(data);
     }
+  }
+}
+
+class _MobilePreviewImage extends StatelessWidget {
+  const _MobilePreviewImage({required this.data});
+
+  final ProductPreviewData? data;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = AppComponentSize.xLarge.of(context);
+    final fallback = SizedBox.square(
+      dimension: size,
+      child: Center(child: AppIcon(AppIcons.image, size: AppIconSize.md)),
+    );
+    final images = data?.productImages ?? const [];
+    final url = images.isEmpty ? null : images.first.url;
+    if (url == null || url.isEmpty) return fallback;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.md.of(context)),
+      child: AppImage.square(
+        url,
+        size: size,
+        semanticsLabel: images.first.altText ?? data?.name,
+        errorWidget: fallback,
+      ),
+    );
   }
 }
