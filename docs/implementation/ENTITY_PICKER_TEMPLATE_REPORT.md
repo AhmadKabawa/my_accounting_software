@@ -31,13 +31,13 @@
 
 - [PR #96](https://github.com/AhmadKabawa/my_accounting_software/pull/96) ما زال مفتوحاً وغير مدمج، وقاعدته `8b85b2494e641d840f5507c15f3a4f232c610354`. نطاقه أوسع: تغيير موضع overlay، التعامل مع التمرير وتغيّر metrics، وترحيل مسارات quick-add.
 - [PR #130](https://github.com/AhmadKabawa/my_accounting_software/pull/130) ما زال مفتوحاً وغير مدمج، وقاعدته `8e1846bf53cc0afb036647ae66432007b4f52bab`. نطاقه أضيق: إعادة تقييم موضع overlay بعد تغير الارتفاع وإضافة اختبار لهذا الانتقال.
-- **التوصية:** #130 لا يثبت أنه تجاوز كل تغييرات #96؛ هو تجربة لاحقة ومحددة على baseline أحدث. لا تغلق #96 بوصفه مكرراً بالكامل. قارن الملفات المتداخلة وسجل قراراً بشرياً قبل إغلاق أي منهما. لم يُغلق أي PR.
+- **التوصية:** المقارنة بين رأس `vscode` ورأس #96 أظهرت أن الفرق المتبقي فعلياً ملف واحد هو `app_entity_picker.dart`؛ في `vscode` أصبح هذا الملف barrel يقسم التنفيذ إلى parts، بينما #96 يحمل النسخة الأحادية القديمة. #130 يستهدف `app_entity_picker_field.dart` في البنية المقسمة. لذلك #96 **مرجح أنه متجاوز/مكرر عملياً** على baseline الحالي، بما في ذلك أغلب ترحيلات quick-add التي دخلت بالفعل إلى `vscode`. أبقِ التوصية بالمراجعة اليدوية، ولا تغلق أي PR تلقائياً. لم يُغلق أي PR.
 
 ## 2. LookupFieldSpecs للأنواع الثمانية
 
-الحالة: **PARTIAL** — أضيفت التعريفات والترجمات والقيود، لكن CI الحالي لهذا الفرع لم يثبت بعد، كما لم يُتحقق من وجود الجداول فعلياً في قاعدة البيانات.
+الحالة: **PARTIAL** — أضيفت التعريفات والترجمات والقيود، لكن CI الحالي لهذا الفرع لم يثبت بعد.
 
-تحقق الإسقاطات: `CatalogLookupRemoteDataSourceImpl._selectFor` يحتوي projection صريحاً لكل نوع أدناه، و`CatalogLookupKind.table` يحدد اسم endpoint. هذا يثبت إعداد العميل فقط، ولا يثبت وجود الجداول في قاعدة بيانات حية.
+تحقق الجداول والإسقاطات: أسماء الجداول الثمانية موجودة في snapshot `docs/backend/DATA_MODEL.md`، ولكل نوع projection صريح في `CatalogLookupRemoteDataSourceImpl._selectFor` مع اسم endpoint من `CatalogLookupKind.table`. هذا يثبت وجودها في snapshot التصميم/الاستخراج وفي إعداد datasource؛ لم يُجرَ استعلام على قاعدة بيانات حية.
 
 | النوع | الجدول | Projection في datasource | QuickCreateKind موجود؟ / QuickAdd مفعّل؟ |
 |---|---|---|---|
@@ -125,6 +125,13 @@
 | `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
 | `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
 | `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
+| `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` | تصحيح تقرير quick-create وإثبات handlers الكاملة |
+| `95e20b4ef65c91dc15444acca20ac0b6f055f024` | تنسيق اختبار quick-add |
+| `30baaa8cb73156f3e3c8a83b976c23da6d0829a4` | تفعيل quick-add للأنواع الثمانية بعد إثبات وجود full editor handlers |
+| `1f6bc35681d234cfe8ef2e30f82af45022ba9732` | مفاتيح إجراء quick-add للأنواع الثمانية |
+| `ead151fe60a5787e1e3af8c6e9835621be2ce824` | ربط lookup specs بمحررات quick-add الكاملة |
+| `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
+| `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
 
 ## 9. التحقق والقيود
 
