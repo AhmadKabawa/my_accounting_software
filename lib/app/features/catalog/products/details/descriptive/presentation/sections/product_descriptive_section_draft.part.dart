@@ -23,6 +23,17 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
       primaryMaterials = primaryMaterials.intersection(unique.toSet());
     } else if (kind == CatalogLookupKind.fabricTypes) {
       primaryFabrics = primaryFabrics.intersection(unique.toSet());
+      fabricNotes = {
+        for (final id in unique) id: fabricNotes[id],
+      };
+    } else if (kind == CatalogLookupKind.careInstructions) {
+      careInstructionNotes = {
+        for (final id in unique) id: careInstructionNotes[id],
+      };
+      careInstructionSortOrders = {
+        for (var index = 0; index < unique.length; index++)
+          unique[index]: careInstructionSortOrders[unique[index]] ?? index,
+      };
     }
     notifyListeners();
   }
@@ -119,15 +130,16 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
         {
           'fabric_type_id': id,
           'is_primary': primaryFabrics.contains(id),
-          'notes': null,
+          'notes': fabricNotes[id],
         },
     ],
     'care_instructions': [
       for (final id in idsFor(CatalogLookupKind.careInstructions))
         {
           'care_instruction_id': id,
-          'sort_order': idsFor(CatalogLookupKind.careInstructions).indexOf(id),
-          'notes': null,
+          'sort_order': careInstructionSortOrders[id] ??
+              idsFor(CatalogLookupKind.careInstructions).indexOf(id),
+          'notes': careInstructionNotes[id],
         },
     ],
   };
@@ -203,6 +215,21 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     primaryFabrics = {
       for (final row in snapshot['fabrics'] as List)
         if ((row as Map)['is_primary'] == true) _int(row['fabric_type_id'])!,
+    };
+    fabricNotes = {
+      for (final row in snapshot['fabrics'] as List)
+        _int((row as Map)['fabric_type_id'])!:
+            (row as Map)['notes'] as String?,
+    };
+    careInstructionNotes = {
+      for (final row in snapshot['care_instructions'] as List)
+        _int((row as Map)['care_instruction_id'])!:
+            (row as Map)['notes'] as String?,
+    };
+    careInstructionSortOrders = {
+      for (final row in snapshot['care_instructions'] as List)
+        _int((row as Map)['care_instruction_id'])!:
+            _int((row as Map)['sort_order']) ?? 0,
     };
     notifyListeners();
   }
