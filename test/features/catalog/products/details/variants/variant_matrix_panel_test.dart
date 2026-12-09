@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_cell.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_draft.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variant_matrix_panel.dart';
+import '../../../../../helpers/localized_app.dart';
+
+void main() {
+  setUp(() => useTranslations(const Locale('en')));
+
+  testWidgets('existing combinations are locked and enabling a cell generates its SKU', (tester) async {
+    final changes = <List<({String? colorKey, int? sizeId, String sku})>>[];
+    final saved = VariantDraft(
+      id: 91,
+      productColorId: 7,
+      sizeId: 10,
+      sku: 'SAVED-91',
+      isProtected: true,
+    );
+
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: VariantMatrixPanel(
+            colors: const [
+              VariantColorOption(key: 'id:7', name: 'Navy', id: 7),
+              VariantColorOption(key: 'id:8', name: 'Olive', id: 8),
+            ],
+            sizes: const [
+              VariantSizeOption(id: 10, name: 'Small', code: 'S'),
+              VariantSizeOption(id: 20, name: 'Medium', code: 'M'),
+            ],
+            rows: [saved],
+            modelCode: 'TS01',
+            enabled: true,
+            onSelectionChanged: changes.add,
+          ),
+        ),
+      ),
+    ));
+
+    expect(find.byType(MatrixCell), findsNWidgets(4));
+    expect(find.byTooltip('Enable cell'), findsNWidgets(3));
+    final lockedField = tester.widget<TextField>(find.byType(TextField).first);
+    expect(lockedField.enabled, isFalse);
+
+    await tester.tap(find.byTooltip('Enable cell').first);
+    await tester.pump();
+
+    expect(changes, hasLength(1));
+    expect(changes.single, hasLength(1));
+    expect(changes.single.single.colorKey, 'id:7');
+    expect(changes.single.single.sizeId, 20);
+    expect(changes.single.single.sku, 'TS01-X-M');
+  });
+}
