@@ -228,6 +228,9 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   @override
   Widget build(BuildContext context) {
     if (!_initialized) return const SizedBox.shrink();
+    if (!widget.enabled) {
+      return const AppText(ProductVariantsKeys.matrixReadOnly);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
