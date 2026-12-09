@@ -49,6 +49,13 @@ abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
   Map<String, Object?> _snapshot();
   int? _int(Object? value);
   String _string(Object? value);
+  List<SectionIssue> validate();
+  Map<String, Object?> buildPayload();
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  });
+  void discard();
 }
 
 class ProductDescriptiveSection extends _ProductDescriptiveSectionBase
