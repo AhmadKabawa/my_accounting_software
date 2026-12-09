@@ -3,6 +3,8 @@ import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart'
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_route_guard.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/pages/product_details_page.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_column.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/pages/product_wizard_page.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/pages/products_screen.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
@@ -56,6 +58,8 @@ List<RouteBase> buildProductsGoRoutes({
     pageBuilder: (context, state) => NoTransitionPage(
       child: ProductDetailsPage(
         productId: int.parse(state.pathParameters['id']!),
+        previewScopeBuilder: ProductPreviewScope.new,
+        previewColumnBuilder: ProductPreviewColumn.new,
       ),
     ),
   ),
