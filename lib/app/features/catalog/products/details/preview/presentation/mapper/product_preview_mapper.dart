@@ -42,7 +42,7 @@ abstract final class ProductPreviewMapper {
       colorImageRows.putIfAbsent(colorId, () => []).add(row);
     }
 
-    final mappedColors = <ProductPreviewColor>[];
+    final previewColors = <ProductPreviewColor>[];
     for (final row in colors?.values ?? const <Map<String, Object?>>[]) {
       final key = _colorKey(row);
       final name = _asString(row['name']);
@@ -78,7 +78,7 @@ abstract final class ProductPreviewMapper {
       }
       final isComposite = parts.length > 1 ||
           parts.any((part) => _asMaps(part['components']).length > 1);
-      mappedColors.add(
+      previewColors.add(
         ProductPreviewColor(
           key: key,
           name: name,
@@ -119,7 +119,7 @@ abstract final class ProductPreviewMapper {
           _asString(identityValues['category_name']),
       productTypeName: _asString(identityValues['product_type_name']),
       productImages: productImages,
-      colors: List.unmodifiable(mappedColors),
+      colors: List.unmodifiable(previewColors),
       sizeLabels: _mapSizes(sizes),
       variantCount: activeVariants ?? fallbackVariantCount,
       barcodeCount: barcodes?.values
