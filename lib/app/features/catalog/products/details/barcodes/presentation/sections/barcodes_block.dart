@@ -2,17 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_preview.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
@@ -46,7 +44,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   bool _duplicateInternal = false;
   bool _invalidFactory = false;
   _BarcodeView _view = _BarcodeView.list;
-  MatrixController? _matrixController;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
 
   @override
@@ -67,7 +64,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     _eventsSubscription = scope.events?.stream.listen((event) {
       final section = _section;
       if (event is SaveCompleted && section != null && !section.isDirty) {
-        _resetMatrixController();
         unawaited(section.load());
       }
     });
@@ -111,70 +107,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _duplicateFactory = false;
       _invalidFactory = false;
     });
-  }
-
-  void _resetMatrixController() {
-    _matrixController?.dispose();
-    _matrixController = null;
-  }
-
-  MatrixController _createMatrixController(ProductBarcodesSection section) {
-    const layerId = 'barcode';
-    const columnId = 'primary';
-    final rows = [
-      for (final variant in section.variants)
-        MatrixAxisItem(id: variant.id.toString(), label: variant.sku),
-    ];
-    const columns = [
-      MatrixAxisItem(id: columnId, label: 'Primary barcode'),
-    ];
-    final values = <MatrixCellKey, MatrixCellValue>{};
-    final external = <String>{};
-
-    for (final variant in section.variants) {
-      final key = MatrixCellKey(variant.id.toString(), columnId);
-      final primary = section.entries.where(
-        (entry) =>
-            entry.variantId == variant.id && entry.isActive && entry.isPrimary,
-      );
-      if (primary.isNotEmpty) {
-        final entry = primary.first;
-        values[key] = entry.generateInternal
-            ? const MatrixCellValue('', MatrixSource.auto)
-            : MatrixCellValue(entry.barcode, MatrixSource.manual);
-      }
-    }
-
-    for (final entry in section.entries) {
-      if (!entry.isActive || entry.generateInternal) continue;
-      final isDisplayedPrimary = section.entries.any(
-        (candidate) =>
-            candidate.variantId == entry.variantId &&
-            candidate.isActive &&
-            candidate.isPrimary &&
-            (candidate.id != null
-                ? candidate.id == entry.id
-                : candidate.tempId == entry.tempId),
-      );
-      if (!isDisplayedPrimary) external.add(entry.barcode);
-    }
-
-    final controller = MatrixController(
-      rows: rows,
-      columns: columns,
-      layers: const [
-        MatrixLayer(
-          id: layerId,
-          labelKey: ProductBarcodesKeys.matrixCellLabel,
-          kind: MatrixValueKind.text,
-          unique: true,
-          scannable: true,
-        ),
-      ],
-      initialValues: {layerId: values},
-    );
-    controller.setExternalConflicts(layerId, external);
-    return controller;
   }
 
   @override
@@ -248,7 +180,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                 if (value.isEmpty) return;
                 setState(() {
                   _view = value.first;
-                  _resetMatrixController();
                 });
               },
             ),
@@ -294,7 +225,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   @override
   void dispose() {
     _eventsSubscription?.cancel();
-    _matrixController?.dispose();
     for (final controller in _factoryControllers.values) {
       controller.dispose();
     }
