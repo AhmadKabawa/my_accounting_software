@@ -80,7 +80,7 @@ class _VariantsContent extends StatelessWidget {
               compact: true,
             ),
           for (final row in state.rows)
-            VariantRowCard(row: row, state: state, cubit: cubit, readOnly: !canManage),
+            VariantRowCard(key: ValueKey(row.key), row: row, state: state, cubit: cubit, readOnly: !canManage),
         ],
       );
     },

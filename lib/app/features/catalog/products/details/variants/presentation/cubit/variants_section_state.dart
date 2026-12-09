@@ -1,9 +1,10 @@
+import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'variant_draft.dart';
 
 enum VariantsLoadStatus { initial, loading, ready, error }
 
-class VariantsSectionState {
+class VariantsSectionState extends Equatable {
   const VariantsSectionState({
     this.status = VariantsLoadStatus.initial,
     this.rows = const [],
@@ -22,6 +23,9 @@ class VariantsSectionState {
   final String? selectedColorKey;
   final int? selectedSizeId;
   final Failure? failure;
+
+  @override
+  List<Object?> get props => [status, rows, colors, sizes, modelCode, selectedColorKey, selectedSizeId, failure];
 
   VariantsSectionState copyWith({
     VariantsLoadStatus? status,
