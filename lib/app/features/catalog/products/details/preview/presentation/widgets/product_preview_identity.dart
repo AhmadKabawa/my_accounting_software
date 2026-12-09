@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart' show ProductStatus;
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 
 /// Name, model code, status and the static classification facts.
 class ProductPreviewIdentity extends StatelessWidget {
@@ -108,7 +108,6 @@ class _FactRow extends StatelessWidget {
     ),
   );
 }
-
 
 class _PreviewStatusBadge extends AppBadge {
   _PreviewStatusBadge(ProductStatus status)
