@@ -7,6 +7,23 @@ import 'package:accounting_software/app/features/catalog/attributes/presentation
 import 'package:accounting_software/app/features/catalog/attributes/presentation/cubit/attribute_lookups/attribute_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/dialogs/attribute_editor_dialog.dart';
 
+Future<int?> showAttributeQuickCreate(
+  BuildContext context, {
+  String? initialName,
+}) => showAppFormDialog<int>(
+  context,
+  (_) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => sl<AttributeFormCubit>()),
+      BlocProvider(create: (_) => sl<AttributeLookupsCubit>()..load()),
+    ],
+    child: AttributeEditorDialog(
+      initialName: initialName,
+      returnId: true,
+    ),
+  ),
+);
+
 Future<bool?> showAttributeEditor(
   BuildContext context, {
   CatalogAttribute? attribute,

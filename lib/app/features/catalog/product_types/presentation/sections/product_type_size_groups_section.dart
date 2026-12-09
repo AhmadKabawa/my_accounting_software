@@ -6,9 +6,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_link_option_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
-import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
@@ -79,42 +78,26 @@ class _ProductTypeSizeGroupsSectionState
           if (widget.canManage &&
               optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty) ...[
-            SearchableDropdown<ProductTypeLinkOption>(
+            ProductTypeLinkOptionPicker(
               options: options,
-              labelKey: ProductTypesKeys.addSizeGroup,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => item.code,
-              value: null,
-              onChanged: (item) {
-                if (item == null) return;
+              label: ProductTypesKeys.addSizeGroup,
+              enabled: !widget.state.processing.contains('size-group-add'),
+              onSelected: (id) {
                 cubit.addSizeGroup(
-                  sizeGroupId: item.id,
+                  sizeGroupId: id,
                   genderId: _genderId,
                   isDefault: _default,
                 );
                 setState(() => _default = false);
               },
-              mode: SearchableDropdownMode.panel,
-              clearable: false,
-              enabled: !widget.state.processing.contains('size-group-add'),
             ),
             context.ui.spacing.gap(AppSpacing.sm),
             if (widget.state.genderOptions.isNotEmpty)
-              SearchableDropdown<ProductTypeLinkOption>(
+              ProductTypeLinkOptionPicker(
                 options: widget.state.genderOptions,
-                labelKey: ProductTypesKeys.gender,
-                optionLabel: (item) => item.name,
-                value:
-                    widget.state.genderOptions
-                        .where((item) => item.id == _genderId)
-                        .toList(growable: false)
-                        .isEmpty
-                    ? null
-                    : widget.state.genderOptions
-                          .where((item) => item.id == _genderId)
-                          .first,
-                onChanged: (item) => setState(() => _genderId = item?.id),
-                mode: SearchableDropdownMode.panel,
+                label: ProductTypesKeys.gender,
+                enabled: !widget.state.processing.contains('size-group-add'),
+                onSelected: (id) => setState(() => _genderId = id),
               ),
             AppSwitch(
               value: _default,

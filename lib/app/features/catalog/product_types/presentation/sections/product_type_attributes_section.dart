@@ -9,16 +9,15 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
-import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attribute_picker.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
 
 class ProductTypeAttributesSection extends StatelessWidget {
@@ -136,22 +135,14 @@ class ProductTypeAttributesSection extends StatelessWidget {
               variant: InlineBannerVariant.error,
             ),
           if (canManage &&
-              optionState.status == ProductTypeSectionStatus.loaded &&
-              options.isNotEmpty)
-            SearchableDropdown<ProductTypeLinkOption>(
+              optionState.status == ProductTypeSectionStatus.loaded)
+            ProductTypeAttributePicker(
               options: options,
-              labelKey: ProductTypesKeys.addAttribute,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => '${item.code} · ${item.detail ?? ''}',
-              value: null,
-              onChanged: (item) {
-                if (item != null) cubit.addAttribute(attributeId: item.id);
-              },
-              mode: SearchableDropdownMode.panel,
-              clearable: false,
+              cubit: cubit,
               enabled: !state.processing.contains('attribute-add'),
-            )
-          else if (optionState.status == ProductTypeSectionStatus.loaded &&
+              onSelected: (id) => cubit.addAttribute(attributeId: id),
+            ),
+          if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
               state.attributes.isEmpty)
             const AppEmptyState(
