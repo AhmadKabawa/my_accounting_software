@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -102,11 +103,16 @@ class _VariantRowCardState extends State<VariantRowCard> {
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: AppIconButton(
-              AppIcons.delete,
-              tooltipKey: ProductVariantsKeys.removeVariant,
-              onPressed: locked ? null : () => widget.cubit.toggleActive(row.key),
-              variant: AppButtonVariant.secondary,
+            child: AppRowActions(
+              primary: [
+                AppRowAction(
+                  icon: AppIcons.delete,
+                  labelKey: ProductVariantsKeys.removeVariant,
+                  destructive: true,
+                  onPressed: locked ? null : () => widget.cubit.toggleActive(row.key),
+                  disabledReasonKey: locked ? ProductVariantsKeys.protectedVariant : null,
+                ),
+              ],
             ),
           ),
         ],
