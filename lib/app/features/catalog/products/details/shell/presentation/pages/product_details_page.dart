@@ -25,9 +25,16 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 class ProductDetailsPage extends StatefulWidget {
-  const ProductDetailsPage({super.key, required this.productId});
+  const ProductDetailsPage({
+    super.key,
+    required this.productId,
+    required this.previewScopeBuilder,
+    required this.previewColumnBuilder,
+  });
 
   final int productId;
+  final ProductPreviewScopeBuilder previewScopeBuilder;
+  final ProductPreviewColumnBuilder previewColumnBuilder;
 
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
@@ -206,7 +213,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       ProductDraftCoordinatorState
     >(
       bloc: _coordinator,
-      builder: (context, _) => ProductPreviewScope(
+      builder: (context, _) => widget.previewScopeBuilder(
         key: ObjectKey(_runtime),
         productName: summary.name,
         modelCode: summary.modelCode,
@@ -218,6 +225,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         snapshots: _runtime.previewSnapshots,
         hub: _runtime.previewHub,
         child: ProductDetailsPageContent(
+          previewColumnBuilder: widget.previewColumnBuilder,
           summary: summary,
           location: location,
           stage: stage,
