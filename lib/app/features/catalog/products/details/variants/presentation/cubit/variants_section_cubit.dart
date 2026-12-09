@@ -126,10 +126,19 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       options.add(VariantColorOption(key: key, name: name, id: id, tempId: tempId));
     }
     final selected = state.selectedColorKey;
+    final nextRows = state.rows.where((row) =>
+      row.isProtected || row.productColorId == null && row.productColorTempId == null ||
+      options.any((option) =>
+        row.productColorId != null && option.id == row.productColorId ||
+        row.productColorTempId != null && option.tempId == row.productColorTempId,
+      ),
+    ).toList(growable: false);
     emit(state.copyWith(
       colors: List.unmodifiable(options),
+      rows: List.unmodifiable(nextRows),
       clearSelectedColor: selected != null && !options.any((option) => option.key == selected),
     ));
+    if (!_sameRows(nextRows, state.rows)) _publish();
   }
 
   void _syncSizes(SizesPreviewSlice? slice) {
@@ -142,10 +151,15 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       options.add(VariantSizeOption(id: id, name: name, code: size['code'] is String ? size['code'] as String : null));
     }
     final selected = state.selectedSizeId;
+    final nextRows = state.rows.where((row) =>
+      row.isProtected || row.sizeId == null || options.any((option) => option.id == row.sizeId),
+    ).toList(growable: false);
     emit(state.copyWith(
       sizes: List.unmodifiable(options),
+      rows: List.unmodifiable(nextRows),
       clearSelectedSize: selected != null && !options.any((option) => option.id == selected),
     ));
+    if (!_sameRows(nextRows, state.rows)) _publish();
     _refreshGeneratedSkus();
   }
 
@@ -197,6 +211,53 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     );
     _mutate([...state.rows, row]);
     return true;
+  }
+
+  /// Reconciles the enabled matrix cells with the local draft rows.
+  /// Persisted variants remain untouched; only unpersisted combinations are
+  /// created, updated, or removed by this operation.
+  void syncMatrixSelection(
+    List<({String? colorKey, int? sizeId, String sku})> selections,
+  ) {
+    if (_scope.readOnly || state.status != VariantsLoadStatus.ready) return;
+    final next = <VariantDraft>[
+      for (final row in state.rows)
+        if (row.isProtected) row,
+    ];
+    for (final selection in selections) {
+      final colorMatches = state.colors.where((option) => option.key == selection.colorKey);
+      final color = colorMatches.isEmpty ? null : colorMatches.first;
+      final colorId = color?.id;
+      final colorTempId = colorId == null ? color?.tempId : null;
+      final existingIndex = next.indexWhere((row) =>
+        !row.isProtected &&
+        row.productColorId == colorId &&
+        row.productColorTempId == colorTempId &&
+        row.sizeId == selection.sizeId,
+      );
+      final generated = _generateSku(_sizeFor(selection.sizeId));
+      final enteredSku = selection.sku.trim();
+      final sku = enteredSku.isEmpty ? generated : enteredSku;
+      if (existingIndex >= 0) {
+        final existing = next[existingIndex];
+        next[existingIndex] = existing.copyWith(
+          sku: sku,
+          isSkuManual: sku != generated,
+        );
+      } else {
+        final tempId = _productId.toString() + '-' + (++_nextTempId).toString();
+        next.add(VariantDraft(
+          tempId: tempId,
+          productColorId: colorId,
+          productColorTempId: colorTempId,
+          sizeId: selection.sizeId,
+          unitId: state.selectedUnitId,
+          sku: sku,
+          isSkuManual: sku != generated,
+        ));
+      }
+    }
+    if (!_sameRows(next, state.rows)) _mutate(next);
   }
 
   void updateColor(String rowKey, String? colorKey) {
