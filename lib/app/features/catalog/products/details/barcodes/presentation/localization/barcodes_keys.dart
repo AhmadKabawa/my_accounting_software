@@ -16,8 +16,8 @@ enum ProductBarcodesKeys implements AppKey {
   matrixView(ar: 'المصفوفة (تجريبي)', en: 'Matrix (preview)'),
   matrixCellLabel(ar: 'الباركود الأساسي', en: 'Primary barcode'),
   matrixPreviewNotice(
-    ar: 'عرض تجريبي: تظهر هنا قيمة الباركود الأساسي النشط لكل متغير فقط. التعديلات داخل المصفوفة محلية ولا تُحفظ؛ قائمة الباركود تبقى المصدر الكامل والفعلي، بما فيها الباركودات الإضافية.',
-    en: 'Preview only: this shows each variant’s active primary barcode. Matrix edits are local and are not saved; the barcode list remains the complete source of truth, including additional barcodes.',
+    ar: 'عرض تجريبي: تظهر هنا قيمة الباركود الأساسي النشط لكل متغير فقط. التعديلات داخل المصفوفة محلية ولا تُحفظ، ولا تطبق تحقق صيغ الباركود الكامل؛ قائمة الباركود تبقى المصدر الكامل والفعلي، بما فيها الباركودات الإضافية.',
+    en: 'Preview only: this shows each variant’s active primary barcode. Matrix edits are local, are not saved, and do not apply the full barcode-format validation; the barcode list remains the complete source of truth, including additional barcodes.',
   ),
   noVariants(ar: 'لا توجد متغيرات لهذا المنتج بعد.', en: 'No variants exist for this product yet.'),
   noBarcodes(ar: 'لا توجد باركودات لهذا المتغير.', en: 'No barcodes exist for this variant.'),
