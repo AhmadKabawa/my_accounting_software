@@ -57,7 +57,9 @@ class ProductTypeAttributePicker extends StatelessWidget {
             value: item.id,
             label: item.name,
             code: item.code,
-            subtitle: item.detail,
+            subtitle: item.detail == null
+                ? null
+                : _dataTypeLabel(context, item.detail!),
             isActive: item.isActive,
             data: item,
           ),
