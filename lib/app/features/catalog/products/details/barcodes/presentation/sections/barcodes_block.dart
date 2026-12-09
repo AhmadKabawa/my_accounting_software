@@ -61,6 +61,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           ),
         )
         as ProductBarcodesSection;
+    _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
     unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
@@ -73,6 +74,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     _previewSubscription = scope.previewHub?.stream.listen((_) {
       _refreshUnsavedVariantChanges();
     });
+  }
+
+  void _onBarcodeSectionChanged() {
+    widget.scope?.events?.publish(const BarcodesChanged());
   }
 
   bool _variantsAreDirty(ProductDetailsScope scope) =>
@@ -212,6 +217,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
 
   @override
   void dispose() {
+    _section?.removeListener(_onBarcodeSectionChanged);
     _eventsSubscription?.cancel();
     _previewSubscription?.cancel();
     for (final controller in _factoryControllers.values) {
