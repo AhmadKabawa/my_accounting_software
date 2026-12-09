@@ -113,7 +113,12 @@ void main() {
 
     expect(find.byType(MatrixCell), findsNWidgets(4));
     expect(find.byTooltip('Enable cell'), findsNWidgets(3));
-    final lockedField = tester.widget<TextField>(find.byType(TextField).first);
+    final lockedField = tester.widget<TextField>(
+      find.descendant(
+        of: find.byType(MatrixCell).first,
+        matching: find.byType(TextField),
+      ),
+    );
     expect(lockedField.enabled, isFalse);
 
     await tester.tap(find.byTooltip('Enable cell').first);
