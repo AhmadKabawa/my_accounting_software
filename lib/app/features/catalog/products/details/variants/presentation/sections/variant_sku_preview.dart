@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
@@ -56,8 +57,6 @@ class _VariantsContent extends StatefulWidget {
 }
 
 class _VariantsContentState extends State<_VariantsContent> {
-  String? _editingRowKey;
-
   @override
   Widget build(BuildContext context) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
     bloc: widget.cubit,
@@ -147,7 +146,9 @@ class _VariantsContentState extends State<_VariantsContent> {
                 AppText.raw('${_colorName(state, row) ?? ''} · ${_sizeName(state, row) ?? ''} · ${_unitLabel(state, row) ?? ''}', type: AppTextType.bodySmall),
               ],
             ),
-            onRowActivated: (row) => setState(() => _editingRowKey = row.key),
+            onRowActivated: (row) => unawaited(
+              _openRowEditor(context, row.key, canManage),
+            ),
             emptyState: const AppEmptyState(
               icon: AppIcons.products,
               titleKey: ProductVariantsKeys.noVariants,
@@ -155,20 +156,47 @@ class _VariantsContentState extends State<_VariantsContent> {
               compact: true,
             ),
           ),
-          if (_editingRowKey != null)
-            for (final row in rows)
-              if (row.key == _editingRowKey)
-                VariantRowCard(
-                  key: ValueKey('edit-' + row.key),
-                  row: row,
-                  state: state,
-                  cubit: widget.cubit,
-                  readOnly: !canManage,
-                ),
         ],
       );
     },
   );
+
+  Future<void> _openRowEditor(
+    BuildContext context,
+    String rowKey,
+    bool canManage,
+  ) async {
+    await showAppFormDialog<bool>(
+      context,
+      (dialogContext) => AppFormDialog(
+        titleKey: ProductVariantsKeys.editVariant,
+        saveLabelKey: ProductVariantsKeys.doneEditing,
+        cancelLabelKey: ProductVariantsKeys.closeEditor,
+        isEditing: false,
+        dirty: false,
+        onSave: () async => Navigator.of(dialogContext).pop(true),
+        child: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
+          bloc: widget.cubit,
+          builder: (context, latestState) {
+            final matches = latestState.rows.where(
+              (row) => row.key == rowKey,
+            );
+            if (matches.isEmpty) {
+              return const AppText(ProductVariantsKeys.variantNotFound);
+            }
+            final row = matches.first;
+            return VariantRowCard(
+              key: ValueKey('edit-' + row.key),
+              row: row,
+              state: latestState,
+              cubit: widget.cubit,
+              readOnly: !canManage,
+            );
+          },
+        ),
+      ),
+    );
+  }
 
   String? _colorName(VariantsSectionState state, VariantDraft row) {
     for (final color in state.colors) {
