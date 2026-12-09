@@ -470,6 +470,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           'product_color_id': row.productColorId,
           'product_color_temp_id': row.productColorTempId,
           'size_id': row.sizeId,
+          'unit_id': row.unitId,
           'variant_name': row.variantName,
           'sku': row.sku,
           'is_sku_manual': row.isSkuManual,
