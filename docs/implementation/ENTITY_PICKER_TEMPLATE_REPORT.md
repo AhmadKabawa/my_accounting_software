@@ -124,6 +124,7 @@
 | `ead151fe60a5787e1e3af8c6e9835621be2ce824` | ربط lookup specs بمحررات quick-add الكاملة |
 | `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
 | `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
+| `be9839206f132bb502cced8cab3d99172f6411e5` | تدقيق دليل الجداول ومقارنة نطاق PR #96 مع baseline الحالي |
 | `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
 | `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` | تصحيح تقرير quick-create وإثبات handlers الكاملة |
 | `95e20b4ef65c91dc15444acca20ac0b6f055f024` | تنسيق اختبار quick-add |
@@ -137,7 +138,7 @@
 
 - CI baseline على `vscode`: [48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — نجاح قبل تغييرات هذا الفرع.
 - CI PR baseline: [48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — نجاح قبل تغييرات هذا الفرع.
-- لم يظهر تشغيل Actions مرتبط برأس PR #131 عند آخر فحص؛ لذلك حالة CI لهذا الفرع **NOT_VERIFIED**.
+- تشغيل [48191764650](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48191764650) على SHA `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` أظهر نجاح Analyze، لكن مصفوفة الاختبارات أُلغيت لأن push لاحق حرّك رأس الفرع؛ بوابة CI فشلت بسبب حالة `cancelled` لا بسبب فشل اختبار مثبت. بعد ذلك ظهر تشغيل PR [48192003248](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192003248) على SHA `be9839206f132bb502cced8cab3d99172f6411e5` وكان queued عند آخر فحص. لذلك CI النهائي **NOT_VERIFIED** حتى يكتمل التشغيل على آخر SHA.
 - لم تُشغّل Flutter محلياً.
 - لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
 - لا يوجد تحقق Chrome/runtime.
