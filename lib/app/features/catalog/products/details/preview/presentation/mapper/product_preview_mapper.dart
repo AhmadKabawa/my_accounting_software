@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 
 /// Converts the immutable CAT-02 preview slices into display-only data.
@@ -65,7 +66,7 @@ abstract final class ProductPreviewMapper {
           summaries.add(
             partName == null || partName.isEmpty
                 ? componentLabels.join('، ')
-                : '$partName: ${componentLabels.join('، ')}',
+                : "$partName: ${componentLabels.join('، ')}",
           );
         }
       }
@@ -102,7 +103,6 @@ abstract final class ProductPreviewMapper {
     final activeVariants = variants?.values
         .where((row) => row['is_active'] != false)
         .length;
-    final completeness = _mapCompleteness(stepStatuses);
 
     return ProductPreviewData(
       name: _asString(identityValues['name']) ?? '',
@@ -121,7 +121,7 @@ abstract final class ProductPreviewMapper {
           .length,
       price: null,
       priceAccess: priceAccess,
-      completeness: completeness,
+      completeness: _mapCompleteness(stepStatuses),
     );
   }
 
@@ -144,7 +144,12 @@ abstract final class ProductPreviewMapper {
       }
       final stepMissing = entries.fold<int>(
         0,
-        (total, entry) => total + (entry.isComplete ? 0 : entry.missingCount > 0 ? entry.missingCount : 1),
+        (total, entry) => total +
+            (entry.isComplete
+                ? 0
+                : entry.missingCount > 0
+                    ? entry.missingCount
+                    : 1),
       );
       if (stepMissing == 0) {
         completed++;
@@ -218,7 +223,8 @@ abstract final class ProductPreviewMapper {
     final segments = path.split('/');
     if (segments.length < 2 ||
         (segments.first != 'products' && segments.first != 'colors') ||
-        segments.any((segment) => segment.isEmpty || segment == '.' || segment == '..')) {
+        segments.any((segment) =>
+            segment.isEmpty || segment == '.' || segment == '..')) {
       return null;
     }
     final encodedPath = segments.map(Uri.encodeComponent).join('/');
@@ -244,7 +250,8 @@ abstract final class ProductPreviewMapper {
     ];
   }
 
-  static String? _asString(Object? value) => value == null ? null : value.toString();
+  static String? _asString(Object? value) =>
+      value == null ? null : value.toString();
 
   static int? _asInt(Object? value) =>
       value is int ? value : int.tryParse(value?.toString() ?? '');
