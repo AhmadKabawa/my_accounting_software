@@ -120,6 +120,42 @@ AppEntityOption<String>(
 
 يستخدم الهاتف Bottom Sheet مستقلاً، بينما يستخدم التابلت والديسكتوب OverlayPortal مربوطاً بالحقل. عند تغيير حجم نافذة التابلت/الديسكتوب يعاد حساب موضع اللوحة وحجمها؛ ولا يتحول المسار المفتوح تلقائياً بين نمط الهاتف والنمط الواسع.
 
+## قالب الكتالوج المشترك
+
+تستخدم ميزات الكتالوج `CatalogEntityPickerField<T>` من
+`features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart`
+كطبقة تركيب مشتركة فوق `AppEntityPicker`. يمرر المستهلك الخيارات المهيأة
+والتسمية والصلاحيات وcallback التغيير، بينما تبقى جلب البيانات والحفظ داخل
+الميزة المالكة.
+
+للقوائم المحلية/المحدودة التي تحتاج حالة اختيار منفصلة، استخدم
+`CatalogEntityPickerCubit<T>` و`CatalogEntityPickerCubitField<T>`.
+هذا الـCubit عام ولا يعتمد على `CatalogLookupKind` أو Products domain؛
+يمكن تمرير خيارات مقيدة بمصدر مثل `option_set_id` دون تحويلها إلى lookup
+عام أو ربطها بجدول آخر.
+
+مثال خيارات سمات المنتج:
+
+```dart
+CatalogEntityPickerCubitField<int>(
+  options: [
+    for (final option in optionsForThisOptionSet)
+      AppEntityOption(value: option.id, label: option.name),
+  ],
+  selected: selectedOptionId == null ? const [] : [selectedOptionId],
+  label: attributeName,
+  onChanged: (ids) => updateAttribute(
+    attributeId,
+    ids.isEmpty ? null : ids.first,
+  ),
+);
+```
+
+يجب أن تأتي `optionsForThisOptionSet` من استعلام محدد بـ
+`option_set_id` للـAttribute الحالي. لا تجمع خيارات مجموعات مختلفة في قائمة
+واحدة، ولا تمررها إلى `CatalogLookupKind`. الـCubit يدير الاختيار المحلي فقط؛
+لا يملك الشبكة أو الصلاحيات أو قواعد الحفظ.
+
 ## تكامل تفاصيل المنتج
 
 - `LookupSinglePickerField` مع `LookupFieldSpecs.productType` يستخدم الاختيار المفرد، مع بحث وفلاتر الرمز وترتيب الاسم/الرمز. يظل تأكيد تغيير نوع المنتج في `BasicInfoBlock` كما هو.
