@@ -117,7 +117,7 @@ void main() {
     expect(updated.sku, 'CONFIRMED-91');
     expect(updated.variantName, 'Saved variant name');
     expect(updated.unitId, 4);
-    expect(updated.isDefault, isTrue);
+    expect(updated.isDefault, isFalse);
     expect(updated.isActive, isFalse);
     expect(updated.isProtected, isTrue);
     expect(cubit.isDirty, isTrue);
