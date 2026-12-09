@@ -1,6 +1,6 @@
 part of 'product_descriptive_section.dart';
 
-mixin _DescriptiveAssociationLoading on ProductDescriptiveSection {
+mixin _DescriptiveAssociationLoading on _ProductDescriptiveSectionBase {
   Future<void> load() {
     if (_loadFuture != null) return _loadFuture!;
     _loadFuture = _load();
