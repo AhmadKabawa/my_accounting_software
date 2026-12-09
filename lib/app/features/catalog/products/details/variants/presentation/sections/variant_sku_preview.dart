@@ -34,6 +34,7 @@ class _VariantsBlockState extends State<VariantsBlock> {
     _previewSubscription = widget.scope.previewHub?.stream.listen(_syncPreview);
     _syncHeader(_header.state, notify: false);
     final snapshots = context.read<ProductPreviewSnapshotStore>();
+    _syncPreview(snapshots.latest<IdentityPreviewSlice>(), notify: false);
     _syncPreview(snapshots.latest<ColorsPreviewSlice>(), notify: false);
     _syncPreview(snapshots.latest<SizesPreviewSlice>(), notify: false);
   }
@@ -45,7 +46,10 @@ class _VariantsBlockState extends State<VariantsBlock> {
   }
 
   void _syncPreview(ProductPreviewSlice? slice, {bool notify = true}) {
-    if (slice is ColorsPreviewSlice) {
+    if (slice is IdentityPreviewSlice) {
+      final modelCode = slice.values['model_code'];
+      if (modelCode is String) _draft.updateParts(modelCode: modelCode);
+    } else if (slice is ColorsPreviewSlice) {
       _draft.updateParts(colorCode: _colorCode(slice.values));
     } else if (slice is SizesPreviewSlice) {
       _draft.updateParts(sizeCode: _sizeCode(slice.values));
