@@ -164,7 +164,6 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
               selected: _section.values[definition.id] is int
                   ? [_section.values[definition.id] as int]
                   : const <int>[],
-              label: definition.name,
               enabled: enabled,
               readOnly: !enabled,
               clearable: !definition.isRequired,
