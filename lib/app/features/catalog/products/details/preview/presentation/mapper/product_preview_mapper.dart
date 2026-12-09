@@ -1,4 +1,4 @@
-import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/mapper/product_preview_image_url.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/services/product_image_url_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
@@ -196,7 +196,7 @@ abstract final class ProductPreviewMapper {
     return List.unmodifiable([
       for (final row in sorted)
         ProductPreviewImage(
-          url: ProductPreviewImageUrl.resolve(row['image_url']),
+          url: ProductImageUrlResolver.resolve(row['image_url']),
           altText: _asString(row['alt_text']),
           type: ProductPreviewImageType.parse(_asString(row['image_type'])),
           isPrimary: row['is_primary'] == true,
