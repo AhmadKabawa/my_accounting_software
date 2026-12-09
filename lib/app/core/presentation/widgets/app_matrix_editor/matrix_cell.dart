@@ -137,6 +137,7 @@ class _MatrixCellState extends State<MatrixCell> {
     final error = controller.errorFor(widget.layer.id, key);
     final selected = controller.isSelected(key);
     final locked = controller.stateOf(key) == MatrixCellState.locked;
+    final readOnly = locked && widget.layer.readOnlyLocked;
     final cursor =
         controller.scanLayerId == widget.layer.id &&
         controller.scanCursor == key;
@@ -162,10 +163,10 @@ class _MatrixCellState extends State<MatrixCell> {
       keyboardType: _keyboard,
       inputFormatters: _formatters,
       textDirection: TextDirection.ltr,
-      enabled: !locked,
+      enabled: !readOnly,
       onSubmitted: _commit,
     );
-    if (controller.selectionMode || locked) field = IgnorePointer(child: field);
+    if (controller.selectionMode || readOnly) field = IgnorePointer(child: field);
 
     Widget cell = SizedBox(
       width: style.cellWidth,
