@@ -35,24 +35,26 @@ void main() {
                   direction: direction,
                   theme: dark ? AppTheme.dark() : AppTheme.light(),
                   home: RepositoryProvider<ProductPreviewSnapshotStore>.value(
-                  value: snapshots,
-                  child: Scaffold(
-                    body: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ImagesBlock(
-                            scope: scope,
-                            api: ImageTestApi(),
-                            cleanup: ImageTestCleanup(),
-                          ),
-                          const ReviewBlock(),
-                        ],
+                    value: snapshots,
+                    child: Scaffold(
+                      body: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ImagesBlock(
+                              scope: scope,
+                              api: ImageTestApi(),
+                              cleanup: ImageTestCleanup(),
+                            ),
+                            const ReviewBlock(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              );
+              ),
+            );
               await tester.pump(const Duration(milliseconds: 100));
 
               expect(find.byType(ImagesBlock), findsOneWidget);
