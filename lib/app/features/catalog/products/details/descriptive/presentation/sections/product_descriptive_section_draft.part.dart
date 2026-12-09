@@ -84,7 +84,7 @@ mixin _DescriptiveAssociationDraft on ProductDescriptiveSection {
     return issues;
   }
 
-  static int? _percentageBasisPoints(String raw) {
+  int? _percentageBasisPoints(String raw) {
     final value = raw.trim().replaceAll(',', '.');
     final match = RegExp(r'^(\d+)(?:\.(\d{1,4}))?$').firstMatch(value);
     if (match == null) return null;
