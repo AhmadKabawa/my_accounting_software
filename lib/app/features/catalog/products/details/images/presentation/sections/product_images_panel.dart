@@ -32,16 +32,6 @@ class ProductImagesPanel extends StatefulWidget {
   State<ProductImagesPanel> createState() => _ProductImagesPanelState();
 }
 
-class QueuedProductImage {
-  QueuedProductImage(this.file);
-
-  final PickedImage file;
-  int? colorId;
-  String imageType = 'other';
-  bool uploading = false;
-  bool failed = false;
-}
-
 class _ProductImagesPanelState extends State<ProductImagesPanel> {
   final List<QueuedProductImage> _queue = [];
 
