@@ -103,10 +103,14 @@ class CatalogEntityPickerField<T> extends StatelessWidget {
   );
 }
 
-/// Stateful adapter for bounded options whose source is owned by a feature.
+/// Stateful single-selection adapter for bounded options owned by a feature.
 ///
-/// The feature supplies an option-set-scoped snapshot; this widget owns only
-/// transient selection state and delegates persistence through [onChanged].
+/// This adapter intentionally fixes [AppEntitySelectionMode.single]; its
+/// [selected] value is zero or one item and [onChanged] receives an empty or
+/// one-item list. Use [CatalogEntityPickerField] directly when a feature needs
+/// multi-selection. The feature supplies an option-set-scoped snapshot; this
+/// widget owns only transient selection state and delegates persistence
+/// through [onChanged].
 class CatalogEntityPickerCubitField<T> extends StatefulWidget {
   const CatalogEntityPickerCubitField({
     super.key,
