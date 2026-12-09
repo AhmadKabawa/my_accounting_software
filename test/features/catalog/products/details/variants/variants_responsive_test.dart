@@ -11,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variant_matrix_panel.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
@@ -54,10 +55,7 @@ void main() {
             debugPrint('P7R before load $width $direction');
             await cubit.load();
             debugPrint('P7R after load $width $direction');
-            cubit.selectColorForNew('id:7');
-            cubit.selectSizeForNew(10);
             cubit.selectUnitForNew(3);
-            expect(cubit.addSelectedVariant(), isTrue);
             scope.ensure(ProductSectionKey.variants, () => cubit);
 
             setScreenSize(tester, Size(width, 900));
@@ -82,6 +80,12 @@ void main() {
             );
 
             debugPrint('P7R after mount $width $direction');
+            expect(find.byType(VariantMatrixPanel), findsOneWidget);
+            expect(find.byTooltip('Enable cell'), findsOneWidget);
+            await tester.tap(find.byTooltip('Enable cell'));
+            await tester.pumpAndSettle();
+            expect(cubit.state.rows, hasLength(1));
+            expect(cubit.state.rows.single.unitId, 3);
             expect(find.text('TS01-X-S'), findsWidgets);
             expect(tester.takeException(), isNull);
 

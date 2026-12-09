@@ -7,7 +7,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_image/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
 /// Main image with a thumbnail strip. Stateless: the owner keeps the index.
 class ProductPreviewGallery extends StatelessWidget {
@@ -144,7 +143,7 @@ class _PreviewImage extends StatelessWidget {
       key: ValueKey(url),
       size: size,
       semanticsLabel:
-          image.altText ?? ProductsKeys.imageAlt.tr(context: context),
+          image.altText ?? ProductPreviewKeys.imageAlt.tr(context: context),
       errorWidget: fallback,
     );
   }
@@ -176,7 +175,7 @@ class _Thumbnails extends StatelessWidget {
           button: true,
           selected: index == selectedIndex,
           label:
-              images[index].altText ?? ProductsKeys.imageAlt.tr(context: context),
+              images[index].altText ?? ProductPreviewKeys.imageAlt.tr(context: context),
           excludeSemantics: true,
           child: InkWell(
             borderRadius: radius,

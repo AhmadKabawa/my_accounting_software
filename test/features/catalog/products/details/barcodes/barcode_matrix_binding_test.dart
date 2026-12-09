@@ -116,6 +116,9 @@ void main() {
     final (_, binding) = await _load();
     final controller = binding.controller;
 
+    expect(controller.layers.single.readOnlyLocked, isFalse);
+    expect(controller.layers.single.manualSourceLabelKey, isNotNull);
+    expect(controller.layers.single.autoSourceLabelKey, isNotNull);
     expect(controller.stateOf(_key('11', '21')), MatrixCellState.locked);
     expect(controller.stateOf(_key('12', '22')), MatrixCellState.disabled);
     expect(controller.valueOf(_layer, _key('11', '21')).text, _validA);
@@ -146,6 +149,7 @@ void main() {
 
     expect(section.primaryOf(6), isNull);
     expect(section.hasInvalidDraft, isTrue);
+    expect(section.isDirty, isTrue);
     expect(section.validate(), isNotEmpty);
 
     binding.controller.setCell(_layer, _key('11', '22'), _validB);

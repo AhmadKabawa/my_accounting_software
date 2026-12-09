@@ -289,6 +289,15 @@ void main() {
       expect(c.setDisabled([r1s], disabled: true), 0);
       expect(c.isActive(r1s), isTrue);
     });
+
+    test('locking a saved cell clears pre-save undo history', () {
+      final c = build()..setCell('price', r1s, '5');
+      expect(c.canUndo, isTrue);
+      expect(c.setLocked(r1s, locked: true), isTrue);
+      expect(c.canUndo, isFalse);
+      expect(c.setDisabled([r1s], disabled: true), 0);
+      expect(c.setLocked(r1s, locked: false), isTrue);
+    });
   });
 
   group('undo and redo', () {

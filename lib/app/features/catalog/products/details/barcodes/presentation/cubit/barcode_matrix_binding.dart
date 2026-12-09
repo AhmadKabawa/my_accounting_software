@@ -73,7 +73,7 @@ class BarcodeMatrixBinding {
       ..dispose();
     _built = _build(section, _noColorLabel, _noSizeLabel);
     _snapshot = snapshotOf(section);
-    section.hasInvalidDraft = false;
+    section.markInvalidMatrixDraft(false);
     _built.controller.addListener(_pushToSection);
   }
 
@@ -81,7 +81,7 @@ class BarcodeMatrixBinding {
     _built.controller
       ..removeListener(_pushToSection)
       ..dispose();
-    section.hasInvalidDraft = false;
+    section.markInvalidMatrixDraft(false);
   }
 
   static AppKey? _validate(String value) =>
@@ -171,6 +171,8 @@ class BarcodeMatrixBinding {
           autoOnSave: true,
           scannable: true,
           validator: _validate,
+          manualSourceLabelKey: ProductBarcodesKeys.factorySource,
+          autoSourceLabelKey: ProductBarcodesKeys.internalSource,
         ),
       ],
       initialValues: {layerId: values},
@@ -210,7 +212,7 @@ class BarcodeMatrixBinding {
           );
         }
       }
-      section.hasInvalidDraft = controller.invalidCount(layerId) > 0;
+      section.markInvalidMatrixDraft(controller.invalidCount(layerId) > 0);
       _snapshot = snapshotOf(section);
     } finally {
       _syncing = false;

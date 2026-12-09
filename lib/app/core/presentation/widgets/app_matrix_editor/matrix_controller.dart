@@ -184,6 +184,23 @@ class MatrixController extends ChangeNotifier {
     }
   }
 
+  /// Marks an active cell as a saved, read-only combination.
+  bool setLocked(MatrixCellKey key, {required bool locked}) {
+    final current = stateOf(key);
+    if (locked && current == MatrixCellState.locked) return false;
+    if (!locked && current != MatrixCellState.locked) return false;
+    if (locked) {
+      _states[key] = MatrixCellState.locked;
+    } else {
+      _states.remove(key);
+    }
+    // A persistence boundary must not be undone by edits made before saving.
+    _undo.clear();
+    _redo.clear();
+    _changed();
+    return true;
+  }
+
   /// Disables or re-enables cells. Locked cells are never disabled; disabling
   /// clears the cell's values in every layer.
   int setDisabled(Iterable<MatrixCellKey> keys, {required bool disabled}) {
