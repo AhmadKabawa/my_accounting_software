@@ -147,7 +147,8 @@
 - CI PR baseline: [48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — نجاح قبل تغييرات هذا الفرع.
 - التشغيل السابق [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على الرأس السابق فقط.
 - التشغيل [48196053760](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196053760) بدأ على SHA `af57807ce2cdc42dbab245a79fea96e44cc22d61`، ثم أُلغي أثناء دفع commit لاحق؛ لا يُحتسب نتيجة نجاح أو فشل للاختبارات.
-- SHA `5eb10aa1c6c8f25e2e6050ff0e5c848f74f38658` والتقرير الحالي يحتاجان CI مكتمل على آخر رأس؛ لم يُشغّل Flutter محلياً.
+- كشف Analyze في [48196205744](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196205744) نقص import لـ`AppKey` على SHA `495767430e9b4877a8464431ab3f94c3fb0789e1`؛ أُصلح في commit `e16bd5afed59ff7ce1d41094401226be9b96b1f9`.
+- التشغيل [48196418905](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196418905) على SHA `e16bd5afed59ff7ce1d41094401226be9b96b1f9` بدأ بعد الإصلاح وما زال قيد التنفيذ عند تحديث هذا التقرير. هذا التقرير نفسه سيطلق CI جديداً على رأس أحدث. لم يُشغّل Flutter محلياً.
 - لم تُشغّل Flutter محلياً.
 - لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
 - لا يوجد تحقق Chrome/runtime.
