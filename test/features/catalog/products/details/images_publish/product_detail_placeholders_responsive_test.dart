@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -28,12 +29,12 @@ void main() {
                 registry: ProductDraftRegistry(),
                 previewHub: hub,
               );
-              await pumpScreenMatrix(
-                tester,
-                width: width,
-                direction: direction,
-                dark: dark,
-                home: RepositoryProvider<ProductPreviewSnapshotStore>.value(
+              setScreenSize(tester, Size(width, 900));
+              await tester.pumpWidget(
+                buildTestApp(
+                  direction: direction,
+                  theme: dark ? AppTheme.dark() : AppTheme.light(),
+                  home: RepositoryProvider<ProductPreviewSnapshotStore>.value(
                   value: snapshots,
                   child: Scaffold(
                     body: SingleChildScrollView(
@@ -52,6 +53,7 @@ void main() {
                   ),
                 ),
               );
+              await tester.pump(const Duration(milliseconds: 100));
 
               expect(find.byType(ImagesBlock), findsOneWidget);
               expect(find.byType(ReviewBlock), findsOneWidget);
@@ -106,7 +108,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(
       find.text('Save the product first to add images for this color.'),
