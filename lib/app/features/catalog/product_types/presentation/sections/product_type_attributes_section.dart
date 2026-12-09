@@ -142,7 +142,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
               cubit: cubit,
               enabled: !state.processing.contains('attribute-add'),
               onSelected: (id) => cubit.addAttribute(attributeId: id),
-            )
+            ),
           if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
               state.attributes.isEmpty)
