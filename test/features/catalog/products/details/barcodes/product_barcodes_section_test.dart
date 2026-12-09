@@ -274,6 +274,7 @@ void main() {
       isFalse,
     );
     expect(section.hasInvalidFactoryDraft, isTrue);
+    expect(section.isDirty, isTrue);
     expect(section.validate(), isNotEmpty);
 
     expect(
