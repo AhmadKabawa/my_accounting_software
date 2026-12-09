@@ -1,18 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/descriptive_material_composition_fields.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_descriptive_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
@@ -51,7 +47,6 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
           as ProductDescriptiveSection;
 
   final Map<CatalogLookupKind, LookupPickerCubit> _pickers = {};
-  final Map<int, TextEditingController> _percentageControllers = {};
   bool _preparing = true;
   bool _preparationFailed = false;
 
@@ -86,7 +81,6 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
         return;
       }
     }
-    _syncPercentageControllers();
     setState(() {
       _preparing = false;
       _preparationFailed = false;
@@ -94,37 +88,7 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
   }
 
   void _onSectionChanged() {
-    if (!mounted) return;
-    _syncPercentageControllers();
-    setState(() {});
-  }
-
-  void _syncPercentageControllers() {
-    if (!widget.materialComposition) return;
-    final selected = _section.idsFor(CatalogLookupKind.materials).toSet();
-    final removed = _percentageControllers.keys
-        .where((id) => !selected.contains(id))
-        .toList(growable: false);
-    for (final id in removed) {
-      _percentageControllers.remove(id)?.dispose();
-    }
-    for (final id in selected) {
-      _percentageControllers.putIfAbsent(id, () {
-        final controller = TextEditingController(
-          text: _section.materialPercentages[id] ?? '',
-        );
-        return controller;
-      });
-    }
-    for (final entry in _percentageControllers.entries) {
-      final value = _section.materialPercentages[entry.key] ?? '';
-      if (entry.value.text != value) {
-        entry.value.value = TextEditingValue(
-          text: value,
-          selection: TextSelection.collapsed(offset: value.length),
-        );
-      }
-    }
+    if (mounted) setState(() {});
   }
 
   Future<void> _retry() async {
@@ -184,73 +148,18 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
             readOnly: widget.scope.readOnly,
             enabled: !widget.scope.readOnly,
             onChanged: (ids) {
-            _section.updateLookup(kind, ids);
-            _pickers[kind]!.setSelected(ids.toSet());
-          },
+              _section.updateLookup(kind, ids);
+              _pickers[kind]!.setSelected(ids.toSet());
+            },
           ),
-          SizedBox(height: context.ui.spacing.md),
+          const SizedBox(height: 16),
         ],
-        if (widget.materialComposition) ...[
-          _buildComposition(context),
-          _buildFabricPrimaries(context),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildComposition(BuildContext context) {
-    final materials = _section.idsFor(CatalogLookupKind.materials);
-    if (materials.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final id in materials) ...[
-          AppText.raw(
-            _pickers[CatalogLookupKind.materials]!.resolve(id)?.name ??
-                'Material #$id',
-            type: AppTextType.labelMedium,
-          ),
-          SizedBox(height: context.ui.spacing.xs),
-          AppTextField(
-            controller: _percentageControllers[id]!,
-            labelKey: ProductDescriptiveKeys.materialPercentageLabel,
-            enabled: !widget.scope.readOnly,
+        if (widget.materialComposition)
+          DescriptiveMaterialCompositionFields(
+            section: _section,
+            materialPicker: _pickers[CatalogLookupKind.materials]!,
+            fabricPicker: _pickers[CatalogLookupKind.fabricTypes]!,
             readOnly: widget.scope.readOnly,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-            ],
-            onChanged: (value) =>
-                _section.updateMaterialPercentage(id, value),
-          ),
-          SizedBox(height: context.ui.spacing.xs),
-          AppSwitch(
-            value: _section.primaryMaterials.contains(id),
-            labelKey: ProductDescriptiveKeys.primaryMaterialLabel,
-            onChanged: widget.scope.readOnly
-                ? null
-                : (value) => _section.setPrimaryMaterial(id, value),
-          ),
-          SizedBox(height: context.ui.spacing.md),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildFabricPrimaries(BuildContext context) {
-    final fabrics = _section.idsFor(CatalogLookupKind.fabricTypes);
-    if (fabrics.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final id in fabrics)
-          AppSwitch(
-            value: _section.primaryFabrics.contains(id),
-            labelKey: ProductDescriptiveKeys.primaryFabricLabel,
-            onChanged: widget.scope.readOnly
-                ? null
-                : (value) => _section.setPrimaryFabric(id, value),
           ),
       ],
     );
@@ -273,9 +182,6 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
     _section.removeListener(_onSectionChanged);
     for (final cubit in _pickers.values) {
       unawaited(cubit.close());
-    }
-    for (final controller in _percentageControllers.values) {
-      controller.dispose();
     }
     super.dispose();
   }
