@@ -55,6 +55,48 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     _initialized = true;
   }
 
+  @override
+  void didUpdateWidget(covariant VariantMatrixPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_initialized && oldWidget.rows != widget.rows) {
+      _syncRows();
+    }
+  }
+
+  void _syncRows() {
+    _handlingChange = true;
+    for (final rowAxis in _controller.rows) {
+      for (final columnAxis in _controller.columns) {
+        final color = _colorFor(rowAxis.id);
+        final sizeId = _sizeFor(columnAxis.id);
+        final key = MatrixCellKey(rowAxis.id, columnAxis.id);
+        final matches = widget.rows.where((row) => _matches(row, color, sizeId));
+        final row = matches.isEmpty ? null : matches.first;
+        final cellState = _controller.stateOf(key);
+
+        if (row == null) {
+          if (cellState == MatrixCellState.active) {
+            _controller.setDisabled([key], disabled: true);
+          }
+          continue;
+        }
+
+        if (row.isProtected) {
+          _controller.setCell(_layerId, key, row.sku);
+          _controller.setLocked(key, locked: true);
+        } else {
+          if (cellState == MatrixCellState.disabled) {
+            _controller.setDisabled([key], disabled: false);
+          } else if (cellState == MatrixCellState.locked) {
+            _controller.setLocked(key, locked: false);
+          }
+          _controller.setCell(_layerId, key, row.sku);
+        }
+      }
+    }
+    _handlingChange = false;
+  }
+
   MatrixController _buildController() {
     final rows = _rowAxes;
     final columns = _columnAxes;
