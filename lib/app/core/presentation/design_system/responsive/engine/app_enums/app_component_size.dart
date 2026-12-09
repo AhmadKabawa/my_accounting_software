@@ -133,6 +133,18 @@ class AppComponentSize extends ResponsiveToken {
   /// Mobile: 44px | Tablet: 48px | Desktop: 52px
   static const hitArea = AppComponentSize(44, 48, 52);
 
+  /// Width of one value cell in the matrix editor grid.
+  /// Mobile: 104px | Tablet: 112px | Desktop: 120px
+  static const matrixCellWidth = AppComponentSize(104, 112, 120);
+
+  /// Width of the sticky row-header column in the matrix editor grid.
+  /// Mobile: 120px | Tablet: 136px | Desktop: 152px
+  static const matrixHeaderWidth = AppComponentSize(120, 136, 152);
+
+  /// Height of one matrix editor row (header and cells share it).
+  /// Mobile: 60px | Tablet: 64px | Desktop: 68px
+  static const matrixRowHeight = AppComponentSize(60, 64, 68);
+
   /// Full size — takes all available space
   /// Use with caution in [SizedBox] as it will try to expand infinitely
   static const full = AppComponentSize(

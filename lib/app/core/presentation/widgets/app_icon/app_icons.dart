@@ -99,6 +99,10 @@ abstract final class AppIcons {
   static const delete = AppIconData.material(Icons.delete_outline);
   static const deleteSweep = AppIconData.material(Icons.delete_sweep_outlined);
   static const restartAlt = AppIconData.material(Icons.restart_alt);
+  static const undo = AppIconData.material(Icons.undo);
+  static const redo = AppIconData.material(Icons.redo);
+  static const paste = AppIconData.material(Icons.content_paste_outlined);
+  static const scan = AppIconData.material(Icons.qr_code_scanner);
   static const cardView = AppIconData.material(Icons.view_agenda_outlined);
   static const sort = AppIconData.material(Icons.swap_vert);
   static const filter = AppIconData.material(Icons.filter_alt_outlined);

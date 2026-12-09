@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/localization/keys/erp_error_keys.da
 import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/field_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/image_keys.dart';
+import 'package:accounting_software/app/core/localization/keys/matrix_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/message_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/localization/keys/scope_keys.dart';
@@ -85,6 +86,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...QuickCreateDialogKeys.values,
   ...CatalogUiKeys.values,
   ...BadgeKeys.values,
+  ...MatrixKeys.values,
   ...DialogKeys.values,
   ...DatePickerKeys.values,
   ...ScopeKeys.values,

@@ -209,3 +209,6 @@
 
 
 The CRUD list pagination path forwards the page-size selection through `CrudDataContext.onPageSizeChanged` to the optional feature callback; products Cubit tests cover page reset and reload.
+
+- `app_matrix_editor` (`test/core/presentation/widgets/app_matrix_editor/`): `matrix_controller_test.dart` (الخلية الواحدة، التطبيق الجماعي والنطاقات وسياسات الاستبدال، الحساب العشري، التفرد، التوليد، حالات الخلية، التراجع، المسح، اللصق، التحديد) و`app_matrix_editor_test.dart` (العرض، الكتابة، التزامن مع الـ controller، تبديل الطبقة، البطاقات). فجوات معروفة: لا اختبار لقائمة رأس الصف ولوحة التطبيق ولا لتنقل لوحة المفاتيح.
+
