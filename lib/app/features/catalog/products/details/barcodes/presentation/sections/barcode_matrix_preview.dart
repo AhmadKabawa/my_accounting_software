@@ -6,10 +6,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 
-/// Experimental, local-only view of each variant's active primary barcode.
-///
-/// The full barcode list remains authoritative: additional factory barcodes
-/// cannot be represented by one matrix cell per variant.
+/// Experimental color x size matrix. Each cell represents one variant and
+/// displays its active primary barcode. Additional factory barcodes remain
+/// available in the full list view.
 class BarcodeMatrixPreview extends StatefulWidget {
   const BarcodeMatrixPreview({
     super.key,
@@ -46,7 +45,9 @@ class _BarcodeMatrixPreviewState extends State<BarcodeMatrixPreview> {
   }
 
   String _snapshot(ProductBarcodesSection section) => [
-    for (final variant in section.variants) '${variant.id}:${variant.sku}',
+    for (final variant in section.variants)
+      '${variant.id}:${variant.sku}:${variant.productColorId}:'
+          '${variant.colorName}:${variant.sizeId}:${variant.sizeName}',
     for (final entry in section.entries)
       '${entry.id}:${entry.tempId}:${entry.variantId}:${entry.barcode}:'
           '${entry.source}:${entry.isPrimary}:${entry.isActive}:'
@@ -55,43 +56,60 @@ class _BarcodeMatrixPreviewState extends State<BarcodeMatrixPreview> {
 
   MatrixController _createController(ProductBarcodesSection section) {
     const layerId = 'barcode';
-    const columnId = 'primary';
-    final rows = [
-      for (final variant in section.variants)
-        MatrixAxisItem(id: variant.id.toString(), label: variant.sku),
-    ];
-    const columns = [
-      MatrixAxisItem(id: columnId, label: 'Primary barcode'),
-    ];
-    final values = <MatrixCellKey, MatrixCellValue>{};
-    final external = <String>{};
+    final colorsById = <String, MatrixAxisItem>{};
+    final sizesById = <String, MatrixAxisItem>{};
 
     for (final variant in section.variants) {
-      final key = MatrixCellKey(variant.id.toString(), columnId);
-      final primary = section.entries.where(
-        (entry) =>
-            entry.variantId == variant.id && entry.isActive && entry.isPrimary,
+      final colorId = variant.productColorId?.toString() ?? 'none';
+      final sizeId = variant.sizeId?.toString() ?? 'none';
+      colorsById.putIfAbsent(
+        colorId,
+        () => MatrixAxisItem(
+          id: colorId,
+          label: variant.colorName ?? '',
+        ),
       );
-      if (primary.isNotEmpty) {
-        final entry = primary.first;
-        values[key] = entry.generateInternal
-            ? const MatrixCellValue('', MatrixSource.auto)
-            : MatrixCellValue(entry.barcode, MatrixSource.manual);
+      sizesById.putIfAbsent(
+        sizeId,
+        () => MatrixAxisItem(
+          id: sizeId,
+          label: variant.sizeName ?? '',
+        ),
+      );
+    }
+
+    final rows = colorsById.values.toList(growable: false);
+    final columns = sizesById.values.toList(growable: false);
+    final variantByCell = <MatrixCellKey, ProductBarcodeVariant>{};
+    for (final variant in section.variants) {
+      final key = MatrixCellKey(
+        variant.productColorId?.toString() ?? 'none',
+        variant.sizeId?.toString() ?? 'none',
+      );
+      variantByCell.putIfAbsent(key, () => variant);
+    }
+
+    final values = <MatrixCellKey, MatrixCellValue>{};
+    final external = <String>{};
+    for (final entry in section.entries) {
+      if (!entry.isActive || entry.generateInternal) continue;
+      if (!entry.isPrimary) {
+        external.add(entry.barcode);
       }
     }
 
-    for (final entry in section.entries) {
-      if (!entry.isActive || entry.generateInternal) continue;
-      final isDisplayedPrimary = section.entries.any(
-        (candidate) =>
-            candidate.variantId == entry.variantId &&
-            candidate.isActive &&
-            candidate.isPrimary &&
-            (candidate.id != null
-                ? candidate.id == entry.id
-                : candidate.tempId == entry.tempId),
+    for (final item in variantByCell.entries) {
+      final primary = section.entries.where(
+        (entry) =>
+            entry.variantId == item.value.id &&
+            entry.isActive &&
+            entry.isPrimary,
       );
-      if (!isDisplayedPrimary) external.add(entry.barcode);
+      if (primary.isEmpty) continue;
+      final entry = primary.first;
+      values[item.key] = entry.generateInternal
+          ? const MatrixCellValue('', MatrixSource.auto)
+          : MatrixCellValue(entry.barcode, MatrixSource.manual);
     }
 
     final controller = MatrixController(
