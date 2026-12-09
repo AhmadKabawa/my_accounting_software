@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -14,17 +15,24 @@ import 'package:accounting_software/app/features/catalog/products/details/previe
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_card.dart';
 
 /// Responsive host: persistent on desktop, compact and collapsible on mobile.
-class ProductPreviewColumn extends StatelessWidget {
+class ProductPreviewColumn extends StatefulWidget {
   const ProductPreviewColumn({super.key, required this.isDesktop});
 
   final bool isDesktop;
 
   @override
+  State<ProductPreviewColumn> createState() => _ProductPreviewColumnState();
+}
+
+class _ProductPreviewColumnState extends State<ProductPreviewColumn> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) =>
       BlocBuilder<ProductPreviewCubit, ProductPreviewState>(
         builder: (context, state) {
-          final body = _body(context, state);
-          if (isDesktop) {
+          final body = _buildBody(context, state);
+          if (widget.isDesktop) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -39,33 +47,55 @@ class ProductPreviewColumn extends StatelessWidget {
           }
           final data = state.data;
           final name = data?.name.trim() ?? '';
-          return ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            leading: _MobilePreviewImage(data: data),
-            title: name.isEmpty
-                ? const AppText(ProductPreviewKeys.columnTitle)
-                : AppText.raw(
-                    name,
-                    type: AppTextType.titleSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    useEllipsis: true,
-                  ),
-            subtitle: const AppText(
-              ProductPreviewKeys.columnDescription,
-              type: AppTextType.bodySmall,
-            ),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.all(context.ui.spacing.sm),
-                child: body,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _MobilePreviewImage(data: data),
+                  context.ui.spacing.gap(
+                    AppSpacing.sm,
+                    axis: Axis.horizontal,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppButton.raw(
+                          name.isEmpty
+                              ? ProductPreviewKeys.columnTitle.tr(context: context)
+                              : name,
+                          variant: AppButtonVariant.text,
+                          expand: true,
+                          icon: _expanded
+                              ? AppIcons.chevronUp
+                              : AppIcons.chevronDown,
+                          onPressed: () =>
+                              setState(() => _expanded = !_expanded),
+                        ),
+                        const AppText(
+                          ProductPreviewKeys.columnDescription,
+                          type: AppTextType.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
+              if (_expanded)
+                Padding(
+                  padding: EdgeInsets.only(top: context.ui.spacing.sm),
+                  child: body,
+                ),
             ],
           );
         },
       );
 
-  Widget _body(BuildContext context, ProductPreviewState state) {
+}
+
+Widget _buildBody(BuildContext context, ProductPreviewState state) {
     switch (state.status) {
       case ProductPreviewLoadStatus.loading:
         return AppCard(
