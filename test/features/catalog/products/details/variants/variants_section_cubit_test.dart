@@ -220,6 +220,92 @@ void main() {
     await fixture.close();
   });
 
+  test('matrix selection creates one draft per enabled cell with generated SKUs', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+
+    cubit.syncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-X-S'),
+      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-X-M'),
+      (colorKey: 'temp:color-b', sizeId: 10, sku: 'CUSTOM-B-S'),
+    ]);
+
+    expect(cubit.state.rows, hasLength(3));
+    expect(cubit.state.rows.map((row) => row.sku), [
+      'TS01-X-S',
+      'TS01-X-M',
+      'CUSTOM-B-S',
+    ]);
+    expect(cubit.state.rows.map((row) => row.productColorTempId), [
+      'color-a',
+      'color-a',
+      'color-b',
+    ]);
+    expect(cubit.state.rows.map((row) => row.sizeId), [10, 20, 10]);
+    expect(cubit.state.rows.last.isSkuManual, isTrue);
+    expect(cubit.validate(), isEmpty);
+    await fixture.close();
+  });
+
+  test('matrix no-color and no-size axes create a single unconfigured variant', () async {
+    final fixture = await _Fixture.create();
+    fixture.hub.publish(ColorsPreviewSlice(const []));
+    fixture.hub.publish(SizesPreviewSlice(const []));
+    await pumpEventQueue();
+
+    fixture.cubit.syncMatrixSelection([
+      (colorKey: null, sizeId: null, sku: 'TS01-X-X'),
+    ]);
+
+    final row = fixture.cubit.state.rows.single;
+    expect(row.productColorId, isNull);
+    expect(row.productColorTempId, isNull);
+    expect(row.sizeId, isNull);
+    expect(row.sku, 'TS01-X-X');
+    await fixture.close();
+  });
+
+  test('matrix selection never duplicates a persisted combination', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 94, sku: 'SAVED-94', productColorId: 7, sizeId: 10),
+    ]);
+
+    fixture.cubit.syncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TRY-REPLACE'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-X-M'),
+    ]);
+
+    expect(fixture.cubit.state.rows, hasLength(2));
+    expect(fixture.cubit.state.rows.first.sku, 'SAVED-94');
+    expect(fixture.cubit.state.rows.first.isProtected, isTrue);
+    expect(fixture.cubit.state.rows.last.productColorTempId, 'color-b');
+    await fixture.close();
+  });
+
+  test('removed preview colors and sizes prune only unpersisted matrix drafts', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 95, sku: 'SAVED-95', productColorId: 7, sizeId: 10),
+    ]);
+    fixture.cubit.syncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-X-S'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-X-M'),
+    ]);
+
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Navy'},
+    ]));
+    fixture.hub.publish(SizesPreviewSlice([
+      {'size_id': 10, 'name': 'Small', 'code': 'S'},
+    ]));
+    await pumpEventQueue();
+
+    expect(fixture.cubit.state.rows.map((row) => row.sku), [
+      'SAVED-95',
+      'TS01-X-S',
+    ]);
+    await fixture.close();
+  });
+
   test('a failing units lookup does not block the variants editor', () async {
     final fixture = await _Fixture.create(
       repository: const _VariantsRepository([], unitsFailure: ServerFailure()),
