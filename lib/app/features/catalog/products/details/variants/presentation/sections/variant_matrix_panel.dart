@@ -129,6 +129,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
           id: _layerId,
           labelKey: ProductVariantsKeys.manualSku,
           kind: MatrixValueKind.text,
+          readOnlyLocked: true,
         ),
       ],
       initialValues: {_layerId: values},
