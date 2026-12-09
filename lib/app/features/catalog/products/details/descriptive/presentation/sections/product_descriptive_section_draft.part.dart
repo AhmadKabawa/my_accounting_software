@@ -1,6 +1,6 @@
 part of 'product_descriptive_section.dart';
 
-mixin _DescriptiveAssociationDraft on ProductDescriptiveSection {
+mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
   List<int> idsFor(CatalogLookupKind kind) =>
       List<int>.unmodifiable(_selected[kind] ?? const []);
 
