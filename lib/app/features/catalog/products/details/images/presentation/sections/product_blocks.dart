@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/presentation/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
@@ -161,11 +162,11 @@ class _ImagesBlockState extends State<ImagesBlock> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText(ProductImagesKeys.productImagesTitle, type: AppTextType.titleMedium),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.smMd.of(context)),
           _buildProductImages(canManage),
-          const SizedBox(height: 24),
+          SizedBox(height: AppSpacing.lg.of(context)),
           AppText(ProductImagesKeys.colorImagesTitle, type: AppTextType.titleMedium),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.smMd.of(context)),
           _buildColorImages(canManage),
         ],
       ),
@@ -202,7 +203,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
         if (_productImages.cleanupFailed) ...[
           const InlineBanner(messageKey: ProductImagesKeys.cleanupFailed, variant: InlineBannerVariant.error),
           Align(alignment: AlignmentDirectional.centerStart, child: AppButton(ProductImagesKeys.retryCleanup, variant: AppButtonVariant.text, onPressed: _productImages.retryPendingCleanup)),
-          const SizedBox(height: 8),
+          SizedBox(height: AppSpacing.sm.of(context)),
         ],
         LayoutBuilder(
       builder: (context, constraints) {
@@ -220,7 +221,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
             for (var index = 0; index < images.length; index++)
               SizedBox(
                 width: width,
-                child: _ProductImageTile(
+                child: ProductImageTile(
                   key: ValueKey(images[index].key),
                   image: images[index],
                   section: _productImages,
@@ -269,11 +270,11 @@ class _ImagesBlockState extends State<ImagesBlock> {
   }
 
   Widget _buildColorImages(bool canManage) {
-    final savedColors = _colors.where((color) {
+    final persistedColorRows = _colors.where((color) {
       final key = color['key'];
       return key is String && key.startsWith('id:') && color['id'] is int;
     }).toList(growable: false);
-    final tempColors = _colors.where((color) {
+    final temporaryColorRows = _colors.where((color) {
       final key = color['key'];
       return key is String && key.startsWith('temp:');
     }).toList(growable: false);
@@ -324,10 +325,10 @@ class _ImagesBlockState extends State<ImagesBlock> {
         if (_colorImages.cleanupFailed) ...[
           const InlineBanner(messageKey: ProductImagesKeys.cleanupFailed, variant: InlineBannerVariant.error),
           Align(alignment: AlignmentDirectional.centerStart, child: AppButton(ProductImagesKeys.retryCleanup, variant: AppButtonVariant.text, onPressed: _colorImages.retryPendingCleanup)),
-          const SizedBox(height: 8),
+          SizedBox(height: AppSpacing.sm.of(context)),
         ],
-        for (final color in savedColors) ...[
-          _ColorImageGroup(
+        for (final color in persistedColorRows) ...[
+          ColorImageGroup(
             color: color,
             section: _colorImages,
             canManage: canManage,
@@ -336,18 +337,18 @@ class _ImagesBlockState extends State<ImagesBlock> {
               () => _colorAddRevisions[id] = (_colorAddRevisions[id] ?? 0) + 1,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: AppSpacing.md.of(context)),
         ],
-        for (final color in tempColors) ...[
+        for (final color in temporaryColorRows) ...[
           AppText.raw('${color['name'] ?? ''}', type: AppTextType.titleSmall),
-          const SizedBox(height: 8),
+          SizedBox(height: AppSpacing.sm.of(context)),
           const InlineBanner(
             messageKey: ProductImagesKeys.saveProductFirst,
             variant: InlineBannerVariant.info,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: AppSpacing.md.of(context)),
         ],
-        if (savedColors.isEmpty && tempColors.isEmpty)
+        if (persistedColorRows.isEmpty && temporaryColorRows.isEmpty)
           const AppEmptyState(
             icon: AppIcons.brokenImage,
             titleKey: ProductImagesKeys.noSavedColors,
@@ -362,258 +363,3 @@ class _ImagesBlockState extends State<ImagesBlock> {
       value is int ? value : int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
-class _ColorImageGroup extends StatelessWidget {
-  const _ColorImageGroup({
-    required this.color,
-    required this.section,
-    required this.canManage,
-    required this.addRevision,
-    required this.onAdded,
-  });
-
-  final Map<String, Object?> color;
-  final ProductColorImagesSection section;
-  final bool canManage;
-  final int addRevision;
-  final ValueChanged<int> onAdded;
-
-  @override
-  Widget build(BuildContext context) {
-    final id = color['id'] as int;
-    final name = '${color['name'] ?? ''}';
-    final images = section.visibleImages
-        .where((image) => image.productColorId == id)
-        .toList(growable: false);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText.raw(name, type: AppTextType.titleSmall),
-        const SizedBox(height: 8),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 1200
-                ? 3
-                : constraints.maxWidth >= 600
-                    ? 2
-                    : 1;
-            const gap = 16.0;
-            final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (var index = 0; index < images.length; index++)
-                  SizedBox(
-                    width: width,
-                    child: _ProductImageTile(
-                      key: ValueKey(images[index].key),
-                      image: images[index],
-                      section: section,
-                      canManage: canManage,
-                      index: index,
-                      count: images.length,
-                      productColorId: id,
-                    ),
-                  ),
-                if (canManage)
-                  SizedBox(
-                    width: width,
-                    child: AppImageUploadField(
-                      key: ValueKey('color-image-add-$id-$addRevision'),
-                      value: null,
-                      onChanged: (url) {
-                        if (url == null) return;
-                        section.addImage(url, productColorId: id);
-                        onAdded(id);
-                      },
-                      label: ProductImagesKeys.imageLabel.tr(context: context),
-                      policy: productImagePolicy,
-                      uploader: (image) =>
-                          section.uploadImage(image, productColorId: id),
-                      labels: const AppImageUploadFieldLabels(
-                        sectionTitle: ProductImagesKeys.imageLabel,
-                        upload: ProductImagesKeys.uploadImage,
-                        replace: ProductImagesKeys.replaceImage,
-                        remove: ProductImagesKeys.removeImage,
-                        dropHint: ProductImagesKeys.dropHint,
-                      ),
-                      previewSize: AppLogoSize.large,
-                    ),
-                  ),
-                if (images.isEmpty && !canManage)
-                  const AppEmptyState(
-                    icon: AppIcons.brokenImage,
-                    titleKey: ProductImagesKeys.noColorImages,
-                    descriptionKey: ProductImagesKeys.imagesDescription,
-                    compact: true,
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _ProductImageTile extends StatefulWidget {
-  const _ProductImageTile({
-    super.key,
-    required this.image,
-    required this.section,
-    required this.canManage,
-    required this.index,
-    required this.count,
-    this.productColorId,
-  });
-
-  final ProductImageEntry image;
-  final ProductImagesSectionBase section;
-  final bool canManage;
-  final int index;
-  final int count;
-  final int? productColorId;
-
-  @override
-  State<_ProductImageTile> createState() => _ProductImageTileState();
-}
-
-class _ProductImageTileState extends State<_ProductImageTile> {
-  late final TextEditingController _altText;
-
-  @override
-  void initState() {
-    super.initState();
-    _altText = TextEditingController(text: widget.image.altText ?? '');
-  }
-
-  @override
-  void didUpdateWidget(covariant _ProductImageTile oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.image.altText != widget.image.altText &&
-        _altText.text != (widget.image.altText ?? '')) {
-      _altText.value = TextEditingValue(
-        text: widget.image.altText ?? '',
-        selection: TextSelection.collapsed(
-          offset: (widget.image.altText ?? '').length,
-        ),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _altText.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final image = widget.image;
-    if (!widget.canManage) {
-      return AppImage.network(
-        image.publicUrl,
-        width: double.infinity,
-        height: 190,
-        fit: BoxFit.contain,
-        semanticsLabel: image.altText,
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppImageUploadField(
-          value: image.publicUrl,
-          onChanged: (url) {
-            if (url == null) {
-              widget.section.removeImage(image);
-            } else {
-              widget.section.replaceImage(
-                image,
-                url,
-                productColorId: widget.productColorId,
-              );
-            }
-          },
-          label: ProductImagesKeys.imageLabel.tr(context: context),
-          policy: productImagePolicy,
-          uploader: (upload) => widget.section.uploadImage(
-            upload,
-            productColorId: widget.productColorId,
-          ),
-          labels: const AppImageUploadFieldLabels(
-            sectionTitle: ProductImagesKeys.imageLabel,
-            upload: ProductImagesKeys.uploadImage,
-            replace: ProductImagesKeys.replaceImage,
-            remove: ProductImagesKeys.removeImage,
-            dropHint: ProductImagesKeys.dropHint,
-          ),
-          previewSize: AppLogoSize.large,
-        ),
-        const SizedBox(height: 8),
-        AppTextField(
-          controller: _altText,
-          labelKey: ProductImagesKeys.altText,
-          onChanged: (value) => widget.section.updateAltText(image, value),
-        ),
-        const SizedBox(height: 8),
-        AppDropdownMenu(
-          anchorBuilder: (context, toggle, open) => AppButton(
-            _imageTypeKey(image.imageType),
-            onPressed: toggle,
-            variant: AppButtonVariant.outlined,
-            expand: true,
-          ),
-          children: [
-            for (final type in const ['front', 'back', 'detail', 'fabric', 'other'])
-              AppDropdownItem(
-                label: _imageTypeKey(type),
-                selected: image.imageType == type,
-                onPressed: () => widget.section.updateImageType(image, type),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            AppButton(
-              image.isPrimary
-                  ? ProductImagesKeys.primaryImage
-                  : ProductImagesKeys.setPrimary,
-              onPressed: image.isPrimary
-                  ? null
-                  : () => widget.section.setPrimary(image),
-              variant: image.isPrimary
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.outlined,
-            ),
-            AppButton(
-              ProductImagesKeys.moveUp,
-              onPressed: widget.index == 0
-                  ? null
-                  : () => widget.section.moveImage(image, -1),
-              variant: AppButtonVariant.text,
-            ),
-            AppButton(
-              ProductImagesKeys.moveDown,
-              onPressed: widget.index == widget.count - 1
-                  ? null
-                  : () => widget.section.moveImage(image, 1),
-              variant: AppButtonVariant.text,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  ProductImagesKeys _imageTypeKey(String type) => switch (type) {
-    'front' => ProductImagesKeys.typeFront,
-    'back' => ProductImagesKeys.typeBack,
-    'detail' => ProductImagesKeys.typeDetail,
-    'fabric' => ProductImagesKeys.typeFabric,
-    _ => ProductImagesKeys.typeOther,
-  };
-}
