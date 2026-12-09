@@ -1,23 +1,36 @@
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
+/// Retained as the DI-owned lookup coordinator provided by ProductsScreen.
+/// The product filter controls consume its picker instances, while the
+/// existing cubit tests continue to cover load, search, and retry behavior.
+/// Product types are loaded as a bounded lookup; brands stay server-paged.
 class ProductFilterLookupsCubit
     extends BaseCubit<ProductFilterLookupsState, Never> {
   ProductFilterLookupsCubit({
     required GetCatalogLookupUseCase getLookup,
     required SearchCatalogLookupUseCase searchLookup,
-  }) : _getLookup = getLookup,
-       _searchLookup = searchLookup,
-       super(const ProductFilterLookupsState());
+  }) : super(const ProductFilterLookupsState()) {
+    productTypePicker = LookupPickerCubit(
+      searchLookup: searchLookup,
+      getLookup: getLookup,
+      kind: CatalogLookupKind.productTypes,
+    );
+    brandPicker = LookupPickerCubit(
+      searchLookup: searchLookup,
+      getLookup: getLookup,
+      kind: CatalogLookupKind.brands,
+    );
+  }
 
-  final GetCatalogLookupUseCase _getLookup;
-  final SearchCatalogLookupUseCase _searchLookup;
+  late final LookupPickerCubit productTypePicker;
+  late final LookupPickerCubit brandPicker;
   bool _loaded = false;
   int _loadVersion = 0;
   int _brandRequestVersion = 0;
@@ -36,42 +49,14 @@ class ProductFilterLookupsCubit
     );
 
     try {
-      final typeFuture = _getLookup(CatalogLookupKind.productTypes);
-      final brandFuture = _searchLookup(
-        CatalogLookupKind.brands,
-        const LookupQuery(),
-      );
-      final typeResult = await typeFuture;
-      final brandResult = await brandFuture;
+      await Future.wait([
+        force ? productTypePicker.refresh() : productTypePicker.load(),
+        force ? brandPicker.refresh() : brandPicker.load(),
+      ]);
       if (isClosed || version != _loadVersion) return;
-
-      final types = typeResult.fold<List<CatalogLookup>>(
-        (_) => const [],
-        (items) => items,
-      );
-      final brands = brandResult.fold<List<CatalogLookup>>(
-        (_) => const [],
-        (page) => page.items,
-      );
-      final typeError = typeResult.fold<AppKey?>(
-        (failure) => failure.messageKey,
-        (_) => null,
-      );
-      final brandError = brandResult.fold<AppKey?>(
-        (failure) => failure.messageKey,
-        (_) => null,
-      );
       final brandResultIsCurrent = brandVersionAtStart == _brandRequestVersion;
-
-      emit(
-        ProductFilterLookupsState(
-          loading: false,
-          brandsLoading: brandResultIsCurrent ? false : state.brandsLoading,
-          productTypes: types,
-          brands: brandResultIsCurrent ? brands : state.brands,
-          productTypeError: typeError,
-          brandError: brandResultIsCurrent ? brandError : state.brandError,
-        ),
+      _emitPickerSnapshot(
+        brandsLoading: brandResultIsCurrent ? false : state.brandsLoading,
       );
       _loaded = true;
     } catch (_) {
@@ -93,21 +78,9 @@ class ProductFilterLookupsCubit
     final version = ++_brandRequestVersion;
     emit(state.copyWith(brandsLoading: true, clearBrandError: true));
     try {
-      final result = await _searchLookup(
-        CatalogLookupKind.brands,
-        LookupQuery(search: search),
-      );
+      await brandPicker.applyQuery(search: search);
       if (isClosed || version != _brandRequestVersion) return;
-      emit(
-        state.copyWith(
-          brandsLoading: false,
-          brands: result.fold((_) => const [], (page) => page.items),
-          brandError: result.fold<AppKey?>(
-            (failure) => failure.messageKey,
-            (_) => null,
-          ),
-        ),
-      );
+      _emitPickerSnapshot();
     } catch (_) {
       if (isClosed || version != _brandRequestVersion) return;
       emit(
@@ -119,12 +92,59 @@ class ProductFilterLookupsCubit
     }
   }
 
-  Future<void> retry() => load(force: true);
+  Future<void> retry() async {
+    if (isClosed) return;
+    final version = ++_loadVersion;
+    emit(
+      state.copyWith(
+        loading: true,
+        brandsLoading: true,
+        clearProductTypeError: true,
+        clearBrandError: true,
+      ),
+    );
+    try {
+      await Future.wait([productTypePicker.retry(), brandPicker.retry()]);
+      if (isClosed || version != _loadVersion) return;
+      _emitPickerSnapshot();
+    } catch (_) {
+      if (isClosed || version != _loadVersion) return;
+      emit(
+        state.copyWith(
+          loading: false,
+          brandsLoading: false,
+          productTypeError: ProductsKeys.lookupError,
+          brandError: ProductsKeys.lookupError,
+        ),
+      );
+    }
+  }
+
+  void _emitPickerSnapshot({bool brandsLoading = false}) {
+    final typeState = productTypePicker.state;
+    final brandState = brandPicker.state;
+    emit(
+      ProductFilterLookupsState(
+        loading: false,
+        brandsLoading: brandsLoading,
+        productTypes: typeState.items,
+        brands: brandState.items,
+        productTypeError: typeState.status == LookupPickerStatus.error
+            ? typeState.failure?.messageKey ?? ProductsKeys.lookupError
+            : null,
+        brandError: brandState.status == LookupPickerStatus.error
+            ? brandState.failure?.messageKey ?? ProductsKeys.lookupError
+            : null,
+      ),
+    );
+  }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     _loadVersion++;
     _brandRequestVersion++;
-    return super.close();
+    await productTypePicker.close();
+    await brandPicker.close();
+    await super.close();
   }
 }
