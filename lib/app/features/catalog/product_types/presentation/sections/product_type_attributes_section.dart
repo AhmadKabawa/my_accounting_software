@@ -9,7 +9,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
@@ -138,18 +140,24 @@ class ProductTypeAttributesSection extends StatelessWidget {
           if (canManage &&
               optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty)
-            SearchableDropdown<ProductTypeLinkOption>(
-              options: options,
-              labelKey: ProductTypesKeys.addAttribute,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => '${item.code} · ${item.detail ?? ''}',
-              value: null,
-              onChanged: (item) {
-                if (item != null) cubit.addAttribute(attributeId: item.id);
-              },
-              mode: SearchableDropdownMode.panel,
+            CatalogEntityPickerField<int>(
+              options: [
+                for (final item in options)
+                  AppEntityOption<int>(
+                    value: item.id,
+                    label: item.name,
+                    code: item.code,
+                    subtitle: item.detail,
+                    isActive: item.isActive,
+                    data: item,
+                  ),
+              ],
+              label: ProductTypesKeys.addAttribute.tr(context: context),
               clearable: false,
               enabled: !state.processing.contains('attribute-add'),
+              onChanged: (ids) {
+                if (ids.isNotEmpty) cubit.addAttribute(attributeId: ids.first);
+              },
             )
           else if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
