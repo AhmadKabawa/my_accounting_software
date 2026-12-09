@@ -105,9 +105,13 @@ class _FakeTypesRepository implements ProductTypesRepository {
 }
 
 class _FakeLinksRepository implements ProductTypeLinksRepository {
-  _FakeLinksRepository({this.publishedCount = 0});
+  _FakeLinksRepository({
+    this.publishedCount = 0,
+    this.attributeOptions = const [],
+  });
 
   final int publishedCount;
+  final List<ProductTypeLinkOption> attributeOptions;
   @override
   Future<Either<Failure, List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(
     int id,
@@ -133,7 +137,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
-  getAttributeOptions() async => const Right([]);
+  getAttributeOptions() async => Right(attributeOptions);
 
   @override
   Future<Either<Failure, List<ProductTypeLinkOption>>>
@@ -245,11 +249,18 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => Right(publishedCount);
 }
 
-void _register({int publishedCount = 0, Failure? loadFailure}) {
+void _register({
+  int publishedCount = 0,
+  Failure? loadFailure,
+  List<ProductTypeLinkOption> attributeOptions = const [],
+}) {
   final types = _FakeTypesRepository()..loadFailure = loadFailure;
   sl.registerFactory<ProductTypeDetailsCubit>(
     () => ProductTypeDetailsCubit(
-      repository: _FakeLinksRepository(publishedCount: publishedCount),
+      repository: _FakeLinksRepository(
+        publishedCount: publishedCount,
+        attributeOptions: attributeOptions,
+      ),
       productTypesRepository: types,
     ),
   );
@@ -339,6 +350,63 @@ void main() {
     }
   }
 
+
+  testWidgets(
+    'attributes tab picker exposes localized filters, sorting and quick create',
+    (tester) async {
+      _register(
+        attributeOptions: const [
+          ProductTypeLinkOption(
+            id: 101,
+            name: 'Material',
+            code: 'MAT',
+            isActive: true,
+            detail: 'text',
+          ),
+          ProductTypeLinkOption(
+            id: 102,
+            name: 'Weight',
+            code: 'WGT',
+            isActive: true,
+            detail: 'number',
+          ),
+        ],
+      );
+      await pumpScreenMatrix(
+        tester,
+        width: 900,
+        direction: TextDirection.ltr,
+        dark: false,
+        home: _home(canManage: true),
+      );
+
+      final tab = find.text(ProductTypesKeys.attributes.en);
+      await tester.ensureVisible(tab);
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+
+      final pickerFinder = find.byWidgetPredicate(
+        (widget) => widget is AppEntityPicker<int>,
+      );
+      expect(pickerFinder, findsOneWidget);
+      final picker = tester.widget<AppEntityPicker<int>>(pickerFinder);
+      expect(picker.options.map((option) => option.value), [101, 102]);
+      expect(picker.filters, hasLength(1));
+      expect(
+        picker.filters!.single.values.map((value) => value.label),
+        ['Text', 'Number'],
+      );
+      expect(
+        picker.sorts!.map((sort) => sort.id),
+        ['name', 'code', 'data_type'],
+      );
+      expect(picker.quickAdd, isNotNull);
+      expect(picker.canQuickAdd, isTrue);
+      expect(find.byType(SearchableDropdown), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('failed details can be retried from the inline error state', (
     tester,
   ) async {
@@ -392,6 +460,7 @@ void main() {
     );
 
     expect(find.byType(SearchableDropdown), findsNothing);
+    expect(find.byWidgetPredicate((widget) => widget is AppEntityPicker<int>), findsNothing);
     expect(find.byTooltip(ProductTypesKeys.removeLink.en), findsNothing);
     expect(find.text(ProductTypesKeys.addSizeGroupFromSystem.en), findsNothing);
     expect(find.text(ProductTypesKeys.manageSizeSystems.en), findsNothing);
