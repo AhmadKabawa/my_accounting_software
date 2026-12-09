@@ -260,7 +260,7 @@ GitHub Actions PR run [48197394264](https://github.com/AhmadKabawa/my_accounting
 ### Branch and phase commits
 - Branch: feat/product-variants-p7, based on vscode; Draft PR #137.
 - Phase 1 was committed and pushed before implementation so dependent owners can consume the contracts: 6acf0caa082ed93e2827f4c9bdea08292eabb22f.
-- Current implementation head at the time of this note: 34c4f9209d6af186ea9de20a999763c37ed81a25.
+- Implementation head: see the current PR #137 head SHA; this report is maintained in the same PR.
 - No migration, SQL, Supabase schema, descriptive, images, preview, publish, barcodes, or picker-owner files were changed.
 
 ### P7 result by requirement
@@ -285,6 +285,6 @@ GitHub Actions PR run [48197394264](https://github.com/AhmadKabawa/my_accounting
 5. Backend/UI contract: T4 requests duplicate-SKU preflight, but B-57 only documents the global unique constraint and response failure; the current synchronous ProductSection.validate can catch duplicates within this product draft, while global preflight needs an approved read contract or asynchronous validation path.
 
 ### Verification
-- GitHub Actions on the latest implementation SHA is tracked by PR #137; status must be refreshed after the documentation commit.
+- GitHub Actions status is tracked by PR #137; final verification must target the final PR head SHA, including this report update.
 - Flutter format/analyze/tests were not run locally. Chrome/browser runtime and REST/JWT B-57 acceptance remain NOT_VERIFIED.
 - PR #137 remains Draft and open against vscode; no merge or automatic merge was performed.
