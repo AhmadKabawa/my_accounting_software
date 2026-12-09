@@ -31,7 +31,7 @@ class _BarcodeMatrixPreviewState extends State<BarcodeMatrixPreview> {
   void initState() {
     super.initState();
     _sourceSnapshot = _snapshot(widget.section);
-    _controller = _createController(widget.section);
+    _controller = _createController(context, widget.section);
   }
 
   @override
@@ -41,7 +41,7 @@ class _BarcodeMatrixPreviewState extends State<BarcodeMatrixPreview> {
     if (nextSnapshot == _sourceSnapshot) return;
     _sourceSnapshot = nextSnapshot;
     _controller.dispose();
-    _controller = _createController(widget.section);
+    _controller = _createController(context, widget.section);
   }
 
   String _snapshot(ProductBarcodesSection section) => [
@@ -54,7 +54,10 @@ class _BarcodeMatrixPreviewState extends State<BarcodeMatrixPreview> {
           '${entry.generateInternal}',
   ].join('|');
 
-  MatrixController _createController(ProductBarcodesSection section) {
+  MatrixController _createController(
+    BuildContext context,
+    ProductBarcodesSection section,
+  ) {
     const layerId = 'barcode';
     final colorsById = <String, MatrixAxisItem>{};
     final sizesById = <String, MatrixAxisItem>{};
@@ -66,14 +69,16 @@ class _BarcodeMatrixPreviewState extends State<BarcodeMatrixPreview> {
         colorId,
         () => MatrixAxisItem(
           id: colorId,
-          label: variant.colorName ?? '',
+          label: variant.colorName ??
+              ProductBarcodesKeys.noColorAxis.tr(context: context),
         ),
       );
       sizesById.putIfAbsent(
         sizeId,
         () => MatrixAxisItem(
           id: sizeId,
-          label: variant.sizeName ?? '',
+          label: variant.sizeName ??
+              ProductBarcodesKeys.noSizeAxis.tr(context: context),
         ),
       );
     }
