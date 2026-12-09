@@ -171,6 +171,8 @@ class BarcodeMatrixBinding {
           autoOnSave: true,
           scannable: true,
           validator: _validate,
+          manualSourceLabelKey: ProductBarcodesKeys.factorySource,
+          autoSourceLabelKey: ProductBarcodesKeys.internalSource,
         ),
       ],
       initialValues: {layerId: values},
