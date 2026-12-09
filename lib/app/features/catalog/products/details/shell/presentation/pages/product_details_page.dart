@@ -11,6 +11,8 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/cubit/product_preview_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/mapper/product_preview_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -239,6 +241,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               ),
             ),
           ),
+        ),
     );
   }
 }
