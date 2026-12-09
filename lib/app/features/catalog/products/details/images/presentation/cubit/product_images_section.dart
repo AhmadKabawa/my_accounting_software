@@ -457,7 +457,9 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
       notifyListeners();
       return;
     }
-    final selected = paths.toSet();
+    // Only objects created by this unsaved section are eligible for deletion.
+    final selected = paths.where(_pendingUploads.contains).toSet();
+    if (selected.isEmpty) return;
     final referenced = selected.where(references.contains).toSet();
     _pendingUploads.removeWhere(referenced.contains);
     _pathByPublicUrl.removeWhere((_, path) => referenced.contains(path));
