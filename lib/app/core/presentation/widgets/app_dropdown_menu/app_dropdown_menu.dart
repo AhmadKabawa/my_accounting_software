@@ -143,7 +143,7 @@ class AppDropdownItem extends StatelessWidget {
           if (labelKey != null)
             AppText(labelKey!, color: foreground)
           else
-            AppText.raw(rawLabel, color: foreground),
+            AppText.raw(rawLabel!, color: foreground),
           if (trailing != null) ...[
             context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
             trailing!,
