@@ -28,6 +28,22 @@ void main() {
     await fixture.close();
   });
 
+  test('duplicate detection normalizes persisted color IDs with temp aliases', () async {
+    final fixture = await _Fixture.create();
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'id:7', 'id': 7, 'temp_id': 'color-a', 'name': 'Navy'},
+    ]));
+    await pumpEventQueue();
+
+    final cubit = fixture.cubit;
+    cubit.selectColorForNew('id:7');
+    cubit.selectSizeForNew(10);
+    expect(cubit.addSelectedVariant(), isTrue);
+    expect(cubit.addSelectedVariant(), isFalse);
+
+    await fixture.close();
+  });
+
   test('changing a size regenerates a non-manual row SKU', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
