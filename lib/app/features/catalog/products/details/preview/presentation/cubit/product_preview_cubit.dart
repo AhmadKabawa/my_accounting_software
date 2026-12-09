@@ -51,7 +51,6 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
           'brand_name': params.brandName,
         });
     _placement = _snapshots.latest<PlacementPreviewSlice>();
-    _placement = _snapshots.latest<PlacementPreviewSlice>();
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
@@ -132,6 +131,7 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
 
   void retry() {
     _identity = _snapshots.latest<IdentityPreviewSlice>() ?? _identity;
+    _placement = _snapshots.latest<PlacementPreviewSlice>();
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
