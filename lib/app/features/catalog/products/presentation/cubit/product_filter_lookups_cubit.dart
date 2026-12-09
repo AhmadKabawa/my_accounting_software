@@ -7,10 +7,10 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
-/// Owns the lookup pickers used by the product list filters.
-///
-/// Product types are loaded as a bounded lookup; brands use the shared
-/// server-paged picker so searching and paging stay on the server.
+/// Retained as the DI-owned lookup coordinator provided by ProductsScreen.
+/// The product filter controls consume its picker instances, while the
+/// existing cubit tests continue to cover load, search, and retry behavior.
+/// Product types are loaded as a bounded lookup; brands stay server-paged.
 class ProductFilterLookupsCubit
     extends BaseCubit<ProductFilterLookupsState, Never> {
   ProductFilterLookupsCubit({
