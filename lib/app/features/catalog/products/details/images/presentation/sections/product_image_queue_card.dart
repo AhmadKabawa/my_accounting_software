@@ -9,7 +9,16 @@ import 'package:accounting_software/app/core/presentation/widgets/app_image/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_images_panel.dart';
+
+class QueuedProductImage {
+  QueuedProductImage(this.file);
+
+  final PickedImage file;
+  int? colorId;
+  String imageType = 'other';
+  bool uploading = false;
+  bool failed = false;
+}
 
 class ProductImageQueueCard extends StatelessWidget {
   const ProductImageQueueCard({
