@@ -7,9 +7,12 @@ import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
@@ -40,12 +43,15 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
 
   ProductBarcodesSection? _section;
   final Map<int, TextEditingController> _factoryControllers = {};
-  final Map<int, String> _factoryBarcodeTypes = {};
+  final Map<int, String> _manualBarcodeTypes = {};
   bool _duplicateFactory = false;
   bool _duplicateInternal = false;
   bool _invalidFactory = false;
+  bool _hasUnsavedVariantChanges = false;
+  int? _bulkRequestedCount;
   int? _advancedVariantId;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
+  StreamSubscription<ProductPreviewSlice>? _previewSubscription;
 
   @override
   void initState() {
@@ -61,12 +67,19 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           ),
         )
         as ProductBarcodesSection;
+    _hasUnsavedVariantChanges = scope.registry.dirtyKeys.contains(
+      ProductSectionKey.variants,
+    );
     unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
       final section = _section;
       if (event is SaveCompleted && section != null && !section.isDirty) {
+        _refreshUnsavedVariantChanges();
         unawaited(section.load());
       }
+    });
+    _previewSubscription = scope.previewHub?.stream.listen((_) {
+      _refreshUnsavedVariantChanges();
     });
   }
 
@@ -74,13 +87,38 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _factoryControllers.putIfAbsent(variantId, TextEditingController.new);
 
   String _barcodeTypeFor(int variantId) =>
-      _factoryBarcodeTypes[variantId] ?? 'EAN13';
+      _manualBarcodeTypes[variantId] ??
+      BarcodeFormat.detectType(_controllerFor(variantId).text);
+
+  void _refreshUnsavedVariantChanges() {
+    final scope = widget.scope;
+    if (scope == null || !mounted) return;
+    final dirty = scope.registry.dirtyKeys.contains(
+      ProductSectionKey.variants,
+    );
+    if (dirty != _hasUnsavedVariantChanges) {
+      setState(() => _hasUnsavedVariantChanges = dirty);
+    }
+  }
+
+  void _onFactoryBarcodeChanged(int variantId, String value) {
+    if (!_manualBarcodeTypes.containsKey(variantId)) setState(() {});
+  }
 
   void _addFactoryBarcode(int variantId) {
     final section = _section;
     if (section == null) return;
     final value = _controllerFor(variantId).text.trim();
     if (value.isEmpty) {
+      setState(() {
+        _invalidFactory = true;
+        _duplicateFactory = false;
+        _duplicateInternal = false;
+      });
+      return;
+    }
+    if (!BarcodeFormat.hasValidCheckDigit(value)) {
+      section.hasInvalidFactoryDraft = true;
       setState(() {
         _invalidFactory = true;
         _duplicateFactory = false;
@@ -109,6 +147,11 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _duplicateFactory = false;
       _invalidFactory = false;
     });
+  }
+
+  void _generateInternalForEmptyVariants() {
+    final count = _section?.requestInternalForEmptyVariants() ?? 0;
+    setState(() => _bulkRequestedCount = count);
   }
 
   @override
@@ -146,10 +189,54 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         if (section.variants.isEmpty) {
           return const AppText(ProductBarcodesKeys.noVariants);
         }
-        final readOnly = widget.scope!.readOnly;
+        final scope = widget.scope!;
+        final readOnly = scope.readOnly;
+        final hasUnsavedVariants = _hasUnsavedVariantChanges ||
+            scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const AppText(
+              ProductBarcodesKeys.barcodeMeaning,
+              type: AppTextType.bodyMedium,
+            ),
+            SizedBox(height: context.ui.spacing.xs),
+            _sourceLegend(context),
+            if (hasUnsavedVariants) ...[
+              SizedBox(height: context.ui.spacing.sm),
+              const InlineBanner(
+                messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
+                variant: InlineBannerVariant.warning,
+              ),
+            ],
+            if (!readOnly) ...[
+              SizedBox(height: context.ui.spacing.sm),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(
+                  ProductBarcodesKeys.generateInternalForEmptyVariants,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: _generateInternalForEmptyVariants,
+                ),
+              ),
+            ],
+            if (_bulkRequestedCount != null)
+              Padding(
+                padding: EdgeInsets.only(top: context.ui.spacing.xs),
+                child: AppText.raw(
+                  _bulkRequestedCount == 0
+                      ? ProductBarcodesKeys.bulkNoEmptyVariants.tr(
+                          context: context,
+                        )
+                      : ProductBarcodesKeys.bulkInternalRequested.tr(
+                          context: context,
+                          namedArgs: {
+                            'count': _bulkRequestedCount.toString(),
+                          },
+                        ),
+                  type: AppTextType.bodySmall,
+                ),
+              ),
             if (_duplicateFactory)
               const InlineBanner(
                 messageKey: ProductBarcodesKeys.duplicateBarcode,
@@ -185,6 +272,39 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     );
   }
 
+  Widget _sourceLegend(BuildContext context) => Wrap(
+    spacing: context.ui.spacing.md,
+    runSpacing: context.ui.spacing.xs,
+    children: [
+      _sourceLegendItem(
+        context,
+        AppIcons.tags,
+        ProductBarcodesKeys.factorySource,
+      ),
+      _sourceLegendItem(
+        context,
+        AppIcons.scan,
+        ProductBarcodesKeys.internalSource,
+      ),
+    ],
+  );
+
+  Widget _sourceLegendItem(
+    BuildContext context,
+    AppIconData icon,
+    ProductBarcodesKeys label,
+  ) => Tooltip(
+    message: label.tr(context: context),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppIcon(icon),
+        SizedBox(width: context.ui.spacing.xs),
+        AppText(label, type: AppTextType.bodySmall),
+      ],
+    ),
+  );
+
   Widget _card(
     ProductBarcodesSection section,
     ProductBarcodeVariant variant,
@@ -195,14 +315,15 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     readOnly: readOnly,
     controller: _controllerFor(variant.id),
     barcodeType: _barcodeTypeFor(variant.id),
+    isManualType: _manualBarcodeTypes.containsKey(variant.id),
     barcodeTypes: _barcodeTypes,
     onBarcodeTypeChanged: (type) =>
-        setState(() => _factoryBarcodeTypes[variant.id] = type),
+        setState(() => _manualBarcodeTypes[variant.id] = type),
+    onBarcodeChanged: (value) => _onFactoryBarcodeChanged(variant.id, value),
     onAddFactory: () => _addFactoryBarcode(variant.id),
     onGenerateInternal: () => _generateInternalBarcode(variant.id),
   );
 
-  /// Extra barcodes, barcode type and deactivation for one chosen variant.
   Widget _advanced(
     BuildContext context,
     ProductBarcodesSection section,
@@ -214,21 +335,22 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     );
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
-      title: AppText(ProductBarcodesKeys.advancedBarcodes),
+      title: const AppText(ProductBarcodesKeys.advancedBarcodes),
       children: [
-        AppChipSelect<int>(
-          multiple: false,
-          options: [
-            for (final variant in section.variants)
-              AppChipOption(value: variant.id, label: variant.sku),
-          ],
-          selected: {selected.id},
-          onChanged: (value) {
-            if (value.isNotEmpty) {
-              setState(() => _advancedVariantId = value.first);
-            }
-          },
-        ),
+        if (section.variants.length > 1)
+          AppChipSelect<int>(
+            multiple: false,
+            options: [
+              for (final variant in section.variants)
+                AppChipOption(value: variant.id, label: variant.sku),
+            ],
+            selected: {selected.id},
+            onChanged: (value) {
+              if (value.isNotEmpty) {
+                setState(() => _advancedVariantId = value.first);
+              }
+            },
+          ),
         SizedBox(height: context.ui.spacing.sm),
         _card(section, selected, readOnly),
       ],
@@ -238,6 +360,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   @override
   void dispose() {
     _eventsSubscription?.cancel();
+    _previewSubscription?.cancel();
     for (final controller in _factoryControllers.values) {
       controller.dispose();
     }
