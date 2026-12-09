@@ -89,11 +89,9 @@ void main() {
             // awaiting Cubit.close(), which waits for its state stream.
             await tester.pump();
             debugPrint('P7R after unmount $width $direction');
-            final closingCubit = cubit.close();
-            // Cubit.close emits the state-stream done event; advance the test
-            // scheduler while that close future is pending.
-            await tester.pump();
-            await closingCubit;
+            // Stream-controller shutdown needs the real async event loop;
+            // run it outside widget-test fake time after the tree is unmounted.
+            await tester.runAsync(() => cubit.close());
             debugPrint('P7R before snapshots close $width $direction');
             await snapshots.close();
             debugPrint('P7R after snapshots close $width $direction');
