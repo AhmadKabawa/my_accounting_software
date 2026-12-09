@@ -102,7 +102,7 @@ class _Counter extends StatelessWidget {
   );
 }
 
-/// Price row. Visible only when [access] is visible; otherwise shows a lock.
+/// Reserves the row while prices are unfinished, then enforces [access].
 class ProductPreviewPriceRow extends StatelessWidget {
   const ProductPreviewPriceRow({
     super.key,
