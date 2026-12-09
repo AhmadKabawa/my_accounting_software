@@ -231,3 +231,25 @@ This green result supersedes the earlier pending/in-progress CI notes for this S
 - Local Flutter commands: NOT_VERIFIED (CI is the evidence).
 - No Supabase migration was applied.
 - Draft PR #132 remains open against `vscode`; no automatic merge.
+
+## CI verification update — green on SHA `37473d5c48e013b8e39e6e516ca204ca96a5469d`
+
+GitHub Actions PR run [48197394264](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48197394264) completed successfully on the exact head SHA above:
+- Analyze: PASS.
+- Full tests shards 0/5, 1/5, 2/5, 3/5, and 4/5: PASS.
+- CI gate: PASS.
+- Targeted test: SKIPPED by workflow configuration; the full sharded suite completed successfully.
+
+### Latest responsive coverage added before this run
+- Added a widget-test matrix for the owned ImagesBlock and ReviewBlock placeholder states at widths 390, 768, and 1366, in both LTR/RTL and Light/Dark.
+- This supplements the owned barcode and ProductDescriptionBlock responsive matrices and the shell width-matrix update.
+- The run above validates these tests on SHA `37473d5c48e013b8e39e6e516ca204ca96a5469d`; it does not establish Chrome/browser runtime verification.
+
+### Status and remaining boundaries
+- CI for SHA `37473d5c48e013b8e39e6e516ca204ca96a5469d`: GREEN (Analyze + all five full-test shards + CI gate).
+- SKU generator fallback and pure boundary tests: DONE; binding the SKU independently to each real variant remains PARTIAL and blocked on the P7 `VariantsPreviewSlice` producer/schema and an explicit color-code source.
+- Barcode scanning to open a variant and label printing: deferred / PARTIAL; no placeholder controls are claimed as implemented.
+- Responsive matrices cover the owned barcode, description, ImagesBlock/ReviewBlock placeholder, and shell cases listed in this report; full responsive review of every owned block remains PARTIAL.
+- Local Flutter commands: NOT_VERIFIED. Chrome/browser runtime: NOT_VERIFIED_RUNTIME.
+- Supabase migrations: NOT_APPLIED.
+- PR #132 remains Draft and open against `vscode`; no merge was performed.
