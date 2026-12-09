@@ -155,9 +155,14 @@ class _ImagesBlockState extends State<ImagesBlock> {
           SizedBox(height: AppSpacing.smMd.of(context)),
           ProductImagesPanel(
             section: _productImages,
+            colorSection: _colorImages,
+            colors: _colors,
             canManage: canManage,
             addRevision: _productAddRevision,
             onAdded: () => setState(() => _productAddRevision++),
+            onColorAdded: (id) => setState(
+              () => _colorAddRevisions[id] = (_colorAddRevisions[id] ?? 0) + 1,
+            ),
           ),
           SizedBox(height: AppSpacing.lg.of(context)),
           AppText(
