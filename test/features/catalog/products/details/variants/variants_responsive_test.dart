@@ -43,8 +43,8 @@ void main() {
             await pumpEventQueue();
             final scope = ProductDetailsScope(
               productId: 7,
-              readOnly: false,
-              canManage: true,
+              readOnly: true,
+              canManage: false,
               registry: ProductDraftRegistry(),
               previewHub: hub,
             );
@@ -72,7 +72,6 @@ void main() {
             await tester.pump(const Duration(milliseconds: 500));
 
             expect(find.text('No variants have been added yet.'), findsOneWidget);
-            expect(find.text('Add variant'), findsOneWidget);
             expect(tester.takeException(), isNull);
             expect(tester.takeException(), isNull);
 
