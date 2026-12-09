@@ -50,7 +50,7 @@ abstract final class ProductPreviewMapper {
         final componentLabels = <String>[];
         for (final component in _asMaps(part['components'])) {
           final hex = _asString(component['hex']);
-          if (hex != null && hex.isNotEmpty) hexes.add(hex);
+          hexes.add(hex == null || hex.isEmpty ? null : hex);
           final componentName = _asString(component['color_name']);
           final percentage = _asString(component['percentage']) ??
               _asInt(component['percentage'])?.toString();
