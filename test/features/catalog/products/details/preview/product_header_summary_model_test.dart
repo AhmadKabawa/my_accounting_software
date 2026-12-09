@@ -30,7 +30,9 @@ void main() {
     });
 
     expect(model.primaryImagePath, 'products/7/front.jpg');
+    expect(model.primaryImageIsPrimary, isTrue);
     expect(model.toEntity().primaryImagePath, 'products/7/front.jpg');
+    expect(model.toEntity().primaryImageIsPrimary, isTrue);
     expect(model.variantCount, 4);
   });
 
@@ -55,5 +57,6 @@ void main() {
     });
 
     expect(model.primaryImagePath, 'products/7/front.jpg');
+    expect(model.primaryImageIsPrimary, isFalse);
   });
 }
