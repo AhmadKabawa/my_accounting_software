@@ -239,11 +239,15 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       }
       final colorId = color?.id;
       final colorTempId = colorId == null ? color?.tempId : null;
-      bool matches(VariantDraft row) =>
+      bool sameCombination(VariantDraft row) =>
           row.productColorId == colorId &&
           row.productColorTempId == colorTempId &&
-          row.sizeId == selection.sizeId &&
-          !row.isProtected;
+          row.sizeId == selection.sizeId;
+      if (state.rows.any((row) => row.isProtected && sameCombination(row))) {
+        continue;
+      }
+      bool matches(VariantDraft row) =>
+          !row.isProtected && sameCombination(row);
 
       final existingIndex = next.indexWhere(matches);
       final previous = existingIndex >= 0
