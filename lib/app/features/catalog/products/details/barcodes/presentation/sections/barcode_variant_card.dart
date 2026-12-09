@@ -132,7 +132,7 @@ class BarcodeVariantCard extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: constraints.maxWidth),
               child: entry.generateInternal
                   ? const AppText(ProductBarcodesKeys.pendingGeneration)
-                  : Text(entry.barcode, overflow: TextOverflow.ellipsis),
+                  : AppText.raw(entry.barcode, maxLines: 1),
             ),
           ),
           Tooltip(
