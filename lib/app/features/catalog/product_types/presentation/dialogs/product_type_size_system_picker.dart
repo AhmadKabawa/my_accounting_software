@@ -63,11 +63,11 @@ Future<SizeSystem?> pickProductTypeSizeSystem(BuildContext context) async {
                       clearable: false,
                       onChanged: (ids) {
                         if (ids.isEmpty) return;
-                        final selected = page.items
-                            .where((system) => system.id == ids.first)
-                            .firstOrNull;
-                        if (selected != null) {
-                          Navigator.of(dialogContext).pop(selected);
+                        for (final system in page.items) {
+                          if (system.id == ids.first) {
+                            Navigator.of(dialogContext).pop(system);
+                            break;
+                          }
                         }
                       },
                     ),
