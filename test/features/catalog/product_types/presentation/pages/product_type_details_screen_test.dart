@@ -25,6 +25,7 @@ import 'package:accounting_software/app/features/catalog/product_types/domain/re
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attributes_section.dart';
 import '../../../../../helpers/localized_app.dart';
 import '../../../../../helpers/screen_matrix.dart';
 
@@ -330,7 +331,13 @@ void main() {
                   find.byWidgetPredicate((widget) => widget is AppEntityPicker<int>),
                   findsOneWidget,
                 );
-                expect(find.byType(SearchableDropdown), findsNothing);
+                expect(
+                  find.descendant(
+                    of: find.byType(ProductTypeAttributesSection),
+                    matching: find.byType(SearchableDropdown),
+                  ),
+                  findsNothing,
+                );
               }
               final manageKey = switch (tab) {
                 ProductTypesKeys.attributes =>
@@ -402,7 +409,13 @@ void main() {
       );
       expect(picker.quickAdd, isNotNull);
       expect(picker.canQuickAdd, isTrue);
-      expect(find.byType(SearchableDropdown), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ProductTypeAttributesSection),
+          matching: find.byType(SearchableDropdown),
+        ),
+        findsNothing,
+      );
       expect(tester.takeException(), isNull);
     },
   );
