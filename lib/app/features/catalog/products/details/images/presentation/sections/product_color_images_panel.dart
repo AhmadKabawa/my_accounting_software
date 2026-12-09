@@ -90,7 +90,8 @@ class ProductColorImagesPanel extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.sm.of(context)),
         ],
-        AppCard(
+        if (persisted.isNotEmpty)
+          AppCard(
           padding: AppSpacing.md,
           child: Row(
             children: [
