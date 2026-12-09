@@ -110,7 +110,7 @@ void main() {
         'https://cdn.example.test/back.jpg',
       ]);
       expect(data.colors.single.swatchHexes, ['#111111', '#FFFFFF']);
-      expect(data.colors.single.partsSummary, 'Top: Black (60%)، White (40%)');
+      expect(data.colors.single.partsSummary, 'Top: Black (60%), White (40%)');
       expect(data.colors.single.images.single.url, 'https://cdn.example.test/black.jpg');
       expect(data.sizeLabels, ['Adult · M', 'Adult · L']);
       expect(data.variantCount, 2);
