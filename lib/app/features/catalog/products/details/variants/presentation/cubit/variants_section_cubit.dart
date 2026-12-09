@@ -410,14 +410,18 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   Future<void> close() {
     final existing = _closeFuture;
     if (existing != null) return existing;
+    final closing = _closeSubscriptionsAndCloseCubit();
+    _closeFuture = closing;
+    return closing;
+  }
+
+  Future<void> _closeSubscriptionsAndCloseCubit() async {
     final preview = _previewSubscription;
     final events = _eventsSubscription;
     _previewSubscription = null;
     _eventsSubscription = null;
-    if (preview != null) unawaited(preview.cancel());
-    if (events != null) unawaited(events.cancel());
-    final closing = super.close();
-    _closeFuture = closing;
-    return closing;
+    if (preview != null) await preview.cancel();
+    if (events != null) await events.cancel();
+    await super.close();
   }
 }
