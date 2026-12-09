@@ -24,6 +24,7 @@ void main() {
         testWidgets(
           'variants editor renders at $width, $direction, $theme',
           (tester) async {
+            debugPrint('P7R start $width $direction ${theme.brightness}');
             final hub = ProductPreviewHub();
             final snapshots = ProductPreviewSnapshotStore(hub);
             hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
@@ -33,7 +34,9 @@ void main() {
             hub.publish(SizesPreviewSlice([
               {'size_id': 10, 'name': 'Small', 'code': 'S'},
             ]));
+            debugPrint('P7R before preview pump $width $direction');
             await pumpEventQueue();
+            debugPrint('P7R after preview pump $width $direction');
             final scope = ProductDetailsScope(
               productId: 7,
               readOnly: false,
@@ -47,13 +50,16 @@ void main() {
               scope: scope,
               previewSnapshots: snapshots,
             );
+            debugPrint('P7R before load $width $direction');
             await cubit.load();
+            debugPrint('P7R after load $width $direction');
             cubit.selectColorForNew('id:7');
             cubit.selectSizeForNew(10);
             expect(cubit.addSelectedVariant(), isTrue);
             scope.ensure(ProductSectionKey.variants, () => cubit);
 
             setScreenSize(tester, Size(width, 900));
+            debugPrint('P7R before mount $width $direction');
             await tester.pumpWidget(
               RepositoryProvider<ProductPreviewSnapshotStore>.value(
                 value: snapshots,
@@ -73,13 +79,22 @@ void main() {
               ),
             );
 
+            debugPrint('P7R after mount $width $direction');
             expect(find.text('TS01-X-S'), findsWidgets);
             expect(tester.takeException(), isNull);
 
+            debugPrint('P7R before unmount $width $direction');
             await tester.pumpWidget(const SizedBox.shrink());
+            debugPrint('P7R after unmount $width $direction');
+            debugPrint('P7R before cubit close $width $direction');
             await cubit.close();
+            debugPrint('P7R after cubit close $width $direction');
+            debugPrint('P7R before snapshots close $width $direction');
             await snapshots.close();
+            debugPrint('P7R after snapshots close $width $direction');
+            debugPrint('P7R before hub close $width $direction');
             await hub.close();
+            debugPrint('P7R after hub close $width $direction');
           },
           timeout: const Timeout(Duration(seconds: 60)),
         );
