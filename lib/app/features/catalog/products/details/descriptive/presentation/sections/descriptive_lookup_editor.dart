@@ -93,7 +93,15 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
   }
 
   void _onSectionChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (!_section.loading &&
+        _section.failure == null &&
+        _pickers.isEmpty &&
+        !_preparing) {
+      _preparing = true;
+      unawaited(_prepare());
+    }
+    setState(() {});
   }
 
   Future<void> _retry() async {
