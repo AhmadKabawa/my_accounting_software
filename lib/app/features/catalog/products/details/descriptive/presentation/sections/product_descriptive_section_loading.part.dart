@@ -81,6 +81,22 @@ mixin _DescriptiveAssociationLoading on _ProductDescriptiveSectionBase {
         if (row['is_primary'] == true && _int(row['fabric_type_id']) != null)
           _int(row['fabric_type_id'])!,
     };
+    fabricNotes = {
+      for (final row in loadedRows[6])
+        if (_int(row['fabric_type_id']) != null)
+          _int(row['fabric_type_id'])!: row['notes']?.toString(),
+    };
+    careInstructionNotes = {
+      for (final row in loadedRows[7])
+        if (_int(row['care_instruction_id']) != null)
+          _int(row['care_instruction_id'])!: row['notes']?.toString(),
+    };
+    careInstructionSortOrders = {
+      for (final row in loadedRows[7])
+        if (_int(row['care_instruction_id']) != null)
+          _int(row['care_instruction_id'])!:
+              _int(row['sort_order']) ?? 0,
+    };
 
     _baseline = _snapshot();
     loading = false;
