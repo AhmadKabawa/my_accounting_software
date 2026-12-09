@@ -142,13 +142,12 @@ void main() {
     );
     expect(panel, findsOneWidget);
     final target = find.text('Option 30');
-    final scrollable = find.byType(Scrollable).last;
-    expect(scrollable, findsOneWidget);
-    await tester.scrollUntilVisible(
-      target,
-      120,
-      scrollable: scrollable,
-    );
+    final optionList = find.byType(ListView).last;
+    expect(optionList, findsOneWidget);
+    for (var attempt = 0; attempt < 8 && target.evaluate().isEmpty; attempt++) {
+      await tester.drag(optionList, const Offset(0, -350));
+      await tester.pumpAndSettle();
+    }
     expect(target, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
