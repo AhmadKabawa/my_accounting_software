@@ -407,21 +407,26 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   bool _containsKey(List<VariantDraft> rows, String key) => rows.any((row) => row.key == key);
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     final existing = _closeFuture;
-    if (existing != null) return existing;
-    final closing = _closeSubscriptionsAndCloseCubit();
-    _closeFuture = closing;
-    return closing;
-  }
-
-  Future<void> _closeSubscriptionsAndCloseCubit() async {
-    final preview = _previewSubscription;
-    final events = _eventsSubscription;
-    _previewSubscription = null;
-    _eventsSubscription = null;
-    if (preview != null) await preview.cancel();
-    if (events != null) await events.cancel();
-    await super.close();
+    if (existing != null) {
+      await existing;
+      return;
+    }
+    final completer = Completer<void>();
+    _closeFuture = completer.future;
+    try {
+      final preview = _previewSubscription;
+      final events = _eventsSubscription;
+      _previewSubscription = null;
+      _eventsSubscription = null;
+      if (preview != null) await preview.cancel();
+      if (events != null) await events.cancel();
+      await super.close();
+      completer.complete();
+    } catch (error, stackTrace) {
+      completer.completeError(error, stackTrace);
+      rethrow;
+    }
   }
 }
