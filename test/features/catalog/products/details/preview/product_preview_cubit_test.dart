@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/cubit/product_preview_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/cubit/product_preview_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -27,6 +26,15 @@ void main() {
   tearDown(() async {
     await snapshots.close();
     await hub.close();
+  });
+
+  test('snapshot store retains the latest status from every step producer', () async {
+    hub.publish(const StepStatusSlice(1, true, 0, source: 'identity'));
+    hub.publish(const StepStatusSlice(2, false, 1, source: 'placement'));
+    await pumpEventQueue();
+
+    expect(snapshots.stepStatuses, hasLength(2));
+    expect(snapshots.stepStatuses.map((slice) => slice.step), [1, 2]);
   });
 
   test('starts from page summary and reacts to each newly published slice', () async {
