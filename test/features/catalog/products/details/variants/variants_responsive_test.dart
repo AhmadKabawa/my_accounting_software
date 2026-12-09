@@ -92,12 +92,10 @@ void main() {
             // Stream-controller shutdown needs the real async event loop;
             // run it outside widget-test fake time after the tree is unmounted.
             await tester.runAsync(() => cubit.close());
-            debugPrint('P7R before snapshots close $width $direction');
-            await snapshots.close();
-            debugPrint('P7R after snapshots close $width $direction');
-            debugPrint('P7R before hub close $width $direction');
-            await hub.close();
-            debugPrint('P7R after hub close $width $direction');
+            await tester.runAsync(() async {
+              await snapshots.close();
+              await hub.close();
+            });
           },
           timeout: const Timeout(Duration(seconds: 60)),
         );
