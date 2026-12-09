@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/platform/file_drop/file_drop_target.dart';
-import 'package:accounting_software/app/core/platform/image_picker/file_picker_image_picker.dart';
 import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
-import 'package:accounting_software/app/core/platform/platform_capabilities.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_dashed_border/app_dashed_border.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_batch_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
@@ -50,9 +47,7 @@ class _QueuedImage {
 }
 
 class _ProductImagesPanelState extends State<ProductImagesPanel> {
-  final MultiImagePickerPort _picker = const FilePickerImagePicker();
   final List<_QueuedImage> _queue = [];
-  bool _hovering = false;
 
   List<Map<String, Object?>> get _savedColors => widget.colors.where((color) {
     final key = color['key'];
@@ -66,19 +61,6 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
         _queue.add(_QueuedImage(file));
       }
     });
-  }
-
-  Future<void> _pickImages() async {
-    try {
-      final files = await _picker.pickImages();
-      if (mounted) _queueFiles(files);
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          if (_queue.isNotEmpty) _queue.last.failed = true;
-        });
-      }
-    }
   }
 
   Future<void> _upload(_QueuedImage queued) async {
@@ -142,35 +124,12 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
     }
 
     final images = widget.section.visibleImages;
-    final colors = context.ui.theme.colors;
-    final radius = AppRadius.md.circular(context);
-    final dropZone = AppDashedBorder(
-      color: _hovering ? colors.primary : colors.outline,
-      fill: _hovering
-          ? colors.primary.withValues(alpha: 0.08)
-          : colors.surfaceContainerLow,
-      borderRadius: radius,
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg.of(context)),
-        child: Column(
-          children: [
-            AppText(ProductImagesKeys.batchDropTitle, type: AppTextType.titleSmall),
-            SizedBox(height: AppSpacing.xs.of(context)),
-            AppText(ProductImagesKeys.batchDropHint, type: AppTextType.bodySmall),
-            SizedBox(height: AppSpacing.md.of(context)),
-            AppButton(
-              ProductImagesKeys.chooseImages,
-              onPressed: widget.canManage ? _pickImages : null,
-              variant: AppButtonVariant.outlined,
-            ),
-            SizedBox(height: AppSpacing.xs.of(context)),
-            AppText.raw(
-              'JPEG · PNG · WebP · 5 MB',
-              type: AppTextType.bodySmall,
-            ),
-          ],
-        ),
-      ),
+    final batchPicker = AppImageBatchPicker(
+      titleLabel: ProductImagesKeys.batchDropTitle,
+      hintLabel: ProductImagesKeys.batchDropHint,
+      chooseLabel: ProductImagesKeys.chooseImages,
+      errorLabel: ProductImagesKeys.uploadFailed,
+      onImagesSelected: _queueFiles,
     );
 
     return Column(
@@ -194,18 +153,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
           ),
           SizedBox(height: AppSpacing.sm.of(context)),
         ],
-        if (widget.canManage)
-          PlatformCapabilities.supportsFileDrop
-              ? FileDropTarget(
-                  onFilesDropped: (files) async => _queueFiles(files),
-                  onHover: (hovering) {
-                    if (mounted && _hovering != hovering) {
-                      setState(() => _hovering = hovering);
-                    }
-                  },
-                  child: dropZone,
-                )
-              : dropZone,
+        if (widget.canManage) batchPicker,
         if (_queue.isNotEmpty) ...[
           SizedBox(height: AppSpacing.md.of(context)),
           Row(
