@@ -114,7 +114,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     return sameColor && row.sizeId == sizeId;
   }
 
-  String _generatedSku(VariantColorOption? color, int? sizeId) {
+  String _generatedSku(int? sizeId) {
     VariantSizeOption? size;
     for (final option in widget.sizes) {
       if (option.id == sizeId) {
@@ -142,7 +142,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
 
       var sku = _controller.valueOf(_layerId, key).text;
       if (sku.isEmpty) {
-        sku = _generatedSku(color, sizeId);
+        sku = _generatedSku(sizeId);
         _controller.setCell(_layerId, key, sku, source: MatrixSource.auto);
       }
       selections.add((
