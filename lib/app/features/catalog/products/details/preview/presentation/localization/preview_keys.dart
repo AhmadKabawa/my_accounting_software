@@ -5,6 +5,37 @@ enum ProductPreviewKeys implements AppKey {
   columnDescription(
     ar: 'ستظهر معاينة المنتج هنا بعد تنفيذ كتلة المعاينة.',
     en: 'The product preview will appear here when the preview block is implemented.',
+  ),
+  untitled(ar: 'منتج بدون اسم', en: 'Untitled product'),
+
+  imagesEmpty(ar: 'لا توجد صور بعد', en: 'No images yet'),
+  imageTypeFront(ar: 'أمامية', en: 'Front'),
+  imageTypeBack(ar: 'خلفية', en: 'Back'),
+  imageTypeDetail(ar: 'تفصيل', en: 'Detail'),
+  imageTypeFabric(ar: 'قماش', en: 'Fabric'),
+  imageTypeOther(ar: 'أخرى', en: 'Other'),
+
+  colorsTitle(ar: 'الألوان', en: 'Colors'),
+  colorsEmpty(ar: 'لم تُضف ألوان بعد', en: 'No colors added yet'),
+
+  sizesTitle(ar: 'المقاسات', en: 'Sizes'),
+  sizesEmpty(ar: 'لم تُحدد مقاسات بعد', en: 'No sizes defined yet'),
+
+  variantsCount(ar: 'المتغيرات: {count}', en: 'Variants: {count}'),
+  barcodesCount(ar: 'الباركود: {count}', en: 'Barcodes: {count}'),
+
+  priceTitle(ar: 'السعر', en: 'Price'),
+  priceRestricted(
+    ar: 'السعر مخفي حسب صلاحياتك',
+    en: 'Price is hidden for your permissions',
+  ),
+  priceNotSet(ar: 'لم يُحدد السعر بعد', en: 'Price not set yet'),
+
+  completenessTitle(ar: 'اكتمال المنتج', en: 'Product completeness'),
+  completenessDone(ar: 'المنتج مكتمل', en: 'Product is complete'),
+  completenessMissing(
+    ar: 'يوجد {count} عناصر ناقصة',
+    en: '{count} items are missing',
   );
 
   const ProductPreviewKeys({required this.ar, required this.en});
