@@ -10,6 +10,7 @@ class ProductHeaderSummary extends Equatable {
     this.brandName,
     this.variantCount = 0,
     this.primaryImagePath,
+    this.primaryImageIsPrimary = false,
   });
 
   final int id;
@@ -18,8 +19,9 @@ class ProductHeaderSummary extends Equatable {
   final String status;
   final String? brandName;
   final int variantCount;
-  /// Storage path of the product's primary image, not a display URL.
+  /// Storage path of the product's best available image, not a display URL.
   final String? primaryImagePath;
+  final bool primaryImageIsPrimary;
   final DateTime updatedAt;
 
   @override
@@ -31,6 +33,7 @@ class ProductHeaderSummary extends Equatable {
     brandName,
     variantCount,
     primaryImagePath,
+    primaryImageIsPrimary,
     updatedAt,
   ];
 }
