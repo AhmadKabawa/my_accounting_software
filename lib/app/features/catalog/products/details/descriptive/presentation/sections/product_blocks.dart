@@ -14,23 +14,47 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/descriptive_lookup_editor.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
 class DescriptiveClassificationBlock extends StatelessWidget {
-  const DescriptiveClassificationBlock({super.key});
+  const DescriptiveClassificationBlock({
+    super.key,
+    required this.scope,
+  });
+
+  final ProductDetailsScope scope;
+
   @override
-  Widget build(BuildContext context) => const ProductDetailsPlaceholder(
-    titleKey: ProductDescriptiveKeys.classificationTitle,
-    descriptionKey: ProductDescriptiveKeys.classificationDescription,
+  Widget build(BuildContext context) => DescriptiveLookupEditor(
+    scope: scope,
+    kinds: const [
+      CatalogLookupKind.ageGroups,
+      CatalogLookupKind.seasons,
+      CatalogLookupKind.collections,
+      CatalogLookupKind.sports,
+      CatalogLookupKind.tags,
+    ],
   );
 }
 
 class MaterialsCompositionBlock extends StatelessWidget {
-  const MaterialsCompositionBlock({super.key});
+  const MaterialsCompositionBlock({
+    super.key,
+    required this.scope,
+  });
+
+  final ProductDetailsScope scope;
+
   @override
-  Widget build(BuildContext context) => const ProductDetailsPlaceholder(
-    titleKey: ProductDescriptiveKeys.materialsTitle,
-    descriptionKey: ProductDescriptiveKeys.materialsDescription,
+  Widget build(BuildContext context) => DescriptiveLookupEditor(
+    scope: scope,
+    kinds: const [
+      CatalogLookupKind.materials,
+      CatalogLookupKind.fabricTypes,
+      CatalogLookupKind.careInstructions,
+    ],
+    materialComposition: true,
   );
 }
 
