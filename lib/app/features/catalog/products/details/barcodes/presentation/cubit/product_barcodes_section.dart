@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
@@ -14,10 +15,12 @@ class ProductBarcodeVariant {
     this.colorName,
     this.sizeId,
     this.sizeName,
+    this.isActive = true,
   });
 
   final int id;
   final String sku;
+  final bool isActive;
   final int? productColorId;
   final String? colorName;
   final int? sizeId;
@@ -107,7 +110,8 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final variantsResult = await api.get<List<ProductBarcodeVariant>>(
       const AppEndpoint('/rest/v1/v_variant_attributes'),
       queryParameters: {
-        'select': 'variant_id,sku,product_color_id,color_name,size_id,size_name',
+        'select':
+            'variant_id,sku,is_active,product_color_id,color_name,size_id,size_name',
         'product_id': 'eq.$productId',
         'order': 'variant_id.asc',
       },
@@ -120,8 +124,9 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
           colorName: map['color_name']?.toString(),
           sizeId: _asInt(map['size_id']),
           sizeName: map['size_name']?.toString(),
+          isActive: map['is_active'] != false,
         );
-      }).where((item) => item.id > 0).toList(growable: false),
+      }).where((item) => item.id > 0 && item.isActive).toList(growable: false),
       requiresAuth: true,
     );
     List<ProductBarcodeVariant> loadedVariants = const [];
@@ -217,21 +222,27 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     return true;
   }
 
-  bool requestInternalBarcode({required int variantId}) {
+  bool requestInternalBarcode({
+    required int variantId,
+    bool makePrimary = false,
+  }) {
     if (!_hasVariant(variantId) ||
         entries.any(
           (item) => item.variantId == variantId &&
               item.source == 'internal' && item.isActive,
         )) return false;
+    final base = makePrimary
+        ? _leavePrimary(variantId, retire: false)
+        : entries;
     entries = [
-      ...entries,
+      ...base,
       ProductBarcodeEntry(
         tempId: _tempId(),
         variantId: variantId,
         barcode: '',
         barcodeType: 'EAN13',
         source: 'internal',
-        isPrimary: !entries.any(
+        isPrimary: !base.any(
           (item) =>
               item.variantId == variantId && item.isActive && item.isPrimary,
         ),
@@ -241,6 +252,116 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     ];
     notifyListeners();
     return true;
+  }
+
+  /// Active primary barcode of a variant, or null.
+  ProductBarcodeEntry? primaryOf(int variantId) {
+    for (final entry in entries) {
+      if (entry.variantId == variantId && entry.isActive && entry.isPrimary) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  /// Set by the matrix while a cell holds a value that cannot be applied
+  /// (bad check digit, duplicate...). Blocks saving until it is fixed.
+  bool hasInvalidDraft = false;
+
+  /// Makes [barcode] the variant's primary factory barcode (matrix edit).
+  /// An existing active barcode of the same variant is promoted instead of
+  /// duplicated; a value used by another variant or inactive row is refused.
+  /// The previous primary is retired (unsaved rows vanish, saved factory rows
+  /// become inactive, a saved owner barcode only loses its primary flag).
+  bool setPrimaryFactoryBarcode({
+    required int variantId,
+    required String barcode,
+    String? barcodeType,
+  }) {
+    final normalized = barcode.trim();
+    if (!_hasVariant(variantId) || normalized.isEmpty) return false;
+    final current = primaryOf(variantId);
+    if (current != null &&
+        !current.generateInternal &&
+        current.barcode == normalized) {
+      return true;
+    }
+    for (final entry in entries) {
+      if (entry.barcode != normalized) continue;
+      if (entry.variantId != variantId || !entry.isActive) return false;
+      return setPrimary(id: entry.id, tempId: entry.tempId);
+    }
+    entries = [
+      ..._leavePrimary(variantId, retire: true),
+      ProductBarcodeEntry(
+        tempId: _tempId(),
+        variantId: variantId,
+        barcode: normalized,
+        barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
+        source: 'factory',
+        isPrimary: true,
+        isActive: true,
+      ),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  /// Empties the variant's primary barcode (matrix cell cleared).
+  bool clearPrimaryBarcode(int variantId) {
+    if (primaryOf(variantId) == null) return true;
+    entries = _leavePrimary(variantId, retire: true, retireInternal: true);
+    notifyListeners();
+    return true;
+  }
+
+  /// Makes the variant's owner (internal) barcode its primary one: promotes
+  /// the active owner barcode, or requests a new one at save time.
+  bool useInternalAsPrimary(int variantId) {
+    for (final entry in entries) {
+      if (entry.variantId == variantId &&
+          entry.isActive &&
+          entry.source == 'internal') {
+        return entry.isPrimary ||
+            setPrimary(id: entry.id, tempId: entry.tempId);
+      }
+    }
+    return requestInternalBarcode(variantId: variantId, makePrimary: true);
+  }
+
+  /// Takes the variant's primary flag away. [retire] false: keep the row as a
+  /// secondary barcode. [retire] true: drop unsaved rows and deactivate saved
+  /// factory rows (and saved owner rows when [retireInternal]).
+  List<ProductBarcodeEntry> _leavePrimary(
+    int variantId, {
+    required bool retire,
+    bool retireInternal = false,
+  }) {
+    final inFlight = _submittedEntries ?? const <ProductBarcodeEntry>[];
+    final next = <ProductBarcodeEntry>[];
+    for (final entry in entries) {
+      final leaving =
+          entry.variantId == variantId && entry.isActive && entry.isPrimary;
+      if (!leaving) {
+        next.add(entry);
+        continue;
+      }
+      if (!retire) {
+        next.add(entry.copyWith(isPrimary: false));
+        continue;
+      }
+      final unsaved = entry.id == null &&
+          !inFlight.any((submitted) => submitted.tempId == entry.tempId);
+      if (unsaved) continue;
+      final deactivate = entry.source == 'factory' || retireInternal;
+      next.add(
+        entry.copyWith(
+          isPrimary: false,
+          isActive: deactivate ? false : entry.isActive,
+        ),
+      );
+    }
+    return next;
   }
 
   bool deactivate(int? id, String? tempId) {
@@ -287,6 +408,14 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         ));
       }
     }
+    if (hasInvalidDraft) {
+      issues.add(
+        const SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.invalidBarcode,
+        ),
+      );
+    }
     return List.unmodifiable(issues);
   }
 
@@ -324,6 +453,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
 
   @override
   void discard() {
+    hasInvalidDraft = false;
     _submittedEntries = null;
     entries = List.unmodifiable(_baseline);
     notifyListeners();

@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -12,12 +12,11 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_preview.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
-
-enum _BarcodeView { list, matrix }
 
 class BarcodesBlock extends StatefulWidget {
   const BarcodesBlock({super.key, this.scope});
@@ -45,7 +44,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   bool _duplicateFactory = false;
   bool _duplicateInternal = false;
   bool _invalidFactory = false;
-  _BarcodeView _view = _BarcodeView.list;
+  int? _advancedVariantId;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
 
   @override
@@ -103,7 +102,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
 
   void _generateInternalBarcode(int variantId) {
-    final added = _section?.requestInternalBarcode(variantId: variantId) ?? false;
+    final added =
+        _section?.requestInternalBarcode(variantId: variantId) ?? false;
     setState(() {
       _duplicateInternal = !added;
       _duplicateFactory = false;
@@ -165,45 +165,73 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
                 messageKey: ProductBarcodesKeys.duplicateInternalBarcode,
                 variant: InlineBannerVariant.error,
               ),
-            AppChipSelect<_BarcodeView>(
-              multiple: false,
-              options: [
-                AppChipOption(
-                  value: _BarcodeView.list,
-                  label: ProductBarcodesKeys.listView.tr(context: context),
+            if (BarcodeMatrixBinding.supports(section.variants)) ...[
+              BarcodeMatrixPanel(
+                section: section,
+                readOnly: readOnly,
+                noColorLabel: ProductBarcodesKeys.noColorAxis.tr(
+                  context: context,
                 ),
-                AppChipOption(
-                  value: _BarcodeView.matrix,
-                  label: ProductBarcodesKeys.matrixView.tr(context: context),
-                ),
-              ],
-              selected: {_view},
-              onChanged: (value) {
-                if (value.isEmpty) return;
-                setState(() => _view = value.first);
-              },
-            ),
-            SizedBox(height: context.ui.spacing.sm),
-            if (_view == _BarcodeView.list)
+                noSizeLabel: ProductBarcodesKeys.noSizeAxis.tr(context: context),
+              ),
+              SizedBox(height: context.ui.spacing.md),
+              _advanced(context, section, readOnly),
+            ] else
               for (final variant in section.variants)
-                BarcodeVariantCard(
-                  section: section,
-                  variant: variant,
-                  readOnly: readOnly,
-                  controller: _controllerFor(variant.id),
-                  barcodeType: _barcodeTypeFor(variant.id),
-                  barcodeTypes: _barcodeTypes,
-                  onBarcodeTypeChanged: (type) => setState(
-                    () => _factoryBarcodeTypes[variant.id] = type,
-                  ),
-                  onAddFactory: () => _addFactoryBarcode(variant.id),
-                  onGenerateInternal: () => _generateInternalBarcode(variant.id),
-                )
-            else
-              BarcodeMatrixPreview(section: section, readOnly: readOnly),
+                _card(section, variant, readOnly),
           ],
         );
       },
+    );
+  }
+
+  Widget _card(
+    ProductBarcodesSection section,
+    ProductBarcodeVariant variant,
+    bool readOnly,
+  ) => BarcodeVariantCard(
+    section: section,
+    variant: variant,
+    readOnly: readOnly,
+    controller: _controllerFor(variant.id),
+    barcodeType: _barcodeTypeFor(variant.id),
+    barcodeTypes: _barcodeTypes,
+    onBarcodeTypeChanged: (type) =>
+        setState(() => _factoryBarcodeTypes[variant.id] = type),
+    onAddFactory: () => _addFactoryBarcode(variant.id),
+    onGenerateInternal: () => _generateInternalBarcode(variant.id),
+  );
+
+  /// Extra barcodes, barcode type and deactivation for one chosen variant.
+  Widget _advanced(
+    BuildContext context,
+    ProductBarcodesSection section,
+    bool readOnly,
+  ) {
+    final selected = section.variants.firstWhere(
+      (variant) => variant.id == _advancedVariantId,
+      orElse: () => section.variants.first,
+    );
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      title: AppText(ProductBarcodesKeys.advancedBarcodes),
+      children: [
+        AppChipSelect<int>(
+          multiple: false,
+          options: [
+            for (final variant in section.variants)
+              AppChipOption(value: variant.id, label: variant.sku),
+          ],
+          selected: {selected.id},
+          onChanged: (value) {
+            if (value.isNotEmpty) {
+              setState(() => _advancedVariantId = value.first);
+            }
+          },
+        ),
+        SizedBox(height: context.ui.spacing.sm),
+        _card(section, selected, readOnly),
+      ],
     );
   }
 
