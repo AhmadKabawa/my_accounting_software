@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 part 'product_descriptive_section_loading.part.dart';
 part 'product_descriptive_section_draft.part.dart';
+part 'product_descriptive_section_restore.part.dart';
 
 abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
   _ProductDescriptiveSectionBase({
@@ -59,7 +60,9 @@ abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
 }
 
 class ProductDescriptiveSection extends _ProductDescriptiveSectionBase
-    with _DescriptiveAssociationLoading, _DescriptiveAssociationDraft
+    with _DescriptiveAssociationLoading,
+        _DescriptiveAssociationDraft,
+        _DescriptiveAssociationRestore
     implements ProductSection {
   ProductDescriptiveSection({required super.productId, required super.api});
 
