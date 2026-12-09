@@ -13,7 +13,7 @@ import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 
 class VariantRowCard extends StatefulWidget {
-  const VariantRowCard({required this.row, required this.state, required this.cubit, required this.readOnly});
+  const VariantRowCard({super.key, required this.row, required this.state, required this.cubit, required this.readOnly});
   final VariantDraft row;
   final VariantsSectionState state;
   final VariantsSectionCubit cubit;
