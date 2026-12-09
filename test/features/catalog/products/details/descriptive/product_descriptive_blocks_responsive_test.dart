@@ -96,14 +96,30 @@ void main() {
                 ),
               );
 
-              expect(find.text('Age groups'), findsOneWidget);
-              expect(find.text('Seasons'), findsOneWidget);
-              expect(find.text('Collections'), findsOneWidget);
-              expect(find.text('Sports'), findsOneWidget);
-              expect(find.text('Tags'), findsOneWidget);
-              expect(find.text('Materials'), findsOneWidget);
-              expect(find.text('Fabric types'), findsOneWidget);
-              expect(find.text('Care instructions'), findsOneWidget);
+              final expectedLabels = locale.languageCode == 'ar'
+                  ? const [
+                      'الفئات العمرية',
+                      'المواسم',
+                      'المجموعات',
+                      'الرياضات',
+                      'الوسوم',
+                      'الخامات',
+                      'أنواع الأقمشة',
+                      'تعليمات العناية',
+                    ]
+                  : const [
+                      'Age groups',
+                      'Seasons',
+                      'Collections',
+                      'Sports',
+                      'Tags',
+                      'Materials',
+                      'Fabric types',
+                      'Care instructions',
+                    ];
+              for (final label in expectedLabels) {
+                expect(find.text(label), findsOneWidget);
+              }
               expect(tester.takeException(), isNull);
 
               await tester.pumpWidget(const SizedBox.shrink());
