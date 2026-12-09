@@ -81,7 +81,7 @@ class BarcodeMatrixBinding {
     _built.controller
       ..removeListener(_pushToSection)
       ..dispose();
-    section.hasInvalidDraft = false;
+    section.markInvalidMatrixDraft(false);
   }
 
   static AppKey? _validate(String value) =>
