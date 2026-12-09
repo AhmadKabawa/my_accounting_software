@@ -423,6 +423,11 @@ class IdentityPreviewSlice extends ProductPreviewSlice {
   final Map<String, Object?> values;
 }
 
+class PlacementPreviewSlice extends ProductPreviewSlice {
+  const PlacementPreviewSlice({this.categoryName});
+  final String? categoryName;
+}
+
 class ColorsPreviewSlice extends ProductPreviewSlice {
   ColorsPreviewSlice(List<Map<String, Object?>> values)
     : values = List<Map<String, Object?>>.unmodifiable(
