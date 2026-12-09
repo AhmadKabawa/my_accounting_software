@@ -224,9 +224,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             ),
             child: RepositoryProvider<ProductPreviewSnapshotStore>.value(
               value: _runtime.previewSnapshots,
-            child: RepositoryProvider<ProductPreviewHub>.value(
-              value: _runtime.previewHub,
-              child: ProductDetailsPageContent(
+              child: RepositoryProvider<ProductPreviewHub>.value(
+                value: _runtime.previewHub,
+                child: ProductDetailsPageContent(
                 summary: summary,
                 location: location,
                 stage: stage,
@@ -251,10 +251,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                       context,
                       ProductDetailsNavigationMapper.locationForIssue(key),
                     ),
+                ),
               ),
             ),
           ),
-        ),
     );
   }
 }
