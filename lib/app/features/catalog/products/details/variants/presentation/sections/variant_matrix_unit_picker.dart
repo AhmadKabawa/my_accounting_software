@@ -33,7 +33,7 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
 
   List<CatalogLookup> _items() => [
     for (final unit in widget.units)
-      CatalogLookup(id: unit.id, name: unit.label, code: unit.symbol),
+      CatalogLookup(id: unit.id, name: unit.name, code: unit.symbol),
   ];
 
   Set<int> _selection() => {
@@ -42,7 +42,7 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
 
   String? _selectedName() {
     for (final unit in widget.units) {
-      if (unit.id == widget.selectedUnitId) return unit.label;
+      if (unit.id == widget.selectedUnitId) return unit.name;
     }
     return null;
   }
