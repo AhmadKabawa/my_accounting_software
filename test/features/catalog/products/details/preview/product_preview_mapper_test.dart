@@ -134,6 +134,7 @@ void main() {
         status: ProductStatus.draft,
         priceAccess: ProductPreviewPriceAccess.restricted,
         primaryImagePath: 'products/7/front image.jpg',
+        primaryImageIsPrimary: true,
       );
 
       expect(data.productImages, hasLength(1));
