@@ -70,7 +70,7 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
     }
     for (final kind in widget.kinds) {
       final cubit = sl<LookupPickerCubit>(
-        param: CatalogLookupPickerParams(
+        param1: CatalogLookupPickerParams(
           kind,
           selectedIds: _section.idsFor(kind).toSet(),
         ),
