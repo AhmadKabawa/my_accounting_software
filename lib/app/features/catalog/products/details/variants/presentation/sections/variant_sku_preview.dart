@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_view/
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -157,22 +156,7 @@ class _VariantsContentState extends State<_VariantsContent> {
               cubit: widget.cubit,
               readOnly: !canManage,
             ),
-            rowActionsBuilder: isMobile
-                ? null
-                : (context, row) => AppRowActions(
-                    primary: [
-                      AppRowAction(
-                        icon: AppIcons.edit,
-                        labelKey: ProductVariantsKeys.editVariant,
-                        onPressed: !canManage || row.isProtected
-                            ? null
-                            : () => setState(() => _editingRowKey = row.key),
-                        disabledReasonKey: row.isProtected
-                            ? ProductVariantsKeys.protectedVariant
-                            : null,
-                      ),
-                    ],
-                  ),
+            onRowActivated: isMobile ? null : (row) => setState(() => _editingRowKey = row.key),
             emptyState: const AppEmptyState(
               icon: AppIcons.products,
               titleKey: ProductVariantsKeys.noVariants,

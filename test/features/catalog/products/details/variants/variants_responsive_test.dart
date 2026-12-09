@@ -82,9 +82,9 @@ void main() {
 
             await tester.pumpWidget(const SizedBox.shrink());
             final cubit = scope.loadedSections.whereType<VariantsSectionCubit>().single;
-            await cubit.close();
-            await snapshots.close();
-            await hub.close();
+            unawaited(cubit.close());
+            unawaited(snapshots.close());
+            unawaited(hub.close());
           },
           timeout: const Timeout(Duration(seconds: 60)),
         );
