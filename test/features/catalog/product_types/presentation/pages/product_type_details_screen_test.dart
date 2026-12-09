@@ -394,7 +394,7 @@ void main() {
       expect(picker.filters, hasLength(1));
       expect(
         picker.filters!.single.values.map((value) => value.label),
-        ['Text', 'Number'],
+        ['Number', 'Text'],
       );
       expect(
         picker.sorts!.map((sort) => sort.id),
