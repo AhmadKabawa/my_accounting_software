@@ -275,8 +275,6 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
             ),
         ],
         SizedBox(height: AppSpacing.md.of(context)),
-        if (images.isNotEmpty)
-          AppText(ProductImagesKeys.productImagesTitle, type: AppTextType.titleSmall),
         SizedBox(height: AppSpacing.sm.of(context)),
         LayoutBuilder(
           builder: (context, constraints) {
