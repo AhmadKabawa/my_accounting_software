@@ -212,7 +212,7 @@ class BarcodeMatrixBinding {
           );
         }
       }
-      section.hasInvalidDraft = controller.invalidCount(layerId) > 0;
+      section.markInvalidMatrixDraft(controller.invalidCount(layerId) > 0);
       _snapshot = snapshotOf(section);
     } finally {
       _syncing = false;
