@@ -357,7 +357,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                   ),
                 if (images.isEmpty && !widget.canManage)
                   const SizedBox(
-                    width: double.infinity,
+                    width: width,
                     child: AppEmptyState(
                       icon: AppIcons.brokenImage,
                       titleKey: ProductImagesKeys.noProductImages,
