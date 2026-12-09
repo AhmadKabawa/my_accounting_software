@@ -7,9 +7,21 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
 class ProductBarcodeVariant {
-  const ProductBarcodeVariant({required this.id, required this.sku});
+  const ProductBarcodeVariant({
+    required this.id,
+    required this.sku,
+    this.productColorId,
+    this.colorName,
+    this.sizeId,
+    this.sizeName,
+  });
+
   final int id;
   final String sku;
+  final int? productColorId;
+  final String? colorName;
+  final int? sizeId;
+  final String? sizeName;
 }
 
 class ProductBarcodeEntry {
@@ -93,17 +105,21 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     failed = false;
     notifyListeners();
     final variantsResult = await api.get<List<ProductBarcodeVariant>>(
-      const AppEndpoint('/rest/v1/product_variants'),
+      const AppEndpoint('/rest/v1/v_variant_attributes'),
       queryParameters: {
-        'select': 'id,sku',
+        'select': 'variant_id,sku,product_color_id,color_name,size_id,size_name',
         'product_id': 'eq.$productId',
-        'order': 'id.asc',
+        'order': 'variant_id.asc',
       },
       fromJsonList: (rows) => rows.map((row) {
         final map = row as Map<String, dynamic>;
         return ProductBarcodeVariant(
-          id: _asInt(map['id']) ?? 0,
+          id: _asInt(map['variant_id']) ?? 0,
           sku: '${map['sku'] ?? ''}',
+          productColorId: _asInt(map['product_color_id']),
+          colorName: map['color_name']?.toString(),
+          sizeId: _asInt(map['size_id']),
+          sizeName: map['size_name']?.toString(),
         );
       }).where((item) => item.id > 0).toList(growable: false),
       requiresAuth: true,
