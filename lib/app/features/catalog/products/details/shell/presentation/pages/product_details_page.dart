@@ -25,12 +25,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 class ProductDetailsPage extends StatefulWidget {
-  const ProductDetailsPage({
-    super.key,
-    required this.productId,
-    required this.previewScopeBuilder,
-    required this.previewColumnBuilder,
-  });
+  const ProductDetailsPage({super.key, required this.productId, required this.previewScopeBuilder, required this.previewColumnBuilder});
 
   final int productId;
   final ProductPreviewScopeBuilder previewScopeBuilder;
