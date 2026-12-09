@@ -142,14 +142,16 @@ class _VariantsContentState extends State<_VariantsContent> {
             cardBuilder: (context, row) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppText(
-                  row.variantName.trim().isEmpty
-                      ? ProductVariantsKeys.notSelected
-                      : ProductVariantsKeys.variantName,
-                  type: AppTextType.labelSmall,
-                ),
-                if (row.variantName.trim().isNotEmpty)
-                  AppText.raw(row.variantName, type: AppTextType.bodyMedium),
+                if (row.variantName.trim().isEmpty)
+                  AppText(
+                    ProductVariantsKeys.notSelected,
+                    type: AppTextType.titleSmall,
+                  )
+                else
+                  AppText.raw(
+                    row.variantName,
+                    type: AppTextType.titleSmall,
+                  ),
                 Directionality(
                   textDirection: TextDirection.ltr,
                   child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
