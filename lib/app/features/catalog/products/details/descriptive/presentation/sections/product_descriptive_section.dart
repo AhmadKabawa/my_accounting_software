@@ -25,7 +25,16 @@ class ProductDescriptiveSection extends ChangeNotifier
   Map<int, String> materialPercentages = {};
   Set<int> primaryMaterials = {};
   Set<int> primaryFabrics = {};
-  Map<String, Object?> _baseline = {};
+  Map<String, Object?> _baseline = {
+    'age_groups': <int>[],
+    'seasons': <int>[],
+    'collections': <int>[],
+    'sports': <int>[],
+    'tags': <int>[],
+    'materials': <Map<String, Object?>>[],
+    'fabrics': <Map<String, Object?>>[],
+    'care_instructions': <Map<String, Object?>>[],
+  };
   Map<String, Object?>? _submitted;
   Future<void>? _loadFuture;
 
