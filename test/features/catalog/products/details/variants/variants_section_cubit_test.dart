@@ -269,9 +269,14 @@ void main() {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(id: 94, sku: 'SAVED-94', productColorId: 7, sizeId: 10),
     ]);
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'id:7', 'id': 7, 'temp_id': 'color-a', 'name': 'Navy'},
+      {'key': 'temp:color-b', 'temp_id': 'color-b', 'name': 'Olive'},
+    ]));
+    await pumpEventQueue();
 
     fixture.cubit.syncMatrixSelection([
-      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TRY-REPLACE'),
+      (colorKey: 'id:7', sizeId: 10, sku: 'TRY-REPLACE'),
       (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-X-M'),
     ]);
 
