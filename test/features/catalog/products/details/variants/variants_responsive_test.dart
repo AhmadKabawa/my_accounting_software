@@ -89,9 +89,11 @@ void main() {
             // awaiting Cubit.close(), which waits for its state stream.
             await tester.pump();
             debugPrint('P7R after unmount $width $direction');
-            debugPrint('P7R before cubit close $width $direction');
-            await cubit.close();
-            debugPrint('P7R after cubit close $width $direction');
+            final closingCubit = cubit.close();
+            // Cubit.close emits the state-stream done event; advance the test
+            // scheduler while that close future is pending.
+            await tester.pump();
+            await closingCubit;
             debugPrint('P7R before snapshots close $width $direction');
             await snapshots.close();
             debugPrint('P7R after snapshots close $width $direction');
