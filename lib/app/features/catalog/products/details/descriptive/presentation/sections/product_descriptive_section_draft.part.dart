@@ -53,6 +53,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     notifyListeners();
   }
 
+  @override
   List<SectionIssue> validate() {
     final materials = idsFor(CatalogLookupKind.materials);
     if (materials.isEmpty) return const [];
@@ -111,6 +112,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     return whole * _basisPointsPerPercent + fractional;
   }
 
+  @override
   Map<String, Object?> _snapshot() => {
     'age_groups': idsFor(CatalogLookupKind.ageGroups),
     'seasons': idsFor(CatalogLookupKind.seasons),
@@ -167,11 +169,13 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     };
   }
 
+  @override
   Map<String, Object?> buildPayload() {
     _submitted = _snapshot();
     return {'descriptive': _rpcPayload(_submitted!)};
   }
 
+  @override
   void onSaved(
     ProductDefinitionSaveResult result, {
     required Map<String, Object?> submittedPayload,
@@ -181,6 +185,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     notifyListeners();
   }
 
+  @override
   void discard() {
     _submitted = null;
     final snapshot = jsonDecode(jsonEncode(_baseline)) as Map<String, Object?>;
