@@ -19,6 +19,7 @@ class ProductPreviewCubitParams {
     this.brandName,
     this.fallbackVariantCount,
     this.primaryImagePath,
+    this.primaryImageIsPrimary = false,
   });
 
   final ProductPreviewSnapshotStore snapshots;
@@ -28,6 +29,7 @@ class ProductPreviewCubitParams {
   final String? brandName;
   final int? fallbackVariantCount;
   final String? primaryImagePath;
+  final bool primaryImageIsPrimary;
 }
 
 /// Binds page-scoped preview snapshots to the reusable preview card.
@@ -40,6 +42,7 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
        _productStatus = params.productStatus,
        _fallbackVariantCount = params.fallbackVariantCount,
        _primaryImagePath = params.primaryImagePath,
+       _primaryImageIsPrimary = params.primaryImageIsPrimary,
        super(const ProductPreviewState()) {
     _identity = _snapshots.latest<IdentityPreviewSlice>() ??
         IdentityPreviewSlice({
@@ -63,6 +66,7 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   final ProductStatus _productStatus;
   final int? _fallbackVariantCount;
   final String? _primaryImagePath;
+  final bool _primaryImageIsPrimary;
   StreamSubscription<ProductPreviewSlice>? _snapshotSubscription;
   StreamSubscription<AccessState>? _accessSubscription;
 
@@ -111,6 +115,7 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
             ? ProductPreviewPriceAccess.visible
             : ProductPreviewPriceAccess.restricted,
         primaryImagePath: _primaryImagePath,
+        primaryImageIsPrimary: _primaryImageIsPrimary,
         fallbackVariantCount: _fallbackVariantCount,
       );
       emit(ProductPreviewState(status: ProductPreviewLoadStatus.ready, data: data));
