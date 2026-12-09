@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import '../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/screen_matrix.dart';
 
 class _DescriptionRepository implements BasicSectionsRepository {
   _DescriptionRepository(this.description);
@@ -147,4 +148,37 @@ void main() {
     );
     expect(repository.calls, 1);
   });
+
+  testWidgets(
+    'description editor fits the CAT-02 responsive direction and theme matrix',
+    (tester) async {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        for (final width in const [390.0, 768.0, 1366.0]) {
+          for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+            for (final dark in [false, true]) {
+              useTranslations(locale);
+              await pumpScreenMatrix(
+                tester,
+                width: width,
+                direction: direction,
+                dark: dark,
+                home: Scaffold(
+                  body: ProductDescriptionBlock(scope: scope),
+                ),
+              );
+              expect(find.byType(TextFormField), findsOneWidget);
+              expect(
+                tester.takeException(),
+                isNull,
+                reason:
+                    'description width=$width locale=$locale direction=$direction dark=$dark',
+              );
+              await tester.pumpWidget(const SizedBox.shrink());
+            }
+          }
+        }
+      }
+    },
+  );
+
 }

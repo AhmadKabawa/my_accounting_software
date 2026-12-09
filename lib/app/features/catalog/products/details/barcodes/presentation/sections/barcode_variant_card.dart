@@ -50,16 +50,18 @@ class BarcodeVariantCard extends StatelessWidget {
                 runSpacing: context.ui.spacing.xs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+                  LayoutBuilder(
+                    builder: (context, constraints) => ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth,
+                      ),
+                      child: entry.generateInternal
+                          ? const AppText(ProductBarcodesKeys.pendingGeneration)
+                          : Text(
+                              entry.barcode,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                     ),
-                    child: entry.generateInternal
-                        ? const AppText(ProductBarcodesKeys.pendingGeneration)
-                        : Text(
-                            entry.barcode,
-                            overflow: TextOverflow.ellipsis,
-                          ),
                   ),
                   AppText(
                     entry.source == 'internal'
