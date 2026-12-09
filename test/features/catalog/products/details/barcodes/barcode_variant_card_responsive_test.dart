@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
+import '../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/screen_matrix.dart';
+import '../../../support/fake_catalog_api_client.dart';
+
+void main() {
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    for (final width in const [390.0, 768.0, 1366.0]) {
+      for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
+        for (final dark in [false, true]) {
+          testWidgets(
+            'barcode variant card fits width=$width locale=$locale direction=$direction dark=$dark',
+            (tester) async {
+              useTranslations(locale);
+              final section = ProductBarcodesSection(
+                productId: 91,
+                api: FakeCatalogApiClient(),
+              );
+              section.variants = const [
+                ProductBarcodeVariant(id: 5, sku: 'MODEL-RED-SMALL'),
+              ];
+              section.entries = const [
+                ProductBarcodeEntry(
+                  id: 71,
+                  variantId: 5,
+                  barcode: '123456789012345678901234567890',
+                  barcodeType: 'EAN13',
+                  source: 'factory',
+                  isPrimary: true,
+                  isActive: true,
+                ),
+              ];
+              final controller = TextEditingController();
+              addTearDown(controller.dispose);
+
+              await pumpScreenMatrix(
+                tester,
+                width: width,
+                direction: direction,
+                dark: dark,
+                home: Scaffold(
+                  body: BarcodeVariantCard(
+                    section: section,
+                    variant: section.variants.single,
+                    readOnly: false,
+                    controller: controller,
+                    barcodeType: 'EAN13',
+                    barcodeTypes: const ['EAN13', 'CODE128'],
+                    onBarcodeTypeChanged: (_) {},
+                    onAddFactory: () {},
+                    onGenerateInternal: () {},
+                  ),
+                ),
+              );
+
+              expect(find.byType(BarcodeVariantCard), findsOneWidget);
+              expect(tester.takeException(), isNull);
+            },
+          );
+        }
+      }
+    }
+  }
+}
