@@ -55,6 +55,11 @@ void main() {
             );
 
             expect(find.byType(BarcodeMatrixPanel), findsOneWidget);
+            expect(find.byType(TextField), findsNWidgets(2));
+            expect(
+              tester.widget<TextField>(find.byType(TextField).first).enabled,
+              isTrue,
+            );
             expect(tester.takeException(), isNull);
           },
         );

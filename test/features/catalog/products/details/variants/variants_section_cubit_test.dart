@@ -92,25 +92,67 @@ void main() {
     await fixture.close();
   });
 
-  test('persisted rows fail closed and cannot be changed or removed', () async {
+  test('saved variants keep identity locked and allow safe empty fields', () async {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(id: 91, sku: 'SAVED-91', productColorId: 7, sizeId: 10),
     ]);
-    final row = fixture.cubit.state.rows.single;
-    fixture.cubit.updateSku(row.key, 'CHANGED');
-    fixture.cubit.updateSize(row.key, 20);
-    fixture.cubit.updateColor(row.key, 'temp:color-b');
-    fixture.cubit.toggleActive(row.key);
-    expect(fixture.cubit.state.rows.single.sku, 'SAVED-91');
-    expect(fixture.cubit.state.rows.single.sizeId, 10);
-    expect(fixture.cubit.state.rows.single.productColorId, 7);
-    expect(fixture.cubit.state.rows.single.isActive, isTrue);
-    expect(fixture.cubit.state.rows.single.isProtected, isTrue);
+    final cubit = fixture.cubit;
+    final row = cubit.state.rows.single;
+
+    cubit.updateSku(row.key, 'UNCONFIRMED');
+    cubit.updatePersistedSku(row.key, 'UNCONFIRMED', confirmed: false);
+    cubit.updateSize(row.key, 20);
+    cubit.updateColor(row.key, 'temp:color-b');
+    expect(cubit.state.rows.single.sku, 'SAVED-91');
+    expect(cubit.state.rows.single.sizeId, 10);
+    expect(cubit.state.rows.single.productColorId, 7);
+
+    cubit.updatePersistedSku(row.key, 'CONFIRMED-91', confirmed: true);
+    cubit.updateVariantName(row.key, 'Saved variant name');
+    cubit.updateUnit(row.key, 4);
+    cubit.setDefault(row.key, true);
+    cubit.toggleActive(row.key);
+
+    final updated = cubit.state.rows.single;
+    expect(updated.sku, 'CONFIRMED-91');
+    expect(updated.variantName, 'Saved variant name');
+    expect(updated.unitId, 4);
+    expect(updated.isDefault, isFalse);
+    expect(updated.isActive, isFalse);
+    expect(updated.isProtected, isTrue);
+    expect(cubit.isDirty, isTrue);
+
+    final payload = cubit.buildPayload();
+    cubit.onSaved(_saveResult(), submittedPayload: payload);
+    expect(cubit.canEditVariantName(row.key), isFalse);
+    expect(cubit.canFillVariantUnit(row.key), isFalse);
+    await fixture.close();
+  });
+
+  test('saved non-empty name and unit stay locked while status remains editable', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 96,
+        sku: 'SAVED-96',
+        variantName: 'Existing name',
+        unitId: 3,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    final row = cubit.state.rows.single;
+
+    cubit.updateVariantName(row.key, 'Changed name');
+    cubit.updateUnit(row.key, 4);
+    cubit.toggleActive(row.key);
+
+    expect(cubit.state.rows.single.variantName, 'Existing name');
+    expect(cubit.state.rows.single.unitId, 3);
+    expect(cubit.state.rows.single.isActive, isFalse);
     await fixture.close();
   });
 
 
-  test('setting a new default never mutates a protected persisted default', () async {
+  test('changing the default updates saved and draft variants together', () async {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(id: 92, sku: 'DEFAULT-92', isDefault: true),
     ]);
@@ -121,8 +163,11 @@ void main() {
 
     cubit.setDefault(newRow.key, true);
 
-    expect(cubit.state.rows.first.isDefault, isTrue);
-    expect(cubit.state.rows.last.isDefault, isFalse);
+    expect(cubit.state.rows.first.isDefault, isFalse);
+    expect(cubit.state.rows.last.isDefault, isTrue);
+    final payload = cubit.buildPayload()['variants']! as List<Map<String, Object?>>;
+    expect(payload, hasLength(2));
+    expect(payload.map((item) => item['is_default']), [false, true]);
     await fixture.close();
   });
 
@@ -217,6 +262,97 @@ void main() {
     final key = fixture.cubit.state.rows.single.key;
     fixture.cubit.updateUnit(key, 4);
     expect(fixture.cubit.state.rows.single.unitId, 3);
+    await fixture.close();
+  });
+
+  test('matrix selection creates one draft per enabled cell with generated SKUs', () async {
+    final fixture = await _Fixture.create();
+    final cubit = fixture.cubit;
+
+    cubit.syncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-X-S'),
+      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-X-M'),
+      (colorKey: 'temp:color-b', sizeId: 10, sku: 'CUSTOM-B-S'),
+    ]);
+
+    expect(cubit.state.rows, hasLength(3));
+    expect(cubit.state.rows.map((row) => row.sku), [
+      'TS01-X-S',
+      'TS01-X-M',
+      'CUSTOM-B-S',
+    ]);
+    expect(cubit.state.rows.map((row) => row.productColorTempId), [
+      'color-a',
+      'color-a',
+      'color-b',
+    ]);
+    expect(cubit.state.rows.map((row) => row.sizeId), [10, 20, 10]);
+    expect(cubit.state.rows.last.isSkuManual, isTrue);
+    expect(cubit.validate(), isEmpty);
+    await fixture.close();
+  });
+
+  test('matrix no-color and no-size axes create a single unconfigured variant', () async {
+    final fixture = await _Fixture.create();
+    fixture.hub.publish(ColorsPreviewSlice(const []));
+    fixture.hub.publish(SizesPreviewSlice(const []));
+    await pumpEventQueue();
+
+    fixture.cubit.syncMatrixSelection([
+      (colorKey: null, sizeId: null, sku: 'TS01-X-X'),
+    ]);
+
+    final row = fixture.cubit.state.rows.single;
+    expect(row.productColorId, isNull);
+    expect(row.productColorTempId, isNull);
+    expect(row.sizeId, isNull);
+    expect(row.sku, 'TS01-X-X');
+    await fixture.close();
+  });
+
+  test('matrix selection never duplicates a persisted combination', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 94, sku: 'SAVED-94', productColorId: 7, sizeId: 10),
+    ]);
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'id:7', 'id': 7, 'temp_id': 'color-a', 'name': 'Navy'},
+      {'key': 'temp:color-b', 'temp_id': 'color-b', 'name': 'Olive'},
+    ]));
+    await pumpEventQueue();
+
+    fixture.cubit.syncMatrixSelection([
+      (colorKey: 'id:7', sizeId: 10, sku: 'TRY-REPLACE'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-X-M'),
+    ]);
+
+    expect(fixture.cubit.state.rows, hasLength(2));
+    expect(fixture.cubit.state.rows.first.sku, 'SAVED-94');
+    expect(fixture.cubit.state.rows.first.isProtected, isTrue);
+    expect(fixture.cubit.state.rows.last.productColorTempId, 'color-b');
+    await fixture.close();
+  });
+
+  test('removed preview colors and sizes prune only unpersisted matrix drafts', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(id: 95, sku: 'SAVED-95', productColorId: 7, sizeId: 10),
+    ]);
+    fixture.cubit.syncMatrixSelection([
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-X-S'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-X-M'),
+    ]);
+
+    fixture.hub.publish(ColorsPreviewSlice([
+      {'key': 'temp:color-a', 'temp_id': 'color-a', 'name': 'Navy'},
+    ]));
+    fixture.hub.publish(SizesPreviewSlice([
+      {'size_id': 10, 'name': 'Small', 'code': 'S'},
+    ]));
+    await pumpEventQueue();
+
+    expect(fixture.cubit.state.rows.map((row) => row.sku), [
+      'SAVED-95',
+      'TS01-X-S',
+    ]);
     await fixture.close();
   });
 

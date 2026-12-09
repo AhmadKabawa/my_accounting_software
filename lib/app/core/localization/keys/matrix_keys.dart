@@ -48,7 +48,7 @@ enum MatrixKeys implements AppKey {
   disableSelected(ar: 'تعطيل المحدد', en: 'Disable selected'),
   clearSelection(ar: 'مسح التحديد', en: 'Clear selection'),
   selectedCount(ar: 'محدد', en: 'selected'),
-  lockedCell(ar: 'مستخدمة في عمليات سابقة', en: 'Used in earlier transactions'),
+  lockedCell(ar: 'هذه التركيبة ثابتة ولا يمكن تعطيلها', en: 'This combination is fixed and cannot be disabled'),
 
   autoPending(ar: 'تلقائي عند الحفظ', en: 'Auto on save'),
   completion(ar: 'مكتمل', en: 'complete'),

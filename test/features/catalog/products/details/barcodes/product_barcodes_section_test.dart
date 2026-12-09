@@ -259,6 +259,61 @@ void main() {
     expect(section.entries.where((entry) => entry.isPrimary), hasLength(1));
   });
 
+  test('invalid factory check digit blocks saving until corrected', () async {
+    final section = ProductBarcodesSection(
+      productId: 91,
+      api: _BarcodeApi(),
+    );
+    await section.load();
+
+    expect(
+      section.addFactoryBarcode(
+        variantId: 5,
+        barcode: '4006381333932',
+      ),
+      isFalse,
+    );
+    expect(section.hasInvalidFactoryDraft, isTrue);
+    expect(section.isDirty, isTrue);
+    expect(section.validate(), isNotEmpty);
+
+    expect(
+      section.addFactoryBarcode(
+        variantId: 5,
+        barcode: '4006381333931',
+      ),
+      isTrue,
+    );
+    expect(section.hasInvalidFactoryDraft, isFalse);
+    expect(section.validate(), isEmpty);
+  });
+
+  test('product-wide internal generation targets only variants without a primary', () async {
+    final api = _BarcodeApi()..barcodeRows.clear();
+    final section = ProductBarcodesSection(productId: 91, api: api);
+    await section.load();
+    section.variants = const [
+      ProductBarcodeVariant(id: 5, sku: 'MODEL-RED'),
+      ProductBarcodeVariant(id: 6, sku: 'MODEL-BLUE'),
+    ];
+    section.entries = const [
+      ProductBarcodeEntry(
+        id: 80,
+        variantId: 5,
+        barcode: 'factory-primary',
+        barcodeType: 'CODE128',
+        source: 'factory',
+        isPrimary: true,
+        isActive: true,
+      ),
+    ];
+
+    expect(section.requestInternalForEmptyVariants(), 1);
+    expect(section.primaryOf(5)!.source, 'factory');
+    expect(section.primaryOf(6)!.source, 'internal');
+    expect(section.primaryOf(6)!.generateInternal, isTrue);
+  });
+
   test('an unsaved primary is dropped when it is replaced', () async {
     final api = _BarcodeApi()..barcodeRows.clear();
     final section = ProductBarcodesSection(productId: 91, api: api);

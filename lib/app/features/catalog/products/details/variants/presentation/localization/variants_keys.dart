@@ -2,6 +2,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 
 enum ProductVariantsKeys implements AppKey {
   variantsTitle(ar: 'متغيرات المنتج', en: 'Product variants'),
+  editVariant(ar: 'تعديل المتغير', en: 'Edit variant'),
+  doneEditing(ar: 'تم', en: 'Done'),
+  closeEditor(ar: 'إغلاق المحرر', en: 'Close editor'),
+  variantNotFound(ar: 'لم يعد هذا المتغير متاحاً.', en: 'This variant is no longer available.'),
   variantsDescription(
     ar: 'أنشئ المتغيرات صراحةً من ألوان المنتج ومقاساته المحددة.',
     en: 'Add variants explicitly from the selected product colors and sizes.',
@@ -13,11 +17,22 @@ enum ProductVariantsKeys implements AppKey {
   sizeCode(ar: 'رمز المقاس', en: 'Size code'),
   advanced(ar: 'متقدم', en: 'Advanced'),
   addVariant(ar: 'إضافة متغير', en: 'Add variant'),
-  editVariant(ar: 'تعديل المتغير', en: 'Edit variant'),
+
   notSelected(ar: 'غير محدد', en: 'Not selected'),
   chooseColor(ar: 'اختر لون المنتج', en: 'Choose product color'),
+  editColorInMatrix(
+    ar: 'لتغيير اللون، عطّل هذه الخلية وفعّل الخلية المطلوبة في المصفوفة.',
+    en: 'To change color, disable this cell and enable the target cell in the matrix.',
+  ),
   chooseSize(ar: 'اختر المقاس', en: 'Choose size'),
   chooseUnit(ar: 'اختر وحدة البيع', en: 'Choose selling unit'),
+  matrixReadOnly(
+    ar: 'عرض المصفوفة متاح للمستخدمين المخولين بإدارة المتغيرات فقط.',
+    en: 'The matrix is available only to users allowed to manage variants.',
+  ),
+  matrixDescription(ar: 'فعّل التركيبات المطلوبة من تقاطع ألوان المنتج ومقاساته. التركيبات المحفوظة مقفلة.', en: 'Enable the required combinations where product colors and sizes intersect. Saved combinations are locked.'),
+  noColor(ar: 'بدون لون', en: 'No color'),
+  noSize(ar: 'بدون مقاس', en: 'No size'),
   noUnits(ar: 'لا توجد وحدات متاحة.', en: 'No units are available.'),
   variantName(ar: 'اسم المتغير', en: 'Variant name'),
   generatedSku(ar: 'مولّد تلقائياً', en: 'Generated'),
@@ -25,10 +40,27 @@ enum ProductVariantsKeys implements AppKey {
   defaultVariant(ar: 'المتغير الافتراضي', en: 'Default variant'),
   activeVariant(ar: 'نشط', en: 'Active'),
   inactiveVariant(ar: 'متوقف', en: 'Inactive'),
-  removeVariant(ar: 'إزالة المتغير', en: 'Remove variant'),
+  removeVariant(ar: 'إيقاف المتغير', en: 'Deactivate variant'),
+  activateVariant(ar: 'تفعيل المتغير', en: 'Activate variant'),
   protectedVariant(
-    ar: 'هذا المتغير محفوظ حالياً دون مصدر موثوق للتحقق من استخدامه.',
-    en: 'This saved variant is locked until its usage can be checked safely.',
+    ar: 'لون ومقاس المتغير المحفوظ ثابتان. يمكن إكمال الاسم أو وحدة البيع إذا كانا فارغين؛ وتغيير SKU يحتاج تأكيداً صريحاً.',
+    en: 'The saved variant color and size are fixed. A missing name or selling unit can be filled; changing its SKU requires explicit confirmation.',
+  ),
+  confirmSavedSkuEdit(
+    ar: 'تأكيد تعديل SKU المحفوظ',
+    en: 'Confirm saved SKU change',
+  ),
+  confirmSavedSkuMessage(
+    ar: 'سيتم تغيير SKU لمتغير محفوظ. سيُرسل التغيير عبر B-57، ويرفض الخادم أي قيمة مستخدمة مسبقاً.',
+    en: 'You are changing the SKU of a saved variant. B-57 will apply the change, and the server will reject any SKU already in use.',
+  ),
+  confirmSavedSkuImpact(
+    ar: 'قد تتأثر الملصقات أو الأنظمة الخارجية التي تعتمد على SKU الحالي.',
+    en: 'Labels or external systems that rely on the current SKU may be affected.',
+  ),
+  confirmSavedSkuAction(
+    ar: 'السماح بتعديل SKU',
+    en: 'Allow SKU change',
   ),
   noVariants(ar: 'لم تتم إضافة متغيرات بعد.', en: 'No variants have been added yet.'),
   noColors(ar: 'لا توجد ألوان منتج محددة.', en: 'No product colors are selected.'),

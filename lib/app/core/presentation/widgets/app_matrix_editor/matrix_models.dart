@@ -9,8 +9,8 @@ enum MatrixValueKind { money, integer, digits, text }
 enum MatrixSource { manual, bulk, auto }
 
 /// `disabled`: the combination is not produced (no values, skipped by every
-/// operation). `locked`: in use elsewhere; values stay editable but the cell
-/// can never be disabled.
+/// operation). `locked`: an existing combination; the cell can never be
+/// disabled. Its value is read-only only when its layer opts into that policy.
 enum MatrixCellState { active, disabled, locked }
 
 /// Which cells a bulk operation may overwrite.
@@ -76,6 +76,9 @@ class MatrixLayer {
     this.scannable = false,
     this.fractionDigits = 2,
     this.validator,
+    this.manualSourceLabelKey,
+    this.autoSourceLabelKey,
+    this.readOnlyLocked = false,
   });
 
   final String id;
@@ -99,6 +102,14 @@ class MatrixLayer {
 
   /// Extra check after the built-in kind check; return the error text key.
   final AppKey? Function(String value)? validator;
+
+  /// Optional source labels shown as per-cell icons with tooltips.
+  final AppKey? manualSourceLabelKey;
+  final AppKey? autoSourceLabelKey;
+
+  /// When true, locked cells are also read-only. Defaults to editable so
+  /// barcode matrices can edit values while protecting the combination axis.
+  final bool readOnlyLocked;
 
   bool get canGenerate => generator != null || autoOnSave;
   bool get isNumeric =>

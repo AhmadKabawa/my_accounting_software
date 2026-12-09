@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
@@ -10,16 +9,16 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_body.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_unsaved_changes_handler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_dirty_tracker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
@@ -45,6 +44,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   UnsavedChangesGuard? _guard;
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
+  late ProductDetailsDirtyTracker _dirtyTracker;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
 
   @override
@@ -71,6 +71,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
     });
+    _dirtyTracker = ProductDetailsDirtyTracker(
+      runtime: _runtime,
+      coordinator: _coordinator,
+    );
   }
 
   Future<Either<Failure, ProductHeaderSummary>> _loadSummary() async {
@@ -126,8 +130,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       return result.fold((failure) => failure.messageKey, (summary) {
         final previousRuntime = _runtime;
         final previousSubscription = _coordinatorSubscription;
+        final previousDirtyTracker = _dirtyTracker;
 
         unawaited(previousSubscription?.cancel() ?? Future<void>.value());
+        unawaited(previousDirtyTracker.close());
         setState(() {
           _anchorKeys.clear();
           _anchorScheduler.reset();
@@ -149,6 +155,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   void dispose() {
     _guard?.unregister(this);
     _coordinatorSubscription?.cancel();
+    unawaited(_dirtyTracker.close());
     unawaited(_runtime.close());
     super.dispose();
   }
@@ -201,43 +208,25 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       isMounted: () => mounted,
     );
 
-    return BlocBuilder<
-      ProductDraftCoordinatorCubit,
-      ProductDraftCoordinatorState
-    >(
-      bloc: _coordinator,
-      builder: (context, _) =>
-          RepositoryProvider<ProductPreviewSnapshotStore>.value(
-            value: _runtime.previewSnapshots,
-            child: RepositoryProvider<ProductPreviewHub>.value(
-              value: _runtime.previewHub,
-              child: ProductDetailsPageContent(
-                summary: summary,
-                location: location,
-                stage: stage,
-                blocks: blocks,
-                stageBlocks: stageBlocks,
-                scope: _scope,
-                coordinator: _coordinator,
-                dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
-                  _registry,
-                ),
-                anchorKeys: _anchorKeys,
-                onNavigate: (value) =>
-                    ProductDetailsNavigationMapper.navigate(context, value),
-                locationForStage:
-                    ProductDetailsNavigationMapper.locationForStage,
-                groupFor: ProductDetailsNavigationMapper.groupFor,
-                onSave: _coordinator.save,
-                onDiscard: _coordinator.discard,
-                onReloadConflict: _reloadAfterConflict,
-                onNavigateToIssue: (key) =>
-                    ProductDetailsNavigationMapper.navigate(
-                      context,
-                      ProductDetailsNavigationMapper.locationForIssue(key),
-                    ),
-              ),
-            ),
+    return ProductDetailsPageBody(
+      summary: summary,
+      location: location,
+      stage: stage,
+      blocks: blocks,
+      stageBlocks: stageBlocks,
+      scope: _scope,
+      coordinator: _coordinator,
+      runtime: _runtime,
+      anchorKeys: _anchorKeys,
+      onNavigate: (value) =>
+          ProductDetailsNavigationMapper.navigate(context, value),
+      onSave: _coordinator.save,
+      onDiscard: _coordinator.discard,
+      onReloadConflict: _reloadAfterConflict,
+      onNavigateToIssue: (key) =>
+          ProductDetailsNavigationMapper.navigate(
+            context,
+            ProductDetailsNavigationMapper.locationForIssue(key),
           ),
     );
   }
