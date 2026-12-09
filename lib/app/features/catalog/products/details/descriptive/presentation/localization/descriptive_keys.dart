@@ -13,7 +13,14 @@ enum ProductDescriptiveKeys implements AppKey {
   materialsDescription(
     ar: 'الخامات ونسب تركيب المنتج.',
     en: 'Materials and product composition.',
-  );
+  ),
+  loadFailed(ar: 'تعذر تحميل بيانات التصنيف الوصفي.', en: 'Could not load descriptive data.'),
+  materialPercentageLabel(ar: 'النسبة المئوية', en: 'Percentage'),
+  materialPercentageRequired(ar: 'أدخل نسبة كل خامة.', en: 'Enter a percentage for each material.'),
+  materialPercentageInvalid(ar: 'أدخل نسبة أكبر من صفر ولا تتجاوز 100.', en: 'Enter a percentage greater than zero and no more than 100.'),
+  materialPercentageTotal(ar: 'يجب أن يساوي مجموع نسب الخامات 100%.', en: 'Material percentages must total 100%.'),
+  primaryMaterialLabel(ar: 'الخامة الأساسية', en: 'Primary material'),
+  primaryFabricLabel(ar: 'نوع القماش الأساسي', en: 'Primary fabric type');
 
   const ProductDescriptiveKeys({required this.ar, required this.en});
   @override
