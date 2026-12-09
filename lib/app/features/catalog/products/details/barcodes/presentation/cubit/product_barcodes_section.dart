@@ -187,13 +187,13 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
       notifyListeners();
       return false;
     }
+    hasInvalidFactoryDraft = false;
     final hasActivePrimary = entries.any(
       (item) =>
           item.variantId == variantId && item.isActive && item.isPrimary,
     );
     if (entries.any((item) => item.barcode == normalized) ||
         (isPrimary && hasActivePrimary)) return false;
-    hasInvalidFactoryDraft = false;
     entries = [
       ...entries,
       ProductBarcodeEntry(
