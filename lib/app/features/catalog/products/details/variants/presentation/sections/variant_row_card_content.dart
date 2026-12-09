@@ -198,7 +198,7 @@ class VariantRowCardContent extends StatelessWidget {
                   iconColor: row.isDefault
                       ? context.ui.theme.colors.primary
                       : null,
-                  onPressed: readOnly
+                  onPressed: readOnly || (!row.isActive && !row.isDefault)
                       ? null
                       : () => cubit.setDefault(row.key, !row.isDefault),
                 ),
