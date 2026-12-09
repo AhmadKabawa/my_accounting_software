@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
@@ -13,9 +14,9 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
-import '../../../../support/fake_catalog_api_client.dart';
-import '../../../../helpers/localized_app.dart';
-import '../../../../helpers/screen_matrix.dart';
+import '../../../support/fake_catalog_api_client.dart';
+import '../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/screen_matrix.dart';
 
 class _LookupRepository implements CatalogLookupRepository {
   @override
@@ -95,10 +96,14 @@ void main() {
                 ),
               );
 
-              expect(find.text('Example ageGroups'), findsOneWidget);
-              expect(find.text('Example materials'), findsOneWidget);
-              expect(find.text('Example fabricTypes'), findsOneWidget);
-              expect(find.text('Example careInstructions'), findsOneWidget);
+              expect(find.text('Age groups'), findsOneWidget);
+              expect(find.text('Seasons'), findsOneWidget);
+              expect(find.text('Collections'), findsOneWidget);
+              expect(find.text('Sports'), findsOneWidget);
+              expect(find.text('Tags'), findsOneWidget);
+              expect(find.text('Materials'), findsOneWidget);
+              expect(find.text('Fabric types'), findsOneWidget);
+              expect(find.text('Care instructions'), findsOneWidget);
               expect(tester.takeException(), isNull);
 
               await tester.pumpWidget(const SizedBox.shrink());
