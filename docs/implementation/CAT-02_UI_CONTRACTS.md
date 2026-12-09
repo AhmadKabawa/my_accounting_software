@@ -192,7 +192,7 @@ A list of maps. Every selected size item has:
 
 ### Resolved contract gap — aggregation of R10 step 7
 
-Resolved in P7 by adding optional `StepStatusSlice.source` to the shared contract. Existing publishers remain source-compatible when they omit it; P9, P10, and P11 must publish stable `source` values (`p9`, `p10`, `p11`) so P12 can aggregate step 7 by owner rather than event order. P7 publishes step 5 with `source: p7`. The existing step, completion, and missing-count meanings are unchanged. Resolve it in a dedicated shared-contract change before implementing P12's step-7 aggregation.
+Resolved in P7 by adding optional `StepStatusSlice.source` to the shared contract. Existing publishers remain source-compatible when they omit it; P9, P10, and P11 must publish stable `source` values (`p9`, `p10`, `p11`) so P12 can aggregate step 7 by owner rather than event order. P7 publishes step 5 with `source: p7`. The existing step, completion, and missing-count meanings are unchanged.
 
 
 ## P4 — identity preview and R10 steps 1–2
