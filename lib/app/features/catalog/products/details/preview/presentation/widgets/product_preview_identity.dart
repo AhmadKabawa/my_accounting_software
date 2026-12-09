@@ -5,8 +5,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart' show ProductStatus;
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart'
+    show ProductStatus;
 
 /// Name, model code, status and the static classification facts.
 class ProductPreviewIdentity extends StatelessWidget {
@@ -51,7 +52,10 @@ class ProductPreviewIdentity extends StatelessWidget {
                     ),
             ),
             context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-            AppBadge(label: _statusKey(data.status), tone: _statusTone(data.status)),
+            AppBadge(
+              label: _statusKey(data.status),
+              tone: _statusTone(data.status),
+            ),
           ],
         ),
         if (modelCode != null && modelCode.isNotEmpty) ...[
