@@ -11,6 +11,8 @@
 // ✅ تحكم كامل بالأبعاد من المستخدم
 // ─────────────────────────────────────────────────────────────────
 
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
@@ -50,6 +52,7 @@ class AppImage extends StatelessWidget {
   // ───────────────────────────────────────────────────────────────
 
   final String path;
+  final Uint8List? memoryBytes;
   final bool isNetwork;
   final double? width; // العرض (يمكن أن null ويتكيف)
   final double? height; // الارتفاع (يمكن أن null ويتكيف)
@@ -87,6 +90,7 @@ class AppImage extends StatelessWidget {
   }) : _defaultWidth = null,
        _defaultHeight = null,
        _defaultBorderRadius = AppRadius.lg,
+       memoryBytes = null,
        isNetwork = false;
 
   /// صورة من network
@@ -106,6 +110,7 @@ class AppImage extends StatelessWidget {
   }) : _defaultWidth = null,
        _defaultHeight = null,
        _defaultBorderRadius = AppRadius.lg,
+       memoryBytes = null,
        isNetwork = true;
 
   /// avatar دائري — shortcut شائع
@@ -124,6 +129,7 @@ class AppImage extends StatelessWidget {
   }) : _defaultWidth = AppComponentSize.large,
        _defaultHeight = AppComponentSize.large,
        _defaultBorderRadius = AppRadius.none,
+       memoryBytes = null,
        shape = AppImageShape.circle,
        borderRadius = null;
 
@@ -143,6 +149,7 @@ class AppImage extends StatelessWidget {
   }) : _defaultWidth = null,
        _defaultHeight = AppComponentSize.cardHeight,
        _defaultBorderRadius = AppRadius.xl,
+       memoryBytes = null,
        shape = AppImageShape.rounded,
        borderRadius = null;
 
@@ -164,7 +171,29 @@ class AppImage extends StatelessWidget {
        height = size,
        _defaultWidth = null,
        _defaultHeight = null,
-       _defaultBorderRadius = AppRadius.lg;
+       _defaultBorderRadius = AppRadius.lg,
+       memoryBytes = null;
+
+  /// Image bytes held temporarily before they are uploaded.
+  const AppImage.memory(
+    Uint8List bytes, {
+    super.key,
+    this.width,
+    this.height,
+    this.shape = AppImageShape.rectangle,
+    this.borderRadius,
+    this.fit = BoxFit.cover,
+    this.onTap,
+    this.heroTag,
+    this.semanticsLabel,
+    this.errorWidget,
+    this.loadingWidget,
+  }) : path = '',
+       memoryBytes = bytes,
+       _defaultWidth = null,
+       _defaultHeight = null,
+       _defaultBorderRadius = AppRadius.lg,
+       isNetwork = false;
 
   // ───────────────────────────────────────────────────────────────
   // BUILD
@@ -212,6 +241,16 @@ class AppImage extends StatelessWidget {
   // ───────────────────────────────────────────────────────────────
 
   Widget _buildImage(BuildContext context, double? w, double? h) {
+    final bytes = memoryBytes;
+    if (bytes != null) {
+      return Image.memory(
+        bytes,
+        width: w == double.infinity ? null : w,
+        height: h,
+        fit: fit,
+        errorBuilder: (context, _, _) => _buildError(context, w, h),
+      );
+    }
     if (!isNetwork) {
       return Image.asset(
         path,

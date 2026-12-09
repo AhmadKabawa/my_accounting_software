@@ -75,3 +75,22 @@ Force-closing the app, process termination, or losing connectivity before the us
 The repository connector does not provide a local Flutter/Dart execution environment. The first CI attempt exposed UI architecture-gate violations and a responsive widget test blocked by `pumpAndSettle` waiting on a perpetual loading animation. P11 was corrected by extracting image tile widgets into a separate presentation file, replacing direct visual dimensions and grid gaps with responsive design tokens, removing a false-positive `Colors.` identifier match, restricting cleanup to tracked pending uploads, and using a bounded frame pump in the responsive matrix. A subsequent inspection found and fixed a missing `buildTestApp` closing delimiter in that matrix test. These are source-level corrections only; they are not a substitute for CI execution.
 
 The current PR branch is four commits behind its `vscode` base. Do not merge this PR until the base is reconciled, the exact-head Analyze job and all five test shards pass, and the B-57 image ID-map fields are confirmed. The repository connector has not yet returned an Actions run for the latest head, so the latest edits remain NOT_VERIFIED. The architecture boundary tests that must pass include `catalog_details_boundaries_test`, `no_raw_ui_in_features_test`, and `platform_isolation_test`.
+
+## Batch image workspace — UI refinement
+
+The image intake UI is a single batch workspace built on the existing P11 sections and shared Core/platform capabilities:
+
+- The drop target accepts multiple files through the existing `FileDropTarget` adapter.
+- The file picker opts into the optional `MultiImagePickerPort`; existing single-image consumers continue to use `ImagePickerPort`.
+- Files remain in a local assignment queue until the user confirms each card. This avoids uploading an image to the wrong owner before its destination color is known.
+- Each queued image can be assigned to the whole product or one persisted product color, and can be assigned one of the existing backend image types (`front`, `back`, `detail`, `fabric`, `other`).
+- On confirmation, the existing `ProductImagesSection` uploads product images under `products/<product_id>/`; the existing `ProductColorImagesSection` uploads color images under `colors/<product_color_id>/`. Both continue to create the existing metadata payload consumed by B-57.
+- Existing image cards retain their edit, replace, remove, primary-image and order controls. Per-color groups show whether each saved color has images, and the coverage summary counts saved colors with at least one image.
+- Temporary colors remain unavailable as upload destinations until the product/color data is saved, matching the existing B-57 ownership contract. The UI must not invent a temporary color ID or attach a color image to a product image row.
+- The local queue is not a saved change until an image is confirmed. Leaving the screen before confirmation discards only the local selection; uploaded and attached-to-section images continue to use the existing unsaved-changes and cleanup lifecycle.
+
+No database schema, image RPC, save coordinator, preview slice, or storage-cleanup implementation is added by this UI refinement.
+
+## Backend acceptance remains open
+
+The batch UI does not close B-39. Backend must still provide the documented REST/JWT evidence for path ownership, file existence and type, permission rejection, attach/delete behavior, and orphan handling. B-57 image ID-map field confirmation also remains an integration gate. Do not mark the image feature API-verified based on Flutter-side tests alone.

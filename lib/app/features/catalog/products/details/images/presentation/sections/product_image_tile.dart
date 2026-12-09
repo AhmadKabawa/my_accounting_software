@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_logo_thumb/app_logo_thumb.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
@@ -65,17 +66,22 @@ class _ProductImageTileState extends State<ProductImageTile> {
   Widget build(BuildContext context) {
     final image = widget.image;
     if (!widget.canManage) {
-      return AppImage.network(
-        image.publicUrl,
-        width: double.infinity,
-        height: AppComponentSize.cardHeight.of(context),
-        fit: BoxFit.contain,
-        semanticsLabel: image.altText,
+      return AppCard(
+        padding: AppSpacing.smMd,
+        child: AppImage.network(
+          image.publicUrl,
+          width: double.infinity,
+          height: AppComponentSize.cardHeight.of(context),
+          fit: BoxFit.contain,
+          semanticsLabel: image.altText,
+        ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return AppCard(
+      padding: AppSpacing.smMd,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         AppImageUploadField(
           value: image.publicUrl,
           onChanged: (url) {
@@ -102,7 +108,7 @@ class _ProductImageTileState extends State<ProductImageTile> {
             remove: ProductImagesKeys.removeImage,
             dropHint: ProductImagesKeys.dropHint,
           ),
-          previewSize: AppLogoSize.large,
+          previewSize: AppLogoSize.small,
         ),
         SizedBox(height: AppSpacing.sm.of(context)),
         AppTextField(
@@ -159,7 +165,8 @@ class _ProductImageTileState extends State<ProductImageTile> {
             ),
           ],
         ),
-      ],
+        ],
+      ),
     );
   }
 

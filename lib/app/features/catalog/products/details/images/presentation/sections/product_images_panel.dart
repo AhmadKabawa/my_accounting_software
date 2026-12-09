@@ -1,36 +1,94 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
+import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
+import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_upload_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_batch_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_logo_thumb/app_logo_thumb.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_image_queue_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/cubit/product_images_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_image_tile.dart';
 
-class ProductImagesPanel extends StatelessWidget {
+class ProductImagesPanel extends StatefulWidget {
   const ProductImagesPanel({
     super.key,
     required this.section,
+    required this.colorSection,
+    required this.colors,
     required this.canManage,
-    required this.addRevision,
-    required this.onAdded,
   });
 
   final ProductImagesSection section;
+  final ProductColorImagesSection colorSection;
+  final List<Map<String, Object?>> colors;
   final bool canManage;
-  final int addRevision;
-  final VoidCallback onAdded;
+
+  @override
+  State<ProductImagesPanel> createState() => _ProductImagesPanelState();
+}
+
+class _ProductImagesPanelState extends State<ProductImagesPanel> {
+  final List<QueuedProductImage> _queue = [];
+
+  List<Map<String, Object?>> get _savedColors => widget.colors.where((color) {
+    final key = color['key'];
+    return key is String && key.startsWith('id:') && color['id'] is int;
+  }).toList(growable: false);
+
+  void _queueFiles(List<PickedImage> files) {
+    if (!widget.canManage || files.isEmpty) return;
+    setState(() {
+      for (final file in files) {
+        _queue.add(QueuedProductImage(file));
+      }
+    });
+  }
+
+  Future<void> _upload(QueuedProductImage queued) async {
+    if (queued.uploading) return;
+    setState(() {
+      queued.uploading = true;
+      queued.failed = false;
+    });
+
+    final isColorImage = queued.colorId != null;
+    final target = isColorImage ? widget.colorSection : widget.section;
+    final result = await target.uploadImage(
+      ImageUpload(
+        bytes: queued.file.bytes,
+        fileName: queued.file.fileName,
+        mimeType: queued.file.mimeType,
+      ),
+      productColorId: queued.colorId,
+    );
+
+    if (!mounted) return;
+    result.fold(
+      (_) {
+        setState(() {
+          queued.uploading = false;
+          queued.failed = true;
+        });
+      },
+      (url) {
+        target.addImage(url, productColorId: queued.colorId);
+        final added = target.images.last;
+        target.updateImageType(added, queued.imageType);
+        setState(() => _queue.remove(queued));
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (section.loading) {
+    if (widget.section.loading) {
       return const Center(child: AppLoadingIndicator());
     }
-    if (section.failed) {
+    if (widget.section.failed) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -43,17 +101,26 @@ class ProductImagesPanel extends StatelessWidget {
             child: AppButton(
               ProductImagesKeys.retry,
               variant: AppButtonVariant.text,
-              onPressed: section.load,
+              onPressed: widget.section.load,
             ),
           ),
         ],
       );
     }
-    final images = section.visibleImages;
+
+    final images = widget.section.visibleImages;
+    final batchPicker = AppImageBatchPicker(
+      titleLabel: ProductImagesKeys.batchDropTitle,
+      hintLabel: ProductImagesKeys.batchDropHint,
+      chooseLabel: ProductImagesKeys.chooseImages,
+      errorLabel: ProductImagesKeys.uploadFailed,
+      onImagesSelected: _queueFiles,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (section.cleanupFailed) ...[
+        if (widget.section.cleanupFailed || widget.colorSection.cleanupFailed) ...[
           const InlineBanner(
             messageKey: ProductImagesKeys.cleanupFailed,
             variant: InlineBannerVariant.error,
@@ -63,11 +130,44 @@ class ProductImagesPanel extends StatelessWidget {
             child: AppButton(
               ProductImagesKeys.retryCleanup,
               variant: AppButtonVariant.text,
-              onPressed: section.retryPendingCleanup,
+              onPressed: () async {
+                await widget.section.retryPendingCleanup();
+                await widget.colorSection.retryPendingCleanup();
+              },
             ),
           ),
           SizedBox(height: AppSpacing.sm.of(context)),
         ],
+        if (widget.canManage) batchPicker,
+        if (_queue.isNotEmpty) ...[
+          SizedBox(height: AppSpacing.md.of(context)),
+          Row(
+            children: [
+              Expanded(
+                child: AppText(
+                  ProductImagesKeys.queuedImages,
+                  type: AppTextType.titleSmall,
+                ),
+              ),
+              AppText.raw(
+                '${_queue.length}',
+                type: AppTextType.bodySmall,
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.sm.of(context)),
+          for (final queued in List<QueuedProductImage>.of(_queue))
+            ProductImageQueueCard(
+              queued: queued,
+              savedColors: _savedColors,
+              onColorChanged: (id) => setState(() => queued.colorId = id),
+              onTypeChanged: (type) => setState(() => queued.imageType = type),
+              onRemove: () => setState(() => _queue.remove(queued)),
+              onUpload: () => _upload(queued),
+            ),
+        ],
+        SizedBox(height: AppSpacing.md.of(context)),
+        SizedBox(height: AppSpacing.sm.of(context)),
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 1200
@@ -76,8 +176,7 @@ class ProductImagesPanel extends StatelessWidget {
                     ? 2
                     : 1;
             final gap = AppSpacing.md.of(context);
-            final width =
-                (constraints.maxWidth - (columns - 1) * gap) / columns;
+            final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
             return Wrap(
               spacing: gap,
               runSpacing: gap,
@@ -88,42 +187,21 @@ class ProductImagesPanel extends StatelessWidget {
                     child: ProductImageTile(
                       key: ValueKey(images[index].key),
                       image: images[index],
-                      section: section,
-                      canManage: canManage,
+                      section: widget.section,
+                      canManage: widget.canManage,
                       index: index,
                       count: images.length,
                     ),
                   ),
-                if (canManage)
+                if (images.isEmpty && !widget.canManage)
                   SizedBox(
                     width: width,
-                    child: AppImageUploadField(
-                      key: ValueKey('product-image-add-$addRevision'),
-                      value: null,
-                      onChanged: (url) {
-                        if (url == null) return;
-                        section.addImage(url);
-                        onAdded();
-                      },
-                      label: ProductImagesKeys.imageLabel.tr(context: context),
-                      policy: productImagePolicy,
-                      uploader: (image) => section.uploadImage(image),
-                      labels: const AppImageUploadFieldLabels(
-                        sectionTitle: ProductImagesKeys.imageLabel,
-                        upload: ProductImagesKeys.uploadImage,
-                        replace: ProductImagesKeys.replaceImage,
-                        remove: ProductImagesKeys.removeImage,
-                        dropHint: ProductImagesKeys.dropHint,
-                      ),
-                      previewSize: AppLogoSize.large,
+                    child: AppEmptyState(
+                      icon: AppIcons.brokenImage,
+                      titleKey: ProductImagesKeys.noProductImages,
+                      descriptionKey: ProductImagesKeys.imagesDescription,
+                      compact: true,
                     ),
-                  ),
-                if (images.isEmpty && !canManage)
-                  const AppEmptyState(
-                    icon: AppIcons.brokenImage,
-                    titleKey: ProductImagesKeys.noProductImages,
-                    descriptionKey: ProductImagesKeys.imagesDescription,
-                    compact: true,
                   ),
               ],
             );
@@ -132,4 +210,5 @@ class ProductImagesPanel extends StatelessWidget {
       ],
     );
   }
+
 }
