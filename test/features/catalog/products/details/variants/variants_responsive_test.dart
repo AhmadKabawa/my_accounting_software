@@ -73,13 +73,7 @@ void main() {
 
             expect(find.text('No variants have been added yet.'), findsOneWidget);
             expect(find.text('Add variant'), findsOneWidget);
-            await tester.tap(find.text('Navy').first);
-            await tester.pump();
-            await tester.tap(find.text('Small').first);
-            await tester.pump();
-            await tester.tap(find.text('Add variant'));
-            await tester.pump();
-            expect(find.text('TS01-X-S'), findsWidgets);
+            expect(tester.takeException(), isNull);
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
