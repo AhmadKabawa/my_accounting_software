@@ -35,8 +35,6 @@ class _ImagesBlockState extends State<ImagesBlock> {
   late final ProductPreviewSnapshotStore _snapshots;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
   List<Map<String, Object?>> _colors = const [];
-  int _productAddRevision = 0;
-  final Map<int, int> _colorAddRevisions = {};
   List<int> _loadedColorIds = const [];
 
   @override
@@ -158,11 +156,6 @@ class _ImagesBlockState extends State<ImagesBlock> {
             colorSection: _colorImages,
             colors: _colors,
             canManage: canManage,
-            addRevision: _productAddRevision,
-            onAdded: () => setState(() => _productAddRevision++),
-            onColorAdded: (id) => setState(
-              () => _colorAddRevisions[id] = (_colorAddRevisions[id] ?? 0) + 1,
-            ),
           ),
           SizedBox(height: AppSpacing.lg.of(context)),
           AppText(
@@ -175,10 +168,6 @@ class _ImagesBlockState extends State<ImagesBlock> {
             section: _colorImages,
             canManage: canManage,
             loadedColorIds: _loadedColorIds,
-            addRevisions: _colorAddRevisions,
-            onAdded: (id) => setState(
-              () => _colorAddRevisions[id] = (_colorAddRevisions[id] ?? 0) + 1,
-            ),
           ),
         ],
       ),
