@@ -99,7 +99,10 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.barcodes;
   @override
-  bool get isDirty => !_sameEntries(entries, _baseline);
+  bool get isDirty =>
+      !_sameEntries(entries, _baseline) ||
+      hasInvalidDraft ||
+      hasInvalidFactoryDraft;
   @override
   int get dirtyChanges => isDirty ? 1 : 0;
 
