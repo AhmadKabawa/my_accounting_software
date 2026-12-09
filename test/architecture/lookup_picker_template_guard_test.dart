@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('direct AppEntityPicker usage is owned only by the shared template', () {
+  test('direct AppEntityPicker usage is owned only by the catalog template', () {
     final root = Directory(
       '${Directory.current.path}/lib/app/features',
     );
     const templateImplementation =
-        'catalog/products/details/shared/presentation/lookup_picker_field.dart';
+        'catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 
     final dartFiles = root
         .listSync(recursive: true)
@@ -26,7 +26,7 @@ void main() {
     expect(
       sources[templateImplementation],
       contains('AppEntityPicker<'),
-      reason: 'The shared template must own the direct Core picker call.',
+      reason: 'The catalog-level template must own the direct Core picker call.',
     );
 
     for (final entry in sources.entries) {
@@ -34,7 +34,7 @@ void main() {
       expect(
         entry.key,
         templateImplementation,
-        reason: '${entry.key} uses AppEntityPicker< outside the shared template.',
+        reason: '${entry.key} uses AppEntityPicker< outside the catalog-level template.',
       );
     }
   });
