@@ -61,22 +61,16 @@
 
 ## 3. نقل الطبقة المشتركة إلى مستوى catalog
 
-الحالة: **NOT_VERIFIED** — لم يتم النقل.
+الحالة: **PARTIAL** — نُقلت طبقة تركيب Core picker العامة إلى `lib/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart`، وأضيف `CatalogEntityPickerCubit<T>` مستقل عن `CatalogLookupKind` تحت `catalog/shared/presentation/cubit/`. أصبح `LookupPickerField` الخاص بالمنتجات يستخدم المكوّن المشترك بدلاً من استدعاء `AppEntityPicker` مباشرة، وأصبح guard يفرض أن الاستدعاء المباشر مملوك لقالب catalog العام.
 
-الطبقة الحالية في `products/details/shared/presentation` لا تتكون من Widgets مستقلة فقط:
-- `LookupPickerCubit` يعتمد على `CatalogLookup` وuse cases موجودة في products domain.
-- `LookupPickerField` يعتمد على مفاتيح المنتج و`ProductDetailsQuickAdd`.
-- `LookupFieldSpec` يحمل نوع `CatalogLookupKind` ومفتاح ترجمة.
-- `QuickAddCoordinator` و`QuickCreatePermissions` مرتبطان بعقد quick-create والصلاحيات.
-
-نقل هذه الملفات كما هي إلى مجلد عام سيبقي اعتماداً على products أو يخرق حدّ اعتماد Features. الحل الآمن يتطلب أولاً عقد lookup وواجهات use-case/DI على مستوى `catalog`، وفصل مفاتيح الترجمة عن `ProductBasicKeys` بحيث تمررها الميزة المالكة. لم يُجرَ نقل جزئي قد يترك imports مضللة أو يكسر مستهلكين.
+بقيت `LookupPickerCubit` و`LookupFieldSpec` ومرشحات/ترتيب/quick-add داخل `products/details/shared/presentation` لأنها تعتمد فعلياً على `CatalogLookupKind` وuse cases و`ProductDetailsQuickAdd` ومفاتيح ترجمة المنتجات. نقلها كما هي إلى catalog سيكسر حدود الاعتماد بين Features؛ لا تُعد هذه العناصر طبقة عامة. النقل الكامل لهذه orchestration يتطلب عقد lookup مستقل في `catalog` ثم adapter داخل products، وهو تغيير أكبر من نقل واجهة الاختيار المشتركة. لذلك تم نقل الـUI composition والـCubit المحلي العام فقط، مع إبقاء orchestration المملوك للمنتجات داخل الميزة.
 
 ## 4. الحارس وجرد واجهات الاختيار
 
 الحالة: **PARTIAL**.
 
 - وُسّع `lookup_picker_template_guard_test.dart` من فحص `products/details` إلى كامل `lib/app/features`.
-- يسمح الحارس باستدعاء `AppEntityPicker<` داخل `lookup_picker_field.dart` فقط.
+- يسمح الحارس باستدعاء `AppEntityPicker<` داخل `catalog/shared/presentation/widgets/catalog_entity_picker_field.dart` فقط؛ و`LookupPickerField` يستخدم القالب المشترك.
 - نجح CI على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` (Run `48192166065`)، بما في ذلك shards الاختبارات الخمسة؛ لم يُشغّل Flutter محلياً.
 - جرد الاستخدامات القديمة ما زال جزئياً؛ العناصر المؤكدة من فحص الملفات:
   - `details/pickers/presentation/widgets/lookup_multi_picker.dart` — يستخدم `AppLookupPicker<CatalogLookup>` متعدد الاختيار.
@@ -106,7 +100,8 @@
 
 - `sizes_group_picker.dart` يستخدم `LookupSinglePickerField`.
 - `sizes_selected_group_card.dart` يستخدم `LookupPickerField` و`LookupPickerCubit.fromItems`. البطاقة ما زالت تفاعلية وتتيح تحديد المقاسات؛ ليست display-only، لكنها لم تعد استدعاءً مباشراً لـ`AppEntityPicker`.
-- تم تحديث README في commit `37347eb73e2c67280686ab7689f11ebc682eef2f`: مثال الإضافة السريعة لم يعد يقدّم `ProductDetailsQuickAdd` كاعتماد مطلوب، وأصبحت خطوات التكامل تصف callback يملكه المستهلك ويعيد `int?` ثم يحلّ الكيان إلى `AppEntityOption`. لم يتغير سلوك Core نفسه.
+- تم تحديث README في commit `37347eb73e2c67280686ab7689f11ebc682eef2f` لتوضيح أن callback الإضافة يملكه المستهلك.
+- أضيف توثيق قالب الكتالوج العام و`CatalogEntityPickerCubitField` وخيارات السمات المقيدة بـ`option_set_id` في commit `954bc0a4c28f13f5cdc683cb8a6c4c6827049851`.
 
 ## 8. Commits على الفرع
 
@@ -124,6 +119,16 @@
 | `ead151fe60a5787e1e3af8c6e9835621be2ce824` | ربط lookup specs بمحررات quick-add الكاملة |
 | `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
 | `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
+| `1c790ad5cb6b6e134532c05fc54cd5f06ab1a489` | إضافة قالب منتقي الكيانات العام بمستوى catalog |
+| `8d8a22c3fc1a99899f647c7cb6288e72f6b50440` | تحويل LookupPickerField لاستخدام القالب العام |
+| `4a81b2e7932a767a5ab6c8505a8d3ad20dab2bc7` | استخدام منتقي catalog العام لخيارات Attributes scoped |
+| `e71b62cf21bbf62edd02e97677cb1ff7b25bb094` | إضافة CatalogEntityPickerCubit المستقل عن CatalogLookupKind |
+| `73307cab0142c3bf3e5cad7ba38ec46a7ce73432` | إضافة adapter Stateful للقالب العام |
+| `e239216529c5b1c3ce52d34f9d67f241a457d5d0` | ربط حقول Attributes بالـCubit العام |
+| `4c3c27b390df723b0a70af3f60205bda4a31825f` | تحديث حارس AppEntityPicker لملكية catalog العامة |
+| `f1964ee18ca8ac70503f8719a20765c433ecae3e` | اختبار Cubit العام |
+| `1bb063368032cea6b29521facb2176091d9d23b3` | انتظار إغلاق Cubit في الاختبارات |
+| `954bc0a4c28f13f5cdc683cb8a6c4c6827049851` | توثيق القالب العام وخيارات Attributes |
 | `be9839206f132bb502cced8cab3d99172f6411e5` | تدقيق دليل الجداول ومقارنة نطاق PR #96 مع baseline الحالي |
 | `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
 | `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` | تصحيح تقرير quick-create وإثبات handlers الكاملة |
@@ -138,8 +143,8 @@
 
 - CI baseline على `vscode`: [48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — نجاح قبل تغييرات هذا الفرع.
 - CI PR baseline: [48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — نجاح قبل تغييرات هذا الفرع.
-- التشغيل النهائي [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على ذلك الرأس فقط. commit README الأحدث `37347eb73e2c67280686ab7689f11ebc682eef2f` يحتاج تشغيل CI جديداً قبل اعتبار الرأس الحالي متحققاً.
+- التشغيل السابق [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على الرأس السابق فقط. كل commits التعميم العام ودعم option_set_id تحتاج تشغيل CI جديداً على الرأس النهائي.
 - لم تُشغّل Flutter محلياً.
 - لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
 - لا يوجد تحقق Chrome/runtime.
-- لم يُنفذ نقل layer إلى مستوى catalog بسبب تعارضه مع قائمة المسارات المملوكة، ولم يُنفذ Cubit عام لخيارات `option_set_id`. ملفات wrapper القديمة غير موجودة في شجرة الفرع واختبار عدم وجود مستهلكين اجتاز.
+- تم توسيع نطاق الملكية بموافقة المستخدم لنقل واجهة الاختيار المشتركة وإضافة Cubit عام وخدمة اختيار محلية. لم تُنقل orchestration الخاصة بـCatalogLookup إلى shared لأن اعتمادها على Products domain حقيقي. ملفات wrapper القديمة غير موجودة في شجرة الفرع واختبار عدم وجود مستهلكين اجتاز.
