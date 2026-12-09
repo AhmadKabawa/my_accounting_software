@@ -212,7 +212,8 @@ class ProductTypeAttributesSection extends StatelessWidget {
                     force: true,
                     showLoading: false,
                   );
-                  final latest = context.read<ProductTypeDetailsCubit>().state;
+                  if (!context.mounted) return null;
+                  final latest = cubit.state;
                   if (latest is! ProductTypeDetailsLoaded) return null;
                   for (final item in latest.attributeOptions) {
                     if (item.id == id) {
@@ -233,7 +234,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
               onChanged: (ids) {
                 if (ids.isNotEmpty) cubit.addAttribute(attributeId: ids.first);
               },
-            )
+            ),
           if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
               state.attributes.isEmpty)
