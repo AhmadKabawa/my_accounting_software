@@ -35,7 +35,7 @@
 
 ## 2. LookupFieldSpecs للأنواع الثمانية
 
-الحالة: **PARTIAL** — أضيفت التعريفات والترجمات والقيود، لكن CI الحالي لهذا الفرع لم يثبت بعد.
+الحالة: **PARTIAL** — أضيفت التعريفات والترجمات والقيود، وثبت نجاح CI على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` (Run `48192166065`). لا يوجد تحقق من قاعدة بيانات حية؛ الدليل هو snapshot التصميم وdatasource.
 
 تحقق الجداول والإسقاطات: أسماء الجداول الثمانية موجودة في snapshot `docs/backend/DATA_MODEL.md`، ولكل نوع projection صريح في `CatalogLookupRemoteDataSourceImpl._selectFor` مع اسم endpoint من `CatalogLookupKind.table`. هذا يثبت وجودها في snapshot التصميم/الاستخراج وفي إعداد datasource؛ لم يُجرَ استعلام على قاعدة بيانات حية.
 
@@ -77,14 +77,14 @@
 
 - وُسّع `lookup_picker_template_guard_test.dart` من فحص `products/details` إلى كامل `lib/app/features`.
 - يسمح الحارس باستدعاء `AppEntityPicker<` داخل `lookup_picker_field.dart` فقط.
-- لم تُثبت نتيجة الاختبار على CI لهذا التغيير بعد.
-- جرد الاستخدامات القديمة غير مكتمل؛ العناصر المؤكدة من فحص الملفات:
+- نجح CI على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` (Run `48192166065`)، بما في ذلك shards الاختبارات الخمسة؛ لم يُشغّل Flutter محلياً.
+- جرد الاستخدامات القديمة ما زال جزئياً؛ العناصر المؤكدة من فحص الملفات:
   - `details/pickers/presentation/widgets/lookup_multi_picker.dart` — يستخدم `AppLookupPicker<CatalogLookup>` متعدد الاختيار.
   - `details/pickers/presentation/widgets/lookup_single_picker.dart` — يستخدم `AppLookupPicker<CatalogLookup>` مفرد الاختيار.
   - `details/attributes/presentation/sections/type_attributes_block.dart` — يستخدم `AppChipSelect<int>` لاختيارات options scoped بـ `option_set_id`، وليس CatalogLookup.
   - `details/sizes/presentation/sections/sizes_group_picker.dart` — يستخدم `LookupSinglePickerField`.
   - `details/sizes/presentation/sections/sizes_selected_group_card.dart` — يستخدم `LookupPickerField` متعدد الاختيار.
-- لم يكتمل بعد جرد `AppSearchableDropdown` و`AppDropdownMenu` عبر جميع الشاشات، ولا تُسجل استثناءات لهما دون فحص سياق كل استعمال.
+- لم يكتمل بعد جرد كل استعمالات `SearchableDropdown` و`AppDropdownMenu` عبر 1,076 ملف Dart في `lib/app/features`؛ فحص البحث النصي عبر GitHub لم يعطِ نتائج موثوقة، لذلك لم تُسجل قائمة مستهلكين شاملة أو استثناءات غير مثبتة.
 
 ## 5. خيارات سمات المنتج
 
@@ -96,9 +96,9 @@
 
 ## 6. Wrappers القديمة
 
-الحالة: **NOT_VERIFIED** — لم يُحذف أي wrapper.
+الحالة: **DONE (لا يوجد حذف مطلوب في هذا الفرع)**.
 
-`legacy_lookup_wrapper_usage_test.dart` يفحص `lib` و`test` و`docs` و`exports` ويستثني ملفات التعريف نفسها. يجب أن ينجح الاختبار على CI قبل حذف `BasicLookupField` أو `BasicBrandField` أو `BasicProductTypeField`. لم يثبت ذلك بعد على هذا الفرع، لذا تُركت الملفات كما هي.
+شجرة الملفات على الفرع لا تحتوي ملفات تعريف `basic_lookup_field.dart` أو `basic_brand_field.dart` أو `basic_product_type_field.dart`، واختبار `legacy_lookup_wrapper_usage_test.dart` اجتاز ضمن CI النهائي على SHA `3665bd086aa2359559d3d137fd6d66e67e298078`. لا توجد ملفات wrapper مطابقة متبقية يمكن حذفها بأمان أو حاجة إلى حذف جديد.
 
 ## 7. المقاسات وREADME
 
@@ -106,7 +106,7 @@
 
 - `sizes_group_picker.dart` يستخدم `LookupSinglePickerField`.
 - `sizes_selected_group_card.dart` يستخدم `LookupPickerField` و`LookupPickerCubit.fromItems`. البطاقة ما زالت تفاعلية وتتيح تحديد المقاسات؛ ليست display-only، لكنها لم تعد استدعاءً مباشراً لـ`AppEntityPicker`.
-- لم يتغير سلوك `AppEntityPicker` نفسه في هذه التغييرات؛ لذلك لم يتطلب README تحديثاً سلوكياً حتى الآن. يجب إعادة مراجعته بعد نقل الطبقة المشتركة.
+- تم تحديث README في commit `37347eb73e2c67280686ab7689f11ebc682eef2f`: مثال الإضافة السريعة لم يعد يقدّم `ProductDetailsQuickAdd` كاعتماد مطلوب، وأصبحت خطوات التكامل تصف callback يملكه المستهلك ويعيد `int?` ثم يحلّ الكيان إلى `AppEntityOption`. لم يتغير سلوك Core نفسه.
 
 ## 8. Commits على الفرع
 
@@ -138,8 +138,8 @@
 
 - CI baseline على `vscode`: [48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — نجاح قبل تغييرات هذا الفرع.
 - CI PR baseline: [48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — نجاح قبل تغييرات هذا الفرع.
-- تشغيل [48191764650](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48191764650) على SHA `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` أظهر نجاح Analyze، لكن مصفوفة الاختبارات أُلغيت لأن push لاحق حرّك رأس الفرع؛ بوابة CI فشلت بسبب حالة `cancelled` لا بسبب فشل اختبار مثبت. بعد ذلك ظهر تشغيل PR [48192003248](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192003248) على SHA `be9839206f132bb502cced8cab3d99172f6411e5` وكان queued عند آخر فحص. لذلك CI النهائي **NOT_VERIFIED** حتى يكتمل التشغيل على آخر SHA.
+- التشغيل النهائي [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على ذلك الرأس فقط. commit README الأحدث `37347eb73e2c67280686ab7689f11ebc682eef2f` يحتاج تشغيل CI جديداً قبل اعتبار الرأس الحالي متحققاً.
 - لم تُشغّل Flutter محلياً.
 - لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
 - لا يوجد تحقق Chrome/runtime.
-- لم يُنفذ نقل layer أو تنظيف wrappers.
+- لم يُنفذ نقل layer إلى مستوى catalog بسبب تعارضه مع قائمة المسارات المملوكة، ولم يُنفذ Cubit عام لخيارات `option_set_id`. ملفات wrapper القديمة غير موجودة في شجرة الفرع واختبار عدم وجود مستهلكين اجتاز.
