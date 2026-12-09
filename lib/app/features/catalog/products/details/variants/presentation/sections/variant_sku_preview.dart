@@ -208,7 +208,7 @@ class _VariantsContentState extends State<_VariantsContent> {
 
   String? _unitLabel(VariantsSectionState state, VariantDraft row) {
     for (final unit in state.units) {
-      if (row.unitId != null && unit.id == row.unitId) return unit.label;
+      if (row.unitId != null && unit.id == row.unitId) return unit.name;
     }
     return null;
   }
