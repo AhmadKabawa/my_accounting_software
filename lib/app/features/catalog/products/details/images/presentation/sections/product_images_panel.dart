@@ -10,6 +10,8 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dashed_border/app_dashed_border.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -354,7 +356,15 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                     ),
                   ),
                 if (images.isEmpty && !widget.canManage)
-                  const SizedBox.shrink(),
+                  const SizedBox(
+                    width: double.infinity,
+                    child: AppEmptyState(
+                      icon: AppIcons.brokenImage,
+                      titleKey: ProductImagesKeys.noProductImages,
+                      descriptionKey: ProductImagesKeys.imagesDescription,
+                      compact: true,
+                    ),
+                  ),
               ],
             );
           },
@@ -370,7 +380,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
     for (final color in _savedColors) {
       if (color['id'] == colorId) return '${color['name'] ?? ''}';
     }
-    return ProductImagesKeys.assignTo.en;
+    return ProductImagesKeys.assignTo.tr(context: context);
   }
 
   ProductImagesKeys _imageTypeKey(String type) => switch (type) {
