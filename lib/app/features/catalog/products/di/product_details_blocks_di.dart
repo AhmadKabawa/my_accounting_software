@@ -90,12 +90,26 @@ void registerProductDetailBlocks() {
       tab: ProductDetailsTab.details,
       section: ProductDetailsSection.descriptive,
       order: 40,
-      builder: (_, _) => const MaterialsCompositionBlock(),
+      builder: (_, scope) => MaterialsCompositionBlock(scope: scope),
       titleKey: ProductDescriptiveKeys.materialsTitle,
       descriptionKey: ProductDescriptiveKeys.materialsDescription,
       anchorId: 'block-01-4',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.advanced,
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.8',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.descriptive,
+      order: 45,
+      builder: (_, scope) => DescriptiveClassificationBlock(scope: scope),
+      titleKey: ProductDescriptiveKeys.classificationTitle,
+      descriptionKey: ProductDescriptiveKeys.classificationDescription,
+      anchorId: 'block-01-8',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.classification,
     ),
   );
   registry.register(
