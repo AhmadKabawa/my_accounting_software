@@ -61,6 +61,7 @@ void main() {
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
             await tester.pump();
+            await Future<void>.delayed(Duration.zero);
             await snapshots.close();
             await hub.close();
             },
@@ -123,6 +124,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+    await Future<void>.delayed(Duration.zero);
     await snapshots.close();
     await hub.close();
   });
