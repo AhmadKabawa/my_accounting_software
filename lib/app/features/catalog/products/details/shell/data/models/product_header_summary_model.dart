@@ -60,10 +60,10 @@ class ProductHeaderSummaryModel {
   }
 
   static String? _primaryImagePath(Object? value) {
-    if (value is! Iterable) return null;
+    if (value is! Iterable<Object?>) return null;
     final rows = [
       for (final item in value)
-        if (item is Map) Map<String, dynamic>.from(item),
+        if (item is Map<String, dynamic>) Map<String, dynamic>.from(item),
     ]..sort((left, right) {
         final leftPrimary = left['is_primary'] == true;
         final rightPrimary = right['is_primary'] == true;
