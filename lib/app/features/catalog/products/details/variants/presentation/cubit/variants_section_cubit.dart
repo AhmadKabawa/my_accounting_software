@@ -374,7 +374,10 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     if (!row.isPersisted) {
       _mutate(state.rows.where((item) => item.key != rowKey).toList());
     } else {
-      _replace(rowKey, row.copyWith(isActive: !row.isActive));
+      _replace(rowKey, row.copyWith(
+        isActive: !row.isActive,
+        isDefault: row.isActive ? false : row.isDefault,
+      ));
     }
   }
 
