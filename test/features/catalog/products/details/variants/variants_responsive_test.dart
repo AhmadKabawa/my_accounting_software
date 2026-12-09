@@ -85,6 +85,9 @@ void main() {
 
             debugPrint('P7R before unmount $width $direction');
             await tester.pumpWidget(const SizedBox.shrink());
+            // Let widget-owned Bloc subscriptions finish cancelling before
+            // awaiting Cubit.close(), which waits for its state stream.
+            await tester.pump();
             debugPrint('P7R after unmount $width $direction');
             debugPrint('P7R before cubit close $width $direction');
             await cubit.close();
