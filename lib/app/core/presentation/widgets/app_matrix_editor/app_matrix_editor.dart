@@ -3,12 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/keys/matrix_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart'; 
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart'; 
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor_style.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_apply_panel.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_axis_header.dart';
@@ -302,7 +300,7 @@ class _AppMatrixEditorState extends State<AppMatrixEditor> {
               Container(
                 width: style.headerWidth,
                 height: style.rowHeight,
-                decoration: style.rowDivider,
+                decoration:BoxDecoration(border:style.rowDivider ) ,
                 padding: EdgeInsetsDirectional.only(
                   start: context.ui.spacing.xs,
                 ),
@@ -339,7 +337,7 @@ class _AppMatrixEditorState extends State<AppMatrixEditor> {
                 ),
                 for (final row in _controller.rows)
                   DecoratedBox(
-                    decoration: style.rowDivider,
+                    decoration:BoxDecoration(border:style.rowDivider ) ,
                     child: Row(
                       children: [
                         for (final column in _controller.columns)
