@@ -175,7 +175,7 @@ class _Thumbnails extends StatelessWidget {
           button: true,
           selected: index == selectedIndex,
           label:
-              images[index].altText ?? ProductsKeys.imageAlt.tr(context: context),
+              images[index].altText ?? ProductPreviewKeys.imageAlt.tr(context: context),
           excludeSemantics: true,
           child: InkWell(
             borderRadius: radius,
