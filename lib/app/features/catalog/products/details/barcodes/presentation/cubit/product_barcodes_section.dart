@@ -110,11 +110,13 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
           },
       ]),
     );
+    final issues = validate();
+    final complete = !loading && !failed && issues.isEmpty;
     _previewHub?.publish(
       StepStatusSlice(
         6,
-        entries.any((entry) => entry.isActive),
-        0,
+        complete,
+        complete ? 0 : issues.isEmpty ? 1 : issues.length,
         source: 'p8',
       ),
     );
