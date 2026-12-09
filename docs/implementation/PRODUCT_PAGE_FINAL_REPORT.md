@@ -151,3 +151,39 @@
 - بحث المستودع عن scanner/scan/print label لم يُظهر مسار تنفيذ لهذه الميزات. لا توجد واجهة شكلية توحي بأنها متاحة كي نتركها ظاهرة.
 - القرار: **PARTIAL / مؤجل**. لا نضيف APIs للكاميرا أو الطباعة في هذه المهمة؛ التنفيذ يحتاج متطلبات UX وصلاحيات منفصلة، وعزل المنصة خلف abstraction في Core/Platform مع اختبارات platform isolation. لا تُعلن ميزة scan-to-open-variant أو label printing على أنها منفذة.
 - ما يبقى فعلياً: إدارة باركودات المصنع/الداخلية ونوع الترميز والأساسي والتعطيل عبر مسار حفظ B-57، كما هو موصوف في §1.
+
+
+## Final execution update — `feat/product-page-remaining`
+
+### Result by requested task
+
+| المهمة | الحالة الحالية | النتيجة |
+|---|---|---|
+| 1. جرد ProductBlockRegistry | PARTIAL pending CI | أُضيف جدول الجرد أعلاه لـ14 كتلة مع تمييز placeholders والكتل الجزئية. |
+| 2. SKU per variant | PARTIAL | أضيفت اختبارات لمدخلات variant مستقلة، التكرار الحتمي، وتغيير جزء واحد. لم يُربط العرض بعد بقيم كل variant فعلية: لا يوجد حالياً producer لمصفوفة variants أو VariantsPreviewSlice في owner؛ واجهة SKU تقرأ أول لون وأول مقاس مشتركين. يتطلب الإغلاق مصدر variant-specific من تنفيذ P7/عقده، ولا يجوز اختراع قيم أو تعديل shared contracts المحظورة. |
+| 3. Barcode scan / label print | PARTIAL / deferred | لا توجد أزرار أو مدخلات scan/print في الكود الحالي؛ وثّقنا التأجيل بدلاً من إبقاء مسار شكلي. إدارة باركودات المصنع/الداخلية الحالية مستمرة عبر B-57. |
+| 4. Description migration | PARTIAL pending CI | ثبت من DATA_MODEL أن `products.description` معرف مسبقاً كـtext؛ حُذف migration الزائد من هذا الفرع. لم يُطبق أي migration على Supabase. |
+| 5. Responsive 390/768/1366 | PARTIAL | استبدلنا قيد 45% من عرض الشاشة في BarcodeVariantCard بقيد يعتمد على عرض الأب عبر LayoutBuilder، وأضفنا matrix test للباركود والوصف (390/768/1366 × RTL/LTR × Light/Dark). عُدّل shell matrix إلى العروض المطلوبة؛ wizard لديه matrix test موجود بالفعل بهذه العروض والاتجاهين والثيمين. ما زال يلزم تشغيل CI ومراجعة runtime، كما لا توجد تغطية matrix لكل من variants/preview/images/review. |
+| 6. التقرير النهائي | PARTIAL pending CI | تم تحديث هذا التقرير بنتائج الجرد والقرارات والقيود وروابط التحقق المتاحة. |
+
+### Commits على هذا الفرع
+
+- `e3b6452bf463cb26c33cd4211b17f6da2ad0b911` — جرد ProductBlockRegistry وتحديث التقرير.
+- `69a934d12fc97b46e59a6114af0c743e58fbf70` — حذف migration الوصف المكرر (لم يُطبق على Supabase).
+- `8ad254465a3bc80faa8102127ca41ca1c5662df3` — اختبارات حدود مولد SKU.
+- `0a7ac8cb5dda983205967fd43a89aebed6c1ad60` — تقييد عرض نص الباركود بعرض الحاوية الفعلي.
+- `483b41f1422c77db2874a16c83a41757d982f357` — اختبار Responsive لبطاقة الباركود.
+- `aa8fd857fc15453e37169e14c0b1838369d75dae` — توحيد عروض shell matrix إلى 390/768/1366.
+- `4937bc7b0938f24d7c527a2a5a13e3d6d0a65e60` — اختبار Responsive لمحرر الوصف.
+- `e8f8ad9d4c9feac4ad59b3504a9dda24215af074` — توثيق تأجيل المسح والطباعة.
+
+### Scope / verification
+
+- مقارنة `vscode...feat/product-page-remaining` أظهرت تعديلات في التقرير، BarcodeVariantCard، اختبارات barcode/description/shell/SKU، وحذف migration فقط. لم تتغير أي ملفات في shared picker أو shared presentation أو attributes أو sizes أو lookup owners.
+- Base SHA: `8e1846bf53cc0afb036647ae66432007b4f52bab`.
+- آخر SHA موثق قبل هذا التحديث: `e8f8ad9d4c9feac4ad59b3504a9dda24215af074`.
+- GitHub Actions على SHA السابق: Flutter CI run [48195865390](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48195865390) كان `pending` عند آخر قراءة؛ لا توجد نتيجة نجاح يمكن إعلانها بعد.
+- Flutter local format/analyze/test: `NOT_VERIFIED` (لم تُشغّل محلياً).
+- Chrome/browser runtime: `NOT_VERIFIED_RUNTIME`.
+- Supabase migrations: `NOT_APPLIED`.
+- لا يُعلن أي بند DONE قبل ظهور CI أخضر على SHA المقابل؛ سيبقى PR Draft إلى حين إغلاق المتبقي ومراجعة النتائج.
