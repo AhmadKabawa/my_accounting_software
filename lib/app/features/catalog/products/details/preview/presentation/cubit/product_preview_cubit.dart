@@ -14,12 +14,18 @@ class ProductPreviewCubitParams {
   const ProductPreviewCubitParams({
     required this.snapshots,
     required this.productStatus,
+    required this.productName,
+    this.modelCode,
+    this.brandName,
     this.fallbackVariantCount,
     this.primaryImagePath,
   });
 
   final ProductPreviewSnapshotStore snapshots;
   final ProductStatus productStatus;
+  final String productName;
+  final String? modelCode;
+  final String? brandName;
   final int? fallbackVariantCount;
   final String? primaryImagePath;
 }
@@ -35,20 +41,18 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
        _fallbackVariantCount = params.fallbackVariantCount,
        _primaryImagePath = params.primaryImagePath,
        super(const ProductPreviewState()) {
-    _identity = _snapshots.latest<IdentityPreviewSlice>();
+    _identity = _snapshots.latest<IdentityPreviewSlice>() ??
+        IdentityPreviewSlice({
+          'name': params.productName,
+          'model_code': params.modelCode,
+          'brand_name': params.brandName,
+        });
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
     _images = _snapshots.latest<ImagesPreviewSlice>();
     _barcodes = _snapshots.latest<BarcodesPreviewSlice>();
     _stepStatuses = _snapshots.stepStatuses;
-    _hasSnapshot = _identity != null ||
-        _colors != null ||
-        _sizes != null ||
-        _variants != null ||
-        _images != null ||
-        _barcodes != null ||
-        _stepStatuses.isNotEmpty;
     _snapshotSubscription = _snapshots.stream.listen(_onSlice);
     _accessSubscription = _accessCubit.stream.listen((_) => _emitPreview());
     _emitPreview();
@@ -69,33 +73,30 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   ImagesPreviewSlice? _images;
   BarcodesPreviewSlice? _barcodes;
   List<StepStatusSlice> _stepStatuses = const [];
-  bool _hasSnapshot = false;
 
   void _onSlice(ProductPreviewSlice slice) {
-    switch (slice) {
-      case IdentityPreviewSlice():
-        _identity = slice;
-      case ColorsPreviewSlice():
-        _colors = slice;
-      case SizesPreviewSlice():
-        _sizes = slice;
-      case VariantsPreviewSlice():
-        _variants = slice;
-      case ImagesPreviewSlice():
-        _images = slice;
-      case BarcodesPreviewSlice():
-        _barcodes = slice;
-      case StepStatusSlice():
-        _stepStatuses = _snapshots.stepStatuses;
-      case ReviewPreviewSlice():
-        return;
+    if (slice is IdentityPreviewSlice) {
+      _identity = slice;
+    } else if (slice is ColorsPreviewSlice) {
+      _colors = slice;
+    } else if (slice is SizesPreviewSlice) {
+      _sizes = slice;
+    } else if (slice is VariantsPreviewSlice) {
+      _variants = slice;
+    } else if (slice is ImagesPreviewSlice) {
+      _images = slice;
+    } else if (slice is BarcodesPreviewSlice) {
+      _barcodes = slice;
+    } else if (slice is StepStatusSlice) {
+      _stepStatuses = _snapshots.stepStatuses;
+    } else {
+      return;
     }
-    _hasSnapshot = true;
     _emitPreview();
   }
 
   void _emitPreview() {
-    if (isClosed || !_hasSnapshot) return;
+    if (isClosed) return;
     try {
       final data = ProductPreviewMapper.map(
         identity: _identity,
@@ -119,20 +120,13 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   }
 
   void retry() {
-    _identity = _snapshots.latest<IdentityPreviewSlice>();
+    _identity = _snapshots.latest<IdentityPreviewSlice>() ?? _identity;
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
     _images = _snapshots.latest<ImagesPreviewSlice>();
     _barcodes = _snapshots.latest<BarcodesPreviewSlice>();
     _stepStatuses = _snapshots.stepStatuses;
-    _hasSnapshot = _identity != null ||
-        _colors != null ||
-        _sizes != null ||
-        _variants != null ||
-        _images != null ||
-        _barcodes != null ||
-        _stepStatuses.isNotEmpty;
     _emitPreview();
   }
 
