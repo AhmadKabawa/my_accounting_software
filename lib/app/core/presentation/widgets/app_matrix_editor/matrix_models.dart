@@ -9,8 +9,8 @@ enum MatrixValueKind { money, integer, digits, text }
 enum MatrixSource { manual, bulk, auto }
 
 /// `disabled`: the combination is not produced (no values, skipped by every
-/// operation). `locked`: an existing combination; its value is read-only and
-/// the cell can never be disabled.
+/// operation). `locked`: an existing combination; the cell can never be
+/// disabled. Its value is read-only only when its layer opts into that policy.
 enum MatrixCellState { active, disabled, locked }
 
 /// Which cells a bulk operation may overwrite.
