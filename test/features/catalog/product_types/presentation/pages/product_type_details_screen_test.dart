@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/access/models/access_snapshot.dart'
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type.dart';
@@ -313,6 +314,13 @@ void main() {
                 _ => ProductTypesKeys.noCareInstructions,
               };
               expect(find.text(emptyKey.en), findsOneWidget);
+              if (tab == ProductTypesKeys.attributes) {
+                expect(
+                  find.byWidgetPredicate((widget) => widget is AppEntityPicker<int>),
+                  findsOneWidget,
+                );
+                expect(find.byType(SearchableDropdown), findsNothing);
+              }
               final manageKey = switch (tab) {
                 ProductTypesKeys.attributes =>
                   ProductTypesKeys.manageAttributes,
