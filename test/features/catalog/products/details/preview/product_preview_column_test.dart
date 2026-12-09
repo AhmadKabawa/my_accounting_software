@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Test product'), findsOneWidget);
-    expect(find.text('Price is hidden for your permissions'), findsOneWidget);
+    expect(find.text('Price not set yet'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await cubit.close();
