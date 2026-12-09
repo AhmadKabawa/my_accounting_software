@@ -414,4 +414,5 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     if (preview != null) await preview.cancel();
     if (events != null) await events.cancel();
     await super.close();
+  }
 }
