@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/matrix_cell.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_draft.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variant_unit_record.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/variant_matrix_panel.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -33,7 +34,10 @@ void main() {
             ],
             rows: [saved],
             modelCode: 'TS01',
+            units: const [VariantUnitRecord(id: 1, name: 'Piece', symbol: 'pc')],
+            selectedUnitId: null,
             enabled: true,
+            onUnitChanged: (_) {},
             onSelectionChanged: changes.add,
           ),
         ),
