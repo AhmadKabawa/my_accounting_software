@@ -38,10 +38,11 @@ Branch: `feat/cat02-variants-barcodes-ux`
 
 The row editor uses `LookupFieldSpecs.unit` and
 `LookupSinglePickerField` backed by a local `LookupPickerCubit.fromItems`
-for units. Size edits use `LocalLookupPickerField`. Color edits retain
-`AppEntityPicker<String>` because color preview entries may have temporary
-string IDs before B-57 maps them to database IDs; coercing those IDs into the
-integer-only `CatalogLookup` model would be unsafe.
+for units. Size edits use `LocalLookupPickerField`. Color is displayed in the
+row editor but changed through the matrix only: color preview entries may have
+temporary string IDs before B-57 maps them to database IDs, while
+`CatalogLookup` is integer-ID based. No synthetic ID conversion or direct
+`AppEntityPicker` usage is introduced in the feature.
 
 ## B-57 / database evidence checked
 
