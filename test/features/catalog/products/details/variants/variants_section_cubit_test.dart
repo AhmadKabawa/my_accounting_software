@@ -92,25 +92,62 @@ void main() {
     await fixture.close();
   });
 
-  test('persisted rows fail closed and cannot be changed or removed', () async {
+  test('saved variants keep identity locked and allow safe empty fields', () async {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(id: 91, sku: 'SAVED-91', productColorId: 7, sizeId: 10),
     ]);
-    final row = fixture.cubit.state.rows.single;
-    fixture.cubit.updateSku(row.key, 'CHANGED');
-    fixture.cubit.updateSize(row.key, 20);
-    fixture.cubit.updateColor(row.key, 'temp:color-b');
-    fixture.cubit.toggleActive(row.key);
-    expect(fixture.cubit.state.rows.single.sku, 'SAVED-91');
-    expect(fixture.cubit.state.rows.single.sizeId, 10);
-    expect(fixture.cubit.state.rows.single.productColorId, 7);
-    expect(fixture.cubit.state.rows.single.isActive, isTrue);
-    expect(fixture.cubit.state.rows.single.isProtected, isTrue);
+    final cubit = fixture.cubit;
+    final row = cubit.state.rows.single;
+
+    cubit.updateSku(row.key, 'UNCONFIRMED');
+    cubit.updatePersistedSku(row.key, 'UNCONFIRMED', confirmed: false);
+    cubit.updateSize(row.key, 20);
+    cubit.updateColor(row.key, 'temp:color-b');
+    expect(cubit.state.rows.single.sku, 'SAVED-91');
+    expect(cubit.state.rows.single.sizeId, 10);
+    expect(cubit.state.rows.single.productColorId, 7);
+
+    cubit.updatePersistedSku(row.key, 'CONFIRMED-91', confirmed: true);
+    cubit.updateVariantName(row.key, 'Saved variant name');
+    cubit.updateUnit(row.key, 4);
+    cubit.setDefault(row.key, true);
+    cubit.toggleActive(row.key);
+
+    final updated = cubit.state.rows.single;
+    expect(updated.sku, 'CONFIRMED-91');
+    expect(updated.variantName, 'Saved variant name');
+    expect(updated.unitId, 4);
+    expect(updated.isDefault, isTrue);
+    expect(updated.isActive, isFalse);
+    expect(updated.isProtected, isTrue);
+    expect(cubit.isDirty, isTrue);
+    await fixture.close();
+  });
+
+  test('saved non-empty name and unit stay locked while status remains editable', () async {
+    final fixture = await _Fixture.create(records: const [
+      ProductVariantRecord(
+        id: 96,
+        sku: 'SAVED-96',
+        variantName: 'Existing name',
+        unitId: 3,
+      ),
+    ]);
+    final cubit = fixture.cubit;
+    final row = cubit.state.rows.single;
+
+    cubit.updateVariantName(row.key, 'Changed name');
+    cubit.updateUnit(row.key, 4);
+    cubit.toggleActive(row.key);
+
+    expect(cubit.state.rows.single.variantName, 'Existing name');
+    expect(cubit.state.rows.single.unitId, 3);
+    expect(cubit.state.rows.single.isActive, isFalse);
     await fixture.close();
   });
 
 
-  test('setting a new default never mutates a protected persisted default', () async {
+  test('changing the default updates saved and draft variants together', () async {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(id: 92, sku: 'DEFAULT-92', isDefault: true),
     ]);
@@ -121,8 +158,11 @@ void main() {
 
     cubit.setDefault(newRow.key, true);
 
-    expect(cubit.state.rows.first.isDefault, isTrue);
-    expect(cubit.state.rows.last.isDefault, isFalse);
+    expect(cubit.state.rows.first.isDefault, isFalse);
+    expect(cubit.state.rows.last.isDefault, isTrue);
+    final payload = cubit.buildPayload()['variants']! as List<Map<String, Object?>>;
+    expect(payload, hasLength(2));
+    expect(payload.map((item) => item['is_default']), [false, true]);
     await fixture.close();
   });
 
