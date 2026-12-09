@@ -129,6 +129,8 @@
 | `f1964ee18ca8ac70503f8719a20765c433ecae3e` | اختبار Cubit العام |
 | `1bb063368032cea6b29521facb2176091d9d23b3` | انتظار إغلاق Cubit في الاختبارات |
 | `954bc0a4c28f13f5cdc683cb8a6c4c6827049851` | توثيق القالب العام وخيارات Attributes |
+| `af57807ce2cdc42dbab245a79fea96e44cc22d61` | اختبار عزل خيارات Attributes حسب `option_set_id` |
+| `5eb10aa1c6c8f25e2e6050ff0e5c848f74f38658` | إزالة تكرار تسمية حقل Attribute فوق القالب المشترك |
 | `be9839206f132bb502cced8cab3d99172f6411e5` | تدقيق دليل الجداول ومقارنة نطاق PR #96 مع baseline الحالي |
 | `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
 | `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` | تصحيح تقرير quick-create وإثبات handlers الكاملة |
@@ -143,7 +145,9 @@
 
 - CI baseline على `vscode`: [48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — نجاح قبل تغييرات هذا الفرع.
 - CI PR baseline: [48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — نجاح قبل تغييرات هذا الفرع.
-- التشغيل السابق [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على الرأس السابق فقط. كل commits التعميم العام ودعم option_set_id تحتاج تشغيل CI جديداً على الرأس النهائي.
+- التشغيل السابق [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على الرأس السابق فقط.
+- التشغيل [48196053760](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196053760) بدأ على SHA `af57807ce2cdc42dbab245a79fea96e44cc22d61`، ثم أُلغي أثناء دفع commit لاحق؛ لا يُحتسب نتيجة نجاح أو فشل للاختبارات.
+- SHA `5eb10aa1c6c8f25e2e6050ff0e5c848f74f38658` والتقرير الحالي يحتاجان CI مكتمل على آخر رأس؛ لم يُشغّل Flutter محلياً.
 - لم تُشغّل Flutter محلياً.
 - لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
 - لا يوجد تحقق Chrome/runtime.
