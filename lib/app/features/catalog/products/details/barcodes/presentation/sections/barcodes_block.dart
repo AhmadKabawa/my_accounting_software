@@ -86,9 +86,12 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   TextEditingController _controllerFor(int variantId) =>
       _factoryControllers.putIfAbsent(variantId, TextEditingController.new);
 
-  String _barcodeTypeFor(int variantId) =>
-      _manualBarcodeTypes[variantId] ??
-      BarcodeFormat.detectType(_controllerFor(variantId).text);
+  String _barcodeTypeFor(int variantId) {
+    final manual = _manualBarcodeTypes[variantId];
+    if (manual != null) return manual;
+    final value = _controllerFor(variantId).text.trim();
+    return value.isEmpty ? BarcodeFormat.ean13 : BarcodeFormat.detectType(value);
+  }
 
   void _refreshUnsavedVariantChanges() {
     final scope = widget.scope;
