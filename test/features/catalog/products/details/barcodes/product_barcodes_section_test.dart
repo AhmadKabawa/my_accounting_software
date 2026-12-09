@@ -9,7 +9,14 @@ import '../../../support/fake_catalog_api_client.dart';
 
 class _BarcodeApi extends FakeCatalogApiClient {
   final variantRows = <Map<String, dynamic>>[
-    {'id': 5, 'sku': 'MODEL-RED'},
+    {
+      'variant_id': 5,
+      'sku': 'MODEL-RED',
+      'product_color_id': 11,
+      'color_name': 'Red',
+      'size_id': 21,
+      'size_name': 'Small',
+    },
   ];
   final barcodeRows = <Map<String, dynamic>>[
     {
@@ -50,7 +57,7 @@ class _BarcodeApi extends FakeCatalogApiClient {
         query: Map<String, dynamic>.of(queryParameters ?? {}),
       ),
     );
-    final rows = pathValue.endsWith('/product_variants')
+    final rows = pathValue.endsWith('/v_variant_attributes')
         ? variantRows
         : barcodeRows;
     if (fromJsonList == null) {
@@ -85,8 +92,12 @@ void main() {
 
       await section.load();
 
-      expect(api.requests.first.path, '/rest/v1/product_variants');
+      expect(api.requests.first.path, '/rest/v1/v_variant_attributes');
       expect(api.requests.first.query['product_id'], 'eq.91');
+      expect(section.variants.single.productColorId, 11);
+      expect(section.variants.single.colorName, 'Red');
+      expect(section.variants.single.sizeId, 21);
+      expect(section.variants.single.sizeName, 'Small');
       expect(api.requests.last.path, '/rest/v1/barcodes');
       expect(api.requests.last.query['variant_id'], 'in.(5)');
       expect(section.entries, hasLength(2));
