@@ -9,7 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_link_option_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
@@ -134,18 +134,11 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
           if (canManage &&
               optionState.status == ProductTypeSectionStatus.loaded &&
               options.isNotEmpty)
-            SearchableDropdown<ProductTypeLinkOption>(
+            ProductTypeLinkOptionPicker(
               options: options,
-              labelKey: ProductTypesKeys.addOptionSet,
-              optionLabel: (item) => item.name,
-              optionSubtitle: (item) => item.code,
-              value: null,
-              onChanged: (item) {
-                if (item != null) cubit.addOptionSet(optionSetId: item.id);
-              },
-              mode: SearchableDropdownMode.panel,
-              clearable: false,
+              label: ProductTypesKeys.addOptionSet,
               enabled: !state.processing.contains('option-set-add'),
+              onSelected: (id) => cubit.addOptionSet(optionSetId: id),
             )
           else if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
