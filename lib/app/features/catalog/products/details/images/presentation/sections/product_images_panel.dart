@@ -11,10 +11,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dashed_border/app_dashed_border.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image/app_image.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_upload_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_logo_thumb/app_logo_thumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_dropdown_menu/app_dropdown_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/cubit/product_images_section.dart';
@@ -177,7 +175,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
             SizedBox(height: AppSpacing.xs.of(context)),
             AppText.raw(
               'JPEG · PNG · WebP · 5 MB',
-              type: AppTextType.labelSmall,
+              type: AppTextType.bodySmall,
             ),
           ],
         ),
@@ -229,7 +227,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
               ),
               AppText.raw(
                 '${_queue.length}',
-                type: AppTextType.labelMedium,
+                type: AppTextType.bodySmall,
               ),
             ],
           ),
@@ -263,7 +261,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
                               SizedBox(height: AppSpacing.xs.of(context)),
                               AppDropdownMenu(
                                 anchorBuilder: (context, toggle, open) => AppButton(
-                                  _colorLabel(queued.colorId),
+                                  _colorLabel(context, queued.colorId),
                                   onPressed: toggle,
                                   variant: AppButtonVariant.outlined,
                                   expand: true,
@@ -376,9 +374,9 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
     );
   }
 
-  String _colorLabel(int? colorId) {
+  String _colorLabel(BuildContext context, int? colorId) {
     if (colorId == null) {
-      return ProductImagesKeys.wholeProduct.en;
+      return ProductImagesKeys.wholeProduct.tr(context: context);
     }
     for (final color in _savedColors) {
       if (color['id'] == colorId) return '${color['name'] ?? ''}';
