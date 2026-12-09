@@ -177,6 +177,12 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     notifyListeners();
   }
 
+  void markInvalidMatrixDraft(bool invalid) {
+    if (hasInvalidDraft == invalid) return;
+    hasInvalidDraft = invalid;
+    notifyListeners();
+  }
+
   void markInvalidFactoryDraft(bool invalid) {
     if (hasInvalidFactoryDraft == invalid) return;
     hasInvalidFactoryDraft = invalid;
