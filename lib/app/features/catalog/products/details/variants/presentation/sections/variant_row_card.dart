@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -30,24 +30,15 @@ class _VariantRowCardState extends State<VariantRowCard> {
   @override
   void didUpdateWidget(covariant VariantRowCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.row.variantName != widget.row.variantName && _name.text != widget.row.variantName) {
-      _name.text = widget.row.variantName;
-    }
-    if (oldWidget.row.sku != widget.row.sku && _sku.text != widget.row.sku) {
-      _sku.text = widget.row.sku;
-    }
+    if (oldWidget.row.variantName != widget.row.variantName && _name.text != widget.row.variantName) _name.text = widget.row.variantName;
+    if (oldWidget.row.sku != widget.row.sku && _sku.text != widget.row.sku) _sku.text = widget.row.sku;
   }
 
   @override
   Widget build(BuildContext context) {
     final row = widget.row;
     final locked = widget.readOnly || row.isProtected;
-    final colorKey = row.productColorId != null
-        ? 'id:' + row.productColorId.toString()
-        : row.productColorTempId == null
-        ? null
-        : 'temp:' + row.productColorTempId!;
-
+    final colorKey = row.productColorId != null ? 'id:${row.productColorId}' : row.productColorTempId == null ? null : 'temp:${row.productColorTempId}';
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,68 +58,42 @@ class _VariantRowCardState extends State<VariantRowCard> {
             InlineBanner(messageKey: ProductVariantsKeys.protectedVariant, variant: InlineBannerVariant.warning),
           ],
           SizedBox(height: context.ui.spacing.sm),
-          AppText(ProductVariantsKeys.chooseColor, type: AppTextType.bodySmall),
-          AppChipSelect<String>(
-            options: [for (final color in widget.state.colors) AppChipOption(value: color.key, label: color.name)],
-            selected: colorKey == null ? const {} : {colorKey},
-            multiple: false,
-            searchable: true,
+          AppEntityPicker<String>(
+            label: ProductVariantsKeys.chooseColor.tr(context: context),
+            options: [for (final color in widget.state.colors) AppEntityOption<String>(value: color.key, label: color.name)],
+            selected: colorKey == null ? const [] : [colorKey],
             enabled: !locked,
             onChanged: (values) => widget.cubit.updateColor(row.key, values.isEmpty ? null : values.first),
           ),
           SizedBox(height: context.ui.spacing.sm),
-          AppText(ProductVariantsKeys.chooseSize, type: AppTextType.bodySmall),
-          AppChipSelect<int>(
-            options: [for (final size in widget.state.sizes) AppChipOption(value: size.id, label: size.name)],
-            selected: row.sizeId == null ? const {} : {row.sizeId!},
-            multiple: false,
-            searchable: true,
+          AppEntityPicker<int>(
+            label: ProductVariantsKeys.chooseSize.tr(context: context),
+            options: [for (final size in widget.state.sizes) AppEntityOption<int>(value: size.id, label: size.name, code: size.code)],
+            selected: row.sizeId == null ? const [] : [row.sizeId!],
             enabled: !locked,
             onChanged: (values) => widget.cubit.updateSize(row.key, values.isEmpty ? null : values.first),
           ),
           SizedBox(height: context.ui.spacing.sm),
-          AppText(ProductVariantsKeys.chooseUnit, type: AppTextType.bodySmall),
-          if (widget.state.units.isEmpty)
-            AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
-          else
-            AppChipSelect<int>(
-              options: [for (final unit in widget.state.units) AppChipOption(value: unit.id, label: unit.label)],
-              selected: row.unitId == null ? const {} : {row.unitId!},
-              multiple: false,
-              searchable: true,
-              enabled: !locked,
-              onChanged: (values) => widget.cubit.updateUnit(row.key, values.isEmpty ? null : values.first),
-            ),
+          AppEntityPicker<int>(
+            label: ProductVariantsKeys.chooseUnit.tr(context: context),
+            options: [for (final unit in widget.state.units) AppEntityOption<int>(value: unit.id, label: unit.label)],
+            selected: row.unitId == null ? const [] : [row.unitId!],
+            enabled: !locked,
+            onChanged: (values) => widget.cubit.updateUnit(row.key, values.isEmpty ? null : values.first),
+          ),
           SizedBox(height: context.ui.spacing.sm),
-          AppTextField(controller: _name, labelKey: ProductVariantsKeys.variantName, enabled: !locked,
-            onChanged: (value) => widget.cubit.updateVariantName(row.key, value)),
+          AppTextField(controller: _name, labelKey: ProductVariantsKeys.variantName, enabled: !locked, onChanged: (value) => widget.cubit.updateVariantName(row.key, value)),
           SizedBox(height: context.ui.spacing.sm),
-          AppTextField(controller: _sku, labelKey: ProductVariantsKeys.manualSku, enabled: !locked,
-            textDirection: TextDirection.ltr, onChanged: (value) => widget.cubit.updateSku(row.key, value)),
+          AppTextField(controller: _sku, labelKey: ProductVariantsKeys.manualSku, enabled: !locked, textDirection: TextDirection.ltr, onChanged: (value) => widget.cubit.updateSku(row.key, value)),
           SizedBox(height: context.ui.spacing.xs),
           AppText(row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku, type: AppTextType.bodySmall),
-          AppText(
-            row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected,
-            type: AppTextType.bodySmall,
-          ),
+          AppText(row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected, type: AppTextType.bodySmall),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppRowActions(
               primary: [
-                AppRowAction(
-                  icon: AppIcons.star,
-                  labelKey: ProductVariantsKeys.defaultVariant,
-                  iconColor: row.isDefault ? context.ui.theme.colors.primary : null,
-                  onPressed: locked ? null : () => widget.cubit.setDefault(row.key, !row.isDefault),
-                  disabledReasonKey: locked ? ProductVariantsKeys.protectedVariant : null,
-                ),
-                AppRowAction(
-                  icon: AppIcons.delete,
-                  labelKey: ProductVariantsKeys.removeVariant,
-                  destructive: true,
-                  onPressed: locked ? null : () => widget.cubit.toggleActive(row.key),
-                  disabledReasonKey: locked ? ProductVariantsKeys.protectedVariant : null,
-                ),
+                AppRowAction(icon: AppIcons.star, labelKey: ProductVariantsKeys.defaultVariant, iconColor: row.isDefault ? context.ui.theme.colors.primary : null, onPressed: locked ? null : () => widget.cubit.setDefault(row.key, !row.isDefault), disabledReasonKey: locked ? ProductVariantsKeys.protectedVariant : null),
+                AppRowAction(icon: AppIcons.delete, labelKey: ProductVariantsKeys.removeVariant, destructive: true, onPressed: locked ? null : () => widget.cubit.toggleActive(row.key), disabledReasonKey: locked ? ProductVariantsKeys.protectedVariant : null),
               ],
             ),
           ),
