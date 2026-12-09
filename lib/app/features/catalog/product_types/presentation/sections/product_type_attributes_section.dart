@@ -210,6 +210,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
                   await cubit.loadOptions(
                     ProductTypeDetailsSection.attributes,
                     force: true,
+                    showLoading: false,
                   );
                   final latest = context.read<ProductTypeDetailsCubit>().state;
                   if (latest is! ProductTypeDetailsLoaded) return null;
