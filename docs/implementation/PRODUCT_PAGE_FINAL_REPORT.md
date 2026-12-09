@@ -195,3 +195,39 @@
 - Head SHA عند فتح PR: `99a6b6bda3f99d6d7b18bda403a85229e9246790`.
 - Pull-request Flutter CI run [48196026197](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196026197) بدأ على SHA أعلاه؛ كانت الوظائف Analyze وshards 0–4 قيد التشغيل وآخر حالة مرصودة `in_progress`. تشغيل push على SHA نفسه أُلغي بسبب concurrency بعد بدء تشغيل PR؛ لا يُعد الإلغاء نجاحاً ولا فشلاً للاختبارات.
 - سيُعاد تشغيل CI تلقائياً على commit هذا التحديث الوثائقي. الحالة النهائية لهذا الفرع تبقى PARTIAL حتى تتوفر نتيجة CI خضراء على أحدث SHA، وتُراجع أي إخفاقات قبل تعديل الحالة.
+
+
+## CI verification update — green on SHA `9777a73ba244cf94f4be1e5ccf029a27382c7d7a`
+
+GitHub Actions run [48196178084](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196178084) completed successfully on the exact head SHA above:
+- Analyze: PASS
+- Full tests shard 0/5: PASS
+- Full tests shard 1/5: PASS
+- Full tests shard 2/5: PASS
+- Full tests shard 3/5: PASS
+- Full tests shard 4/5: PASS
+- CI gate: PASS
+- Targeted test: SKIPPED (the full sharded suite ran; no claim is made for the separate workflow-dispatch target).
+
+This green result supersedes the earlier pending/in-progress CI notes for this SHA. It verifies the current code and tests in CI, but does not close functional gaps that are explicitly listed below.
+
+### Reconfirmed P7 / SKU blocker against the approved contract
+
+- `docs/implementation/CAT-02_UI_CONTRACTS.md` states that P7 owns and must define `VariantsPreviewSlice` before P8/P12/P13/P14 consume it; the slice shape is explicitly “to be defined by P7 before implementation”.
+- The current `VariantsBlock` is only a generated/manual SKU preview. It reads `colors.first` and `sizes.first`, not a list of persisted or drafted variants.
+- The current color extractor reads `component['code']`, but the approved P5 ColorsPreviewSlice contract does not include a `code` field for color components. The current color SKU component can therefore be empty and fall back to `X`; inventing a code from a name/ID would violate the contract.
+- The approved CAT-02 product-details spec says the SKU is per variant and is editable per row; the variants table is a distinct workflow (T4/N2) and variant combinations are generated/selected before SKU assignment. It also says the matrix is not a prerequisite for the generator, but that does not create actual variant rows by itself.
+- Therefore SKU's pure generator and X-per-missing-part rule are tested and CI-green, but per-variant UI binding is still **PARTIAL / blocked by P7 source contract and producer**. Do not mark the per-variant requirement DONE or fabricate rows from first selections/cartesian combinations in this branch.
+- Required handoff to P7/shared-contract owner: define the immutable `VariantsPreviewSlice` row schema and publish each real variant's identity, product-color link/temp ID, size ID, variant name, and SKU draft/override state; define the color token source explicitly (the existing P5 contract does not expose a color code). Once that contract exists, bind SKU generation independently per variant and add widget tests for variant changes/removal/manual override.
+
+### Current state after CI
+- Registry audit: DONE (documented; code unchanged).
+- Duplicate description migration removal: DONE (file removed from this branch; never applied to Supabase).
+- SKU generator fallback and pure boundary tests: DONE; SKU per-real-variant UI integration: PARTIAL.
+- Barcode scan-to-open-variant and browser label printing: PARTIAL / explicitly deferred; existing spec requires these as later V1 deliveries, so this is not CAT-02 complete.
+- Barcode and description responsive fixes/tests: DONE for the owned widgets covered by the new matrix tests.
+- Shell responsive matrix: updated to 390/768/1366; CI-green.
+- Full responsive review of every owned block and Chrome/browser runtime: NOT_VERIFIED_RUNTIME / PARTIAL.
+- Local Flutter commands: NOT_VERIFIED (CI is the evidence).
+- No Supabase migration was applied.
+- Draft PR #132 remains open against `vscode`; no automatic merge.
