@@ -1,11 +1,10 @@
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/get_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/search_catalog_lookup_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 
 /// Owns the lookup pickers used by the product list filters.
@@ -17,9 +16,7 @@ class ProductFilterLookupsCubit
   ProductFilterLookupsCubit({
     required GetCatalogLookupUseCase getLookup,
     required SearchCatalogLookupUseCase searchLookup,
-  }) : _getLookup = getLookup,
-       _searchLookup = searchLookup,
-       super(const ProductFilterLookupsState()) {
+  }) : super(const ProductFilterLookupsState()) {
     productTypePicker = LookupPickerCubit(
       searchLookup: searchLookup,
       getLookup: getLookup,
@@ -32,8 +29,6 @@ class ProductFilterLookupsCubit
     );
   }
 
-  final GetCatalogLookupUseCase _getLookup;
-  final SearchCatalogLookupUseCase _searchLookup;
   late final LookupPickerCubit productTypePicker;
   late final LookupPickerCubit brandPicker;
   bool _loaded = false;
@@ -134,10 +129,10 @@ class ProductFilterLookupsCubit
         brandsLoading: brandsLoading,
         productTypes: typeState.items,
         brands: brandState.items,
-        productTypeError: typeState.status.name == 'error'
+        productTypeError: typeState.status == LookupPickerStatus.error
             ? typeState.failure?.messageKey ?? ProductsKeys.lookupError
             : null,
-        brandError: brandState.status.name == 'error'
+        brandError: brandState.status == LookupPickerStatus.error
             ? brandState.failure?.messageKey ?? ProductsKeys.lookupError
             : null,
       ),
