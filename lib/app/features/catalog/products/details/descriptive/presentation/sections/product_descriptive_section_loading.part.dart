@@ -34,7 +34,7 @@ mixin _DescriptiveAssociationLoading on _ProductDescriptiveSectionBase {
     ]);
 
     Failure? loadFailure;
-    final loadedRows = <List<Map<String, dynamic>>>[];
+    final loadedRows = <List<Map<String, Object?>>>[];
     for (final response in responses) {
       response.when(
         success: loadedRows.add,
@@ -87,22 +87,22 @@ mixin _DescriptiveAssociationLoading on _ProductDescriptiveSectionBase {
     notifyListeners();
   }
 
-  Future<ApiResult<List<Map<String, dynamic>>>> _rows(
+  Future<ApiResult<List<Map<String, Object?>>>> _rows(
     AppEndpoint endpoint,
     String projection,
-  ) => api.get<List<Map<String, dynamic>>>(
+  ) => api.get<List<Map<String, Object?>>>(
     endpoint,
     queryParameters: {
       'select': projection,
       'product_id': 'eq.' + productId.toString(),
     },
     fromJsonList: (rows) => rows
-        .map((row) => Map<String, dynamic>.from(row as Map))
+        .map((row) => Map<String, Object?>.from(row as Map))
         .toList(growable: false),
     requiresAuth: true,
   );
 
-  List<int> _ids(List<Map<String, dynamic>> rows, String key) => [
+  List<int> _ids(List<Map<String, Object?>> rows, String key) => [
     for (final row in rows)
       if (_int(row[key]) != null) _int(row[key])!,
   ];
