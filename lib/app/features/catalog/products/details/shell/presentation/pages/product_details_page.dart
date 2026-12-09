@@ -45,6 +45,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   UnsavedChangesGuard? _guard;
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
+  StreamSubscription<ProductPreviewSlice>? _previewDirtySubscription;
+  StreamSubscription<ProductDetailsEvent>? _eventsDirtySubscription;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
 
   @override
@@ -70,6 +72,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
+    });
+    _previewDirtySubscription = _runtime.previewHub.stream.listen((_) {
+      _coordinator.refreshDirtyCount();
+    });
+    _eventsDirtySubscription = _runtime.events.stream.listen((_) {
+      _coordinator.refreshDirtyCount();
     });
   }
 
@@ -126,8 +134,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       return result.fold((failure) => failure.messageKey, (summary) {
         final previousRuntime = _runtime;
         final previousSubscription = _coordinatorSubscription;
+        final previousPreviewSubscription = _previewDirtySubscription;
+        final previousEventsSubscription = _eventsDirtySubscription;
 
         unawaited(previousSubscription?.cancel() ?? Future<void>.value());
+        unawaited(previousPreviewSubscription?.cancel() ?? Future<void>.value());
+        unawaited(previousEventsSubscription?.cancel() ?? Future<void>.value());
         setState(() {
           _anchorKeys.clear();
           _anchorScheduler.reset();
@@ -149,6 +161,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   void dispose() {
     _guard?.unregister(this);
     _coordinatorSubscription?.cancel();
+    _previewDirtySubscription?.cancel();
+    _eventsDirtySubscription?.cancel();
     unawaited(_runtime.close());
     super.dispose();
   }
