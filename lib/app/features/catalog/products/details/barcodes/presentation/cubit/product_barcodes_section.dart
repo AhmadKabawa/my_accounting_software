@@ -10,10 +10,10 @@ class ProductBarcodeVariant {
   const ProductBarcodeVariant({
     required this.id,
     required this.sku,
-    required this.productColorId,
-    required this.colorName,
-    required this.sizeId,
-    required this.sizeName,
+    this.productColorId,
+    this.colorName,
+    this.sizeId,
+    this.sizeName,
   });
 
   final int id;
