@@ -106,6 +106,39 @@
 - أضيف توثيق قالب الكتالوج العام و`CatalogEntityPickerCubitField` وخيارات السمات المقيدة بـ`option_set_id` في commit `954bc0a4c28f13f5cdc683cb8a6c4c6827049851`.
 
 ## 8. Commits على الفرع
+
+| Commit | المحتوى |
+|---|---|
+| `0c2c6f2dc634d90507877a6af15b792f5a9d5b75` | مفاتيح ترجمة عربية/إنجليزية للأنواع الثمانية |
+| `f31f4bc784d27c279a315ba920c581a3a26cff3d` | LookupFieldSpecs للأنواع الثمانية |
+| `2b6a205443706d8791640d2cd7c010f5f647ff12` | اختبارات specs والقدرات وقيود quick-create |
+| `f5f93c5414ec7f0792a799563e2a1d8ee53a3c17` | تحديث اختبار اتساق quick-create |
+| `48e33e017e6af807e36a909c804d78fa487a1ebe` | توسيع حارس AppEntityPicker إلى كامل features |
+| `18bf4c833e9a3979051d691382b394dbd5318fb5` | توثيق نطاق options في حقل السمات دون تغيير الحفظ |
+| `30baaa8cb73156f3e3c8a83b976c23da6d0829a4` | تفعيل quick-add للأنواع الثمانية بعد إثبات وجود full editor handlers |
+| `1f6bc35681d234cfe8ef2e30f82af45022ba9732` | مفاتيح إجراء quick-add للأنواع الثمانية |
+| `ead151fe60a5787e1e3af8c6e9835621be2ce824` | ربط lookup specs بمحررات quick-add الكاملة |
+| `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
+| `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
+| `1c790ad5cb6b6e134532c05fc54cd5f06ab1a489` | إضافة قالب منتقي الكيانات العام بمستوى catalog |
+| `8d8a22c3fc1a99899f647c7cb6288e72f6b50440` | تحويل LookupPickerField لاستخدام القالب العام |
+| `4a81b2e7932a767a5ab6c8505a8d3ad20dab2bc7` | استخدام منتقي catalog العام لخيارات Attributes scoped |
+| `e71b62cf21bbf62edd02e97677cb1ff7b25bb094` | إضافة CatalogEntityPickerCubit المستقل عن CatalogLookupKind |
+| `73307cab0142c3bf3e5cad7ba38ec46a7ce73432` | إضافة adapter Stateful للقالب العام |
+| `e239216529c5b1c3ce52d34f9d67f241a457d5d0` | ربط حقول Attributes بالـCubit العام |
+| `4c3c27b390df723b0a70af3f60205bda4a31825f` | تحديث حارس AppEntityPicker لملكية catalog العامة |
+| `f1964ee18ca8ac70503f8719a20765c433ecae3e` | اختبار Cubit العام |
+| `1bb063368032cea6b29521facb2176091d9d23b3` | انتظار إغلاق Cubit في الاختبارات |
+| `954bc0a4c28f13f5cdc683cb8a6c4c6827049851` | توثيق القالب العام وخيارات Attributes |
+| `af57807ce2cdc42dbab245a79fea96e44cc22d61` | اختبار عزل خيارات Attributes حسب `option_set_id` |
+| `5eb10aa1c6c8f25e2e6050ff0e5c848f74f38658` | إزالة تكرار تسمية حقل Attribute فوق القالب المشترك |
+| `3efb29e8e8005673729e010c261d0812c6e42fbf` | استثناء CAT-02 الضيق لعقدة القالب المشترك مع اختبار سماح/رفض |
+| `be9839206f132bb502cced8cab3d99172f6411e5` | تدقيق دليل الجداول ومقارنة نطاق PR #96 مع baseline الحالي |
+| `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
+| `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` | تصحيح تقرير quick-create وإثبات handlers الكاملة |
+| `95e20b4ef65c91dc15444acca20ac0b6f055f024` | تنسيق اختبار quick-add |
+
+
 ## 9. التحقق والقيود
 
 - **الدليل المطلوب لتشغيل CI الملغى [48199880244](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48199880244):** سجلات وظيفة Analyze وshards تُظهر `The operation was canceled` أثناء إعداد Flutter قبل خطوة Analyze أو `Run test shard`. سجل CI gate يطبع `QUALITY_RESULT: cancelled` و`TESTS_RESULT: cancelled` ثم `Quality job did not succeed: cancelled`. لذلك حالة gate `failure` نتيجة إلغاء الوظائف التابعة، وليست فشل اختبار أو فشل Analyze.
