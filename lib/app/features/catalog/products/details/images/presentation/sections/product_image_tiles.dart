@@ -54,7 +54,7 @@ class ColorImageGroup extends StatelessWidget {
                 for (var index = 0; index < images.length; index++)
                   SizedBox(
                     width: width,
-                    child: _ProductImageTile(
+                    child: ProductImageTile(
                       key: ValueKey(images[index].key),
                       image: images[index],
                       section: section,
@@ -124,10 +124,10 @@ class ProductImageTile extends StatefulWidget {
   final int? productColorId;
 
   @override
-  State<_ProductImageTile> createState() => _ProductImageTileState();
+  State<ProductImageTile> createState() => _ProductImageTileState();
 }
 
-class ProductImageTileState extends State<_ProductImageTile> {
+class _ProductImageTileState extends State<ProductImageTile> {
   late final TextEditingController _altText;
 
   @override
@@ -137,7 +137,7 @@ class ProductImageTileState extends State<_ProductImageTile> {
   }
 
   @override
-  void didUpdateWidget(covariant _ProductImageTile oldWidget) {
+  void didUpdateWidget(covariant ProductImageTile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.image.altText != widget.image.altText &&
         _altText.text != (widget.image.altText ?? '')) {
