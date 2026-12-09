@@ -7,8 +7,13 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 abstract final class ProductPreviewMapper {
   static const int totalProductSteps = 8;
 
-  static ProductStatus parseStatus(String? raw) => ProductStatus.values
-      .firstWhere((status) => status.name == raw, orElse: () => ProductStatus.draft);
+  static ProductStatus parseStatus(String? raw) {
+    final normalized = raw?.trim().toLowerCase();
+    return ProductStatus.values.firstWhere(
+      (status) => status.name == normalized,
+      orElse: () => ProductStatus.draft,
+    );
+  }
 
   static ProductPreviewData map({
     required IdentityPreviewSlice? identity,
