@@ -187,3 +187,11 @@
 - Chrome/browser runtime: `NOT_VERIFIED_RUNTIME`.
 - Supabase migrations: `NOT_APPLIED`.
 - لا يُعلن أي بند DONE قبل ظهور CI أخضر على SHA المقابل؛ سيبقى PR Draft إلى حين إغلاق المتبقي ومراجعة النتائج.
+
+
+## PR / CI hand-off — 2026-12-09
+
+- Draft PR: [#132](https://github.com/AhmadKabawa/my_accounting_software/pull/132), base `vscode`, head `feat/product-page-remaining`; لم يُدمج.
+- Head SHA عند فتح PR: `99a6b6bda3f99d6d7b18bda403a85229e9246790`.
+- Pull-request Flutter CI run [48196026197](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196026197) بدأ على SHA أعلاه؛ كانت الوظائف Analyze وshards 0–4 قيد التشغيل وآخر حالة مرصودة `in_progress`. تشغيل push على SHA نفسه أُلغي بسبب concurrency بعد بدء تشغيل PR؛ لا يُعد الإلغاء نجاحاً ولا فشلاً للاختبارات.
+- سيُعاد تشغيل CI تلقائياً على commit هذا التحديث الوثائقي. الحالة النهائية لهذا الفرع تبقى PARTIAL حتى تتوفر نتيجة CI خضراء على أحدث SHA، وتُراجع أي إخفاقات قبل تعديل الحالة.
