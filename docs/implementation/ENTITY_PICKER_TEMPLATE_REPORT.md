@@ -23,9 +23,7 @@
 الحالة: **PARTIAL**.
 
 - رأس `vscode` عند إنشاء الفرع: `8e1846bf53cc0afb036647ae66432007b4f52bab`.
-- آخر Push CI معروف على هذا الرأس: [Run 48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — `success`.
-- تشغيل Pull Request للـbaseline: [Run 48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — `success`.
-- لم تظهر في نتائج التشغيلين أعلاه إخفاقات shards 0 أو 3؛ ولا توجد سجلات فشل حديثة تدعم تشخيص سبب جذري. لذلك لا يُنسب سبب إلى إخفاقات `e8c8a38` القديمة.
+لم تُنسب إخفاقات CI التاريخية إلى سبب جذري من دون سجلات موثقة؛ لا يعتمد هذا التقرير على تشغيلات baseline قديمة لإثبات الحالة النهائية.
 
 ### مراجعة PR #96 وPR #130
 
@@ -77,17 +75,20 @@
   - `details/sizes/presentation/sections/sizes_group_picker.dart`: يستخدم `LookupSinglePickerField`.
   - `details/sizes/presentation/sections/sizes_selected_group_card.dart`: يستخدم `LookupPickerField` متعدد الاختيار.
 - لم يكتمل جرد جميع استعمالات `SearchableDropdown` و`AppDropdownMenu` و`AppLookupPicker` على مستوى features؛ لا أعتبر هذا البند DONE ولا أقدم قائمة مستهلكين شاملة من دون دليل كامل.
-- التشغيل الحالي [Run 48198574174](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198574174) على SHA `3efb29e8e8005673729e010c261d0812c6e42fbf` قيد التنفيذ، ولا يعد نجاحاً حتى اكتماله.
 
 ## 5. خيارات سمات المنتج
 
 الحالة: **PARTIAL** — أصبح العرض يستخدم قالب catalog العام، لكن المصدر والملكية بقيا في Product Attributes كما ينبغي.
 
 - `type_attributes_block.dart` يقرأ خيارات كل تعريف من `_section.options[definition.optionSetId]`؛ لا تُخلط هذه الصفوف مع `CatalogLookupKind`.
-- تعرض الخيارات عبر `CatalogEntityPickerCubitField<int>` و`CatalogEntityPickerCubit<int>` العامين، وهما مستقلان عن `CatalogLookupKind` وProducts domain.
+- تعرض الخيارات عبر `CatalogEntityPickerCubitField<int>` و`CatalogEntityPickerCubit<int>` العامين، وهما مستقلان عن `CatalogLookupKind` وProducts domain. الـCubit adapter يثبت `selectionMode=single`؛ يقبل قيمة مختارة واحدة كحد أقصى، بينما يبقى `CatalogEntityPickerField` المباشر هو واجهة الاختيار المتعدد.
 - مصدر البيانات يبقى مقيداً بـ`option_set_id` المحدد، وبـ`is_active=true` والترتيب `sort_order,name` في ProductAttributesSection. أضيف اختبار يثبت عزل الخيارات حسب option set واستبعاد غير النشطة.
 - لم يتغير `_section.update` أو payload أو حفظ `option_id` و`option_set_id`; لا migrations ولا تغييرات schema.
 - حالة هذا البند PARTIAL حتى يكتمل CI النهائي ومراجعة السلوك على التطبيق.
+
+### أثر استبدال الشرائح بمنتقٍ منسدل
+
+استُبدل `AppChipSelect` الذي كان يعرض جميع قيم option كشرائح ظاهرة بمنتقٍ منسدل مبني على `CatalogEntityPickerCubitField<int>`. هذا تغيير مرئي في تجربة الاستخدام: أصبحت القيم تظهر داخل قائمة الاختيار عند فتح الحقل بدلاً من استهلاك مساحة الصفحة كشرائح دائمة. لم يُغيّر هذا العمل سلوك الحفظ أو مصدر الخيارات أو نطاق `option_set_id` أو اختيار قيمة واحدة. أضيفت اختبارات widget لمصفوفة العرض 390/768/1366 مع RTL/LTR والفاتح/الداكن، ولحالات required بلا زر مسح، وreadOnly، والقائمة الطويلة. اقتراح مستقبلي فقط: يمكن دراسة عرض القوائم القصيرة (حتى 8 خيارات) كشرائح لتقليل النقرات؛ لم يُنفّذ ذلك ولم يتغير السلوك الحالي.
 
 ## 6. Wrappers القديمة
 
@@ -105,58 +106,11 @@
 - أضيف توثيق قالب الكتالوج العام و`CatalogEntityPickerCubitField` وخيارات السمات المقيدة بـ`option_set_id` في commit `954bc0a4c28f13f5cdc683cb8a6c4c6827049851`.
 
 ## 8. Commits على الفرع
-
-| Commit | المحتوى |
-|---|---|
-| `0c2c6f2dc634d90507877a6af15b792f5a9d5b75` | مفاتيح ترجمة عربية/إنجليزية للأنواع الثمانية |
-| `f31f4bc784d27c279a315ba920c581a3a26cff3d` | LookupFieldSpecs للأنواع الثمانية |
-| `808982498fafe84c35cd626a2b73e8b1368c1506` | تعطيل quick-add لغياب محررات كاملة |
-| `2b6a205443706d8791640d2cd7c010f5f647ff12` | اختبارات specs والقدرات وقيود quick-create |
-| `f5f93c5414ec7f0792a799563e2a1d8ee53a3c17` | تحديث اختبار اتساق quick-create |
-| `48e33e017e6af807e36a909c804d78fa487a1ebe` | توسيع حارس AppEntityPicker إلى كامل features |
-| `18bf4c833e9a3979051d691382b394dbd5318fb5` | توثيق نطاق options في حقل السمات دون تغيير الحفظ |
-| `30baaa8cb73156f3e3c8a83b976c23da6d0829a4` | تفعيل quick-add للأنواع الثمانية بعد إثبات وجود full editor handlers |
-| `1f6bc35681d234cfe8ef2e30f82af45022ba9732` | مفاتيح إجراء quick-add للأنواع الثمانية |
-| `ead151fe60a5787e1e3af8c6e9835621be2ce824` | ربط lookup specs بمحررات quick-add الكاملة |
-| `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
-| `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
-| `1c790ad5cb6b6e134532c05fc54cd5f06ab1a489` | إضافة قالب منتقي الكيانات العام بمستوى catalog |
-| `8d8a22c3fc1a99899f647c7cb6288e72f6b50440` | تحويل LookupPickerField لاستخدام القالب العام |
-| `4a81b2e7932a767a5ab6c8505a8d3ad20dab2bc7` | استخدام منتقي catalog العام لخيارات Attributes scoped |
-| `e71b62cf21bbf62edd02e97677cb1ff7b25bb094` | إضافة CatalogEntityPickerCubit المستقل عن CatalogLookupKind |
-| `73307cab0142c3bf3e5cad7ba38ec46a7ce73432` | إضافة adapter Stateful للقالب العام |
-| `e239216529c5b1c3ce52d34f9d67f241a457d5d0` | ربط حقول Attributes بالـCubit العام |
-| `4c3c27b390df723b0a70af3f60205bda4a31825f` | تحديث حارس AppEntityPicker لملكية catalog العامة |
-| `f1964ee18ca8ac70503f8719a20765c433ecae3e` | اختبار Cubit العام |
-| `1bb063368032cea6b29521facb2176091d9d23b3` | انتظار إغلاق Cubit في الاختبارات |
-| `954bc0a4c28f13f5cdc683cb8a6c4c6827049851` | توثيق القالب العام وخيارات Attributes |
-| `af57807ce2cdc42dbab245a79fea96e44cc22d61` | اختبار عزل خيارات Attributes حسب `option_set_id` |
-| `5eb10aa1c6c8f25e2e6050ff0e5c848f74f38658` | إزالة تكرار تسمية حقل Attribute فوق القالب المشترك |
-| `3efb29e8e8005673729e010c261d0812c6e42fbf` | استثناء CAT-02 الضيق لعقدة القالب المشترك مع اختبار سماح/رفض |
-| `be9839206f132bb502cced8cab3d99172f6411e5` | تدقيق دليل الجداول ومقارنة نطاق PR #96 مع baseline الحالي |
-| `d6c35b1b40b447de84f1a9cfd3f6b051d847ff6d` | اختبار وجود محررات quick-add للأنواع الثمانية |
-| `cfee9d36a0b25aaafb4f66be9df231a07c9827dd` | تصحيح تقرير quick-create وإثبات handlers الكاملة |
-| `95e20b4ef65c91dc15444acca20ac0b6f055f024` | تنسيق اختبار quick-add |
-| `30baaa8cb73156f3e3c8a83b976c23da6d0829a4` | تفعيل quick-add للأنواع الثمانية بعد إثبات وجود full editor handlers |
-| `1f6bc35681d234cfe8ef2e30f82af45022ba9732` | مفاتيح إجراء quick-add للأنواع الثمانية |
-| `ead151fe60a5787e1e3af8c6e9835621be2ce824` | ربط lookup specs بمحررات quick-add الكاملة |
-| `748a456b4de56e52ea965e5f6cceea0466086070` | إبقاء sizeGroups/sizes وحدهما بلا quick-create في اختبار الاتساق |
-| `8ba1ce8471decc6f4a1d742f2736758b5a126f0e` | تحديث اختبار منسق quick-add |
-
 ## 9. التحقق والقيود
 
-- CI baseline على `vscode`: [48183927823](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183927823) — نجاح قبل تغييرات هذا الفرع.
-- CI PR baseline: [48183275329](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48183275329) — نجاح قبل تغييرات هذا الفرع.
-- التشغيل السابق [48192166065](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48192166065) على SHA `3665bd086aa2359559d3d137fd6d66e67e298078` — `success`: Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان skipped. هذا يثبت CI على الرأس السابق فقط.
-- التشغيل [48196053760](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196053760) بدأ على SHA `af57807ce2cdc42dbab245a79fea96e44cc22d61`، ثم أُلغي أثناء دفع commit لاحق؛ لا يُحتسب نتيجة نجاح أو فشل للاختبارات.
-- كشف Analyze في [48196205744](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196205744) نقص import لـ`AppKey` على SHA `495767430e9b4877a8464431ab3f94c3fb0789e1`؛ أُصلح في commit `e16bd5afed59ff7ce1d41094401226be9b96b1f9`.
-- التشغيل [48196569605](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48196569605) على SHA `a3638853b3ca658daaea5c2e986f01e774bb0e51` كشف فشل CAT-02 في shard 0: الاختبار منع استيراد عقدة القالب المشتركة من مستهلكي details. Analyze وأربعة shards نجحت، وshard 0 فشل؛ لا يُعد التشغيل نجاحاً.
-- أُصلح حد CAT-02 في commit `3efb29e8e8005673729e010c261d0812c6e42fbf` باستثناء مستهلكين محددين فقط، مع اختبار إيجابي وسلبي.
-- **CI النهائي على رأس الفرع `a1739579d122d433eff2885ab67d71625fd4f4cf`:** [Run 48198825630](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198825630) — `success`. Analyze وshards 0–4 وCI gate كلها SUCCESS؛ targeted test job كان `skipped` وفق إعداد الـworkflow. هذا التشغيل على نفس SHA الحالي للفرع وPR #131.
-- التشغيل [48198666815](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48198666815) كان على synthetic merge SHA أقدم؛ لا يحل محل نتيجة الرأس النهائي.
-- لم تُشغّل Flutter محلياً.
-- لم يتم فحص قاعدة البيانات الحية أو تنفيذ migrations.
-- لا يوجد تحقق Chrome/runtime.
-- تم توسيع نطاق الملكية بموافقة المستخدم لنقل واجهة الاختيار المشتركة وإضافة Cubit عام وخدمة اختيار محلية. لم تُنقل orchestration الخاصة بـCatalogLookup إلى shared لأن اعتمادها على Products domain حقيقي.
-- **تحديث الحالة بعد CI النهائي:** اجتاز الرأس `a1739579d122d433eff2885ab67d71625fd4f4cf` Analyze وshards 0–4 وCI gate. تبقى مراجعة runtime على التطبيق غير متحققة، كما أن جرد جميع استعمالات `SearchableDropdown` و`AppDropdownMenu` و`AppLookupPicker` على مستوى جميع features غير مكتمل؛ لذلك تبقى البنود المرتبطة بهذين الأمرين `PARTIAL`.
-- ملفات wrapper القديمة غير موجودة في شجرة الفرع واختبار عدم وجود مستهلكين اجتاز؛ لم يتم حذف ملفات أخرى بناءً على بحث غير مكتمل.
+- **الدليل المطلوب لتشغيل CI الملغى [48199880244](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48199880244):** سجلات وظيفة Analyze وshards تُظهر `The operation was canceled` أثناء إعداد Flutter قبل خطوة Analyze أو `Run test shard`. سجل CI gate يطبع `QUALITY_RESULT: cancelled` و`TESTS_RESULT: cancelled` ثم `Quality job did not succeed: cancelled`. لذلك حالة gate `failure` نتيجة إلغاء الوظائف التابعة، وليست فشل اختبار أو فشل Analyze.
+- لم يُشغّل Flutter محلياً في بيئة العمل هذه.
+- التحقق من قاعدة بيانات حية غير منفذ، ولم تُنفذ migrations أو تغييرات schema.
+- تحقق Chrome/runtime: `NOT_VERIFIED_RUNTIME`.
+- بعد تحديثات اختبارات widget وتوثيق عقد single-selection والمزامنة المطلوبة، لا يُعد أي تشغيل CI سابق دليلاً على الرأس النهائي. حالة الرأس النهائي تُسجل هنا فقط بعد اكتمال Analyze وshards 0–4 وCI gate على SHA واحد مطابق لرأس PR.
+- لا يُعلن `DONE` لأي بند قبل CI أخضر على رأس PR النهائي؛ البنود التي تعتمد على تشغيل التطبيق أو Chrome تبقى `NOT_VERIFIED_RUNTIME` حتى اختبارها فعلياً.
