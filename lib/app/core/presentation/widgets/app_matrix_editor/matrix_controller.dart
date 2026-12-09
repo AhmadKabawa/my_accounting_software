@@ -259,7 +259,8 @@ class MatrixController extends ChangeNotifier {
 
     bool allowed(MatrixCellValue current) => switch (overwrite) {
       MatrixOverwrite.emptyOnly => !current.isFilled,
-      MatrixOverwrite.skipManual => current.source != MatrixSource.manual,
+      MatrixOverwrite.skipManual =>
+          !(current.isFilled && current.source == MatrixSource.manual),
       MatrixOverwrite.all => true,
     };
 
