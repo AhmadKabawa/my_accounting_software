@@ -26,11 +26,20 @@ void main() {
           (tester) async {
             final hub = ProductPreviewHub();
             final snapshots = ProductPreviewSnapshotStore(hub);
+            hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
+            hub.publish(ColorsPreviewSlice([
+              {'key': 'id:7', 'id': 7, 'name': 'Navy'},
+            ]));
+            hub.publish(SizesPreviewSlice([
+              {'size_id': 10, 'name': 'Small', 'code': 'S'},
+            ]));
+            await pumpEventQueue();
             final scope = ProductDetailsScope(
               productId: 7,
-              readOnly: true,
-              canManage: false,
+              readOnly: false,
+              canManage: true,
               registry: ProductDraftRegistry(),
+              previewHub: hub,
             );
             final cubit = VariantsSectionCubit(
               productId: 7,
@@ -39,6 +48,9 @@ void main() {
               previewSnapshots: snapshots,
             );
             await cubit.load();
+            cubit.selectColorForNew('id:7');
+            cubit.selectSizeForNew(10);
+            expect(cubit.addSelectedVariant(), isTrue);
             scope.ensure(ProductSectionKey.variants, () => cubit);
 
             setScreenSize(tester, Size(width, 900));
@@ -61,7 +73,7 @@ void main() {
               ),
             );
 
-            expect(find.text('No variants have been added yet.'), findsOneWidget);
+            expect(find.text('TS01-X-S'), findsWidgets);
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(const SizedBox.shrink());
