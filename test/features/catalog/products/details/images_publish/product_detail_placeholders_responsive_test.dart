@@ -59,6 +59,8 @@ void main() {
             expect(find.byType(ReviewBlock), findsOneWidget);
             expect(find.byType(AppImageUploadField), findsNothing);
             expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump();
             await snapshots.close();
             await hub.close();
             },
@@ -119,6 +121,8 @@ void main() {
     expect(find.byType(AppImageUploadField), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
     await snapshots.close();
     await hub.close();
   });
