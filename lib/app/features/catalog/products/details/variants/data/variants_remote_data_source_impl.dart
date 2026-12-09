@@ -1,8 +1,8 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import '../domain/product_variant_record.dart';
 import 'variants_remote_data_source.dart';
+import 'variants_endpoints.dart';
 
 class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
   const VariantsRemoteDataSourceImpl(this._api);
@@ -11,7 +11,7 @@ class VariantsRemoteDataSourceImpl implements VariantsRemoteDataSource {
   @override
   Future<ApiResult<List<ProductVariantRecord>>> load(int productId) =>
       _api.get<List<ProductVariantRecord>>(
-        AppEndpoint('/rest/v1/product_variants'),
+        VariantsEndpoints.productVariants,
         queryParameters: {
           'select': 'id,product_color_id,size_id,unit_id,variant_name,sku,is_active,is_default',
           'product_id': 'eq.$productId',
