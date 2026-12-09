@@ -1,0 +1,77 @@
+import 'package:equatable/equatable.dart';
+
+class VariantDraft extends Equatable {
+  const VariantDraft({
+    this.id,
+    this.tempId,
+    this.productColorId,
+    this.productColorTempId,
+    this.sizeId,
+    this.unitId,
+    this.variantName = '',
+    required this.sku,
+    this.isSkuManual = false,
+    this.isActive = true,
+    this.isDefault = false,
+    this.isProtected = false,
+  });
+  final int? id;
+  final String? tempId;
+  final int? productColorId;
+  final String? productColorTempId;
+  final int? sizeId;
+  final int? unitId;
+  final String variantName;
+  final String sku;
+  final bool isSkuManual;
+  final bool isActive;
+  final bool isDefault;
+  final bool isProtected;
+  String get key => id == null ? 'temp:$tempId' : 'id:$id';
+  bool get isPersisted => id != null;
+
+  VariantDraft copyWith({
+    int? id, bool clearId = false,
+    String? tempId, bool clearTempId = false,
+    int? productColorId, bool clearProductColorId = false,
+    String? productColorTempId, bool clearProductColorTempId = false,
+    int? sizeId, bool clearSizeId = false,
+    int? unitId, String? variantName, String? sku,
+    bool? isSkuManual, bool? isActive, bool? isDefault, bool? isProtected,
+  }) => VariantDraft(
+    id: clearId ? null : id ?? this.id,
+    tempId: clearTempId ? null : tempId ?? this.tempId,
+    productColorId: clearProductColorId ? null : productColorId ?? this.productColorId,
+    productColorTempId: clearProductColorTempId ? null : productColorTempId ?? this.productColorTempId,
+    sizeId: clearSizeId ? null : sizeId ?? this.sizeId,
+    unitId: unitId ?? this.unitId,
+    variantName: variantName ?? this.variantName,
+    sku: sku ?? this.sku,
+    isSkuManual: isSkuManual ?? this.isSkuManual,
+    isActive: isActive ?? this.isActive,
+    isDefault: isDefault ?? this.isDefault,
+    isProtected: isProtected ?? this.isProtected,
+  );
+
+  @override
+  List<Object?> get props => [id, tempId, productColorId, productColorTempId, sizeId, unitId, variantName, sku, isSkuManual, isActive, isDefault, isProtected];
+}
+
+class VariantColorOption extends Equatable {
+  const VariantColorOption({required this.key, required this.name, this.id, this.tempId});
+  final String key;
+  final String name;
+  final int? id;
+  final String? tempId;
+  @override
+  List<Object?> get props => [key, name, id, tempId];
+}
+
+class VariantSizeOption extends Equatable {
+  const VariantSizeOption({required this.id, required this.name, this.code});
+  final int id;
+  final String name;
+  final String? code;
+  @override
+  List<Object?> get props => [id, name, code];
+}
