@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/mapper/product_preview_mapper.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/mapper/product_preview_image_url.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart';
 
@@ -144,7 +145,7 @@ void main() {
     });
 
     test('does not accept unsafe storage paths or unsupported URL schemes', () {
-      expect(ProductPreviewMapper.publicImageUrl('../secret.jpg'), isNull);
+      expect(ProductPreviewImageUrl.resolve('../secret.jpg'), isNull);
       expect(ProductPreviewMapper.publicImageUrl('file:///tmp/image.jpg'), isNull);
       expect(
         ProductPreviewMapper.publicImageUrl('https://images.example.test/a.jpg'),
