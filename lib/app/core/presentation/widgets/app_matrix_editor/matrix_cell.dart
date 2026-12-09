@@ -190,7 +190,7 @@ class _MatrixCellState extends State<MatrixCell> {
                       padding: EdgeInsetsDirectional.only(
                         start: context.ui.spacing.xs,
                       ),
-                      child: AppIcon(sourceIcon!),
+                      child: AppIcon(sourceIcon),
                     ),
                   ),
               ],
