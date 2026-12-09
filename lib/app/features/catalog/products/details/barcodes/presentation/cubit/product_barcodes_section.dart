@@ -85,9 +85,32 @@ class ProductBarcodeEntry {
 }
 
 class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
-  ProductBarcodesSection({required this.productId, required this.api});
+  ProductBarcodesSection({
+    required this.productId,
+    required this.api,
+    ProductPreviewHub? previewHub,
+  }) : _previewHub = previewHub;
+
   final int productId;
   final IApiClient api;
+  final ProductPreviewHub? _previewHub;
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    _previewHub?.publish(
+      BarcodesPreviewSlice([
+        for (final entry in entries)
+          {
+            'variant_id': entry.variantId,
+            'barcode': entry.barcode,
+            'source': entry.source,
+            'is_primary': entry.isPrimary,
+            'is_active': entry.isActive,
+          },
+      ]),
+    );
+  }
   bool loading = true;
   bool failed = false;
   List<ProductBarcodeVariant> variants = const [];
