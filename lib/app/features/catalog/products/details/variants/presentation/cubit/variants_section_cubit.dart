@@ -217,9 +217,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   void setDefault(String rowKey, bool value) {
     final row = _findRow(rowKey);
     if (row == null || row.isProtected || _scope.readOnly) return;
+    if (value && state.rows.any((current) => current.key != rowKey && current.isProtected && current.isDefault)) return;
     _mutate([
       for (final current in state.rows)
-        current.copyWith(isDefault: current.key == rowKey ? value : (value ? false : current.isDefault)),
+        current.isProtected
+            ? current
+            : current.copyWith(isDefault: current.key == rowKey ? value : (value ? false : current.isDefault)),
     ]);
   }
 
@@ -349,6 +352,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       clearTempId: variantId != null,
       productColorId: colorId,
       clearProductColorTempId: colorId != null,
+      isProtected: variantId != null ? true : row.isProtected,
     );
   }
 
@@ -362,7 +366,6 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
 
   @override
   void discard() {
-    _revision++;
     emit(state.copyWith(rows: _baseline));
     _publish();
   }

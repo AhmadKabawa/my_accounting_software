@@ -104,10 +104,10 @@ void main() {
     final payload = cubit.buildPayload();
     final rows = payload['variants']! as List<Map<String, Object?>>;
     expect(rows, hasLength(1));
-    expect(rows.single.keys, containsAll([
+    expect(rows.single.keys.toSet(), {
       'temp_id', 'product_color_temp_id', 'size_id', 'sku',
       'variant_name', 'is_active', 'is_default',
-    ]));
+    });
     expect(rows.single, isNot(contains('variant_key')));
     expect(rows.single['product_color_temp_id'], 'color-a');
     expect(rows.single['size_id'], 10);

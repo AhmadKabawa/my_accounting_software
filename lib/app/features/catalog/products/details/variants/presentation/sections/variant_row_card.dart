@@ -57,7 +57,7 @@ class _VariantRowCardState extends State<VariantRowCard> {
             spacing: context.ui.spacing.sm,
             runSpacing: context.ui.spacing.xs,
             children: [
-              AppText.raw(row.variantName.trim().isEmpty ? row.sku : row.variantName, type: AppTextType.titleSmall),
+              Directionality(textDirection: TextDirection.ltr, child: AppText.raw(row.variantName.trim().isEmpty ? row.sku : row.variantName, type: AppTextType.titleSmall)),
               AppText(row.isActive ? ProductVariantsKeys.activeVariant : ProductVariantsKeys.inactiveVariant, type: AppTextType.bodySmall),
             ],
           ),
