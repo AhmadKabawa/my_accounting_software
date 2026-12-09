@@ -157,10 +157,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final sizeMatches = state.sizes.where((option) => option.id == state.selectedSizeId);
     final color = colorMatches.isEmpty ? null : colorMatches.first;
     final size = sizeMatches.isEmpty ? null : sizeMatches.first;
+    final colorId = color?.id;
+    final colorTempId = colorId == null ? color?.tempId : null;
     final duplicate = state.rows.any((row) =>
       row.isActive &&
-      row.productColorId == color?.id &&
-      row.productColorTempId == color?.tempId &&
+      row.productColorId == colorId &&
+      row.productColorTempId == colorTempId &&
       row.sizeId == size?.id,
     );
     if (duplicate) return false;
