@@ -229,6 +229,14 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     for (final selection in selections) {
       final colorMatches = state.colors.where((option) => option.key == selection.colorKey);
       final color = colorMatches.isEmpty ? null : colorMatches.first;
+      if (selection.colorKey == null ? state.colors.isNotEmpty : color == null) {
+        continue;
+      }
+      if (selection.sizeId == null
+          ? state.sizes.isNotEmpty
+          : !state.sizes.any((option) => option.id == selection.sizeId)) {
+        continue;
+      }
       final colorId = color?.id;
       final colorTempId = colorId == null ? color?.tempId : null;
       bool matches(VariantDraft row) =>
