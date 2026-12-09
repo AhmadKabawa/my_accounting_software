@@ -464,10 +464,19 @@ class BarcodesPreviewSlice extends ProductPreviewSlice {
 }
 
 class StepStatusSlice extends ProductPreviewSlice {
-  const StepStatusSlice(this.step, this.isComplete, this.missingCount);
+  const StepStatusSlice(
+    this.step,
+    this.isComplete,
+    this.missingCount, {
+    this.source,
+  });
   final int step;
   final bool isComplete;
   final int missingCount;
+
+  /// Stable producer identity for aggregation (for example p9, p10, or p11).
+  /// Null preserves compatibility with existing publishers until they migrate.
+  final String? source;
 }
 
 class ReviewPreviewSlice extends ProductPreviewSlice {

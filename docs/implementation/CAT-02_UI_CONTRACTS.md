@@ -255,3 +255,39 @@ Component `sort_order` is assigned monotonically across all parts of a product c
 - P6 publishes `SizesPreviewSlice` with the exact `size_id`, `name`, `code`, `group_id`, `group_name`, and `sort_order` keys, and publishes `StepStatusSlice(4, selectedSizeIds.isNotEmpty, 0)` after load and every selection mutation.
 - Central size management already has the typed `CatalogSizeManagementSession` / `CatalogSizeManagementResult` contract. When that session is present, the CAT-07 systems → groups → sizes transitions use `push` so the product-details route remains mounted underneath and its dirty section state is retained. Ordinary CAT-07 navigation without a session continues to use `go`. The created group/size ID is returned through the session; P6 refreshes central options and selects only that created item.
 
+
+
+## P7 — VariantsPreviewSlice and B-57 variants section
+
+VariantsPreviewSlice.values[] is an immutable list of immutable row maps. Each row uses these exact keys:
+
+| Key | Type | Meaning |
+|---|---|---|
+| id | int? | Persisted product_variants.id; omitted for a new row |
+| temp_id | String? | Stable client ID for a new row; omitted for persisted rows |
+| product_color_id | int? | Persisted product-color relation; exact key consumed by P5 |
+| product_color_temp_id | String? | New product-color relation; exact key consumed by P5 |
+| size_id | int? | Selected central size ID |
+| variant_name | String? | User-facing variant name; matches B-57 |
+| sku | String | Current SKU value (generated or manually overridden) |
+| is_sku_manual | bool | Whether the current SKU is a user override |
+| is_active | bool | Variant lifecycle state |
+| is_default | bool | Whether this is the product's default variant |
+
+Rows represent actual persisted variants or explicit user-created rows only. A change to color/size previews updates the available choices; it must not silently create a Cartesian product or invent combinations. New rows are created only after the user explicitly selects the color/size pair. Missing SKU components use the existing generator's stable X token; never derive color codes from a name or ID.
+
+P5 and P6 consume the color identity keys above as a read-only removal-protection signal. P7 publishes this slice after load, every row mutation, and successful B-57 ID mapping.
+
+### P7 B-57 payload
+
+P7 owns the top-level variants section. Each item may contain only the documented B-57 fields: id or temp_id, product_color_id or product_color_temp_id, size_id, unit_id when supplied, sku, variant_name, is_active, is_default, and option_values only if a later approved UI owner supplies them. The client must not send variant_key; the database trigger owns it. B-57 upserts listed rows and does not physically delete omitted rows. Use is_active=false to stop a row.
+
+A row known to have stock movement is protected from changing its identifying color/size/SKU fields or being stopped. If the usage status cannot be established, the editor must fail closed rather than assume the row is unused. The documented backend contract does not yet identify a dedicated, catalog-readable usage endpoint; any missing reliable usage signal is recorded as a backend request rather than bypassed.
+
+### SKU color-code decision
+
+The current P5 publisher includes the reference colors.code as a component-level value in runtime maps, but the approved P5 table above does not guarantee that key. COLORS_GENERATED_CODE_REQUEST.md describes the existing colors.code as client-generated/editable and proposes a future server-generated immutable code; it does not define a composite product-color SKU token. Therefore P7 does not depend on that undocumented field: it uses the existing SKU generator's X token for the color part until a stable component-code and composite aggregation contract is approved. No name/ID-derived token is permitted.
+
+## StepStatusSlice producer identity
+
+StepStatusSlice adds an optional source string. Omitting it remains source-compatible with existing P4–P6 publishers. New publishers must use stable identifiers (p4, p5, p6, p7, p9, p10, p11) so P12 can retain the latest status per producer for step 7 without relying on event order. This does not change step, isComplete, or missingCount semantics.
