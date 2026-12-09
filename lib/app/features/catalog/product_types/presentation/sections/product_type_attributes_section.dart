@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -10,9 +9,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_data_table
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
-import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
-import 'package:accounting_software/app/features/catalog/attributes/presentation/dialogs/attribute_editor_launcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
@@ -22,6 +18,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attribute_picker.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
 
 class ProductTypeAttributesSection extends StatelessWidget {
@@ -40,13 +37,6 @@ class ProductTypeAttributesSection extends StatelessWidget {
     final options = state.attributeOptions
         .where((item) => !linkedIds.contains(item.id))
         .toList(growable: false);
-    final dataTypes = options
-        .map((item) => item.detail)
-        .whereType<String>()
-        .where((value) => value.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
     final cubit = context.read<ProductTypeDetailsCubit>();
     final optionState = state.optionState(ProductTypeDetailsSection.attributes);
     final sectionState = state.section(ProductTypeDetailsSection.attributes);
@@ -147,94 +137,12 @@ class ProductTypeAttributesSection extends StatelessWidget {
             ),
           if (canManage &&
               optionState.status == ProductTypeSectionStatus.loaded)
-            CatalogEntityPickerField<int>(
-              options: [
-                for (final item in options)
-                  AppEntityOption<int>(
-                    value: item.id,
-                    label: item.name,
-                    code: item.code,
-                    subtitle: item.detail,
-                    isActive: item.isActive,
-                    data: item,
-                  ),
-              ],
-              label: ProductTypesKeys.addAttribute.tr(context: context),
-              selected: const [],
-              clearable: false,
+            ProductTypeAttributePicker(
+              options: options,
+              cubit: cubit,
               enabled: !state.processing.contains('attribute-add'),
-              filters: [
-                if (dataTypes.isNotEmpty)
-                  AppEntityFilter<int>(
-                    id: 'data_type',
-                    label: ProductTypesKeys.dataType.tr(context: context),
-                    values: [
-                      for (final type in dataTypes)
-                        AppEntityFilterValue<int>(
-                          id: type,
-                          label: type,
-                          matches: (option) =>
-                              (option.data as ProductTypeLinkOption?)?.detail ==
-                              type,
-                        ),
-                    ],
-                  ),
-              ],
-              sorts: [
-                AppEntitySort<int>(
-                  id: 'name',
-                  label: ProductTypesKeys.attributes.tr(context: context),
-                  compare: (a, b) => a.label.compareTo(b.label),
-                ),
-                AppEntitySort<int>(
-                  id: 'code',
-                  label: ProductTypesKeys.codeLabel.tr(context: context),
-                  compare: (a, b) =>
-                      (a.code ?? '').compareTo(b.code ?? ''),
-                ),
-                AppEntitySort<int>(
-                  id: 'data_type',
-                  label: ProductTypesKeys.dataType.tr(context: context),
-                  compare: (a, b) =>
-                      (a.subtitle ?? '').compareTo(b.subtitle ?? ''),
-                ),
-              ],
-              quickAdd: AppEntityQuickAdd<int>(
-                label: ProductTypesKeys.quickAddAttribute.tr(context: context),
-                onAdd: (pickerContext, name) async {
-                  final id = await showAttributeQuickCreate(
-                    pickerContext,
-                    initialName: name,
-                  );
-                  if (id == null || !context.mounted) return null;
-                  await cubit.loadOptions(
-                    ProductTypeDetailsSection.attributes,
-                    force: true,
-                    showLoading: false,
-                  );
-                  if (!context.mounted) return null;
-                  final latest = cubit.state;
-                  if (latest is! ProductTypeDetailsLoaded) return null;
-                  for (final item in latest.attributeOptions) {
-                    if (item.id == id) {
-                      return AppEntityOption<int>(
-                        value: item.id,
-                        label: item.name,
-                        code: item.code,
-                        subtitle: item.detail,
-                        isActive: item.isActive,
-                        data: item,
-                      );
-                    }
-                  }
-                  return null;
-                },
-              ),
-              canQuickAdd: canManage,
-              onChanged: (ids) {
-                if (ids.isNotEmpty) cubit.addAttribute(attributeId: ids.first);
-              },
-            ),
+              onSelected: (id) => cubit.addAttribute(attributeId: id),
+            )
           if (optionState.status == ProductTypeSectionStatus.loaded &&
               options.isEmpty &&
               state.attributes.isEmpty)
