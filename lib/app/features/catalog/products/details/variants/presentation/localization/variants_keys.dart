@@ -30,8 +30,24 @@ enum ProductVariantsKeys implements AppKey {
   inactiveVariant(ar: 'متوقف', en: 'Inactive'),
   removeVariant(ar: 'إزالة المتغير', en: 'Remove variant'),
   protectedVariant(
-    ar: 'هذا المتغير محفوظ حالياً دون مصدر موثوق للتحقق من استخدامه.',
-    en: 'This saved variant is locked until its usage can be checked safely.',
+    ar: 'لون ومقاس المتغير المحفوظ ثابتان. يمكن إكمال الاسم أو وحدة البيع إذا كانا فارغين؛ وتغيير SKU يحتاج تأكيداً صريحاً.',
+    en: 'The saved variant color and size are fixed. A missing name or selling unit can be filled; changing its SKU requires explicit confirmation.',
+  ),
+  confirmSavedSkuEdit(
+    ar: 'تأكيد تعديل SKU المحفوظ',
+    en: 'Confirm saved SKU change',
+  ),
+  confirmSavedSkuMessage(
+    ar: 'سيتم تغيير SKU لمتغير محفوظ. سيُرسل التغيير عبر B-57، ويرفض الخادم أي قيمة مستخدمة مسبقاً.',
+    en: 'You are changing the SKU of a saved variant. B-57 will apply the change, and the server will reject any SKU already in use.',
+  ),
+  confirmSavedSkuImpact(
+    ar: 'قد تتأثر الملصقات أو الأنظمة الخارجية التي تعتمد على SKU الحالي.',
+    en: 'Labels or external systems that rely on the current SKU may be affected.',
+  ),
+  confirmSavedSkuAction(
+    ar: 'السماح بتعديل SKU',
+    en: 'Allow SKU change',
   ),
   noVariants(ar: 'لم تتم إضافة متغيرات بعد.', en: 'No variants have been added yet.'),
   noColors(ar: 'لا توجد ألوان منتج محددة.', en: 'No product colors are selected.'),
