@@ -70,8 +70,8 @@ abstract final class ProductPreviewMapper {
         if (componentLabels.isNotEmpty) {
           summaries.add(
             partName == null || partName.isEmpty
-                ? componentLabels.join('، ')
-                : "$partName: ${componentLabels.join('، ')}",
+                ? componentLabels.join(', ')
+                : "$partName: ${componentLabels.join(', ')}",
           );
         }
       }
