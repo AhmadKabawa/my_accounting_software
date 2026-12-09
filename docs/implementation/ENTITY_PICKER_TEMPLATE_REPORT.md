@@ -139,11 +139,19 @@
 | `95e20b4ef65c91dc15444acca20ac0b6f055f024` | تنسيق اختبار quick-add |
 
 
+## 8.1 مزامنة vscode بعد PR #132
+
+- دُمج رأس `vscode` عند `58284690ef180b9a884b01f0adfcbb4154b3ecb7` داخل فرع القالب بدمج Git حقيقي (merge commit، دون rebase أو force-push).
+- Merge commit: `6300197a0fb3ab1c428c73348c6222b8382ef12f`، والأب الأول هو رأس القالب السابق `e10a5962b168afab5fbd6ac8f2d7344001a57c1d` والأب الثاني رأس vscode أعلاه.
+- حُفظت تغييرات #132 كما هي في SKU والباركود والوصف واختباراتها. ملفات التغييرات المدمجة: `docs/audits/ENTITY_PICKER_CONSUMERS_AUDIT.md`, `docs/implementation/PRODUCT_PAGE_FINAL_REPORT.md`, `lib/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart`, `test/features/catalog/products/details/barcodes/barcode_variant_card_responsive_test.dart`, `test/features/catalog/products/details/description/product_description_block_test.dart`, `test/features/catalog/products/details/images_publish/product_detail_placeholders_responsive_test.dart`, `test/features/catalog/products/details/shell/product_details_shell_responsive_test.dart`, `test/features/catalog/products/details/variants/sku_generator_test.dart`.
+- حُفظ حذف upstream للملف `supabase/migrations/20261208000000_cat02_product_description.sql` كما هو، بناءً على موافقة المستخدم الصريحة على إدخال تغييرات #132 المتعارضة مع الحظر السابق. لم تُنشأ migration جديدة أو تُنفذ على قاعدة بيانات.
+- لا توجد ملفات مشتركة بين تغييرات #132 وملفات تغييرات القالب؛ لذلك لم يلزم حل تعارض نصي يدوي. لم يتغير أي ملف آخر من المسارات المحمية خارج تغييرات #132 الواردة أعلاه.
+
 ## 9. التحقق والقيود
 
 - **الدليل المطلوب لتشغيل CI الملغى [48199880244](https://github.com/AhmadKabawa/my_accounting_software/actions/runs/48199880244):** سجلات وظيفة Analyze وshards تُظهر `The operation was canceled` أثناء إعداد Flutter قبل خطوة Analyze أو `Run test shard`. سجل CI gate يطبع `QUALITY_RESULT: cancelled` و`TESTS_RESULT: cancelled` ثم `Quality job did not succeed: cancelled`. لذلك حالة gate `failure` نتيجة إلغاء الوظائف التابعة، وليست فشل اختبار أو فشل Analyze.
 - لم يُشغّل Flutter محلياً في بيئة العمل هذه.
 - التحقق من قاعدة بيانات حية غير منفذ، ولم تُنفذ migrations أو تغييرات schema.
 - تحقق Chrome/runtime: `NOT_VERIFIED_RUNTIME`.
-- بعد تحديثات اختبارات widget وتوثيق عقد single-selection والمزامنة المطلوبة، لا يُعد أي تشغيل CI سابق دليلاً على الرأس النهائي. حالة الرأس النهائي تُسجل هنا فقط بعد اكتمال Analyze وshards 0–4 وCI gate على SHA واحد مطابق لرأس PR.
+- رأس المزامنة الحالي `6300197a0fb3ab1c428c73348c6222b8382ef12f`. تشغيل CI بدأ على هذا الرأس؛ لا يُعد التشغيل السابق على `e10a5962b168afab5fbd6ac8f2d7344001a57c1d` دليلاً على الرأس المدمج. تُسجل نتيجة CI النهائية فقط بعد اكتمال Analyze وshards 0–4 وCI gate على SHA واحد مطابق لرأس PR.
 - لا يُعلن `DONE` لأي بند قبل CI أخضر على رأس PR النهائي؛ البنود التي تعتمد على تشغيل التطبيق أو Chrome تبقى `NOT_VERIFIED_RUNTIME` حتى اختبارها فعلياً.
