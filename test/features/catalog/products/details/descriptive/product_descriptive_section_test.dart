@@ -53,10 +53,10 @@ void main() {
         {'material_id': 7, 'percentage': 40, 'is_primary': false},
       ],
       '/rest/v1/product_fabrics': [
-        {'fabric_type_id': 8, 'is_primary': true, 'notes': null},
+        {'fabric_type_id': 8, 'is_primary': true, 'notes': 'Rib knit'},
       ],
       '/rest/v1/product_care_instructions': [
-        {'care_instruction_id': 9, 'sort_order': 0, 'notes': null},
+        {'care_instruction_id': 9, 'sort_order': 4, 'notes': 'Wash cold'},
       ],
     });
     final section = ProductDescriptiveSection(productId: 91, api: api);
@@ -74,6 +74,17 @@ void main() {
     expect(section.idsFor(CatalogLookupKind.careInstructions), [9]);
     expect(section.primaryMaterials, {6});
     expect(section.primaryFabrics, {8});
+    final descriptive = section.buildPayload()['descriptive'] as Map;
+    expect(descriptive['fabrics'], [
+      {'fabric_type_id': 8, 'is_primary': true, 'notes': 'Rib knit'},
+    ]);
+    expect(descriptive['care_instructions'], [
+      {
+        'care_instruction_id': 9,
+        'sort_order': 4,
+        'notes': 'Wash cold',
+      },
+    ]);
     expect(api.requests, hasLength(8));
     expect(
       api.requests.every((request) => request.query['product_id'] == 'eq.91'),
