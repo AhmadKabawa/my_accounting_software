@@ -9,6 +9,73 @@ import '../../../../../helpers/localized_app.dart';
 void main() {
   setUp(() => useTranslations(const Locale('en')));
 
+  testWidgets('preview axis changes rebuild the matrix', (tester) async {
+    var colors = const [
+      VariantColorOption(key: 'id:7', name: 'Navy', id: 7),
+      VariantColorOption(key: 'id:8', name: 'Olive', id: 8),
+    ];
+    const sizes = [
+      VariantSizeOption(id: 10, name: 'Small', code: 'S'),
+      VariantSizeOption(id: 20, name: 'Medium', code: 'M'),
+    ];
+
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) => Column(
+            children: [
+              TextButton(
+                onPressed: () => setState(() => colors = [colors.first]),
+                child: const Text('Remove color'),
+              ),
+              Expanded(
+                child: VariantMatrixPanel(
+                  colors: colors,
+                  sizes: sizes,
+                  rows: const [],
+                  modelCode: 'TS01',
+                  units: const [VariantUnitRecord(id: 1, name: 'Piece')],
+                  selectedUnitId: null,
+                  enabled: true,
+                  onUnitChanged: (_) {},
+                  onSelectionChanged: (_) {},
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ));
+
+    expect(find.byType(MatrixCell), findsNWidgets(4));
+    await tester.tap(find.text('Remove color'));
+    await tester.pump();
+    expect(find.byType(MatrixCell), findsNWidgets(2));
+  });
+
+  testWidgets('empty axes show no-color and no-size combinations', (tester) async {
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Scaffold(
+        body: VariantMatrixPanel(
+          colors: const [],
+          sizes: const [],
+          rows: const [],
+          modelCode: 'TS01',
+          units: const [VariantUnitRecord(id: 1, name: 'Piece')],
+          selectedUnitId: null,
+          enabled: true,
+          onUnitChanged: (_) {},
+          onSelectionChanged: (_) {},
+        ),
+      ),
+    ));
+
+    expect(find.text('No color'), findsOneWidget);
+    expect(find.text('No size'), findsOneWidget);
+  });
+
   testWidgets('existing combinations are locked and enabling a cell generates its SKU', (tester) async {
     final changes = <List<({String? colorKey, int? sizeId, String sku})>>[];
     final saved = VariantDraft(
