@@ -63,17 +63,12 @@ class _VariantsContentState extends State<_VariantsContent> {
   Widget build(BuildContext context) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
     bloc: widget.cubit,
     builder: (context, state) {
-      if (state.status == VariantsLoadStatus.initial || state.status == VariantsLoadStatus.loading) {
-        return const Center(child: AppLoadingIndicator());
-      }
+      if (state.status == VariantsLoadStatus.initial || state.status == VariantsLoadStatus.loading) return const Center(child: AppLoadingIndicator());
       if (state.status == VariantsLoadStatus.error) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InlineBanner(
-              messageKey: state.failure?.messageKey ?? ProductVariantsKeys.loadFailed,
-              variant: InlineBannerVariant.error,
-            ),
+            InlineBanner(messageKey: state.failure?.messageKey ?? ProductVariantsKeys.loadFailed, variant: InlineBannerVariant.error),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: AppButton(ProductVariantsKeys.retry, onPressed: widget.cubit.load, variant: AppButtonVariant.secondary),
@@ -89,8 +84,7 @@ class _VariantsContentState extends State<_VariantsContent> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText(ProductVariantsKeys.variantsDescription, type: AppTextType.bodyMedium),
-          if (canManage)
-            VariantCreatePanel(state: state, cubit: widget.cubit, enabled: canManage),
+          if (canManage) VariantCreatePanel(state: state, cubit: widget.cubit, enabled: canManage),
           AppDataView<VariantDraft>(
             rows: rows,
             rowId: (row) => row.key,
@@ -105,65 +99,47 @@ class _VariantsContentState extends State<_VariantsContent> {
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.manualSku,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
-                ),
+                cellBuilder: (context, row) => Directionality(textDirection: TextDirection.ltr, child: AppText.raw(row.sku, type: AppTextType.bodyMedium)),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.chooseColor,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => _colorName(state, row) == null
-                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall)
-                    : AppText.raw(_colorName(state, row)!, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => _colorName(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_colorName(state, row)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.chooseSize,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => _sizeName(state, row) == null
-                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall)
-                    : AppText.raw(_sizeName(state, row)!, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => _sizeName(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_sizeName(state, row)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.chooseUnit,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => _unitLabel(state, row) == null
-                    ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall)
-                    : AppText.raw(_unitLabel(state, row)!, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => _unitLabel(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_unitLabel(state, row)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.manualOverride,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(
-                  row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku,
-                  type: AppTextType.bodySmall,
-                ),
+                cellBuilder: (context, row) => AppText(row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.defaultVariant,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(
-                  row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected,
-                  type: AppTextType.bodySmall,
-                ),
+                cellBuilder: (context, row) => AppText(row.isDefault ? ProductVariantsKeys.defaultVariant : ProductVariantsKeys.notSelected, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.activeVariant,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(
-                  row.isActive ? ProductVariantsKeys.activeVariant : ProductVariantsKeys.inactiveVariant,
-                  type: AppTextType.bodySmall,
-                ),
+                cellBuilder: (context, row) => AppText(row.isActive ? ProductVariantsKeys.activeVariant : ProductVariantsKeys.inactiveVariant, type: AppTextType.bodySmall),
               ),
             ],
-            cardBuilder: (context, row) => VariantRowCard(
-              key: ValueKey(row.key),
-              row: row,
-              state: state,
-              cubit: widget.cubit,
-              readOnly: !canManage,
+            cardBuilder: (context, row) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Directionality(textDirection: TextDirection.ltr, child: AppText.raw(row.sku, type: AppTextType.bodyMedium)),
+                AppText.raw('${_colorName(state, row) ?? ''} · ${_sizeName(state, row) ?? ''} · ${_unitLabel(state, row) ?? ''}', type: AppTextType.bodySmall),
+              ],
             ),
-            onRowActivated: isMobile ? null : (row) => setState(() => _editingRowKey = row.key),
+            onRowActivated: (row) => setState(() => _editingRowKey = row.key),
             emptyState: const AppEmptyState(
               icon: AppIcons.products,
               titleKey: ProductVariantsKeys.noVariants,
@@ -171,7 +147,7 @@ class _VariantsContentState extends State<_VariantsContent> {
               compact: true,
             ),
           ),
-          if (!isMobile && _editingRowKey != null)
+          if (_editingRowKey != null)
             for (final row in rows)
               if (row.key == _editingRowKey)
                 VariantRowCard(
