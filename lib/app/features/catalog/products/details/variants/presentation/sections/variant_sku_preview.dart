@@ -82,6 +82,7 @@ class _VariantsContentState extends State<_VariantsContent> {
         children: [
           AppText(ProductVariantsKeys.variantsDescription, type: AppTextType.bodyMedium),
           VariantMatrixPanel(
+            productId: widget.cubit.productId,
             colors: state.colors,
             sizes: state.sizes,
             rows: rows,
