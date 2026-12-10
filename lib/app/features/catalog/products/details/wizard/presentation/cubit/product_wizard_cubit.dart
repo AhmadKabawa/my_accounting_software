@@ -112,7 +112,9 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
         ? null
         : (primaryId != null && ids.contains(primaryId)
               ? primaryId
-              : ids.first);
+              : ids.length == 1
+              ? ids.first
+              : null);
     emit(
       state.copyWith(
         categoryIds: ids,
@@ -127,8 +129,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
 
   void setPrimaryCategory(int? id) {
     if (id != null && !state.categoryIds.contains(id)) return;
-    final resolved =
-        id ?? (state.categoryIds.isEmpty ? null : state.categoryIds.first);
+    final resolved = id;
     emit(
       state.copyWith(
         primaryCategoryId: resolved,
