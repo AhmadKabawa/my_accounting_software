@@ -121,7 +121,12 @@ void main() {
       ),
     );
 
-    expect(find.text('123456789012345678901234567890'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Text && widget.data == '123456789012345678901234567890',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
