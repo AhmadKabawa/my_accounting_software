@@ -8,8 +8,8 @@ abstract final class BarcodeFormat {
   static const code128 = 'CODE128';
   static const code39 = 'CODE39';
 
-  static final _digits = RegExp(r'^\\d+$');
-  static final _code39 = RegExp(r'^[0-9A-Z\\-.$/+% ]+$');
+  static final _digits = RegExp(r'^\d+$');
+  static final _code39 = RegExp(r'^[0-9A-Z\-.$/+% ]+$');
 
   /// Detects fixed-length GTIN formats first, then Code 39's unambiguous
   /// uppercase alphabet. Ambiguous/general input falls back to Code 128.
