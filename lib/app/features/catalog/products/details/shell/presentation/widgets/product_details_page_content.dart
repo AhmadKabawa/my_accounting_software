@@ -240,6 +240,6 @@ class ProductDetailsPageContent extends StatelessWidget {
 
   Widget _mobileBody(BuildContext context, Widget blockList) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [blockList, previewColumnBuilder(isDesktop: false)],
+    children: [previewColumnBuilder(isDesktop: false), blockList],
   );
 }
