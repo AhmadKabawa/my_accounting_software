@@ -60,6 +60,7 @@ void main() {
       direction: TextDirection.ltr,
       home: Scaffold(
         body: VariantMatrixPanel(
+          productId: 7,
           colors: const [],
           sizes: const [],
           rows: const [],
@@ -92,6 +93,7 @@ void main() {
       home: Scaffold(
         body: SingleChildScrollView(
           child: VariantMatrixPanel(
+            productId: 7,
             colors: const [
               VariantColorOption(key: 'id:7', name: 'Navy', id: 7),
               VariantColorOption(key: 'id:8', name: 'Olive', id: 8),
