@@ -1711,7 +1711,7 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 
 - `public.products.model_code` is `varchar(100)`; no model-code-specific trigger or unique index existed before the CAT-02 generation migration.
 - Pre-migration dataset: 5 product rows, 3 populated model codes and 2 NULL; zero empty/whitespace-only values and zero duplicate non-NULL codes.
-- `public.brands` has no dedicated code column; the generator therefore uses normalized uppercase `brands.slug` as prefix and `GEN` when brand_id is NULL.
+- `public.brands` has no dedicated code column; its `brands_slug_key` unique index guarantees a unique slug, so the generator uses normalized uppercase `brands.slug` as prefix and `GEN` when brand_id is NULL.
 - The counter table is `erp.product_model_code_counters`; allocation uses atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`; preview does not reserve.
 - A partial unique index enforces global uniqueness for non-NULL `model_code`; blank strings are normalized to NULL at create/update.
 - The public draft-create and B-42 save RPC signatures remain unchanged. The functions themselves remain `SECURITY INVOKER`; the isolated counter/preview helpers are `SECURITY DEFINER`, enforce `catalog.manage`, and use an empty search path. Allocation runs in the same transaction and retries only collisions on `ux_products_model_code`.
