@@ -7,6 +7,42 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 
+/// One lifecycle-to-presentation mapping shared by the header and review tab.
+class ProductStatusPresentation {
+  const ProductStatusPresentation({
+    required this.label,
+    required this.tone,
+    required this.icon,
+  });
+
+  final AppKey label;
+  final AppBadgeTone tone;
+  final AppIconData icon;
+
+  static ProductStatusPresentation fromStatus(String status) => switch (status) {
+    'draft' => ProductStatusPresentation(
+      label: ProductDetailsShellKeys.statusDraft,
+      tone: AppBadgeTone.warning,
+      icon: AppIcons.warning,
+    ),
+    'published' => ProductStatusPresentation(
+      label: ProductDetailsShellKeys.statusPublished,
+      tone: AppBadgeTone.success,
+      icon: AppIcons.success,
+    ),
+    'archived' => ProductStatusPresentation(
+      label: ProductDetailsShellKeys.statusArchived,
+      tone: AppBadgeTone.neutral,
+      icon: AppIcons.block,
+    ),
+    _ => ProductStatusPresentation(
+      label: ProductDetailsShellKeys.statusOther,
+      tone: AppBadgeTone.neutral,
+      icon: AppIcons.info,
+    ),
+  };
+}
+
 /// Product identity under the page title: the name and status come first,
 /// secondary facts (code, brand, variants) sit on a quieter second line.
 class ProductDetailsHeaderSummary extends StatelessWidget {
@@ -16,17 +52,7 @@ class ProductDetailsHeaderSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = switch (summary.status) {
-      'draft' => ProductDetailsShellKeys.statusDraft,
-      'published' => ProductDetailsShellKeys.statusPublished,
-      'archived' => ProductDetailsShellKeys.statusArchived,
-      _ => ProductDetailsShellKeys.statusOther,
-    };
-    final tone = switch (summary.status) {
-      'published' => AppBadgeTone.success,
-      'archived' => AppBadgeTone.warning,
-      _ => AppBadgeTone.neutral,
-    };
+    final status = ProductStatusPresentation.fromStatus(summary.status);
     final code = summary.modelCode;
     final variants = ProductDetailsShellKeys.variantsCount.tr(
       context: context,
@@ -43,7 +69,11 @@ class ProductDetailsHeaderSummary extends StatelessWidget {
             runSpacing: context.ui.spacing.xs,
             children: [
               AppText.raw(summary.name, type: AppTextType.titleMedium),
-              AppBadge(label: status, tone: tone),
+              AppBadge(
+                label: status.label,
+                tone: status.tone,
+                icon: status.icon,
+              ),
             ],
           ),
           context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),

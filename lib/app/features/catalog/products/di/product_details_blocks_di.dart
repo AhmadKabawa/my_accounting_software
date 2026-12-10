@@ -242,7 +242,7 @@ void registerProductDetailBlocks() {
       tab: ProductDetailsTab.review,
       section: null,
       order: 10,
-      builder: (_, _) => const ReviewBlock(),
+      builder: (_, scope) => ReviewBlock(scope: scope),
       titleKey: ProductPublishKeys.reviewTitle,
       descriptionKey: ProductPublishKeys.reviewDescription,
       anchorId: 'block-05-1',

@@ -1,0 +1,65 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/use_cases/get_product_review_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/domain/use_cases/change_product_status_use_case.dart';
+
+sealed class ProductReviewState extends Equatable {
+  const ProductReviewState();
+  @override
+  List<Object?> get props => [];
+}
+class ProductReviewLoading extends ProductReviewState { const ProductReviewLoading(); }
+class ProductReviewLoaded extends ProductReviewState {
+  const ProductReviewLoaded(this.snapshot);
+  final ProductReviewSnapshot snapshot;
+  @override
+  List<Object?> get props => [snapshot];
+}
+class ProductReviewError extends ProductReviewState {
+  const ProductReviewError(this.failure);
+  final Failure failure;
+  @override
+  List<Object?> get props => [failure];
+}
+class ProductReviewProcessing extends ProductReviewState {
+  const ProductReviewProcessing(this.snapshot, this.action);
+  final ProductReviewSnapshot snapshot;
+  final ProductLifecycleAction action;
+  @override
+  List<Object?> get props => [snapshot, action];
+}
+
+class ProductReviewCubit extends Cubit<ProductReviewState> {
+  ProductReviewCubit({required int productId, required GetProductReviewUseCase getReview, required ChangeProductStatusUseCase changeStatus})
+      : _productId = productId, _getReview = getReview, _changeStatus = changeStatus, super(const ProductReviewLoading());
+  final int _productId;
+  final GetProductReviewUseCase _getReview;
+  final ChangeProductStatusUseCase _changeStatus;
+  bool _processing = false;
+
+  Future<void> load() async {
+    if (_processing || isClosed) return;
+    emit(const ProductReviewLoading());
+    final result = await _getReview(_productId);
+    if (isClosed) return;
+    result.fold((failure) => emit(ProductReviewError(failure)), (snapshot) => emit(ProductReviewLoaded(snapshot)));
+  }
+  Future<void> retry() => load();
+
+  Future<void> change(ProductLifecycleAction action) async {
+    if (_processing || state is! ProductReviewLoaded) return;
+    final snapshot = (state as ProductReviewLoaded).snapshot;
+    _processing = true;
+    emit(ProductReviewProcessing(snapshot, action));
+    try {
+      final result = await _changeStatus(productId: _productId, expectedStatus: snapshot.status, action: action);
+      if (isClosed) return;
+      result.fold((failure) => emit(ProductReviewError(failure)), (next) => emit(ProductReviewLoaded(next)));
+    } finally {
+      _processing = false;
+    }
+  }
+}
