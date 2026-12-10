@@ -16,10 +16,24 @@ import '../../../../../helpers/localized_app.dart';
 
 class _MockAccessCubit extends Mock implements AccessCubit {}
 
-Future<void> _closeStage(Future<void> future, String stage) async {
-  debugPrint('[preview-test] START $stage');
-  await future;
-  debugPrint('[preview-test] DONE $stage');
+Future<void> _disposePreviewHarness(
+  WidgetTester tester,
+  ProductPreviewCubit cubit,
+  StreamController<AccessState> accessEvents,
+  ProductPreviewSnapshotStore snapshots,
+  ProductPreviewHub hub,
+) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+
+  // testWidgets runs in FakeAsync; close futures may need real microtask
+  // progress, so dispose the harness inside runAsync after unmounting widgets.
+  await tester.runAsync(() async {
+    await cubit.close();
+    await accessEvents.close();
+    await snapshots.close();
+    await hub.close();
+  });
 }
 
 void main() {
@@ -66,14 +80,13 @@ void main() {
     expect(find.text('Test product'), findsNWidgets(2));
     expect(find.text('Price not set yet'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    // Flush the frame that disposes BlocBuilder and cancels its state listener
-    // before closing the Cubit (BlocBase.close waits for active listeners).
-    await tester.pump();
-    await _closeStage(cubit.close(), 'mobile cubit close');
-    await _closeStage(accessEvents.close(), 'mobile access stream close');
-    await _closeStage(snapshots.close(), 'mobile snapshot store close');
-    await _closeStage(hub.close(), 'mobile hub close');
+    await _disposePreviewHarness(
+      tester,
+      cubit,
+      accessEvents,
+      snapshots,
+      hub,
+    );
   });
 
   testWidgets('desktop preview keeps the product card visible', (tester) async {
@@ -112,13 +125,12 @@ void main() {
     expect(find.text('Desktop product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    // Flush the frame that disposes BlocBuilder and cancels its state listener
-    // before closing the Cubit (BlocBase.close waits for active listeners).
-    await tester.pump();
-    await _closeStage(cubit.close(), 'desktop cubit close');
-    await _closeStage(accessEvents.close(), 'desktop access stream close');
-    await _closeStage(snapshots.close(), 'desktop snapshot store close');
-    await _closeStage(hub.close(), 'desktop hub close');
+    await _disposePreviewHarness(
+      tester,
+      cubit,
+      accessEvents,
+      snapshots,
+      hub,
+    );
   });
 }
