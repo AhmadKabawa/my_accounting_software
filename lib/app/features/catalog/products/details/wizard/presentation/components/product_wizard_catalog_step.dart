@@ -78,12 +78,12 @@ class ProductWizardCatalogStep extends StatelessWidget {
           };
           final selectedCategoryOptions = [
             for (final id in state.categoryIds)
-              if (categoryOptions[id] case final item?)
+              if (categoryOptions[id] != null)
                 CatalogLookup(
-                  id: item.id,
-                  name: _categoryPath(item, categoryOptions),
-                  code: item.code,
-                  parentId: item.parentId,
+                  id: id,
+                  name: _categoryPath(categoryOptions[id]!, categoryOptions),
+                  code: categoryOptions[id]!.code,
+                  parentId: categoryOptions[id]!.parentId,
                 )
               else
                 CatalogLookup(id: id, name: state.categoryNames[id] ?? ''),
@@ -117,14 +117,13 @@ class ProductWizardCatalogStep extends StatelessWidget {
                           state.categoryNames[id] ??
                           '',
                   };
-                  final primary = ids.isEmpty
-                      ? null
-                      : state.primaryCategoryId != null &&
-                            ids.contains(state.primaryCategoryId)
-                      ? state.primaryCategoryId
-                      : ids.length == 1
-                      ? ids.first
-                      : null;
+                  int? primary;
+                  if (state.primaryCategoryId != null &&
+                      ids.contains(state.primaryCategoryId)) {
+                    primary = state.primaryCategoryId;
+                  } else if (ids.length == 1) {
+                    primary = ids.first;
+                  }
                   wizard.setCategories(ids, names, primary);
                 },
               ),
