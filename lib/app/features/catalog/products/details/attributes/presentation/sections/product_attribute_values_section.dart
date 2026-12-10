@@ -1,5 +1,7 @@
 export 'attribute_value_models.dart';
 
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/attribute_value_models.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
@@ -109,21 +111,43 @@ class ProductAttributesSection extends ChangeNotifier
       return;
     }
 
-    final definitionIds = definitions.map((item) => item.id).toSet();
+    final definitionsById = {
+      for (final definition in definitions) definition.id: definition,
+    };
     final loadedValues = <int, Object?>{};
     valuesResult.when(
       success: (rows) {
         for (final row in rows) {
           if (row['kind'] != 'attribute') continue;
           final id = int.tryParse('${row['item_id']}');
-          if (id == null || !definitionIds.contains(id)) continue;
+          final definition = id == null ? null : definitionsById[id];
+          if (id == null || definition == null) continue;
           final optionId = int.tryParse('${row['option_id']}');
-          loadedValues[id] =
-              optionId ?? row['display_value'] ?? row['value'] ?? null;
+          if (optionId != null) {
+            loadedValues[id] = optionId;
+            continue;
+          }
+
+          final rawValue = row['display_value'] ?? row['value'];
+          if (rawValue == null) continue;
+          try {
+            loadedValues[id] = _decodeStoredValue(definition, rawValue);
+          } on FormatException {
+            // Do not allow an unparseable stored value to be silently
+            // converted to a different value when the user saves the form.
+            failed = true;
+            break;
+          }
         }
       },
       failure: (_) => failed = true,
     );
+    if (failed) {
+      loading = false;
+      notifyListeners();
+      return;
+    }
+
     values = loadedValues;
     _baseline = Map<int, Object?>.from(loadedValues);
     final optionSetIds = {
@@ -162,6 +186,39 @@ class ProductAttributesSection extends ChangeNotifier
     loading = false;
     notifyListeners();
   }
+
+  Object _decodeStoredValue(AttributeDefinition definition, Object rawValue) {
+    switch (definition.dataType) {
+      case 'boolean':
+        if (rawValue is bool) return rawValue;
+        if (rawValue is String) {
+          switch (rawValue.trim().toLowerCase()) {
+            case 'true':
+            case 't':
+            case '1':
+              return true;
+            case 'false':
+            case 'f':
+            case '0':
+              return false;
+          }
+        }
+        throw const FormatException('Invalid stored boolean attribute.');
+      case 'number':
+        if (rawValue is num) return rawValue;
+        final parsed = num.tryParse(rawValue.toString().trim());
+        if (parsed != null) return parsed;
+        throw const FormatException('Invalid stored numeric attribute.');
+      case 'json':
+        if (rawValue is String) return jsonDecode(rawValue);
+        return rawValue;
+      case 'date':
+        return rawValue.toString();
+      default:
+        return rawValue;
+    }
+  }
+
   void update(int attributeId, Object? value) {
     final next = <int, Object?>{...values};
     if (value == null || (value is String && value.isEmpty)) {
@@ -172,6 +229,7 @@ class ProductAttributesSection extends ChangeNotifier
     values = next;
     notifyListeners();
   }
+
   @override
   List<SectionIssue> validate() => [
     for (final definition in definitions)
@@ -228,6 +286,7 @@ class ProductAttributesSection extends ChangeNotifier
     }
     return {'attributes': attributes, 'option_values': optionValues};
   }
+
   @override
   void onSaved(
     ProductDefinitionSaveResult result, {
