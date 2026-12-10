@@ -11,11 +11,33 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_composer_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_color_card.dart';
+
+void preloadProductColors(
+  ProductDetailsScope scope,
+  ProductPreviewSnapshotStore snapshots,
+) {
+  final productId = scope.productId;
+  final hub = scope.previewHub;
+  if (productId == null || hub == null) return;
+  final cubit =
+      scope.ensure(
+            ProductSectionKey.colors,
+            () => sl<ProductColorsCubit>(
+              param1: productId,
+              param2: hub,
+            ),
+          )
+          as ProductColorsCubit;
+  if (cubit.state.status == ProductColorsLoadStatus.initial) {
+    unawaited(cubit.load());
+  }
+}
 
 ProductColorsCubit _colorsCubit(
   BuildContext context,
@@ -30,10 +52,12 @@ ProductColorsCubit _colorsCubit(
           param1: productId,
           param2: context.read<ProductPreviewHub>(),
         );
-        unawaited(cubit.load());
         return cubit;
       })
       as ProductColorsCubit;
+  if (cubit.state.status == ProductColorsLoadStatus.initial) {
+    unawaited(cubit.load());
+  }
 }
 
 class ColorPaletteBlock extends StatelessWidget {
