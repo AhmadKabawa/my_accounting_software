@@ -9,9 +9,9 @@ import 'package:accounting_software/app/features/catalog/products/di/products_di
 class _FakeSection extends ChangeNotifier implements ProductSection {
   _FakeSection(
     this.sectionKey, {
-    this.dirty = true,
+    bool dirty = true,
     this.additionalPayload = const {},
-  });
+  }) : _dirty = dirty;
 
   @override
   final ProductSectionKey sectionKey;
@@ -347,7 +347,7 @@ void main() {
     final ids = sl<ProductBlockRegistry>().all
         .map((block) => block.id)
         .toList();
-    expect(ids, hasLength(15));
+    expect(ids, hasLength(14));
     expect(ids.toSet(), {
       '01.1',
       '01.2',
