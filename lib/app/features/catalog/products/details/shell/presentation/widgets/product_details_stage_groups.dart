@@ -54,7 +54,9 @@ class ProductDetailsStageGroups extends StatelessWidget {
                         .of(context),
               ),
               onSelected: (_) {
-                final first = blocks.firstWhere(
+                final ordered = blocks.toList()
+                  ..sort((left, right) => left.order.compareTo(right.order));
+                final first = ordered.firstWhere(
                   (block) => block.stageGroup == group,
                 );
                 onSelected(first.section, first.anchorId);

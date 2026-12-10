@@ -61,6 +61,8 @@ class ProductDetailsPageBody extends StatelessWidget {
           primaryImageIsPrimary: summary.primaryImageIsPrimary,
           snapshots: runtime.previewSnapshots,
           hub: runtime.previewHub,
+          child: BlocProvider.value(
+          value: coordinator,
           child: ProductDetailsPageContent(
             previewColumnBuilder: previewColumnBuilder,
             summary: summary,
@@ -76,7 +78,7 @@ class ProductDetailsPageBody extends StatelessWidget {
             anchorKeys: anchorKeys,
             onNavigate: onNavigate,
             locationForStage: ProductDetailsNavigationMapper.locationForStage,
-            groupFor: ProductDetailsNavigationMapper.groupFor,
+            groupFor: (value) => ProductDetailsNavigationMapper.groupFor(value, stageBlocks),
             onSave: onSave,
             onDiscard: onDiscard,
             onReloadConflict: onReloadConflict,

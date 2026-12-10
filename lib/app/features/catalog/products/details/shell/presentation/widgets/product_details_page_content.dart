@@ -75,6 +75,7 @@ class ProductDetailsPageContent extends StatelessWidget {
     final blockList = ProductDetailsBlockList(
       blocks: blocks,
       scope: scope,
+      coordinator: coordinator,
       anchorKeys: anchorKeys,
       highlightedAnchor: location.anchor,
     );

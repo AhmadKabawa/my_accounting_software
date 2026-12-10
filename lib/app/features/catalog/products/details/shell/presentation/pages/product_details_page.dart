@@ -228,6 +228,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   Widget _buildPage(BuildContext context, ProductHeaderSummary summary) {
     _scope.onNavigate = (value) =>
         ProductDetailsNavigationMapper.navigate(context, value);
+    _scope.onSave = _coordinator.save;
     final location = ProductDetailsNavigationMapper.location(context);
     final stage = ProductDetailsNavigationMapper.stageFor(location);
     final stageBlocks = sl<ProductBlockRegistry>().all.toList()
