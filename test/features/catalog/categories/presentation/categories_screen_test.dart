@@ -127,6 +127,7 @@ void _register(
     (args, _) => CategoryFormCubit(
       createCategory: CreateCategoryUseCase(repository),
       updateCategory: UpdateCategoryUseCase(repository),
+      getCategories: GetCategoriesUseCase(repository),
       flashMessages: sl<FlashMessages>(),
       category: args.category,
       seed: args.seed,
