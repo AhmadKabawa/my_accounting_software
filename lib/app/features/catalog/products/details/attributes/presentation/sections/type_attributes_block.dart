@@ -202,7 +202,6 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
               inputFormatters: definition.dataType == 'number'
                   ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,-]'))]
                   : null,
-              maxLines: definition.dataType == 'text' ? 3 : 1,
               maxLines: definition.dataType == 'json' ? 8 : definition.dataType == 'text' ? 3 : 1,
               onChanged: (value) {
                 if (value.isEmpty) {
