@@ -242,6 +242,14 @@ class ProductAttributesSection extends ChangeNotifier
           fieldKey: definition.code,
           messageKey: ProductAttributesKeys.requiredValue,
         ),
+      if (definition.dataType == 'number' &&
+          values[definition.id] != null &&
+          num.tryParse(values[definition.id].toString().trim()) == null)
+        SectionIssue(
+          sectionKey: ProductSectionKey.attributes,
+          fieldKey: definition.code,
+          messageKey: ProductAttributesKeys.invalidNumber,
+        ),
   ];
 
   @override
