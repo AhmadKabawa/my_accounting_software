@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_collapsibl
 import 'package:accounting_software/app/core/presentation/widgets/app_divider/app_divider.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
 
 /// Card around one editor block. The registry ID remains an internal anchor;
 /// the frame renders no numeric reference and no unconditional save badge.
