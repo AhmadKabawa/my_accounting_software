@@ -13,7 +13,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/domain/use_cases/get_product_header_summary_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_body.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
@@ -186,7 +185,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           return result.fold(
             (failure) => ProductDetailsFailureView(
               failure: failure,
-              onRetry: () => setState(() => _summaryFuture = _loadSummary()),
+              onRetry: () => setState(() => _summaryFuture = _statusSync.loadSummary()),
               onBack: () => context.go(ProductsRoutes.products.path),
             ),
             (summary) => _buildPage(context, summary),
