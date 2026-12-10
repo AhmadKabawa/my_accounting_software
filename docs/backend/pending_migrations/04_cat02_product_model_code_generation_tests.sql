@@ -119,7 +119,7 @@ begin
     from public.products where id = v_product_id;
   assert v_model_code is null, 'T3: empty create value was not normalized to NULL';
 
-  v_result := public.save_product_definition(
+  v_result := public.save_product_definition_full(
     v_product_id,
     v_updated_at,
     jsonb_build_object('header', jsonb_build_object('model_code', ''))
@@ -130,7 +130,7 @@ begin
 
   -- T4: explicit generation allocates on save, inside the same transaction.
   v_updated_at := (v_result->>'updated_at')::timestamptz;
-  v_result := public.save_product_definition(
+  v_result := public.save_product_definition_full(
     v_product_id,
     v_updated_at,
     jsonb_build_object(
