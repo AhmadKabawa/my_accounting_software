@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -45,13 +48,67 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
     _types.load();
   }
 
+  Future<int?> _countAttributeValuesToDelete(
+    int _,
+    int nextTypeId,
+  ) async {
+    final api = sl<IApiClient>();
+    final results = await Future.wait([
+      api.get<List<int>>(
+        const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
+        queryParameters: {
+          'select': 'item_id',
+          'product_type_id': 'eq.$nextTypeId',
+          'kind': 'eq.attribute',
+          'is_active': 'eq.true',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) =>
+                int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ??
+                0)
+            .where((id) => id > 0)
+            .toList(growable: false),
+        requiresAuth: true,
+      ),
+      api.get<List<int>>(
+        const AppEndpoint('/rest/v1/v_product_attributes'),
+        queryParameters: {
+          'select': 'item_id',
+          'product_id': 'eq.${widget.scope.productId}',
+          'kind': 'eq.attribute',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) =>
+                int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ??
+                0)
+            .where((id) => id > 0)
+            .toList(growable: false),
+        requiresAuth: true,
+      ),
+    ]);
+    List<int>? allowedIds;
+    List<int>? persistedIds;
+    results[0].when(
+      success: (ids) => allowedIds = ids,
+      failure: (_) => allowedIds = null,
+    );
+    results[1].when(
+      success: (ids) => persistedIds = ids,
+      failure: (_) => persistedIds = null,
+    );
+    if (allowedIds == null || persistedIds == null) return null;
+    return persistedIds!.toSet().difference(allowedIds!.toSet()).length;
+  }
+
   Future<void> _changeType(CatalogLookup value) async {
     if (widget.scope.readOnly ||
         widget.typeLocked ||
         value.id == widget.selectedId) {
       return;
     }
-    final countValuesToDelete = widget.scope.countAttributeValuesToDelete;
+    final countValuesToDelete =
+        widget.scope.countAttributeValuesToDelete ??
+        _countAttributeValuesToDelete;
     final removedAttributeValueCount = widget.scope.productId == null
         ? 0
         : await countValuesToDelete?.call(widget.selectedId ?? 0, value.id);
