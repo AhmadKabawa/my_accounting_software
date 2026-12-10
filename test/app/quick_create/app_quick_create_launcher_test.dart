@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/quick_create/app_quick_create_launcher.dart';
 
@@ -45,6 +46,7 @@ void main() {
       contextProvider: () => appContext,
       handlers: {QuickCreateKind.brand: (_, __) async => null},
       canLaunch: (_) => true,
+      flashMessages: FlashMessages(),
     );
 
     expect(await launcher.launch(QuickCreateKind.brand), isNull);
