@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
@@ -114,7 +115,7 @@ class _ProductDetailsSaveBarState extends State<ProductDetailsSaveBar> {
           final localizations = MaterialLocalizations.of(context);
           final lastSavedText = updatedAt == null
               ? null
-              : '${localizations.formatMediumDate(updatedAt.toLocal())} ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(updatedAt.toLocal()))}';
+              : AppDateFormatter.format(updatedAt, localizations: localizations);
           final canSave =
               hasDirtyChanges &&
               state.status != SaveStatus.saving &&
