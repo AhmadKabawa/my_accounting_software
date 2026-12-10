@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge_style.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -108,7 +107,7 @@ class ProductReviewContent extends StatelessWidget {
                             child: AppText(_dirtySectionLabel(sectionKey)),
                           ),
                           AppBadge(
-                            label: ProductPublishKeys.unsavedBadge.tr(context: context),
+                            label: ProductPublishKeys.unsavedBadge,
                             tone: AppBadgeTone.warning,
                             size: AppBadgeSize.small,
                           ),
