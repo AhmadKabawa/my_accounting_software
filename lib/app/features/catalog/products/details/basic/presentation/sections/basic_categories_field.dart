@@ -128,6 +128,7 @@ class BasicCategoriesField extends StatelessWidget {
               SizedBox(height: context.ui.spacing.sm),
               LookupSinglePickerField(
                 spec: LookupFieldSpecs.category.copyWith(
+                  labelKey: ProductBasicKeys.primaryCategoryLabel,
                   clearable: false,
                   quickAddLabelKey: null,
                   clearQuickAddLabelKey: true,
