@@ -126,6 +126,7 @@ void _register(
   sl.registerFactoryParam<CategoryFormCubit, CategoryFormArgs, void>(
     (args, _) => CategoryFormCubit(
       createCategory: CreateCategoryUseCase(repository),
+      getCategories: GetCategoriesUseCase(repository),
       updateCategory: UpdateCategoryUseCase(repository),
       flashMessages: sl<FlashMessages>(),
       category: args.category,
