@@ -3,13 +3,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
@@ -73,6 +76,18 @@ class ProductWizardCatalogStep extends StatelessWidget {
                   !lookupState.items.any((item) => item.id == entry.key))
                 entry.key: CatalogLookup(id: entry.key, name: entry.value),
           };
+          final selectedCategoryOptions = [
+            for (final id in state.categoryIds)
+              if (categoryOptions[id] case final item?)
+                CatalogLookup(
+                  id: item.id,
+                  name: _categoryPath(item, categoryOptions),
+                  code: item.code,
+                  parentId: item.parentId,
+                )
+              else
+                CatalogLookup(id: id, name: state.categoryNames[id] ?? ''),
+          ];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -102,11 +117,14 @@ class ProductWizardCatalogStep extends StatelessWidget {
                           state.categoryNames[id] ??
                           '',
                   };
-                  final primary =
-                      state.primaryCategoryId != null &&
-                          ids.contains(state.primaryCategoryId)
+                  final primary = ids.isEmpty
+                      ? null
+                      : state.primaryCategoryId != null &&
+                            ids.contains(state.primaryCategoryId)
                       ? state.primaryCategoryId
-                      : (ids.isEmpty ? null : ids.first);
+                      : ids.length == 1
+                      ? ids.first
+                      : null;
                   wizard.setCategories(ids, names, primary);
                 },
               ),
@@ -121,21 +139,37 @@ class ProductWizardCatalogStep extends StatelessWidget {
                   ),
                 ),
               SizedBox(height: context.ui.spacing.sm),
-              LookupSinglePickerField(
+              LocalLookupPickerField(
                 spec: LookupFieldSpecs.category.copyWith(
+                  labelKey: ProductBasicKeys.primaryCategoryLabel,
+                  selectionMode: LookupFieldSelectionMode.single,
                   clearable: false,
                   quickAddLabelKey: null,
                   clearQuickAddLabelKey: true,
                 ),
-                cubit: categories,
-                selectedId: state.primaryCategoryId,
-                selectedName: state.primaryCategoryId == null
-                    ? null
-                    : state.categoryNames[state.primaryCategoryId],
+                items: selectedCategoryOptions,
+                value: state.primaryCategoryId == null
+                    ? const []
+                    : [state.primaryCategoryId!],
+                fallbackNames: {
+                  for (final item in selectedCategoryOptions)
+                    item.id: item.name,
+                },
+                fallbackItems: {
+                  for (final item in selectedCategoryOptions)
+                    item.id: item,
+                },
                 readOnly: state.isBusy,
                 enabled: !state.isBusy && state.categoryIds.isNotEmpty,
-                onChanged: (value) => wizard.setPrimaryCategory(value?.id),
+                onChanged: (ids) =>
+                    wizard.setPrimaryCategory(ids.isEmpty ? null : ids.first),
               ),
+              if (state.categoryIds.isNotEmpty &&
+                  state.primaryCategoryId == null)
+                InlineBanner(
+                  messageKey: ProductBasicKeys.primaryCategoryRequired,
+                  variant: InlineBannerVariant.error,
+                ),
             ],
           );
         },
