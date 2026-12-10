@@ -59,6 +59,10 @@ class _Repository implements ProductDefinitionRepository {
   handler;
 
   @override
+  Future<Either<Failure, String>> suggestModelCode(int? brandId) async =>
+      const Left(UnexpectedFailure());
+
+  @override
   Future<Either<Failure, ProductDefinitionSaveResult>> save(
     ProductDefinitionSaveCommand command,
   ) => handler(command);
