@@ -617,3 +617,15 @@
 ### ملاحظة تحقق V8 (2026-12-09)
 
 حارس `product_attribute_value_guard` لا يفحص حالة المنتج. اختبارات SQL أثبتت أن تعديل قيمة خاصية على منتج منشور مسموح، وأن حذف قيمة إلزامية يمكن أن يترك المنتج منشوراً مع نقص. هذه حقيقة سلوك حالية وليست ادعاء بأن قاعدة البيانات تمنعها؛ يلزم قرار Backend مستقل إذا تقرر فرض منع تعديل/حذف القيم على المنشور. لا تضف حارساً في الواجهة يوحي بأن القاعدة تفرض ذلك.
+
+
+## B-62 — توليد رمز الموديل من الخادم (CAT-02، 2026-12-10)
+
+- **فحص ما قبل الترحيل:** على مشروع الاختبار `mgtkjmkaydqrugvhplci`، `products.model_code varchar(100)`؛ لا فهرس فريد ولا trigger مخصص؛ 5 منتجات (3 رموز موجودة و2 NULL)، لا قيم فارغة أو مكررة؛ جدول brands لا يحتوي عمود code، لذلك استُخدم slug.
+- **الصيغة:** `PREFIX-00001`، حيث PREFIX هو `upper(normalized brands.slug)`، و`GEN` عند غياب الماركة. العداد `erp.product_model_code_counters` ذري بواسطة `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`.
+- **اقتراح غير حاجز:** `public.suggest_product_model_code(p_brand_id)` يقرأ العداد التالي ولا يستهلكه. صلاحية `catalog.manage` مفروضة داخل الدالة.
+- **التخصيص النهائي:** غلافا `public.create_product_draft` و`public.save_product_definition` يحافظان على التوقيع الأصلي، ويستهلكان `generate_model_code=true` داخلياً ثم يخصصان الرقم داخل معاملة الإنشاء/الحفظ. يعاد التخصيص عند تصادم `ux_products_model_code`. `save_product_definition_full` يمر عبر غلاف B-42 دون تغيير توقيعه.
+- **القيم:** الإدخال اليدوي غير الفارغ محفوظ؛ النص الفارغ/whitespace يتحول إلى NULL؛ فهرس فريد جزئي على `model_code IS NOT NULL`.
+- **الأمان:** أغلفة RPC ذات `SECURITY DEFINER` و`search_path = ''` وتتحقق من `catalog.manage`؛ العداد غير مكشوف للمستخدمين، والدوال الداخلية لا تمنح EXECUTE مباشرة.
+- **الترحيلات:** `cat02_product_model_code_generation`، ثم إصلاح cast JSONB وprecedence. راجع `docs/backend/pending_migrations/04_cat02_product_model_code_generation.sql`.
+- **الاختبارات:** `MODEL_CODE_TESTS_PASS` في معاملة ROLLBACK؛ جلستان متوازيتان أنشأتا رمزين متتابعين مختلفين، ثم حُذفت صفوف الاختبار. لم يُختبر REST/JWT عبر HTTP، ولم تُشغّل Flutter tests/analyze في جلسة التعديل.

@@ -3,6 +3,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 class ProductDefinitionSaveResultModel {
   const ProductDefinitionSaveResultModel({
     required this.productId,
+    this.modelCode,
     required this.updatedAt,
     required this.colorIdMap,
     required this.variantIdMap,
@@ -15,6 +16,7 @@ class ProductDefinitionSaveResultModel {
   });
 
   final int productId;
+  final String? modelCode;
   final DateTime updatedAt;
   final Map<String, int> colorIdMap;
   final Map<String, int> variantIdMap;
@@ -30,6 +32,10 @@ class ProductDefinitionSaveResultModel {
     final productId = rawProductId is int
         ? rawProductId
         : int.tryParse(rawProductId?.toString() ?? '');
+    final rawModelCode = json['model_code'];
+    if (rawModelCode != null && rawModelCode is! String) {
+      throw const FormatException('Invalid model_code');
+    }
     final rawUpdatedAt = json['updated_at'];
     final updatedAt = rawUpdatedAt is String
         ? DateTime.tryParse(rawUpdatedAt)
@@ -66,6 +72,7 @@ class ProductDefinitionSaveResultModel {
 
     return ProductDefinitionSaveResultModel(
       productId: productId,
+      modelCode: rawModelCode as String?,
       updatedAt: updatedAt,
       colorIdMap: _readIdMap(json, 'color_id_map'),
       variantIdMap: _readIdMap(json, 'variant_id_map'),
@@ -124,6 +131,7 @@ class ProductDefinitionSaveResultModel {
 
   ProductDefinitionSaveResult toEntity() => ProductDefinitionSaveResult(
     productId: productId,
+    modelCode: modelCode,
     updatedAt: updatedAt,
     colorIdMap: colorIdMap,
     variantIdMap: variantIdMap,

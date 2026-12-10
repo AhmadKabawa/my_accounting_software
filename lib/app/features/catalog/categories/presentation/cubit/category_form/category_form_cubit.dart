@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/foundation/validation/slug.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -12,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/categories/domain/entit
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failures.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/create_category_use_case.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/usecase/get_categories_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/update_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_effect.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_state.dart';
@@ -22,6 +24,7 @@ class CategoryFormCubit
     extends BaseCubit<CategoryFormState, CategoryFormEffect> {
   CategoryFormCubit({
     required CreateCategoryUseCase createCategory,
+    required GetCategoriesUseCase getCategories,
     required UpdateCategoryUseCase updateCategory,
     required FlashMessages flashMessages,
     Category? category,
@@ -29,10 +32,10 @@ class CategoryFormCubit
     CategoryTree? tree,
     int? initialParentId,
   }) : _createCategory = createCategory,
+       _getCategories = getCategories,
        _updateCategory = updateCategory,
        _flashMessages = flashMessages,
        _category = category,
-       _tree = tree,
        _initialParentId =
            initialParentId ?? seed?.parentId ?? category?.parentId,
        super(
@@ -45,21 +48,25 @@ class CategoryFormCubit
            sortOrder: '${seed?.sortOrder ?? category?.sortOrder ?? 0}',
            slugManuallyEdited: category != null || seed != null,
            isActive: seed?.isActive ?? category?.isActive ?? true,
+           tree: tree,
+           treeLoading: tree == null,
          ),
        ) {
     _initialState = state;
     _revalidate();
+    if (tree == null) _treeLoadFuture = _loadTree();
   }
 
   final CreateCategoryUseCase _createCategory;
+  final GetCategoriesUseCase _getCategories;
   final UpdateCategoryUseCase _updateCategory;
   final FlashMessages _flashMessages;
   final Category? _category;
-  final CategoryTree? _tree;
   final int? _initialParentId;
   late final CategoryFormState _initialState;
+  Future<void>? _treeLoadFuture;
 
-  CategoryTree? get tree => _tree;
+  CategoryTree? get tree => state.tree;
 
   bool get isNew => _category == null;
 
@@ -71,7 +78,12 @@ class CategoryFormCubit
   /// Restores the feature-owned values when the shared editor resets.
   void reset() {
     if (isClosed) return;
-    emit(_initialState.copyWith(errors: _validate(_initialState)));
+    final resetState = _initialState.copyWith(
+      tree: state.tree,
+      treeLoading: state.treeLoading,
+      treeFailure: state.treeFailure,
+    );
+    emit(resetState.copyWith(errors: _validate(resetState)));
   }
 
   /// Available parent rows with full paths; the edited category and its
@@ -79,14 +91,14 @@ class CategoryFormCubit
   List<CategoryNode> get parentOptions => _buildParentOptions();
 
   bool get hasSiblingNameConflict => categoryHasSiblingNameConflict(
-    tree: _tree,
+    tree: state.tree,
     parentId: state.parentId,
     categoryId: _category?.id,
     name: state.name,
   );
 
   List<CategoryNode> _buildParentOptions() {
-    final tree = _tree;
+    final tree = state.tree;
     if (tree == null) return const [];
     final excluded = _category == null
         ? const <int>{}
@@ -110,7 +122,7 @@ class CategoryFormCubit
   void setParent(int? parentId) {
     if (parentId != null && _category != null) {
       if (parentId == _category.id ||
-          (_tree?.descendantIds(_category.id).contains(parentId) ?? false)) {
+          (state.tree?.descendantIds(_category.id).contains(parentId) ?? false)) {
         return;
       }
     }
@@ -173,7 +185,7 @@ class CategoryFormCubit
         ValidationRule.pattern: CategoriesKeys.slugFormat,
       },
     ),
-    'parent': _validateParent(value.parentId),
+    'parent': _validateParent(value.parentId, value.tree),
     'image': _validateImage(value.image),
     'sortOrder': value.sortOrder.trim().isEmpty
         ? null
@@ -187,8 +199,7 @@ class CategoryFormCubit
           ),
   };
 
-  String? _validateParent(int? parentId) {
-    final tree = _tree;
+  String? _validateParent(int? parentId, CategoryTree? tree) {
     if (tree == null || parentId == null) return null;
     final valid = _category == null
         ? tree.canCreateUnder(parentId)
@@ -208,8 +219,40 @@ class CategoryFormCubit
     return null;
   }
 
+  Future<void> retryTree() {
+    final pending = _treeLoadFuture;
+    if (state.treeLoading && pending != null) return pending;
+    final request = _loadTree();
+    _treeLoadFuture = request;
+    return request;
+  }
+
+  Future<void> _loadTree() async {
+    if (isClosed) return;
+    emit(state.copyWith(treeLoading: true, clearTreeFailure: true));
+    final result = await _getCategories(NoParams());
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(treeLoading: false, treeFailure: failure)),
+      (categories) {
+        final next = state.copyWith(
+          tree: CategoryTree(categories),
+          treeLoading: false,
+          clearTreeFailure: true,
+        );
+        emit(next.copyWith(errors: _validate(next)));
+      },
+    );
+  }
+
   Future<void> save() async {
     if (state.saving || isClosed) return;
+    if (state.treeLoading) await _treeLoadFuture;
+    if (isClosed) return;
+    if (state.tree == null || state.treeFailure != null) {
+      await retryTree();
+      if (state.tree == null || state.treeFailure != null || isClosed) return;
+    }
     final errors = _validate(state);
     if (errors.values.any((message) => message != null)) {
       emit(state.copyWith(errors: errors));

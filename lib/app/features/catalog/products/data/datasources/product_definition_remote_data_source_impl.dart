@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/models/product_definition_save_result_model.dart';
+import 'package:accounting_software/app/features/catalog/products/data/models/product_model_code_suggestion_model.dart';
 import 'package:accounting_software/app/features/catalog/products/data/products_endpoint.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
 
@@ -10,6 +11,16 @@ class ProductDefinitionRemoteDataSourceImpl
   const ProductDefinitionRemoteDataSourceImpl(this._apiClient);
 
   final IApiClient _apiClient;
+
+  @override
+  Future<ApiResult<ProductModelCodeSuggestionModel>> suggestModelCode(
+    int? brandId,
+  ) => _apiClient.post<ProductModelCodeSuggestionModel>(
+    ProductsEndpoint.suggestProductModelCode,
+    data: {'p_brand_id': brandId},
+    fromJson: ProductModelCodeSuggestionModel.fromJson,
+    requiresAuth: true,
+  );
 
   @override
   Future<ApiResult<ProductDefinitionSaveResultModel>> save(

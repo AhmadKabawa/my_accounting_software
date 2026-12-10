@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/entity/category_tree.dart';
 
 class CategoryFormState extends Equatable {
   const CategoryFormState({
@@ -11,6 +13,9 @@ class CategoryFormState extends Equatable {
     this.slugManuallyEdited = false,
     this.isActive = true,
     this.saving = false,
+    this.tree,
+    this.treeLoading = false,
+    this.treeFailure,
     this.errors = const {},
   });
 
@@ -23,6 +28,9 @@ class CategoryFormState extends Equatable {
   final bool slugManuallyEdited;
   final bool isActive;
   final bool saving;
+  final CategoryTree? tree;
+  final bool treeLoading;
+  final Failure? treeFailure;
   final Map<String, String?> errors;
 
   bool get isValid => errors.values.every((message) => message == null);
@@ -40,6 +48,10 @@ class CategoryFormState extends Equatable {
     bool? slugManuallyEdited,
     bool? isActive,
     bool? saving,
+    CategoryTree? tree,
+    bool? treeLoading,
+    Failure? treeFailure,
+    bool clearTreeFailure = false,
     Map<String, String?>? errors,
   }) => CategoryFormState(
     parentId: clearParent ? null : parentId ?? this.parentId,
@@ -51,6 +63,9 @@ class CategoryFormState extends Equatable {
     slugManuallyEdited: slugManuallyEdited ?? this.slugManuallyEdited,
     isActive: isActive ?? this.isActive,
     saving: saving ?? this.saving,
+    tree: tree ?? this.tree,
+    treeLoading: treeLoading ?? this.treeLoading,
+    treeFailure: clearTreeFailure ? null : treeFailure ?? this.treeFailure,
     errors: errors ?? this.errors,
   );
 
@@ -65,6 +80,9 @@ class CategoryFormState extends Equatable {
     slugManuallyEdited,
     isActive,
     saving,
+    tree,
+    treeLoading,
+    treeFailure,
     errors,
   ];
 }

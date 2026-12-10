@@ -17,6 +17,17 @@ class ProductDefinitionRepositoryImpl
   final ProductDefinitionRemoteDataSource _remote;
 
   @override
+  Future<Either<Failure, String>> suggestModelCode(int? brandId) =>
+      execute(() async {
+        final result = await _remote.suggestModelCode(brandId);
+        return switch (result) {
+          ApiSuccess(:final data) => Right<Failure, String>(data.modelCode),
+          ApiFailure(:final exception) =>
+            Left<Failure, String>(ExceptionMapper.map(exception)),
+        };
+      });
+
+  @override
   Future<Either<Failure, ProductDefinitionSaveResult>> save(
     ProductDefinitionSaveCommand command,
   ) => execute(() async {

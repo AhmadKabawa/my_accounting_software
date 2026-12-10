@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
@@ -124,6 +125,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedId: state.brandId,
               selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
+              enabled: !widget.scope.readOnly && !state.generatingModelCode,
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
             ),
@@ -138,14 +140,44 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
             ),
           ),
           SizedBox(height: context.ui.spacing.md),
-          AppTextField(
-            controller: _modelCode,
-            enabled: !widget.scope.readOnly,
-            labelKey: ProductBasicKeys.modelCodeLabel,
-            inputFormatters: [LengthLimitingTextInputFormatter(100)],
-            textDirection: TextDirection.ltr,
-            onChanged: _sections.header.updateModelCode,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: _modelCode,
+                  enabled: !widget.scope.readOnly && !state.generatingModelCode,
+                  labelKey: ProductBasicKeys.modelCodeLabel,
+                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                  textDirection: TextDirection.ltr,
+                  onChanged: _sections.header.updateModelCode,
+                ),
+              ),
+              SizedBox(width: context.ui.spacing.sm),
+              AppButton(
+                ProductBasicKeys.generateModelCode,
+                variant: AppButtonVariant.outlined,
+                size: AppButtonSize.small,
+                isLoading: state.generatingModelCode,
+                onPressed: widget.scope.readOnly || state.generatingModelCode
+                    ? null
+                    : _sections.header.generateModelCode,
+              ),
+            ],
           ),
+          SizedBox(height: context.ui.spacing.xs),
+          AppText(
+            ProductBasicKeys.modelCodeGenerateHint,
+            type: AppTextType.bodySmall,
+            color: context.ui.theme.colors.onSurfaceVariant,
+          ),
+          if (state.modelCodeFailure != null) ...[
+            SizedBox(height: context.ui.spacing.sm),
+            InlineBanner(
+              messageKey: state.modelCodeFailure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
+          ],
         ],
       );
     },

@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_brand_slug_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_generator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/suggest_product_model_code_use_case.dart';
 
 void registerWizardDi() {
   sl.registerLazySingleton<CreateProductDraftRemoteDataSource>(
@@ -41,6 +42,7 @@ void registerWizardDi() {
       createDraft: sl<CreateProductDraftUseCase>(),
       getBrandSlug: sl<GetProductBrandSlugUseCase>(),
       slugGenerator: sl<ProductSlugGenerator>(),
+      suggestModelCode: sl<SuggestProductModelCodeUseCase>(),
     ),
   );
 }

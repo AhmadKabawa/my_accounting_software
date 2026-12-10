@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/entity/category.dart';
@@ -10,6 +11,7 @@ import 'package:accounting_software/app/features/catalog/categories/domain/entit
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failures.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/create_category_use_case.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/usecase/get_categories_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/update_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_effect.dart';
@@ -35,6 +37,7 @@ CategoryFormCubit _cubit(
   CategoryTree? tree,
 }) => CategoryFormCubit(
   createCategory: CreateCategoryUseCase(repository),
+  getCategories: GetCategoriesUseCase(repository),
   updateCategory: UpdateCategoryUseCase(repository),
   flashMessages: FlashMessages(),
   category: category,
@@ -79,6 +82,42 @@ Future<void> _pumpCategoryEditor(
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+
+  test('loads the category tree automatically when the editor has no tree', () async {
+    final repository = FakeCategoriesRepository(
+      categories: [_category(1), _category(2, parentId: 1)],
+    );
+    final cubit = _cubit(repository);
+
+    expect(cubit.state.treeLoading, isTrue);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repository.getAllCalls, 1);
+    expect(cubit.state.treeLoading, isFalse);
+    expect(cubit.state.treeFailure, isNull);
+    expect(cubit.parentOptions.map((node) => node.id), [1, 2]);
+    await cubit.close();
+  });
+
+  test('exposes tree load failure and retries successfully', () async {
+    final repository = FakeCategoriesRepository(
+      categories: [_category(1)],
+    )..getAllResult = const Left(UnexpectedFailure());
+    final cubit = _cubit(repository);
+
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.tree, isNull);
+    expect(cubit.state.treeLoading, isFalse);
+    expect(cubit.state.treeFailure, isNotNull);
+
+    repository.getAllResult = Right(repository.categories);
+    await cubit.retryTree();
+
+    expect(repository.getAllCalls, 2);
+    expect(cubit.state.treeFailure, isNull);
+    expect(cubit.state.tree?.childrenOf(null).single.id, 1);
+    await cubit.close();
+  });
 
   testWidgets('category quick-create sets name and slug', (tester) async {
     final cubit = _cubit(FakeCategoriesRepository());
@@ -312,6 +351,7 @@ void main() {
       );
       final cubit = CategoryFormCubit(
         createCategory: CreateCategoryUseCase(repository),
+        getCategories: GetCategoriesUseCase(repository),
         updateCategory: UpdateCategoryUseCase(repository),
         flashMessages: FlashMessages(),
         seed: seed,

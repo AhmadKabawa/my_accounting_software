@@ -18,6 +18,11 @@ enum ProductBasicKeys implements AppKey {
   ),
   nameLabel(ar: 'اسم المنتج', en: 'Product name'),
   modelCodeLabel(ar: 'رمز الموديل', en: 'Model code'),
+  generateModelCode(ar: 'توليد', en: 'Generate'),
+  modelCodeGenerateHint(
+    ar: 'هذا اقتراح غير محجوز؛ يُخصَّص الرقم النهائي عند حفظ المنتج.',
+    en: 'This is an unreserved suggestion; the final sequence is assigned when the product is saved.',
+  ),
   productTypeLabel(ar: 'نوع المنتج', en: 'Product type'),
   productTypeDescription(
     ar: 'يحدد نوع المنتج الخصائص المتاحة ومجموعات المقاسات المرتبطة به.',
@@ -66,6 +71,10 @@ enum ProductBasicKeys implements AppKey {
   quickAddGenderLabel(ar: 'إضافة جنس', en: 'Add gender'),
   categoriesChooseHint(ar: 'اختر التصنيفات', en: 'Choose categories'),
   primaryCategoryLabel(ar: 'التصنيف الأساسي', en: 'Primary category'),
+  primaryCategoryRequired(
+    ar: 'اختر تصنيفاً أساسياً من التصنيفات المختارة قبل الحفظ.',
+    en: 'Choose a primary category from the selected categories before saving.',
+  ),
   gendersLabel(ar: 'الأجناس', en: 'Genders'),
   ageGroupsLabel(ar: 'الفئات العمرية', en: 'Age groups'),
   seasonsLabel(ar: 'المواسم', en: 'Seasons'),

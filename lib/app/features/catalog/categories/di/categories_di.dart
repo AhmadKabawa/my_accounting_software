@@ -62,6 +62,7 @@ void initCategoriesDI() {
   sl.registerFactoryParam<CategoryFormCubit, CategoryFormArgs, void>(
     (args, _) => CategoryFormCubit(
       createCategory: sl(),
+      getCategories: sl(),
       updateCategory: sl(),
       flashMessages: sl<FlashMessages>(),
       category: args.category,

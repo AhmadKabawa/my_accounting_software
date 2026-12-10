@@ -75,6 +75,12 @@ class ProductWizardForm extends StatelessWidget {
     value: wizard,
     child: BlocListener<ProductWizardCubit, ProductWizardState>(
       listener: (context, state) {
+        if (modelCodeController.text != state.modelCode) {
+          modelCodeController.value = TextEditingValue(
+            text: state.modelCode,
+            selection: TextSelection.collapsed(offset: state.modelCode.length),
+          );
+        }
         onStateChanged();
         final id = state.productId;
         if (state.status == ProductWizardStatus.success && id != null) {
