@@ -66,7 +66,6 @@ class CategoryEditorFields extends StatelessWidget {
           isLoading: state.treeLoading,
           loadError: treeFailure?.messageKey.tr(context: context),
           onRetry: treeFailure == null ? null : cubit.retryTree,
-          errorText: state.errorFor('parent'),
           onChanged: (ids) {
             if (scope.busy) return;
             cubit.setParent(ids.isEmpty ? null : ids.first);
@@ -74,7 +73,6 @@ class CategoryEditorFields extends StatelessWidget {
             scope.changed();
           },
         ),
-        _fieldError(context, state.errorFor('parent'), true),
         AppText(
           CategoriesKeys.parentHint,
           type: AppTextType.bodySmall,
