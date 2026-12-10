@@ -151,7 +151,7 @@ void main() {
 
     section.updateLookup(CatalogLookupKind.materials, [17]);
 
-    expect(section.materialPercentages, {'17': '100'}..map((key, value) => MapEntry(int.parse(key), value)));
+    expect(section.materialPercentages, {17: '100'});
     expect(section.primaryMaterials, {17});
     expect(section.validate(), isEmpty);
   });
