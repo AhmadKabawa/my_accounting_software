@@ -419,6 +419,8 @@ void main() {
     cubit.selectColorForNew('temp:color-a');
     cubit.selectSizeForNew(10);
     cubit.addSelectedVariant();
+    final duplicateSku = cubit.state.rows.first.sku;
+    cubit.updateSku(cubit.state.rows.last.key, duplicateSku);
     expect(cubit.validate(), hasLength(1));
     expect(cubit.validate().single.messageKey, ProductVariantsKeys.duplicateSku);
     await fixture.close();
