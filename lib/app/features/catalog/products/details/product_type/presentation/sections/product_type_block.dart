@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -50,10 +52,17 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
         value.id == widget.selectedId) {
       return;
     }
+    final header = widget.scope.registry.section(ProductSectionKey.header);
+    final attributeValueCount = header is ProductHeaderSection
+        ? header.state.attributeValueCount
+        : 0;
+    final messageKey = attributeValueCount > 0
+        ? _AttributeTypeChangeMessage(attributeValueCount)
+        : ProductBasicKeys.confirmTypeChangeMessage;
     final confirmed = await showConfirmDialog(
       context,
       titleKey: ProductBasicKeys.confirmTypeChangeTitle,
-      messageKey: ProductBasicKeys.confirmTypeChangeMessage,
+      messageKey: messageKey,
       severity: ConfirmDialogSeverity.warning,
       confirmLabelKey: ProductBasicKeys.confirmTypeChangeAction,
       cancelLabelKey: ProductBasicKeys.keepCurrentType,
@@ -98,4 +107,20 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
     _types.close();
     super.dispose();
   }
+}
+
+
+class _AttributeTypeChangeMessage implements AppKey {
+  const _AttributeTypeChangeMessage(this.count);
+
+  final int count;
+
+  @override
+  String get ar => 'سيؤدي تغيير النوع إلى حذف $count قيمة خاصية مرتبطة بالنوع الحالي. هل تريد المتابعة؟';
+
+  @override
+  String get en => 'Changing the product type will delete $count attribute value(s) linked to the current type. Continue?';
+
+  @override
+  String get key => 'cat02.basic.confirmTypeChangeWithAttributeValues';
 }
