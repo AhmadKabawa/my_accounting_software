@@ -23,6 +23,7 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.onSelectionChanged,
   });
 
+  final int productId;
   final List<VariantColorOption> colors;
   final List<VariantSizeOption> sizes;
   final List<VariantDraft> rows;
