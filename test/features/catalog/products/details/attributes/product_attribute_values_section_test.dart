@@ -52,7 +52,7 @@ void main() {
   );
 
   test(
-    'loads each attribute option list from its own option_set_id',
+    'loads all attribute option sets in one request',
     () async {
       final api = _OptionSetApiClient({
         '/rest/v1/v_product_type_attribute_defs': [
@@ -104,9 +104,11 @@ void main() {
       final optionRequests = api.requests
           .where((request) => request.path == '/rest/v1/options')
           .toList();
+      expect(optionRequests, hasLength(1));
+      expect(optionRequests.single.query['option_set_id'], 'in.(7,8)');
       expect(
-        optionRequests.map((request) => request.query['option_set_id']),
-        ['eq.7', 'eq.8'],
+        optionRequests.single.query['select'],
+        'id,name,option_set_id',
       );
       expect(
         optionRequests.every(
@@ -175,6 +177,39 @@ void main() {
       ]);
     },
   );
+
+  test('validates JSON text and sends decoded JSON objects', () {
+    final section = ProductAttributesSection(
+      productId: 91,
+      api: FakeCatalogApiClient(),
+    );
+    section.definitions = const [
+      AttributeDefinition(
+        id: 45,
+        name: 'Metadata',
+        code: 'metadata',
+        dataType: 'json',
+        isRequired: false,
+        optionSetId: null,
+      ),
+    ];
+
+    section.update(45, '{"enabled":true,"tags":["new","sale"]}');
+    expect(section.validate(), isEmpty);
+    expect(section.buildPayload()['attributes'], [
+      {
+        'attribute_id': 45,
+        'value_json': {
+          'enabled': true,
+          'tags': ['new', 'sale'],
+        },
+      },
+    ]);
+
+    section.update(45, '{"enabled":');
+    expect(section.validate(), hasLength(1));
+    expect(section.validate().single.messageKey, ProductAttributesKeys.invalidJson);
+  });
 
   test('blocks saving an invalid numeric attribute instead of sending null', () {
     final section = ProductAttributesSection(
@@ -394,11 +429,15 @@ class _OptionSetApiClient extends FakeCatalogApiClient {
     var rows = responses[path.toStringPath()] ?? const [];
     if (path.toStringPath() == '/rest/v1/options') {
       final filter = query['option_set_id'] as String;
-      final optionSetId = int.parse(filter.substring('eq.'.length));
+      final ids = filter
+          .substring('in.('.length, filter.length - 1)
+          .split(',')
+          .map(int.parse)
+          .toSet();
       rows = rows
           .where(
             (row) =>
-                row['option_set_id'] == optionSetId &&
+                ids.contains(row['option_set_id']) &&
                 row['is_active'] == true,
           )
           .toList(growable: false);
