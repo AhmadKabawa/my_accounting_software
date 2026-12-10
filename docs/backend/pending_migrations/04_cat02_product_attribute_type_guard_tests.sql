@@ -43,6 +43,7 @@ declare
   v_attr_b bigint;
   v_product_valid bigint;
   v_product_legacy bigint;
+  v_product_other bigint;
 begin
   select id into strict v_type_a from public.product_types where code = 'T43_TYPE';
   select id into strict v_type_b from public.product_types where code = 'TOPS';
@@ -57,8 +58,13 @@ begin
   values ('CAT02 guard legacy', 'cat02-guard-legacy-' || gen_random_uuid()::text, v_type_a)
   returning id into v_product_legacy;
 
+  insert into public.products(name, slug, product_type_id)
+  values ('CAT02 guard other type', 'cat02-guard-other-' || gen_random_uuid()::text, v_type_b)
+  returning id into v_product_other;
+
   perform set_config('test.product_valid_id', v_product_valid::text, true);
   perform set_config('test.product_legacy_id', v_product_legacy::text, true);
+  perform set_config('test.product_other_id', v_product_other::text, true);
   perform set_config('test.type_b_id', v_type_b::text, true);
   perform set_config('test.attr_a_id', v_attr_a::text, true);
   perform set_config('test.attr_b_id', v_attr_b::text, true);
@@ -87,6 +93,7 @@ do $$
 declare
   v_product_valid bigint := current_setting('test.product_valid_id')::bigint;
   v_product_legacy bigint := current_setting('test.product_legacy_id')::bigint;
+  v_product_other bigint := current_setting('test.product_other_id')::bigint;
   v_type_b bigint := current_setting('test.type_b_id')::bigint;
   v_attr_a bigint := current_setting('test.attr_a_id')::bigint;
   v_attr_b bigint := current_setting('test.attr_b_id')::bigint;
@@ -100,6 +107,18 @@ begin
     raise exception 'CAT02-GUARD-02 FAIL: foreign attribute accepted';
   exception when sqlstate 'ERP27' then
     raise notice 'CAT02-GUARD-02 PASS: foreign attribute rejected with ERP27';
+  end;
+
+  -- Moving an otherwise valid attribute row to a product of another type
+  -- is also a new assignment and must be rejected.
+  begin
+    update public.product_attribute_values
+       set product_id = v_product_other
+     where product_id = v_product_valid
+       and attribute_id = v_attr_a;
+    raise exception 'CAT02-GUARD-02B FAIL: product_id reassignment accepted';
+  exception when sqlstate 'ERP27' then
+    raise notice 'CAT02-GUARD-02B PASS: product_id reassignment rejected with ERP27';
   end;
 
   -- Updating a legacy value without changing attribute_id remains allowed.

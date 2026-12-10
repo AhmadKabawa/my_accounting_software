@@ -22,4 +22,4 @@
 
 **التحقق:** فحص قراءة Supabase `mgtkjmkaydqrugvhplci` أظهر 0 صفوف مخالفة ووجود الأعمدة والمشغّل المتوقع. تم تنفيذ اختبار SQL تجريبي كامل داخل معاملة `ROLLBACK` بعد تعديل الترحيل ليتطابق مع دالة الحفظ الفعلية `public.save_product_definition(bigint,timestamptz,jsonb)`؛ مرّت الحالات الأربع دون أخطاء. لم تُطبّق التغييرات بصورة دائمة على قاعدة البيانات. `ATTRIBUTE_VALUE_INVALID` مربوط مسبقاً بـ `ErpErrorKeys.attributeValueInvalid`.
 
-اختبارات الانحدار: `04_cat02_product_attribute_type_guard_tests.sql` — أربع حالات مع rollback (إسناد صحيح، رفض نوع آخر، تعديل قيمة legacy دون تغيير الخاصية، وتغيير النوع مع تنظيف القيم القديمة).
+اختبارات الانحدار: `04_cat02_product_attribute_type_guard_tests.sql` — خمس حالات مع rollback (إسناد صحيح، رفض نوع آخر، رفض نقل قيمة إلى منتج بنوع مختلف، تعديل قيمة legacy دون تغيير الخاصية، وتغيير النوع مع تنظيف القيم القديمة).

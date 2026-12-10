@@ -22,7 +22,7 @@ begin
   end if;
 
   if not a.is_active and
-     (tg_op = 'INSERT' or new.attribute_id is distinct from old.attribute_id) then
+     (tg_op = 'INSERT' or new.attribute_id is distinct from old.attribute_id or new.product_id is distinct from old.product_id) then
     perform erp.raise_err(
       'ERP27','ATTRIBUTE_VALUE_INVALID',
       'الخاصية معطّلة ولا يمكن إسناد قيمة لها',
