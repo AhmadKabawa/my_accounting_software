@@ -156,6 +156,27 @@ void main() {
     expect(section.validate(), isEmpty);
   });
 
+  test('a single loaded material is normalized to 100 percent and primary', () async {
+    final api = _DescriptiveApiClient({
+      '/rest/v1/product_age_groups': [],
+      '/rest/v1/product_seasons': [],
+      '/rest/v1/product_collections': [],
+      '/rest/v1/product_sports': [],
+      '/rest/v1/product_tags': [],
+      '/rest/v1/product_materials': [
+        {'material_id': 17, 'percentage': 40, 'is_primary': false},
+      ],
+      '/rest/v1/product_fabrics': [],
+      '/rest/v1/product_care_instructions': [],
+    });
+    final section = ProductDescriptiveSection(productId: 91, api: api);
+    await section.load();
+
+    expect(section.materialPercentages, {17: '100'});
+    expect(section.primaryMaterials, {17});
+    expect(section.isDirty, isTrue);
+  });
+
   test('fabric primary selection follows the multi-primary RPC contract', () async {
     final section = ProductDescriptiveSection(
       productId: 0,
