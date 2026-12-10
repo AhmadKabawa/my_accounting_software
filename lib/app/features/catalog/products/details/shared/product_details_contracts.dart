@@ -97,9 +97,9 @@ class ProductDraftRegistry {
     if (section is Listenable) {
       void listener() => onChanged?.call();
       _listeners[section.sectionKey] = listener;
-      section.addListener(listener);
+      (section as Listenable).addListener(listener);
     } else if (section is Cubit<dynamic>) {
-      _subscriptions[section.sectionKey] = section.stream.listen((_) {
+      _subscriptions[section.sectionKey] = (section as Cubit<dynamic>).stream.listen((_) {
         onChanged?.call();
       });
     }
@@ -109,7 +109,7 @@ class ProductDraftRegistry {
     final section = _sections.remove(key);
     final listener = _listeners.remove(key);
     if (section is Listenable && listener != null) {
-      section.removeListener(listener);
+      (section as Listenable).removeListener(listener);
     }
     final subscription = _subscriptions.remove(key);
     if (subscription != null) unawaited(subscription.cancel());
@@ -118,7 +118,7 @@ class ProductDraftRegistry {
   void dispose() {
     for (final entry in _listeners.entries) {
       final section = _sections[entry.key];
-      if (section is Listenable) section.removeListener(entry.value);
+      if (section is Listenable) (section as Listenable).removeListener(entry.value);
     }
     _listeners.clear();
     for (final subscription in _subscriptions.values) {
