@@ -183,10 +183,18 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
         break;
       }
     }
-    return ProductSkuGenerator.generate(
+    final color = _colorFor(_rowAxes.first.id) == null
+        ? null
+        : widget.colors.firstWhere(
+            (option) => option.key == _rowAxes.first.id,
+          );
+    return ProductSkuGenerator.generateVariant(
+      productId: widget.productId,
       modelCode: widget.modelCode,
-      colorCode: '',
-      sizeCode: size?.code ?? '',
+      colorCode: color?.skuCode,
+      colorIdentity: color?.id?.toString() ?? color?.tempId,
+      sizeCode: size?.code,
+      sizeId: size?.id,
     );
   }
 
