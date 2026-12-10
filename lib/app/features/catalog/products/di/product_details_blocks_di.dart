@@ -30,9 +30,14 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
   final registry = sl<ProductBlockRegistry>();
-  ProductDetailsPreviewPreloaders
-    ..register(ProductSectionKey.colors, preloadProductColors)
-    ..register(ProductSectionKey.sizeGroups, preloadProductSizes);
+  ProductDetailsPreviewPreloaders.register(
+    ProductSectionKey.colors,
+    preloadProductColors,
+  );
+  ProductDetailsPreviewPreloaders.register(
+    ProductSectionKey.sizeGroups,
+    preloadProductSizes,
+  );
 
 
   registry.register(
