@@ -16,6 +16,10 @@
 
 ## Migration 04 — حماية نوع الخاصية في CAT-02
 
-أضيف `04_cat02_product_attribute_type_guard.sql` كملف migration مرجعي جديد. ينشئ trigger قبل INSERT/UPDATE على `product_attribute_values` ليتحقق من أن `attribute_id` مرتبط بـ `products.product_type_id` عبر `product_type_attributes`. هذا يحمي استدعاء `save_product_definition` والكتابة المباشرة معاً.
+تم تصحيح ملف `04_cat02_product_attribute_type_guard.sql` ليضيف فحص ملكية الخاصية داخل `erp.product_attribute_value_guard` عند INSERT أو تغيّر `attribute_id` فقط. يستخدم ERP27 / ATTRIBUTE_VALUE_INVALID ورسالة «الخاصية لا تتبع نوع المنتج» مع تفاصيل الخاصية ونوع المنتج. تحديث القيمة القديمة دون تغيير `attribute_id` لا يخضع لفحص الملكية.
 
-**الحالة في 2026-12-10:** فُحص المشروع `mgtkjmkaydqrugvhplci` للقراءة فقط. الأعمدة `products.product_type_id` و`product_type_attributes(product_type_id, attribute_id)` و`product_attribute_values(product_id, attribute_id)` موجودة؛ يوجد trigger حالي `trg_pav_guard`، لكن دالته لا تتحقق من علاقة نوع المنتج. لم تُكتشف صفوف مخالفة حالياً (0). RPC الحالي لا يفرض هذا الارتباط صراحة. migration 04 ما زالت غير مطبقة. لا تطبقها على الإنتاج دون موافقة المالك.
+تحدّث migration أيضاً `save_product_definition_before_model_code` (التي تستدعيها `save_product_definition`) لحذف القيم التي لا تتبع النوع الجديد بعد تحديث الرأس وقبل معالجة حمولة الخصائص، ضمن المعاملة نفسها. لا يضاف trigger مستقل على products.
+
+**التحقق:** فحص قراءة Supabase `mgtkjmkaydqrugvhplci` أظهر 0 صفوف مخالفة ووجود الأعمدة والمشغّل المتوقع. migration واختبارات rollback أدناه لم تُطبّق بعد؛ اختبارها SQL مطلوب على مشروع اختبار قبل التطبيق. `ATTRIBUTE_VALUE_INVALID` مربوط مسبقاً بـ `ErpErrorKeys.attributeValueInvalid`.
+
+اختبارات الانحدار: `04_cat02_product_attribute_type_guard_tests.sql` — أربع حالات مع rollback (إسناد صحيح، رفض نوع آخر، تعديل قيمة legacy دون تغيير الخاصية، وتغيير النوع مع تنظيف القيم القديمة).
