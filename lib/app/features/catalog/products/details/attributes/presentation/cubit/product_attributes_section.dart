@@ -26,11 +26,14 @@ class ProductAttributesSection extends ChangeNotifier
   Map<int, Object?>? _submittedValues;
   Future<void>? _loadFuture;
   int? _loadingTypeId;
+  int? _baselineProductTypeId;
+  bool _typeChanged = false;
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
   @override
   bool get isDirty {
+    if (_typeChanged) return true;
     if (_baseline.isEmpty && values.isEmpty) return false;
     if (_baseline.length != values.length) return true;
     for (final entry in values.entries) {
@@ -43,7 +46,7 @@ class ProductAttributesSection extends ChangeNotifier
 
   @override
   int get dirtyChanges {
-    var count = 0;
+    var count = _typeChanged ? 1 : 0;
     final keys = {..._baseline.keys, ...values.keys};
     for (final key in keys) {
       if (!_sameValue(key, _baseline[key], values[key])) count++;
@@ -75,6 +78,9 @@ class ProductAttributesSection extends ChangeNotifier
   }
 
   Future<void> _load(int typeId) async {
+    _baselineProductTypeId ??= typeId > 0 ? typeId : null;
+    _typeChanged =
+        _baselineProductTypeId != null && typeId != _baselineProductTypeId;
     productTypeId = typeId;
     failed = false;
     if (typeId <= 0) {
@@ -416,6 +422,8 @@ class ProductAttributesSection extends ChangeNotifier
     required Map<String, Object?> submittedPayload,
   }) {
     _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _baselineProductTypeId = productTypeId;
+    _typeChanged = false;
     _submittedValues = null;
     notifyListeners();
   }
