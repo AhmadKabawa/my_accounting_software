@@ -68,6 +68,7 @@ abstract interface class ProductSection {
 class ProductDraftRegistry {
   final Map<ProductSectionKey, ProductSection> _sections = {};
   final Map<ProductSectionKey, VoidCallback> _listeners = {};
+  final Map<ProductSectionKey, StreamSubscription<dynamic>> _subscriptions = {};
 
   /// Called whenever a registered Listenable section changes its draft.
   VoidCallback? onChanged;
@@ -97,6 +98,10 @@ class ProductDraftRegistry {
       void listener() => onChanged?.call();
       _listeners[section.sectionKey] = listener;
       section.addListener(listener);
+    } else if (section is Cubit<dynamic>) {
+      _subscriptions[section.sectionKey] = section.stream.listen((_) {
+        onChanged?.call();
+      });
     }
   }
 
@@ -106,6 +111,8 @@ class ProductDraftRegistry {
     if (section is Listenable && listener != null) {
       section.removeListener(listener);
     }
+    final subscription = _subscriptions.remove(key);
+    if (subscription != null) unawaited(subscription.cancel());
   }
 
   void dispose() {
@@ -114,6 +121,10 @@ class ProductDraftRegistry {
       if (section is Listenable) section.removeListener(entry.value);
     }
     _listeners.clear();
+    for (final subscription in _subscriptions.values) {
+      unawaited(subscription.cancel());
+    }
+    _subscriptions.clear();
     _sections.clear();
     onChanged = null;
   }
