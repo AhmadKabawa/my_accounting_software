@@ -20,11 +20,13 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 
 void preloadProductColors(
   ProductDetailsScope scope,
-  ProductPreviewSnapshotStore _snapshots,
+  ProductPreviewSnapshotStore snapshots,
 ) {
   final productId = scope.productId;
   final hub = scope.previewHub;
   if (productId == null || hub == null) return;
+  // The hub publishes the loaded palette into the persistent preview snapshot.
+  // Keep the store parameter in the shared preloader contract.
   final cubit =
       scope.ensure(
             ProductSectionKey.colors,
@@ -47,17 +49,19 @@ ProductColorsCubit _colorsCubit(
   if (productId == null) {
     throw StateError('Product colors require a persisted product ID');
   }
-  return scope.ensure(ProductSectionKey.colors, () {
-        final cubit = sl<ProductColorsCubit>(
-          param1: productId,
-          param2: context.read<ProductPreviewHub>(),
-        );
-        return cubit;
-      })
-      as ProductColorsCubit;
+  final cubit =
+      scope.ensure(
+            ProductSectionKey.colors,
+            () => sl<ProductColorsCubit>(
+              param1: productId,
+              param2: context.read<ProductPreviewHub>(),
+            ),
+          )
+          as ProductColorsCubit;
   if (cubit.state.status == ProductColorsLoadStatus.initial) {
     unawaited(cubit.load());
   }
+  return cubit;
 }
 
 class ColorPaletteBlock extends StatelessWidget {
