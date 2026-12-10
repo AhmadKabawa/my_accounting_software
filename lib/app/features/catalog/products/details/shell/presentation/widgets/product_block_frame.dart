@@ -41,16 +41,16 @@ class ProductBlockFrame extends StatelessWidget {
         child: child,
       ),
       child: AppCard(
-      key: ValueKey(spec.anchorId),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _BlockHeader(spec: spec),
-          const AppDivider(),
-          context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
-          child,
-        ],
-      ),
+        key: ValueKey(spec.anchorId),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _BlockHeader(spec: spec),
+            const AppDivider(),
+            context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
+            child,
+          ],
+        ),
       ),
     ),
   );

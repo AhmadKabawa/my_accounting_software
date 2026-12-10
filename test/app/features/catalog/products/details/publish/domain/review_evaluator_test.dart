@@ -51,7 +51,15 @@ void main() {
 
     test('marks variants without barcode as advisory', () {
       final result = evaluator.evaluate(facts(variants: 3, withoutBarcode: 2));
-      expect(result.steps[5].items.single.state, ReviewItemState.complete);
+      expect(result.steps[5].items.single.state, ReviewItemState.optionalMissing);
+      expect(
+        result.steps[5].items.single.target,
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.barcodes,
+          anchor: 'block-03-2',
+        ),
+      );
       expect(result.advisoryGaps, contains('variants_without_barcode'));
     });
 

@@ -5,6 +5,7 @@ enum ProductPublishKeys implements AppKey {
   statusPublished(ar: 'منشور', en: 'Published'),
   statusArchived(ar: 'مؤرشف', en: 'Archived'),
   statusOther(ar: 'حالة غير معروفة', en: 'Unknown status'),
+  statusUnknown(ar: 'حالة غير معروفة', en: 'Unknown status'),
   reviewTitle(ar: 'مراجعة المنتج', en: 'Product review'),
   reviewDescription(ar: 'مراجعة اكتمال تعريف المنتج قبل النشر.', en: 'Review product definition readiness before publishing.'),
   statusMeaningDraft(ar: 'المنتج مسودة ويمكن استكمال بياناته ثم نشره.', en: 'This product is a draft; complete its details before publishing.'),
@@ -60,6 +61,10 @@ enum ProductPublishKeys implements AppKey {
   itemPublished(ar: 'حالة النشر', en: 'Publishing status'),
   requiredAttribute(ar: 'خاصية إلزامية', en: 'Required attribute'),
   requiredOptionSet(ar: 'مجموعة خيارات إلزامية', en: 'Required option set'),
+  advisoryNoVariants(ar: 'لا توجد متغيرات نشطة', en: 'No active variants'),
+  advisoryNoBarcode(ar: 'متغيرات بلا باركود', en: 'Variants without barcode'),
+  advisoryNoPrimaryImage(ar: 'لا توجد صورة أساسية', en: 'No primary image'),
+  advisoryNoPrice(ar: 'متغيرات بلا سعر', en: 'Variants without price'),
   goToItem(ar: 'الانتقال إلى الحقل', en: 'Go to field'),
   optionSetNoEditor(ar: 'لا يوجد محرر لهذه المجموعة في صفحة التفاصيل حالياً.', en: 'This option set has no editor on the details page yet.');
 
