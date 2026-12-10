@@ -50,7 +50,8 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
   final QuickCreateCanLaunch _canLaunch;
   final FlashMessages? _flashMessages;
 
-  void _reportFailure(BuildContext context, Object error, StackTrace stackTrace) {
+  void _reportFailure(Object error, StackTrace stackTrace) {
+    final context = _contextProvider();
     Logger.error('Quick create editor failed', error: error, stackTrace: stackTrace);
     final failure = switch (error) {
       Failure value => value,
@@ -120,7 +121,7 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
       final id = await handler(context, initialName);
       return id != null && id > 0 ? id : null;
     } catch (error, stackTrace) {
-      _reportFailure(context, error, stackTrace);
+      _reportFailure(error, stackTrace);
       return null;
     }
   }
