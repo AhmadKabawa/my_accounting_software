@@ -125,6 +125,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               selectedId: state.brandId,
               selectedName: state.brandName,
               readOnly: widget.scope.readOnly,
+              enabled: !widget.scope.readOnly && !state.generatingModelCode,
               onChanged: (value) =>
                   _sections.header.updateBrand(value?.id, value?.name, null),
             ),
@@ -145,7 +146,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
               Expanded(
                 child: AppTextField(
                   controller: _modelCode,
-                  enabled: !widget.scope.readOnly,
+                  enabled: !widget.scope.readOnly && !state.generatingModelCode,
                   labelKey: ProductBasicKeys.modelCodeLabel,
                   inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   textDirection: TextDirection.ltr,
@@ -158,7 +159,7 @@ class _BasicInfoBlockState extends State<BasicInfoBlock> {
                 variant: AppButtonVariant.outlined,
                 size: AppButtonSize.small,
                 isLoading: state.generatingModelCode,
-                onPressed: widget.scope.readOnly
+                onPressed: widget.scope.readOnly || state.generatingModelCode
                     ? null
                     : _sections.header.generateModelCode,
               ),
