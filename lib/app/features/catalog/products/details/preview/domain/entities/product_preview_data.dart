@@ -28,7 +28,6 @@ class ProductPreviewImage extends Equatable {
     this.isPrimary = false,
   });
 
-  /// A displayable http(s) URL. Null or invalid shows the fallback.
   final String? url;
   final String? altText;
   final ProductPreviewImageType type;
@@ -47,17 +46,10 @@ class ProductPreviewColor extends Equatable {
     this.partsSummary,
   });
 
-  /// Stable identity (`id:<n>` or `temp:<id>`), as published by the colors block.
   final String key;
   final String name;
-
-  /// One entry for a plain color, one per part for a composite color.
   final List<String?> swatchHexes;
-
-  /// Images of this color, in display order (primary first).
   final List<ProductPreviewImage> images;
-
-  /// Optional, already formatted text describing the parts of a composite color.
   final String? partsSummary;
 
   bool get isComposite => swatchHexes.length > 1;
@@ -66,14 +58,10 @@ class ProductPreviewColor extends Equatable {
   List<Object?> get props => [key, name, swatchHexes, images, partsSummary];
 }
 
-/// Price already formatted by the binding layer (Money + AmountFormatter).
-/// The preview never formats or computes money.
 class ProductPreviewPrice extends Equatable {
   const ProductPreviewPrice({required this.from, this.to});
 
   final String from;
-
-  /// Set only when variants have different prices.
   final String? to;
 
   @override
@@ -93,7 +81,6 @@ class ProductPreviewCompleteness extends Equatable {
 
   bool get isComplete => totalSteps > 0 && missingCount == 0 && completedSteps >= totalSteps;
 
-  /// 0..1, safe for a zero total.
   double get ratio =>
       totalSteps <= 0 ? 0 : (completedSteps / totalSteps).clamp(0.0, 1.0);
 
@@ -113,6 +100,8 @@ class ProductPreviewData extends Equatable {
     this.productImages = const [],
     this.colors = const [],
     this.sizeLabels = const [],
+    this.hasColorsSnapshot = false,
+    this.hasSizesSnapshot = false,
     this.variantCount,
     this.barcodeCount,
     this.price,
@@ -129,11 +118,16 @@ class ProductPreviewData extends Equatable {
   final List<ProductPreviewImage> productImages;
   final List<ProductPreviewColor> colors;
   final List<String> sizeLabels;
+
+  /// False until the colors block has been opened and published its snapshot.
+  final bool hasColorsSnapshot;
+
+  /// False until the sizes block has been opened and published its snapshot.
+  final bool hasSizesSnapshot;
+
   final int? variantCount;
   final int? barcodeCount;
   final ProductPreviewPrice? price;
-
-  /// Defaults to restricted so a forgotten argument can never leak a price.
   final ProductPreviewPriceAccess priceAccess;
   final ProductPreviewCompleteness? completeness;
 
@@ -148,6 +142,8 @@ class ProductPreviewData extends Equatable {
     productImages,
     colors,
     sizeLabels,
+    hasColorsSnapshot,
+    hasSizesSnapshot,
     variantCount,
     barcodeCount,
     price,
