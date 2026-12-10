@@ -13,8 +13,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-/// Product-type selector UI. The owning header block supplies and updates state
-/// through this callback so this feature never imports another section owner.
+/// Product-type selector UI. The shell supplies the impact-count callback through
+/// the shared scope, keeping this block independent from section implementations.
 class ProductTypeBlock extends StatefulWidget {
   const ProductTypeBlock({
     super.key,
