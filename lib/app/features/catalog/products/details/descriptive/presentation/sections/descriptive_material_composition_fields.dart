@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -70,10 +71,19 @@ class _DescriptiveMaterialCompositionFieldsState
     final fabrics = widget.section.idsFor(CatalogLookupKind.fabricTypes);
     if (materials.isEmpty && fabrics.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final id in materials) ...[
+    return Padding(
+      padding: EdgeInsets.only(top: context.ui.spacing.md),
+      child: AppCard(
+        padding: AppSpacing.md,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppText(
+              ProductDescriptiveKeys.materialCompositionTitle,
+              type: AppTextType.titleSmall,
+            ),
+            SizedBox(height: context.ui.spacing.md),
+            for (final id in materials) ...[
           AppText.raw(
             widget.materialPicker.resolve(id)?.name ?? CommonKeys.noValue.tr(context: context),
             type: AppTextType.labelMedium,
@@ -101,7 +111,7 @@ class _DescriptiveMaterialCompositionFieldsState
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
-        for (final id in fabrics) ...[
+            for (final id in fabrics) ...[
           AppText.raw(
             widget.fabricPicker.resolve(id)?.name ?? CommonKeys.noValue.tr(context: context),
             type: AppTextType.labelMedium,
@@ -114,8 +124,10 @@ class _DescriptiveMaterialCompositionFieldsState
                 : (value) => widget.section.setPrimaryFabric(id, value),
           ),
           SizedBox(height: context.ui.spacing.md),
-        ],
-      ],
+            ],
+          ],
+        ),
+      ),
     );
   }
 
