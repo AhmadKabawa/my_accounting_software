@@ -316,7 +316,7 @@ begin
 
   loop
     v_model_code := erp.next_product_model_code(v_brand_id);
-    v_header := (p_payload->'header' - 'generate_model_code'::text - 'model_code'::text)
+    v_header := ((p_payload->'header') - 'generate_model_code'::text - 'model_code'::text)
       || jsonb_build_object('model_code', v_model_code);
     v_payload := jsonb_set(p_payload, '{header}', v_header, false);
     begin
