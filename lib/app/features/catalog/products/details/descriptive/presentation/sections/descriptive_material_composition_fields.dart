@@ -84,6 +84,25 @@ class _DescriptiveMaterialCompositionFieldsState
             type: AppTextType.titleSmall,
           ),
           SizedBox(height: context.ui.spacing.sm),
+          AppText.raw(
+            ProductDescriptiveKeys.materialPercentageSum.tr(
+              context: context,
+              namedArgs: {
+                'total': materials.fold<double>(
+                  0,
+                  (sum, id) =>
+                      sum +
+                      (double.tryParse(
+                            (widget.section.materialPercentages[id] ?? '')
+                                .replaceAll(',', '.'),
+                          ) ??
+                          0),
+                ).toStringAsFixed(2),
+              },
+            ),
+            type: AppTextType.bodySmall,
+          ),
+          SizedBox(height: context.ui.spacing.sm),
           for (final id in materials)
             Padding(
               padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
