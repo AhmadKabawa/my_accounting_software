@@ -163,6 +163,21 @@ void main() {
         'tags': ['new', 'sale'],
       });
       expect(section.isDirty, isFalse);
+      section.update(32, {
+        'enabled': true,
+        'tags': ['new', 'sale'],
+      });
+      expect(section.isDirty, isFalse);
+      section.update(32, {
+        'enabled': false,
+        'tags': ['new', 'sale'],
+      });
+      expect(section.isDirty, isTrue);
+      section.update(32, {
+        'enabled': true,
+        'tags': ['new', 'sale'],
+      });
+      expect(section.isDirty, isFalse);
 
       final payload = section.buildPayload();
       expect(payload['attributes'], [
