@@ -198,6 +198,75 @@ void main() {
     expect(section.validate().single.messageKey, ProductAttributesKeys.invalidNumber);
   });
 
+  test('accepts comma decimals and sends a numeric value', () {
+    final section = ProductAttributesSection(
+      productId: 91,
+      api: FakeCatalogApiClient(),
+    );
+    section.definitions = const [
+      AttributeDefinition(
+        id: 42,
+        name: 'Weight',
+        code: 'weight',
+        dataType: 'number',
+        isRequired: false,
+        optionSetId: null,
+      ),
+    ];
+
+    section.update(42, '12,5');
+
+    expect(section.validate(), isEmpty);
+    expect(section.buildPayload()['attributes'], [
+      {'attribute_id': 42, 'value_number': 12.5},
+    ]);
+  });
+
+  test('rejects ambiguous numeric separators and validates calendar dates', () {
+    final section = ProductAttributesSection(
+      productId: 91,
+      api: FakeCatalogApiClient(),
+    );
+    section.definitions = const [
+      AttributeDefinition(
+        id: 43,
+        name: 'Weight',
+        code: 'weight',
+        dataType: 'number',
+        isRequired: false,
+        optionSetId: null,
+      ),
+      AttributeDefinition(
+        id: 44,
+        name: 'Launch date',
+        code: 'launch_date',
+        dataType: 'date',
+        isRequired: false,
+        optionSetId: null,
+      ),
+    ];
+
+    section.update(43, '1.234,5');
+    section.update(44, '2026-02-30');
+
+    expect(section.validate(), hasLength(2));
+    expect(
+      section.validate().map((issue) => issue.messageKey),
+      containsAll([
+        ProductAttributesKeys.invalidNumber,
+        ProductAttributesKeys.invalidDate,
+      ]),
+    );
+
+    section.update(43, '1234,5');
+    section.update(44, '2026-02-28');
+    expect(section.validate(), isEmpty);
+    expect(section.buildPayload()['attributes'], [
+      {'attribute_id': 43, 'value_number': 1234.5},
+      {'attribute_id': 44, 'value_date': '2026-02-28'},
+    ]);
+  });
+
   test(
     'refuses to edit attributes when a stored boolean cannot be decoded',
     () async {

@@ -185,6 +185,32 @@ class ProductAttributesSection extends ChangeNotifier
     notifyListeners();
   }
 
+  num? _parseNumber(Object value) {
+    if (value is num) return value;
+    final text = value.toString().trim();
+    if (text.isEmpty) return null;
+    final commaCount = ','.allMatches(text).length;
+    if (commaCount > 0) {
+      if (commaCount != 1 || text.contains('.')) return null;
+      return num.tryParse(text.replaceFirst(',', '.'));
+    }
+    return num.tryParse(text);
+  }
+
+  bool _isValidDateOnly(Object value) {
+    final text = value.toString().trim();
+    final parts = text.split('-');
+    if (parts.length != 3 || parts[0].length != 4 ||
+        parts[1].length != 2 || parts[2].length != 2) {
+      return false;
+    }
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final day = int.tryParse(parts[2]);
+    if (year == null || month == null || day == null) return false;
+    final parsed = DateTime(year, month, day);
+    return parsed.year == year && parsed.month == month && parsed.day == day;
+  }
   Object _decodeStoredValue(AttributeDefinition definition, Object rawValue) {
     switch (definition.dataType) {
       case 'boolean':
@@ -203,15 +229,15 @@ class ProductAttributesSection extends ChangeNotifier
         }
         throw const FormatException('Invalid stored boolean attribute.');
       case 'number':
-        if (rawValue is num) return rawValue;
-        final parsed = num.tryParse(rawValue.toString().trim());
+        final parsed = _parseNumber(rawValue);
         if (parsed != null) return parsed;
         throw const FormatException('Invalid stored numeric attribute.');
       case 'json':
         if (rawValue is String) return jsonDecode(rawValue);
         return rawValue;
       case 'date':
-        return rawValue.toString();
+        if (_isValidDateOnly(rawValue)) return rawValue.toString();
+        throw const FormatException('Invalid stored date attribute.');
       default:
         return rawValue;
     }
@@ -246,12 +272,23 @@ class ProductAttributesSection extends ChangeNotifier
       }
       if (definition.dataType == 'number' &&
           value != null &&
-          num.tryParse(value.toString().trim()) == null) {
+          _parseNumber(value) == null) {
         issues.add(
           SectionIssue(
             sectionKey: ProductSectionKey.attributes,
             fieldKey: definition.code,
             messageKey: ProductAttributesKeys.invalidNumber,
+          ),
+        );
+      }
+      if (definition.dataType == 'date' &&
+          value != null &&
+          !_isValidDateOnly(value)) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: definition.code,
+            messageKey: ProductAttributesKeys.invalidDate,
           ),
         );
       }
@@ -269,7 +306,8 @@ class ProductAttributesSection extends ChangeNotifier
       final entry = <String, Object?>{'attribute_id': definition.id};
       switch (definition.dataType) {
         case 'number':
-          entry['value_number'] = num.tryParse('$value');
+          final parsed = _parseNumber(value);
+          if (parsed != null) entry['value_number'] = parsed;
           break;
         case 'boolean':
           entry['value_boolean'] = value == true;
