@@ -47,9 +47,6 @@ void main() {
           {'attribute_id': 11, 'value_text': 'Regular'},
           {'attribute_id': 12, 'option_id': 31},
         ],
-        'option_values': [
-          {'option_set_id': 21, 'option_id': 31, 'sort_order': 0},
-        ],
       });
     },
   );
