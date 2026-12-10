@@ -12,6 +12,7 @@ import '../localization/variants_keys.dart';
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
     super.key,
+    required this.productId,
     required this.colors,
     required this.sizes,
     required this.rows,
