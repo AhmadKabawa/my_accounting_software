@@ -64,7 +64,7 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
         .map((row) => row['id'])
         .whereType<int>()
         .toList(growable: false);
-    final variantFilter = activeIds.isEmpty ? 'in.(-1)' : 'in.(' + activeIds.join(',') + ')';
+    final variantFilter = activeIds.isEmpty ? 'in.(-1)' : 'in.(${activeIds.join(',')})';
     final related = await Future.wait<_Rows?>([
       _get('barcodes', {'select': 'id,variant_id', 'variant_id': variantFilter, 'is_active': 'eq.true'}),
       _get('v_variant_list_prices', {'select': 'variant_id', 'variant_id': variantFilter, 'is_current': 'eq.true'}),
@@ -88,12 +88,12 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
       updatedAt: updatedAt,
       namePresent: product['name']?.toString().trim().isNotEmpty,
       productTypePresent: product['product_type_id'] != null,
-      primaryCategoryPresent: requests[1] == null ? null : requests[1]!.isNotEmpty,
+      primaryCategoryPresent: requests[1]?.isNotEmpty,
       genderCount: requests[2]?.length,
       missingRequired: missing,
       colorCount: requests[3]?.length,
       sizeCount: requests[4]?.length,
-      activeVariantCount: requests[5] == null ? null : activeIds.length,
+      activeVariantCount: requests[5]?.length == null ? null : activeIds.length,
       activeVariantsWithoutBarcode: activeWithBarcode == null ? null : activeIds.where((id) => !activeWithBarcode.contains(id)).length,
       primaryImagePresent: requests[6] == null ? null : requests[6]!.isNotEmpty,
       activeVariantsWithoutPrice: activeWithPrice == null ? null : activeIds.where((id) => !activeWithPrice.contains(id)).length,

@@ -13,13 +13,13 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 class ReviewBlock extends StatelessWidget {
-  const ReviewBlock({super.key, required this.scope});
+  const ReviewBlock({super.key, this.scope});
 
-  final ProductDetailsScope scope;
+  final ProductDetailsScope? scope;
 
   @override
   Widget build(BuildContext context) {
-    final productId = scope.productId;
+    final productId = scope?.productId;
     if (productId == null) {
       return const AppText(ProductPublishKeys.reviewLoadFailed);
     }
