@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -71,7 +72,11 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
       TextEditingController.new,
     );
     final value = _section.values[definition.id];
-    final text = value == null ? '' : '$value';
+    final text = value == null
+        ? ''
+        : definition.dataType == 'json' && value is! String
+        ? const JsonEncoder.withIndent('  ').convert(value)
+        : '$value';
     if (controller.text != text) {
       controller.value = TextEditingValue(
         text: text,
@@ -198,8 +203,22 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
                   ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,-]'))]
                   : null,
               maxLines: definition.dataType == 'text' ? 3 : 1,
-              onChanged: (value) =>
-                  _section.update(definition.id, value.isEmpty ? null : value),
+              maxLines: definition.dataType == 'json' ? 8 : definition.dataType == 'text' ? 3 : 1,
+              onChanged: (value) {
+                if (value.isEmpty) {
+                  _section.update(definition.id, null);
+                  return;
+                }
+                if (definition.dataType == 'json') {
+                  try {
+                    _section.update(definition.id, jsonDecode(value));
+                  } on FormatException {
+                    _section.update(definition.id, value);
+                  }
+                  return;
+                }
+                _section.update(definition.id, value);
+              },
             ),
           ],
         );
