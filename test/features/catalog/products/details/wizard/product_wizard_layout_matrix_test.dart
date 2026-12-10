@@ -31,6 +31,10 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/product_definition_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/suggest_product_model_code_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
@@ -133,6 +137,17 @@ class _DraftRepository implements CreateProductDraftRepository {
   ) async => Left(const UnexpectedFailure());
 }
 
+class _ProductDefinitionRepository implements ProductDefinitionRepository {
+  @override
+  Future<Either<Failure, String>> suggestModelCode(int? brandId) async =>
+      const Right('GEN-00001');
+
+  @override
+  Future<Either<Failure, ProductDefinitionSaveResult>> save(
+    ProductDefinitionSaveCommand command,
+  ) async => throw UnimplementedError('Saving is not used in this layout test');
+}
+
 class _BrandSlugRepository implements ProductBrandSlugRepository {
   @override
   Future<Either<Failure, String?>> getSlug(int brandId) async =>
@@ -174,6 +189,9 @@ void main() {
                   _BrandSlugRepository(),
                 ),
                 slugGenerator: ProductSlugGenerator(random: Random(1)),
+                suggestModelCode: SuggestProductModelCodeUseCase(
+                  _ProductDefinitionRepository(),
+                ),
               );
               sl.registerSingleton<AccessCubit>(access);
               final quickCreateResolver = QuickCreateResolver()
