@@ -16,11 +16,12 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_configuration_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_sales_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_save_bar.dart';
-import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_column.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
   const ProductDetailsPageContent({
     super.key,
+    required this.previewColumnBuilder,
     required this.summary,
     required this.location,
     required this.stage,
@@ -39,6 +40,7 @@ class ProductDetailsPageContent extends StatelessWidget {
     required this.onNavigateToIssue,
   });
 
+  final ProductPreviewColumnBuilder previewColumnBuilder;
   final ProductHeaderSummary summary;
   final ProductDetailsLocation location;
   final ProductStage stage;
@@ -229,13 +231,13 @@ class ProductDetailsPageContent extends StatelessWidget {
           AppComponentSize.detailsPanelWidth,
           mode: ResponsiveMode.adaptiveOnly,
         ),
-        child: const ProductPreviewColumn(isDesktop: true),
+        child: previewColumnBuilder(isDesktop: true),
       ),
     ],
   );
 
   Widget _mobileBody(BuildContext context, Widget blockList) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [blockList, const ProductPreviewColumn(isDesktop: false)],
+    children: [blockList, previewColumnBuilder(isDesktop: false)],
   );
 }

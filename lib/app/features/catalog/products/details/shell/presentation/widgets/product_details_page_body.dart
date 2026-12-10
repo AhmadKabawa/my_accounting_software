@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_scope.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
@@ -12,6 +12,8 @@ class ProductDetailsPageBody extends StatelessWidget {
   const ProductDetailsPageBody({
     super.key,
     required this.summary,
+    required this.previewScopeBuilder,
+    required this.previewColumnBuilder,
     required this.location,
     required this.stage,
     required this.blocks,
@@ -28,6 +30,8 @@ class ProductDetailsPageBody extends StatelessWidget {
   });
 
   final ProductHeaderSummary summary;
+  final ProductPreviewScopeBuilder previewScopeBuilder;
+  final ProductPreviewColumnBuilder previewColumnBuilder;
   final ProductDetailsLocation location;
   final ProductStage stage;
   final List<ProductBlockSpec> blocks;
@@ -46,7 +50,7 @@ class ProductDetailsPageBody extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
         bloc: coordinator,
-        builder: (context, _) => ProductPreviewScope(
+        builder: (context, _) => previewScopeBuilder(
           key: ObjectKey(runtime),
           productName: summary.name,
           productStatusValue: summary.status,
@@ -58,6 +62,7 @@ class ProductDetailsPageBody extends StatelessWidget {
           snapshots: runtime.previewSnapshots,
           hub: runtime.previewHub,
           child: ProductDetailsPageContent(
+            previewColumnBuilder: previewColumnBuilder,
             summary: summary,
             location: location,
             stage: stage,
