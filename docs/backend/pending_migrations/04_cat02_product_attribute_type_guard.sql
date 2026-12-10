@@ -100,7 +100,7 @@ $function$;
 -- save_product_definition updates products before processing the attributes
 -- section. When the type changes, remove values outside the new type in the
 -- same transaction before inserting the replacement attribute payload.
-CREATE OR REPLACE FUNCTION public.save_product_definition_before_model_code(p_product_id bigint, p_expected_updated_at timestamp with time zone, p_payload jsonb)
+CREATE OR REPLACE FUNCTION public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamp with time zone, p_payload jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
  SET search_path TO 'public', 'pg_temp'
