@@ -18,8 +18,8 @@
 
 تم تصحيح ملف `04_cat02_product_attribute_type_guard.sql` ليضيف فحص ملكية الخاصية داخل `erp.product_attribute_value_guard` عند INSERT أو تغيّر `attribute_id` فقط. يستخدم ERP27 / ATTRIBUTE_VALUE_INVALID ورسالة «الخاصية لا تتبع نوع المنتج» مع تفاصيل الخاصية ونوع المنتج. تحديث القيمة القديمة دون تغيير `attribute_id` لا يخضع لفحص الملكية.
 
-تحدّث migration أيضاً `save_product_definition_before_model_code` (التي تستدعيها `save_product_definition`) لحذف القيم التي لا تتبع النوع الجديد بعد تحديث الرأس وقبل معالجة حمولة الخصائص، ضمن المعاملة نفسها. لا يضاف trigger مستقل على products.
+تحدّث migration أيضاً `save_product_definition` (توقيعها `bigint, timestamptz, jsonb`) لحذف القيم التي لا تتبع النوع الجديد بعد تحديث الرأس وقبل معالجة حمولة الخصائص، ضمن المعاملة نفسها. لا يضاف trigger مستقل على products.
 
-**التحقق:** فحص قراءة Supabase `mgtkjmkaydqrugvhplci` أظهر 0 صفوف مخالفة ووجود الأعمدة والمشغّل المتوقع. migration واختبارات rollback أدناه لم تُطبّق بعد؛ اختبارها SQL مطلوب على مشروع اختبار قبل التطبيق. `ATTRIBUTE_VALUE_INVALID` مربوط مسبقاً بـ `ErpErrorKeys.attributeValueInvalid`.
+**التحقق:** فحص قراءة Supabase `mgtkjmkaydqrugvhplci` أظهر 0 صفوف مخالفة ووجود الأعمدة والمشغّل المتوقع. تم تنفيذ اختبار SQL تجريبي كامل داخل معاملة `ROLLBACK` بعد تعديل الترحيل ليتطابق مع دالة الحفظ الفعلية `public.save_product_definition(bigint,timestamptz,jsonb)`؛ مرّت الحالات الأربع دون أخطاء. لم تُطبّق التغييرات بصورة دائمة على قاعدة البيانات. `ATTRIBUTE_VALUE_INVALID` مربوط مسبقاً بـ `ErpErrorKeys.attributeValueInvalid`.
 
 اختبارات الانحدار: `04_cat02_product_attribute_type_guard_tests.sql` — أربع حالات مع rollback (إسناد صحيح، رفض نوع آخر، تعديل قيمة legacy دون تغيير الخاصية، وتغيير النوع مع تنظيف القيم القديمة).
