@@ -582,8 +582,6 @@ class ProductDetailsScope {
   ValueChanged<ProductDetailsLocation>? onNavigate;
   Future<void> Function()? onSave;
   VoidCallback? onDraftChanged;
-  Future<int?> Function(int currentTypeId, int nextTypeId)?
-  countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
 
