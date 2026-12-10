@@ -20,6 +20,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_unsaved_changes_handler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_dirty_tracker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_status_sync.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
@@ -52,7 +53,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   UnsavedChangesGuard? _guard;
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
-  StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
+  late ProductDetailsStatusSync _statusSync;
   late ProductDetailsDirtyTracker _dirtyTracker;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
 
@@ -67,7 +68,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         if (!_coordinator.isClosed) _coordinator.discard();
       },
     );
-    _summaryFuture = _loadSummary();
+    _summaryFuture = _statusSync.loadSummary();
   }
 
   void _initializeRuntime() {
@@ -80,26 +81,18 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
     });
-    _eventsSubscription = _runtime.events.stream.listen((event) {
-      if (event is StatusChanged) {
-        unawaited(_refreshHeaderAfterStatusChange());
-      }
-    });
+    _statusSync = ProductDetailsStatusSync(
+      runtime: _runtime,
+      productId: widget.productId,
+      coordinator: _coordinator,
+      isMounted: () => mounted,
+      onUpdated: (summary) =>
+          setState(() => _summaryFuture = Future.value(Right(summary))),
+    );
     _dirtyTracker = ProductDetailsDirtyTracker(
       runtime: _runtime,
       coordinator: _coordinator,
     );
-  }
-
-  Future<Either<Failure, ProductHeaderSummary>> _loadSummary() async {
-    final result = await sl<GetProductHeaderSummaryUseCase>()(widget.productId);
-    if (mounted) {
-      result.fold<void>(
-        (_) {},
-        (summary) => _coordinator.setBaseline(summary.updatedAt),
-      );
-    }
-    return result;
   }
 
   @override
@@ -137,18 +130,16 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
   Future<AppKey?> _reloadAfterConflict() async {
     try {
-      final result = await sl<GetProductHeaderSummaryUseCase>()(
-        widget.productId,
-      );
+      final result = await _statusSync.loadSummary();
       if (!mounted) return ProductDetailsShellKeys.loadErrorDescription;
       return result.fold((failure) => failure.messageKey, (summary) {
         final previousRuntime = _runtime;
         final previousSubscription = _coordinatorSubscription;
         final previousDirtyTracker = _dirtyTracker;
-        final previousEventsSubscription = _eventsSubscription;
+        final previousStatusSync = _statusSync;
 
         unawaited(previousSubscription?.cancel() ?? Future<void>.value());
-        unawaited(previousEventsSubscription?.cancel() ?? Future<void>.value());
+        unawaited(previousStatusSync.close());
         unawaited(previousDirtyTracker.close());
         setState(() {
           _anchorKeys.clear();
@@ -167,23 +158,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     }
   }
 
-  Future<void> _refreshHeaderAfterStatusChange() async {
-    final result = await sl<GetProductHeaderSummaryUseCase>()(widget.productId);
-    if (!mounted) return;
-    result.fold<void>(
-      (_) {},
-      (summary) {
-        _coordinator.setBaseline(summary.updatedAt);
-        setState(() => _summaryFuture = Future.value(Right(summary)));
-      },
-    );
-  }
-
   @override
   void dispose() {
     _guard?.unregister(this);
     _coordinatorSubscription?.cancel();
-    _eventsSubscription?.cancel();
+    unawaited(_statusSync.close());
     unawaited(_dirtyTracker.close());
     unawaited(_runtime.close());
     super.dispose();
@@ -200,7 +179,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           final result = snapshot.data;
           if (result == null) {
             return ProductDetailsFailureView(
-              onRetry: () => setState(() => _summaryFuture = _loadSummary()),
+              onRetry: () => setState(() => _summaryFuture = _statusSync.loadSummary()),
               onBack: () => context.go(ProductsRoutes.products.path),
             );
           }
