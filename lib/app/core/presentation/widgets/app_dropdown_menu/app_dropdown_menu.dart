@@ -69,15 +69,28 @@ class AppDropdownMenu extends StatelessWidget {
 class AppDropdownItem extends StatelessWidget {
   const AppDropdownItem({
     super.key,
-    required this.label,
+    required AppKey label,
     required this.onPressed,
     this.icon,
     this.selected = false,
     this.trailing,
     this.closeOnActivate = true,
-  });
+  }) : labelKey = label,
+       rawLabel = null;
 
-  final AppKey label;
+  const AppDropdownItem.raw({
+    super.key,
+    required String label,
+    required this.onPressed,
+    this.icon,
+    this.selected = false,
+    this.trailing,
+    this.closeOnActivate = true,
+  }) : rawLabel = label,
+       labelKey = null;
+
+  final AppKey? labelKey;
+  final String? rawLabel;
   final VoidCallback? onPressed;
   final AppIconData? icon;
   final bool selected;
@@ -127,7 +140,10 @@ class AppDropdownItem extends StatelessWidget {
             AppIcon(icon!, size: AppIconSize.md, color: foreground),
             context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
           ],
-          AppText(label, color: foreground),
+          if (labelKey != null)
+            AppText(labelKey!, color: foreground)
+          else
+            AppText.raw(rawLabel!, color: foreground),
           if (trailing != null) ...[
             context.ui.spacing.gap(AppSpacing.md, axis: Axis.horizontal),
             trailing!,

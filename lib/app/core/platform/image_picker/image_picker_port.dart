@@ -15,10 +15,16 @@ class PickedImage {
   final String mimeType;
 }
 
-/// Platform-independent "choose one image" capability. Features depend on this
-/// interface only; the implementation lives in the platform layer so mobile,
-/// web and desktop need no feature change.
+/// Platform-independent "choose one image" capability.
 abstract interface class ImagePickerPort {
   /// Returns null when the user cancels.
   Future<PickedImage?> pickImage();
+}
+
+/// Optional batch capability. Existing single-image consumers keep using
+/// [ImagePickerPort], while batch editors can opt in without duplicating
+/// platform-specific file-picker code.
+abstract interface class MultiImagePickerPort implements ImagePickerPort {
+  /// Returns an empty list when the user cancels.
+  Future<List<PickedImage>> pickImages();
 }

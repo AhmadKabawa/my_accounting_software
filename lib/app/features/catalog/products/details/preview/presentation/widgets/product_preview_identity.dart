@@ -6,13 +6,26 @@ import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_i
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/domain/entities/product_preview_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/localization/preview_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart' show ProductStatus;
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product.dart'
+    show ProductStatus;
 
 /// Name, model code, status and the static classification facts.
 class ProductPreviewIdentity extends StatelessWidget {
   const ProductPreviewIdentity(this.data, {super.key});
 
   final ProductPreviewData data;
+
+  static AppKey _statusKey(ProductStatus status) => switch (status) {
+    ProductStatus.draft => ProductPreviewKeys.draft,
+    ProductStatus.published => ProductPreviewKeys.published,
+    ProductStatus.archived => ProductPreviewKeys.archived,
+  };
+
+  static AppBadgeTone _statusTone(ProductStatus status) => switch (status) {
+    ProductStatus.draft => AppBadgeTone.warning,
+    ProductStatus.published => AppBadgeTone.success,
+    ProductStatus.archived => AppBadgeTone.neutral,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +52,10 @@ class ProductPreviewIdentity extends StatelessWidget {
                     ),
             ),
             context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal),
-            _PreviewStatusBadge(data.status),
+            AppBadge(
+              label: _statusKey(data.status),
+              tone: _statusTone(data.status),
+            ),
           ],
         ),
         if (modelCode != null && modelCode.isNotEmpty) ...[
@@ -107,20 +123,4 @@ class _FactRow extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _PreviewStatusBadge extends AppBadge {
-  _PreviewStatusBadge(ProductStatus status)
-    : super(
-        label: switch (status) {
-          ProductStatus.draft => ProductPreviewKeys.draft,
-          ProductStatus.published => ProductPreviewKeys.published,
-          ProductStatus.archived => ProductPreviewKeys.archived,
-        },
-        tone: switch (status) {
-          ProductStatus.draft => AppBadgeTone.warning,
-          ProductStatus.published => AppBadgeTone.success,
-          ProductStatus.archived => AppBadgeTone.neutral,
-        },
-      );
 }

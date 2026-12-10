@@ -7,8 +7,6 @@ enum ProductPreviewKeys implements AppKey {
     en: 'The product preview will appear here when the preview block is implemented.',
   ),
   untitled(ar: 'منتج بدون اسم', en: 'Untitled product'),
-
-  imagesEmpty(ar: 'لا توجد صور بعد', en: 'No images yet'),
   imageAlt(ar: 'صورة المنتج', en: 'Product image'),
   modelCode(ar: 'رمز الموديل', en: 'Model code'),
   brand(ar: 'الماركة', en: 'Brand'),
@@ -17,6 +15,8 @@ enum ProductPreviewKeys implements AppKey {
   draft(ar: 'مسودة', en: 'Draft'),
   published(ar: 'منشور', en: 'Published'),
   archived(ar: 'مؤرشف', en: 'Archived'),
+
+  imagesEmpty(ar: 'لا توجد صور بعد', en: 'No images yet'),
   imageTypeFront(ar: 'أمامية', en: 'Front'),
   imageTypeBack(ar: 'خلفية', en: 'Back'),
   imageTypeDetail(ar: 'تفصيل', en: 'Detail'),
