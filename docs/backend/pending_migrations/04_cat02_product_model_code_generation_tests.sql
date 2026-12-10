@@ -146,4 +146,6 @@ begin
 end
 $$;
 
+select 'MODEL_CODE_TESTS_PASS' as test_result;
+
 rollback;
