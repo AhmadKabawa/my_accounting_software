@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/quick_create/app_quick_create_launcher.dart';
 
@@ -123,6 +124,32 @@ void main() {
     }
   });
 
+  testWidgets('reports thrown editor errors instead of swallowing them', (tester) async {
+    late BuildContext appContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            appContext = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    final messages = FlashMessages();
+    final launcher = AppQuickCreateLauncher(
+      contextProvider: () => appContext,
+      handlers: {
+        QuickCreateKind.brand: (_, __) async => throw StateError('editor failed'),
+      },
+      canLaunch: (_) => true,
+      flashMessages: messages,
+    );
+
+    expect(await launcher.launch(QuickCreateKind.brand), isNull);
+    expect(messages.pendingCount, 1);
+  });
+
   testWidgets('fails closed when no handler is registered', (tester) async {
     late BuildContext appContext;
     await tester.pumpWidget(
@@ -136,11 +163,14 @@ void main() {
       ),
     );
 
+    final messages = FlashMessages();
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
       handlers: const {},
+      flashMessages: messages,
     );
 
     expect(await launcher.launch(QuickCreateKind.brand), isNull);
+    expect(messages.pendingCount, 1);
   });
 }
