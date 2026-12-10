@@ -1,5 +1,6 @@
--- CAT-02: enforce product-type ownership for attribute values.
--- Migration artifact only. Review and apply through the approved migration path.
+-- CAT-02 attribute ownership and product-type change cleanup.
+-- Based on the current live save_product_definition RPC (including Model Code support).
+-- Apply through the approved migration path after review.
 begin;
 
 create or replace function erp.product_attribute_value_guard()
@@ -97,9 +98,6 @@ begin
 end;
 $function$;
 
--- save_product_definition updates products before processing the attributes
--- section. When the type changes, remove values outside the new type in the
--- same transaction before inserting the replacement attribute payload.
 CREATE OR REPLACE FUNCTION public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamp with time zone, p_payload jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -117,6 +115,10 @@ declare
   v_applied text[] := '{}';
   v_n       bigint;
   v_k       text;
+  v_model_code text;
+  v_brand_id bigint;
+  v_generate_model_code boolean;
+  v_constraint text;
 begin
   perform erp.require_perm(array['catalog.manage']);
 
@@ -156,19 +158,59 @@ begin
     if v_h ? 'status' or v_h ? 'variant_key' then
       perform erp.raise_err('ERP22','INVALID_STATE','لا يجوز تمرير status أو variant_key في الرأس','header.status/variant_key not allowed');
     end if;
-    update public.products set
-      name                = case when v_h ? 'name'                then v_h->>'name' else name end,
-      slug                = case when v_h ? 'slug'                then v_h->>'slug' else slug end,
-      product_type_id     = case when v_h ? 'product_type_id'     then (v_h->>'product_type_id')::bigint else product_type_id end,
-      brand_id            = case when v_h ? 'brand_id'            then (v_h->>'brand_id')::bigint else brand_id end,
-      origin_country_id   = case when v_h ? 'origin_country_id'   then (v_h->>'origin_country_id')::bigint else origin_country_id end,
-      authenticity_status = case when v_h ? 'authenticity_status' then v_h->>'authenticity_status' else authenticity_status end,
-      description         = case when v_h ? 'description'         then v_h->>'description' else description end,
-      model_code          = case when v_h ? 'model_code'          then v_h->>'model_code' else model_code end
-    where id = p_product_id;
+    v_generate_model_code := coalesce((v_h->>'generate_model_code')::boolean, false);
+    if v_generate_model_code then
+      if v_h ? 'brand_id' then
+        v_brand_id := nullif(v_h->>'brand_id', '')::bigint;
+      else
+        select p.brand_id into v_brand_id
+          from public.products p
+         where p.id = p_product_id;
+      end if;
 
-    -- Changing the product type removes legacy values that are not assigned
-    -- to the new type before any replacement attributes are inserted.
+      loop
+        v_model_code := erp.next_product_model_code(v_brand_id);
+        v_h := (v_h - 'generate_model_code'::text - 'model_code'::text)
+          || jsonb_build_object('model_code', v_model_code);
+        begin
+          update public.products set
+            name                = case when v_h ? 'name'                then v_h->>'name' else name end,
+            slug                = case when v_h ? 'slug'                then v_h->>'slug' else slug end,
+            product_type_id     = case when v_h ? 'product_type_id'     then (v_h->>'product_type_id')::bigint else product_type_id end,
+            brand_id            = case when v_h ? 'brand_id'            then (v_h->>'brand_id')::bigint else brand_id end,
+            origin_country_id   = case when v_h ? 'origin_country_id'   then (v_h->>'origin_country_id')::bigint else origin_country_id end,
+            authenticity_status = case when v_h ? 'authenticity_status' then v_h->>'authenticity_status' else authenticity_status end,
+            description         = case when v_h ? 'description'         then v_h->>'description' else description end,
+            model_code          = v_model_code
+          where id = p_product_id;
+          exit;
+        exception when unique_violation then
+          get stacked diagnostics v_constraint = constraint_name;
+          if v_constraint = 'ux_products_model_code' then
+            continue;
+          end if;
+          raise;
+        end;
+      end loop;
+    else
+      v_h := v_h - 'generate_model_code'::text;
+      if v_h ? 'model_code' then
+        v_h := (v_h - 'model_code'::text)
+          || jsonb_build_object('model_code', nullif(btrim(v_h->>'model_code'), ''));
+      end if;
+      update public.products set
+        name                = case when v_h ? 'name'                then v_h->>'name' else name end,
+        slug                = case when v_h ? 'slug'                then v_h->>'slug' else slug end,
+        product_type_id     = case when v_h ? 'product_type_id'     then (v_h->>'product_type_id')::bigint else product_type_id end,
+        brand_id            = case when v_h ? 'brand_id'            then (v_h->>'brand_id')::bigint else brand_id end,
+        origin_country_id   = case when v_h ? 'origin_country_id'   then (v_h->>'origin_country_id')::bigint else origin_country_id end,
+        authenticity_status = case when v_h ? 'authenticity_status' then v_h->>'authenticity_status' else authenticity_status end,
+        description         = case when v_h ? 'description'         then v_h->>'description' else description end,
+        model_code          = case when v_h ? 'model_code'          then v_h->>'model_code' else model_code end
+      where id = p_product_id;
+    end if;
+    -- On type changes, retain only values assigned to the new type.
+    -- This runs in the same save transaction before an optional attributes payload.
     if v_h ? 'product_type_id'
        and (v_h->>'product_type_id')::bigint is distinct from v_old_product_type_id then
       delete from public.product_attribute_values pav
@@ -406,8 +448,11 @@ begin
   update public.products set updated_at = now()
     where id = p_product_id returning updated_at into v_new;
 
+  select p.model_code into v_model_code
+    from public.products p where p.id = p_product_id;
   return jsonb_build_object('product_id', p_product_id, 'updated_at', v_new,
-                            'color_id_map', v_map, 'applied', to_jsonb(v_applied));
+                            'color_id_map', v_map, 'applied', to_jsonb(v_applied),
+                            'model_code', v_model_code);
 end
 $function$
 ;
