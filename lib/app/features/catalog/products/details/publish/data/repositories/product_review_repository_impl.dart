@@ -116,7 +116,24 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
       );
       final rows = result.when(success: (value) => value, failure: (_) => null);
       if (rows == null) return result.toEither().fold(Left.new, (_) => const Left(UnexpectedFailure()));
-      if (rows.isEmpty) return Left(UnexpectedFailure(messageKey: ProductPublishKeys.staleStatus));
+      if (rows.isEmpty) {
+        // PostgREST can return an empty representation when RLS filters UPDATE.
+        // Re-read the visible status before claiming an optimistic-concurrency conflict.
+        final currentRows = await _get('products', {
+          'select': 'status',
+          'id': 'eq.$productId',
+        });
+        if (currentRows != null &&
+            currentRows.isNotEmpty &&
+            currentRows.first['status']?.toString() != expectedStatus) {
+          return Left(UnexpectedFailure(messageKey: ProductPublishKeys.staleStatus));
+        }
+        // A zero-row UPDATE is ambiguous when the caller's write permission
+        // was revoked during the session. Never report a false stale-status error.
+        return Left(UnexpectedFailure(
+          messageKey: ProductPublishKeys.statusChangeNotConfirmed,
+        ));
+      }
       return getReview(productId);
     } catch (_) { return const Left(UnexpectedFailure()); }
   }

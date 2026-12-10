@@ -15,6 +15,7 @@ enum ProductPublishKeys implements AppKey {
   missingRequiredTitle(ar: 'نواقص تمنع النشر', en: 'Required items prevent publishing'),
   readinessNotLoaded(ar: 'لم تكتمل قراءة جاهزية المنتج بعد.', en: 'Product readiness has not finished loading.'),
   staleStatus(ar: 'تغيرت حالة المنتج في مكان آخر. أعد تحميل المراجعة.', en: 'The product status changed elsewhere. Reload the review.'),
+  statusChangeNotConfirmed(ar: 'لم يتم تأكيد تغيير الحالة. تحقق من صلاحيتك وأعد تحميل المنتج.', en: 'The status change was not confirmed. Check your permission and reload the product.'),
   reviewLoadFailed(ar: 'تعذر تحميل مراجعة المنتج.', en: 'Could not load product review.'),
   noReviewGaps(ar: 'لا توجد نواقص إلزامية.', en: 'There are no required gaps.'),
   pricesManagedElsewhere(ar: 'تُدار الأسعار والتكاليف في مساحاتها وليست جزءاً من هذه الشاشة.', en: 'Prices and costs are managed in their own areas, not on this screen.'),
