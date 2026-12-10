@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_configuration_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_sales_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_save_bar.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_column.dart';
 
 class ProductDetailsPageContent extends StatelessWidget {
   const ProductDetailsPageContent({
@@ -228,13 +229,13 @@ class ProductDetailsPageContent extends StatelessWidget {
           AppComponentSize.detailsPanelWidth,
           mode: ResponsiveMode.adaptiveOnly,
         ),
-        child: const ProductDetailsPreviewPlaceholder(),
+        child: const ProductPreviewColumn(isDesktop: true),
       ),
     ],
   );
 
   Widget _mobileBody(BuildContext context, Widget blockList) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [blockList, const ProductDetailsPreviewPlaceholder()],
+    children: [blockList, const ProductPreviewColumn(isDesktop: false)],
   );
 }

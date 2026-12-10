@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
@@ -46,12 +47,17 @@ class ProductDetailsPageBody extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
         bloc: coordinator,
-        builder: (context, _) =>
-            RepositoryProvider<ProductPreviewSnapshotStore>.value(
-              value: runtime.previewSnapshots,
-              child: RepositoryProvider<ProductPreviewHub>.value(
-                value: runtime.previewHub,
-                child: ProductDetailsPageContent(
+        builder: (context, _) => ProductPreviewScope(
+          productName: summary.name,
+          productStatusValue: summary.status,
+          modelCode: summary.modelCode,
+          brandName: summary.brandName,
+          fallbackVariantCount: summary.variantCount,
+          primaryImagePath: summary.primaryImagePath,
+          primaryImageIsPrimary: summary.primaryImageIsPrimary,
+          snapshots: runtime.previewSnapshots,
+          hub: runtime.previewHub,
+          child: ProductDetailsPageContent(
                   summary: summary,
                   location: location,
                   stage: stage,
@@ -71,8 +77,7 @@ class ProductDetailsPageBody extends StatelessWidget {
                   onDiscard: onDiscard,
                   onReloadConflict: onReloadConflict,
                   onNavigateToIssue: onNavigateToIssue,
-                ),
-              ),
-            ),
+          ),
+        ),
       );
 }
