@@ -345,14 +345,14 @@ void main() {
     await pumpEventQueue();
 
     fixture.cubit.syncMatrixSelection([
-      (colorKey: null, sizeId: null, sku: 'TS01-X-X'),
+      (colorKey: null, sizeId: null, sku: 'TS01-C0-S0'),
     ]);
 
     final row = fixture.cubit.state.rows.single;
     expect(row.productColorId, isNull);
     expect(row.productColorTempId, isNull);
     expect(row.sizeId, isNull);
-    expect(row.sku, 'TS01-X-X');
+    expect(row.sku, 'TS01-C0-S0');
     await fixture.close();
   });
 
@@ -384,7 +384,7 @@ void main() {
     ]);
     fixture.cubit.syncMatrixSelection([
       (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-CCOLORA-S'),
-      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-CCOLORA-M'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-CCOLORB-M'),
     ]);
 
     fixture.hub.publish(ColorsPreviewSlice([
