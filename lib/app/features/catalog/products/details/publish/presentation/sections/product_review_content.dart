@@ -129,7 +129,7 @@ class ProductReviewContent extends StatelessWidget {
                                       const ProductDetailsLocation(
                                         tab: ProductDetailsTab.details,
                                         section: ProductDetailsSection.attributes,
-                                        anchor: 'block-01-5',
+                                        anchor: 'attribute:${missing.itemId}',
                                       ),
                                     ),
                             ),

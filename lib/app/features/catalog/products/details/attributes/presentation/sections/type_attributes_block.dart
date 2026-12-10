@@ -117,7 +117,10 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final definition in _section.definitions) ...[
-          _field(context, definition),
+          KeyedSubtree(
+            key: widget.scope.navigationTargetKey('attribute:${definition.id}'),
+            child: _field(context, definition),
+          ),
           SizedBox(height: context.ui.spacing.md),
         ],
       ],

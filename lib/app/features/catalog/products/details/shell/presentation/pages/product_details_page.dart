@@ -214,6 +214,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     _anchorScheduler.schedule(
       anchor: location.anchor,
       anchorKeys: _anchorKeys,
+      fieldAnchorKeys: _scope.navigationTargets,
       isMounted: () => mounted,
     );
 
