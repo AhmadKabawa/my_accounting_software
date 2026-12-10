@@ -46,7 +46,11 @@ class ProductReviewContent extends StatelessWidget {
         _ => null,
       };
       if (snapshot == null) return const SizedBox.shrink();
-      final processing = state is ProductReviewProcessing;
+      final action = switch (state) {
+        ProductReviewProcessing(:final action) => action,
+        _ => null,
+      };
+      final processing = action != null;
       final dirty = scope.registry.dirtyKeys.isNotEmpty;
       final statusPresentation = ProductReviewLabels.status(snapshot.status);
       final completed = snapshot.steps.where((step) => step.isComplete).length;
@@ -165,7 +169,7 @@ class ProductReviewContent extends StatelessWidget {
                   onPressed: scope.canManage && !dirty && !processing && snapshot.missingRequired.isEmpty
                       ? () => ProductReviewLifecycleActions.perform(context, ProductLifecycleAction.publish, snapshot, scope)
                       : null,
-                  isLoading: processing && state.action == ProductLifecycleAction.publish,
+                  isLoading: processing && action == ProductLifecycleAction.publish,
                 ),
               if (snapshot.status == 'draft' || snapshot.status == 'published')
                 AppButton(
@@ -174,7 +178,7 @@ class ProductReviewContent extends StatelessWidget {
                   onPressed: scope.canManage && !dirty && !processing
                       ? () => ProductReviewLifecycleActions.perform(context, ProductLifecycleAction.archive, snapshot, scope)
                       : null,
-                  isLoading: processing && state.action == ProductLifecycleAction.archive,
+                  isLoading: processing && action == ProductLifecycleAction.archive,
                 ),
               if (snapshot.status == 'archived')
                 AppButton(
@@ -183,7 +187,7 @@ class ProductReviewContent extends StatelessWidget {
                   onPressed: scope.canManage && !dirty && !processing
                       ? () => ProductReviewLifecycleActions.perform(context, ProductLifecycleAction.restore, snapshot, scope)
                       : null,
-                  isLoading: processing && state.action == ProductLifecycleAction.restore,
+                  isLoading: processing && action == ProductLifecycleAction.restore,
                 ),
             ],
           ),
