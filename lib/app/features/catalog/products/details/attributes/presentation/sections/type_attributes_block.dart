@@ -46,6 +46,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
   );
   StreamSubscription<ProductHeaderState>? _headerSubscription;
   final Map<int, TextEditingController> _controllers = {};
+  final Map<int, FocusNode> _focusNodes = {};
 
   @override
   void initState() {
@@ -71,6 +72,8 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
       definition.id,
       TextEditingController.new,
     );
+    final focusNode = _focusNodes.putIfAbsent(definition.id, FocusNode.new);
+    if (focusNode.hasFocus) return controller;
     final value = _section.values[definition.id];
     final text = value == null
         ? ''
@@ -190,6 +193,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
             SizedBox(height: context.ui.spacing.xs),
             AppTextField(
               controller: _controller(definition),
+              focusNode: _focusNodes[definition.id],
               enabled: enabled,
               readOnly: widget.scope.readOnly,
               labelKey: ProductAttributesKeys.attributesTitle,
@@ -230,6 +234,9 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
     _section.removeListener(_onSectionChanged);
     for (final controller in _controllers.values) {
       controller.dispose();
+    }
+    for (final focusNode in _focusNodes.values) {
+      focusNode.dispose();
     }
     super.dispose();
   }
