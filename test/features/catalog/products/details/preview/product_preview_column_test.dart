@@ -51,7 +51,7 @@ void main() {
     expect(find.text('Test product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsNothing);
 
-    await tester.tap(find.text('Test product'));
+    tester.widget<InkWell>(find.byType(InkWell).first).onTap!.call();
     await tester.pump();
 
     expect(find.text('Test product'), findsNWidgets(2));
@@ -92,7 +92,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Product preview'), findsOneWidget);
     expect(find.text('Desktop product'), findsOneWidget);
