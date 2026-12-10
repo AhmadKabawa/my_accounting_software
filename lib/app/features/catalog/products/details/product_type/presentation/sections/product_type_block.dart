@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
-import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/cubit/product_attributes_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -56,39 +52,15 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
         value.id == widget.selectedId) {
       return;
     }
-    final header = widget.scope.registry.section(ProductSectionKey.header);
-    final currentTypeId = header is ProductHeaderSection
-        ? header.state.productTypeId
-        : widget.selectedId ?? 0;
-    final attributes = widget.scope.ensure(
-      ProductSectionKey.attributes,
-      () => ProductAttributesSection(
-        productId: widget.scope.productId ?? 0,
-        api: sl<IApiClient>(),
-      ),
-    ) as ProductAttributesSection;
-    if (currentTypeId > 0 &&
-        (attributes.productTypeId != currentTypeId ||
-            attributes.loading ||
-            attributes.failed)) {
-      await attributes.load(currentTypeId);
-    }
-    if (!mounted) return;
-    if (attributes.failed) {
-      MessageViewWidgets.showMessage(
-        context,
-        messageKey: ProductAttributesKeys.attributeCountFailed,
-        type: MessageType.error,
-      );
-      return;
-    }
-    final removedAttributeValueCount =
-        await attributes.countValuesRemovedByTypeChange(value.id);
+    final countValuesToDelete = widget.scope.countAttributeValuesToDelete;
+    final removedAttributeValueCount = widget.scope.productId == null
+        ? 0
+        : await countValuesToDelete?.call(widget.selectedId ?? 0, value.id);
     if (!mounted) return;
     if (removedAttributeValueCount == null) {
       MessageViewWidgets.showMessage(
         context,
-        messageKey: ProductAttributesKeys.attributeCountFailed,
+        messageKey: ProductBasicKeys.attributeCountFailed,
         type: MessageType.error,
       );
       return;
