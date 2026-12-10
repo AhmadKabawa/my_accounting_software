@@ -154,29 +154,38 @@ class ProductAttributesSection extends ChangeNotifier
           definition.optionSetId!,
     };
     final nextOptions = <int, List<AttributeOption>>{};
-    for (final optionSetId in optionSetIds) {
-      final result = await api.get<List<AttributeOption>>(
+    if (optionSetIds.isNotEmpty) {
+      final result = await api.get<List<Map<String, dynamic>>>(
         const AppEndpoint('/rest/v1/options'),
         queryParameters: {
-          'select': 'id,name',
-          'option_set_id': 'eq.$optionSetId',
+          'select': 'id,name,option_set_id',
+          'option_set_id': 'in.(${optionSetIds.join(',')})',
           'is_active': 'eq.true',
           'order': 'sort_order.asc,name.asc',
         },
         fromJsonList: (rows) => rows
-            .map((row) {
-              final map = row as Map<String, dynamic>;
-              return AttributeOption(
-                id: int.tryParse('${map['id']}') ?? 0,
-                name: '${map['name'] ?? ''}',
-              );
-            })
-            .where((item) => item.id > 0)
+            .map((row) => row as Map<String, dynamic>)
             .toList(growable: false),
         requiresAuth: true,
       );
       result.when(
-        success: (loaded) => nextOptions[optionSetId] = loaded,
+        success: (rows) {
+          for (final row in rows) {
+            final optionSetId = int.tryParse('${row['option_set_id']}');
+            final optionId = int.tryParse('${row['id']}');
+            if (optionSetId == null ||
+                optionId == null ||
+                !optionSetIds.contains(optionSetId)) {
+              continue;
+            }
+            nextOptions.putIfAbsent(optionSetId, () => []).add(
+              AttributeOption(
+                id: optionId,
+                name: '${row['name'] ?? ''}',
+              ),
+            );
+          }
+        },
         failure: (_) => failed = true,
       );
     }
@@ -292,6 +301,19 @@ class ProductAttributesSection extends ChangeNotifier
           ),
         );
       }
+      if (definition.dataType == 'json' && value != null && value is String) {
+        try {
+          jsonDecode(value);
+        } on FormatException {
+          issues.add(
+            SectionIssue(
+              sectionKey: ProductSectionKey.attributes,
+              fieldKey: definition.code,
+              messageKey: ProductAttributesKeys.invalidJson,
+            ),
+          );
+        }
+      }
     }
     return issues;
   }
@@ -316,7 +338,7 @@ class ProductAttributesSection extends ChangeNotifier
           entry['value_date'] = '$value';
           break;
         case 'json':
-          entry['value_json'] = value;
+          entry['value_json'] = value is String ? jsonDecode(value) : value;
           break;
         case 'option':
           final optionId = value is int ? value : int.tryParse('$value');
