@@ -111,7 +111,7 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
         _countAttributeValuesToDelete;
     final removedAttributeValueCount = widget.scope.productId == null
         ? 0
-        : await countValuesToDelete?.call(widget.selectedId ?? 0, value.id);
+        : await countValuesToDelete(widget.selectedId ?? 0, value.id);
     if (!mounted) return;
     if (removedAttributeValueCount == null) {
       MessageViewWidgets.showMessage(
