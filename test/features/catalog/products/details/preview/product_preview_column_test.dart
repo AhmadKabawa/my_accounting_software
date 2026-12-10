@@ -148,6 +148,7 @@ void main() {
       {'size_id': 2, 'name': 'M', 'sort_order': 0},
     ]));
     await tester.pump();
+    await tester.pump();
 
     expect(find.text('Colors'), findsOneWidget);
     expect(find.text('Sizes'), findsOneWidget);
