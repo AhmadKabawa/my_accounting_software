@@ -1,129 +1,83 @@
-# فحص مخطط رمز الموديل — قراءة فقط
+# فحص مخطط رمز الموديل — نتائج فعلية وتاريخ التحقق
 
-الحالة: **لم يُتحقّق**. لا تتوفر في جلسة العمل الحالية جلسة SQL موثوقة للمشروع النشط، لذلك لم تُنفّذ أي قراءة مباشرة من Supabase ولم تُعدّل أي بيانات.
+<badge>تم التحقق من مشروع الاختبار</badge>
 
-هذا الملف يقدّم استعلامات فحص فقط. شغّلها في SQL Editor على المشروع النشط قبل اعتماد migration. لا تشغّل أي DDL من هذا الملف.
+**المشروع:** `mgtkjmkaydqrugvhplci` — `test vaude store with claude`  
+**تاريخ الفحص:** 2026-12-10  
+**النطاق:** قراءة المخطط والبيانات قبل DDL؛ ثم تطبيق migration مخصص لتوليد رموز الموديل واختبار المسارات. لم تُعدّل السجلات الخمسة الموجودة.
 
-## 1. تحديد جدول/عمود رمز الموديل الفعلي
+## نتائج ما قبل الترحيل
+
+- جدول `public.products` يحتوي `model_code varchar(100)`.
+- جدول `public.brands` يستخدم `slug` ولا يحتوي عمود code مخصصاً؛ لذلك اشتُق prefix من slug بعد تحويله إلى أحرف لاتينية كبيرة وتطبيع الفواصل.
+- أطول brand slug كان 12 حرفاً، ولم توجد slugs فارغة.
+- قبل الترحيل كان هناك 5 منتجات: 3 برموز موجودة و2 بقيمة NULL.
+- لم توجد قيمة فارغة أو whitespace-only في `model_code`.
+- لم توجد رموز مكررة غير NULL.
+- لم يوجد index فريد خاص بـ`model_code`، ولا Trigger مخصص له.
+- لا توجد تغييرات بيانات تصحيحية مطلوبة قبل إنشاء الفهرس.
+
+## تصميم التنفيذ الذي تم تطبيقه
+
+- جدول عدادات `erp.product_model_code_counters`، مفتاحه prefix.
+- تخصيص ذري عبر `INSERT ... ON CONFLICT ... DO UPDATE ... RETURNING`.
+- Prefix الماركة من `brands.slug`؛ وعند عدم وجود ماركة يستخدم `GEN`.
+- الصيغة: `PREFIX-00001`، خمسة أرقام متسلسلة.
+- اقتراح الرمز عبر `public.suggest_product_model_code` لا يحجز عداداً.
+- التخصيص النهائي يحدث داخل RPC الإنشاء أو الحفظ، مع إعادة المحاولة عند تصادم الفهرس.
+- `''` وwhitespace-only تتحول إلى NULL؛ والرموز اليدوية غير الفارغة تبقى كما أدخلها المستخدم.
+- أضيف فهرس فريد جزئي على `products(model_code)` حيث القيمة ليست NULL.
+- لم يتغير عقد الباركود أو ربطه بالعبوات.
+
+## الترحيلات المطبقة على مشروع الاختبار
+
+1. `cat02_product_model_code_generation` — جدول العداد، الدوال، RPC الاقتراح، الفهرس، وواجهتا الإنشاء والحفظ.
+2. `cat02_model_code_jsonb_cast_fix` — تصحيح cast صريح لمفاتيح JSONB.
+3. `cat02_model_code_header_operator_precedence_fix` — تصحيح أقواس استخراج header قبل طرح مفاتيح JSONB.
+
+أُبقيت دوال B-42 الأصلية تحت أسماء `*_before_model_code` واستُبدلت الواجهات العامة بأغلفة تحافظ على التوقيع، وتفوض التحقق من `catalog.manage` قبل الوصول إلى العداد. كما ثُبّت `search_path = ''` في الدوال ذات `SECURITY DEFINER`.
+
+## نتائج الاختبارات الفعلية
+
+- **اختبار SQL داخل معاملة مع ROLLBACK:** <badge color="success">PASS</badge> الاقتراح لا يحجز، collision retry، NULL عند الإنشاء والتحديث، والتخصيص النهائي عند الحفظ. ظهر marker `MODEL_CODE_TESTS_PASS`.
+- **اختبار تزامن بجلسَتين مستقلتين:** <badge color="success">PASS</badge> عمليتا إنشاء متوازيتان أعادتا `SAMPLE-BRAND-00001` و`SAMPLE-BRAND-00002` دون تكرار.
+- حُذفت صفوف اختبار التزامن بعد التحقق (product IDs 37 و38). بقي العداد متقدماً إلى 2، وهذا متوقع ولا ينتج عنه حجز صف منتج.
+- لم تُجرَ اختبارات REST/JWT عبر HTTP؛ الاختبارات المنفذة استدعاءات SQL بدور authenticated مع JWT claims.
+- اختبارات Flutter/Dart وanalyze لم تُشغّل من هذه الجلسة؛ يلزم CI لتأكيد التجميع والسلوك البصري.
+
+## تنبيهات وحدود
+
+- prefix الماركة مشتق من slug لعدم وجود حقل brand code في المخطط الحالي. إذا أُضيف حقل code لاحقاً، يحتاج القرار إلى migration وتحديث prefix.
+- التسلسل خاص بالـprefix، والفهرس يضمن تفرد model_code عالمياً.
+- اقتراح الرمز قد يتغير قبل الحفظ بسبب طلب متزامن؛ لذلك لا يعتبر الاقتراح حجزاً أو ضماناً للرمز النهائي.
+- لا تُشغّل migrations على production قبل مراجعة CI وREST/JWT ونسخة احتياطية.
+
+## استعلامات الفحص الأصلية
+
+الاستعلامات التالية بقيت للرجوع وإعادة الفحص في بيئة أخرى. هي قراءة فقط ولا تنفذ DDL.
 
 ```sql
-select
-  n.nspname as schema_name,
-  c.relname as table_name,
-  a.attname as column_name,
-  format_type(a.atttypid, a.atttypmod) as data_type,
-  a.attnotnull as not_null,
-  pg_get_expr(d.adbin, d.adrelid) as default_expression
+select a.attname, format_type(a.atttypid, a.atttypmod), a.attnotnull
 from pg_attribute a
 join pg_class c on c.oid = a.attrelid
 join pg_namespace n on n.oid = c.relnamespace
-left join pg_attrdef d on d.adrelid = c.oid and d.adnum = a.attnum
-where n.nspname = 'public'
-  and c.relkind in ('r', 'p')
-  and a.attnum > 0
-  and not a.attisdropped
-  and (
-    a.attname ilike '%sku%'
-    or a.attname ilike '%model%'
-    or a.attname ilike '%code%'
-  )
-order by c.relname, a.attnum;
-```
+where n.nspname = 'public' and c.relname = 'products'
+  and a.attnum > 0 and not a.attisdropped;
 
-## 2. الفهارس والقيود على جدول المنتجات
-
-بعد تأكيد اسم الجدول والعمود من الاستعلام الأول، راجع كل الفهارس والقيود على الجدول قبل إضافة أي فهرس جديد.
-
-```sql
-select
-  i.relname as index_name,
-  pg_get_indexdef(ix.indexrelid) as index_definition
+select i.relname, pg_get_indexdef(ix.indexrelid)
 from pg_index ix
 join pg_class t on t.oid = ix.indrelid
 join pg_class i on i.oid = ix.indexrelid
 join pg_namespace n on n.oid = t.relnamespace
-where n.nspname = 'public'
-  and t.relname = 'products'
-order by i.relname;
+where n.nspname = 'public' and t.relname = 'products';
 
-select
-  con.conname,
-  con.contype,
-  pg_get_constraintdef(con.oid, true) as definition
-from pg_constraint con
-join pg_class t on t.oid = con.conrelid
-join pg_namespace n on n.oid = t.relnamespace
-where n.nspname = 'public'
-  and t.relname = 'products'
-order by con.conname;
-```
-
-## 3. Triggers على جدول المنتجات
-
-```sql
-select
-  tr.tgname,
-  pg_get_triggerdef(tr.oid, true) as trigger_definition,
-  pn.nspname as function_schema,
-  p.proname as function_name,
-  pg_get_functiondef(p.oid) as function_definition
-from pg_trigger tr
-join pg_class t on t.oid = tr.tgrelid
-join pg_namespace tn on tn.oid = t.relnamespace
-join pg_proc p on p.oid = tr.tgfoid
-join pg_namespace pn on pn.oid = p.pronamespace
-where not tr.tgisinternal
-  and tn.nspname = 'public'
-  and t.relname = 'products'
-order by tr.tgname;
-```
-
-## 4. فحص القيم الفارغة والتكرارات
-
-بعد تحديد اسم العمود الفعلي في الخطوة 1 (قد يكون `sku` أو اسماً آخر)، استبدل `<confirmed_column>` باسمه حرفياً. لا تنفّذ الاستعلام قبل التأكد من الاسم.
-
-```sql
-select
-  count(*) filter (where <confirmed_column> = '') as empty_string_count,
-  count(*) filter (where <confirmed_column> is null) as null_count,
-  count(*) filter (where nullif(btrim(<confirmed_column>), '') is not null) as populated_count
+select count(*) filter (where model_code = '') as empty_codes,
+       count(*) filter (where model_code is null) as null_codes
 from public.products;
 
-select
-  <confirmed_column> as model_code,
-  count(*) as occurrences
+select model_code, count(*)
 from public.products
-where nullif(btrim(<confirmed_column>), '') is not null
-group by <confirmed_column>
-having count(*) > 1
-order by occurrences desc, model_code;
+where model_code is not null and btrim(model_code) <> ''
+group by model_code
+having count(*) > 1;
 ```
-
-## 5. تحديد دوال الحفظ التي تكتب المنتجات
-
-```sql
-select
-  n.nspname as function_schema,
-  p.proname as function_name,
-  pg_get_function_identity_arguments(p.oid) as arguments,
-  pg_get_functiondef(p.oid) as definition
-from pg_proc p
-join pg_namespace n on n.oid = p.pronamespace
-where n.nspname in ('public', 'erp')
-  and (
-    p.proname ilike '%save%product%'
-    or p.proname ilike '%product%save%'
-    or p.proname ilike '%create%product%'
-  )
-order by n.nspname, p.proname;
-```
-
-## شروط السماح بكتابة migration
-
-- تأكيد العمود الفعلي الذي يمثل رمز الموديل، وعدم افتراض أن `sku` هو نفسه رمز الموديل.
-- مراجعة تعريف دالة الحفظ الفعلية وتوقيعها وكل مستهلكيها قبل تعديلها.
-- التحقق من عدم وجود قيم فارغة أو مكررة. إذا وجدت مكررات، لا تحذف ولا تعدّل أي صف؛ جهّز الفهرس في migration منفصل مشروط بمعالجة البيانات يدوياً.
-- تصميم عدّاد ذري بمفتاح ماركة (ومفتاح GEN عند غيابها)، مع توليد نهائي داخل معاملة الحفظ وإعادة المحاولة عند تعارض الفهرس الفريد.
-- لا يُحجز الرقم عند الضغط على زر الاقتراح؛ الاقتراح لا يستهلك العدّاد.
-- يجب أن يكون الفهرس فريداً جزئياً على القيم غير NULL، وأن يتحول النص الفارغ إلى NULL عند الحفظ.
-- اختبارات التزامن والحقل الفارغ يجب أن تعمل داخل معاملات مع rollback، دون إبقاء بيانات اختبار.
