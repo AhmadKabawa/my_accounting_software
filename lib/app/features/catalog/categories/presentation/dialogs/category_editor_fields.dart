@@ -62,7 +62,7 @@ class CategoryEditorFields extends StatelessWidget {
           label: CategoriesKeys.parent.tr(context: context),
           hint: CategoriesKeys.parentHint.tr(context: context),
           clearable: true,
-          enabled: !scope.busy && !state.treeLoading && treeFailure == null,
+          enabled: !scope.busy && !state.treeLoading,
           isLoading: state.treeLoading,
           loadError: treeFailure?.messageKey.tr(context: context),
           onRetry: treeFailure == null ? null : cubit.retryTree,
