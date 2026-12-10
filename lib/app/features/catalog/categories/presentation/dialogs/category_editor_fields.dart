@@ -65,6 +65,7 @@ class CategoryEditorFields extends StatelessWidget {
           enabled: !scope.busy && !state.treeLoading,
           isLoading: state.treeLoading,
           loadError: treeFailure?.messageKey.tr(context: context),
+          errorText: state.errorFor('parent'),
           onRetry: treeFailure == null ? null : cubit.retryTree,
           onChanged: (ids) {
             if (scope.busy) return;
