@@ -301,9 +301,12 @@ class ProductAttributesSection extends ChangeNotifier
           ),
         );
       }
-      if (definition.dataType == 'json' && value != null && value is String) {
+      if (definition.dataType == 'json' && value != null) {
         try {
-          jsonDecode(value);
+          final decoded = value is String ? jsonDecode(value) : value;
+          if (decoded is! Map && decoded is! List) {
+            throw const FormatException('JSON attribute must be an object or array.');
+          }
         } on FormatException {
           issues.add(
             SectionIssue(
