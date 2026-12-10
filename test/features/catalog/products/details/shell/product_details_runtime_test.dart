@@ -21,6 +21,10 @@ class _UnusedAccessRepository implements AccessRepository {
 
 class _UnusedSaveRepository implements ProductDefinitionRepository {
   @override
+  Future<Either<Failure, String>> suggestModelCode(int? brandId) async =>
+      throw UnimplementedError('Model-code suggestions are not used here');
+
+  @override
   Future<Either<Failure, ProductDefinitionSaveResult>> save(
     ProductDefinitionSaveCommand command,
   ) async =>
