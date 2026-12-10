@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/suggest_product_model_code_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
@@ -27,6 +29,12 @@ class BasicSections {
               () => ProductHeaderSection(
                 loader: sl<BasicSectionsLoader>(param1: productId),
                 scope: scope,
+                suggestModelCode: sl.isRegistered<SuggestProductModelCodeUseCase>()
+                    ? sl<SuggestProductModelCodeUseCase>()
+                    : null,
+                flashMessages: sl.isRegistered<FlashMessages>()
+                    ? sl<FlashMessages>()
+                    : null,
               ),
             )
             as ProductHeaderSection;
