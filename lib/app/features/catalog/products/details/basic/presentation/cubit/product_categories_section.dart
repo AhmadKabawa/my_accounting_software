@@ -97,13 +97,12 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
   }
 
   void setCategories(Set<int> ids, Map<int, String> names, int? primaryId) {
-    final resolvedPrimary = ids.isEmpty
-        ? null
-        : primaryId != null && ids.contains(primaryId)
-        ? primaryId
-        : ids.length == 1
-        ? ids.first
-        : null;
+    int? resolvedPrimary;
+    if (primaryId != null && ids.contains(primaryId)) {
+      resolvedPrimary = primaryId;
+    } else if (ids.length == 1) {
+      resolvedPrimary = ids.first;
+    }
     emit(
       state.copyWith(
         categoryIds: Set.unmodifiable(ids),
