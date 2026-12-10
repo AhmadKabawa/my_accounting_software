@@ -30,7 +30,7 @@ begin
     );
   end if;
 
-  if tg_op = 'INSERT' or new.attribute_id is distinct from old.attribute_id then
+  if tg_op = 'INSERT' or new.attribute_id is distinct from old.attribute_id or new.product_id is distinct from old.product_id then
     select p.product_type_id into v_product_type_id
       from public.products p
      where p.id = new.product_id;
