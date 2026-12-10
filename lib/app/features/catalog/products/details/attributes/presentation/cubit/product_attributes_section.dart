@@ -324,6 +324,14 @@ class ProductAttributesSection extends ChangeNotifier
   @override
   List<SectionIssue> validate() {
     final issues = <SectionIssue>[];
+    if (loading || failed) {
+      return [
+        SectionIssue(
+          sectionKey: ProductSectionKey.attributes,
+          messageKey: ProductAttributesKeys.loadFailed,
+        ),
+      ];
+    }
     for (final definition in definitions) {
       final value = values[definition.id];
       if (definition.isRequired &&
