@@ -706,3 +706,8 @@ AppMatrixEditor(
 - `setExternalConflicts(layerId, values)` لتمرير باركودات موجودة في القاعدة فتُعلَّم الخلية.
 - لا تُنسخ المنطق في الشاشة: كل التطبيق الجماعي عبر `controller.apply`.
 
+
+
+## AppCollapsible
+
+استخدم `AppCollapsible(header: ..., child: ..., initiallyExpanded: false)` عندما يحتاج قسم مشترك إلى الطي. المكوّن يملك حالة التوسيع واللمس وSemantics والفاصل، بينما تملك الميزة محتوى الرأس والطفل. لا تلفه داخل `ExpansionTile` أو تعِد بناء سلوكه محلياً. المكوّن لا يضيف Card؛ ضعه داخل `AppCard` أو الإطار المناسب.
