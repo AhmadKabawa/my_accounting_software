@@ -1,6 +1,6 @@
 # فحص مخطط رمز الموديل — نتائج فعلية وتاريخ التحقق
 
-<badge>تم التحقق من مشروع الاختبار</badge>
+**تم التحقق من مشروع الاختبار**
 
 **المشروع:** `mgtkjmkaydqrugvhplci` — `test vaude store with claude`  
 **تاريخ الفحص:** 2026-12-10  
@@ -31,15 +31,15 @@
 
 ## الترحيلات المطبقة على مشروع الاختبار
 
-1. `cat02_product_model_code_generation` — جدول العداد، الدوال، RPC الاقتراح، الفهرس، وواجهتا الإنشاء والحفظ.
-2. `cat02_model_code_jsonb_cast_fix` — تصحيح cast صريح لمفاتيح JSONB.
-3. `cat02_model_code_header_operator_precedence_fix` — تصحيح أقواس استخراج header قبل طرح مفاتيح JSONB.
+1. `20261210213950 cat02_product_model_code_generation` — جدول العداد، الدوال، RPC الاقتراح، الفهرس، وواجهتا الإنشاء والحفظ.
+2. `20261210214022 cat02_model_code_jsonb_cast_fix` — تصحيح cast صريح لمفاتيح JSONB.
+3. `20261210214047 cat02_model_code_header_operator_precedence_fix` — تصحيح أقواس استخراج header قبل طرح مفاتيح JSONB.
 
 أُبقيت دوال B-42 الأصلية تحت أسماء `*_before_model_code` واستُبدلت الواجهات العامة بأغلفة تحافظ على التوقيع، وتفوض التحقق من `catalog.manage` قبل الوصول إلى العداد. كما ثُبّت `search_path = ''` في الدوال ذات `SECURITY DEFINER`.
 
 ## نتائج الاختبارات الفعلية
 
-- **اختبار SQL داخل معاملة مع ROLLBACK:** <badge color="success">PASS</badge> الاقتراح لا يحجز، collision retry، NULL عند الإنشاء والتحديث، والتخصيص النهائي عند الحفظ. ظهر marker `MODEL_CODE_TESTS_PASS`.
+- **اختبار SQL داخل معاملة مع ROLLBACK:** **PASS** الاقتراح لا يحجز، collision retry، NULL عند الإنشاء والتحديث، والتخصيص النهائي عند الحفظ. ظهر marker `MODEL_CODE_TESTS_PASS`.
 - **اختبار تزامن بجلسَتين مستقلتين:** <badge color="success">PASS</badge> عمليتا إنشاء متوازيتان أعادتا `SAMPLE-BRAND-00001` و`SAMPLE-BRAND-00002` دون تكرار.
 - حُذفت صفوف اختبار التزامن بعد التحقق (product IDs 37 و38). بقي العداد متقدماً إلى 2، وهذا متوقع ولا ينتج عنه حجز صف منتج.
 - لم تُجرَ اختبارات REST/JWT عبر HTTP؛ الاختبارات المنفذة استدعاءات SQL بدور authenticated مع JWT claims.
