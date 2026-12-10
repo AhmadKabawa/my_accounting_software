@@ -269,7 +269,8 @@ class ProductAttributesSection extends ChangeNotifier
     );
     if (allowedIds == null || persistedIds == null) return null;
     final currentIds = {...persistedIds!, ...values.keys};
-    return currentIds.where((id) => !allowedIds!.contains(id)).length;
+    final retainedIds = values.keys.where(allowedIds!.contains).toSet();
+    return currentIds.difference(retainedIds).length;
   }
 
   num? _parseNumber(Object value) {
