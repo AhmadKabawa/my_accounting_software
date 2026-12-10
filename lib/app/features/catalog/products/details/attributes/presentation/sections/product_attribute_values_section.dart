@@ -248,7 +248,6 @@ class ProductAttributesSection extends ChangeNotifier
   Map<String, Object?> buildPayload() {
     _submittedValues = Map<int, Object?>.from(values);
     final attributes = <Map<String, Object?>>[];
-    final optionValues = <Map<String, Object?>>[];
     for (final definition in definitions) {
       final value = values[definition.id];
       if (value == null) continue;
@@ -268,23 +267,17 @@ class ProductAttributesSection extends ChangeNotifier
           break;
         case 'option':
           final optionId = value is int ? value : int.tryParse('$value');
-          if (optionId != null) {
-            entry['option_id'] = optionId;
-            if (definition.optionSetId != null) {
-              optionValues.add({
-                'option_set_id': definition.optionSetId,
-                'option_id': optionId,
-                'sort_order': 0,
-              });
-            }
-          }
+          if (optionId != null) entry['option_id'] = optionId;
           break;
         default:
           entry['value_text'] = '$value';
       }
       if (entry.length > 1) attributes.add(entry);
     }
-    return {'attributes': attributes, 'option_values': optionValues};
+    // product_option_values is a separate product-level relation managed by
+    // its own workflow. Sending a derived list invokes the backend's
+    // full-replacement contract and can delete values this section never loaded.
+    return {'attributes': attributes};
   }
 
   @override
