@@ -35,10 +35,10 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     if (state.isBusy || isClosed) return;
     emit(
       state.copyWith(
-      modelCode: value,
-      modelCodeGenerated: false,
-      status: ProductWizardStatus.initial,
-      clearFailure: true,
+        modelCode: value,
+        modelCodeGenerated: false,
+        status: ProductWizardStatus.initial,
+        clearFailure: true,
       ),
     );
   }
@@ -93,13 +93,13 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     if (state.isBusy || isClosed) return;
     emit(
       state.copyWith(
-      brandId: id,
-      brandName: name,
-      modelCode: state.modelCodeGenerated ? '' : state.modelCode,
-      modelCodeGenerated: false,
-      clearBrand: id == null,
-      status: ProductWizardStatus.initial,
-      clearFailure: true,
+        brandId: id,
+        brandName: name,
+        modelCode: state.modelCodeGenerated ? '' : state.modelCode,
+        modelCodeGenerated: false,
+        clearBrand: id == null,
+        status: ProductWizardStatus.initial,
+        clearFailure: true,
       ),
     );
   }
