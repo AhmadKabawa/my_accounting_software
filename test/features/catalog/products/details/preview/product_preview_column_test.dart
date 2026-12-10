@@ -14,6 +14,12 @@ import '../../../../../helpers/localized_app.dart';
 
 class _MockAccessCubit extends Mock implements AccessCubit {}
 
+Future<void> _awaitStage(Future<void> future, String stage) =>
+    future.timeout(
+      const Duration(seconds: 20),
+      onTimeout: () => throw TestFailure('Preview test stalled at: $stage'),
+    );
+
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
@@ -36,7 +42,7 @@ void main() {
       accessCubit: access,
     );
 
-    await tester.pumpWidget(
+    await _awaitStage(tester.pumpWidget(
       buildTestApp(
         theme: AppTheme.light(),
         locale: const Locale('en'),
@@ -45,22 +51,25 @@ void main() {
           child: const Scaffold(body: ProductPreviewColumn(isDesktop: false)),
         ),
       ),
-    );
-    await tester.pump();
+    ), 'mobile initial mount');
+    await _awaitStage(tester.pump(), 'mobile initial frame');
 
     expect(find.text('Test product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsNothing);
 
-    await tester.tapAt(tester.getCenter(find.byType(InkWell).first));
-    await tester.pump();
+    await _awaitStage(
+      tester.tapAt(tester.getCenter(find.byType(InkWell).first)),
+      'mobile expand tap',
+    );
+    await _awaitStage(tester.pump(), 'mobile expanded frame');
 
     expect(find.text('Test product'), findsNWidgets(2));
     expect(find.text('Price not set yet'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await cubit.close();
-    await snapshots.close();
-    await hub.close();
+    await _awaitStage(tester.pumpWidget(const SizedBox.shrink()), 'mobile unmount');
+    await _awaitStage(cubit.close(), 'mobile cubit close');
+    await _awaitStage(snapshots.close(), 'mobile snapshot store close');
+    await _awaitStage(hub.close(), 'mobile hub close');
   });
 
   testWidgets('desktop preview keeps the product card visible', (tester) async {
@@ -82,7 +91,7 @@ void main() {
       accessCubit: access,
     );
 
-    await tester.pumpWidget(
+    await _awaitStage(tester.pumpWidget(
       buildTestApp(
         theme: AppTheme.dark(),
         locale: const Locale('en'),
@@ -91,16 +100,16 @@ void main() {
           child: const Scaffold(body: ProductPreviewColumn(isDesktop: true)),
         ),
       ),
-    );
-    await tester.pump();
+    ), 'desktop initial mount');
+    await _awaitStage(tester.pump(), 'desktop initial frame');
 
     expect(find.text('Product preview'), findsOneWidget);
     expect(find.text('Desktop product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await cubit.close();
-    await snapshots.close();
-    await hub.close();
+    await _awaitStage(tester.pumpWidget(const SizedBox.shrink()), 'desktop unmount');
+    await _awaitStage(cubit.close(), 'desktop cubit close');
+    await _awaitStage(snapshots.close(), 'desktop snapshot store close');
+    await _awaitStage(hub.close(), 'desktop hub close');
   });
 }
