@@ -109,6 +109,8 @@ void main() {
         'https://cdn.example.test/front.jpg',
         'https://cdn.example.test/back.jpg',
       ]);
+      expect(data.hasColorsSnapshot, isTrue);
+      expect(data.hasSizesSnapshot, isTrue);
       expect(data.colors.single.swatchHexes, ['#111111', '#FFFFFF']);
       expect(data.colors.single.partsSummary, 'Top: Black (60%), White (40%)');
       expect(data.colors.single.images.single.url, 'https://cdn.example.test/black.jpg');
@@ -137,6 +139,8 @@ void main() {
         primaryImageIsPrimary: true,
       );
 
+      expect(data.hasColorsSnapshot, isFalse);
+      expect(data.hasSizesSnapshot, isFalse);
       expect(data.productImages, hasLength(1));
       expect(
         data.productImages.single.url,
