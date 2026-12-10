@@ -1,4 +1,13 @@
 import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import 'package:accounting_software/app/core/localization/keys/error_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/core/foundation/utils/logger.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/features/catalog/age_groups/presentation/dialogs/age_group_editor_launcher.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/dialogs/brand_editor_launcher.dart';
@@ -31,12 +40,35 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
     required this.contextProvider,
     Map<QuickCreateKind, QuickCreateDialogHandler>? handlers,
     QuickCreateCanLaunch? canLaunch,
-  }) : _handlers = handlers ?? _defaultHandlers,
+    FlashMessages? flashMessages,
+  }) : _flashMessages = flashMessages ??
+           (sl.isRegistered<FlashMessages>() ? sl<FlashMessages>() : null),
+       _handlers = handlers ?? _defaultHandlers,
        _canLaunch = canLaunch ?? QuickCreatePermissions.canQuickCreate;
 
   final BuildContext? Function() contextProvider;
   final Map<QuickCreateKind, QuickCreateDialogHandler> _handlers;
   final QuickCreateCanLaunch _canLaunch;
+  final FlashMessages? _flashMessages;
+
+  void _reportFailure(BuildContext context, Object error, StackTrace stackTrace) {
+    Logger.error('Quick create editor failed', error: error, stackTrace: stackTrace);
+    final failure = switch (error) {
+      Failure value => value,
+      AppException value => ExceptionMapper.map(value),
+      _ => UnexpectedFailure(messageKey: ErrorKeys.unexpected),
+    };
+    final messages = _flashMessages;
+    if (messages != null) {
+      messages.post(failure.messageKey, MessageType.error);
+    } else if (context.mounted) {
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: failure.messageKey,
+        type: MessageType.error,
+      );
+    }
+  }
 
   static final Map<QuickCreateKind, QuickCreateDialogHandler> _defaultHandlers =
       {
@@ -80,11 +112,16 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
     if (!_canLaunch(kind)) return null;
     final context = contextProvider();
     final handler = _handlers[kind];
-    if (context == null || !context.mounted || handler == null) return null;
+    if (context == null || !context.mounted) return null;
+    if (handler == null) {
+      _reportFailure(context, StateError('No quick-create handler for $kind'), StackTrace.current);
+      return null;
+    }
     try {
       final id = await handler(context, initialName);
       return id != null && id > 0 ? id : null;
-    } catch (_) {
+    } catch (error, stackTrace) {
+      _reportFailure(context, error, stackTrace);
       return null;
     }
   }
