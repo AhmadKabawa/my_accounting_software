@@ -52,7 +52,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
   void setPrimaryFabric(int fabricTypeId, bool value) {
     primaryFabrics = value
         ? {...primaryFabrics, fabricTypeId}
-        : {...primaryFabrics}..remove(fabricTypeId);
+        : primaryFabrics.where((id) => id != fabricTypeId).toSet();
     notifyListeners();
   }
 
