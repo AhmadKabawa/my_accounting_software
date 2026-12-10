@@ -543,6 +543,7 @@ class ProductDetailsScope {
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
   ValueChanged<ProductDetailsLocation>? onNavigate;
+  Future<void> Function()? onSave;
   Future<int?> Function(int currentTypeId, int nextTypeId)?
   countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
@@ -637,14 +638,7 @@ class ProductDetailsLocation extends Equatable {
 
 enum ProductStage { identity, configuration, salesUnits, visualContent, review }
 
-enum ProductStageGroup {
-  identity,
-  classification,
-  description,
-  attributes,
-  productType,
-  advanced,
-}
+enum ProductStageGroup { identity, classification, description, attributes }
 
 enum ProductBlockSaveMode { definition }
 
@@ -664,6 +658,8 @@ class ProductBlockSpec {
     required this.stage,
     this.stageGroup,
     this.badgeKey,
+    this.sectionKeys = const {},
+    this.collapsibleByDefault = false,
     this.saveMode = ProductBlockSaveMode.definition,
   });
 
@@ -675,6 +671,8 @@ class ProductBlockSpec {
   final AppKey titleKey;
   final AppKey descriptionKey;
   final AppKey? badgeKey;
+  final Set<ProductSectionKey> sectionKeys;
+  final bool collapsibleByDefault;
   final String anchorId;
   final ProductStage stage;
   final ProductStageGroup? stageGroup;

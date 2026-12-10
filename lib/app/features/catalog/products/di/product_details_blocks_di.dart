@@ -52,6 +52,7 @@ void registerProductDetailBlocks() {
       anchorId: 'block-01-1',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.identity,
+      sectionKeys: {ProductSectionKey.header},
     ),
   );
   registry.register(
@@ -66,20 +67,23 @@ void registerProductDetailBlocks() {
       anchorId: 'block-01-2',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.classification,
+      sectionKeys: {ProductSectionKey.categories, ProductSectionKey.genders},
     ),
   );
   registry.register(
     ProductBlockSpec(
       id: '01.6',
-      tab: ProductDetailsTab.details,
-      section: ProductDetailsSection.attributes,
-      order: 60,
+      tab: ProductDetailsTab.basic,
+      section: null,
+      order: 90,
       builder: (_, scope) => AdvancedSettingsBlock(scope: scope),
       titleKey: ProductBasicKeys.advancedSettingsTitle,
       descriptionKey: ProductBasicKeys.advancedSettingsDescription,
       anchorId: 'block-01-6',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.advanced,
+      stageGroup: ProductStageGroup.identity,
+      sectionKeys: {ProductSectionKey.header},
+      collapsibleByDefault: true,
     ),
   );
   registry.register(
@@ -94,6 +98,7 @@ void registerProductDetailBlocks() {
       anchorId: 'block-01-3',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.description,
+      sectionKeys: {ProductSectionKey.descriptive},
     ),
   );
   registry.register(
@@ -107,7 +112,8 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductDescriptiveKeys.materialsDescription,
       anchorId: 'block-01-4',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.classification,
+      stageGroup: ProductStageGroup.description,
+      sectionKeys: {ProductSectionKey.descriptive},
     ),
   );
   registry.register(
@@ -121,7 +127,8 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductDescriptiveKeys.classificationDescription,
       anchorId: 'block-01-8',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.classification,
+      stageGroup: ProductStageGroup.description,
+      sectionKeys: {ProductSectionKey.descriptive},
     ),
   );
   registry.register(
@@ -136,6 +143,7 @@ void registerProductDetailBlocks() {
       anchorId: 'block-01-5',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.attributes,
+      sectionKeys: {ProductSectionKey.attributes},
     ),
   );
   registry.register(
@@ -143,7 +151,7 @@ void registerProductDetailBlocks() {
       id: '01.7',
       tab: ProductDetailsTab.basic,
       section: null,
-      order: 70,
+      order: 5,
       builder: (context, scope) {
         final header = BasicSections.ensure(scope).header;
         return BlocBuilder<ProductHeaderSection, ProductHeaderState>(
@@ -161,7 +169,8 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductBasicKeys.productTypeDescription,
       anchorId: 'block-01-7',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.productType,
+      stageGroup: ProductStageGroup.identity,
+      sectionKeys: {ProductSectionKey.header, ProductSectionKey.attributes},
     ),
   );
   registry.register(
@@ -175,6 +184,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductColorsKeys.paletteDescription,
       anchorId: 'block-02-1',
       stage: ProductStage.configuration,
+      sectionKeys: {ProductSectionKey.colors},
     ),
   );
   registry.register(
@@ -188,6 +198,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductColorsKeys.addColorDescription,
       anchorId: 'block-02-2',
       stage: ProductStage.configuration,
+      sectionKeys: {ProductSectionKey.sizeGroups, ProductSectionKey.sizes},
     ),
   );
   registry.register(
@@ -214,6 +225,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductVariantsKeys.variantsDescription,
       anchorId: 'block-03-1',
       stage: ProductStage.salesUnits,
+      sectionKeys: {ProductSectionKey.variants},
     ),
   );
   registry.register(
@@ -227,6 +239,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductBarcodesKeys.barcodesDescription,
       anchorId: 'block-03-2',
       stage: ProductStage.salesUnits,
+      sectionKeys: {ProductSectionKey.barcodes},
     ),
   );
   registry.register(
@@ -244,6 +257,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductImagesKeys.imagesDescription,
       anchorId: 'block-04-1',
       stage: ProductStage.visualContent,
+      sectionKeys: {ProductSectionKey.productImages, ProductSectionKey.colorImages},
     ),
   );
   registry.register(

@@ -16,12 +16,14 @@ class ProductDetailsBlockList extends StatelessWidget {
     super.key,
     required this.blocks,
     required this.scope,
+    required this.coordinator,
     required this.anchorKeys,
     this.highlightedAnchor,
   });
 
   final List<ProductBlockSpec> blocks;
   final ProductDetailsScope scope;
+  final ProductDraftCoordinatorCubit coordinator;
   final Map<String, GlobalKey> anchorKeys;
   final String? highlightedAnchor;
 
@@ -32,7 +34,8 @@ class ProductDetailsBlockList extends StatelessWidget {
         ProductBlockFrame(
           key: anchorKeys.putIfAbsent(block.anchorId, GlobalKey.new),
           spec: block,
-          readOnly: scope.readOnly,
+          scope: scope,
+          coordinator: coordinator,
           highlighted: block.anchorId == highlightedAnchor,
           child: block.builder(context, scope),
         ),

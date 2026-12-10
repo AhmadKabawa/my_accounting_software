@@ -1,65 +1,83 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_divider/app_divider.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 
-/// Card around one editor block: a header (reference tag, title, description,
-/// save badge), a divider, then the block's own fields.
+/// Card around one editor block. The registry ID remains an internal anchor;
+/// the frame renders no numeric reference and no unconditional save badge.
 class ProductBlockFrame extends StatelessWidget {
   const ProductBlockFrame({
     super.key,
     required this.spec,
-    required this.readOnly,
+    required this.scope,
+    required this.coordinator,
     required this.child,
     this.highlighted = false,
   });
 
   final ProductBlockSpec spec;
-  final bool readOnly;
+  final ProductDetailsScope scope;
+  final ProductDraftCoordinatorCubit coordinator;
   final Widget child;
   final bool highlighted;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: context.ui.padding.only(bottom: AppSpacing.md),
-    child: TweenAnimationBuilder<double>(
-      key: ValueKey(highlighted),
-      tween: Tween<double>(begin: highlighted ? 1 : 0, end: 0),
-      duration: const Duration(milliseconds: 1600),
-      builder: (context, highlight, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: context.ui.radius.md,
-          border: Border.all(
-            color: context.ui.theme.colors.primary.withValues(alpha: highlight),
-            width: highlight > 0 ? 2 : 0,
+  Widget build(BuildContext context) => BlocBuilder<
+    ProductDraftCoordinatorCubit,
+    ProductDraftCoordinatorState
+  >(
+    bloc: coordinator,
+    builder: (context, state) {
+      final dirtyKeys = scope.registry.dirtyKeys;
+      final hasUnsaved = spec.sectionKeys.any(dirtyKeys.contains);
+      final header = _BlockHeader(spec: spec, hasUnsaved: hasUnsaved);
+      return Padding(
+        padding: context.ui.padding.only(bottom: AppSpacing.md),
+        child: TweenAnimationBuilder<double>(
+          key: ValueKey(highlighted),
+          tween: Tween<double>(begin: highlighted ? 1 : 0, end: 0),
+          duration: const Duration(milliseconds: 1600),
+          builder: (context, highlight, cardChild) => DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: context.ui.radius.md,
+              border: Border.all(
+                color: context.ui.theme.colors.primary.withValues(alpha: highlight),
+                width: highlight > 0 ? AppBorderWidth.thick.of(context) : 0,
+              ),
+            ),
+            child: cardChild,
+          ),
+          child: AppCard(
+            key: ValueKey(spec.anchorId),
+            child: spec.collapsibleByDefault
+                ? AppCollapsible(header: header, child: child)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      header,
+                      const AppDivider(),
+                      context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
+                      child,
+                    ],
+                  ),
           ),
         ),
-        child: child,
-      ),
-      child: AppCard(
-        key: ValueKey(spec.anchorId),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _BlockHeader(spec: spec),
-            const AppDivider(),
-            context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
-            child,
-          ],
-        ),
-      ),
-    ),
+      );
+    },
   );
 }
 
 class _BlockHeader extends StatelessWidget {
-  const _BlockHeader({required this.spec});
+  const _BlockHeader({required this.spec, required this.hasUnsaved});
 
   final ProductBlockSpec spec;
+  final bool hasUnsaved;
 
   @override
   Widget build(BuildContext context) {
@@ -76,54 +94,45 @@ class _BlockHeader extends StatelessWidget {
         ),
       ],
     );
-    final tag = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: context.ui.radius.sm,
-        border: Border.all(color: context.ui.theme.colors.outlineVariant),
-      ),
-      child: Padding(
-        padding: context.ui.padding.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        child: AppText.raw(
-          spec.id,
-          type: AppTextType.labelSmall,
-          color: onSurfaceVariant,
-        ),
-      ),
-    );
-    final badge = AppBadge(
-      label: spec.badgeKey ?? ProductDetailsShellKeys.saveWithDefinition,
-      size: AppBadgeSize.small,
-    );
-    final gap = context.ui.spacing.gap(AppSpacing.sm, axis: Axis.horizontal);
+    final badge = hasUnsaved
+        ? const AppBadge(
+            label: ProductPublishKeys.unsavedBadge,
+            tone: AppBadgeTone.warning,
+            size: AppBadgeSize.small,
+          )
+        : null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide =
-            constraints.maxWidth >
-            context.ui.size.width(
-              AppComponentSize.cardWidth,
-              mode: ResponsiveMode.adaptiveOnly,
-            );
-        final top = Row(
+        final wide = constraints.maxWidth > context.ui.size.width(
+          AppComponentSize.cardWidth,
+          mode: ResponsiveMode.adaptiveOnly,
+        );
+        final gap = context.ui.spacing.sm;
+        final row = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            tag,
-            gap,
             Expanded(child: titleBlock),
-            if (wide) ...[gap, badge],
+            if (badge != null) ...[gap, badge],
           ],
         );
-        if (wide) return top;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            top,
-            context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
-            badge,
-          ],
+        return Padding(
+          padding: context.ui.padding.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          child: wide
+              ? row
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleBlock,
+                    if (badge != null) ...[
+                      context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+                      badge,
+                    ],
+                  ],
+                ),
         );
       },
     );

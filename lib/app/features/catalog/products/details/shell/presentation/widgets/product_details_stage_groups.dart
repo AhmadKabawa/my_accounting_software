@@ -28,8 +28,6 @@ class ProductDetailsStageGroups extends StatelessWidget {
       ProductStageGroup.classification,
       ProductStageGroup.description,
       ProductStageGroup.attributes,
-      ProductStageGroup.productType,
-      ProductStageGroup.advanced,
     ];
     return Wrap(
       spacing: context.ui.spacing.sm,
@@ -71,7 +69,6 @@ class ProductDetailsStageGroups extends StatelessWidget {
     ProductStageGroup.classification => ProductBasicKeys.categoriesLabel,
     ProductStageGroup.description => ProductBasicKeys.descriptionGroup,
     ProductStageGroup.attributes => ProductBasicKeys.attributesGroup,
-    ProductStageGroup.productType => ProductBasicKeys.productTypeLabel,
-    ProductStageGroup.advanced => ProductDetailsShellKeys.advancedGroup,
+
   };
 }
