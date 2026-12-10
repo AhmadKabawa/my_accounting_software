@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart' show Either, Right;
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
