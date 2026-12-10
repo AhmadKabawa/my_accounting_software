@@ -85,5 +85,6 @@ class ProductDetailsPageBody extends StatelessWidget {
             onNavigateToIssue: onNavigateToIssue,
           ),
         ),
+        ),
       );
 }
