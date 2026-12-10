@@ -9,6 +9,7 @@ void main() {
         final model = ProductDefinitionSaveResultModel.fromJson({
           'product_id': 7,
           'updated_at': '2026-12-01T10:30:00.123Z',
+          'model_code': 'VAUDE-00001',
           'color_id_map': {'new-blue': 91},
           'variant_id_map': {'new-variant': 92},
           'barcode_id_map': {'new-barcode': 93},
@@ -27,6 +28,8 @@ void main() {
         });
 
         expect(model.toEntity().productId, 7);
+        expect(model.modelCode, 'VAUDE-00001');
+        expect(model.toEntity().modelCode, 'VAUDE-00001');
         expect(model.updatedAt, DateTime.utc(2026, 12, 1, 10, 30, 0, 123));
         expect(model.colorIdMap, {'new-blue': 91});
         expect(model.variantIdMap, {'new-variant': 92});
