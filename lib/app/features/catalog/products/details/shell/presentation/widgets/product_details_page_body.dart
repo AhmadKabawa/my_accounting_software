@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_scope.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -47,6 +47,7 @@ class ProductDetailsPageBody extends StatelessWidget {
       BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
         bloc: coordinator,
         builder: (context, _) => ProductPreviewScope(
+          key: ObjectKey(runtime),
           productName: summary.name,
           productStatusValue: summary.status,
           modelCode: summary.modelCode,
@@ -57,25 +58,24 @@ class ProductDetailsPageBody extends StatelessWidget {
           snapshots: runtime.previewSnapshots,
           hub: runtime.previewHub,
           child: ProductDetailsPageContent(
-                  summary: summary,
-                  location: location,
-                  stage: stage,
-                  blocks: blocks,
-                  stageBlocks: stageBlocks,
-                  scope: scope,
-                  coordinator: coordinator,
-                  dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
-                    scope.registry,
-                  ),
-                  anchorKeys: anchorKeys,
-                  onNavigate: onNavigate,
-                  locationForStage:
-                      ProductDetailsNavigationMapper.locationForStage,
-                  groupFor: ProductDetailsNavigationMapper.groupFor,
-                  onSave: onSave,
-                  onDiscard: onDiscard,
-                  onReloadConflict: onReloadConflict,
-                  onNavigateToIssue: onNavigateToIssue,
+            summary: summary,
+            location: location,
+            stage: stage,
+            blocks: blocks,
+            stageBlocks: stageBlocks,
+            scope: scope,
+            coordinator: coordinator,
+            dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
+              scope.registry,
+            ),
+            anchorKeys: anchorKeys,
+            onNavigate: onNavigate,
+            locationForStage: ProductDetailsNavigationMapper.locationForStage,
+            groupFor: ProductDetailsNavigationMapper.groupFor,
+            onSave: onSave,
+            onDiscard: onDiscard,
+            onReloadConflict: onReloadConflict,
+            onNavigateToIssue: onNavigateToIssue,
           ),
         ),
       );

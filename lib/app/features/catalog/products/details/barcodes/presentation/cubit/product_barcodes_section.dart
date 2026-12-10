@@ -121,6 +121,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
       ),
     );
   }
+
   bool loading = true;
   bool failed = false;
   List<ProductBarcodeVariant> variants = const [];
