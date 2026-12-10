@@ -175,7 +175,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     return sameColor && row.sizeId == sizeId;
   }
 
-  String _generatedSku(int? sizeId) {
+  String _generatedSku(String rowId, int? sizeId) {
     VariantSizeOption? size;
     for (final option in widget.sizes) {
       if (option.id == sizeId) {
@@ -183,11 +183,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
         break;
       }
     }
-    final color = _colorFor(_rowAxes.first.id) == null
-        ? null
-        : widget.colors.firstWhere(
-            (option) => option.key == _rowAxes.first.id,
-          );
+    final color = _colorFor(rowId);
     return ProductSkuGenerator.generateVariant(
       productId: widget.productId,
       modelCode: widget.modelCode,
@@ -211,7 +207,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
 
       var sku = _controller.valueOf(_layerId, key).text;
       if (sku.isEmpty) {
-        sku = _generatedSku(sizeId);
+        sku = _generatedSku(key.rowId, sizeId);
         _controller.setCell(_layerId, key, sku, source: MatrixSource.auto);
       }
       selections.add((colorKey: color?.key, sizeId: sizeId, sku: sku));
