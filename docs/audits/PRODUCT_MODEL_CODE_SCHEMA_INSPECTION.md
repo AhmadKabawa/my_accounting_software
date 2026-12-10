@@ -34,10 +34,9 @@
 1. `20261210213950 cat02_product_model_code_generation` — جدول العداد، الدوال، RPC الاقتراح، الفهرس، وواجهتا الإنشاء والحفظ.
 2. `20261210214022 cat02_model_code_jsonb_cast_fix` — تصحيح cast صريح لمفاتيح JSONB.
 3. `20261210214047 cat02_model_code_header_operator_precedence_fix` — تصحيح أقواس استخراج header قبل طرح مفاتيح JSONB.
-4. `20261210215344 cat02_model_code_restore_invoker_security` — إعادة SECURITY INVOKER.
 4. `20261210215344 cat02_model_code_restore_invoker_security` — إعادة دوال الإنشاء والحفظ والاقتراح إلى SECURITY INVOKER، وحصر SECURITY DEFINER في دوال العداد/المعاينة الداخلية.
 
-أُبقيت دوال B-42 الأصلية تحت أسماء `*_before_model_code` واستُبدلت الواجهات العامة بأغلفة تحافظ على التوقيع، وتفوض التحقق من `catalog.manage` قبل الوصول إلى العداد. كما ثُبّت `search_path = ''` في الدوال ذات `SECURITY DEFINER`.
+أعاد هذا الترحيل أسماء الدوال العامة الأصلية بعد إزالة الأغلفة المؤقتة، ثم عدّل bodies لدوال الإنشاء والحفظ مباشرةً مع الحفاظ على التواقيع وRLS. الدوال الداخلية للعداد/المعاينة وحدها SECURITY DEFINER وتستخدم `search_path = ''` وفحص `catalog.manage`.
 
 ## نتائج الاختبارات الفعلية
 
