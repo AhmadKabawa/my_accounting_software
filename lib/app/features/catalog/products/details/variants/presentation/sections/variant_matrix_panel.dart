@@ -8,7 +8,6 @@ import '../cubit/variant_draft.dart';
 import '../../domain/variant_unit_record.dart';
 import 'variant_matrix_unit_picker.dart';
 import '../localization/variants_keys.dart';
-
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
     super.key,
@@ -23,7 +22,6 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.onUnitChanged,
     required this.onSelectionChanged,
   });
-
   final int productId;
   final List<VariantColorOption> colors;
   final List<VariantSizeOption> sizes;
@@ -35,11 +33,9 @@ class VariantMatrixPanel extends StatefulWidget {
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
   onSelectionChanged;
-
   @override
   State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();
 }
-
 class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   static const _layerId = 'variant_sku';
   static const _noColorId = '__no_color__';
