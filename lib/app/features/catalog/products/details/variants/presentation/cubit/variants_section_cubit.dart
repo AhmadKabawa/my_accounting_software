@@ -453,7 +453,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final issues = <SectionIssue>[];
     for (final row in state.rows.where((item) => item.isActive)) {
       final hasColor = row.productColorId != null || row.productColorTempId != null;
-      if (hasColor && !state.colors.any((option) =>
+      if (!row.isProtected && hasColor && !state.colors.any((option) =>
           row.productColorId != null && option.id == row.productColorId ||
           row.productColorTempId != null && option.tempId == row.productColorTempId)) {
         issues.add(SectionIssue(
@@ -462,7 +462,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
           fieldKey: row.key,
         ));
       }
-      if (row.sizeId != null && !state.sizes.any((option) => option.id == row.sizeId)) {
+      if (!row.isProtected && row.sizeId != null && !state.sizes.any((option) => option.id == row.sizeId)) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.variants,
           messageKey: ProductVariantsKeys.staleSizeReference,
