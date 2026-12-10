@@ -108,8 +108,15 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
+declare
+  v_product_type_id bigint;
 begin
+  select p.product_type_id into v_product_type_id
+    from public.products p
+   where p.id = new.id;
+  if not found then return null; end if;
+
   if exists (
     select 1
       from public.product_attribute_values pav
@@ -117,19 +124,19 @@ begin
        and not exists (
          select 1
            from public.product_type_attributes pta
-          where pta.product_type_id = new.product_type_id
+          where pta.product_type_id = v_product_type_id
             and pta.attribute_id = pav.attribute_id
        )
   ) then
     perform erp.raise_err(
       'ERP22','INVALID_STATE',
       'لا يمكن تغيير نوع المنتج قبل إزالة قيم الخصائص غير التابعة للنوع الجديد',
-      format('product_id=%s, product_type_id=%s', new.id, new.product_type_id)
+      format('product_id=%s, product_type_id=%s', new.id, v_product_type_id)
     );
   end if;
   return null;
 end;
-$$;
+$;
 
 drop trigger if exists product_attribute_type_change_guard on public.products;
 create constraint trigger product_attribute_type_change_guard
