@@ -10,6 +10,7 @@ enum ProductWizardKeys implements AppKey {
   catalogStep(ar: 'التصنيفات والأجناس', en: 'Categories and genders'),
   name(ar: 'اسم المنتج', en: 'Product name'),
   modelCode(ar: 'رمز الموديل', en: 'Model code'),
+  generateModelCode(ar: 'توليد الرمز', en: 'Generate code'),
   productType(ar: 'نوع المنتج', en: 'Product type'),
   brand(ar: 'الماركة', en: 'Brand'),
   originCountry(ar: 'بلد المنشأ', en: 'Country of origin'),
