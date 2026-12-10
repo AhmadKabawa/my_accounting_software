@@ -155,7 +155,9 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   );
 
   bool continueToCategories() {
-    if (state.isBusy) return false;
+    if (state.isBusy) {
+      return false;
+    }
     if (state.name.trim().isEmpty ||
         state.name.trim().length > 250 ||
         state.productTypeId == null) {
