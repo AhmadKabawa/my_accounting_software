@@ -193,6 +193,38 @@ void main() {
     },
   );
 
+  test('product type changes mark attributes dirty and send replacement payload', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'item_id': 11,
+          'kind': 'attribute',
+          'name': 'Fabric',
+          'code': 'fabric',
+          'data_type': 'text',
+          'is_required': false,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, api: api);
+    await section.load(4);
+    expect(section.isDirty, isFalse);
+
+    api.responses['/rest/v1/v_product_type_attribute_defs'] = [];
+    await section.load(5);
+
+    expect(section.values, isEmpty);
+    expect(section.isDirty, isTrue);
+    expect(section.dirtyChanges, 1);
+    expect(section.buildPayload()['attributes'], isEmpty);
+
+    section.discard();
+    expect(section.isDirty, isFalse);
+  });
+
   test('counts only values not assigned to the next product type', () async {
     final api = _OptionSetApiClient({
       '/rest/v1/v_product_type_attribute_defs': [
