@@ -17,6 +17,8 @@ class ProductWizardState extends Equatable {
     this.status = ProductWizardStatus.initial,
     this.name = '',
     this.modelCode = '',
+    this.modelCodeGenerated = false,
+    this.generatingModelCode = false,
     this.productTypeId,
     this.productTypeName,
     this.brandId,
@@ -38,6 +40,8 @@ class ProductWizardState extends Equatable {
   final ProductWizardStatus status;
   final String name;
   final String modelCode;
+  final bool modelCodeGenerated;
+  final bool generatingModelCode;
   final int? productTypeId;
   final String? productTypeName;
   final int? brandId;
@@ -63,6 +67,8 @@ class ProductWizardState extends Equatable {
     ProductWizardStatus? status,
     String? name,
     String? modelCode,
+    bool? modelCodeGenerated,
+    bool? generatingModelCode,
     int? productTypeId,
     String? productTypeName,
     bool clearProductType = false,
@@ -88,6 +94,8 @@ class ProductWizardState extends Equatable {
     status: status ?? this.status,
     name: name ?? this.name,
     modelCode: modelCode ?? this.modelCode,
+    modelCodeGenerated: modelCodeGenerated ?? this.modelCodeGenerated,
+    generatingModelCode: generatingModelCode ?? this.generatingModelCode,
     productTypeId: clearProductType
         ? null
         : productTypeId ?? this.productTypeId,
@@ -121,6 +129,8 @@ class ProductWizardState extends Equatable {
     status,
     name,
     modelCode,
+    modelCodeGenerated,
+    generatingModelCode,
     productTypeId,
     productTypeName,
     brandId,
