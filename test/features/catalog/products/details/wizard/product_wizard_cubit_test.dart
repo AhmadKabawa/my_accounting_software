@@ -100,7 +100,8 @@ void main() {
   });
 
   test('primary category is required after removing it from multiple selections', () async {
-    final cubit = createCubit(_DraftRepository());
+    final repository = _DraftRepository();
+    final cubit = createCubit(repository);
     cubit.updateName('Jacket');
     cubit.selectProductType(3, 'Outerwear');
     expect(cubit.continueToCategories(), isTrue);
