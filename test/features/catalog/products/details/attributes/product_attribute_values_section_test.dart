@@ -121,6 +121,96 @@ void main() {
   );
 
   test(
+    'loads boolean and JSON attributes as their native types and preserves them on save',
+    () async {
+      final api = _OptionSetApiClient({
+        '/rest/v1/v_product_type_attribute_defs': [
+          {
+            'item_id': 31,
+            'name': 'Featured',
+            'code': 'featured',
+            'data_type': 'boolean',
+            'is_required': false,
+          },
+          {
+            'item_id': 32,
+            'name': 'Metadata',
+            'code': 'metadata',
+            'data_type': 'json',
+            'is_required': false,
+          },
+        ],
+        '/rest/v1/v_product_attributes': [
+          {
+            'kind': 'attribute',
+            'item_id': 31,
+            'display_value': 'true',
+          },
+          {
+            'kind': 'attribute',
+            'item_id': 32,
+            'display_value': '{"enabled":true,"tags":["new","sale"]}',
+          },
+        ],
+      });
+      final section = ProductAttributesSection(productId: 91, api: api);
+
+      await section.load(4);
+
+      expect(section.failed, isFalse);
+      expect(section.values[31], isTrue);
+      expect(section.values[32], {
+        'enabled': true,
+        'tags': ['new', 'sale'],
+      });
+      expect(section.isDirty, isFalse);
+
+      final payload = section.buildPayload();
+      expect(payload['attributes'], [
+        {'attribute_id': 31, 'value_boolean': true},
+        {
+          'attribute_id': 32,
+          'value_json': {
+            'enabled': true,
+            'tags': ['new', 'sale'],
+          },
+        },
+      ]);
+    },
+  );
+
+  test(
+    'refuses to edit attributes when a stored boolean cannot be decoded',
+    () async {
+      final api = _OptionSetApiClient({
+        '/rest/v1/v_product_type_attribute_defs': [
+          {
+            'item_id': 31,
+            'name': 'Featured',
+            'code': 'featured',
+            'data_type': 'boolean',
+            'is_required': false,
+          },
+        ],
+        '/rest/v1/v_product_attributes': [
+          {
+            'kind': 'attribute',
+            'item_id': 31,
+            'display_value': 'unknown',
+          },
+        ],
+      });
+      final section = ProductAttributesSection(productId: 91, api: api);
+
+      await section.load(4);
+
+      expect(section.failed, isTrue);
+      expect(section.loading, isFalse);
+      expect(section.values, isEmpty);
+    },
+  );
+
+  test(
     'empty product type clears previous attribute definitions and values',
     () async {
       final api = FakeCatalogApiClient()
@@ -188,7 +278,6 @@ void main() {
     },
   );
 }
-
 
 class _OptionSetApiClient extends FakeCatalogApiClient {
   _OptionSetApiClient(this.responses);
