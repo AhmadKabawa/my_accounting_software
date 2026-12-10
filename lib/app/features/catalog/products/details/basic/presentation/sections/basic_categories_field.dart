@@ -7,7 +7,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_categories_lookup_helpers.dart';
 
@@ -82,6 +84,9 @@ class BasicCategoriesField extends StatelessWidget {
             knownCategories: knownCategories,
             knownNames: selectedNames,
           );
+          final selectedOptions = options
+              .where((item) => selectedIds.contains(item.id))
+              .toList(growable: false);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -127,22 +132,32 @@ class BasicCategoriesField extends StatelessWidget {
                 },
               ),
               SizedBox(height: context.ui.spacing.sm),
-              LookupSinglePickerField(
+              LocalLookupPickerField(
                 spec: LookupFieldSpecs.category.copyWith(
                   labelKey: ProductBasicKeys.primaryCategoryLabel,
+                  selectionMode: LookupFieldSelectionMode.single,
                   clearable: false,
                   quickAddLabelKey: null,
                   clearQuickAddLabelKey: true,
                 ),
-                cubit: cubit,
-                selectedId: primaryCategoryId,
-                selectedName: primaryCategoryId == null
-                    ? null
-                    : selectedNames[primaryCategoryId],
+                items: selectedOptions,
+                value: primaryCategoryId == null ? const [] : [primaryCategoryId],
+                fallbackNames: {
+                  for (final item in selectedOptions) item.id: item.name,
+                },
+                fallbackItems: {
+                  for (final item in selectedOptions) item.id: item,
+                },
                 readOnly: readOnly,
-                enabled: selectedIds.isNotEmpty,
-                onChanged: (value) => onPrimaryChanged(value?.id),
+                enabled: selectedIds.isNotEmpty && !readOnly,
+                onChanged: (ids) =>
+                    onPrimaryChanged(ids.isEmpty ? null : ids.first),
               ),
+              if (selectedIds.isNotEmpty && primaryCategoryId == null)
+                InlineBanner(
+                  messageKey: ProductBasicKeys.primaryCategoryRequired,
+                  variant: InlineBannerVariant.error,
+                ),
             ],
           );
         },
