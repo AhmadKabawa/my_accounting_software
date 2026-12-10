@@ -122,6 +122,7 @@ enum ProductColorsKeys implements AppKey {
     en: 'Add independent parts; each part must total 100%.',
   ),
   addColor(ar: 'إضافة لون', en: 'Add color'),
+  colorCount(ar: 'عدد الألوان: {count}', en: 'Colors: {count}'),
   duplicateColor(ar: 'تكرار', en: 'Duplicate'),
   copyNameSuffix(ar: 'نسخة', en: 'copy'),
   retry(ar: 'إعادة المحاولة', en: 'Retry');

@@ -84,139 +84,169 @@ class _ColorPaletteContent extends StatelessWidget {
   const _ColorPaletteContent({required this.canManage});
   final bool canManage;
 
-  @override
-  Widget build(
+  Widget _addButton(
     BuildContext context,
-  ) => BlocBuilder<ProductColorsCubit, ProductColorsState>(
-    builder: (context, state) {
-      if (state.status == ProductColorsLoadStatus.loading ||
-          state.status == ProductColorsLoadStatus.initial) {
-        return const Center(child: AppLoadingIndicator());
-      }
-      if (state.status == ProductColorsLoadStatus.error) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            InlineBanner(
-              messageKey: state.failure?.statusCode == 403
-                  ? ProductColorsKeys.permissionDenied
-                  : state.failure?.messageKey ?? ProductColorsKeys.loadError,
-              variant: InlineBannerVariant.error,
+    ProductColorsCubit cubit, {
+    required bool enabled,
+  }) => AppButton(
+    ProductColorsKeys.addColor,
+    icon: AppIcons.add,
+    onPressed: !canManage || !enabled
+        ? null
+        : () => showAppFormDialog<bool>(
+            context,
+            (_) => ProductColorComposerDialog(
+              cubit: cubit,
+              canManage: canManage,
             ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(
-                ProductColorsKeys.retry,
-                variant: AppButtonVariant.secondary,
-                onPressed: context.read<ProductColorsCubit>().load,
-              ),
-            ),
-          ],
-        );
-      }
-      if (state.colors.isEmpty) {
-        return const AppEmptyState(
-          icon: AppIcons.colors,
-          titleKey: ProductColorsKeys.noColors,
-          descriptionKey: ProductColorsKeys.paletteDescription,
-          compact: true,
-        );
-      }
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final columns =
-              ScreenEngine.screenTypeForWidth(constraints.maxWidth) ==
-                  ScreenType.mobile
-              ? 1
-              : 2;
-          final itemWidth =
-              (constraints.maxWidth - (columns - 1) * context.ui.spacing.md) /
-              columns;
-          return Wrap(
-            spacing: context.ui.spacing.md,
-            runSpacing: context.ui.spacing.md,
+          ),
+  );
+
+  Widget _header(
+    BuildContext context,
+    ProductColorsState state,
+    ProductColorsCubit cubit,
+  ) => Row(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      Expanded(
+        child: AppText.raw(
+          ProductColorsKeys.colorCount.tr(
+            context: context,
+            namedArgs: {'count': state.colors.length.toString()},
+          ),
+          type: AppTextType.bodySmall,
+        ),
+      ),
+      if (canManage && state.colors.isNotEmpty)
+        _addButton(
+          context,
+          cubit,
+          enabled: state.status == ProductColorsLoadStatus.loaded,
+        ),
+      if (canManage && state.colors.isEmpty)
+        _addButton(
+          context,
+          cubit,
+          enabled: state.status == ProductColorsLoadStatus.loaded,
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ProductColorsCubit>();
+    return BlocBuilder<ProductColorsCubit, ProductColorsState>(
+      builder: (context, state) {
+        final loaded = state.status == ProductColorsLoadStatus.loaded;
+        if (state.status == ProductColorsLoadStatus.loading ||
+            state.status == ProductColorsLoadStatus.initial) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final color in state.colors)
-                SizedBox(
-                  width: itemWidth,
-                  child: ProductColorCard(
-                    color: color,
-                    used: context.read<ProductColorsCubit>().isUsed(color),
-                    readOnly: !canManage,
-                    onEdit: () => showAppFormDialog<bool>(
-                      context,
-                      (_) => ProductColorComposerDialog(
-                        cubit: context.read<ProductColorsCubit>(),
-                        canManage: canManage,
-                        initial: color,
-                      ),
-                    ),
-                    onDuplicate: () => showAppFormDialog<bool>(
-                      context,
-                      (_) => ProductColorComposerDialog(
-                        cubit: context.read<ProductColorsCubit>(),
-                        canManage: canManage,
-                        template: color,
-                      ),
-                    ),
-                    onRemove: () =>
-                        context.read<ProductColorsCubit>().remove(color),
-                  ),
+              _header(context, state, cubit),
+              SizedBox(height: context.ui.spacing.md),
+              const Center(child: AppLoadingIndicator()),
+            ],
+          );
+        }
+        if (state.status == ProductColorsLoadStatus.error) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(context, state, cubit),
+              SizedBox(height: context.ui.spacing.sm),
+              InlineBanner(
+                messageKey: state.failure?.statusCode == 403
+                    ? ProductColorsKeys.permissionDenied
+                    : state.failure?.messageKey ?? ProductColorsKeys.loadError,
+                variant: InlineBannerVariant.error,
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(
+                  ProductColorsKeys.retry,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: cubit.load,
+                ),
+              ),
+            ],
+          );
+        }
+        if (state.colors.isEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(context, state, cubit),
+              const AppEmptyState(
+                icon: AppIcons.colors,
+                titleKey: ProductColorsKeys.noColors,
+                descriptionKey: ProductColorsKeys.paletteDescription,
+                compact: true,
+                action: null,
+              ),
+              if (canManage)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _addButton(context, cubit, enabled: loaded),
                 ),
             ],
           );
-        },
-      );
-    },
-  );
-}
-
-class AddColorBlock extends StatelessWidget {
-  const AddColorBlock({super.key, required this.scope});
-  final ProductDetailsScope scope;
-
-  @override
-  Widget build(BuildContext context) {
-    final cubit = _colorsCubit(context, scope);
-    return BlocProvider.value(
-      value: cubit,
-      child: _AddColorActions(canManage: scope.canManage && !scope.readOnly),
-    );
-  }
-}
-
-class _AddColorActions extends StatelessWidget {
-  const _AddColorActions({required this.canManage});
-  final bool canManage;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!canManage) {
-      return const AppText(
-        ProductColorsKeys.paletteDescription,
-        type: AppTextType.bodySmall,
-      );
-    }
-    return BlocBuilder<ProductColorsCubit, ProductColorsState>(
-      builder: (context, state) {
-        final enabled =
-            state.status != ProductColorsLoadStatus.loading &&
-            state.status != ProductColorsLoadStatus.initial &&
-            state.status != ProductColorsLoadStatus.error;
-        return AppButton(
-          ProductColorsKeys.addColor,
-          icon: AppIcons.add,
-          onPressed: enabled
-              ? () => showAppFormDialog<bool>(
-                  context,
-                  (_) => ProductColorComposerDialog(
-                    cubit: context.read<ProductColorsCubit>(),
-                    canManage: canManage,
-                  ),
-                )
-              : null,
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _header(context, state, cubit),
+            SizedBox(height: context.ui.spacing.md),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns =
+                    ScreenEngine.screenTypeForWidth(constraints.maxWidth) ==
+                        ScreenType.mobile
+                    ? 1
+                    : 2;
+                final itemWidth =
+                    (constraints.maxWidth -
+                        (columns - 1) * context.ui.spacing.md) /
+                    columns;
+                return Wrap(
+                  spacing: context.ui.spacing.md,
+                  runSpacing: context.ui.spacing.md,
+                  children: [
+                    for (final color in state.colors)
+                      SizedBox(
+                        width: itemWidth,
+                        child: ProductColorCard(
+                          color: color,
+                          used: cubit.isUsed(color),
+                          readOnly: !canManage,
+                          onEdit: () => showAppFormDialog<bool>(
+                            context,
+                            (_) => ProductColorComposerDialog(
+                              cubit: cubit,
+                              canManage: canManage,
+                              initial: color,
+                            ),
+                          ),
+                          onDuplicate: () => showAppFormDialog<bool>(
+                            context,
+                            (_) => ProductColorComposerDialog(
+                              cubit: cubit,
+                              canManage: canManage,
+                              template: color,
+                            ),
+                          ),
+                          onRemove: () => cubit.remove(color),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
         );
       },
     );
   }
 }
+

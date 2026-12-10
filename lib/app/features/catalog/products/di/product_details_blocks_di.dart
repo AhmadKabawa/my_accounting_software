@@ -189,20 +189,6 @@ void registerProductDetailBlocks() {
   );
   registry.register(
     ProductBlockSpec(
-      id: '02.2',
-      tab: ProductDetailsTab.colors,
-      section: null,
-      order: 20,
-      builder: (context, scope) => AddColorBlock(scope: scope),
-      titleKey: ProductColorsKeys.addColorTitle,
-      descriptionKey: ProductColorsKeys.addColorDescription,
-      anchorId: 'block-02-2',
-      stage: ProductStage.configuration,
-      sectionKeys: {ProductSectionKey.sizeGroups, ProductSectionKey.sizes},
-    ),
-  );
-  registry.register(
-    ProductBlockSpec(
       id: '02.3',
       tab: ProductDetailsTab.sizes,
       section: null,
@@ -212,6 +198,7 @@ void registerProductDetailBlocks() {
       descriptionKey: ProductSizesKeys.selectionDescription,
       anchorId: 'block-02-3',
       stage: ProductStage.configuration,
+      sectionKeys: {ProductSectionKey.sizeGroups, ProductSectionKey.sizes},
     ),
   );
   registry.register(
