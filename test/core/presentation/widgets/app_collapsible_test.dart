@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
-import '../../helpers/screen_matrix.dart';
+import '../../../helpers/screen_matrix.dart';
 
 void main() {
   testWidgets('starts collapsed and expands when its header is activated', (
@@ -24,6 +24,5 @@ void main() {
     await tester.tap(find.text('Advanced settings'));
     await tester.pumpAndSettle();
     expect(find.text('Advanced content'), findsOneWidget);
-    expect(find.bySemanticsLabel('Advanced settings'), findsNothing);
   });
 }

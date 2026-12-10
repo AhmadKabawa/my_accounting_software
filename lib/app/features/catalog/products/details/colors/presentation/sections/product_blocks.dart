@@ -105,8 +105,9 @@ class _ColorPaletteContent extends StatelessWidget {
   Widget _header(
     BuildContext context,
     ProductColorsState state,
-    ProductColorsCubit cubit,
-  ) => Row(
+    ProductColorsCubit cubit, {
+    required bool showAction,
+  }) => Row(
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
       Expanded(
@@ -118,17 +119,12 @@ class _ColorPaletteContent extends StatelessWidget {
           type: AppTextType.bodySmall,
         ),
       ),
-      if (canManage && state.colors.isNotEmpty)
+      if (canManage && showAction)
         _addButton(
           context,
           cubit,
-          enabled: state.status == ProductColorsLoadStatus.loaded,
-        ),
-      if (canManage && state.colors.isEmpty)
-        _addButton(
-          context,
-          cubit,
-          enabled: state.status == ProductColorsLoadStatus.loaded,
+          enabled: state.status == ProductColorsLoadStatus.content ||
+              state.status == ProductColorsLoadStatus.empty,
         ),
     ],
   );
@@ -144,7 +140,7 @@ class _ColorPaletteContent extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _header(context, state, cubit),
+              _header(context, state, cubit, showAction: true),
               SizedBox(height: context.ui.spacing.md),
               const Center(child: AppLoadingIndicator()),
             ],
@@ -177,26 +173,23 @@ class _ColorPaletteContent extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _header(context, state, cubit),
-              const AppEmptyState(
+              _header(context, state, cubit, showAction: false),
+              AppEmptyState(
                 icon: AppIcons.colors,
                 titleKey: ProductColorsKeys.noColors,
                 descriptionKey: ProductColorsKeys.paletteDescription,
                 compact: true,
-                action: null,
+                action: canManage
+                    ? _addButton(context, cubit, enabled: loaded)
+                    : null,
               ),
-              if (canManage)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: _addButton(context, cubit, enabled: loaded),
-                ),
             ],
           );
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(context, state, cubit),
+            _header(context, state, cubit, showAction: true),
             SizedBox(height: context.ui.spacing.md),
             LayoutBuilder(
               builder: (context, constraints) {

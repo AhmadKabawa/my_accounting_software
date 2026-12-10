@@ -33,7 +33,7 @@ class ProductBlockFrame extends StatelessWidget {
     ProductDraftCoordinatorState
   >(
     bloc: coordinator,
-    builder: (context, state) {
+    builder: (context, _) {
       final dirtyKeys = scope.registry.dirtyKeys;
       final hasUnsaved = spec.sectionKeys.any(dirtyKeys.contains);
       final header = _BlockHeader(spec: spec, hasUnsaved: hasUnsaved);
