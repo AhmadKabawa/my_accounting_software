@@ -68,6 +68,7 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
       });
       return;
     }
+    final entries = <MapEntry<CatalogLookupKind, LookupPickerCubit>>[];
     for (final kind in widget.kinds) {
       final selectedIds = _section.idsFor(kind);
       final cubit = sl<LookupPickerCubit>(
@@ -77,15 +78,20 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
         ),
       );
       _pickers[kind] = cubit;
-      await cubit.load();
-      for (final id in selectedIds) {
-        if (cubit.resolve(id) == null) await cubit.loadById(id);
-      }
-      if (!mounted) {
-        await cubit.close();
-        return;
-      }
+      entries.add(MapEntry(kind, cubit));
     }
+    await Future.wait(entries.map((entry) => entry.value.load()));
+    if (!mounted) {
+      for (final entry in entries) {
+        await entry.value.close();
+      }
+      return;
+    }
+    await Future.wait([
+      for (final entry in entries)
+        for (final id in _section.idsFor(entry.key))
+          if (entry.value.resolve(id) == null) entry.value.loadById(id),
+    ]);
     setState(() {
       _preparing = false;
       _preparationFailed = false;
@@ -148,36 +154,61 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
       );
     }
 
+    if (widget.materialComposition) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _picker(context, CatalogLookupKind.materials),
+          SizedBox(height: context.ui.spacing.sm),
+          DescriptiveMaterialCompositionFields(
+            section: _section,
+            materialPicker: _pickers[CatalogLookupKind.materials]!,
+            fabricPicker: _pickers[CatalogLookupKind.fabricTypes]!,
+            readOnly: widget.scope.readOnly,
+            showMaterials: true,
+            showFabrics: false,
+          ),
+          SizedBox(height: context.ui.spacing.md),
+          _picker(context, CatalogLookupKind.fabricTypes),
+          SizedBox(height: context.ui.spacing.sm),
+          DescriptiveMaterialCompositionFields(
+            section: _section,
+            materialPicker: _pickers[CatalogLookupKind.materials]!,
+            fabricPicker: _pickers[CatalogLookupKind.fabricTypes]!,
+            readOnly: widget.scope.readOnly,
+            showMaterials: false,
+            showFabrics: true,
+          ),
+          SizedBox(height: context.ui.spacing.md),
+          _picker(context, CatalogLookupKind.careInstructions),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final kind in widget.kinds) ...[
-          LookupPickerField(
-            spec: _specFor(kind).copyWith(
-              selectionMode: LookupFieldSelectionMode.multi,
-            ),
-            cubit: _pickers[kind]!,
-            value: _section.idsFor(kind),
-            readOnly: widget.scope.readOnly,
-            enabled: !widget.scope.readOnly,
-            onChanged: (ids) {
-              _section.updateLookup(kind, ids);
-              _pickers[kind]!.setSelected(ids.toSet());
-            },
-          ),
+          _picker(context, kind),
           SizedBox(height: context.ui.spacing.md),
-          if (widget.materialComposition &&
-              kind == CatalogLookupKind.materials)
-            DescriptiveMaterialCompositionFields(
-              section: _section,
-              materialPicker: _pickers[CatalogLookupKind.materials]!,
-              fabricPicker: _pickers[CatalogLookupKind.fabricTypes]!,
-              readOnly: widget.scope.readOnly,
-            ),
         ],
       ],
     );
   }
+
+  Widget _picker(BuildContext context, CatalogLookupKind kind) =>
+      LookupPickerField(
+        spec: _specFor(kind).copyWith(
+          selectionMode: LookupFieldSelectionMode.multi,
+        ),
+        cubit: _pickers[kind]!,
+        value: _section.idsFor(kind),
+        readOnly: widget.scope.readOnly,
+        enabled: !widget.scope.readOnly,
+        onChanged: (ids) {
+          _section.updateLookup(kind, ids);
+          _pickers[kind]!.setSelected(ids.toSet());
+        },
+      );
 
   LookupFieldSpec _specFor(CatalogLookupKind kind) => switch (kind) {
     CatalogLookupKind.ageGroups => LookupFieldSpecs.ageGroups,
