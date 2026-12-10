@@ -14,9 +14,9 @@ void main() {
           'name': 'Aqua Suit',
           'model_code': 'AS-01',
           'brand_name': 'VAUDE',
-          'primary_category_name': 'Swimwear',
           'product_type_name': 'Burkini',
         }),
+        placement: const PlacementPreviewSlice(categoryName: 'Swimwear'),
         colors: ColorsPreviewSlice([
           {
             'key': 'id:31',

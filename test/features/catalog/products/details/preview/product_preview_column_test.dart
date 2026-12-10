@@ -79,7 +79,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('Test product'), findsNWidgets(2));
-    expect(find.text('Price not set yet'), findsOneWidget);
+    expect(
+      find.text('Price is hidden for your permissions'),
+      findsOneWidget,
+    );
 
     await _disposePreviewHarness(
       tester,
