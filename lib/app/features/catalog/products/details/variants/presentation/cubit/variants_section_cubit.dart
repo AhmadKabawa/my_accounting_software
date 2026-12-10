@@ -169,6 +169,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       clearSelectedColor: selected != null && !options.any((option) => option.key == selected),
     ));
     if (!_sameRows(nextRows, previousRows)) _publish();
+    _refreshGeneratedSkus();
   }
 
   void _syncSizes(SizesPreviewSlice? slice) {
@@ -420,6 +421,9 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       );
 
   VariantColorOption? _colorForRow(VariantDraft row) {
+    if (row.productColorId == null && row.productColorTempId == null) {
+      return null;
+    }
     final matches = state.colors.where((option) =>
         row.productColorId != null
             ? option.id == row.productColorId
