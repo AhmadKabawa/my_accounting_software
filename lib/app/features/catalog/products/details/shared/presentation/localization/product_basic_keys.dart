@@ -87,8 +87,8 @@ enum ProductBasicKeys implements AppKey {
     en: 'Add care instructions',
   ),
   typeLockedReason(
-    ar: 'لا يمكن تغيير النوع لوجود متغيرات أو قيم خصائص مرتبطة بالمنتج.',
-    en: 'The type is locked because variants or attribute values are linked to this product.',
+    ar: 'لا يمكن تغيير النوع لوجود متغيرات أو مجموعات خيارات مرتبطة بالمنتج.',
+    en: 'The type is locked because variants or option values are linked to this product.',
   ),
   confirmTypeChangeTitle(ar: 'تغيير نوع المنتج؟', en: 'Change product type?'),
   confirmTypeChangeMessage(
