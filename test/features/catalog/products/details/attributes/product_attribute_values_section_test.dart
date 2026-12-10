@@ -33,6 +33,7 @@ void main() {
           optionSetId: 21,
         ),
       ];
+      _markReady(section);
 
       expect(
         section.validate().single.messageKey,
@@ -282,6 +283,7 @@ void main() {
         optionSetId: null,
       ),
     ];
+      _markReady(section);
 
     section.update(45, '{"enabled":true,"tags":["new","sale"]}');
     expect(section.validate(), isEmpty);
@@ -315,6 +317,7 @@ void main() {
         optionSetId: null,
       ),
     ];
+      _markReady(section);
 
     section.update(41, 'not-a-number');
 
@@ -337,6 +340,7 @@ void main() {
         optionSetId: null,
       ),
     ];
+      _markReady(section);
 
     section.update(42, '12,5');
 
@@ -369,6 +373,7 @@ void main() {
         optionSetId: null,
       ),
     ];
+      _markReady(section);
 
     section.update(43, '1.234,5');
     section.update(44, '2026-02-30');
@@ -536,4 +541,10 @@ class _OptionSetApiClient extends FakeCatalogApiClient {
     }
     throw StateError('A list response parser is required.');
   }
+}
+
+
+void _markReady(ProductAttributesSection section) {
+  section.loading = false;
+  section.failed = false;
 }

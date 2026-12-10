@@ -11,7 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 
 class ProductAttributesSection extends ChangeNotifier
-    implements ProductSection {
+    implements ProductSection, ProductAttributeTypeImpactSource {
   ProductAttributesSection({required this.productId, required this.api});
 
   final int productId;
@@ -28,6 +28,15 @@ class ProductAttributesSection extends ChangeNotifier
   int? _loadingTypeId;
   int? _baselineProductTypeId;
   bool _typeChanged = false;
+  @override
+  bool get isReadyForTypeChange => !loading && !failed;
+
+  @override
+  int? get productTypeIdForImpact => productTypeId;
+
+  @override
+  Set<int> get currentAttributeIdsForImpact => values.keys.toSet();
+
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
