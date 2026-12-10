@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -72,12 +71,10 @@ class _DescriptiveMaterialCompositionFieldsState
     if (materials.isEmpty && fabrics.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.only(top: context.ui.spacing.md),
-      child: AppCard(
-        padding: AppSpacing.md,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      padding: EdgeInsets.only(top: context.ui.spacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
             AppText(
               ProductDescriptiveKeys.materialCompositionTitle,
               type: AppTextType.titleSmall,
@@ -131,8 +128,7 @@ class _DescriptiveMaterialCompositionFieldsState
               ),
               SizedBox(height: context.ui.spacing.md),
             ],
-          ],
-        ),
+        ],
       ),
     );
   }
