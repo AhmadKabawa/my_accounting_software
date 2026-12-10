@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -20,7 +19,6 @@ import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_matrix_panel.dart';
 import 'variant_row_card.dart';
-
 class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
   final ProductDetailsScope scope;
