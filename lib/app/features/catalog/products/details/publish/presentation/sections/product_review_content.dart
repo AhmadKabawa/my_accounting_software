@@ -110,8 +110,37 @@ class ProductReviewContent extends StatelessWidget {
                   for (final missing in snapshot.missingRequired)
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
-                      child: AppText.raw(
-                        '${missing.name} · ${missing.kind == ReviewMissingKind.attribute ? ProductPublishKeys.requiredAttribute.tr(context: context) : ProductPublishKeys.requiredOptionSet.tr(context: context)}',
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: AppText.raw(
+                              '${missing.name} · ${missing.kind == ReviewMissingKind.attribute ? ProductPublishKeys.requiredAttribute.tr(context: context) : ProductPublishKeys.requiredOptionSet.tr(context: context)}',
+                            ),
+                          ),
+                          if (missing.kind == ReviewMissingKind.attribute) ...[
+                            context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+                            AppButton(
+                              ProductPublishKeys.goToItem,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: scope.onNavigate == null
+                                  ? null
+                                  : () => scope.navigateTo(
+                                      const ProductDetailsLocation(
+                                        tab: ProductDetailsTab.details,
+                                        section: ProductDetailsSection.attributes,
+                                        anchor: 'block-01-5',
+                                      ),
+                                    ),
+                            ),
+                          ] else ...[
+                            context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+                            const AppText(
+                              ProductPublishKeys.optionSetNoEditor,
+                              type: AppTextType.bodySmall,
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                 ],
@@ -145,6 +174,19 @@ class ProductReviewContent extends StatelessWidget {
                             tone: ProductReviewLabels.itemTone(item.state),
                             size: AppBadgeSize.small,
                           ),
+                          if (item.target != null &&
+                              item.state != ReviewItemState.complete &&
+                              item.state != ReviewItemState.notApplicable &&
+                              item.state != ReviewItemState.notStarted) ...[
+                            context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+                            AppButton(
+                              ProductPublishKeys.goToItem,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: scope.onNavigate == null
+                                  ? null
+                                  : () => scope.navigateTo(item.target!),
+                            ),
+                          ],
                         ],
                       ),
                     ),

@@ -76,6 +76,7 @@ class ProductDetailsPageContent extends StatelessWidget {
       blocks: blocks,
       scope: scope,
       anchorKeys: anchorKeys,
+      highlightedAnchor: location.anchor,
     );
 
     return Scaffold(

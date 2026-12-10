@@ -59,7 +59,9 @@ enum ProductPublishKeys implements AppKey {
   itemVariantsWithoutPrice(ar: 'متغيرات بلا سعر', en: 'Variants without price'),
   itemPublished(ar: 'حالة النشر', en: 'Publishing status'),
   requiredAttribute(ar: 'خاصية إلزامية', en: 'Required attribute'),
-  requiredOptionSet(ar: 'مجموعة خيارات إلزامية', en: 'Required option set');
+  requiredOptionSet(ar: 'مجموعة خيارات إلزامية', en: 'Required option set'),
+  goToItem(ar: 'الانتقال إلى الحقل', en: 'Go to field'),
+  optionSetNoEditor(ar: 'لا يوجد محرر لهذه المجموعة في صفحة التفاصيل حالياً.', en: 'This option set has no editor on the details page yet.');
 
   const ProductPublishKeys({required this.ar, required this.en});
   @override

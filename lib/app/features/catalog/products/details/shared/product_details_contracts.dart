@@ -542,7 +542,10 @@ class ProductDetailsScope {
   final ProductDraftRegistry registry;
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
+  ValueChanged<ProductDetailsLocation>? onNavigate;
   final Map<ProductSectionKey, ProductSection> _sections = {};
+
+  void navigateTo(ProductDetailsLocation location) => onNavigate?.call(location);
 
   ProductSection ensure(
     ProductSectionKey key,

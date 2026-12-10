@@ -15,16 +15,32 @@ class ProductBlockFrame extends StatelessWidget {
     required this.spec,
     required this.readOnly,
     required this.child,
+    this.highlighted = false,
   });
 
   final ProductBlockSpec spec;
   final bool readOnly;
   final Widget child;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: context.ui.padding.only(bottom: AppSpacing.md),
-    child: AppCard(
+    child: TweenAnimationBuilder<double>(
+      key: ValueKey(highlighted),
+      tween: Tween<double>(begin: highlighted ? 1 : 0, end: 0),
+      duration: const Duration(milliseconds: 1600),
+      builder: (context, highlight, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: context.ui.radius.md,
+          border: Border.all(
+            color: context.ui.theme.colors.primary.withOpacity(highlight),
+            width: highlight > 0 ? 2 : 0,
+          ),
+        ),
+        child: child,
+      ),
+      child: AppCard(
       key: ValueKey(spec.anchorId),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -34,6 +50,7 @@ class ProductBlockFrame extends StatelessWidget {
           context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
           child,
         ],
+      ),
       ),
     ),
   );

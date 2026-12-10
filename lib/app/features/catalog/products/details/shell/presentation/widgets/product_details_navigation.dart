@@ -16,11 +16,13 @@ class ProductDetailsBlockList extends StatelessWidget {
     required this.blocks,
     required this.scope,
     required this.anchorKeys,
+    this.highlightedAnchor,
   });
 
   final List<ProductBlockSpec> blocks;
   final ProductDetailsScope scope;
   final Map<String, GlobalKey> anchorKeys;
+  final String? highlightedAnchor;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -30,6 +32,7 @@ class ProductDetailsBlockList extends StatelessWidget {
           key: anchorKeys.putIfAbsent(block.anchorId, GlobalKey.new),
           spec: block,
           readOnly: scope.readOnly,
+          highlighted: block.anchorId == highlightedAnchor,
           child: block.builder(context, scope),
         ),
     ],

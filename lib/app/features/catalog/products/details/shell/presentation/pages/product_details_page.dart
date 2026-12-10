@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -21,12 +23,23 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
+
 class ProductDetailsPage extends StatefulWidget {
-  const ProductDetailsPage({super.key, required this.productId});
+  const ProductDetailsPage({
+    super.key,
+    required this.productId,
+    required this.previewScopeBuilder,
+    required this.previewColumnBuilder,
+  });
+
   final int productId;
+  final ProductPreviewScopeBuilder previewScopeBuilder;
+  final ProductPreviewColumnBuilder previewColumnBuilder;
+
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
 }
+
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late ProductDetailsRuntime _runtime;
   ProductDraftRegistry get _registry => _runtime.registry;
@@ -42,6 +55,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   late ProductDetailsDirtyTracker _dirtyTracker;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
+
   @override
   void initState() {
     super.initState();
@@ -202,6 +216,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       );
 
   Widget _buildPage(BuildContext context, ProductHeaderSummary summary) {
+    _scope.onNavigate = (value) =>
+        ProductDetailsNavigationMapper.navigate(context, value);
     final location = ProductDetailsNavigationMapper.location(context);
     final stage = ProductDetailsNavigationMapper.stageFor(location);
     final stageBlocks = sl<ProductBlockRegistry>().all.toList()
@@ -225,6 +241,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
     return ProductDetailsPageBody(
       summary: summary,
+      previewScopeBuilder: widget.previewScopeBuilder,
+      previewColumnBuilder: widget.previewColumnBuilder,
       location: location,
       stage: stage,
       blocks: blocks,
