@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -174,13 +173,20 @@ class _DescriptiveMaterialCompositionFieldsState
                     ),
                     Row(
                       children: [
-                        AppSwitch(
-                          value: widget.section.primaryFabrics.contains(id),
-                          labelKey: ProductDescriptiveKeys.primaryFabricLabel,
+                        Radio<int>(
+                          value: id,
+                          groupValue: widget.section.primaryFabrics.isEmpty
+                              ? null
+                              : widget.section.primaryFabrics.first,
                           onChanged: widget.readOnly
                               ? null
-                              : (value) =>
-                                  widget.section.setPrimaryFabric(id, value),
+                              : (_) => widget.section.setPrimaryFabric(id, true),
+                        ),
+                        Expanded(
+                          child: AppText(
+                            ProductDescriptiveKeys.primaryFabricLabel,
+                            type: AppTextType.bodySmall,
+                          ),
                         ),
                       ],
                     ),
