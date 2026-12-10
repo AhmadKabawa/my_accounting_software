@@ -61,7 +61,7 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
     final messages = _flashMessages;
     if (messages != null) {
       messages.post(failure.messageKey, MessageType.error);
-    } else if (context.mounted) {
+    } else if (context != null && context.mounted) {
       MessageViewWidgets.showMessage(
         context,
         messageKey: failure.messageKey,
