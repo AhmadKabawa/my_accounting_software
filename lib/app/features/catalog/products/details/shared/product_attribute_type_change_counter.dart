@@ -15,7 +15,7 @@ class ProductAttributeTypeChangeCounter {
   Future<int?> count(int currentTypeId, int nextTypeId) async {
     final source = scope.registry.section(ProductSectionKey.attributes);
     Set<int>? currentIds;
-    if (source is ProductAttributeTypeImpactSource &&
+    if (source != null && source is ProductAttributeTypeImpactSource &&
         source.isReadyForTypeChange &&
         source.productTypeIdForImpact == currentTypeId) {
       currentIds = source.currentAttributeIdsForImpact;

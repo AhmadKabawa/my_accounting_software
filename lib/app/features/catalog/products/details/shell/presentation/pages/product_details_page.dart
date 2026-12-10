@@ -119,7 +119,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     } else {
       _guardBranchIndex ??= scope.activeBranchIndex;
     }
-    _syncGuardRegistration();
+    _unsavedChangesHandler.syncGuardRegistration(
+      guard: _guard,
+      branchIndex: _guardBranchIndex,
+      key: this,
+      dirty: _registry.dirtyKeys.isNotEmpty,
+    );
   }
 
   Future<AppKey?> _reloadAfterConflict() async {
