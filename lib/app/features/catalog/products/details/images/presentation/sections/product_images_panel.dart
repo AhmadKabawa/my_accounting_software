@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/platform/image_picker/image_picker_port.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_image_upload/app_image_batch_picker.dart';
@@ -36,7 +38,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
 
   List<Map<String, Object?>> get _savedColors => widget.colors.where((color) {
     final key = color['key'];
-    return key is String && key.startsWith('id:') && color['id'] is int;
+    return key is String && key.startsWith('id:') && color['id'] is int && (color['id'] as int) > 0;
   }).toList(growable: false);
 
   void _queueFiles(List<PickedImage> files) {
@@ -170,11 +172,11 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
         SizedBox(height: AppSpacing.sm.of(context)),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 1200
-                ? 3
-                : constraints.maxWidth >= 600
-                    ? 2
-                    : 1;
+            final columns = switch (ScreenEngine.screenTypeForWidth(constraints.maxWidth)) {
+              ScreenType.mobile => 1,
+              ScreenType.tablet => 2,
+              ScreenType.desktop => 3,
+            };
             final gap = AppSpacing.md.of(context);
             final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
             return Wrap(

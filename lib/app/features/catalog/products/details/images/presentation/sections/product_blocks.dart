@@ -179,6 +179,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
             section: _colorImages,
             canManage: canManage,
             loadedColorIds: _loadedColorIds,
+            onSave: widget.scope.onSave,
           ),
         ],
       ),

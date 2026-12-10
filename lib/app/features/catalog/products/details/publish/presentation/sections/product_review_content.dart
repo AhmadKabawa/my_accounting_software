@@ -5,6 +5,8 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_formatter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
@@ -20,10 +22,14 @@ class ProductReviewContent extends StatelessWidget {
   final ProductDetailsScope scope;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<ProductReviewCubit, ProductReviewState>(
+  Widget build(BuildContext context) => BlocBuilder<
+    ProductDraftCoordinatorCubit,
+    ProductDraftCoordinatorState
+  >(
+    builder: (context, coordinatorState) => BlocBuilder<ProductReviewCubit, ProductReviewState>(
     builder: (context, state) {
       if (state is ProductReviewLoading) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: AppLoadingIndicator());
       }
       if (state is ProductReviewError) {
         return Column(
@@ -51,7 +57,7 @@ class ProductReviewContent extends StatelessWidget {
         _ => null,
       };
       final processing = action != null;
-      final dirty = scope.registry.dirtyKeys.isNotEmpty;
+      final dirty = coordinatorState.dirtyCount > 0;
       final statusPresentation = ProductReviewLabels.status(snapshot.status);
       final completed = snapshot.steps.where((step) => step.isComplete).length;
       final dirtySections = scope.registry.dirtyKeys.toList()
@@ -86,12 +92,20 @@ class ProductReviewContent extends StatelessWidget {
                 AppText(ProductReviewLabels.statusMeaning(snapshot.status)),
                 context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
                 AppText.raw(
-                  '${ProductPublishKeys.lastUpdated.tr(context: context)}: ${snapshot.updatedAt.toLocal().toString().replaceFirst('T', ' ').split('.').first}',
+                  '${ProductPublishKeys.lastUpdated.tr(context: context)}: ${AppDateFormatter.format(snapshot.updatedAt, localizations: MaterialLocalizations.of(context))}',
                   type: AppTextType.bodySmall,
                 ),
                 if (dirty) ...[
                   context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
                   const AppText(ProductPublishKeys.dirtyWarning),
+                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+                  AppButton(
+                    ProductPublishKeys.saveNow,
+                    onPressed: scope.onSave == null || coordinatorState.status == SaveStatus.saving
+                        ? null
+                        : () => scope.onSave!(),
+                    isLoading: coordinatorState.status == SaveStatus.saving,
+                  ),
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
                   const AppText(
                     ProductPublishKeys.unsavedSectionsTitle,
@@ -268,6 +282,7 @@ class ProductReviewContent extends StatelessWidget {
         ],
       );
     },
+    ),
   );
 
   AppKey _dirtySectionLabel(ProductSectionKey key) => switch (key) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -8,6 +9,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/cubit/product_images_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_image_tiles.dart';
 
@@ -18,18 +21,20 @@ class ProductColorImagesPanel extends StatelessWidget {
     required this.section,
     required this.canManage,
     required this.loadedColorIds,
+    this.onSave,
   });
 
   final List<Map<String, Object?>> colors;
   final ProductColorImagesSection section;
   final bool canManage;
   final List<int> loadedColorIds;
+  final Future<void> Function()? onSave;
 
   @override
   Widget build(BuildContext context) {
     final persisted = colors.where((color) {
       final key = color['key'];
-      return key is String && key.startsWith('id:') && color['id'] is int;
+      return key is String && key.startsWith('id:') && color['id'] is int && (color['id'] as int) > 0;
     }).toList(growable: false);
     final temporary = colors.where((color) {
       final key = color['key'];
@@ -118,11 +123,32 @@ class ProductColorImagesPanel extends StatelessWidget {
           SizedBox(height: AppSpacing.md.of(context)),
         ],
         for (final color in temporary) ...[
-          AppText.raw('${color['name'] ?? ''}', type: AppTextType.titleSmall),
-          SizedBox(height: AppSpacing.sm.of(context)),
-          const InlineBanner(
-            messageKey: ProductImagesKeys.saveProductFirst,
-            variant: InlineBannerVariant.info,
+          BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+            builder: (context, saveState) => AppCard(
+              padding: AppSpacing.md,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppText.raw('${color['name'] ?? ''}', type: AppTextType.titleSmall),
+                  SizedBox(height: AppSpacing.sm.of(context)),
+                  const InlineBanner(
+                    messageKey: ProductImagesKeys.saveColorsFirst,
+                    variant: InlineBannerVariant.info,
+                  ),
+                  SizedBox(height: AppSpacing.sm.of(context)),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppButton(
+                      ProductPublishKeys.saveNow,
+                      onPressed: onSave == null || saveState.status == SaveStatus.saving
+                          ? null
+                          : () => onSave!(),
+                      isLoading: saveState.status == SaveStatus.saving,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           SizedBox(height: AppSpacing.md.of(context)),
         ],
