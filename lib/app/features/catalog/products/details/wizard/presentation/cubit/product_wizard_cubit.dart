@@ -175,7 +175,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   }
 
   void backToBasics() {
-    if (!state.isBusy)
+    if (!state.isBusy) {
       emit(
         state.copyWith(
           step: 0,
@@ -183,6 +183,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
           clearFailure: true,
         ),
       );
+    }
   }
 
   Future<void> create() async {
@@ -190,8 +191,9 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
         state.name.trim().isEmpty ||
         state.name.trim().length > 250 ||
         state.productTypeId == null ||
-        state.step != 1)
+        state.step != 1) {
       return;
+    }
 
     if (state.categoryIds.isNotEmpty && state.primaryCategoryId == null) {
       emit(state.copyWith(status: ProductWizardStatus.validationError));

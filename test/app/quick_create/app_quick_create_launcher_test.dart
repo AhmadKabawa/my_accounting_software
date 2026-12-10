@@ -71,7 +71,7 @@ void main() {
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
       handlers: {
-        QuickCreateKind.brand: (_, __) {
+        QuickCreateKind.brand: (_, _) {
           final completer = Completer<int?>();
           pending.add(completer);
           return completer.future;
