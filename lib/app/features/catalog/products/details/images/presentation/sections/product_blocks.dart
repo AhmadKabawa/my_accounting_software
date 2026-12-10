@@ -128,6 +128,17 @@ class _ImagesBlockState extends State<ImagesBlock> {
         },
     ];
     widget.scope.previewHub?.publish(ImagesPreviewSlice(values));
+    final issues = _productImages.validate();
+    final complete =
+        !_productImages.loading && !_productImages.failed && issues.isEmpty;
+    widget.scope.previewHub?.publish(
+      StepStatusSlice(
+        7,
+        complete,
+        complete ? 0 : issues.isEmpty ? 1 : issues.length,
+        source: 'p9',
+      ),
+    );
   }
 
   @override

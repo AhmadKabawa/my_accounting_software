@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
@@ -12,6 +12,8 @@ class ProductDetailsPageBody extends StatelessWidget {
   const ProductDetailsPageBody({
     super.key,
     required this.summary,
+    required this.previewScopeBuilder,
+    required this.previewColumnBuilder,
     required this.location,
     required this.stage,
     required this.blocks,
@@ -28,6 +30,8 @@ class ProductDetailsPageBody extends StatelessWidget {
   });
 
   final ProductHeaderSummary summary;
+  final ProductPreviewScopeBuilder previewScopeBuilder;
+  final ProductPreviewColumnBuilder previewColumnBuilder;
   final ProductDetailsLocation location;
   final ProductStage stage;
   final List<ProductBlockSpec> blocks;
@@ -46,33 +50,38 @@ class ProductDetailsPageBody extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
         bloc: coordinator,
-        builder: (context, _) =>
-            RepositoryProvider<ProductPreviewSnapshotStore>.value(
-              value: runtime.previewSnapshots,
-              child: RepositoryProvider<ProductPreviewHub>.value(
-                value: runtime.previewHub,
-                child: ProductDetailsPageContent(
-                  summary: summary,
-                  location: location,
-                  stage: stage,
-                  blocks: blocks,
-                  stageBlocks: stageBlocks,
-                  scope: scope,
-                  coordinator: coordinator,
-                  dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
-                    scope.registry,
-                  ),
-                  anchorKeys: anchorKeys,
-                  onNavigate: onNavigate,
-                  locationForStage:
-                      ProductDetailsNavigationMapper.locationForStage,
-                  groupFor: ProductDetailsNavigationMapper.groupFor,
-                  onSave: onSave,
-                  onDiscard: onDiscard,
-                  onReloadConflict: onReloadConflict,
-                  onNavigateToIssue: onNavigateToIssue,
-                ),
-              ),
+        builder: (context, _) => previewScopeBuilder(
+          key: ObjectKey(runtime),
+          productName: summary.name,
+          productStatusValue: summary.status,
+          modelCode: summary.modelCode,
+          brandName: summary.brandName,
+          fallbackVariantCount: summary.variantCount,
+          primaryImagePath: summary.primaryImagePath,
+          primaryImageIsPrimary: summary.primaryImageIsPrimary,
+          snapshots: runtime.previewSnapshots,
+          hub: runtime.previewHub,
+          child: ProductDetailsPageContent(
+            previewColumnBuilder: previewColumnBuilder,
+            summary: summary,
+            location: location,
+            stage: stage,
+            blocks: blocks,
+            stageBlocks: stageBlocks,
+            scope: scope,
+            coordinator: coordinator,
+            dirtyStages: ProductDetailsNavigationMapper.dirtyStages(
+              scope.registry,
             ),
+            anchorKeys: anchorKeys,
+            onNavigate: onNavigate,
+            locationForStage: ProductDetailsNavigationMapper.locationForStage,
+            groupFor: ProductDetailsNavigationMapper.groupFor,
+            onSave: onSave,
+            onDiscard: onDiscard,
+            onReloadConflict: onReloadConflict,
+            onNavigateToIssue: onNavigateToIssue,
+          ),
+        ),
       );
 }

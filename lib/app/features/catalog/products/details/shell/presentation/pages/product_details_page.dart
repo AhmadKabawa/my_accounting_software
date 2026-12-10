@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -24,9 +25,16 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 
 class ProductDetailsPage extends StatefulWidget {
-  const ProductDetailsPage({super.key, required this.productId});
+  const ProductDetailsPage({
+    super.key,
+    required this.productId,
+    required this.previewScopeBuilder,
+    required this.previewColumnBuilder,
+  });
 
   final int productId;
+  final ProductPreviewScopeBuilder previewScopeBuilder;
+  final ProductPreviewColumnBuilder previewColumnBuilder;
 
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
@@ -210,6 +218,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
     return ProductDetailsPageBody(
       summary: summary,
+      previewScopeBuilder: widget.previewScopeBuilder,
+      previewColumnBuilder: widget.previewColumnBuilder,
       location: location,
       stage: stage,
       blocks: blocks,

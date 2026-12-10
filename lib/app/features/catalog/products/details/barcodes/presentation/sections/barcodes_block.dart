@@ -57,6 +57,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           () => ProductBarcodesSection(
             productId: productId,
             api: sl<IApiClient>(),
+            previewHub: scope.previewHub,
           ),
         )
         as ProductBarcodesSection;
