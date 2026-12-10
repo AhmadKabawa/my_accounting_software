@@ -60,7 +60,8 @@ class ProductWizardState extends Equatable {
 
   bool get isBusy =>
       status == ProductWizardStatus.validating ||
-      status == ProductWizardStatus.creating;
+      status == ProductWizardStatus.creating ||
+      generatingModelCode;
 
   ProductWizardState copyWith({
     int? step,
