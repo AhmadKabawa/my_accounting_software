@@ -113,7 +113,7 @@ class _BlockHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: titleBlock),
-            if (badge != null) ...[gap, badge],
+            if (badge != null) ...[SizedBox(width: gap), badge],
           ],
         );
         return Padding(
