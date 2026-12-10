@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/use_case.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
@@ -56,7 +54,7 @@ class CategoryFormCubit
        ) {
     _initialState = state;
     _revalidate();
-    if (tree == null) unawaited(retryTree());
+    if (tree == null) _treeLoadFuture = _loadTree();
   }
 
   final CreateCategoryUseCase _createCategory;
@@ -66,6 +64,7 @@ class CategoryFormCubit
   final Category? _category;
   final int? _initialParentId;
   late final CategoryFormState _initialState;
+  Future<void>? _treeLoadFuture;
 
   CategoryTree? get tree => state.tree;
 
@@ -181,7 +180,7 @@ class CategoryFormCubit
         ValidationRule.pattern: CategoriesKeys.slugFormat,
       },
     ),
-    'parent': _validateParent(value.parentId),
+    'parent': _validateParent(value.parentId, value.tree),
     'image': _validateImage(value.image),
     'sortOrder': value.sortOrder.trim().isEmpty
         ? null
@@ -195,8 +194,7 @@ class CategoryFormCubit
           ),
   };
 
-  String? _validateParent(int? parentId) {
-    final tree = state.tree;
+  String? _validateParent(int? parentId, CategoryTree? tree) {
     if (tree == null || parentId == null) return null;
     final valid = _category == null
         ? tree.canCreateUnder(parentId)
@@ -216,20 +214,36 @@ class CategoryFormCubit
     return null;
   }
 
-  Future<void> retryTree() async {
+  Future<void> retryTree() {
+    final pending = _treeLoadFuture;
+    if (state.treeLoading && pending != null) return pending;
+    final request = _loadTree();
+    _treeLoadFuture = request;
+    return request;
+  }
+
+  Future<void> _loadTree() async {
     if (isClosed) return;
     emit(state.copyWith(treeLoading: true, clearTreeFailure: true));
-    final result = await _getCategories(const NoParams());
+    final result = await _getCategories(NoParams());
     if (isClosed) return;
     result.fold(
       (failure) => emit(state.copyWith(treeLoading: false, treeFailure: failure)),
-      (categories) => emit(state.copyWith(tree: CategoryTree(categories), treeLoading: false, clearTreeFailure: true, errors: _validate(state))),
+      (categories) {
+        final next = state.copyWith(
+          tree: CategoryTree(categories),
+          treeLoading: false,
+          clearTreeFailure: true,
+        );
+        emit(next.copyWith(errors: _validate(next)));
+      },
     );
   }
 
   Future<void> save() async {
     if (state.saving || isClosed) return;
-    if (state.treeLoading) return;
+    if (state.treeLoading) await _treeLoadFuture;
+    if (isClosed) return;
     if (state.tree == null || state.treeFailure != null) {
       await retryTree();
       if (state.tree == null || state.treeFailure != null || isClosed) return;
