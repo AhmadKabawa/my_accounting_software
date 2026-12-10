@@ -272,12 +272,23 @@ class ProductAttributesSection extends ChangeNotifier
       }
       if (definition.dataType == 'number' &&
           value != null &&
-          num.tryParse(value.toString().trim()) == null) {
+          _parseNumber(value) == null) {
         issues.add(
           SectionIssue(
             sectionKey: ProductSectionKey.attributes,
             fieldKey: definition.code,
             messageKey: ProductAttributesKeys.invalidNumber,
+          ),
+        );
+      }
+      if (definition.dataType == 'date' &&
+          value != null &&
+          !_isValidDateOnly(value)) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: definition.code,
+            messageKey: ProductAttributesKeys.invalidDate,
           ),
         );
       }
@@ -295,7 +306,8 @@ class ProductAttributesSection extends ChangeNotifier
       final entry = <String, Object?>{'attribute_id': definition.id};
       switch (definition.dataType) {
         case 'number':
-          entry['value_number'] = num.tryParse('$value');
+          final parsed = _parseNumber(value);
+          if (parsed != null) entry['value_number'] = parsed;
           break;
         case 'boolean':
           entry['value_boolean'] = value == true;
