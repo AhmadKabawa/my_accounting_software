@@ -135,6 +135,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     state.copyWith(
       modelCode: value,
       modelCodeGenerated: false,
+      generatingModelCode: false,
       clearModelCodeFailure: true,
     ),
   );
@@ -154,14 +155,12 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     if (isClosed) return;
     result.fold(
       (failure) {
+        if (!state.generatingModelCode || state.brandId != requestedBrandId) return;
         emit(state.copyWith(generatingModelCode: false, modelCodeFailure: failure));
         _flashMessages?.post(failure.messageKey, MessageType.error);
       },
       (code) {
-        if (state.brandId != requestedBrandId) {
-          emit(state.copyWith(generatingModelCode: false));
-          return;
-        }
+        if (!state.generatingModelCode || state.brandId != requestedBrandId) return;
         _changed(state.copyWith(
           modelCode: code,
           modelCodeGenerated: true,
@@ -191,6 +190,7 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     state.copyWith(
       modelCode: state.modelCodeGenerated ? '' : state.modelCode,
       modelCodeGenerated: false,
+      generatingModelCode: false,
       clearModelCodeFailure: true,
       brandId: id,
       clearBrand: id == null,
