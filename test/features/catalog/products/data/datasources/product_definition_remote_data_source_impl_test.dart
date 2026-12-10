@@ -2,10 +2,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/data/models/product_definition_save_result_model.dart';
+import 'package:accounting_software/app/features/catalog/products/data/models/product_model_code_suggestion_model.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
+  test('requests a non-reserving server model code suggestion', () async {
+    final api = FakeCatalogApiClient()
+      ..writeRow = {'model_code': 'VAUDE-00001'};
+
+    final result = await ProductDefinitionRemoteDataSourceImpl(
+      api,
+    ).suggestModelCode(7);
+
+    expect(result, isA<ApiSuccess<ProductModelCodeSuggestionModel>>());
+    expect(api.requests, hasLength(1));
+    expect(api.lastRequest.method, 'POST');
+    expect(api.lastRequest.path, '/rest/v1/rpc/suggest_product_model_code');
+    expect(api.lastRequest.body, {'p_brand_id': 7});
+    expect(
+      (result as ApiSuccess<ProductModelCodeSuggestionModel>).data.modelCode,
+      'VAUDE-00001',
+    );
+  });
+
   test(
     'posts the B-57 full-save RPC arguments and parses all result maps',
     () async {
