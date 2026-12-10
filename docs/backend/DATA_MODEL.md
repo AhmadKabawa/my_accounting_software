@@ -1707,6 +1707,8 @@ public.save_product_definition_full(
 
 ## CAT-02 model_code generation — verified 2026-12-10
 
+Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`.
+
 - `public.products.model_code` is `varchar(100)`; no model-code-specific trigger or unique index existed before the CAT-02 generation migration.
 - Pre-migration dataset: 5 product rows, 3 populated model codes and 2 NULL; zero empty/whitespace-only values and zero duplicate non-NULL codes.
 - `public.brands` has no dedicated code column; the generator therefore uses normalized uppercase `brands.slug` as prefix and `GEN` when brand_id is NULL.
