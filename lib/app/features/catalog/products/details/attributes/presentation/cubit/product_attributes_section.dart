@@ -228,28 +228,47 @@ class ProductAttributesSection extends ChangeNotifier
   }
 
   Future<int?> countValuesRemovedByTypeChange(int nextProductTypeId) async {
-    if (values.isEmpty) return 0;
-    final result = await api.get<List<int>>(
-      const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
-      queryParameters: {
-        'select': 'item_id',
-        'product_type_id': 'eq.$nextProductTypeId',
-        'kind': 'eq.attribute',
-        'is_active': 'eq.true',
-      },
-      fromJsonList: (rows) => rows
-          .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
-          .where((id) => id > 0)
-          .toList(growable: false),
-      requiresAuth: true,
+    final results = await Future.wait([
+      api.get<List<int>>(
+        const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
+        queryParameters: {
+          'select': 'item_id',
+          'product_type_id': 'eq.$nextProductTypeId',
+          'kind': 'eq.attribute',
+          'is_active': 'eq.true',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
+            .where((id) => id > 0)
+            .toList(growable: false),
+        requiresAuth: true,
+      ),
+      api.get<List<int>>(
+        const AppEndpoint('/rest/v1/product_attribute_values'),
+        queryParameters: {
+          'select': 'attribute_id',
+          'product_id': 'eq.$productId',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['attribute_id']}') ?? 0)
+            .where((id) => id > 0)
+            .toList(growable: false),
+        requiresAuth: true,
+      ),
+    ]);
+    List<int>? allowedIds;
+    List<int>? persistedIds;
+    results[0].when(
+      success: (ids) => allowedIds = ids,
+      failure: (_) => allowedIds = null,
     );
-    int? removedCount;
-    result.when(
-      success: (ids) => removedCount =
-          values.keys.where((id) => !ids.contains(id)).length,
-      failure: (_) => removedCount = null,
+    results[1].when(
+      success: (ids) => persistedIds = ids,
+      failure: (_) => persistedIds = null,
     );
-    return removedCount;
+    if (allowedIds == null || persistedIds == null) return null;
+    final currentIds = {...persistedIds!, ...values.keys};
+    return currentIds.where((id) => !allowedIds!.contains(id)).length;
   }
 
   num? _parseNumber(Object value) {
