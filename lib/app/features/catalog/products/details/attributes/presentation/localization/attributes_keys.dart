@@ -8,6 +8,7 @@ enum ProductAttributesKeys implements AppKey {
   ),
   requiredValue(ar: 'هذه القيمة إلزامية.', en: 'This value is required.'),
   invalidNumber(ar: 'أدخل رقماً صالحاً لهذه الخاصية.', en: 'Enter a valid number for this attribute.'),
+  invalidDate(ar: 'أدخل تاريخاً صالحاً بصيغة سنة-شهر-يوم.', en: 'Enter a valid date in YYYY-MM-DD format.'),
   loadFailed(ar: 'تعذر تحميل الخصائص.', en: 'Could not load attributes.');
 
   const ProductAttributesKeys({required this.ar, required this.en});
