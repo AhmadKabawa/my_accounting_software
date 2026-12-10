@@ -141,7 +141,7 @@ class BasicCategoriesField extends StatelessWidget {
                   clearQuickAddLabelKey: true,
                 ),
                 items: selectedOptions,
-                value: primaryCategoryId == null ? const <int>[] : [primaryCategoryId],
+                value: primaryCategoryId == null ? const <int>[] : [primaryCategoryId!],
                 fallbackNames: {
                   for (final item in selectedOptions) item.id: item.name,
                 },
