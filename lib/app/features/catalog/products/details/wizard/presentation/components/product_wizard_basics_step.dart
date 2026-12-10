@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_chip_selec
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
@@ -142,6 +143,12 @@ class ProductWizardBasicsStep extends StatelessWidget {
             ),
           ],
         ),
+      ),
+      SizedBox(height: context.ui.spacing.xs),
+      AppText(
+        ProductBasicKeys.modelCodeGenerateHint,
+        type: AppTextType.bodySmall,
+        color: context.ui.theme.colors.onSurfaceVariant,
       ),
       SizedBox(height: context.ui.spacing.md),
       AppText(ProductWizardKeys.authenticity, type: AppTextType.labelMedium),
