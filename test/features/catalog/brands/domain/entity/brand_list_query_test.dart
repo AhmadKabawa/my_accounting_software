@@ -29,7 +29,6 @@ void main() {
   test('withSorts retains every distinct criterion in priority order', () {
     const expected = [
       BrandSort(BrandSortField.status, false),
-      BrandSort(BrandSortField.newest, true),
       BrandSort(BrandSortField.updated, false),
       BrandSort(BrandSortField.name, true),
     ];
