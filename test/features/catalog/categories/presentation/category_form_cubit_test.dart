@@ -114,7 +114,7 @@ void main() {
 
     expect(repository.getAllCalls, 2);
     expect(cubit.state.treeFailure, isNull);
-    expect(cubit.state.tree?.roots.single.id, 1);
+    expect(cubit.state.tree?.childrenOf(null).single.id, 1);
     await cubit.close();
   });
 
