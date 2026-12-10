@@ -1703,3 +1703,14 @@ public.save_product_definition_full(
 - اختبارات التجربة داخل معاملات منتهية بـROLLBACK؛ لا صفوف اختبار دائمة أُنشئت.
 - توجد بيانات حالية تعتمد على لون أبيض غير فعال في روابط تاريخية؛ بقيت دون حذف أو تعديل.
 - المتبقي: PostgREST/Auth JWT بأدوار مخولة وغير مخولة، واختبار Storage API، وتدقيق جميع مستهلكي DML المباشر قبل أي تغيير ACL عام.
+
+
+## CAT-02 model_code generation — verified 2026-12-10
+
+- `public.products.model_code` is `varchar(100)`; no model-code-specific trigger or unique index existed before the CAT-02 generation migration.
+- Pre-migration dataset: 5 product rows, 3 populated model codes and 2 NULL; zero empty/whitespace-only values and zero duplicate non-NULL codes.
+- `public.brands` has no dedicated code column; the generator therefore uses normalized uppercase `brands.slug` as prefix and `GEN` when brand_id is NULL.
+- The counter table is `erp.product_model_code_counters`; allocation uses atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`; preview does not reserve.
+- A partial unique index enforces global uniqueness for non-NULL `model_code`; blank strings are normalized to NULL at create/update.
+- The public draft-create and B-42 save RPC signatures remain stable through wrappers. The wrappers validate `catalog.manage`, allocate within the same transaction, and retry only collisions on `ux_products_model_code`.
+- SQL rollback tests passed; two parallel authenticated sessions allocated distinct sequence values. No existing product rows were modified by inspection or test cleanup.
