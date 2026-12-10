@@ -37,6 +37,7 @@ enum ProductBarcodesKeys implements AppKey {
   matrixCellLabel(ar: 'الباركود الأساسي', en: 'Primary barcode'),
   noColorAxis(ar: 'بدون لون', en: 'No color'),
   noSizeAxis(ar: 'بدون مقاس', en: 'No size'),
+  matrixFullValues(ar: 'الأرقام الكاملة للباركودات الطويلة', en: 'Full values for long barcodes'),
   matrixHelp(
     ar: 'اكتب الباركود الأساسي لكل متغير في خليته، أو استخدم «تطبيق على» للتوليد. الخلايا المعطلة تركيبات لا يوجد لها متغير؛ تُدار المتغيرات من تبويب المتغيرات.',
     en: 'Type each variant\'s primary barcode in its cell, or use Apply to generate. Disabled cells are combinations without a variant; variants are managed in the Variants tab.',

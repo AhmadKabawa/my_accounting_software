@@ -59,6 +59,7 @@ void main() {
               );
 
               expect(find.byType(BarcodeVariantCard), findsOneWidget);
+              expect(find.text('123456789012345678901234567890'), findsOneWidget);
               expect(tester.takeException(), isNull);
             },
           );
