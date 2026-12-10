@@ -9,7 +9,6 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/cubit/product_preview_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/presentation/widgets/product_preview_column.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
@@ -115,29 +114,6 @@ void main() {
       buildTestApp(
         theme: AppTheme.dark(),
         locale: const Locale('en'),
-        home: Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: 1200,
-            child: SingleChildScrollView(
-              child: BlocProvider<ProductPreviewCubit>.value(
-                value: cubit,
-                child: const ProductPreviewColumn(isDesktop: true),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    final fullWidthCardSize = tester.getSize(find.byType(ProductPreviewCard));
-    debugPrint('PRODUCT_PREVIEW_CARD_SIZE width=1200: $fullWidthCardSize');
-
-    await tester.pumpWidget(
-      buildTestApp(
-        theme: AppTheme.dark(),
-        locale: const Locale('en'),
         home: Builder(
           builder: (context) => Align(
             alignment: Alignment.topCenter,
@@ -155,9 +131,6 @@ void main() {
       ),
     );
     await tester.pump();
-
-    final panelCardSize = tester.getSize(find.byType(ProductPreviewCard));
-    debugPrint('PRODUCT_PREVIEW_CARD_SIZE width=detailsPanel: $panelCardSize');
 
     expect(find.text('Product preview'), findsOneWidget);
     expect(find.text('Desktop product'), findsOneWidget);
