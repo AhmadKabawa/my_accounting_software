@@ -18,4 +18,4 @@
 
 أضيف `04_cat02_product_attribute_type_guard.sql` كملف migration مرجعي جديد. ينشئ trigger قبل INSERT/UPDATE على `product_attribute_values` ليتحقق من أن `attribute_id` مرتبط بـ `products.product_type_id` عبر `product_type_attributes`. هذا يحمي استدعاء `save_product_definition` والكتابة المباشرة معاً.
 
-**الحالة:** ملف غير مطبق. لم يُنفذ اتصال Supabase من هذه المهمة. نفّذ استعلام D13 في `00_diagnostics_readonly.sql` أولاً، وافحص عدد الصفوف المخالفة قبل اعتماد migration. لا تطبقها على الإنتاج دون موافقة المالك.
+**الحالة في 2026-12-10:** فُحص المشروع `mgtkjmkaydqrugvhplci` للقراءة فقط. الأعمدة `products.product_type_id` و`product_type_attributes(product_type_id, attribute_id)` و`product_attribute_values(product_id, attribute_id)` موجودة؛ يوجد trigger حالي `trg_pav_guard`، لكن دالته لا تتحقق من علاقة نوع المنتج. لم تُكتشف صفوف مخالفة حالياً (0). RPC الحالي لا يفرض هذا الارتباط صراحة. migration 04 ما زالت غير مطبقة. لا تطبقها على الإنتاج دون موافقة المالك.
