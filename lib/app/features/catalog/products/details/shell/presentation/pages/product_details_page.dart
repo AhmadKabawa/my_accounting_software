@@ -9,6 +9,9 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
@@ -60,6 +63,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   void initState() {
     super.initState();
     _initializeRuntime();
+    _preloadPreviewSections();
     _unsavedChangesHandler = ProductDetailsUnsavedChangesHandler(
       context: () => context,
       hasUnsavedChanges: () => _registry.dirtyKeys.isNotEmpty,
@@ -68,6 +72,38 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       },
     );
     _summaryFuture = _statusSync.loadSummary();
+  }
+
+  /// Preloads the two slices shown in the persistent preview.
+  /// Their section cubits are registered in the same page scope, so opening
+  /// either tab later reuses the loaded state instead of issuing duplicate IO.
+  void _preloadPreviewSections() {
+    final productId = widget.productId;
+    final colors = _scope.ensure(ProductSectionKey.colors, () {
+      final cubit = sl<ProductColorsCubit>(
+        param1: productId,
+        param2: _runtime.previewHub,
+      );
+      unawaited(cubit.load());
+      return cubit;
+    }) as ProductColorsCubit;
+    if (colors.state.status.name == 'initial') {
+      unawaited(colors.load());
+    }
+
+    final sizes = _scope.ensure(ProductSectionKey.sizeGroups, () {
+      final cubit = SizesSectionCubit(
+        productId: productId,
+        repository: sl<SizesRepository>(),
+        scope: _scope,
+        previewSnapshots: _runtime.previewSnapshots,
+      );
+      unawaited(cubit.load());
+      return cubit;
+    }) as SizesSectionCubit;
+    if (sizes.state.status == SizesLoadStatus.initial) {
+      unawaited(sizes.load());
+    }
   }
 
   void _initializeRuntime() {
