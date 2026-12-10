@@ -16,6 +16,21 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
     }
     _selected = {..._selected, kind: unique};
 
+    if (kind == CatalogLookupKind.materials) {
+      final retainedPercentages = <int, String>{
+        for (final id in unique)
+          if (materialPercentages.containsKey(id)) id: materialPercentages[id]!,
+      };
+      materialPercentages = retainedPercentages;
+      primaryMaterials = primaryMaterials.intersection(unique.toSet());
+      if (unique.length == 1) {
+        materialPercentages[unique.single] = '100';
+        primaryMaterials = {unique.single};
+      }
+    } else if (kind == CatalogLookupKind.fabricTypes) {
+      primaryFabrics = primaryFabrics.intersection(unique.toSet());
+    }
+
     if (kind == CatalogLookupKind.careInstructions) {
       for (var index = 0; index < unique.length; index++) {
         careInstructionSortOrders.putIfAbsent(unique[index], () => index);
@@ -35,7 +50,9 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
   }
 
   void setPrimaryFabric(int fabricTypeId, bool value) {
-    primaryFabrics = value ? {fabricTypeId} : <int>{};
+    primaryFabrics = value
+        ? {...primaryFabrics, fabricTypeId}
+        : {...primaryFabrics}..remove(fabricTypeId);
     notifyListeners();
   }
 
@@ -55,7 +72,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
         issues.add(
           SectionIssue(
             sectionKey: ProductSectionKey.descriptive,
-            fieldKey: 'material_' + id.toString(),
+            fieldKey: 'material_$id',
             messageKey: raw.trim().isEmpty
                 ? ProductDescriptiveKeys.materialPercentageRequired
                 : ProductDescriptiveKeys.materialPercentageInvalid,
@@ -66,7 +83,7 @@ mixin _DescriptiveAssociationDraft on _ProductDescriptiveSectionBase {
         issues.add(
           SectionIssue(
             sectionKey: ProductSectionKey.descriptive,
-            fieldKey: 'material_' + id.toString(),
+            fieldKey: 'material_$id',
             messageKey: ProductDescriptiveKeys.materialPercentageInvalid,
           ),
         );
