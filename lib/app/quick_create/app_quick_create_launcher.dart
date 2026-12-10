@@ -51,7 +51,7 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
   final FlashMessages? _flashMessages;
 
   void _reportFailure(Object error, StackTrace stackTrace) {
-    final context = _contextProvider();
+    final context = contextProvider();
     Logger.error('Quick create editor failed', error: error, stackTrace: stackTrace);
     final failure = switch (error) {
       Failure value => value,
