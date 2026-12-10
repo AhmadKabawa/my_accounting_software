@@ -84,46 +84,52 @@ class _DescriptiveMaterialCompositionFieldsState
             ),
             SizedBox(height: context.ui.spacing.md),
             for (final id in materials) ...[
-          AppText.raw(
-            widget.materialPicker.resolve(id)?.name ?? CommonKeys.noValue.tr(context: context),
-            type: AppTextType.labelMedium,
-          ),
-          SizedBox(height: context.ui.spacing.xs),
-          AppTextField(
-            controller: _controllers[id]!,
-            labelKey: ProductDescriptiveKeys.materialPercentageLabel,
-            enabled: !widget.readOnly,
-            readOnly: widget.readOnly,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              AppText.raw(
+                widget.materialPicker.resolve(id)?.name ??
+                    CommonKeys.noValue.tr(context: context),
+                type: AppTextType.labelMedium,
+              ),
+              SizedBox(height: context.ui.spacing.xs),
+              AppTextField(
+                controller: _controllers[id]!,
+                labelKey: ProductDescriptiveKeys.materialPercentageLabel,
+                enabled: !widget.readOnly,
+                readOnly: widget.readOnly,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
+                onChanged: (value) =>
+                    widget.section.updateMaterialPercentage(id, value),
+              ),
+              SizedBox(height: context.ui.spacing.xs),
+              AppSwitch(
+                value: widget.section.primaryMaterials.contains(id),
+                labelKey: ProductDescriptiveKeys.primaryMaterialLabel,
+                onChanged: widget.readOnly
+                    ? null
+                    : (value) =>
+                        widget.section.setPrimaryMaterial(id, value),
+              ),
+              SizedBox(height: context.ui.spacing.md),
             ],
-            onChanged: (value) =>
-                widget.section.updateMaterialPercentage(id, value),
-          ),
-          SizedBox(height: context.ui.spacing.xs),
-          AppSwitch(
-            value: widget.section.primaryMaterials.contains(id),
-            labelKey: ProductDescriptiveKeys.primaryMaterialLabel,
-            onChanged: widget.readOnly
-                ? null
-                : (value) => widget.section.setPrimaryMaterial(id, value),
-          ),
-          SizedBox(height: context.ui.spacing.md),
-        ],
             for (final id in fabrics) ...[
-          AppText.raw(
-            widget.fabricPicker.resolve(id)?.name ?? CommonKeys.noValue.tr(context: context),
-            type: AppTextType.labelMedium,
-          ),
-          AppSwitch(
-            value: widget.section.primaryFabrics.contains(id),
-            labelKey: ProductDescriptiveKeys.primaryFabricLabel,
-            onChanged: widget.readOnly
-                ? null
-                : (value) => widget.section.setPrimaryFabric(id, value),
-          ),
-          SizedBox(height: context.ui.spacing.md),
+              AppText.raw(
+                widget.fabricPicker.resolve(id)?.name ??
+                    CommonKeys.noValue.tr(context: context),
+                type: AppTextType.labelMedium,
+              ),
+              AppSwitch(
+                value: widget.section.primaryFabrics.contains(id),
+                labelKey: ProductDescriptiveKeys.primaryFabricLabel,
+                onChanged: widget.readOnly
+                    ? null
+                    : (value) =>
+                        widget.section.setPrimaryFabric(id, value),
+              ),
+              SizedBox(height: context.ui.spacing.md),
             ],
           ],
         ),
