@@ -161,3 +161,22 @@ where not exists (
   where pta.product_type_id = p.product_type_id
     and pta.attribute_id = pav.attribute_id
 );
+
+
+-- D14 (read-only): verify descriptive primary uniqueness and material-total enforcement.
+select tablename, indexname, indexdef
+from pg_indexes
+where schemaname = 'public'
+  and tablename in ('product_fabrics', 'product_materials')
+order by tablename, indexname;
+
+select c.relname as table_name, t.tgname, pg_get_triggerdef(t.oid) as definition,
+       p.proname as trigger_function
+from pg_trigger t
+join pg_class c on c.oid = t.tgrelid
+join pg_proc p on p.oid = t.tgfoid
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('product_fabrics', 'product_materials')
+  and not t.tgisinternal
+order by c.relname, t.tgname;
