@@ -22,7 +22,7 @@ void main() {
     cubit.selectColorForNew('temp:color-b');
     cubit.selectSizeForNew(20);
     expect(cubit.addSelectedVariant(), isTrue);
-    expect(cubit.state.rows.map((row) => row.sku), ['TS01-X-S', 'TS01-X-M']);
+    expect(cubit.state.rows.map((row) => row.sku), ['TS01-CCOLORA-S', 'TS01-CCOLORB-M']);
     expect(cubit.state.rows.map((row) => row.productColorTempId), ['color-a', 'color-b']);
     expect(cubit.state.rows.map((row) => row.sizeId), [10, 20]);
     expect(cubit.validate(), isEmpty);
@@ -45,6 +45,52 @@ void main() {
     await fixture.close();
   });
 
+  test('SKU uses simple color code and stable identity for composite or missing parts', () async {
+    final fixture = await _Fixture.create();
+    fixture.hub.publish(IdentityPreviewSlice({'model_code': ''}));
+    fixture.hub.publish(ColorsPreviewSlice([
+      {
+        'key': 'id:81',
+        'id': 81,
+        'name': 'Navy',
+        'is_composite': false,
+        'parts': [
+          {
+            'components': [
+              {'code': 'NVY'},
+            ],
+          },
+        ],
+      },
+      {
+        'key': 'id:82',
+        'id': 82,
+        'name': 'Mixed',
+        'is_composite': true,
+        'parts': [
+          {
+            'components': [
+              {'code': 'RED'},
+              {'code': 'BLU'},
+            ],
+          },
+        ],
+      },
+    ]));
+    await pumpEventQueue();
+
+    fixture.cubit.selectColorForNew('id:81');
+    fixture.cubit.selectSizeForNew(10);
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    expect(fixture.cubit.state.rows.last.sku, 'P7-NVY-S');
+
+    fixture.cubit.selectColorForNew('id:82');
+    fixture.cubit.selectSizeForNew(null);
+    expect(fixture.cubit.addSelectedVariant(), isTrue);
+    expect(fixture.cubit.state.rows.last.sku, 'P7-C82-S0');
+    await fixture.close();
+  });
+
   test('changing a size regenerates a non-manual row SKU', () async {
     final fixture = await _Fixture.create();
     final cubit = fixture.cubit;
@@ -52,7 +98,7 @@ void main() {
     cubit.addSelectedVariant();
     final row = cubit.state.rows.single;
     cubit.updateSize(row.key, 20);
-    expect(cubit.state.rows.single.sku, 'TS01-X-M');
+    expect(cubit.state.rows.single.sku, 'TS01-C0-M');
     expect(cubit.state.rows.single.isSkuManual, isFalse);
     await fixture.close();
   });
@@ -69,7 +115,7 @@ void main() {
     expect(cubit.state.rows.single.sku, 'CUSTOM-001');
     expect(cubit.state.rows.single.isSkuManual, isTrue);
     cubit.updateSku(key, '');
-    expect(cubit.state.rows.single.sku, 'TS01-X-M');
+    expect(cubit.state.rows.single.sku, 'TS01-CCOLORB-M');
     expect(cubit.state.rows.single.isSkuManual, isFalse);
     await fixture.close();
   });
@@ -86,7 +132,7 @@ void main() {
     expect(cubit.state.rows.single.productColorId, isNull);
     expect(cubit.state.rows.single.productColorTempId, isNull);
     expect(cubit.state.rows.single.sizeId, isNull);
-    expect(cubit.state.rows.single.sku, 'TS01-X-X');
+    expect(cubit.state.rows.single.sku, 'TS01-C0-S0');
     cubit.toggleActive(row.key);
     expect(cubit.state.rows, isEmpty);
     await fixture.close();
@@ -270,15 +316,15 @@ void main() {
     final cubit = fixture.cubit;
 
     cubit.syncMatrixSelection([
-      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-X-S'),
-      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-X-M'),
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-CCOLORA-S'),
+      (colorKey: 'temp:color-a', sizeId: 20, sku: 'TS01-CCOLORA-M'),
       (colorKey: 'temp:color-b', sizeId: 10, sku: 'CUSTOM-B-S'),
     ]);
 
     expect(cubit.state.rows, hasLength(3));
     expect(cubit.state.rows.map((row) => row.sku), [
-      'TS01-X-S',
-      'TS01-X-M',
+      'TS01-CCOLORA-S',
+      'TS01-CCOLORA-M',
       'CUSTOM-B-S',
     ]);
     expect(cubit.state.rows.map((row) => row.productColorTempId), [
@@ -299,14 +345,14 @@ void main() {
     await pumpEventQueue();
 
     fixture.cubit.syncMatrixSelection([
-      (colorKey: null, sizeId: null, sku: 'TS01-X-X'),
+      (colorKey: null, sizeId: null, sku: 'TS01-C0-S0'),
     ]);
 
     final row = fixture.cubit.state.rows.single;
     expect(row.productColorId, isNull);
     expect(row.productColorTempId, isNull);
     expect(row.sizeId, isNull);
-    expect(row.sku, 'TS01-X-X');
+    expect(row.sku, 'TS01-C0-S0');
     await fixture.close();
   });
 
@@ -322,7 +368,7 @@ void main() {
 
     fixture.cubit.syncMatrixSelection([
       (colorKey: 'id:7', sizeId: 10, sku: 'TRY-REPLACE'),
-      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-X-M'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-CCOLORB-M'),
     ]);
 
     expect(fixture.cubit.state.rows, hasLength(2));
@@ -337,8 +383,8 @@ void main() {
       ProductVariantRecord(id: 95, sku: 'SAVED-95', productColorId: 7, sizeId: 10),
     ]);
     fixture.cubit.syncMatrixSelection([
-      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-X-S'),
-      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-X-M'),
+      (colorKey: 'temp:color-a', sizeId: 10, sku: 'TS01-CCOLORA-S'),
+      (colorKey: 'temp:color-b', sizeId: 20, sku: 'TS01-CCOLORB-M'),
     ]);
 
     fixture.hub.publish(ColorsPreviewSlice([
@@ -351,7 +397,7 @@ void main() {
 
     expect(fixture.cubit.state.rows.map((row) => row.sku), [
       'SAVED-95',
-      'TS01-X-S',
+      'TS01-CCOLORA-S',
     ]);
     await fixture.close();
   });
@@ -373,6 +419,8 @@ void main() {
     cubit.selectColorForNew('temp:color-a');
     cubit.selectSizeForNew(10);
     cubit.addSelectedVariant();
+    final duplicateSku = cubit.state.rows.first.sku;
+    cubit.updateSku(cubit.state.rows.last.key, duplicateSku);
     expect(cubit.validate(), hasLength(1));
     expect(cubit.validate().single.messageKey, ProductVariantsKeys.duplicateSku);
     await fixture.close();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/localization/basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
@@ -128,6 +129,7 @@ class BasicCategoriesField extends StatelessWidget {
               SizedBox(height: context.ui.spacing.sm),
               LookupSinglePickerField(
                 spec: LookupFieldSpecs.category.copyWith(
+                  labelKey: ProductBasicKeys.primaryCategoryLabel,
                   clearable: false,
                   quickAddLabelKey: null,
                   clearQuickAddLabelKey: true,

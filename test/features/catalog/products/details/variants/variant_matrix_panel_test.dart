@@ -31,6 +31,7 @@ void main() {
               ),
               Expanded(
                 child: VariantMatrixPanel(
+                  productId: 7,
                   colors: colors,
                   sizes: sizes,
                   rows: const [],
@@ -59,6 +60,7 @@ void main() {
       direction: TextDirection.ltr,
       home: Scaffold(
         body: VariantMatrixPanel(
+          productId: 7,
           colors: const [],
           sizes: const [],
           rows: const [],
@@ -91,6 +93,7 @@ void main() {
       home: Scaffold(
         body: SingleChildScrollView(
           child: VariantMatrixPanel(
+            productId: 7,
             colors: const [
               VariantColorOption(key: 'id:7', name: 'Navy', id: 7),
               VariantColorOption(key: 'id:8', name: 'Olive', id: 8),
@@ -128,6 +131,6 @@ void main() {
     expect(changes.single, hasLength(1));
     expect(changes.single.single.colorKey, 'id:7');
     expect(changes.single.single.sizeId, 20);
-    expect(changes.single.single.sku, 'TS01-X-M');
+    expect(changes.single.single.sku, 'TS01-C7-M');
   });
 }

@@ -86,7 +86,7 @@ void main() {
             await tester.pumpAndSettle();
             expect(cubit.state.rows, hasLength(1));
             expect(cubit.state.rows.single.unitId, 3);
-            expect(find.text('TS01-X-S'), findsWidgets);
+            expect(find.text('TS01-C7-S'), findsWidgets);
             expect(tester.takeException(), isNull);
 
             debugPrint('P7R before unmount $width $direction');

@@ -12,6 +12,29 @@ abstract final class ProductSkuGenerator {
     return parts.join('-');
   }
 
+  /// Variant SKU with stable identifiers when a catalog code is absent.
+  ///
+  /// Composite colors deliberately use their product-color identity until a
+  /// canonical component-code aggregation rule is approved.
+  static String generateVariant({
+    required int productId,
+    required String modelCode,
+    required String? colorCode,
+    required String? colorIdentity,
+    required String? sizeCode,
+    required int? sizeId,
+  }) {
+    return generate(
+      modelCode: modelCode.trim().isEmpty ? 'P$productId' : modelCode,
+      colorCode: colorCode == null || colorCode.trim().isEmpty
+          ? colorIdentity == null ? 'C0' : 'C$colorIdentity'
+          : colorCode,
+      sizeCode: sizeCode == null || sizeCode.trim().isEmpty
+          ? sizeId == null ? 'S0' : 'S$sizeId'
+          : sizeCode,
+    );
+  }
+
   static String _token(String value) {
     final token = value
         .trim()

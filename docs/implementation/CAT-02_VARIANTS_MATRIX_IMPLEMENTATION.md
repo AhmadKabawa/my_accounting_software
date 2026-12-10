@@ -84,9 +84,15 @@ unique constraint remains the final authority and a conflict rolls back B-57.
 - SKU uniqueness conflicts, RLS authorization, and B-57 rollback were covered
   by documented SQL tests; this UI branch has not yet been verified by its
   current GitHub Actions run.
-- Compound-color SKU code aggregation remains out of scope. The matrix keeps
-  the existing `ProductSkuGenerator` behavior; if multiple colors generate
-  the same SKU for one size, the normal validation/global unique constraint
-  prevents saving until the user supplies distinct SKU values.
+- SKU generation now uses a simple product color's component code. If a
+  catalog code is absent, it uses stable product/color/size identity tokens
+  (`P<product-id>`, `C<product-color-id-or-temp-id>`, `S<size-id>`; `C0` /
+  `S0` when an axis is absent). This prevents unrelated missing color codes
+  from collapsing to the same `X` token.
+- Canonical aggregation of multiple component codes for a composite color
+  remains deliberately unresolved. Until that rule is approved, a composite
+  color uses its stable product-color identity rather than averaging HEX or
+  inventing an aggregation format. The SKU remains editable, and the global
+  unique constraint remains the final authority.
 - No migration, SQL write, schema change, or direct table write was performed
   for this UI work.

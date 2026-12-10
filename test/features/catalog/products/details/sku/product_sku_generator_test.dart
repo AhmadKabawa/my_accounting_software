@@ -41,6 +41,42 @@ void main() {
     expect(draft.manualSku, 'M01-BLACK-L');
   });
 
+  test('variant SKU uses stable identities when catalog codes are missing', () {
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 42,
+        modelCode: '',
+        colorCode: null,
+        colorIdentity: '81',
+        sizeCode: null,
+        sizeId: 12,
+      ),
+      'P42-C81-S12',
+    );
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 42,
+        modelCode: 'M-01',
+        colorCode: null,
+        colorIdentity: null,
+        sizeCode: null,
+        sizeId: null,
+      ),
+      'M01-C0-S0',
+    );
+    expect(
+      ProductSkuGenerator.generateVariant(
+        productId: 42,
+        modelCode: 'M-01',
+        colorCode: ' navy ',
+        colorIdentity: '81',
+        sizeCode: 'XL',
+        sizeId: 12,
+      ),
+      'M01-NAVY-XL',
+    );
+  });
+
   test('SKU generation uses stable X tokens for missing parts', () {
     expect(
       ProductSkuGenerator.generate(

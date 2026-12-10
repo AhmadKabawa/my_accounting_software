@@ -58,13 +58,15 @@ class VariantDraft extends Equatable {
 }
 
 class VariantColorOption extends Equatable {
-  const VariantColorOption({required this.key, required this.name, this.id, this.tempId});
+  const VariantColorOption({required this.key, required this.name, this.id, this.tempId, this.skuCode});
   final String key;
   final String name;
   final int? id;
   final String? tempId;
+  /// Canonical code for a simple color; null for composites or missing codes.
+  final String? skuCode;
   @override
-  List<Object?> get props => [key, name, id, tempId];
+  List<Object?> get props => [key, name, id, tempId, skuCode];
 }
 
 class VariantSizeOption extends Equatable {

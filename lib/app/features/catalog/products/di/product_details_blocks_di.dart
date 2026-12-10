@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_preview_preloaders.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/basic_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_state.dart';
@@ -29,6 +30,15 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
   final registry = sl<ProductBlockRegistry>();
+  ProductDetailsPreviewPreloaders.register(
+    ProductSectionKey.colors,
+    preloadProductColors,
+  );
+  ProductDetailsPreviewPreloaders.register(
+    ProductSectionKey.sizeGroups,
+    preloadProductSizes,
+  );
+
 
   registry.register(
     ProductBlockSpec(

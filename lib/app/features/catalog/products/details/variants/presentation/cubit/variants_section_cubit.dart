@@ -31,6 +31,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   final int _productId;
+  int get productId => _productId;
   final VariantsRepository _repository;
   final ProductDetailsScope _scope;
   final ProductPreviewSnapshotStore _snapshots;
@@ -136,7 +137,22 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final rawKey = color['key'];
       final key = rawKey is String ? rawKey : id != null ? 'id:$id' : tempId == null ? null : 'temp:$tempId';
       if (key == null) continue;
-      options.add(VariantColorOption(key: key, name: name, id: id, tempId: tempId));
+      String? skuCode;
+      final parts = color['parts'];
+      if (parts is List && parts.length == 1 && parts.single is Map) {
+        final components = (parts.single as Map)['components'];
+        if (components is List && components.length == 1 && components.single is Map) {
+          final code = (components.single as Map)['code'];
+          if (code is String && code.trim().isNotEmpty) skuCode = code;
+        }
+      }
+      options.add(VariantColorOption(
+        key: key,
+        name: name,
+        id: id,
+        tempId: tempId,
+        skuCode: skuCode,
+      ));
     }
     final selected = state.selectedColorKey;
     final previousRows = state.rows;
@@ -153,6 +169,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       clearSelectedColor: selected != null && !options.any((option) => option.key == selected),
     ));
     if (!_sameRows(nextRows, previousRows)) _publish();
+    _refreshGeneratedSkus();
   }
 
   void _syncSizes(SizesPreviewSlice? slice) {
@@ -222,7 +239,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       productColorTempId: color?.id == null ? color?.tempId : null,
       sizeId: size?.id,
       unitId: state.selectedUnitId,
-      sku: _generateSku(size),
+      sku: _generateSku(color, size),
     );
     _mutate([...state.rows, row]);
     return true;
@@ -266,7 +283,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       final previous = existingIndex >= 0
           ? next[existingIndex]
           : state.rows.where(matches).isEmpty ? null : state.rows.where(matches).first;
-      final generated = _generateSku(_sizeFor(selection.sizeId));
+      final generated = _generateSku(color, _sizeFor(selection.sizeId));
       final enteredSku = selection.sku.trim();
       final sku = enteredSku.isEmpty ? generated : enteredSku;
       if (previous != null) {
@@ -306,7 +323,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       productColorTempId: color?.id == null ? color?.tempId : null,
       clearProductColorTempId: color == null || color.id != null,
     );
-    _replace(rowKey, next);
+    _replace(rowKey, _withGeneratedSku(next));
   }
 
   void updateSize(String rowKey, int? sizeId) {
@@ -333,7 +350,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final row = _findRow(rowKey);
     if (row == null || row.isProtected || _scope.readOnly) return;
     final trimmed = value.trim();
-    final generated = _generateSku(_sizeFor(row.sizeId));
+    final generated = _generateSku(_colorForRow(row), _sizeFor(row.sizeId));
     _replace(rowKey, row.copyWith(
       sku: trimmed.isEmpty ? generated : trimmed,
       isSkuManual: trimmed.isNotEmpty && trimmed != generated,
@@ -388,15 +405,31 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
 
   VariantDraft _withGeneratedSku(VariantDraft row) {
     if (row.isSkuManual || row.isProtected) return row;
-    return row.copyWith(sku: _generateSku(_sizeFor(row.sizeId)));
+    return row.copyWith(sku: _generateSku(_colorForRow(row), _sizeFor(row.sizeId)));
   }
 
-  String _generateSku(VariantSizeOption? size) => ProductSkuGenerator.generate(
-    modelCode: state.modelCode,
-    // Color code/composite aggregation is not defined by the approved slice.
-    colorCode: '',
-    sizeCode: size?.code ?? '',
-  );
+  String _generateSku(VariantColorOption? color, VariantSizeOption? size) =>
+      ProductSkuGenerator.generateVariant(
+        productId: _productId,
+        modelCode: state.modelCode,
+        colorCode: color?.skuCode,
+        // A composite uses its stable product-color identity. Component-code
+        // aggregation remains intentionally undefined by the approved decision.
+        colorIdentity: color?.id?.toString() ?? color?.tempId,
+        sizeCode: size?.code,
+        sizeId: size?.id,
+      );
+
+  VariantColorOption? _colorForRow(VariantDraft row) {
+    if (row.productColorId == null && row.productColorTempId == null) {
+      return null;
+    }
+    final matches = state.colors.where((option) =>
+        row.productColorId != null
+            ? option.id == row.productColorId
+            : option.tempId == row.productColorTempId);
+    return matches.isEmpty ? null : matches.first;
+  }
 
   VariantSizeOption? _sizeFor(int? id) {
     if (id == null) return null;

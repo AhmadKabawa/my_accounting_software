@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +9,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_preview_preloaders.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
@@ -23,7 +23,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
-
 class ProductDetailsPage extends StatefulWidget {
   const ProductDetailsPage({
     super.key,
@@ -31,15 +30,12 @@ class ProductDetailsPage extends StatefulWidget {
     required this.previewScopeBuilder,
     required this.previewColumnBuilder,
   });
-
   final int productId;
   final ProductPreviewScopeBuilder previewScopeBuilder;
   final ProductPreviewColumnBuilder previewColumnBuilder;
-
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
 }
-
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late ProductDetailsRuntime _runtime;
   ProductDraftRegistry get _registry => _runtime.registry;
@@ -55,11 +51,14 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late ProductDetailsStatusSync _statusSync;
   late ProductDetailsDirtyTracker _dirtyTracker;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
-
   @override
   void initState() {
     super.initState();
     _initializeRuntime();
+    ProductDetailsPreviewPreloaders.preload(
+      _scope,
+      _runtime.previewSnapshots,
+    );
     _unsavedChangesHandler = ProductDetailsUnsavedChangesHandler(
       context: () => context,
       hasUnsavedChanges: () => _registry.dirtyKeys.isNotEmpty,
@@ -144,6 +143,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           _anchorKeys.clear();
           _anchorScheduler.reset();
           _initializeRuntime();
+          ProductDetailsPreviewPreloaders.preload(
+      _scope,
+      _runtime.previewSnapshots,
+    );
           _coordinator.setBaseline(summary.updatedAt);
           _summaryFuture = Future.value(Right(summary));
         });

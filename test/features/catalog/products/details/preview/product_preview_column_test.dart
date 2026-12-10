@@ -138,6 +138,20 @@ void main() {
     expect(find.text('Product preview'), findsOneWidget);
     expect(find.text('Desktop product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsOneWidget);
+    expect(find.text('Colors'), findsNothing);
+    expect(find.text('Sizes'), findsNothing);
+
+    hub.publish(ColorsPreviewSlice(const [
+      {'key': 'id:1', 'id': 1, 'name': 'Navy'},
+    ]));
+    hub.publish(SizesPreviewSlice(const [
+      {'size_id': 2, 'name': 'M', 'sort_order': 0},
+    ]));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Colors'), findsOneWidget);
+    expect(find.text('Sizes'), findsOneWidget);
 
     await _disposePreviewHarness(
       tester,

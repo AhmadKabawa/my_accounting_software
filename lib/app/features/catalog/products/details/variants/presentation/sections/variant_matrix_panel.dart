@@ -8,10 +8,10 @@ import '../cubit/variant_draft.dart';
 import '../../domain/variant_unit_record.dart';
 import 'variant_matrix_unit_picker.dart';
 import '../localization/variants_keys.dart';
-
 class VariantMatrixPanel extends StatefulWidget {
   const VariantMatrixPanel({
     super.key,
+    required this.productId,
     required this.colors,
     required this.sizes,
     required this.rows,
@@ -22,7 +22,7 @@ class VariantMatrixPanel extends StatefulWidget {
     required this.onUnitChanged,
     required this.onSelectionChanged,
   });
-
+  final int productId;
   final List<VariantColorOption> colors;
   final List<VariantSizeOption> sizes;
   final List<VariantDraft> rows;
@@ -33,11 +33,9 @@ class VariantMatrixPanel extends StatefulWidget {
   final ValueChanged<int?> onUnitChanged;
   final ValueChanged<List<({String? colorKey, int? sizeId, String sku})>>
   onSelectionChanged;
-
   @override
   State<VariantMatrixPanel> createState() => _VariantMatrixPanelState();
 }
-
 class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
   static const _layerId = 'variant_sku';
   static const _noColorId = '__no_color__';
@@ -174,7 +172,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
     return sameColor && row.sizeId == sizeId;
   }
 
-  String _generatedSku(int? sizeId) {
+  String _generatedSku(String rowId, int? sizeId) {
     VariantSizeOption? size;
     for (final option in widget.sizes) {
       if (option.id == sizeId) {
@@ -182,10 +180,14 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
         break;
       }
     }
-    return ProductSkuGenerator.generate(
+    final color = _colorFor(rowId);
+    return ProductSkuGenerator.generateVariant(
+      productId: widget.productId,
       modelCode: widget.modelCode,
-      colorCode: '',
-      sizeCode: size?.code ?? '',
+      colorCode: color?.skuCode,
+      colorIdentity: color?.id?.toString() ?? color?.tempId,
+      sizeCode: size?.code,
+      sizeId: size?.id,
     );
   }
 
@@ -202,7 +204,7 @@ class _VariantMatrixPanelState extends State<VariantMatrixPanel> {
 
       var sku = _controller.valueOf(_layerId, key).text;
       if (sku.isEmpty) {
-        sku = _generatedSku(sizeId);
+        sku = _generatedSku(key.rowId, sizeId);
         _controller.setCell(_layerId, key, sku, source: MatrixSource.auto);
       }
       selections.add((colorKey: color?.key, sizeId: sizeId, sku: sku));
