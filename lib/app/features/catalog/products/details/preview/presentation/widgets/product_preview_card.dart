@@ -109,22 +109,22 @@ class _ProductPreviewCardState extends State<ProductPreviewCard> {
             context.ui.spacing.gap(AppSpacing.lg),
             _Section(
               title: ProductPreviewKeys.colorsTitle,
-            child: data.colors.isEmpty
-                ? _Empty(ProductPreviewKeys.colorsEmpty)
-                : ProductPreviewColorSelector(
-                    colors: data.colors,
-                    selectedKey: _colorKey,
-                    onSelected: _selectColor,
-                  ),
+              child: data.colors.isEmpty
+                  ? _Empty(ProductPreviewKeys.colorsEmpty)
+                  : ProductPreviewColorSelector(
+                      colors: data.colors,
+                      selectedKey: _colorKey,
+                      onSelected: _selectColor,
+                    ),
             ),
           ],
           if (data.hasSizesSnapshot) ...[
             context.ui.spacing.gap(AppSpacing.lg),
             _Section(
               title: ProductPreviewKeys.sizesTitle,
-            child: data.sizeLabels.isEmpty
-                ? _Empty(ProductPreviewKeys.sizesEmpty)
-                : ProductPreviewSizes(data.sizeLabels),
+              child: data.sizeLabels.isEmpty
+                  ? _Empty(ProductPreviewKeys.sizesEmpty)
+                  : ProductPreviewSizes(data.sizeLabels),
             ),
           ],
           if (data.variantCount != null || data.barcodeCount != null) ...[
