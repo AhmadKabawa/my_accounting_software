@@ -141,8 +141,7 @@ begin
                             'categories', v_ncat, 'genders', v_ngen,
                             'size_groups', v_nsg, 'sizes', v_nsz, 'model_code', v_model_code);
 end
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.save_product_definition(p_product_id bigint, p_expected_updated_at timestamp with time zone, p_payload jsonb)
  RETURNS jsonb
@@ -485,8 +484,7 @@ begin
                             'color_id_map', v_map, 'applied', to_jsonb(v_applied),
                             'model_code', v_model_code);
 end
-$function$
-
+$function$;
 
 create or replace function public.suggest_product_model_code(p_brand_id bigint)
 returns jsonb
