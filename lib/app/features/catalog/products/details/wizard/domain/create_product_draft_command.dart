@@ -19,6 +19,7 @@ class CreateProductDraftCommand {
       'authenticity_status',
       'description',
       'model_code',
+      'generate_model_code',
     };
     final unknown = this.header.keys.toSet().difference(allowed);
     if (unknown.isNotEmpty || this.header.containsKey('status')) {
