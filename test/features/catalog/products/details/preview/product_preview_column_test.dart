@@ -51,7 +51,7 @@ void main() {
     expect(find.text('Test product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsNothing);
 
-    tester.widget<InkWell>(find.byType(InkWell).first).onTap!.call();
+    await tester.tapAt(tester.getCenter(find.byType(InkWell).first));
     await tester.pump();
 
     expect(find.text('Test product'), findsNWidgets(2));
