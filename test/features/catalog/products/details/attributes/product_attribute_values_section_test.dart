@@ -193,6 +193,48 @@ void main() {
     },
   );
 
+  test('counts only values not assigned to the next product type', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'item_id': 11,
+          'kind': 'attribute',
+          'name': 'Fabric',
+          'code': 'fabric',
+          'data_type': 'text',
+          'is_required': false,
+        },
+        {
+          'item_id': 12,
+          'kind': 'attribute',
+          'name': 'Fit',
+          'code': 'fit',
+          'data_type': 'text',
+          'is_required': false,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+        {'kind': 'attribute', 'item_id': 12, 'display_value': 'Regular'},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, api: api);
+    await section.load(4);
+
+    api.responses['/rest/v1/v_product_type_attribute_defs'] = [
+      {
+        'item_id': 12,
+        'kind': 'attribute',
+        'name': 'Fit',
+        'code': 'fit',
+        'data_type': 'text',
+        'is_required': false,
+      },
+    ];
+
+    expect(await section.countValuesRemovedByTypeChange(5), 1);
+  });
+
   test('validates JSON text and sends decoded JSON objects', () {
     final section = ProductAttributesSection(
       productId: 91,
