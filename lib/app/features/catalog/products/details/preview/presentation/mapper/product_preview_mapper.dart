@@ -123,6 +123,8 @@ abstract final class ProductPreviewMapper {
       productImages: productImages,
       colors: List.unmodifiable(colorPreviews),
       sizeLabels: _mapSizes(sizes),
+      hasColorsSnapshot: colors != null,
+      hasSizesSnapshot: sizes != null,
       variantCount: activeVariants ?? fallbackVariantCount,
       barcodeCount: barcodes?.values
           .where((row) => row['is_active'] != false)
