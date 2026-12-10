@@ -78,7 +78,12 @@ class CategoryFormCubit
   /// Restores the feature-owned values when the shared editor resets.
   void reset() {
     if (isClosed) return;
-    emit(_initialState.copyWith(tree: state.tree, treeLoading: state.treeLoading, treeFailure: state.treeFailure, errors: _validate(_initialState)));
+    final resetState = _initialState.copyWith(
+      tree: state.tree,
+      treeLoading: state.treeLoading,
+      treeFailure: state.treeFailure,
+    );
+    emit(resetState.copyWith(errors: _validate(resetState)));
   }
 
   /// Available parent rows with full paths; the edited category and its
