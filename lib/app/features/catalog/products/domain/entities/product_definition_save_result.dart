@@ -1,6 +1,7 @@
 class ProductDefinitionSaveResult {
   const ProductDefinitionSaveResult({
     required this.productId,
+    this.modelCode,
     required this.updatedAt,
     required this.colorIdMap,
     required this.variantIdMap,
@@ -13,6 +14,7 @@ class ProductDefinitionSaveResult {
   });
 
   final int productId;
+  final String? modelCode;
   final DateTime updatedAt;
   final Map<String, int> colorIdMap;
   final Map<String, int> variantIdMap;
