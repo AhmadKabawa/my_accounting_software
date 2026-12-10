@@ -229,15 +229,15 @@ class ProductAttributesSection extends ChangeNotifier
         }
         throw const FormatException('Invalid stored boolean attribute.');
       case 'number':
-        if (rawValue is num) return rawValue;
-        final parsed = num.tryParse(rawValue.toString().trim());
+        final parsed = _parseNumber(rawValue);
         if (parsed != null) return parsed;
         throw const FormatException('Invalid stored numeric attribute.');
       case 'json':
         if (rawValue is String) return jsonDecode(rawValue);
         return rawValue;
       case 'date':
-        return rawValue.toString();
+        if (_isValidDateOnly(rawValue)) return rawValue.toString();
+        throw const FormatException('Invalid stored date attribute.');
       default:
         return rawValue;
     }
