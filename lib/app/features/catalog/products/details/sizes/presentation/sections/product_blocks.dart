@@ -18,6 +18,28 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_group_picker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/sizes_selected_group_card.dart';
 
+void preloadProductSizes(
+  ProductDetailsScope scope,
+  ProductPreviewSnapshotStore snapshots,
+) {
+  final productId = scope.productId;
+  if (productId == null) return;
+  final cubit =
+      scope.ensure(
+            ProductSectionKey.sizeGroups,
+            () => SizesSectionCubit(
+              productId: productId,
+              repository: sl<SizesRepository>(),
+              scope: scope,
+              previewSnapshots: snapshots,
+            ),
+          )
+          as SizesSectionCubit;
+  if (cubit.state.status == SizesLoadStatus.initial) {
+    cubit.load();
+  }
+}
+
 class SizesSelectionBlock extends StatefulWidget {
   const SizesSelectionBlock({super.key, required this.scope});
   final ProductDetailsScope scope;
