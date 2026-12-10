@@ -1,4 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/cubit/product_review_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -19,6 +22,9 @@ class ReviewBlock extends StatelessWidget {
         descriptionKey: ProductPublishKeys.reviewDescription,
       );
     }
-    return ProductReviewContent(scope: currentScope);
+    return BlocProvider(
+      create: (_) => sl<ProductReviewCubit>(param1: productId)..load(),
+      child: ProductReviewContent(scope: currentScope),
+    );
   }
 }

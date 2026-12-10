@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -22,16 +21,12 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
-
 class ProductDetailsPage extends StatefulWidget {
   const ProductDetailsPage({super.key, required this.productId});
-
   final int productId;
-
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
 }
-
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late ProductDetailsRuntime _runtime;
   ProductDraftRegistry get _registry => _runtime.registry;
@@ -47,7 +42,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   late ProductDetailsDirtyTracker _dirtyTracker;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
-
   @override
   void initState() {
     super.initState();
