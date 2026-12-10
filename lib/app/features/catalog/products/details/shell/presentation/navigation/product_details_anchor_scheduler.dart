@@ -1,30 +1,56 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class ProductDetailsAnchorScheduler {
-  String? _lastScheduledAnchor;
+  int _generation = 0;
 
-  void reset() => _lastScheduledAnchor = null;
+  void reset() => _generation++;
 
   void schedule({
     required String? anchor,
     required Map<String, GlobalKey> anchorKeys,
+    required Map<String, GlobalKey> fieldAnchorKeys,
     required bool Function() isMounted,
   }) {
     if (anchor == null || anchor.isEmpty) {
-      _lastScheduledAnchor = null;
+      _generation++;
       return;
     }
-    if (anchor == _lastScheduledAnchor) return;
-    _lastScheduledAnchor = anchor;
+    final generation = ++_generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = anchorKeys[anchor]?.currentContext;
-      if (isMounted() && target != null) {
-        Scrollable.ensureVisible(
+      unawaited(_resolve(
+        anchor: anchor,
+        anchorKeys: anchorKeys,
+        fieldAnchorKeys: fieldAnchorKeys,
+        isMounted: isMounted,
+        generation: generation,
+      ));
+    });
+  }
+
+  Future<void> _resolve({
+    required String anchor,
+    required Map<String, GlobalKey> anchorKeys,
+    required Map<String, GlobalKey> fieldAnchorKeys,
+    required bool Function() isMounted,
+    required int generation,
+  }) async {
+    final elapsed = Stopwatch()..start();
+    while (isMounted() && generation == _generation &&
+        elapsed.elapsed < const Duration(seconds: 3)) {
+      final target =
+          (anchorKeys[anchor] ?? fieldAnchorKeys[anchor])?.currentContext;
+      if (target != null) {
+        await Scrollable.ensureVisible(
           target,
           duration: const Duration(milliseconds: 250),
           alignment: 0.08,
         );
+        return;
       }
-    });
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      await WidgetsBinding.instance.endOfFrame;
+    }
   }
 }

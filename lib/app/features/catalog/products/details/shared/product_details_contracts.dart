@@ -543,7 +543,11 @@ class ProductDetailsScope {
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
   ValueChanged<ProductDetailsLocation>? onNavigate;
+  final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
+
+  GlobalKey navigationTargetKey(String target) =>
+      navigationTargets.putIfAbsent(target, GlobalKey.new);
 
   void navigateTo(ProductDetailsLocation location) => onNavigate?.call(location);
 

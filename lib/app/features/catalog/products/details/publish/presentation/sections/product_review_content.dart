@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -126,10 +125,10 @@ class ProductReviewContent extends StatelessWidget {
                               onPressed: scope.onNavigate == null
                                   ? null
                                   : () => scope.navigateTo(
-                                      const ProductDetailsLocation(
+                                      ProductDetailsLocation(
                                         tab: ProductDetailsTab.details,
                                         section: ProductDetailsSection.attributes,
-                                        anchor: 'block-01-5',
+                                        anchor: 'attribute:${missing.itemId}',
                                       ),
                                     ),
                             ),
