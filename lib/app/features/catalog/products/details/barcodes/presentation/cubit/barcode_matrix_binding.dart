@@ -85,7 +85,10 @@ class BarcodeMatrixBinding {
   }
 
   static AppKey? _validate(String value) =>
-      BarcodeFormat.hasValidCheckDigit(value)
+      BarcodeFormat.hasValidCheckDigit(
+        value,
+        barcodeType: BarcodeFormat.detectType(value),
+      )
       ? null
       : ProductBarcodesKeys.invalidCheckDigit;
 

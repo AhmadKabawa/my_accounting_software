@@ -105,7 +105,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   void _onFactoryBarcodeChanged(int variantId, String value) {
     final normalized = value.trim();
     final clearsError =
-        normalized.isEmpty || BarcodeFormat.hasValidCheckDigit(normalized);
+        normalized.isEmpty || BarcodeFormat.hasValidCheckDigit(
+          normalized,
+          barcodeType: _barcodeTypeFor(variantId),
+        );
     if (clearsError) _section?.markInvalidFactoryDraft(false);
     if (_invalidFactory && clearsError) {
       setState(() => _invalidFactory = false);
@@ -118,7 +121,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     final section = _section;
     if (section == null) return;
     final value = _controllerFor(variantId).text.trim();
-    if (value.isEmpty || !BarcodeFormat.hasValidCheckDigit(value)) {
+    if (value.isEmpty || !BarcodeFormat.hasValidCheckDigit(
+      value,
+      barcodeType: _barcodeTypeFor(variantId),
+    )) {
       section.markInvalidFactoryDraft(value.isNotEmpty);
       setState(() {
         _invalidFactory = true;
