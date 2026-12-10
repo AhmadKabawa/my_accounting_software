@@ -244,13 +244,14 @@ class ProductAttributesSection extends ChangeNotifier
         requiresAuth: true,
       ),
       api.get<List<int>>(
-        const AppEndpoint('/rest/v1/product_attribute_values'),
+        const AppEndpoint('/rest/v1/v_product_attributes'),
         queryParameters: {
-          'select': 'attribute_id',
+          'select': 'item_id',
           'product_id': 'eq.$productId',
+          'kind': 'eq.attribute',
         },
         fromJsonList: (rows) => rows
-            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['attribute_id']}') ?? 0)
+            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
             .where((id) => id > 0)
             .toList(growable: false),
         requiresAuth: true,
