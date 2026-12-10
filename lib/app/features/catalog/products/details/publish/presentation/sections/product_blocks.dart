@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge_style.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button_style.dart';
@@ -97,10 +97,12 @@ class _ReviewContent extends StatelessWidget {
                       tone: statusPresentation.tone,
                       icon: statusPresentation.icon,
                     ),
-                    AppText(
-                      ProductPublishKeys.stepsComplete,
+                    AppText.raw(
+                      ProductPublishKeys.stepsComplete.tr(
+                        context: context,
+                        namedArgs: {'complete': '$completed', 'total': '${snapshot.steps.length}'},
+                      ),
                       type: AppTextType.bodySmall,
-                      namedArgs: {'complete': '$completed', 'total': '${snapshot.steps.length}'},
                     ),
                   ],
                 ),
