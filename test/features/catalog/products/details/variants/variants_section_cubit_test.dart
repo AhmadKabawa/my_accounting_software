@@ -378,7 +378,7 @@ void main() {
     await fixture.close();
   });
 
-  test('removed preview colors and sizes prune only unpersisted matrix drafts', () async {
+  test('removed preview colors and sizes preserve drafts and report stale references', () async {
     final fixture = await _Fixture.create(records: const [
       ProductVariantRecord(id: 95, sku: 'SAVED-95', productColorId: 7, sizeId: 10),
     ]);
@@ -398,7 +398,15 @@ void main() {
     expect(fixture.cubit.state.rows.map((row) => row.sku), [
       'SAVED-95',
       'TS01-CCOLORA-S',
+      'TS01-CCOLORB-M',
     ]);
+    expect(
+      fixture.cubit.validate().map((issue) => issue.messageKey),
+      containsAll([
+        ProductVariantsKeys.staleColorReference,
+        ProductVariantsKeys.staleSizeReference,
+      ]),
+    );
     await fixture.close();
   });
 
