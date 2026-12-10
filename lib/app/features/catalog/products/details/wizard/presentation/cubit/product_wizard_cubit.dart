@@ -31,14 +31,18 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       clearFailure: true,
     ),
   );
-  void updateModelCode(String value) => emit(
-    state.copyWith(
+  void updateModelCode(String value) {
+    if (state.isBusy || isClosed) return;
+    emit(
+      state.copyWith(
       modelCode: value,
       modelCodeGenerated: false,
       status: ProductWizardStatus.initial,
       clearFailure: true,
-    ),
-  );
+      ),
+    );
+  }
+
   Future<void> generateModelCode() async {
     if (state.generatingModelCode || state.isBusy || isClosed) return;
     emit(state.copyWith(generatingModelCode: true, clearFailure: true));
@@ -85,8 +89,10 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     ),
   );
 
-  void selectBrand(int? id, String? name) => emit(
-    state.copyWith(
+  void selectBrand(int? id, String? name) {
+    if (state.isBusy || isClosed) return;
+    emit(
+      state.copyWith(
       brandId: id,
       brandName: name,
       modelCode: state.modelCodeGenerated ? '' : state.modelCode,
@@ -94,8 +100,9 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
       clearBrand: id == null,
       status: ProductWizardStatus.initial,
       clearFailure: true,
-    ),
-  );
+      ),
+    );
+  }
 
   void selectOriginCountry(int? id, String? name) => emit(
     state.copyWith(
@@ -184,6 +191,11 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
         state.productTypeId == null ||
         state.step != 1)
       return;
+
+    if (state.categoryIds.isNotEmpty && state.primaryCategoryId == null) {
+      emit(state.copyWith(status: ProductWizardStatus.validationError));
+      return;
+    }
 
     emit(
       state.copyWith(status: ProductWizardStatus.creating, clearFailure: true),
