@@ -18,12 +18,14 @@ class ProductReviewSnapshotSections extends StatelessWidget {
     required this.scope,
     required this.processing,
     required this.action,
+    required this.dirty,
   });
 
   final ProductReviewSnapshot snapshot;
   final ProductDetailsScope scope;
   final bool processing;
   final ProductLifecycleAction? action;
+  final bool dirty;
 
   @override
   Widget build(BuildContext context) => Column(

@@ -150,6 +150,7 @@ class ProductReviewContent extends StatelessWidget {
             scope: scope,
             processing: processing,
             action: action,
+            dirty: dirty,
           ),
         ],
       );
