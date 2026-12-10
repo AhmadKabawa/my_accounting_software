@@ -14,7 +14,7 @@ class ProductDetailsAnchorScheduler {
     required bool Function() isMounted,
   }) {
     if (anchor == null || anchor.isEmpty) {
-      _lastScheduledAnchor = null;
+      _generation++;
       return;
     }
     final generation = ++_generation;
@@ -39,7 +39,8 @@ class ProductDetailsAnchorScheduler {
     final elapsed = Stopwatch()..start();
     while (isMounted() && generation == _generation &&
         elapsed.elapsed < const Duration(seconds: 3)) {
-      final target = (anchorKeys[anchor] ?? fieldAnchorKeys[anchor])?.currentContext;
+      final target =
+          (anchorKeys[anchor] ?? fieldAnchorKeys[anchor])?.currentContext;
       if (target != null) {
         await Scrollable.ensureVisible(
           target,
