@@ -37,6 +37,24 @@ class _BrandsApiClient extends Fake implements IApiClient {
 }
 
 void main() {
+  test('brand sorting sends only supported columns in priority order', () async {
+    final api = _BrandsApiClient();
+    final source = BrandsRemoteDataSourceImpl(api, StorageImageUploader(api));
+    final query = const BrandListQuery().withSorts([
+      const BrandSort(BrandSortField.status, false),
+      const BrandSort(BrandSortField.updated, true),
+      const BrandSort(BrandSortField.name, false),
+    ]);
+
+    await source.getBrands(query);
+
+    expect(
+      api.requestedQuery?['order'],
+      'is_active.desc.nullslast,updated_at.asc.nullslast,name.desc.nullslast,id.asc.nullslast',
+    );
+    expect(api.requestedQuery?['order'], isNot(contains('created_at')));
+  });
+
   test('brand search removes user wildcard from ilike pattern', () async {
     final api = _BrandsApiClient();
     final source = BrandsRemoteDataSourceImpl(api, StorageImageUploader(api));
