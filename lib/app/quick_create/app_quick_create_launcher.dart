@@ -114,7 +114,7 @@ class AppQuickCreateLauncher implements QuickCreateLauncher {
     final handler = _handlers[kind];
     if (context == null || !context.mounted) return null;
     if (handler == null) {
-      _reportFailure(context, StateError('No quick-create handler for $kind'), StackTrace.current);
+      _reportFailure(StateError('No quick-create handler for $kind'), StackTrace.current);
       return null;
     }
     try {
