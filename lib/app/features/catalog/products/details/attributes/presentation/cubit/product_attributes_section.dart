@@ -24,6 +24,8 @@ class ProductAttributesSection extends ChangeNotifier
   Map<int, List<AttributeOption>> options = const {};
   Map<int, Object?> _baseline = const {};
   Map<int, Object?>? _submittedValues;
+  Future<void>? _loadFuture;
+  int? _loadingTypeId;
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
@@ -57,7 +59,22 @@ class ProductAttributesSection extends ChangeNotifier
     return left == right;
   }
 
-  Future<void> load(int typeId) async {
+  Future<void> load(int typeId) {
+    final current = _loadFuture;
+    if (current != null && _loadingTypeId == typeId) return current;
+    _loadingTypeId = typeId;
+    late final Future<void> shared;
+    shared = _load(typeId).whenComplete(() {
+      if (identical(_loadFuture, shared)) {
+        _loadFuture = null;
+        _loadingTypeId = null;
+      }
+    });
+    _loadFuture = shared;
+    return shared;
+  }
+
+  Future<void> _load(int typeId) async {
     productTypeId = typeId;
     failed = false;
     if (typeId <= 0) {
@@ -202,6 +219,31 @@ class ProductAttributesSection extends ChangeNotifier
     options = nextOptions;
     loading = false;
     notifyListeners();
+  }
+
+  Future<int?> countValuesRemovedByTypeChange(int nextProductTypeId) async {
+    if (values.isEmpty) return 0;
+    final result = await api.get<List<int>>(
+      const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
+      queryParameters: {
+        'select': 'item_id',
+        'product_type_id': 'eq.$nextProductTypeId',
+        'kind': 'eq.attribute',
+        'is_active': 'eq.true',
+      },
+      fromJsonList: (rows) => rows
+          .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
+          .where((id) => id > 0)
+          .toList(growable: false),
+      requiresAuth: true,
+    );
+    int? removedCount;
+    result.when(
+      success: (ids) => removedCount =
+          values.keys.where((id) => !ids.contains(id)).length,
+      failure: (_) => removedCount = null,
+    );
+    return removedCount;
   }
 
   num? _parseNumber(Object value) {
