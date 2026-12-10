@@ -32,7 +32,9 @@ class ProductAttributesSection extends ChangeNotifier
     if (_baseline.isEmpty && values.isEmpty) return false;
     if (_baseline.length != values.length) return true;
     for (final entry in values.entries) {
-      if (_baseline[entry.key] != entry.value) return true;
+      if (!_sameValue(entry.key, _baseline[entry.key], entry.value)) {
+        return true;
+      }
     }
     return false;
   }
@@ -42,9 +44,17 @@ class ProductAttributesSection extends ChangeNotifier
     var count = 0;
     final keys = {..._baseline.keys, ...values.keys};
     for (final key in keys) {
-      if (_baseline[key] != values[key]) count++;
+      if (!_sameValue(key, _baseline[key], values[key])) count++;
     }
     return count;
+  }
+
+  bool _sameValue(int attributeId, Object? left, Object? right) {
+    final definition = definitions.where((item) => item.id == attributeId);
+    if (definition.isNotEmpty && definition.first.dataType == 'json') {
+      return jsonEncode(left) == jsonEncode(right);
+    }
+    return left == right;
   }
 
   Future<void> load(int typeId) async {
