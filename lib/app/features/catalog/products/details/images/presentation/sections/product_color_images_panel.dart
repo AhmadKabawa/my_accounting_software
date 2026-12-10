@@ -123,31 +123,26 @@ class ProductColorImagesPanel extends StatelessWidget {
           SizedBox(height: AppSpacing.md.of(context)),
         ],
         for (final color in temporary) ...[
-          BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
-            builder: (context, saveState) => AppCard(
-              padding: AppSpacing.md,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppText.raw('${color['name'] ?? ''}', type: AppTextType.titleSmall),
-                  SizedBox(height: AppSpacing.sm.of(context)),
-                  const InlineBanner(
-                    messageKey: ProductImagesKeys.saveColorsFirst,
-                    variant: InlineBannerVariant.info,
+          AppCard(
+            padding: AppSpacing.md,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppText.raw('${color['name'] ?? ''}', type: AppTextType.titleSmall),
+                SizedBox(height: AppSpacing.sm.of(context)),
+                const InlineBanner(
+                  messageKey: ProductImagesKeys.saveColorsFirst,
+                  variant: InlineBannerVariant.info,
+                ),
+                SizedBox(height: AppSpacing.sm.of(context)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AppButton(
+                    ProductPublishKeys.saveNow,
+                    onPressed: onSave == null ? null : () => onSave!(),
                   ),
-                  SizedBox(height: AppSpacing.sm.of(context)),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppButton(
-                      ProductPublishKeys.saveNow,
-                      onPressed: onSave == null || saveState.status == SaveStatus.saving
-                          ? null
-                          : () => onSave!(),
-                      isLoading: saveState.status == SaveStatus.saving,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           SizedBox(height: AppSpacing.md.of(context)),
