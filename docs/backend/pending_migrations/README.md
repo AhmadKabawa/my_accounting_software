@@ -12,3 +12,10 @@
 - فروق v1 عن v0: مقارنة `updated_at` بدقة الميلي ثانية لعملاء Flutter Web/JS؛ رفض مفاتيح الحمولة العليا غير المعروفة و`header.status` و`header.variant_key` بـERP22؛ تحسين اختبارات 03 لتفادي اعتمادها على تقدم `now()` والتقاط SUPER_ADMIN تلقائياً، مع T2b/T8/T9؛ إضافة D11 لصلاحيات authenticated على `erp.*` وD12 لعدم وجود نسخة سابقة؛ وترتيب cleanup بحذف `product_variants` أولاً لوجود FK بلا cascade.
 
 هذه الملفات مواد مرجعية واختبارية، وليست دعوة لإعادة تشغيل migrations على المشروع الحي أو الإنتاج.
+
+
+## Migration 04 — حماية نوع الخاصية في CAT-02
+
+أضيف `04_cat02_product_attribute_type_guard.sql` كملف migration مرجعي جديد. ينشئ trigger قبل INSERT/UPDATE على `product_attribute_values` ليتحقق من أن `attribute_id` مرتبط بـ `products.product_type_id` عبر `product_type_attributes`. هذا يحمي استدعاء `save_product_definition` والكتابة المباشرة معاً.
+
+**الحالة:** ملف غير مطبق. لم يُنفذ اتصال Supabase من هذه المهمة. نفّذ استعلام D13 في `00_diagnostics_readonly.sql` أولاً، وافحص عدد الصفوف المخالفة قبل اعتماد migration. لا تطبقها على الإنتاج دون موافقة المالك.
