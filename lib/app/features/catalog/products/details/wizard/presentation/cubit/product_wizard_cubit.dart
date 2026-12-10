@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/suggest_product_model_code_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_command.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/get_product_brand_slug_use_case.dart';
@@ -11,7 +12,9 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     required CreateProductDraftUseCase createDraft,
     required GetProductBrandSlugUseCase getBrandSlug,
     required ProductSlugGenerator slugGenerator,
-  }) : _createDraft = createDraft,
+    required SuggestProductModelCodeUseCase suggestModelCode,
+  }) : _suggestModelCode = suggestModelCode,
+       _createDraft = createDraft,
        _getBrandSlug = getBrandSlug,
        _slugGenerator = slugGenerator,
        super(const ProductWizardState());
@@ -19,6 +22,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   final CreateProductDraftUseCase _createDraft;
   final GetProductBrandSlugUseCase _getBrandSlug;
   final ProductSlugGenerator _slugGenerator;
+  final SuggestProductModelCodeUseCase _suggestModelCode;
 
   void updateName(String value) => emit(
     state.copyWith(
@@ -30,10 +34,32 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   void updateModelCode(String value) => emit(
     state.copyWith(
       modelCode: value,
+      modelCodeGenerated: false,
       status: ProductWizardStatus.initial,
       clearFailure: true,
     ),
   );
+  Future<void> generateModelCode() async {
+    if (state.generatingModelCode || state.isBusy || isClosed) return;
+    emit(state.copyWith(generatingModelCode: true, clearFailure: true));
+    final result = await _suggestModelCode(state.brandId);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(
+        generatingModelCode: false,
+        status: ProductWizardStatus.failure,
+        failure: failure,
+      )),
+      (code) => emit(state.copyWith(
+        modelCode: code,
+        modelCodeGenerated: true,
+        generatingModelCode: false,
+        status: ProductWizardStatus.initial,
+        clearFailure: true,
+      )),
+    );
+  }
+
   void updateDescription(String value) => emit(
     state.copyWith(
       description: value,
@@ -63,6 +89,8 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     state.copyWith(
       brandId: id,
       brandName: name,
+      modelCode: state.modelCodeGenerated ? '' : state.modelCode,
+      modelCodeGenerated: false,
       clearBrand: id == null,
       status: ProductWizardStatus.initial,
       clearFailure: true,
@@ -180,8 +208,12 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     final baseHeader = <String, Object?>{
       'name': state.name.trim(),
       'product_type_id': state.productTypeId!,
-      if (state.modelCode.trim().isNotEmpty)
-        'model_code': state.modelCode.trim(),
+      if (state.modelCodeGenerated)
+        'generate_model_code': true
+      else
+        'model_code': state.modelCode.trim().isEmpty
+            ? null
+            : state.modelCode.trim(),
       if (state.brandId != null) 'brand_id': state.brandId,
       if (state.originCountryId != null)
         'origin_country_id': state.originCountryId,
@@ -193,7 +225,7 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
     for (var attempt = 0; attempt < 3; attempt++) {
       final slug = _slugGenerator.generate(
         brandSlug: brandSlug,
-        modelCode: state.modelCode,
+        modelCode: state.modelCodeGenerated ? '' : state.modelCode,
       );
       final header = <String, Object?>{...baseHeader, 'slug': slug};
       final categories = [
