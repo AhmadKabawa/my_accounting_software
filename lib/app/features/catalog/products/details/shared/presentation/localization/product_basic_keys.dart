@@ -66,6 +66,10 @@ enum ProductBasicKeys implements AppKey {
   quickAddGenderLabel(ar: 'إضافة جنس', en: 'Add gender'),
   categoriesChooseHint(ar: 'اختر التصنيفات', en: 'Choose categories'),
   primaryCategoryLabel(ar: 'التصنيف الأساسي', en: 'Primary category'),
+  primaryCategoryRequired(
+    ar: 'اختر تصنيفاً أساسياً من التصنيفات المختارة قبل الحفظ.',
+    en: 'Choose a primary category from the selected categories before saving.',
+  ),
   gendersLabel(ar: 'الأجناس', en: 'Genders'),
   ageGroupsLabel(ar: 'الفئات العمرية', en: 'Age groups'),
   seasonsLabel(ar: 'المواسم', en: 'Seasons'),
