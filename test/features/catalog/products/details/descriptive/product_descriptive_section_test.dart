@@ -177,7 +177,7 @@ void main() {
     expect(section.isDirty, isTrue);
   });
 
-  test('fabric primary selection follows the multi-primary RPC contract', () async {
+  test('fabric primary selection follows the unique server index', () async {
     final section = ProductDescriptiveSection(
       productId: 0,
       api: _DescriptiveApiClient(const {}),
@@ -188,7 +188,7 @@ void main() {
     section.setPrimaryFabric(18, true);
     section.setPrimaryFabric(19, true);
 
-    expect(section.primaryFabrics, {18, 19});
+    expect(section.primaryFabrics, {19});
   });
 
   test('rejects incomplete or non-total material percentages', () async {
