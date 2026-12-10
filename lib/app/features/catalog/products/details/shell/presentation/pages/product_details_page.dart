@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/cubit/product_colors_state.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/domain/sizes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/cubit/sizes_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
@@ -84,10 +85,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         param1: productId,
         param2: _runtime.previewHub,
       );
-      unawaited(cubit.load());
       return cubit;
     }) as ProductColorsCubit;
-    if (colors.state.status.name == 'initial') {
+    if (colors.state.status == ProductColorsLoadStatus.initial) {
       unawaited(colors.load());
     }
 
@@ -98,7 +98,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         scope: _scope,
         previewSnapshots: _runtime.previewSnapshots,
       );
-      unawaited(cubit.load());
       return cubit;
     }) as SizesSectionCubit;
     if (sizes.state.status == SizesLoadStatus.initial) {
@@ -180,6 +179,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           _anchorKeys.clear();
           _anchorScheduler.reset();
           _initializeRuntime();
+          _preloadPreviewSections();
           _coordinator.setBaseline(summary.updatedAt);
           _summaryFuture = Future.value(Right(summary));
         });
