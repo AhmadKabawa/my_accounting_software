@@ -31,6 +31,7 @@ void main() {
               ),
               Expanded(
                 child: VariantMatrixPanel(
+                  productId: 7,
                   colors: colors,
                   sizes: sizes,
                   rows: const [],
