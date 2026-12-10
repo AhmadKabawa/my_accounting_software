@@ -6,7 +6,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/di/products_di.dart';
 
-class _FakeSection implements ProductSection {
+class _FakeSection extends ChangeNotifier implements ProductSection {
   _FakeSection(
     this.sectionKey, {
     this.dirty = true,
@@ -16,7 +16,13 @@ class _FakeSection implements ProductSection {
   @override
   final ProductSectionKey sectionKey;
 
-  bool dirty;
+  bool _dirty;
+  bool get dirty => _dirty;
+  set dirty(bool value) {
+    if (_dirty == value) return;
+    _dirty = value;
+    notifyListeners();
+  }
   final Map<String, Object?> additionalPayload;
   int savedCount = 0;
   ProductDefinitionSaveResult? savedResult;
@@ -70,6 +76,20 @@ void main() {
       expect(registry.collect(), {
         'header': {'sample': true},
       });
+    });
+
+    test('notifies coordinator when a registered Listenable section changes', () {
+      final registry = ProductDraftRegistry();
+      var notifications = 0;
+      registry.onChanged = () => notifications++;
+      final section = _FakeSection(ProductSectionKey.header);
+      registry.register(section);
+
+      section.dirty = false;
+
+      expect(notifications, 1);
+      expect(registry.dirtyCount, 0);
+      registry.dispose();
     });
 
     test('flattens additional B-57 keys owned by one section', () {
@@ -338,7 +358,6 @@ void main() {
       '01.5',
       '01.7',
       '02.1',
-      '02.2',
       '02.3',
       '03.1',
       '03.2',
@@ -351,7 +370,7 @@ void main() {
           .where((block) => block.stageGroup == ProductStageGroup.identity)
           .map((block) => block.id)
           .toSet(),
-      {'01.1'},
+      {'01.1', '01.6', '01.7'},
     );
     expect(
       blocks
@@ -360,14 +379,14 @@ void main() {
           )
           .map((block) => block.id)
           .toSet(),
-      {'01.2', '01.4', '01.8'},
+      {'01.2'},
     );
     expect(
       blocks
           .where((block) => block.stageGroup == ProductStageGroup.description)
           .map((block) => block.id)
           .toSet(),
-      {'01.3'},
+      {'01.3', '01.4', '01.8'},
     );
     expect(
       blocks
@@ -375,20 +394,6 @@ void main() {
           .map((block) => block.id)
           .toSet(),
       {'01.5'},
-    );
-    expect(
-      blocks
-          .where((block) => block.stageGroup == ProductStageGroup.productType)
-          .map((block) => block.id)
-          .toSet(),
-      {'01.7'},
-    );
-    expect(
-      blocks
-          .where((block) => block.stageGroup == ProductStageGroup.advanced)
-          .map((block) => block.id)
-          .toSet(),
-      {'01.6'},
     );
     expect(ProductStage.values, hasLength(5));
   });

@@ -26,6 +26,7 @@ class ProductDetailsRuntime {
       events: events,
       cleanupStoragePaths: cleanupStoragePaths,
     );
+    registry.onChanged = coordinator.refreshDirtyCount;
     previewSnapshots = ProductPreviewSnapshotStore(previewHub);
   }
 
