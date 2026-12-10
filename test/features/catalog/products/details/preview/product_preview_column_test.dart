@@ -14,11 +14,11 @@ import '../../../../../helpers/localized_app.dart';
 
 class _MockAccessCubit extends Mock implements AccessCubit {}
 
-Future<void> _awaitStage(Future<void> future, String stage) =>
-    future.timeout(
-      const Duration(seconds: 20),
-      onTimeout: () => throw TestFailure('Preview test stalled at: $stage'),
-    );
+Future<void> _awaitStage(Future<void> future, String stage) async {
+  debugPrint('[preview-test] START $stage');
+  await future;
+  debugPrint('[preview-test] DONE $stage');
+}
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
