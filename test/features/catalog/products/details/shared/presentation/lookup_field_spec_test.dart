@@ -39,11 +39,17 @@ void main() {
     expect(updated.showSort, isTrue);
   });
 
-  test('primary category label is distinct from the category multi-picker label', () {
+  test(
+    'primary category label is distinct from the category multi-picker label',
+    () {
     expect(ProductBasicKeys.categoriesLabel.ar, 'التصنيفات');
     expect(ProductBasicKeys.primaryCategoryLabel.ar, 'التصنيف الأساسي');
-    expect(ProductBasicKeys.categoriesLabel, isNot(ProductBasicKeys.primaryCategoryLabel));
-  });
+      expect(
+        ProductBasicKeys.categoriesLabel,
+        isNot(ProductBasicKeys.primaryCategoryLabel),
+      );
+    },
+  );
 
   test('gender spec uses the gender quick-create localization key', () {
     expect(
