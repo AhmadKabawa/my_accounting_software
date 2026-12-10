@@ -432,6 +432,7 @@ class ProductAttributesSection extends ChangeNotifier
   void discard() {
     _submittedValues = null;
     values = Map<int, Object?>.from(_baseline);
+    _typeChanged = false;
     notifyListeners();
   }
 }
