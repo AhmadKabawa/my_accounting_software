@@ -178,16 +178,16 @@ class ProductWizardCubit extends Cubit<ProductWizardState> {
   }
 
   Future<void> create() async {
-    if (state.categoryIds.isNotEmpty && state.primaryCategoryId == null) {
-      emit(state.copyWith(status: ProductWizardStatus.validationError));
-      return;
-    }
     if (state.isBusy ||
         state.name.trim().isEmpty ||
         state.name.trim().length > 250 ||
         state.productTypeId == null ||
         state.step != 1)
       return;
+    if (state.categoryIds.isNotEmpty && state.primaryCategoryId == null) {
+      emit(state.copyWith(status: ProductWizardStatus.validationError));
+      return;
+    }
 
     emit(
       state.copyWith(status: ProductWizardStatus.creating, clearFailure: true),
