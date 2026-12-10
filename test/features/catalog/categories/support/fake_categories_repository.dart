@@ -10,6 +10,7 @@ class FakeCategoriesRepository implements CategoriesRepository {
 
   List<Category> categories;
   int getAllCalls = 0;
+  Either<Failure, List<Category>>? getAllResult;
   int createCalls = 0;
   int updateCalls = 0;
   final List<int> deletedIds = [];
@@ -25,7 +26,7 @@ class FakeCategoriesRepository implements CategoriesRepository {
   @override
   Future<Either<Failure, List<Category>>> getAll() async {
     getAllCalls++;
-    return Right(categories);
+    return getAllResult ?? Right(categories);
   }
 
   @override
