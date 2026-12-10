@@ -49,6 +49,7 @@ class BasicSections {
 
   void publish() {
     final identity = header.state;
+    if (identity.loading || identity.failure != null) return;
     final placement = categories.state;
     scope.previewHub?.publish(
       IdentityPreviewSlice({
@@ -64,6 +65,13 @@ class BasicSections {
         'category_ids': placement.categoryIds.toList(growable: false),
         'primary_category_id': placement.primaryCategoryId,
       }),
+    );
+    scope.previewHub?.publish(
+      PlacementPreviewSlice(
+        categoryName: placement.primaryCategoryId == null
+            ? null
+            : placement.categoryNames[placement.primaryCategoryId],
+      ),
     );
     final basicMissing = identity.name.trim().isEmpty ? 1 : 0;
     final placementMissing = identity.productTypeId > 0 ? 0 : 1;
