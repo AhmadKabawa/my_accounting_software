@@ -45,10 +45,10 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
   Future<Either<Failure, ProductReviewSnapshot>> getReview(int productId) async {
     final requests = await Future.wait<_Rows?>([
       _get('products', {'select': 'id,name,product_type_id,status,updated_at', 'id': 'eq.$productId'}),
-      _get('product_categories', {'select': 'id', 'product_id': 'eq.$productId', 'is_primary': 'eq.true'}),
-      _get('product_genders', {'select': 'id', 'product_id': 'eq.$productId'}),
+      _get('product_categories', {'select': 'category_id', 'product_id': 'eq.$productId', 'is_primary': 'eq.true'}),
+      _get('product_genders', {'select': 'gender_id', 'product_id': 'eq.$productId'}),
       _get('product_colors', {'select': 'id', 'product_id': 'eq.$productId'}),
-      _get('product_sizes', {'select': 'id', 'product_id': 'eq.$productId'}),
+      _get('product_sizes', {'select': 'size_id', 'product_id': 'eq.$productId'}),
       _get('product_variants', {'select': 'id,is_active', 'product_id': 'eq.$productId'}),
       _get('product_images', {'select': 'id', 'product_id': 'eq.$productId', 'is_primary': 'eq.true'}),
       _missing(productId),
@@ -65,7 +65,7 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
     final variantFilter = activeIds.isEmpty ? 'in.(-1)' : 'in.(${activeIds.join(',')})';
     final related = await Future.wait<_Rows?>([
       _get('barcodes', {'select': 'id,variant_id', 'variant_id': variantFilter, 'is_active': 'eq.true'}),
-      _get('variant_prices', {'select': 'id,variant_id', 'variant_id': variantFilter}),
+      _get('v_variant_list_prices', {'select': 'variant_id', 'variant_id': variantFilter, 'is_current': 'eq.true'}),
     ]);
     final barcodeRows = related[0];
     final priceRows = related[1];
