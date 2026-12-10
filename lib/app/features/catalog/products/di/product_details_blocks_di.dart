@@ -12,10 +12,8 @@ import 'package:accounting_software/app/features/catalog/products/details/basic/
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/localization/colors_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart';
-import 'package:accounting_software/app/features/catalog/products/details/colors/presentation/sections/product_blocks.dart' show preloadProductColors;
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/product_blocks.dart';
-import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/product_blocks.dart' show preloadProductSizes;
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
