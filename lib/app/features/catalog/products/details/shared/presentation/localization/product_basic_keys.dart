@@ -92,8 +92,8 @@ enum ProductBasicKeys implements AppKey {
   ),
   confirmTypeChangeTitle(ar: 'تغيير نوع المنتج؟', en: 'Change product type?'),
   confirmTypeChangeMessage(
-    ar: 'سيؤدي تغيير النوع وحفظه إلى حذف {count} قيمة خاصية لا تنتمي إلى النوع الجديد. هل تريد المتابعة؟',
-    en: 'Changing and saving the product type will delete {count} attribute value(s) not assigned to the new type. Continue?',
+    ar: 'سيؤدي تغيير النوع وحفظه إلى حذف {count} قيمة خاصية حالية. هل تريد المتابعة؟',
+    en: 'Changing and saving the product type will delete {count} current attribute value(s). Continue?',
   ),
   nameRequired(ar: 'اسم المنتج مطلوب.', en: 'Product name is required.'),
   slugInvalid(
