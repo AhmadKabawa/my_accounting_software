@@ -100,6 +100,28 @@ void main() {
     await cubit.close();
   });
 
+  test('primary category is required after removing it from multiple selections', () async {
+    final cubit = createCubit(_DraftRepository());
+    cubit.updateName('Jacket');
+    cubit.selectProductType(3, 'Outerwear');
+    expect(cubit.continueToCategories(), isTrue);
+    cubit.setCategories({10, 11, 12}, {10: 'A', 11: 'B', 12: 'C'}, 10);
+    cubit.setCategories({11, 12}, {11: 'B', 12: 'C'}, 10);
+
+    expect(cubit.state.primaryCategoryId, isNull);
+    await cubit.create();
+    expect(cubit.state.status, ProductWizardStatus.validationError);
+
+    cubit.setPrimaryCategory(12);
+    await cubit.create();
+    expect(cubit.state.status, ProductWizardStatus.success);
+    expect(
+      repository.commands.single.categories.where((item) => item['is_primary'] == true),
+      hasLength(1),
+    );
+    await cubit.close();
+  });
+
   test('keeps W1 data when moving back from W2', () {
     final cubit = createCubit(_DraftRepository());
     cubit.updateName('Jacket');
