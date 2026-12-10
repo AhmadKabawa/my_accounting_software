@@ -14,11 +14,14 @@ class ProductAttributeTypeChangeCounter {
 
   Future<int?> count(int currentTypeId, int nextTypeId) async {
     final source = scope.registry.section(ProductSectionKey.attributes);
+    final impactSource = source is ProductAttributeTypeImpactSource
+        ? source as ProductAttributeTypeImpactSource
+        : null;
     Set<int>? currentIds;
-    if (source != null && source is ProductAttributeTypeImpactSource &&
-        source.isReadyForTypeChange &&
-        source.productTypeIdForImpact == currentTypeId) {
-      currentIds = source.currentAttributeIdsForImpact;
+    if (impactSource != null &&
+        impactSource.isReadyForTypeChange &&
+        impactSource.productTypeIdForImpact == currentTypeId) {
+      currentIds = impactSource.currentAttributeIdsForImpact;
     }
 
     final requests = <Future<ApiResult<List<int>>>>[
