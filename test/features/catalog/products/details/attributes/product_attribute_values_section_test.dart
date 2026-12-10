@@ -176,6 +176,28 @@ void main() {
     },
   );
 
+  test('blocks saving an invalid numeric attribute instead of sending null', () {
+    final section = ProductAttributesSection(
+      productId: 91,
+      api: FakeCatalogApiClient(),
+    );
+    section.definitions = const [
+      AttributeDefinition(
+        id: 41,
+        name: 'Weight',
+        code: 'weight',
+        dataType: 'number',
+        isRequired: false,
+        optionSetId: null,
+      ),
+    ];
+
+    section.update(41, 'not-a-number');
+
+    expect(section.validate(), hasLength(1));
+    expect(section.validate().single.messageKey, ProductAttributesKeys.invalidNumber);
+  });
+
   test(
     'refuses to edit attributes when a stored boolean cannot be decoded',
     () async {
