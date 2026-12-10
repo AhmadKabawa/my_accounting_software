@@ -621,9 +621,9 @@
 
 ## B-62 — توليد رمز الموديل من الخادم (CAT-02، 2026-12-10)
 
-**Migration versions:** `20261210213950`, `20261210214022`, `20261210214047`.
+**Migration versions:** `20261210213950`, `20261210214022`, `20261210214047`, `20261210215344`.
 
-- **فحص ما قبل الترحيل:** على مشروع الاختبار `mgtkjmkaydqrugvhplci`، `products.model_code varchar(100)`؛ لا فهرس فريد ولا trigger مخصص؛ 5 منتجات (3 رموز موجودة و2 NULL)، لا قيم فارغة أو مكررة؛ جدول brands لا يحتوي عمود code، لذلك استُخدم slug.
+- **فحص ما قبل الترحيل:** على مشروع الاختبار `mgtkjmkaydqrugvhplci`، `products.model_code varchar(100)`؛ لا فهرس فريد ولا trigger مخصص؛ 5 منتجات (3 رموز موجودة و2 NULL)، لا قيم فارغة أو مكررة؛ جدول brands لا يحتوي عمود code، لذلك استُخدم slug، و`brands_slug_key` يضمن تفرده.
 - **الصيغة:** `PREFIX-00001`، حيث PREFIX هو `upper(normalized brands.slug)`، و`GEN` عند غياب الماركة. العداد `erp.product_model_code_counters` ذري بواسطة `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`.
 - **اقتراح غير حاجز:** `public.suggest_product_model_code(p_brand_id)` يقرأ العداد التالي ولا يستهلكه. صلاحية `catalog.manage` مفروضة داخل الدالة.
 - **التخصيص النهائي:** تم تعديل `public.create_product_draft` و`public.save_product_definition` مباشرة مع الحفاظ على التوقيع الأصلي و`SECURITY INVOKER`. يستهلكان `generate_model_code=true` داخلياً ثم يخصصان الرقم داخل معاملة الإنشاء/الحفظ. يعاد التخصيص عند تصادم `ux_products_model_code`. `save_product_definition_full` يستدعي B-42 المعدّل دون تغيير توقيعه.
