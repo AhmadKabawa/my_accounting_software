@@ -131,6 +131,6 @@ void main() {
     expect(changes.single, hasLength(1));
     expect(changes.single.single.colorKey, 'id:7');
     expect(changes.single.single.sizeId, 20);
-    expect(changes.single.single.sku, 'TS01-X-M');
+    expect(changes.single.single.sku, 'TS01-C7-M');
   });
 }
