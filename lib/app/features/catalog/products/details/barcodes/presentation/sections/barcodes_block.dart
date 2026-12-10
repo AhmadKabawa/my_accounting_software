@@ -162,7 +162,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     final count = _section?.requestInternalForEmptyVariants() ?? 0;
     setState(() => _bulkRequestedCount = count);
   }
-
   @override
   Widget build(BuildContext context) {
     final section = _section;
@@ -236,7 +235,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       },
     );
   }
-
   @override
   void dispose() {
     _section?.markInvalidFactoryDraft(false);
