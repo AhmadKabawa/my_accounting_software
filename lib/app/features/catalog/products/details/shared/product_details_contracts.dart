@@ -64,6 +64,13 @@ abstract interface class ProductSection {
   void discard();
 }
 
+/// Optional read-only snapshot exposed by the attribute section for type-change impact checks.
+abstract interface class ProductAttributeTypeImpactSource {
+  bool get isReadyForTypeChange;
+  int? get productTypeIdForImpact;
+  Set<int> get currentAttributeIdsForImpact;
+}
+
 /// Registry owns lifecycle bookkeeping, not section state.
 class ProductDraftRegistry {
   final Map<ProductSectionKey, ProductSection> _sections = {};
@@ -543,6 +550,8 @@ class ProductDetailsScope {
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
   ValueChanged<ProductDetailsLocation>? onNavigate;
+  Future<int?> Function(int currentTypeId, int nextTypeId)?
+  countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
 

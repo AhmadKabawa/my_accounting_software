@@ -6,8 +6,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_attribute_type_change_counter.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_preview_preloaders.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
@@ -76,8 +78,15 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       saveProductDefinition: sl<SaveProductDefinitionUseCase>(),
       cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
     );
+    _scope.countAttributeValuesToDelete =
+        ProductAttributeTypeChangeCounter(api: sl<IApiClient>(), scope: _scope).count;
     _coordinatorSubscription = _coordinator.stream.listen((_) {
-      _syncGuardRegistration();
+      _unsavedChangesHandler.syncGuardRegistration(
+        guard: _guard,
+        branchIndex: _guardBranchIndex,
+        key: this,
+        dirty: _registry.dirtyKeys.isNotEmpty,
+      );
     });
     _statusSync = ProductDetailsStatusSync(
       runtime: _runtime,
@@ -110,19 +119,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     } else {
       _guardBranchIndex ??= scope.activeBranchIndex;
     }
-    _syncGuardRegistration();
-  }
-
-  void _syncGuardRegistration() {
-    final guard = _guard;
-    final branchIndex = _guardBranchIndex;
-    if (guard == null || branchIndex == null) return;
-    guard.updateForm(
+    _unsavedChangesHandler.syncGuardRegistration(
+      guard: _guard,
+      branchIndex: _guardBranchIndex,
       key: this,
-      branchIndex: branchIndex,
       dirty: _registry.dirtyKeys.isNotEmpty,
-      confirm: _unsavedChangesHandler.confirmLeave,
-      discard: _unsavedChangesHandler.discardForGuard,
     );
   }
 

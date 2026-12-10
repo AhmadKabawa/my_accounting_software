@@ -96,13 +96,13 @@ enum ProductBasicKeys implements AppKey {
     en: 'Add care instructions',
   ),
   typeLockedReason(
-    ar: 'لا يمكن تغيير النوع لوجود متغيرات أو قيم خصائص مرتبطة بالمنتج.',
-    en: 'The type is locked because variants or attribute values are linked to this product.',
+    ar: 'لا يمكن تغيير النوع لوجود متغيرات أو مجموعات خيارات مرتبطة بالمنتج.',
+    en: 'The type is locked because variants or option values are linked to this product.',
   ),
   confirmTypeChangeTitle(ar: 'تغيير نوع المنتج؟', en: 'Change product type?'),
   confirmTypeChangeMessage(
-    ar: 'قد يؤثر تغيير النوع على الخصائص ومجموعات المقاسات المقترحة. لن تُحذف البيانات الحالية تلقائياً.',
-    en: 'Changing the type affects attributes and suggested size groups. Existing data will not be removed automatically.',
+    ar: 'سيؤدي تغيير النوع وحفظه إلى حذف {count} قيمة خاصية حالية. هل تريد المتابعة؟',
+    en: 'Changing and saving the product type will delete {count} current attribute value(s). Continue?',
   ),
   nameRequired(ar: 'اسم المنتج مطلوب.', en: 'Product name is required.'),
   slugInvalid(
@@ -110,6 +110,7 @@ enum ProductBasicKeys implements AppKey {
     en: 'Slug format is invalid.',
   ),
   confirmTypeChangeAction(ar: 'تغيير النوع', en: 'Change type'),
+  attributeCountFailed(ar: 'تعذر تحديد عدد قيم الخصائص المتأثرة. لم يتم تغيير النوع؛ أعد المحاولة.', en: 'Could not determine how many attribute values would be affected. The type was not changed; retry.'),
   keepCurrentType(ar: 'إبقاء النوع الحالي', en: 'Keep current type'),
   lookupLoadFailed(ar: 'تعذر تحميل البيانات', en: 'Could not load data'),
   lookupRetry(ar: 'إعادة المحاولة', en: 'Retry');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
+import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 
 class ProductDetailsUnsavedChangesHandler {
@@ -13,6 +14,22 @@ class ProductDetailsUnsavedChangesHandler {
   final bool Function() hasUnsavedChanges;
   final VoidCallback discard;
   bool _confirming = false;
+
+  void syncGuardRegistration({
+    required UnsavedChangesGuard? guard,
+    required int? branchIndex,
+    required Object key,
+    required bool dirty,
+  }) {
+    if (guard == null || branchIndex == null) return;
+    guard.updateForm(
+      key: key,
+      branchIndex: branchIndex,
+      dirty: dirty,
+      confirm: confirmLeave,
+      discard: discardForGuard,
+    );
+  }
 
   Future<bool> confirmLeave() async {
     if (!hasUnsavedChanges()) return true;

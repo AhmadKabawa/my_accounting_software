@@ -124,3 +124,59 @@ select p.proname, pg_get_function_identity_arguments(p.oid) as args
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where (n.nspname = 'public' and p.proname = 'save_product_definition')
    or (n.nspname = 'erp' and p.proname in ('sync_product_links','jsonb_ids'));
+
+
+-- D13 (CAT-02 attribute type ownership): read-only preflight for migration 04.
+-- Confirms the expected relationship columns, existing trigger definitions,
+-- and any already-stored values that do not belong to the product's current type.
+select table_name, column_name, data_type, is_nullable
+from information_schema.columns
+where table_schema = 'public'
+  and (
+    (table_name = 'product_type_attributes'
+      and column_name in ('product_type_id', 'attribute_id'))
+    or
+    (table_name = 'product_attribute_values'
+      and column_name in ('product_id', 'attribute_id'))
+    or
+    (table_name = 'products' and column_name in ('id', 'product_type_id'))
+  )
+order by table_name, ordinal_position;
+
+select t.tgname, pg_get_triggerdef(t.oid) as definition
+from pg_trigger t
+join pg_class c on c.oid = t.tgrelid
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('product_attribute_values', 'products')
+  and not t.tgisinternal
+order by t.tgname;
+
+select count(*) as invalid_attribute_type_rows
+from public.product_attribute_values pav
+join public.products p on p.id = pav.product_id
+where not exists (
+  select 1
+  from public.product_type_attributes pta
+  where pta.product_type_id = p.product_type_id
+    and pta.attribute_id = pav.attribute_id
+);
+
+
+-- D14 (read-only): verify descriptive primary uniqueness and material-total enforcement.
+select tablename, indexname, indexdef
+from pg_indexes
+where schemaname = 'public'
+  and tablename in ('product_fabrics', 'product_materials')
+order by tablename, indexname;
+
+select c.relname as table_name, t.tgname, pg_get_triggerdef(t.oid) as definition,
+       p.proname as trigger_function
+from pg_trigger t
+join pg_class c on c.oid = t.tgrelid
+join pg_proc p on p.oid = t.tgfoid
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in ('product_fabrics', 'product_materials')
+  and not t.tgisinternal
+order by c.relname, t.tgname;

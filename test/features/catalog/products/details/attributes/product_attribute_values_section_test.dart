@@ -33,6 +33,7 @@ void main() {
           optionSetId: 21,
         ),
       ];
+      _markReady(section);
 
       expect(
         section.validate().single.messageKey,
@@ -52,7 +53,7 @@ void main() {
   );
 
   test(
-    'loads each attribute option list from its own option_set_id',
+    'loads all attribute option sets in one request',
     () async {
       final api = _OptionSetApiClient({
         '/rest/v1/v_product_type_attribute_defs': [
@@ -104,9 +105,11 @@ void main() {
       final optionRequests = api.requests
           .where((request) => request.path == '/rest/v1/options')
           .toList();
+      expect(optionRequests, hasLength(1));
+      expect(optionRequests.single.query['option_set_id'], 'in.(7,8)');
       expect(
-        optionRequests.map((request) => request.query['option_set_id']),
-        ['eq.7', 'eq.8'],
+        optionRequests.single.query['select'],
+        'id,name,option_set_id',
       );
       expect(
         optionRequests.every(
@@ -161,6 +164,21 @@ void main() {
         'tags': ['new', 'sale'],
       });
       expect(section.isDirty, isFalse);
+      section.update(32, {
+        'enabled': true,
+        'tags': ['new', 'sale'],
+      });
+      expect(section.isDirty, isFalse);
+      section.update(32, {
+        'enabled': false,
+        'tags': ['new', 'sale'],
+      });
+      expect(section.isDirty, isTrue);
+      section.update(32, {
+        'enabled': true,
+        'tags': ['new', 'sale'],
+      });
+      expect(section.isDirty, isFalse);
 
       final payload = section.buildPayload();
       expect(payload['attributes'], [
@@ -175,6 +193,114 @@ void main() {
       ]);
     },
   );
+
+  test('product type changes mark attributes dirty and send replacement payload', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'item_id': 11,
+          'kind': 'attribute',
+          'name': 'Fabric',
+          'code': 'fabric',
+          'data_type': 'text',
+          'is_required': false,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, api: api);
+    await section.load(4);
+    expect(section.isDirty, isFalse);
+
+    api.responses['/rest/v1/v_product_type_attribute_defs'] = [];
+    await section.load(5);
+
+    expect(section.values, isEmpty);
+    expect(section.isDirty, isTrue);
+    expect(section.dirtyChanges, 1);
+    expect(section.buildPayload()['attributes'], isEmpty);
+
+    section.discard();
+    expect(section.isDirty, isFalse);
+  });
+
+  test('counts only values not assigned to the next product type', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'item_id': 11,
+          'kind': 'attribute',
+          'name': 'Fabric',
+          'code': 'fabric',
+          'data_type': 'text',
+          'is_required': false,
+        },
+        {
+          'item_id': 12,
+          'kind': 'attribute',
+          'name': 'Fit',
+          'code': 'fit',
+          'data_type': 'text',
+          'is_required': false,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+        {'kind': 'attribute', 'item_id': 12, 'display_value': 'Regular'},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, api: api);
+    await section.load(4);
+
+    api.responses['/rest/v1/v_product_type_attribute_defs'] = [
+      {
+        'item_id': 12,
+        'kind': 'attribute',
+        'name': 'Fit',
+        'code': 'fit',
+        'data_type': 'text',
+        'is_required': false,
+      },
+    ];
+
+    expect(await section.countValuesRemovedByTypeChange(5), 1);
+  });
+
+  test('validates JSON text and sends decoded JSON objects', () {
+    final section = ProductAttributesSection(
+      productId: 91,
+      api: FakeCatalogApiClient(),
+    );
+    section.definitions = const [
+      AttributeDefinition(
+        id: 45,
+        name: 'Metadata',
+        code: 'metadata',
+        dataType: 'json',
+        isRequired: false,
+        optionSetId: null,
+      ),
+    ];
+      _markReady(section);
+
+    section.update(45, '{"enabled":true,"tags":["new","sale"]}');
+    expect(section.validate(), isEmpty);
+    expect(section.buildPayload()['attributes'], [
+      {
+        'attribute_id': 45,
+        'value_json': {
+          'enabled': true,
+          'tags': ['new', 'sale'],
+        },
+      },
+    ]);
+
+    section.update(45, '{"enabled":');
+    expect(section.validate(), hasLength(1));
+    expect(section.validate().single.messageKey, ProductAttributesKeys.invalidJson);
+  });
 
   test('blocks saving an invalid numeric attribute instead of sending null', () {
     final section = ProductAttributesSection(
@@ -191,6 +317,7 @@ void main() {
         optionSetId: null,
       ),
     ];
+      _markReady(section);
 
     section.update(41, 'not-a-number');
 
@@ -213,6 +340,7 @@ void main() {
         optionSetId: null,
       ),
     ];
+      _markReady(section);
 
     section.update(42, '12,5');
 
@@ -245,6 +373,7 @@ void main() {
         optionSetId: null,
       ),
     ];
+      _markReady(section);
 
     section.update(43, '1.234,5');
     section.update(44, '2026-02-30');
@@ -394,11 +523,15 @@ class _OptionSetApiClient extends FakeCatalogApiClient {
     var rows = responses[path.toStringPath()] ?? const [];
     if (path.toStringPath() == '/rest/v1/options') {
       final filter = query['option_set_id'] as String;
-      final optionSetId = int.parse(filter.substring('eq.'.length));
+      final ids = filter
+          .substring('in.('.length, filter.length - 1)
+          .split(',')
+          .map(int.parse)
+          .toSet();
       rows = rows
           .where(
             (row) =>
-                row['option_set_id'] == optionSetId &&
+                ids.contains(row['option_set_id']) &&
                 row['is_active'] == true,
           )
           .toList(growable: false);
@@ -408,4 +541,10 @@ class _OptionSetApiClient extends FakeCatalogApiClient {
     }
     throw StateError('A list response parser is required.');
   }
+}
+
+
+void _markReady(ProductAttributesSection section) {
+  section.loading = false;
+  section.failed = false;
 }

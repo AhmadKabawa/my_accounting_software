@@ -13,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_lifecycle_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_dirty_summary.dart';
 
 class ProductReviewContent extends StatelessWidget {
   const ProductReviewContent({super.key, required this.scope});
@@ -54,6 +55,8 @@ class ProductReviewContent extends StatelessWidget {
       final dirty = scope.registry.dirtyKeys.isNotEmpty;
       final statusPresentation = ProductReviewLabels.status(snapshot.status);
       final completed = snapshot.steps.where((step) => step.isComplete).length;
+      final dirtySections = scope.registry.dirtyKeys.toList()
+        ..sort((left, right) => left.index.compareTo(right.index));
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,10 +90,11 @@ class ProductReviewContent extends StatelessWidget {
                   '${ProductPublishKeys.lastUpdated.tr(context: context)}: ${snapshot.updatedAt.toLocal().toString().replaceFirst('T', ' ').split('.').first}',
                   type: AppTextType.bodySmall,
                 ),
-                if (dirty) ...[
-                  context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
-                  const AppText(ProductPublishKeys.dirtyWarning),
-                ],
+                if (dirty)
+                  ProductReviewDirtySummary(
+                    scope: scope,
+                    sections: dirtySections,
+                  ),
                 if (!scope.canManage) ...[
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
                   const AppText(ProductPublishKeys.noPermission),
@@ -237,5 +241,6 @@ class ProductReviewContent extends StatelessWidget {
       );
     },
   );
+
 
 }

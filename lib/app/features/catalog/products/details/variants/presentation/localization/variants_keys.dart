@@ -1,6 +1,8 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum ProductVariantsKeys implements AppKey {
+  staleColorReference(ar: 'اللون المرتبط بهذا المتغير لم يعد ضمن ألوان المنتج. أصلح المتغير أو احذفه صراحة.', en: 'This variant references a color no longer selected for the product. Repair or explicitly remove the variant.'),
+  staleSizeReference(ar: 'المقاس المرتبط بهذا المتغير لم يعد ضمن مقاسات المنتج. أصلح المتغير أو احذفه صراحة.', en: 'This variant references a size no longer selected for the product. Repair or explicitly remove the variant.'),
   variantsTitle(ar: 'متغيرات المنتج', en: 'Product variants'),
   editVariant(ar: 'تعديل المتغير', en: 'Edit variant'),
   doneEditing(ar: 'تم', en: 'Done'),

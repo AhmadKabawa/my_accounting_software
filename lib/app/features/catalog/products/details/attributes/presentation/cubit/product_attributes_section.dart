@@ -11,7 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 
 class ProductAttributesSection extends ChangeNotifier
-    implements ProductSection {
+    implements ProductSection, ProductAttributeTypeImpactSource {
   ProductAttributesSection({required this.productId, required this.api});
 
   final int productId;
@@ -24,30 +24,72 @@ class ProductAttributesSection extends ChangeNotifier
   Map<int, List<AttributeOption>> options = const {};
   Map<int, Object?> _baseline = const {};
   Map<int, Object?>? _submittedValues;
+  Future<void>? _loadFuture;
+  int? _loadingTypeId;
+  int? _baselineProductTypeId;
+  bool _typeChanged = false;
+  @override
+  bool get isReadyForTypeChange => !loading && !failed;
+
+  @override
+  int? get productTypeIdForImpact => productTypeId;
+
+  @override
+  Set<int> get currentAttributeIdsForImpact => values.keys.toSet();
+
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
   @override
   bool get isDirty {
+    if (_typeChanged) return true;
     if (_baseline.isEmpty && values.isEmpty) return false;
     if (_baseline.length != values.length) return true;
     for (final entry in values.entries) {
-      if (_baseline[entry.key] != entry.value) return true;
+      if (!_sameValue(entry.key, _baseline[entry.key], entry.value)) {
+        return true;
+      }
     }
     return false;
   }
 
   @override
   int get dirtyChanges {
-    var count = 0;
+    var count = _typeChanged ? 1 : 0;
     final keys = {..._baseline.keys, ...values.keys};
     for (final key in keys) {
-      if (_baseline[key] != values[key]) count++;
+      if (!_sameValue(key, _baseline[key], values[key])) count++;
     }
     return count;
   }
 
-  Future<void> load(int typeId) async {
+  bool _sameValue(int attributeId, Object? left, Object? right) {
+    final definition = definitions.where((item) => item.id == attributeId);
+    if (definition.isNotEmpty && definition.first.dataType == 'json') {
+      return jsonEncode(left) == jsonEncode(right);
+    }
+    return left == right;
+  }
+
+  Future<void> load(int typeId) {
+    final current = _loadFuture;
+    if (current != null && _loadingTypeId == typeId) return current;
+    _loadingTypeId = typeId;
+    late final Future<void> shared;
+    shared = _load(typeId).whenComplete(() {
+      if (identical(_loadFuture, shared)) {
+        _loadFuture = null;
+        _loadingTypeId = null;
+      }
+    });
+    _loadFuture = shared;
+    return shared;
+  }
+
+  Future<void> _load(int typeId) async {
+    _baselineProductTypeId ??= typeId > 0 ? typeId : null;
+    _typeChanged =
+        _baselineProductTypeId != null && typeId != _baselineProductTypeId;
     productTypeId = typeId;
     failed = false;
     if (typeId <= 0) {
@@ -154,35 +196,90 @@ class ProductAttributesSection extends ChangeNotifier
           definition.optionSetId!,
     };
     final nextOptions = <int, List<AttributeOption>>{};
-    for (final optionSetId in optionSetIds) {
-      final result = await api.get<List<AttributeOption>>(
+    if (optionSetIds.isNotEmpty) {
+      final result = await api.get<List<Map<String, dynamic>>>(
         const AppEndpoint('/rest/v1/options'),
         queryParameters: {
-          'select': 'id,name',
-          'option_set_id': 'eq.$optionSetId',
+          'select': 'id,name,option_set_id',
+          'option_set_id': 'in.(${optionSetIds.join(',')})',
           'is_active': 'eq.true',
           'order': 'sort_order.asc,name.asc',
         },
         fromJsonList: (rows) => rows
-            .map((row) {
-              final map = row as Map<String, dynamic>;
-              return AttributeOption(
-                id: int.tryParse('${map['id']}') ?? 0,
-                name: '${map['name'] ?? ''}',
-              );
-            })
-            .where((item) => item.id > 0)
+            .map((row) => row as Map<String, dynamic>)
             .toList(growable: false),
         requiresAuth: true,
       );
       result.when(
-        success: (loaded) => nextOptions[optionSetId] = loaded,
+        success: (rows) {
+          for (final row in rows) {
+            final optionSetId = int.tryParse('${row['option_set_id']}');
+            final optionId = int.tryParse('${row['id']}');
+            if (optionSetId == null ||
+                optionId == null ||
+                !optionSetIds.contains(optionSetId)) {
+              continue;
+            }
+            nextOptions.putIfAbsent(optionSetId, () => []).add(
+              AttributeOption(
+                id: optionId,
+                name: '${row['name'] ?? ''}',
+              ),
+            );
+          }
+        },
         failure: (_) => failed = true,
       );
     }
     options = nextOptions;
     loading = false;
     notifyListeners();
+  }
+
+  Future<int?> countValuesRemovedByTypeChange(int nextProductTypeId) async {
+    final results = await Future.wait([
+      api.get<List<int>>(
+        const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
+        queryParameters: {
+          'select': 'item_id',
+          'product_type_id': 'eq.$nextProductTypeId',
+          'kind': 'eq.attribute',
+          'is_active': 'eq.true',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
+            .where((id) => id > 0)
+            .toList(growable: false),
+        requiresAuth: true,
+      ),
+      api.get<List<int>>(
+        const AppEndpoint('/rest/v1/v_product_attributes'),
+        queryParameters: {
+          'select': 'item_id',
+          'product_id': 'eq.$productId',
+          'kind': 'eq.attribute',
+        },
+        fromJsonList: (rows) => rows
+            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
+            .where((id) => id > 0)
+            .toList(growable: false),
+        requiresAuth: true,
+      ),
+    ]);
+    List<int>? allowedIds;
+    List<int>? persistedIds;
+    results[0].when(
+      success: (ids) => allowedIds = ids,
+      failure: (_) => allowedIds = null,
+    );
+    results[1].when(
+      success: (ids) => persistedIds = ids,
+      failure: (_) => persistedIds = null,
+    );
+    if (allowedIds == null || persistedIds == null) return null;
+    final currentIds = {...persistedIds!, ...values.keys};
+    final retainedIds = values.keys.where(allowedIds!.contains).toSet();
+    return currentIds.difference(retainedIds).length;
   }
 
   num? _parseNumber(Object value) {
@@ -257,6 +354,14 @@ class ProductAttributesSection extends ChangeNotifier
   @override
   List<SectionIssue> validate() {
     final issues = <SectionIssue>[];
+    if (loading || failed) {
+      return [
+        SectionIssue(
+          sectionKey: ProductSectionKey.attributes,
+          messageKey: ProductAttributesKeys.loadFailed,
+        ),
+      ];
+    }
     for (final definition in definitions) {
       final value = values[definition.id];
       if (definition.isRequired &&
@@ -292,6 +397,22 @@ class ProductAttributesSection extends ChangeNotifier
           ),
         );
       }
+      if (definition.dataType == 'json' && value != null) {
+        try {
+          final decoded = value is String ? jsonDecode(value) : value;
+          if (decoded is! Map && decoded is! List) {
+            throw const FormatException('JSON attribute must be an object or array.');
+          }
+        } on FormatException {
+          issues.add(
+            SectionIssue(
+              sectionKey: ProductSectionKey.attributes,
+              fieldKey: definition.code,
+              messageKey: ProductAttributesKeys.invalidJson,
+            ),
+          );
+        }
+      }
     }
     return issues;
   }
@@ -316,7 +437,7 @@ class ProductAttributesSection extends ChangeNotifier
           entry['value_date'] = '$value';
           break;
         case 'json':
-          entry['value_json'] = value;
+          entry['value_json'] = value is String ? jsonDecode(value) : value;
           break;
         case 'option':
           final optionId = value is int ? value : int.tryParse('$value');
@@ -339,6 +460,8 @@ class ProductAttributesSection extends ChangeNotifier
     required Map<String, Object?> submittedPayload,
   }) {
     _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _baselineProductTypeId = productTypeId;
+    _typeChanged = false;
     _submittedValues = null;
     notifyListeners();
   }
@@ -347,6 +470,7 @@ class ProductAttributesSection extends ChangeNotifier
   void discard() {
     _submittedValues = null;
     values = Map<int, Object?>.from(_baseline);
+    _typeChanged = false;
     notifyListeners();
   }
 }

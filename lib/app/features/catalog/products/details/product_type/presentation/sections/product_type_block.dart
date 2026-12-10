@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -11,8 +12,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
-/// Product-type selector UI. The owning header block supplies and updates state
-/// through this callback so this feature never imports another section owner.
+/// Product-type selector UI. The shell supplies the impact-count callback through
+/// the shared scope, keeping this block independent from section implementations.
 class ProductTypeBlock extends StatefulWidget {
   const ProductTypeBlock({
     super.key,
@@ -50,10 +51,24 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
         value.id == widget.selectedId) {
       return;
     }
+    final countValuesToDelete = widget.scope.countAttributeValuesToDelete;
+    final removedAttributeValueCount = widget.scope.productId == null
+        ? 0
+        : await countValuesToDelete?.call(widget.selectedId ?? 0, value.id);
+    if (!mounted) return;
+    if (removedAttributeValueCount == null) {
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: ProductBasicKeys.attributeCountFailed,
+        type: MessageType.error,
+      );
+      return;
+    }
     final confirmed = await showConfirmDialog(
       context,
       titleKey: ProductBasicKeys.confirmTypeChangeTitle,
       messageKey: ProductBasicKeys.confirmTypeChangeMessage,
+      messageArgs: {'count': removedAttributeValueCount.toString()},
       severity: ConfirmDialogSeverity.warning,
       confirmLabelKey: ProductBasicKeys.confirmTypeChangeAction,
       cancelLabelKey: ProductBasicKeys.keepCurrentType,
@@ -99,3 +114,4 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
     super.dispose();
   }
 }
+

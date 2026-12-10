@@ -45,8 +45,7 @@ class ProductHeaderState {
   final int attributeValueCount;
   final int optionValueCount;
 
-  bool get typeLocked =>
-      variantCount > 0 || attributeValueCount > 0 || optionValueCount > 0;
+  bool get typeLocked => variantCount > 0 || optionValueCount > 0;
 
   ProductHeaderState copyWith({
     bool? loading,

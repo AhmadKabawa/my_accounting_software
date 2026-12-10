@@ -99,6 +99,13 @@ mixin _DescriptiveAssociationLoading on _ProductDescriptiveSectionBase {
     };
 
     _baseline = _snapshot();
+    final selectedMaterials =
+        _selected[CatalogLookupKind.materials] ?? const <int>[];
+    if (selectedMaterials.length == 1) {
+      final onlyMaterialId = selectedMaterials.single;
+      materialPercentages[onlyMaterialId] = '100';
+      primaryMaterials = {onlyMaterialId};
+    }
     loading = false;
     notifyListeners();
   }
