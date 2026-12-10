@@ -14,30 +14,16 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_header_summary.dart';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
-import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
-import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/cubit/product_review_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_header_summary.dart';
-
 class ReviewBlock extends StatelessWidget {
-  const ReviewBlock({super.key, required this.scope});
+  const ReviewBlock({super.key, this.scope});
 
-  final ProductDetailsScope scope;
+  final ProductDetailsScope? scope;
 
   @override
   Widget build(BuildContext context) {
-    final productId = scope.productId;
-    if (productId == null) {
+    final scope = this.scope;
+    final productId = scope?.productId;
+    if (scope == null || productId == null) {
       return const ProductDetailsPlaceholder(
         titleKey: ProductPublishKeys.reviewTitle,
         descriptionKey: ProductPublishKeys.reviewDescription,
@@ -202,7 +188,7 @@ class _ReviewContent extends StatelessWidget {
                   onPressed: scope.canManage && !dirty && !processing && snapshot.missingRequired.isEmpty
                       ? () => _perform(context, ProductLifecycleAction.publish, snapshot)
                       : null,
-                  isLoading: processing && state is ProductReviewProcessing && state.action == ProductLifecycleAction.publish,
+                  isLoading: processing && state.action == ProductLifecycleAction.publish,
                 ),
               if (snapshot.status == 'draft' || snapshot.status == 'published')
                 AppButton(
@@ -211,7 +197,7 @@ class _ReviewContent extends StatelessWidget {
                   onPressed: scope.canManage && !dirty && !processing
                       ? () => _perform(context, ProductLifecycleAction.archive, snapshot)
                       : null,
-                  isLoading: processing && state is ProductReviewProcessing && state.action == ProductLifecycleAction.archive,
+                  isLoading: processing && state.action == ProductLifecycleAction.archive,
                 ),
               if (snapshot.status == 'archived')
                 AppButton(
@@ -220,7 +206,7 @@ class _ReviewContent extends StatelessWidget {
                   onPressed: scope.canManage && !dirty && !processing
                       ? () => _perform(context, ProductLifecycleAction.restore, snapshot)
                       : null,
-                  isLoading: processing && state is ProductReviewProcessing && state.action == ProductLifecycleAction.restore,
+                  isLoading: processing && state.action == ProductLifecycleAction.restore,
                 ),
             ],
           ),
