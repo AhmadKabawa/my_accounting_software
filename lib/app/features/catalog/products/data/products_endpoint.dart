@@ -2,6 +2,9 @@ import 'package:accounting_software/app/core/network/api_end_points.dart';
 
 abstract final class ProductsEndpoint {
   static const products = AppEndpoint('/rest/v1/products');
+  static const suggestProductModelCode = AppEndpoint(
+    '/rest/v1/rpc/suggest_product_model_code',
+  );
   static const saveProductDefinition = AppEndpoint(
     '/rest/v1/rpc/save_product_definition_full',
   );
