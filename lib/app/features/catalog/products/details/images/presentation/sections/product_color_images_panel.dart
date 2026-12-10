@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
@@ -136,10 +137,20 @@ class ProductColorImagesPanel extends StatelessWidget {
                 SizedBox(height: AppSpacing.sm.of(context)),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: AppButton(
-                    ProductPublishKeys.saveNow,
-                    onPressed: onSave == null ? null : () => onSave!(),
-                  ),
+                  child: onSave == null
+                      ? const AppButton(
+                          ProductPublishKeys.saveNow,
+                          onPressed: null,
+                        )
+                      : BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+                          builder: (context, saveState) => AppButton(
+                            ProductPublishKeys.saveNow,
+                            onPressed: saveState.status == SaveStatus.saving
+                                ? null
+                                : () => onSave!(),
+                            isLoading: saveState.status == SaveStatus.saving,
+                          ),
+                        ),
                 ),
               ],
             ),
