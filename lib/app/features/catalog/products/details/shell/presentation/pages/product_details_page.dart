@@ -44,6 +44,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   UnsavedChangesGuard? _guard;
   int? _guardBranchIndex;
   StreamSubscription<ProductDraftCoordinatorState>? _coordinatorSubscription;
+  StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   late ProductDetailsDirtyTracker _dirtyTracker;
   late final ProductDetailsUnsavedChangesHandler _unsavedChangesHandler;
 
@@ -70,6 +71,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
+    });
+    _eventsSubscription = _runtime.events.stream.listen((event) {
+      if (event is StatusChanged) {
+        unawaited(_refreshHeaderAfterStatusChange());
+      }
     });
     _dirtyTracker = ProductDetailsDirtyTracker(
       runtime: _runtime,
@@ -131,8 +137,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         final previousRuntime = _runtime;
         final previousSubscription = _coordinatorSubscription;
         final previousDirtyTracker = _dirtyTracker;
+        final previousEventsSubscription = _eventsSubscription;
 
         unawaited(previousSubscription?.cancel() ?? Future<void>.value());
+        unawaited(previousEventsSubscription?.cancel() ?? Future<void>.value());
         unawaited(previousDirtyTracker.close());
         setState(() {
           _anchorKeys.clear();
@@ -151,10 +159,23 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     }
   }
 
+  Future<void> _refreshHeaderAfterStatusChange() async {
+    final result = await sl<GetProductHeaderSummaryUseCase>()(widget.productId);
+    if (!mounted) return;
+    result.fold<void>(
+      (_) {},
+      (summary) {
+        _coordinator.setBaseline(summary.updatedAt);
+        setState(() => _summaryFuture = Future.value(Right(summary)));
+      },
+    );
+  }
+
   @override
   void dispose() {
     _guard?.unregister(this);
     _coordinatorSubscription?.cancel();
+    _eventsSubscription?.cancel();
     unawaited(_dirtyTracker.close());
     unawaited(_runtime.close());
     super.dispose();
