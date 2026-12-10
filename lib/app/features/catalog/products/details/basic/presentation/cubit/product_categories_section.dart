@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_categories_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/domain/basic_sections_loader.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -96,9 +97,13 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
   }
 
   void setCategories(Set<int> ids, Map<int, String> names, int? primaryId) {
-    final resolvedPrimary = primaryId != null && ids.contains(primaryId)
+    final resolvedPrimary = ids.isEmpty
+        ? null
+        : primaryId != null && ids.contains(primaryId)
         ? primaryId
-        : (ids.isEmpty ? null : ids.first);
+        : ids.length == 1
+        ? ids.first
+        : null;
     emit(
       state.copyWith(
         categoryIds: Set.unmodifiable(ids),
@@ -129,7 +134,16 @@ class ProductCategoriesSection extends Cubit<ProductCategoriesState>
   }
 
   @override
-  List<SectionIssue> validate() => const [];
+  List<SectionIssue> validate() =>
+      state.categoryIds.isNotEmpty && state.primaryCategoryId == null
+      ? const [
+          SectionIssue(
+            sectionKey: ProductSectionKey.categories,
+            fieldKey: 'primary_category_id',
+            messageKey: ProductBasicKeys.primaryCategoryRequired,
+          ),
+        ]
+      : const [];
 
   @override
   Map<String, Object?> buildPayload() {
