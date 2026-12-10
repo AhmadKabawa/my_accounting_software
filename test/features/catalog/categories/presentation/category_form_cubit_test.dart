@@ -10,6 +10,7 @@ import 'package:accounting_software/app/features/catalog/categories/domain/entit
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/failures/category_failures.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/create_category_use_case.dart';
+import 'package:accounting_software/app/features/catalog/categories/domain/usecase/get_categories_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/domain/usecase/update_category_use_case.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_cubit.dart';
 import 'package:accounting_software/app/features/catalog/categories/presentation/cubit/category_form/category_form_effect.dart';
@@ -35,6 +36,7 @@ CategoryFormCubit _cubit(
   CategoryTree? tree,
 }) => CategoryFormCubit(
   createCategory: CreateCategoryUseCase(repository),
+  getCategories: GetCategoriesUseCase(repository),
   updateCategory: UpdateCategoryUseCase(repository),
   flashMessages: FlashMessages(),
   category: category,
@@ -312,6 +314,7 @@ void main() {
       );
       final cubit = CategoryFormCubit(
         createCategory: CreateCategoryUseCase(repository),
+        getCategories: GetCategoriesUseCase(repository),
         updateCategory: UpdateCategoryUseCase(repository),
         flashMessages: FlashMessages(),
         seed: seed,
