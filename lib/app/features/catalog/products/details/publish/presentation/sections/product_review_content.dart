@@ -54,6 +54,8 @@ class ProductReviewContent extends StatelessWidget {
       final dirty = scope.registry.dirtyKeys.isNotEmpty;
       final statusPresentation = ProductReviewLabels.status(snapshot.status);
       final completed = snapshot.steps.where((step) => step.isComplete).length;
+      final dirtySections = scope.registry.dirtyKeys.toList()
+        ..sort((left, right) => left.index.compareTo(right.index));
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,6 +92,36 @@ class ProductReviewContent extends StatelessWidget {
                 if (dirty) ...[
                   context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
                   const AppText(ProductPublishKeys.dirtyWarning),
+                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+                  const AppText(
+                    ProductPublishKeys.unsavedSectionsTitle,
+                    type: AppTextType.titleSmall,
+                  ),
+                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
+                  for (final sectionKey in dirtySections)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: AppText(_dirtySectionLabel(sectionKey)),
+                          ),
+                          AppBadge(
+                            label: ProductPublishKeys.unsavedBadge,
+                            tone: AppBadgeTone.warning,
+                            size: AppBadgeSize.small,
+                          ),
+                          context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+                          AppButton(
+                            ProductPublishKeys.goToSection,
+                            variant: AppButtonVariant.secondary,
+                            onPressed: scope.onNavigate == null
+                                ? null
+                                : () => scope.navigateTo(_dirtySectionLocation(sectionKey)),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
                 if (!scope.canManage) ...[
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
@@ -238,4 +270,54 @@ class ProductReviewContent extends StatelessWidget {
     },
   );
 
+  AppKey _dirtySectionLabel(ProductSectionKey key) => switch (key) {
+    ProductSectionKey.header => ProductPublishKeys.unsavedBasic,
+    ProductSectionKey.categories => ProductPublishKeys.unsavedCategories,
+    ProductSectionKey.genders => ProductPublishKeys.unsavedGenders,
+    ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
+      ProductPublishKeys.unsavedSizes,
+    ProductSectionKey.colors => ProductPublishKeys.unsavedColors,
+    ProductSectionKey.descriptive => ProductPublishKeys.unsavedDescriptive,
+    ProductSectionKey.attributes => ProductPublishKeys.unsavedAttributes,
+    ProductSectionKey.variants => ProductPublishKeys.unsavedVariants,
+    ProductSectionKey.barcodes => ProductPublishKeys.unsavedBarcodes,
+    ProductSectionKey.productImages || ProductSectionKey.colorImages =>
+      ProductPublishKeys.unsavedImages,
+  };
+
+  ProductDetailsLocation _dirtySectionLocation(ProductSectionKey key) =>
+      switch (key) {
+        ProductSectionKey.header ||
+        ProductSectionKey.categories ||
+        ProductSectionKey.genders => const ProductDetailsLocation(
+          tab: ProductDetailsTab.basic,
+        ),
+        ProductSectionKey.sizeGroups ||
+        ProductSectionKey.sizes => const ProductDetailsLocation(
+          tab: ProductDetailsTab.sizes,
+        ),
+        ProductSectionKey.colors => const ProductDetailsLocation(
+          tab: ProductDetailsTab.colors,
+        ),
+        ProductSectionKey.descriptive => const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.descriptive,
+        ),
+        ProductSectionKey.attributes => const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.attributes,
+        ),
+        ProductSectionKey.variants => const ProductDetailsLocation(
+          tab: ProductDetailsTab.variants,
+        ),
+        ProductSectionKey.barcodes => const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.barcodes,
+        ),
+        ProductSectionKey.productImages ||
+        ProductSectionKey.colorImages => const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.images,
+        ),
+      };
 }

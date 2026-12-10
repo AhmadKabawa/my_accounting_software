@@ -96,8 +96,8 @@ enum ProductBasicKeys implements AppKey {
     en: 'Add care instructions',
   ),
   typeLockedReason(
-    ar: 'لا يمكن تغيير النوع لوجود متغيرات أو قيم خصائص مرتبطة بالمنتج.',
-    en: 'The type is locked because variants or attribute values are linked to this product.',
+    ar: 'لا يمكن تغيير النوع لوجود متغيرات أو مجموعات خيارات مرتبطة بالمنتج.',
+    en: 'The type is locked because variants or option values are linked to this product.',
   ),
   confirmTypeChangeTitle(ar: 'تغيير نوع المنتج؟', en: 'Change product type?'),
   confirmTypeChangeMessage(
@@ -110,6 +110,7 @@ enum ProductBasicKeys implements AppKey {
     en: 'Slug format is invalid.',
   ),
   confirmTypeChangeAction(ar: 'تغيير النوع', en: 'Change type'),
+  attributeCountFailed(ar: 'تعذر تحديد عدد قيم الخصائص المتأثرة. لم يتم تغيير النوع؛ أعد المحاولة.', en: 'Could not determine how many attribute values would be affected. The type was not changed; retry.'),
   keepCurrentType(ar: 'إبقاء النوع الحالي', en: 'Keep current type'),
   lookupLoadFailed(ar: 'تعذر تحميل البيانات', en: 'Could not load data'),
   lookupRetry(ar: 'إعادة المحاولة', en: 'Retry');

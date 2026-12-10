@@ -7,9 +7,6 @@ class ProductHeaderState {
     this.name = '',
     this.slug = '',
     this.modelCode = '',
-    this.modelCodeGenerated = false,
-    this.generatingModelCode = false,
-    this.modelCodeFailure,
     this.description = '',
     this.authenticityStatus = 'unknown',
     this.productTypeId = 0,
@@ -29,9 +26,6 @@ class ProductHeaderState {
   final String name;
   final String slug;
   final String modelCode;
-  final bool modelCodeGenerated;
-  final bool generatingModelCode;
-  final Failure? modelCodeFailure;
   final String description;
   final String authenticityStatus;
   final int productTypeId;
@@ -45,8 +39,7 @@ class ProductHeaderState {
   final int attributeValueCount;
   final int optionValueCount;
 
-  bool get typeLocked =>
-      variantCount > 0 || attributeValueCount > 0 || optionValueCount > 0;
+  bool get typeLocked => variantCount > 0 || optionValueCount > 0;
 
   ProductHeaderState copyWith({
     bool? loading,
@@ -55,10 +48,6 @@ class ProductHeaderState {
     String? name,
     String? slug,
     String? modelCode,
-    bool? modelCodeGenerated,
-    bool? generatingModelCode,
-    Failure? modelCodeFailure,
-    bool clearModelCodeFailure = false,
     String? description,
     String? authenticityStatus,
     int? productTypeId,
@@ -83,9 +72,6 @@ class ProductHeaderState {
     name: name ?? this.name,
     slug: slug ?? this.slug,
     modelCode: modelCode ?? this.modelCode,
-    modelCodeGenerated: modelCodeGenerated ?? this.modelCodeGenerated,
-    generatingModelCode: generatingModelCode ?? this.generatingModelCode,
-    modelCodeFailure: clearModelCodeFailure ? null : modelCodeFailure ?? this.modelCodeFailure,
     description: description ?? this.description,
     authenticityStatus: authenticityStatus ?? this.authenticityStatus,
     productTypeId: productTypeId ?? this.productTypeId,

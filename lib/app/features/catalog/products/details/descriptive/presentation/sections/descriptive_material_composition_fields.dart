@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
@@ -18,12 +18,16 @@ class DescriptiveMaterialCompositionFields extends StatefulWidget {
     required this.materialPicker,
     required this.fabricPicker,
     required this.readOnly,
+    this.showMaterials = true,
+    this.showFabrics = true,
   });
 
   final ProductDescriptiveSection section;
   final LookupPickerCubit materialPicker;
   final LookupPickerCubit fabricPicker;
   final bool readOnly;
+  final bool showMaterials;
+  final bool showFabrics;
 
   @override
   State<DescriptiveMaterialCompositionFields> createState() =>
@@ -66,70 +70,132 @@ class _DescriptiveMaterialCompositionFieldsState
   @override
   Widget build(BuildContext context) {
     _syncControllers();
-    final materials = widget.section.idsFor(CatalogLookupKind.materials);
-    final fabrics = widget.section.idsFor(CatalogLookupKind.fabricTypes);
-    if (materials.isEmpty && fabrics.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: EdgeInsets.only(top: context.ui.spacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-            AppText(
-              ProductDescriptiveKeys.materialCompositionTitle,
-              type: AppTextType.titleSmall,
+    final materials = widget.section
+        .idsFor(CatalogLookupKind.materials);
+    final fabrics = widget.section
+        .idsFor(CatalogLookupKind.fabricTypes);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.showMaterials && materials.isNotEmpty) ...[
+          AppText(
+            ProductDescriptiveKeys.materialCompositionTitle,
+            type: AppTextType.titleSmall,
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+          AppText.raw(
+            ProductDescriptiveKeys.materialPercentageSum.tr(
+              context: context,
+              namedArgs: {
+                'total': materials.fold<double>(
+                  0,
+                  (sum, id) =>
+                      sum +
+                      (double.tryParse(
+                            (widget.section.materialPercentages[id] ?? '')
+                                .replaceAll(',', '.'),
+                          ) ??
+                          0),
+                ).toStringAsFixed(2),
+              },
             ),
-            SizedBox(height: context.ui.spacing.md),
-            for (final id in materials) ...[
-              AppText.raw(
-                widget.materialPicker.resolve(id)?.name ??
-                    CommonKeys.noValue.tr(context: context),
-                type: AppTextType.labelMedium,
-              ),
-              SizedBox(height: context.ui.spacing.xs),
-              AppTextField(
-                controller: _controllers[id]!,
-                labelKey: ProductDescriptiveKeys.materialPercentageLabel,
-                enabled: !widget.readOnly,
-                readOnly: widget.readOnly,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+            type: AppTextType.bodySmall,
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+          for (final id in materials)
+            Padding(
+              padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
+              child: AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppText.raw(
+                      widget.materialPicker.resolve(id)?.name ??
+                          CommonKeys.noValue.tr(context: context),
+                      type: AppTextType.labelMedium,
+                    ),
+                    SizedBox(height: context.ui.spacing.xs),
+                    AppTextField(
+                      controller: _controllers[id]!,
+                      labelKey: ProductDescriptiveKeys.materialPercentageLabel,
+                      enabled: !widget.readOnly,
+                      readOnly: widget.readOnly,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                      ],
+                      onChanged: (value) =>
+                          widget.section.updateMaterialPercentage(id, value),
+                    ),
+                    Row(
+                      children: [
+                        Radio<int>(
+                          value: id,
+                          groupValue: widget.section.primaryMaterials.isEmpty
+                              ? null
+                              : widget.section.primaryMaterials.first,
+                          onChanged: widget.readOnly
+                              ? null
+                              : (_) => widget.section.setPrimaryMaterial(id, true),
+                        ),
+                        Expanded(
+                          child: AppText(
+                            ProductDescriptiveKeys.primaryMaterialLabel,
+                            type: AppTextType.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                ],
-                onChanged: (value) =>
-                    widget.section.updateMaterialPercentage(id, value),
               ),
-              SizedBox(height: context.ui.spacing.xs),
-              AppSwitch(
-                value: widget.section.primaryMaterials.contains(id),
-                labelKey: ProductDescriptiveKeys.primaryMaterialLabel,
-                onChanged: widget.readOnly
-                    ? null
-                    : (value) =>
-                        widget.section.setPrimaryMaterial(id, value),
-              ),
-              SizedBox(height: context.ui.spacing.md),
-            ],
-            for (final id in fabrics) ...[
-              AppText.raw(
-                widget.fabricPicker.resolve(id)?.name ??
-                    CommonKeys.noValue.tr(context: context),
-                type: AppTextType.labelMedium,
-              ),
-              AppSwitch(
-                value: widget.section.primaryFabrics.contains(id),
-                labelKey: ProductDescriptiveKeys.primaryFabricLabel,
-                onChanged: widget.readOnly
-                    ? null
-                    : (value) =>
-                        widget.section.setPrimaryFabric(id, value),
-              ),
-              SizedBox(height: context.ui.spacing.md),
-            ],
+            ),
         ],
-      ),
+        if (widget.showFabrics && fabrics.isNotEmpty) ...[
+          AppText(
+            ProductDescriptiveKeys.fabricsTitle,
+            type: AppTextType.titleSmall,
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+          for (final id in fabrics)
+            Padding(
+              padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
+              child: AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText.raw(
+                      widget.fabricPicker.resolve(id)?.name ??
+                          CommonKeys.noValue.tr(context: context),
+                      type: AppTextType.labelMedium,
+                    ),
+                    Row(
+                      children: [
+                        Radio<int>(
+                          value: id,
+                          groupValue: widget.section.primaryFabrics.isEmpty
+                              ? null
+                              : widget.section.primaryFabrics.first,
+                          onChanged: widget.readOnly
+                              ? null
+                              : (_) => widget.section.setPrimaryFabric(id, true),
+                        ),
+                        Expanded(
+                          child: AppText(
+                            ProductDescriptiveKeys.primaryFabricLabel,
+                            type: AppTextType.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ],
     );
   }
 

@@ -155,20 +155,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       ));
     }
     final selected = state.selectedColorKey;
-    final previousRows = state.rows;
-    final nextRows = previousRows.where((row) =>
-      row.isProtected || row.productColorId == null && row.productColorTempId == null ||
-      options.any((option) =>
-        row.productColorId != null && option.id == row.productColorId ||
-        row.productColorTempId != null && option.tempId == row.productColorTempId,
-      ),
-    ).toList(growable: false);
+    // Keep draft rows when an upstream color is removed. Validation below
+    // reports the stale reference instead of silently deleting user work.
     emit(state.copyWith(
       colors: List.unmodifiable(options),
-      rows: List.unmodifiable(nextRows),
       clearSelectedColor: selected != null && !options.any((option) => option.key == selected),
     ));
-    if (!_sameRows(nextRows, previousRows)) _publish();
     _refreshGeneratedSkus();
   }
 
@@ -182,16 +174,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
       options.add(VariantSizeOption(id: id, name: name, code: size['code'] is String ? size['code'] as String : null));
     }
     final selected = state.selectedSizeId;
-    final previousRows = state.rows;
-    final nextRows = previousRows.where((row) =>
-      row.isProtected || row.sizeId == null || options.any((option) => option.id == row.sizeId),
-    ).toList(growable: false);
+    // Keep draft rows when an upstream size is removed. Validation reports
+    // the stale reference and the user explicitly removes or repairs the row.
     emit(state.copyWith(
       sizes: List.unmodifiable(options),
-      rows: List.unmodifiable(nextRows),
       clearSelectedSize: selected != null && !options.any((option) => option.id == selected),
     ));
-    if (!_sameRows(nextRows, previousRows)) _publish();
     _refreshGeneratedSkus();
   }
 
@@ -464,6 +452,23 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final seen = <String>{};
     final issues = <SectionIssue>[];
     for (final row in state.rows.where((item) => item.isActive)) {
+      final hasColor = row.productColorId != null || row.productColorTempId != null;
+      if (!row.isProtected && hasColor && !state.colors.any((option) =>
+          row.productColorId != null && option.id == row.productColorId ||
+          row.productColorTempId != null && option.tempId == row.productColorTempId)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.staleColorReference,
+          fieldKey: row.key,
+        ));
+      }
+      if (!row.isProtected && row.sizeId != null && !state.sizes.any((option) => option.id == row.sizeId)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.variants,
+          messageKey: ProductVariantsKeys.staleSizeReference,
+          fieldKey: row.key,
+        ));
+      }
       if (!seen.add(row.sku.trim().toUpperCase())) {
         issues.add(SectionIssue(
           sectionKey: ProductSectionKey.variants,

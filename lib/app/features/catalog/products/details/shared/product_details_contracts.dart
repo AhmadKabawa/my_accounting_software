@@ -543,6 +543,8 @@ class ProductDetailsScope {
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
   ValueChanged<ProductDetailsLocation>? onNavigate;
+  Future<int?> Function(int currentTypeId, int nextTypeId)?
+  countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
 

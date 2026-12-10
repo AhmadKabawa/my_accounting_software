@@ -6,6 +6,9 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/cubit/product_attributes_section.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
@@ -69,6 +72,31 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     _summaryFuture = _statusSync.loadSummary();
   }
 
+  Future<int?> _countAttributeValuesToDelete(
+    int currentTypeId,
+    int nextTypeId,
+  ) async {
+    final header = _registry.section(ProductSectionKey.header);
+    final resolvedCurrentTypeId = header is ProductHeaderSection
+        ? header.state.productTypeId
+        : currentTypeId;
+    final attributes = _scope.ensure(
+      ProductSectionKey.attributes,
+      () => ProductAttributesSection(
+        productId: widget.productId,
+        api: sl<IApiClient>(),
+      ),
+    ) as ProductAttributesSection;
+    if (resolvedCurrentTypeId > 0 &&
+        (attributes.productTypeId != resolvedCurrentTypeId ||
+            attributes.loading ||
+            attributes.failed)) {
+      await attributes.load(resolvedCurrentTypeId);
+    }
+    if (!mounted || attributes.failed) return null;
+    return attributes.countValuesRemovedByTypeChange(nextTypeId);
+  }
+
   void _initializeRuntime() {
     _runtime = ProductDetailsRuntime(
       productId: widget.productId,
@@ -76,6 +104,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       saveProductDefinition: sl<SaveProductDefinitionUseCase>(),
       cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
     );
+    _scope.countAttributeValuesToDelete = _countAttributeValuesToDelete;
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _syncGuardRegistration();
     });
