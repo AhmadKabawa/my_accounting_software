@@ -142,6 +142,34 @@ void main() {
     });
   });
 
+  test('selecting a single material defaults it to 100 percent and primary', () async {
+    final section = ProductDescriptiveSection(
+      productId: 0,
+      api: _DescriptiveApiClient(const {}),
+    );
+    await section.load();
+
+    section.updateLookup(CatalogLookupKind.materials, [17]);
+
+    expect(section.materialPercentages, {'17': '100'}..map((key, value) => MapEntry(int.parse(key), value)));
+    expect(section.primaryMaterials, {17});
+    expect(section.validate(), isEmpty);
+  });
+
+  test('fabric primary selection follows the multi-primary RPC contract', () async {
+    final section = ProductDescriptiveSection(
+      productId: 0,
+      api: _DescriptiveApiClient(const {}),
+    );
+    await section.load();
+
+    section.updateLookup(CatalogLookupKind.fabricTypes, [18, 19]);
+    section.setPrimaryFabric(18, true);
+    section.setPrimaryFabric(19, true);
+
+    expect(section.primaryFabrics, {18, 19});
+  });
+
   test('rejects incomplete or non-total material percentages', () async {
     final section = ProductDescriptiveSection(
       productId: 0,
