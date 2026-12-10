@@ -8,7 +8,8 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -40,31 +41,35 @@ class CategoryEditorFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = cubit.state;
     final parentOptions = cubit.parentOptions;
-    CategoryNode? selectedParent;
-    for (final option in parentOptions) {
-      if (option.id == state.parentId) {
-        selectedParent = option;
-        break;
-      }
-    }
-
+    final treeFailure = state.treeFailure;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.ui.spacing.md,
       children: [
         AppText(CategoriesKeys.placementSection, type: AppTextType.titleSmall),
-        SearchableDropdown<CategoryNode>(
-          options: parentOptions,
-          labelKey: CategoriesKeys.parent,
-          optionLabel: cubit.parentOptionLabel,
-          optionSubtitle: (node) => node.category.slug,
-          value: selectedParent,
+        AppEntityPicker<int>(
+          options: [
+            for (final node in parentOptions)
+              AppEntityOption<int>(
+                value: node.id,
+                label: cubit.parentOptionLabel(node),
+                subtitle: node.category.slug,
+                keywords: [node.category.name, node.category.slug],
+              ),
+          ],
+          selected: state.parentId == null ? const [] : [state.parentId!],
+          selectionMode: AppEntitySelectionMode.single,
+          label: CategoriesKeys.parent.tr(context: context),
+          hint: CategoriesKeys.parentHint.tr(context: context),
           clearable: true,
-          mode: SearchableDropdownMode.panel,
-          allOptionLabel: CategoriesKeys.noParent,
-          onChanged: (node) {
+          enabled: !scope.busy && !state.treeLoading && treeFailure == null,
+          isLoading: state.treeLoading,
+          loadError: treeFailure?.messageKey.tr(context: context),
+          onRetry: treeFailure == null ? null : cubit.retryTree,
+          errorText: state.errorFor('parent'),
+          onChanged: (ids) {
             if (scope.busy) return;
-            cubit.setParent(node?.id);
+            cubit.setParent(ids.isEmpty ? null : ids.first);
             scope.clearFailure();
             scope.changed();
           },
