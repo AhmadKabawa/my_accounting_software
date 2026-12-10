@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/services/review_evaluator.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 void main() {
   group('ProductLifecycleTransition', () {

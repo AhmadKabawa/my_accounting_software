@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -16,7 +15,7 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 class ProductReviewContent extends StatelessWidget {
-  const ProductReviewContent({required this.scope});
+  const ProductReviewContent({super.key, required this.scope});
 
   final ProductDetailsScope scope;
 

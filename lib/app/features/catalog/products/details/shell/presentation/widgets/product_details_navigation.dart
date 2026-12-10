@@ -13,6 +13,7 @@ export 'package:accounting_software/app/features/catalog/products/details/shell/
 
 class ProductDetailsBlockList extends StatelessWidget {
   const ProductDetailsBlockList({
+    super.key,
     required this.blocks,
     required this.scope,
     required this.anchorKeys,
@@ -92,6 +93,7 @@ class ProductDetailsPinnedStageHeader extends SliverPersistentHeaderDelegate {
 
 class ProductDetailsStageNavigation extends StatelessWidget {
   const ProductDetailsStageNavigation({
+    super.key,
     required this.selected,
     required this.dirtyStages,
     required this.onSelected,

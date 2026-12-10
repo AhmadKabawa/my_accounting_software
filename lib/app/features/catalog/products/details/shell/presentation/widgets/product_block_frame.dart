@@ -34,7 +34,7 @@ class ProductBlockFrame extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: context.ui.radius.md,
           border: Border.all(
-            color: context.ui.theme.colors.primary.withOpacity(highlight),
+            color: context.ui.theme.colors.primary.withValues(alpha: highlight),
             width: highlight > 0 ? 2 : 0,
           ),
         ),
