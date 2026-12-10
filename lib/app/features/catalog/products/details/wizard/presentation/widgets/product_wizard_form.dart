@@ -15,7 +15,6 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_basic_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/product_details_quick_add.dart';
 
 class ProductWizardForm extends StatelessWidget {
@@ -130,15 +129,6 @@ class ProductWizardForm extends StatelessWidget {
                           InlineBanner(
                             messageKey: ProductWizardKeys.validationRequired,
                             variant: InlineBannerVariant.warning,
-                          ),
-                        if (state.status ==
-                                ProductWizardStatus.validationError &&
-                            step == 1 &&
-                            state.categoryIds.isNotEmpty &&
-                            state.primaryCategoryId == null)
-                          InlineBanner(
-                            messageKey: ProductBasicKeys.primaryCategoryRequired,
-                            variant: InlineBannerVariant.error,
                           ),
                         if (state.failure != null)
                           InlineBanner(
