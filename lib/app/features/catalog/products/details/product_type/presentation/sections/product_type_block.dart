@@ -65,13 +65,11 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
       );
       return;
     }
-    final messageKey = removedAttributeValueCount > 0
-        ? _AttributeTypeChangeMessage(removedAttributeValueCount)
-        : ProductBasicKeys.confirmTypeChangeMessage;
     final confirmed = await showConfirmDialog(
       context,
       titleKey: ProductBasicKeys.confirmTypeChangeTitle,
-      messageKey: messageKey,
+      messageKey: ProductBasicKeys.confirmTypeChangeMessage,
+      messageArgs: {'count': removedAttributeValueCount.toString()},
       severity: ConfirmDialogSeverity.warning,
       confirmLabelKey: ProductBasicKeys.confirmTypeChangeAction,
       cancelLabelKey: ProductBasicKeys.keepCurrentType,
@@ -118,18 +116,3 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
   }
 }
 
-
-class _AttributeTypeChangeMessage implements AppKey {
-  const _AttributeTypeChangeMessage(this.count);
-
-  final int count;
-
-  @override
-  String get ar => 'سيؤدي تغيير النوع وحفظه إلى حذف $count قيمة خاصية مرتبطة بالنوع الحالي. هل تريد المتابعة؟';
-
-  @override
-  String get en => 'Changing and saving the product type will delete $count attribute value(s) linked to the current type. Continue?';
-
-  @override
-  String get key => 'cat02.basic.confirmTypeChangeWithAttributeValues';
-}
