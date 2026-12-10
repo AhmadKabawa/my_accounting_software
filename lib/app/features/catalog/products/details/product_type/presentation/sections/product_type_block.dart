@@ -74,6 +74,14 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
       await attributes.load(currentTypeId);
     }
     if (!mounted) return;
+    if (attributes.failed) {
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: ProductAttributesKeys.attributeCountFailed,
+        type: MessageType.error,
+      );
+      return;
+    }
     final removedAttributeValueCount =
         await attributes.countValuesRemovedByTypeChange(value.id);
     if (!mounted) return;
