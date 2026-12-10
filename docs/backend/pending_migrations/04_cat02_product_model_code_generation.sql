@@ -210,7 +210,7 @@ begin
   if v_generate then
     loop
       v_model_code := erp.next_product_model_code(v_brand_id);
-      v_header := (p_header - 'generate_model_code'::text::text - 'model_code'::text::text)
+      v_header := (p_header - 'generate_model_code'::text - 'model_code'::text)
         || jsonb_build_object('model_code', v_model_code);
       begin
         v_result := public.create_product_draft_before_model_code(
@@ -227,7 +227,7 @@ begin
     end loop;
   end if;
 
-  v_header := (p_header - 'generate_model_code'::text::text - 'model_code'::text::text)
+  v_header := (p_header - 'generate_model_code'::text - 'model_code'::text)
     || jsonb_build_object(
       'model_code',
       nullif(btrim(p_header->>'model_code'), '')
@@ -316,7 +316,7 @@ begin
 
   loop
     v_model_code := erp.next_product_model_code(v_brand_id);
-    v_header := (p_payload->'header' - 'generate_model_code'::text::text - 'model_code'::text::text)
+    v_header := (p_payload->'header' - 'generate_model_code'::text - 'model_code'::text)
       || jsonb_build_object('model_code', v_model_code);
     v_payload := jsonb_set(p_payload, '{header}', v_header, false);
     begin
