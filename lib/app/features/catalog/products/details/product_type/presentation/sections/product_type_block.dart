@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/basic/presentation/cubit/product_header_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/cubit/product_attributes_section.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -53,9 +54,16 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
       return;
     }
     final header = widget.scope.registry.section(ProductSectionKey.header);
-    final attributeValueCount = header is ProductHeaderSection
+    final persistedAttributeValueCount = header is ProductHeaderSection
         ? header.state.attributeValueCount
         : 0;
+    final attributes = widget.scope.registry.section(ProductSectionKey.attributes);
+    final currentAttributeValueCount = attributes is ProductAttributesSection
+        ? attributes.values.length
+        : 0;
+    final attributeValueCount = currentAttributeValueCount > persistedAttributeValueCount
+        ? currentAttributeValueCount
+        : persistedAttributeValueCount;
     final messageKey = attributeValueCount > 0
         ? _AttributeTypeChangeMessage(attributeValueCount)
         : ProductBasicKeys.confirmTypeChangeMessage;
@@ -116,10 +124,10 @@ class _AttributeTypeChangeMessage implements AppKey {
   final int count;
 
   @override
-  String get ar => 'سيؤدي تغيير النوع إلى حذف $count قيمة خاصية مرتبطة بالنوع الحالي. هل تريد المتابعة؟';
+  String get ar => 'سيؤدي تغيير النوع وحفظه إلى حذف $count قيمة خاصية مرتبطة بالنوع الحالي. هل تريد المتابعة؟';
 
   @override
-  String get en => 'Changing the product type will delete $count attribute value(s) linked to the current type. Continue?';
+  String get en => 'Changing and saving the product type will delete $count attribute value(s) linked to the current type. Continue?';
 
   @override
   String get key => 'cat02.basic.confirmTypeChangeWithAttributeValues';
