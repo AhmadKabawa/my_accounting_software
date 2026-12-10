@@ -40,7 +40,7 @@
 
 ## نتائج الاختبارات الفعلية
 
-- **اختبار SQL داخل معاملة مع ROLLBACK:** **PASS** الاقتراح لا يحجز، collision retry، NULL عند الإنشاء والتحديث، والتخصيص النهائي عند الحفظ. ظهر marker `MODEL_CODE_TESTS_PASS`.
+- **اختبار SQL داخل معاملة مع ROLLBACK:** **PASS** الاقتراح لا يحجز، collision retry في الإنشاء والحفظ الكامل B-57، NULL عند الإنشاء والتحديث، والتخصيص النهائي عبر `save_product_definition_full`. ظهر marker `MODEL_CODE_TESTS_PASS` بعد assertions الأمان.
 - **اختبار تزامن بجلسَتين مستقلتين:** <badge color="success">PASS</badge> عمليتا إنشاء متوازيتان أعادتا `SAMPLE-BRAND-00001` و`SAMPLE-BRAND-00002` دون تكرار.
 - بعد التصحيح الأمني إلى SECURITY INVOKER، أُعيد اختبار جلستين متوازيتين وأنتجتا `SAMPLE-BRAND-00003` و`SAMPLE-BRAND-00004` (product IDs 42 و43). حُذفت الصفوف بعد التحقق وبقي العداد عند 4؛ الأرقام لا يعاد استخدامها وهذا متوقع.
 - لم تُجرَ اختبارات REST/JWT عبر HTTP؛ الاختبارات المنفذة استدعاءات SQL بدور authenticated مع JWT claims.
