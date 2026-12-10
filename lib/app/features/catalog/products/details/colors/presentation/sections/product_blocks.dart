@@ -20,7 +20,7 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 
 void preloadProductColors(
   ProductDetailsScope scope,
-  ProductPreviewSnapshotStore snapshots,
+  ProductPreviewSnapshotStore _snapshots,
 ) {
   final productId = scope.productId;
   final hub = scope.previewHub;
