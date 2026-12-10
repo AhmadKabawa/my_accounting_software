@@ -148,20 +148,27 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
       _flashMessages?.post(failure.messageKey, MessageType.error);
       return;
     }
+    final requestedBrandId = state.brandId;
     emit(state.copyWith(generatingModelCode: true, clearModelCodeFailure: true));
-    final result = await useCase(state.brandId);
+    final result = await useCase(requestedBrandId);
     if (isClosed) return;
     result.fold(
       (failure) {
         emit(state.copyWith(generatingModelCode: false, modelCodeFailure: failure));
         _flashMessages?.post(failure.messageKey, MessageType.error);
       },
-      (code) => _changed(state.copyWith(
-        modelCode: code,
-        modelCodeGenerated: true,
-        generatingModelCode: false,
-        clearModelCodeFailure: true,
-      )),
+      (code) {
+        if (state.brandId != requestedBrandId) {
+          emit(state.copyWith(generatingModelCode: false));
+          return;
+        }
+        _changed(state.copyWith(
+          modelCode: code,
+          modelCodeGenerated: true,
+          generatingModelCode: false,
+          clearModelCodeFailure: true,
+        ));
+      },
     );
   }
   void updateDescription(String value) =>
@@ -261,7 +268,13 @@ class ProductHeaderSection extends Cubit<ProductHeaderState>
     _submittedDisplay = null;
     _submittedModelCode = null;
     _submittedModelCodeGenerated = false;
-    emit(ProductHeaderMapper.restoreState(state, baseline, display));
+    emit(
+      ProductHeaderMapper.restoreState(state, baseline, display).copyWith(
+        modelCodeGenerated: false,
+        generatingModelCode: false,
+        clearModelCodeFailure: true,
+      ),
+    );
     onChanged?.call();
   }
 
