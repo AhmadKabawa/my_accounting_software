@@ -20,6 +20,7 @@ enum ProductDescriptiveKeys implements AppKey {
   materialPercentageRequired(ar: 'أدخل نسبة كل خامة.', en: 'Enter a percentage for each material.'),
   materialPercentageInvalid(ar: 'أدخل نسبة أكبر من صفر ولا تتجاوز 100.', en: 'Enter a percentage greater than zero and no more than 100.'),
   materialPercentageTotal(ar: 'يجب أن يساوي مجموع نسب الخامات 100%.', en: 'Material percentages must total 100%.'),
+  materialPercentageSum(ar: 'مجموع النسب الحالي: {total}%', en: 'Current percentage total: {total}%'),
   primaryMaterialLabel(ar: 'الخامة الأساسية', en: 'Primary material'),
   primaryFabricLabel(ar: 'نوع القماش الأساسي', en: 'Primary fabric type'),
   fabricsTitle(ar: 'الأقمشة', en: 'Fabrics');
