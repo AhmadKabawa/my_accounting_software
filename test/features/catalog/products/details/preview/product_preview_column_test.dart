@@ -52,7 +52,7 @@ void main() {
     expect(find.text('Price not set yet'), findsNothing);
 
     await tester.tap(find.text('Test product'));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Test product'), findsNWidgets(2));
     expect(find.text('Price not set yet'), findsOneWidget);
