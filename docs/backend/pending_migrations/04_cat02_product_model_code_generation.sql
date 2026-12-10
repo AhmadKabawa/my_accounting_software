@@ -178,10 +178,10 @@ revoke all on function public.create_product_draft_before_model_code(jsonb, json
 
 create function public.create_product_draft(
   p_header jsonb,
-  p_categories jsonb,
+  p_categories jsonb default '[]'::jsonb,
   p_gender_ids bigint[] default '{}'::bigint[],
   p_copy_size_groups boolean default true,
-  p_copy_sizes boolean default true
+  p_copy_sizes boolean default false
 )
 returns jsonb
 language plpgsql
