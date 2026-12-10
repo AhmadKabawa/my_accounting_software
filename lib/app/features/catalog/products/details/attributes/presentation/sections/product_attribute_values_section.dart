@@ -231,26 +231,35 @@ class ProductAttributesSection extends ChangeNotifier
   }
 
   @override
-  List<SectionIssue> validate() => [
-    for (final definition in definitions)
+  List<SectionIssue> validate() {
+    final issues = <SectionIssue>[];
+    for (final definition in definitions) {
+      final value = values[definition.id];
       if (definition.isRequired &&
-          (values[definition.id] == null ||
-              (values[definition.id] is String &&
-                  (values[definition.id] as String).trim().isEmpty)))
-        SectionIssue(
-          sectionKey: ProductSectionKey.attributes,
-          fieldKey: definition.code,
-          messageKey: ProductAttributesKeys.requiredValue,
-        ),
+          (value == null ||
+              (value is String && value.trim().isEmpty))) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: definition.code,
+            messageKey: ProductAttributesKeys.requiredValue,
+          ),
+        );
+      }
       if (definition.dataType == 'number' &&
-          values[definition.id] != null &&
-          num.tryParse(values[definition.id].toString().trim()) == null)
-        SectionIssue(
-          sectionKey: ProductSectionKey.attributes,
-          fieldKey: definition.code,
-          messageKey: ProductAttributesKeys.invalidNumber,
-        ),
-  ];
+          value != null &&
+          num.tryParse(value.toString().trim()) == null) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: definition.code,
+            messageKey: ProductAttributesKeys.invalidNumber,
+          ),
+        );
+      }
+    }
+    return issues;
+  }
 
   @override
   Map<String, Object?> buildPayload() {
