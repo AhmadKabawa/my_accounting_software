@@ -49,7 +49,6 @@ class _BrandSlugRepository implements ProductBrandSlugRepository {
 }
 
 class _ModelCodeRepository implements ProductDefinitionRepository {
-  String? requestedCode;
   @override
   Future<Either<Failure, String>> suggestModelCode(int? brandId) async {
     return Right(brandId == null ? 'GEN-00001' : 'VAUDE-00001');
