@@ -134,7 +134,8 @@ class _ColorPaletteContent extends StatelessWidget {
     final cubit = context.read<ProductColorsCubit>();
     return BlocBuilder<ProductColorsCubit, ProductColorsState>(
       builder: (context, state) {
-        final loaded = state.status == ProductColorsLoadStatus.loaded;
+        final loaded = state.status == ProductColorsLoadStatus.content ||
+            state.status == ProductColorsLoadStatus.empty;
         if (state.status == ProductColorsLoadStatus.loading ||
             state.status == ProductColorsLoadStatus.initial) {
           return Column(
