@@ -232,7 +232,7 @@ void main() {
               await tester.pumpAndSettle();
               expect(find.byType(ProductWizardCatalogStep), findsOneWidget);
               expect(find.byType(LookupPickerField), findsNWidgets(3));
-              expect(find.byType(LookupSinglePickerField), findsOneWidget);
+              expect(find.byType(LocalLookupPickerField), findsOneWidget);
               expect(find.text(addNewLabel), findsNothing);
               expect(
                 tester.takeException(),
