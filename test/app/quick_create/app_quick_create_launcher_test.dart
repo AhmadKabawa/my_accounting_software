@@ -167,6 +167,7 @@ void main() {
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
       handlers: const {},
+      canLaunch: (_) => true,
       flashMessages: messages,
     );
 
