@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,12 +16,6 @@ import '../../../../../helpers/localized_app.dart';
 
 class _MockAccessCubit extends Mock implements AccessCubit {}
 
-Future<void> _awaitStage(Future<void> future, String stage) async {
-  debugPrint('[preview-test] START $stage');
-  await future;
-  debugPrint('[preview-test] DONE $stage');
-}
-
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
 
@@ -31,7 +27,8 @@ void main() {
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
     final access = _MockAccessCubit();
-    when(() => access.stream).thenAnswer((_) => const Stream<AccessState>.empty());
+    final accessEvents = StreamController<AccessState>.broadcast();
+    when(() => access.stream).thenAnswer((_) => accessEvents.stream);
     when(() => access.can(const Permission('pricing.view'))).thenReturn(false);
     final cubit = ProductPreviewCubit(
       params: ProductPreviewCubitParams(
@@ -42,7 +39,7 @@ void main() {
       accessCubit: access,
     );
 
-    await _awaitStage(tester.pumpWidget(
+    await tester.pumpWidget(
       buildTestApp(
         theme: AppTheme.light(),
         locale: const Locale('en'),
@@ -51,25 +48,23 @@ void main() {
           child: const Scaffold(body: ProductPreviewColumn(isDesktop: false)),
         ),
       ),
-    ), 'mobile initial mount');
-    await _awaitStage(tester.pump(), 'mobile initial frame');
+    );
+    await tester.pump();
 
     expect(find.text('Test product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsNothing);
 
-    await _awaitStage(
-      tester.tapAt(tester.getCenter(find.byType(InkWell).first)),
-      'mobile expand tap',
-    );
-    await _awaitStage(tester.pump(), 'mobile expanded frame');
+    await tester.tapAt(tester.getCenter(find.byType(InkWell).first));
+    await tester.pump();
 
     expect(find.text('Test product'), findsNWidgets(2));
     expect(find.text('Price not set yet'), findsOneWidget);
 
-    await _awaitStage(tester.pumpWidget(const SizedBox.shrink()), 'mobile unmount');
-    await _awaitStage(cubit.close(), 'mobile cubit close');
-    await _awaitStage(snapshots.close(), 'mobile snapshot store close');
-    await _awaitStage(hub.close(), 'mobile hub close');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await cubit.close();
+    await accessEvents.close();
+    await snapshots.close();
+    await hub.close();
   });
 
   testWidgets('desktop preview keeps the product card visible', (tester) async {
@@ -80,7 +75,8 @@ void main() {
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
     final access = _MockAccessCubit();
-    when(() => access.stream).thenAnswer((_) => const Stream<AccessState>.empty());
+    final accessEvents = StreamController<AccessState>.broadcast();
+    when(() => access.stream).thenAnswer((_) => accessEvents.stream);
     when(() => access.can(const Permission('pricing.view'))).thenReturn(true);
     final cubit = ProductPreviewCubit(
       params: ProductPreviewCubitParams(
@@ -91,7 +87,7 @@ void main() {
       accessCubit: access,
     );
 
-    await _awaitStage(tester.pumpWidget(
+    await tester.pumpWidget(
       buildTestApp(
         theme: AppTheme.dark(),
         locale: const Locale('en'),
@@ -100,16 +96,17 @@ void main() {
           child: const Scaffold(body: ProductPreviewColumn(isDesktop: true)),
         ),
       ),
-    ), 'desktop initial mount');
-    await _awaitStage(tester.pump(), 'desktop initial frame');
+    );
+    await tester.pump();
 
     expect(find.text('Product preview'), findsOneWidget);
     expect(find.text('Desktop product'), findsOneWidget);
     expect(find.text('Price not set yet'), findsOneWidget);
 
-    await _awaitStage(tester.pumpWidget(const SizedBox.shrink()), 'desktop unmount');
-    await _awaitStage(cubit.close(), 'desktop cubit close');
-    await _awaitStage(snapshots.close(), 'desktop snapshot store close');
-    await _awaitStage(hub.close(), 'desktop hub close');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await cubit.close();
+    await accessEvents.close();
+    await snapshots.close();
+    await hub.close();
   });
 }
