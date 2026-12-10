@@ -621,6 +621,8 @@
 
 ## B-62 — توليد رمز الموديل من الخادم (CAT-02، 2026-12-10)
 
+**Migration versions:** `20261210213950`, `20261210214022`, `20261210214047`.
+
 - **فحص ما قبل الترحيل:** على مشروع الاختبار `mgtkjmkaydqrugvhplci`، `products.model_code varchar(100)`؛ لا فهرس فريد ولا trigger مخصص؛ 5 منتجات (3 رموز موجودة و2 NULL)، لا قيم فارغة أو مكررة؛ جدول brands لا يحتوي عمود code، لذلك استُخدم slug.
 - **الصيغة:** `PREFIX-00001`، حيث PREFIX هو `upper(normalized brands.slug)`، و`GEN` عند غياب الماركة. العداد `erp.product_model_code_counters` ذري بواسطة `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`.
 - **اقتراح غير حاجز:** `public.suggest_product_model_code(p_brand_id)` يقرأ العداد التالي ولا يستهلكه. صلاحية `catalog.manage` مفروضة داخل الدالة.
