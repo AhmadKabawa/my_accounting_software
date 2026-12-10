@@ -146,7 +146,7 @@ begin
 end
 $$;
 
-do $
+do $security$
 begin
   assert not (
     select prosecdef from pg_proc
@@ -170,7 +170,7 @@ begin
     'authenticated', 'erp.product_model_code_prefix(bigint)', 'EXECUTE'
   ), 'authenticated role must not call internal brand prefix helper';
 end
-$;
+$security$;
 
 select 'MODEL_CODE_TESTS_PASS' as test_result;
 
