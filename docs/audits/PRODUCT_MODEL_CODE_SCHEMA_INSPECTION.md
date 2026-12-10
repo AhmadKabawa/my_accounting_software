@@ -34,6 +34,8 @@
 1. `20261210213950 cat02_product_model_code_generation` — جدول العداد، الدوال، RPC الاقتراح، الفهرس، وواجهتا الإنشاء والحفظ.
 2. `20261210214022 cat02_model_code_jsonb_cast_fix` — تصحيح cast صريح لمفاتيح JSONB.
 3. `20261210214047 cat02_model_code_header_operator_precedence_fix` — تصحيح أقواس استخراج header قبل طرح مفاتيح JSONB.
+4. `20261210215344 cat02_model_code_restore_invoker_security` — إعادة SECURITY INVOKER.
+4. `20261210215344 cat02_model_code_restore_invoker_security` — إعادة دوال الإنشاء والحفظ والاقتراح إلى SECURITY INVOKER، وحصر SECURITY DEFINER في دوال العداد/المعاينة الداخلية.
 
 أُبقيت دوال B-42 الأصلية تحت أسماء `*_before_model_code` واستُبدلت الواجهات العامة بأغلفة تحافظ على التوقيع، وتفوض التحقق من `catalog.manage` قبل الوصول إلى العداد. كما ثُبّت `search_path = ''` في الدوال ذات `SECURITY DEFINER`.
 
@@ -41,7 +43,7 @@
 
 - **اختبار SQL داخل معاملة مع ROLLBACK:** **PASS** الاقتراح لا يحجز، collision retry، NULL عند الإنشاء والتحديث، والتخصيص النهائي عند الحفظ. ظهر marker `MODEL_CODE_TESTS_PASS`.
 - **اختبار تزامن بجلسَتين مستقلتين:** <badge color="success">PASS</badge> عمليتا إنشاء متوازيتان أعادتا `SAMPLE-BRAND-00001` و`SAMPLE-BRAND-00002` دون تكرار.
-- حُذفت صفوف اختبار التزامن بعد التحقق (product IDs 37 و38). بقي العداد متقدماً إلى 2، وهذا متوقع ولا ينتج عنه حجز صف منتج.
+- بعد التصحيح الأمني إلى SECURITY INVOKER، أُعيد اختبار جلستين متوازيتين وأنتجتا `SAMPLE-BRAND-00003` و`SAMPLE-BRAND-00004` (product IDs 42 و43). حُذفت الصفوف بعد التحقق وبقي العداد عند 4؛ الأرقام لا يعاد استخدامها وهذا متوقع.
 - لم تُجرَ اختبارات REST/JWT عبر HTTP؛ الاختبارات المنفذة استدعاءات SQL بدور authenticated مع JWT claims.
 - اختبارات Flutter/Dart وanalyze لم تُشغّل من هذه الجلسة؛ يلزم CI لتأكيد التجميع والسلوك البصري.
 
