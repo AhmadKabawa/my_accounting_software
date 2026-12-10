@@ -15,7 +15,8 @@ void main() {
         productId: 91,
         api: FakeCatalogApiClient(),
       );
-      section.definitions = const [
+      section.loading = false;
+    section.definitions = const [
         AttributeDefinition(
           id: 11,
           name: 'Size label',
@@ -272,6 +273,7 @@ void main() {
       productId: 91,
       api: FakeCatalogApiClient(),
     );
+    section.loading = false;
     section.definitions = const [
       AttributeDefinition(
         id: 45,
@@ -305,6 +307,7 @@ void main() {
       productId: 91,
       api: FakeCatalogApiClient(),
     );
+    section.loading = false;
     section.definitions = const [
       AttributeDefinition(
         id: 41,
@@ -327,6 +330,7 @@ void main() {
       productId: 91,
       api: FakeCatalogApiClient(),
     );
+    section.loading = false;
     section.definitions = const [
       AttributeDefinition(
         id: 42,
@@ -351,6 +355,7 @@ void main() {
       productId: 91,
       api: FakeCatalogApiClient(),
     );
+    section.loading = false;
     section.definitions = const [
       AttributeDefinition(
         id: 43,
