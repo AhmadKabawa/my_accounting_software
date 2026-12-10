@@ -44,7 +44,7 @@ void main() {
 
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
-      handlers: {QuickCreateKind.brand: (_, __) async => null},
+      handlers: {QuickCreateKind.brand: (_, _) async => null},
       canLaunch: (_) => true,
       flashMessages: FlashMessages(),
     );
@@ -139,7 +139,7 @@ void main() {
     final launcher = AppQuickCreateLauncher(
       contextProvider: () => appContext,
       handlers: {
-        QuickCreateKind.brand: (_, __) async => throw StateError('editor failed'),
+        QuickCreateKind.brand: (_, _) async => throw StateError('editor failed'),
       },
       canLaunch: (_) => true,
       flashMessages: messages,
