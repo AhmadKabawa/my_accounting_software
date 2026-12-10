@@ -9,6 +9,10 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_brand_slug_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_conflict_failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/product_slug_generator.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/repositories/product_definition_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/use_cases/suggest_product_model_code_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/cubit/product_wizard_state.dart';
 
@@ -44,13 +48,57 @@ class _BrandSlugRepository implements ProductBrandSlugRepository {
       const Right('vaude');
 }
 
+class _ModelCodeRepository implements ProductDefinitionRepository {
+  String? requestedCode;
+  @override
+  Future<Either<Failure, String>> suggestModelCode(int? brandId) async {
+    return Right(brandId == null ? 'GEN-00001' : 'VAUDE-00001');
+  }
+  @override
+  Future<Either<Failure, ProductDefinitionSaveResult>> save(
+    ProductDefinitionSaveCommand command,
+  ) async => Right(ProductDefinitionSaveResult(
+    productId: 1,
+    updatedAt: DateTime.utc(2026, 12, 3),
+    colorIdMap: const {},
+    variantIdMap: const {},
+    barcodeIdMap: const {},
+    generatedBarcodeMap: const {},
+    productImageIdMap: const {},
+    colorImageIdMap: const {},
+    appliedSections: const [],
+    storageCleanupPaths: const [],
+  ));
+}
+
 void main() {
+  final modelCodeRepository = _ModelCodeRepository();
   ProductWizardCubit createCubit(_DraftRepository repository) =>
       ProductWizardCubit(
         createDraft: CreateProductDraftUseCase(repository),
         getBrandSlug: GetProductBrandSlugUseCase(_BrandSlugRepository()),
         slugGenerator: ProductSlugGenerator(),
+        suggestModelCode: SuggestProductModelCodeUseCase(modelCodeRepository),
       );
+
+  test('requests model code suggestion and sends server allocation flag on create', () async {
+    final repository = _DraftRepository();
+    final cubit = createCubit(repository);
+    cubit.updateName('Jacket');
+    cubit.selectProductType(3, 'Outerwear');
+    cubit.selectBrand(7, 'VAUDE');
+    await cubit.generateModelCode();
+
+    expect(cubit.state.modelCode, 'VAUDE-00001');
+    expect(cubit.state.modelCodeGenerated, isTrue);
+    expect(cubit.continueToCategories(), isTrue);
+    await cubit.create();
+
+    final header = repository.commands.single.header;
+    expect(header['generate_model_code'], isTrue);
+    expect(header.containsKey('model_code'), isFalse);
+    await cubit.close();
+  });
 
   test('keeps W1 data when moving back from W2', () {
     final cubit = createCubit(_DraftRepository());
