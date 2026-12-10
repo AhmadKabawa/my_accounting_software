@@ -12,9 +12,9 @@ enum ProductPreviewKeys implements AppKey {
   category(ar: 'التصنيف', en: 'Category'),
   productType(ar: 'نوع المنتج', en: 'Product type'),
   imageAlt(ar: 'صورة المنتج', en: 'Product image'),
-  statusDraft(ar: 'مسودة', en: 'Draft'),
-  statusPublished(ar: 'منشور', en: 'Published'),
-  statusArchived(ar: 'مؤرشف', en: 'Archived'),
+  draft(ar: 'مسودة', en: 'Draft'),
+  published(ar: 'منشور', en: 'Published'),
+  archived(ar: 'مؤرشف', en: 'Archived'),
 
   imagesEmpty(ar: 'لا توجد صور بعد', en: 'No images yet'),
   imageTypeFront(ar: 'أمامية', en: 'Front'),

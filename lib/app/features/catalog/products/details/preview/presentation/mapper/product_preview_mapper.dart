@@ -17,7 +17,6 @@ abstract final class ProductPreviewMapper {
 
   static ProductPreviewData map({
     required IdentityPreviewSlice? identity,
-    PlacementPreviewSlice? placement,
     required ColorsPreviewSlice? colors,
     required SizesPreviewSlice? sizes,
     required VariantsPreviewSlice? variants,
@@ -116,8 +115,7 @@ abstract final class ProductPreviewMapper {
       status: status,
       modelCode: _asString(identityValues['model_code']),
       brandName: _asString(identityValues['brand_name']),
-      categoryName: placement?.categoryName ??
-          _asString(identityValues['primary_category_name']) ??
+      categoryName: _asString(identityValues['primary_category_name']) ??
           _asString(identityValues['category_name']),
       productTypeName: _asString(identityValues['product_type_name']),
       productImages: productImages,

@@ -64,14 +64,10 @@ class BasicSections {
         'gender_ids': placement.genderIds.toList(growable: false),
         'category_ids': placement.categoryIds.toList(growable: false),
         'primary_category_id': placement.primaryCategoryId,
-      }),
-    );
-    scope.previewHub?.publish(
-      PlacementPreviewSlice(
-        categoryName: placement.primaryCategoryId == null
+        'primary_category_name': placement.primaryCategoryId == null
             ? null
             : placement.categoryNames[placement.primaryCategoryId],
-      ),
+      }),
     );
     final basicMissing = identity.name.trim().isEmpty ? 1 : 0;
     final placementMissing = identity.productTypeId > 0 ? 0 : 1;

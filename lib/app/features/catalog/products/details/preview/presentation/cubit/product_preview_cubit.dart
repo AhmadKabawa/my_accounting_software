@@ -50,7 +50,6 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
           'model_code': params.modelCode,
           'brand_name': params.brandName,
         });
-    _placement = _snapshots.latest<PlacementPreviewSlice>();
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
@@ -72,7 +71,6 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   StreamSubscription<AccessState>? _accessSubscription;
 
   IdentityPreviewSlice? _identity;
-  PlacementPreviewSlice? _placement;
   ColorsPreviewSlice? _colors;
   SizesPreviewSlice? _sizes;
   VariantsPreviewSlice? _variants;
@@ -83,8 +81,6 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
   void _onSlice(ProductPreviewSlice slice) {
     if (slice is IdentityPreviewSlice) {
       _identity = slice;
-    } else if (slice is PlacementPreviewSlice) {
-      _placement = slice;
     } else if (slice is ColorsPreviewSlice) {
       _colors = slice;
     } else if (slice is SizesPreviewSlice) {
@@ -108,7 +104,6 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
     try {
       final data = ProductPreviewMapper.map(
         identity: _identity,
-        placement: _placement,
         colors: _colors,
         sizes: _sizes,
         variants: _variants,
@@ -131,7 +126,6 @@ class ProductPreviewCubit extends Cubit<ProductPreviewState> {
 
   void retry() {
     _identity = _snapshots.latest<IdentityPreviewSlice>() ?? _identity;
-    _placement = _snapshots.latest<PlacementPreviewSlice>();
     _colors = _snapshots.latest<ColorsPreviewSlice>();
     _sizes = _snapshots.latest<SizesPreviewSlice>();
     _variants = _snapshots.latest<VariantsPreviewSlice>();
