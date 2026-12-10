@@ -31,6 +31,7 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   final int _productId;
+  int get productId => _productId;
   final VariantsRepository _repository;
   final ProductDetailsScope _scope;
   final ProductPreviewSnapshotStore _snapshots;
