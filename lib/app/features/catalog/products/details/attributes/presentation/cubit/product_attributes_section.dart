@@ -185,6 +185,167 @@ class ProductAttributesSection extends ChangeNotifier
     notifyListeners();
   }
 
+  num? _parseNumber(Object value) {
+    if (value is num) return value;
+    final text = value.toString().trim();
+    if (text.isEmpty) return null;
+    final commaCount = ','.allMatches(text).length;
+    if (commaCount > 0) {
+      if (commaCount != 1 || text.contains('.')) return null;
+      return num.tryParse(text.replaceFirst(',', '.'));
+    }
+    return num.tryParse(text);
+  }
+
+  bool _isValidDateOnly(Object value) {
+    final text = value.toString().trim();
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}
+    switch (definition.dataType) {
+      case 'boolean':
+        if (rawValue is bool) return rawValue;
+        if (rawValue is String) {
+          switch (rawValue.trim().toLowerCase()) {
+            case 'true':
+            case 't':
+            case '1':
+              return true;
+            case 'false':
+            case 'f':
+            case '0':
+              return false;
+          }
+        }
+        throw const FormatException('Invalid stored boolean attribute.');
+      case 'number':
+        final parsed = _parseNumber(rawValue);
+        if (parsed != null) return parsed;
+        throw const FormatException('Invalid stored numeric attribute.');
+      case 'json':
+        if (rawValue is String) return jsonDecode(rawValue);
+        return rawValue;
+      case 'date':
+        if (_isValidDateOnly(rawValue)) return rawValue.toString();
+        throw const FormatException('Invalid stored date attribute.');
+      default:
+        return rawValue;
+    }
+  }
+
+  void update(int attributeId, Object? value) {
+    final next = <int, Object?>{...values};
+    if (value == null || (value is String && value.isEmpty)) {
+      next.remove(attributeId);
+    } else {
+      next[attributeId] = value;
+    }
+    values = next;
+    notifyListeners();
+  }
+
+  @override
+  List<SectionIssue> validate() {
+    final issues = <SectionIssue>[];
+    for (final definition in definitions) {
+      final value = values[definition.id];
+      if (definition.isRequired &&
+          (value == null ||
+              (value is String && value.trim().isEmpty))) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: definition.code,
+            messageKey: ProductAttributesKeys.requiredValue,
+          ),
+        );
+      }
+      if (definition.dataType == 'number' &&
+          value != null &&
+          _parseNumber(value) == null) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: definition.code,
+            messageKey: ProductAttributesKeys.invalidNumber,
+          ),
+        );
+      }
+      if (definition.dataType == 'date' &&
+          value != null &&
+          !_isValidDateOnly(value)) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: definition.code,
+            messageKey: ProductAttributesKeys.invalidDate,
+          ),
+        );
+      }
+    }
+    return issues;
+  }
+
+  @override
+  Map<String, Object?> buildPayload() {
+    _submittedValues = Map<int, Object?>.from(values);
+    final attributes = <Map<String, Object?>>[];
+    for (final definition in definitions) {
+      final value = values[definition.id];
+      if (value == null) continue;
+      final entry = <String, Object?>{'attribute_id': definition.id};
+      switch (definition.dataType) {
+        case 'number':
+          final parsed = _parseNumber(value);
+          if (parsed != null) entry['value_number'] = parsed;
+          break;
+        case 'boolean':
+          entry['value_boolean'] = value == true;
+          break;
+        case 'date':
+          entry['value_date'] = '$value';
+          break;
+        case 'json':
+          entry['value_json'] = value;
+          break;
+        case 'option':
+          final optionId = value is int ? value : int.tryParse('$value');
+          if (optionId != null) entry['option_id'] = optionId;
+          break;
+        default:
+          entry['value_text'] = '$value';
+      }
+      if (entry.length > 1) attributes.add(entry);
+    }
+    // product_option_values is a separate product-level relation managed by
+    // its own workflow. Sending a derived list invokes the backend's
+    // full-replacement contract and can delete values this section never loaded.
+    return {'attributes': attributes};
+  }
+
+  @override
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
+    _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _submittedValues = null;
+    notifyListeners();
+  }
+
+  @override
+  void discard() {
+    _submittedValues = null;
+    values = Map<int, Object?>.from(_baseline);
+    notifyListeners();
+  }
+}
+).hasMatch(text)) return false;
+    final parsed = DateTime.tryParse(text);
+    return parsed != null &&
+        parsed.year.toString().padLeft(4, '0') == text.substring(0, 4) &&
+        parsed.month.toString().padLeft(2, '0') == text.substring(5, 7) &&
+        parsed.day.toString().padLeft(2, '0') == text.substring(8, 10);
+  }
+
   Object _decodeStoredValue(AttributeDefinition definition, Object rawValue) {
     switch (definition.dataType) {
       case 'boolean':
