@@ -1,6 +1,10 @@
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 
 enum ProductPublishKeys implements AppKey {
+  statusDraft(ar: 'مسودة', en: 'Draft'),
+  statusPublished(ar: 'منشور', en: 'Published'),
+  statusArchived(ar: 'مؤرشف', en: 'Archived'),
+  statusOther(ar: 'حالة غير معروفة', en: 'Unknown status'),
   reviewTitle(ar: 'مراجعة المنتج', en: 'Product review'),
   reviewDescription(ar: 'مراجعة اكتمال تعريف المنتج قبل النشر.', en: 'Review product definition readiness before publishing.'),
   statusMeaningDraft(ar: 'المنتج مسودة ويمكن استكمال بياناته ثم نشره.', en: 'This product is a draft; complete its details before publishing.'),

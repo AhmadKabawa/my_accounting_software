@@ -44,9 +44,7 @@ class ReviewEvaluator {
               ? ReviewItemState.notApplicable
               : facts.activeVariantsWithoutBarcode == null
                   ? ReviewItemState.unknown
-                  : facts.activeVariantsWithoutBarcode == 0
-                      ? ReviewItemState.complete
-                      : ReviewItemState.optionalMissing,
+                  : ReviewItemState.complete,
           target: const ProductDetailsLocation(tab: ProductDetailsTab.details, section: ProductDetailsSection.barcodes, anchor: 'block-03-2'),
         ),
       ]),
@@ -59,9 +57,7 @@ class ReviewEvaluator {
               ? ReviewItemState.notApplicable
               : facts.activeVariantsWithoutPrice == null
                   ? ReviewItemState.unknown
-                  : facts.activeVariantsWithoutPrice == 0
-                      ? ReviewItemState.complete
-                      : ReviewItemState.optionalMissing,
+                  : ReviewItemState.complete,
         ),
       ]),
       _step('review', [ReviewItem(code: 'published', state: facts.status == 'published' ? ReviewItemState.complete : ReviewItemState.notStarted)]),
