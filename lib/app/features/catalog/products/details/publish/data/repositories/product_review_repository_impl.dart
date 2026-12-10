@@ -42,6 +42,11 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
     }
   }
 
+  int? _missingCount(List<int> activeIds, Set<dynamic>? presentIds) {
+    if (presentIds == null) return null;
+    return activeIds.where((id) => !presentIds.contains(id)).length;
+  }
+
   @override
   Future<Either<Failure, ProductReviewSnapshot>> getReview(int productId) async {
     final requests = await Future.wait<_Rows?>([
@@ -93,10 +98,10 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
       missingRequired: missing,
       colorCount: requests[3]?.length,
       sizeCount: requests[4]?.length,
-      activeVariantCount: requests[5]?.length == null ? null : activeIds.length,
-      activeVariantsWithoutBarcode: activeWithBarcode == null ? null : activeIds.where((id) => !activeWithBarcode.contains(id)).length,
-      primaryImagePresent: requests[6] == null ? null : requests[6]!.isNotEmpty,
-      activeVariantsWithoutPrice: activeWithPrice == null ? null : activeIds.where((id) => !activeWithPrice.contains(id)).length,
+      activeVariantCount: requests[5]?.where((row) => row['is_active'] == true).length,
+      activeVariantsWithoutBarcode: _missingCount(activeIds, activeWithBarcode),
+      primaryImagePresent: requests[6]?.isNotEmpty,
+      activeVariantsWithoutPrice: _missingCount(activeIds, activeWithPrice),
     )));
   }
 }
