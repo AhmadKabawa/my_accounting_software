@@ -391,18 +391,17 @@ void main() {
     await cubit.setSorts([
       primary,
       secondary,
-      BrandSort(BrandSortField.newest, true),
+      BrandSort(BrandSortField.name, false),
     ]);
     expect(repository.queries, hasLength(6));
     expect(cubit.state.query.page, 1);
 
     await cubit.setSort(field: BrandSortField.name, ascending: true);
-    expect(repository.queries, hasLength(6));
+    expect(repository.queries, hasLength(7));
     expect(cubit.state.query.sorts, [
       const BrandSort(BrandSortField.name, true),
       primary,
       secondary,
-      const BrandSort(BrandSortField.newest, true),
     ]);
     expect(cubit.state.query.page, 1);
 
