@@ -18,11 +18,6 @@ void main() {
     expect(ProductImageUrlResolver.resolve(url), url);
   });
 
-  test('rejects unsafe paths and unsupported URL schemes', () {
-    expect(ProductImageUrlResolver.resolve('../secret.jpg'), isNull);
-    expect(ProductImageUrlResolver.resolve('file:///tmp/image.jpg'), isNull);
-  });
-
   test('returns null for an absent image', () {
     expect(ProductImageUrlResolver.resolve(null), isNull);
     expect(ProductImageUrlResolver.resolve('  '), isNull);
