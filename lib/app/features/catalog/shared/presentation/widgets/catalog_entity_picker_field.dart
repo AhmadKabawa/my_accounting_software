@@ -1,3 +1,6 @@
+export 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart'
+    show AppEntityOption, AppEntitySelectionMode, AppEntityQuickAdd;
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';

@@ -17,6 +17,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/quick_create/quick_create_launcher.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pickers/di/pickers_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/domain/create_product_draft_command.dart';
@@ -232,7 +233,8 @@ void main() {
               await tester.pumpAndSettle();
               expect(find.byType(ProductWizardCatalogStep), findsOneWidget);
               expect(find.byType(LookupPickerField), findsNWidgets(3));
-              expect(find.byType(LookupSinglePickerField), findsOneWidget);
+              expect(find.byType(LookupPickerField), findsNWidgets(2));
+              expect(find.byType(LocalLookupPickerField), findsOneWidget);
               expect(find.text(addNewLabel), findsNothing);
               expect(
                 tester.takeException(),
