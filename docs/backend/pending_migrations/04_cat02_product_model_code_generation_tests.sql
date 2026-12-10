@@ -146,6 +146,32 @@ begin
 end
 $$;
 
+do $
+begin
+  assert not (
+    select prosecdef from pg_proc
+     where oid = 'public.create_product_draft(jsonb,jsonb,bigint[],boolean,boolean)'::regprocedure
+  ), 'create_product_draft must preserve SECURITY INVOKER';
+  assert not (
+    select prosecdef from pg_proc
+     where oid = 'public.save_product_definition(bigint,timestamptz,jsonb)'::regprocedure
+  ), 'save_product_definition must preserve SECURITY INVOKER';
+  assert not (
+    select prosecdef from pg_proc
+     where oid = 'public.suggest_product_model_code(bigint)'::regprocedure
+  ), 'suggest_product_model_code must preserve SECURITY INVOKER';
+  assert not has_function_privilege(
+    'anon', 'public.suggest_product_model_code(bigint)', 'EXECUTE'
+  ), 'anonymous role must not execute model code suggestion';
+  assert not has_table_privilege(
+    'authenticated', 'erp.product_model_code_counters', 'SELECT'
+  ), 'authenticated role must not read model code counters';
+  assert not has_function_privilege(
+    'authenticated', 'erp.product_model_code_prefix(bigint)', 'EXECUTE'
+  ), 'authenticated role must not call internal brand prefix helper';
+end
+$;
+
 select 'MODEL_CODE_TESTS_PASS' as test_result;
 
 rollback;
