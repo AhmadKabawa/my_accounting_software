@@ -67,6 +67,10 @@ abstract interface class ProductSection {
 /// Registry owns lifecycle bookkeeping, not section state.
 class ProductDraftRegistry {
   final Map<ProductSectionKey, ProductSection> _sections = {};
+  final Map<ProductSectionKey, VoidCallback> _listeners = {};
+
+  /// Called whenever a registered Listenable section changes its draft.
+  VoidCallback? onChanged;
 
   Iterable<ProductSection> get sections => _sections.values;
 
@@ -87,10 +91,32 @@ class ProductDraftRegistry {
         'A section is already registered: ${section.sectionKey}',
       );
     }
+    if (identical(existing, section)) return;
     _sections[section.sectionKey] = section;
+    if (section is Listenable) {
+      void listener() => onChanged?.call();
+      _listeners[section.sectionKey] = listener;
+      section.addListener(listener);
+    }
   }
 
-  void unregister(ProductSectionKey key) => _sections.remove(key);
+  void unregister(ProductSectionKey key) {
+    final section = _sections.remove(key);
+    final listener = _listeners.remove(key);
+    if (section is Listenable && listener != null) {
+      section.removeListener(listener);
+    }
+  }
+
+  void dispose() {
+    for (final entry in _listeners.entries) {
+      final section = _sections[entry.key];
+      if (section is Listenable) section.removeListener(entry.value);
+    }
+    _listeners.clear();
+    _sections.clear();
+    onChanged = null;
+  }
 
   ProductSection? section(ProductSectionKey key) => _sections[key];
 
@@ -544,6 +570,7 @@ class ProductDetailsScope {
   final ProductDetailsEvents? events;
   ValueChanged<ProductDetailsLocation>? onNavigate;
   Future<void> Function()? onSave;
+  VoidCallback? onDraftChanged;
   Future<int?> Function(int currentTypeId, int nextTypeId)?
   countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};

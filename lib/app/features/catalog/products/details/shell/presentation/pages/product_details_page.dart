@@ -229,6 +229,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     _scope.onNavigate = (value) =>
         ProductDetailsNavigationMapper.navigate(context, value);
     _scope.onSave = _coordinator.save;
+    _scope.onDraftChanged = _coordinator.refreshDirtyCount;
     final location = ProductDetailsNavigationMapper.location(context);
     final stage = ProductDetailsNavigationMapper.stageFor(location);
     final stageBlocks = sl<ProductBlockRegistry>().all.toList()

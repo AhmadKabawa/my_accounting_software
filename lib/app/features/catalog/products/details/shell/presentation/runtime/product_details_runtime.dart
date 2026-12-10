@@ -38,6 +38,7 @@ class ProductDetailsRuntime {
 
   Future<void> close() async {
     await coordinator.close();
+    registry.dispose();
     await events.close();
     await previewSnapshots.close();
     await previewHub.close();
