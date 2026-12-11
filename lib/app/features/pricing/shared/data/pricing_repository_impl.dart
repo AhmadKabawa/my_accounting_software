@@ -125,7 +125,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
           ApiSuccess(:final data) => Right(data.map((row) => PricingLookupOption(
             id: int.parse(row['id'].toString()),
             label: (row['name'] ?? row['code'] ?? '').toString(),
-            code: (row['code'] ?? row['model_code'])?.toString(),
+            code: (row['code'] ?? row['model_code'] ?? row['slug'])?.toString(),
             isActive: row['is_active'] as bool? ?? true,
           )).toList()),
           ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
