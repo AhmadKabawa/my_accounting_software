@@ -136,7 +136,10 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   ProductSectionKey get sectionKey => ProductSectionKey.barcodes;
   @override
   bool get isDirty =>
-      !_sameEntries(entries, _baseline) ||
+      !_sameEntries(
+        entries.where((entry) => _hasVariant(entry.variantId)).toList(),
+        _baseline.where((entry) => _hasVariant(entry.variantId)).toList(),
+      ) ||
       hasInvalidDraft ||
       hasInvalidFactoryDraft;
   @override
@@ -466,6 +469,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final seen = <String>{};
     final activeInternal = <int>{};
     for (final entry in entries) {
+      if (!_hasVariant(entry.variantId)) continue;
       if (!entry.generateInternal && entry.barcode.trim().isNotEmpty &&
           !seen.add(entry.barcode.trim())) {
         issues.add(SectionIssue(
