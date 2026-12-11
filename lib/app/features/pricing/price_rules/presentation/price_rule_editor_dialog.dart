@@ -163,7 +163,10 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     builder: (context, scope) { _currentScope = scope; return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       AppStepper(steps: const [
         AppStep(label: PricingKeys.basic), AppStep(label: PricingKeys.calculation), AppStep(label: PricingKeys.application),
-      ], currentIndex: _step, onStepTap: (v) => setState(() => _step = v)),
+      ], currentIndex: _step, onStepTap: (v) {
+        if (v <= _step) { setState(() => _step = v); return; }
+        if (scope.formKey.currentState?.validate() == true) setState(() => _step++);
+      }),
       if (_step == 0) ...[
         AppTextField(controller: _fields['name'], labelKey: PricingKeys.name,
           validator: (v) => _errors['name'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 150})),
