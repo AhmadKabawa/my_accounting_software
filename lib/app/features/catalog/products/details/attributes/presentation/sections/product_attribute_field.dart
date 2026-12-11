@@ -31,6 +31,10 @@ class ProductAttributeField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool readOnly;
 
+  String get _label => definition.unitLabel == null || definition.unitLabel!.isEmpty
+      ? definition.name
+      : '${definition.name} (${definition.unitLabel})';
+
   @override
   Widget build(BuildContext context) {
     final enabled = !readOnly;
@@ -39,7 +43,7 @@ class ProductAttributeField extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppText.raw(definition.name, type: AppTextType.labelMedium),
+            AppText.raw(_label, type: AppTextType.labelMedium),
             AppSwitch(
               value: section.values[definition.id] == true,
               semanticsKey: ProductAttributesKeys.attributesTitle,
@@ -87,7 +91,7 @@ class ProductAttributeField extends StatelessWidget {
             AppText.raw(definition.name, type: AppTextType.labelMedium),
             SizedBox(height: context.ui.spacing.xs),
             AppDatePickerField(
-              label: _AttributeLabel(definition.name),
+              label: _AttributeLabel(_label),
               value: DateOnly.fromApiString(
                 section.values[definition.id]?.toString(),
               ),
@@ -97,9 +101,7 @@ class ProductAttributeField extends StatelessWidget {
                 definition.id,
                 value == null ? null : DateOnly.toApiString(value),
               ),
-            ),
-          ],
-        );
+            );
       default:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
