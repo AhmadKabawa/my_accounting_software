@@ -104,6 +104,20 @@ class ProductReviewRepositoryImpl implements ProductReviewRepository {
   }) async {
     final target = ProductLifecycleTransition.targetStatus(expectedStatus, action);
     if (target == null) return const Left(ValidationFailure());
+    if (action == ProductLifecycleAction.publish) {
+      final readiness = await getReview(productId);
+      final blocked = readiness.fold<Failure?>(
+        (failure) => failure,
+        (snapshot) => snapshot.canPublish
+            ? null
+            : ValidationFailure(
+                messageKey: snapshot.hasUnknownBlockingItems
+                    ? ProductPublishKeys.readinessNotLoaded
+                    : ProductPublishKeys.publishBlocked,
+              ),
+      );
+      if (blocked != null) return Left(blocked);
+    }
     try {
       final result = await _api.patch<_Rows>(
         const AppEndpoint('/rest/v1/products'),

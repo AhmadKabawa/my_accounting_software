@@ -42,6 +42,26 @@ class ProductReviewSnapshot extends Equatable {
   final List<ReviewStep> steps;
   final List<MissingRequiredItem> missingRequired;
   final List<String> advisoryGaps;
+
+  static const _blockingUnknownCodes = {
+    'name',
+    'product_type',
+    'primary_category',
+    'required_attributes',
+  };
+
+  bool get hasUnknownBlockingItems => steps
+      .expand((step) => step.items)
+      .any((item) =>
+          item.state == ReviewItemState.unknown &&
+          _blockingUnknownCodes.contains(item.code));
+
+  bool get hasBlockingItems => steps
+      .expand((step) => step.items)
+      .any((item) => item.state == ReviewItemState.blocking);
+
+  bool get canPublish => !hasBlockingItems && !hasUnknownBlockingItems;
+
   @override
   List<Object?> get props => [status, updatedAt, steps, missingRequired, advisoryGaps];
 }

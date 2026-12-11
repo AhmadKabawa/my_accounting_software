@@ -28,12 +28,15 @@ void main() {
       bool? primaryImage = false,
       int? withoutPrice = 0,
       List<MissingRequiredItem>? missing = const [],
+      bool? namePresent = true,
+      bool? productTypePresent = true,
+      bool? primaryCategoryPresent = true,
     }) => ProductReviewFacts(
       status: 'draft',
       updatedAt: now,
-      namePresent: true,
-      productTypePresent: true,
-      primaryCategoryPresent: true,
+      namePresent: namePresent,
+      productTypePresent: productTypePresent,
+      primaryCategoryPresent: primaryCategoryPresent,
       genderCount: 0,
       missingRequired: missing,
       colorCount: colors,
@@ -70,6 +73,24 @@ void main() {
       expect(result.steps[3].items.single.state, ReviewItemState.unknown);
       expect(result.steps[4].items.single.state, ReviewItemState.unknown);
       expect(result.steps[1].items.last.state, ReviewItemState.unknown);
+      expect(result.canPublish, isFalse);
+    });
+
+    test('blocks publishing when any required field is blocking or unknown', () {
+      final missingCategory = evaluator.evaluate(
+        facts(primaryCategoryPresent: false),
+      );
+      expect(missingCategory.canPublish, isFalse);
+      expect(missingCategory.hasBlockingItems, isTrue);
+
+      final unknownCategory = evaluator.evaluate(
+        facts(primaryCategoryPresent: null),
+      );
+      expect(unknownCategory.canPublish, isFalse);
+      expect(unknownCategory.hasUnknownBlockingItems, isTrue);
+
+      final complete = evaluator.evaluate(facts());
+      expect(complete.canPublish, isTrue);
     });
 
     test('required attributes are a blocking gap', () {
