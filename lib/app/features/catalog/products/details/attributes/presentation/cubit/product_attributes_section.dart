@@ -43,6 +43,11 @@ class ProductAttributesSection extends ChangeNotifier
   Set<int> get currentAttributeIdsForImpact => values.keys.toSet();
 
   @override
+  Set<int> get currentOptionSetIdsForImpact => {
+    for (final value in optionValues) value.optionSetId,
+  };
+
+  @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
 
   bool get _optionValuesChanged =>
