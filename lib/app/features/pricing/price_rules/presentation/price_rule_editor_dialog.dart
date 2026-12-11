@@ -222,7 +222,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         if (_priceListId == null)
           AppEntityPicker<int>(label: PricingKeys.targetCurrency.tr(context: context),
             options: _options('currencies'), selected: _currencyId == null ? const [] : [_currencyId!], errorText: _errors['currency'],
-            onChanged: (values) => setState(() => _currencyId = values.isEmpty ? null : values.first)),
+            onChanged: (values) => setState(() { _currencyId = values.isEmpty ? null : values.first; _conflictWarning = false; _conflictAcknowledged = false; })),
         AppTextField(controller: _fields['priority'], labelKey: PricingKeys.priority,
           keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (_) { _conflictAcknowledged = false; _conflictWarning = false; },
