@@ -38,6 +38,8 @@ enum ProductVariantsKeys implements AppKey {
   noUnits(ar: 'لا توجد وحدات متاحة.', en: 'No units are available.'),
   variantName(ar: 'اسم المتغير', en: 'Variant name'),
   generatedSku(ar: 'مولّد تلقائياً', en: 'Generated'),
+  savedSku(ar: 'SKU محفوظ', en: 'Saved SKU'),
+  skuStatus(ar: 'حالة SKU', en: 'SKU status'),
   manualOverride(ar: 'تعديل يدوي', en: 'Manual override'),
   defaultVariant(ar: 'المتغير الافتراضي', en: 'Default variant'),
   activeVariant(ar: 'نشط', en: 'Active'),

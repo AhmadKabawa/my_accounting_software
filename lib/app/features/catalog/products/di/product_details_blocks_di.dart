@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_preview_preloaders.dart';
@@ -16,12 +15,17 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcodes_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/di/descriptive_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/di/attributes_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/di/images_di.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/domain/repositories/product_images_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
@@ -29,6 +33,10 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
+  registerAttributesDi();
+  registerBarcodesDi();
+  registerDescriptiveDi();
+  registerImagesDi();
   final registry = sl<ProductBlockRegistry>();
   ProductDetailsPreviewPreloaders.register(
     ProductSectionKey.colors,
@@ -237,7 +245,7 @@ void registerProductDetailBlocks() {
       order: 10,
       builder: (_, scope) => ImagesBlock(
         scope: scope,
-        api: sl<IApiClient>(),
+        repository: sl<ProductImagesRepository>(),
         cleanup: sl<ProductStorageCleanup>(),
       ),
       titleKey: ProductImagesKeys.imagesTitle,

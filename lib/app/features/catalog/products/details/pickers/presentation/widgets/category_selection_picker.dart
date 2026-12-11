@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 /// Flat server-searched category results with multiple selections and one
 /// primary item. Full parent paths are supplied by the owning page.
+@Deprecated('Use the catalog category tree picker flow.')
 class CategorySelectionPicker extends StatefulWidget {
   const CategorySelectionPicker({
     super.key,

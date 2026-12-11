@@ -2,12 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
-import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/descriptive_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/domain/repositories/product_descriptive_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
@@ -19,11 +15,11 @@ part 'product_descriptive_section_restore.part.dart';
 abstract class _ProductDescriptiveSectionBase extends ChangeNotifier {
   _ProductDescriptiveSectionBase({
     required this.productId,
-    required this.api,
+    required this.repository,
   });
 
   final int productId;
-  final IApiClient api;
+  final ProductDescriptiveRepository repository;
 
   bool loading = true;
   Failure? failure;
@@ -64,7 +60,7 @@ class ProductDescriptiveSection extends _ProductDescriptiveSectionBase
         _DescriptiveAssociationDraft,
         _DescriptiveAssociationRestore
     implements ProductSection {
-  ProductDescriptiveSection({required super.productId, required super.api});
+  ProductDescriptiveSection({required super.productId, required super.repository});
 
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.descriptive;

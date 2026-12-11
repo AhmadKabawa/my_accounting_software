@@ -33,6 +33,16 @@ class ProductReviewSnapshotSections extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
                 context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
+                if (!snapshot.canPublish) ...[
+                  AppText(
+                    snapshot.hasUnknownBlockingItems
+                        ? ProductPublishKeys.readinessNotLoaded
+                        : ProductPublishKeys.publishBlocked,
+                    type: AppTextType.bodyMedium,
+                    color: context.ui.theme.colors.error,
+                  ),
+                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+                ],
                 if (snapshot.missingRequired.isNotEmpty) ...[
                   const AppText(ProductPublishKeys.missingRequiredTitle, type: AppTextType.titleSmall),
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
@@ -51,28 +61,22 @@ class ProductReviewSnapshotSections extends StatelessWidget {
                                     '${missing.name} · ${missing.kind == ReviewMissingKind.attribute ? ProductPublishKeys.requiredAttribute.tr(context: context) : ProductPublishKeys.requiredOptionSet.tr(context: context)}',
                                   ),
                                 ),
-                                if (missing.kind == ReviewMissingKind.attribute) ...[
-                                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                                  AppButton(
-                                    ProductPublishKeys.goToItem,
-                                    variant: AppButtonVariant.secondary,
-                                    onPressed: scope.onNavigate == null
-                                        ? null
-                                        : () => scope.navigateTo(
-                                            ProductDetailsLocation(
-                                              tab: ProductDetailsTab.details,
-                                              section: ProductDetailsSection.attributes,
-                                              anchor: 'attribute:${missing.itemId}',
-                                            ),
+                                context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
+                                AppButton(
+                                  ProductPublishKeys.goToItem,
+                                  variant: AppButtonVariant.secondary,
+                                  onPressed: scope.onNavigate == null
+                                      ? null
+                                      : () => scope.navigateTo(
+                                          ProductDetailsLocation(
+                                            tab: ProductDetailsTab.details,
+                                            section: ProductDetailsSection.attributes,
+                                            anchor: missing.kind == ReviewMissingKind.attribute
+                                                ? 'attribute:${missing.itemId}'
+                                                : 'option_set:${missing.itemId}',
                                           ),
-                                  ),
-                                ] else ...[
-                                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.horizontal),
-                                  const AppText(
-                                    ProductPublishKeys.optionSetNoEditor,
-                                    type: AppTextType.bodySmall,
-                                  ),
-                                ],
+                                        ),
+                                ),
                               ],
                             ),
                           ),
@@ -142,7 +146,7 @@ class ProductReviewSnapshotSections extends StatelessWidget {
                     if (snapshot.status == 'draft')
                       AppButton(
                         ProductPublishKeys.publish,
-                        onPressed: scope.canManage && !dirty && !processing && snapshot.missingRequired.isEmpty
+                        onPressed: scope.canManage && !dirty && !processing && snapshot.canPublish
                             ? () => ProductReviewLifecycleActions.perform(context, ProductLifecycleAction.publish, snapshot, scope)
                             : null,
                         isLoading: processing && action == ProductLifecycleAction.publish,

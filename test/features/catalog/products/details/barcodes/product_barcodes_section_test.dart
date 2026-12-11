@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/repositories/product_barcodes_repository_impl.dart';
+
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -88,7 +91,7 @@ void main() {
     'factory and owner barcodes resolve through the same product variant',
     () async {
       final api = _BarcodeApi();
-      final section = ProductBarcodesSection(productId: 91, api: api);
+      final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
 
       await section.load();
 
@@ -110,9 +113,37 @@ void main() {
     },
   );
 
+  test('inactive variants remain visible but cannot be edited or saved', () async {
+    final api = _BarcodeApi()
+      ..variantRows.add({
+        'variant_id': 6,
+        'sku': 'MODEL-OLD',
+        'is_active': false,
+      })
+      ..barcodeRows.add({
+        'id': 73,
+        'variant_id': 6,
+        'barcode': 'inactive-123',
+        'barcode_type': 'CODE128',
+        'source': 'factory',
+        'is_primary': true,
+        'is_active': true,
+      });
+    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
+    await section.load();
+
+    expect(section.variants.map((variant) => variant.id), [5, 6]);
+    expect(section.activeVariants.map((variant) => variant.id), [5]);
+    expect(section.entries.map((entry) => entry.variantId), [5, 5, 6]);
+    expect(section.addFactoryBarcode(variantId: 6, barcode: 'inactive-new'), isFalse);
+    expect(section.requestInternalBarcode(variantId: 6), isFalse);
+    expect(section.deactivate(73, null), isFalse);
+    expect(section.buildPayload()['barcodes'], isEmpty);
+  });
+
   test('empty state returns when the product has no variants', () async {
     final api = _BarcodeApi()..variantRows.clear();
-    final section = ProductBarcodesSection(productId: 91, api: api);
+    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
 
     await section.load();
 
@@ -125,7 +156,9 @@ void main() {
   test('duplicate barcode is blocked across the product', () async {
     final section = ProductBarcodesSection(
       productId: 91,
-      api: _BarcodeApi(),
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(_BarcodeApi()),
+      ),
     );
     await section.load();
 
@@ -140,7 +173,9 @@ void main() {
   test('factory barcode type is preserved in the save payload', () async {
     final section = ProductBarcodesSection(
       productId: 91,
-      api: _BarcodeApi(),
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(_BarcodeApi()),
+      ),
     );
     await section.load();
 
@@ -161,7 +196,7 @@ void main() {
 
   test('first factory barcode is primary and primary can be changed', () async {
     final api = _BarcodeApi()..barcodeRows.clear();
-    final section = ProductBarcodesSection(productId: 91, api: api);
+    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
     await section.load();
 
     expect(
@@ -195,7 +230,7 @@ void main() {
     () async {
     final api = _BarcodeApi()
       ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
-    final section = ProductBarcodesSection(productId: 91, api: api);
+    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
     await section.load();
 
     expect(section.requestInternalBarcode(variantId: 5), isTrue);
@@ -217,7 +252,7 @@ void main() {
     () async {
     final api = _BarcodeApi()
       ..barcodeRows.removeWhere((row) => row['source'] == 'internal');
-    final section = ProductBarcodesSection(productId: 91, api: api);
+    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
     await section.load();
     section.requestInternalBarcode(variantId: 5);
     final submitted = section.buildPayload();
@@ -249,7 +284,9 @@ void main() {
   test('promoting an existing owner barcode keeps a single primary', () async {
     final section = ProductBarcodesSection(
       productId: 91,
-      api: _BarcodeApi(),
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(_BarcodeApi()),
+      ),
     );
     await section.load();
 
@@ -262,7 +299,9 @@ void main() {
   test('invalid factory check digit blocks saving until corrected', () async {
     final section = ProductBarcodesSection(
       productId: 91,
-      api: _BarcodeApi(),
+      repository: ProductBarcodesRepositoryImpl(
+        ProductBarcodesRemoteDataSourceImpl(_BarcodeApi()),
+      ),
     );
     await section.load();
 
@@ -290,7 +329,7 @@ void main() {
 
   test('product-wide internal generation targets only variants without a primary', () async {
     final api = _BarcodeApi()..barcodeRows.clear();
-    final section = ProductBarcodesSection(productId: 91, api: api);
+    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
     await section.load();
     section.variants = const [
       ProductBarcodeVariant(id: 5, sku: 'MODEL-RED'),
@@ -316,7 +355,7 @@ void main() {
 
   test('an unsaved primary is dropped when it is replaced', () async {
     final api = _BarcodeApi()..barcodeRows.clear();
-    final section = ProductBarcodesSection(productId: 91, api: api);
+    final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(api)));
     await section.load();
 
     expect(

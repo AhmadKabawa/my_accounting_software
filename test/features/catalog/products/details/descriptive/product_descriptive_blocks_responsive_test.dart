@@ -5,6 +5,9 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/datasources/product_descriptive_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/repositories/product_descriptive_repository_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/domain/repositories/product_descriptive_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_params.dart';
@@ -45,6 +48,11 @@ class _LookupRepository implements CatalogLookupRepository {
 void _registerDependencies() {
   final repository = _LookupRepository();
   sl.registerSingleton<IApiClient>(FakeCatalogApiClient());
+  sl.registerLazySingleton<ProductDescriptiveRepository>(
+    () => ProductDescriptiveRepositoryImpl(
+      ProductDescriptiveRemoteDataSourceImpl(sl<IApiClient>()),
+    ),
+  );
   sl.registerLazySingleton<CatalogLookupRepository>(() => repository);
   sl.registerLazySingleton(
     () => GetCatalogLookupUseCase(sl<CatalogLookupRepository>()),

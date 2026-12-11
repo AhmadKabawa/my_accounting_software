@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -60,7 +59,7 @@ class ProductDetailsPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = ScreenEngine.isDesktop(context);
+    final isDesktop = context.ui.screen.isDesktop;
     final gutter = context.ui.spacing.lg;
     final stageNavigation =
         BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
@@ -97,7 +96,7 @@ class ProductDetailsPageContent extends StatelessWidget {
               width: constraints.maxWidth,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: ScreenEngine.maxContentWidth(context),
+                  maxWidth: context.ui.screen.maxContentWidth,
                 ),
                 child: CustomScrollView(
                   slivers: [

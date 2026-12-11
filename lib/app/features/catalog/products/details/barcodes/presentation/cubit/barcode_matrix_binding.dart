@@ -46,8 +46,8 @@ class BarcodeMatrixBinding {
 
   /// The matrix helps only when variants really differ by color or size.
   static bool supports(List<ProductBarcodeVariant> variants) =>
-      variants.length > 1 &&
-      variants.any(
+      variants.where((variant) => variant.isActive).length > 1 &&
+      variants.where((variant) => variant.isActive).any(
         (variant) => variant.productColorId != null || variant.sizeId != null,
       );
 
@@ -106,7 +106,7 @@ class BarcodeMatrixBinding {
     final colors = <String, MatrixAxisItem>{};
     final sizes = <String, MatrixAxisItem>{};
     final variantByCell = <MatrixCellKey, int>{};
-    for (final variant in section.variants) {
+    for (final variant in section.activeVariants) {
       final colorId = _colorId(variant);
       final sizeId = _sizeId(variant);
       colors.putIfAbsent(

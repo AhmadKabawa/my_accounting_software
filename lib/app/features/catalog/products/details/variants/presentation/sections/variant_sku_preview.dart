@@ -19,6 +19,7 @@ import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_matrix_panel.dart';
 import 'variant_row_card.dart';
+import 'variant_sku_status_label.dart';
 class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
   final ProductDetailsScope scope;
@@ -123,9 +124,9 @@ class _VariantsContentState extends State<_VariantsContent> {
                 cellBuilder: (context, row) => _unitLabel(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_unitLabel(state, row)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.manualOverride,
+                labelKey: ProductVariantsKeys.skuStatus,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => AppText(variantSkuStatusLabel(row), type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.defaultVariant,

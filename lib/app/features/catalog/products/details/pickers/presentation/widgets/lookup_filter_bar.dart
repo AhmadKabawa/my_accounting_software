@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 /// Real lookup filters only: active rows and an optional category parent.
 /// Parent options are remotely searched by the owner, never filtered locally.
+@Deprecated('Use LookupPickerField filters from LookupFieldSpec.')
 class LookupFilterBar extends StatelessWidget {
   const LookupFilterBar({
     super.key,

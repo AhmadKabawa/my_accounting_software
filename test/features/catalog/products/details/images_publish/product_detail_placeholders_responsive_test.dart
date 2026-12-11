@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/data/datasources/product_images_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/data/repositories/product_images_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
@@ -42,7 +44,7 @@ void main() {
                           children: [
                             ImagesBlock(
                               scope: scope,
-                              api: ImageTestApi(),
+                              repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(ImageTestApi())),
                               cleanup: ImageTestCleanup(),
                             ),
                             const ReviewBlock(),
@@ -101,7 +103,7 @@ void main() {
             body: SingleChildScrollView(
               child: ImagesBlock(
                 scope: scope,
-                api: ImageTestApi(),
+                repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(ImageTestApi())),
                 cleanup: ImageTestCleanup(),
               ),
             ),

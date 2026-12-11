@@ -2,20 +2,20 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_image_url_resolver.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/domain/entities/product_image_entry.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/domain/repositories/product_images_repository.dart';
 import 'package:accounting_software/app/core/foundation/image/image_policy.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/foundation/image/image_validation.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/localization/keys/image_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
+
+export 'package:accounting_software/app/features/catalog/products/details/images/domain/entities/product_image_entry.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 
 const productImagePolicy = ImagePolicy(
@@ -23,65 +23,18 @@ const productImagePolicy = ImagePolicy(
   allowedMimeTypes: {'image/jpeg', 'image/png', 'image/webp'},
 );
 
-class ProductImageEntry {
-  const ProductImageEntry({
-    this.id,
-    this.tempId,
-    this.productColorId,
-    required this.storagePath,
-    this.imageType = 'other',
-    this.altText,
-    this.isPrimary = false,
-    this.sortOrder = 0,
-    this.deleted = false,
-  });
-
-  final int? id;
-  final String? tempId;
-  final int? productColorId;
-  final String storagePath;
-  final String imageType;
-  final String? altText;
-  final bool isPrimary;
-  final int sortOrder;
-  final bool deleted;
-
-  String get key => id == null ? 'temp:$tempId' : 'id:$id';
-  String get publicUrl => ProductImageUrlResolver.resolve(storagePath) ?? '';
-
-  ProductImageEntry copyWith({
-    int? id,
-    String? tempId,
-    String? imageType,
-    String? altText,
-    bool clearAltText = false,
-    bool? isPrimary,
-    int? sortOrder,
-    bool? deleted,
-  }) => ProductImageEntry(
-    id: id ?? this.id,
-    tempId: tempId ?? this.tempId,
-    productColorId: productColorId,
-    storagePath: storagePath,
-    imageType: imageType ?? this.imageType,
-    altText: clearAltText ? null : altText ?? this.altText,
-    isPrimary: isPrimary ?? this.isPrimary,
-    sortOrder: sortOrder ?? this.sortOrder,
-    deleted: deleted ?? this.deleted,
-  );
-}
-
 abstract class ProductImagesSectionBase extends ChangeNotifier
     implements ProductSection {
   ProductImagesSectionBase({
     required this.productId,
-    required this.api,
+    required ProductImagesRepository repository,
     required this.cleanup,
     Random? random,
-  }) : _random = random ?? Random.secure();
+  }) : _repository = repository,
+       _random = random ?? Random.secure();
 
   final int productId;
-  final IApiClient api;
+  final ProductImagesRepository _repository;
   final ProductStorageCleanup cleanup;
   final Random _random;
 
@@ -137,32 +90,20 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     if (extension == null) {
       return const Left(ValidationFailure(messageKey: ImageKeys.unsupportedType));
     }
-    final path = '${folderForUpload(productColorId: productColorId)}/${encodePathSegment(_uuid())}.${encodePathSegment(extension)}';
+    final path = '${folderForUpload(productColorId: productColorId)}/${_uuid()}.${extension}';
     final url = ProductImageUrlResolver.resolve(path);
     if (url == null) return const Left(UnexpectedFailure());
-    try {
-      final result = await api.post<String>(
-        AppEndpoint('/storage/v1/object/product-images/$path'),
-        data: image.bytes,
-        options: Options(
-          headers: {
-            'Content-Type': image.normalizedMimeType,
-            'x-upsert': 'false',
-          },
-        ),
-        fromJson: (_) => url,
-        requiresAuth: true,
-      );
-      return result.toEither().map((_) {
-        _pendingUploads.add(path);
-        _pathByPublicUrl[url] = path;
-        cleanupFailed = false;
-        notifyListeners();
-        return url;
-      });
-    } catch (_) {
-      return const Left(UnexpectedFailure());
-    }
+    final result = await _repository.uploadImage(
+      image: image,
+      storagePath: path,
+    );
+    return result.map((storedPath) {
+      _pendingUploads.add(storedPath);
+      _pathByPublicUrl[url] = storedPath;
+      cleanupFailed = false;
+      notifyListeners();
+      return url;
+    });
   }
 
   void addImage(String url, {int? productColorId}) {
@@ -408,14 +349,11 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
       notifyListeners();
       return;
     }
-    final Set<String>? references;
-    try {
-      references = await _readReferencedPaths();
-    } catch (_) {
-      cleanupFailed = true;
-      notifyListeners();
-      return;
-    }
+    final referencesResult = await _repository.readReferencedPaths(productId);
+    final references = referencesResult.fold<Set<String>?>(
+      (_) => null,
+      (paths) => paths,
+    );
     if (references == null) {
       cleanupFailed = true;
       notifyListeners();
@@ -444,14 +382,11 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
   }
 
   Future<void> _cleanupSelected(List<String> paths) async {
-    final Set<String>? references;
-    try {
-      references = await _readReferencedPaths();
-    } catch (_) {
-      cleanupFailed = true;
-      notifyListeners();
-      return;
-    }
+    final referencesResult = await _repository.readReferencedPaths(productId);
+    final references = referencesResult.fold<Set<String>?>(
+      (_) => null,
+      (paths) => paths,
+    );
     if (references == null) {
       cleanupFailed = true;
       notifyListeners();
@@ -477,68 +412,6 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     }
     cleanupFailed = false;
     notifyListeners();
-  }
-
-  Future<Set<String>?> _readReferencedPaths() async {
-    final products = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/product_images'),
-      queryParameters: {'select': 'image_url', 'product_id': 'eq.$productId'},
-      fromJsonList: _maps,
-      requiresAuth: true,
-    );
-    final productPaths = <String>{};
-    final productsOk = products.when(
-      success: (rows) {
-        for (final row in rows) {
-          final path = _storagePath(row['image_url']);
-          if (path != null) productPaths.add(path);
-        }
-        return true;
-      },
-      failure: (_) => false,
-    );
-    if (!productsOk) return null;
-
-    final colors = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/color_images'),
-      queryParameters: {
-        'select': 'image_url,product_colors!inner(product_id)',
-        'product_colors.product_id': 'eq.$productId',
-      },
-      fromJsonList: _maps,
-      requiresAuth: true,
-    );
-    final colorPaths = <String>{};
-    final colorsOk = colors.when(
-      success: (rows) {
-        for (final row in rows) {
-          final path = _storagePath(row['image_url']);
-          if (path != null) colorPaths.add(path);
-        }
-        return true;
-      },
-      failure: (_) => false,
-    );
-    if (!colorsOk) return null;
-    return {...productPaths, ...colorPaths};
-  }
-
-  static List<Map<String, dynamic>> _maps(List<dynamic> rows) => [
-    for (final row in rows)
-      if (row is Map) Map<String, dynamic>.from(row),
-  ];
-
-  static int? _asInt(Object? value) =>
-      value is int ? value : int.tryParse(value?.toString() ?? '');
-
-  static String? _storagePath(Object? value) {
-    if (value is! String || value.trim().isEmpty) return null;
-    final uri = Uri.tryParse(value);
-    final raw = uri != null && uri.hasScheme ? uri.path : value;
-    const marker = '/storage/v1/object/public/product-images/';
-    final index = raw.indexOf(marker);
-    final path = index < 0 ? raw : raw.substring(index + marker.length);
-    return path.isEmpty ? null : path;
   }
 
   static bool _sameImages(
@@ -574,7 +447,7 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
 class ProductImagesSection extends ProductImagesSectionBase {
   ProductImagesSection({
     required super.productId,
-    required super.api,
+    required super.repository,
     required super.cleanup,
     super.random,
   });
@@ -583,55 +456,31 @@ class ProductImagesSection extends ProductImagesSectionBase {
   ProductSectionKey get sectionKey => ProductSectionKey.productImages;
   @override
   String folderForUpload({int? productColorId}) =>
-      'products/${encodePathSegment(productId.toString())}';
+      'products/${productId.toString()}';
 
   @override
   Future<void> load() async {
     loading = true;
     failed = false;
     notifyListeners();
-    try {
-      final result = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/product_images'),
-      queryParameters: {
-        'select': 'id,product_id,image_url,image_type,alt_text,is_primary,sort_order',
-        'product_id': 'eq.$productId',
-        'order': 'sort_order.asc,id.asc',
-      },
-      fromJsonList: ProductImagesSectionBase._maps,
-      requiresAuth: true,
-    );
-        result.when(
-      success: (rows) {
-        images = [
-          for (final row in rows)
-            ProductImageEntry(
-              id: ProductImagesSectionBase._asInt(row['id']),
-              storagePath: ProductImagesSectionBase._storagePath(row['image_url']) ?? '',
-              imageType: '${row['image_type'] ?? 'other'}',
-              altText: row['alt_text'] as String?,
-              isPrimary: row['is_primary'] == true,
-              sortOrder: ProductImagesSectionBase._asInt(row['sort_order']) ?? 0,
-            ),
-        ];
+    final result = await _repository.loadProductImages(productId);
+    result.fold(
+      (_) => failed = true,
+      (loaded) {
+        images = loaded;
         _baseline = List.unmodifiable(images);
       },
-      failure: (_) => failed = true,
-      );
-    } catch (_) {
-      failed = true;
-    }
+    );
     loading = false;
     notifyListeners();
   }
 }
 
 class ProductColorImagesSection extends ProductImagesSectionBase {
-  bool _hasLoaded = false;
 
   ProductColorImagesSection({
     required super.productId,
-    required super.api,
+    required super.repository,
     required super.cleanup,
     super.random,
   });
@@ -640,7 +489,7 @@ class ProductColorImagesSection extends ProductImagesSectionBase {
   ProductSectionKey get sectionKey => ProductSectionKey.colorImages;
   @override
   String folderForUpload({int? productColorId}) =>
-      'colors/${encodePathSegment(productColorId.toString())}';
+      'colors/${(productColorId ?? 0).toString()}';
 
   @override
   Future<Either<Failure, String>> uploadImage(
@@ -658,49 +507,14 @@ class ProductColorImagesSection extends ProductImagesSectionBase {
     loading = true;
     failed = false;
     notifyListeners();
-    if (ids.isEmpty) {
-      if (!_hasLoaded) {
-        images = const [];
-        _baseline = const [];
-        _hasLoaded = true;
-      }
-      loading = false;
-      notifyListeners();
-      return;
-    }
-    try {
-      final result = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/color_images'),
-      queryParameters: {
-        'select': 'id,product_color_id,image_url,image_type,alt_text,is_primary,sort_order',
-        'product_color_id': 'in.(${ids.join(',')})',
-        'order': 'product_color_id.asc,sort_order.asc,id.asc',
-      },
-      fromJsonList: ProductImagesSectionBase._maps,
-      requiresAuth: true,
-    );
-    result.when(
-      success: (rows) {
-        images = [
-          for (final row in rows)
-            ProductImageEntry(
-              id: ProductImagesSectionBase._asInt(row['id']),
-              productColorId: ProductImagesSectionBase._asInt(row['product_color_id']),
-              storagePath: ProductImagesSectionBase._storagePath(row['image_url']) ?? '',
-              imageType: '${row['image_type'] ?? 'other'}',
-              altText: row['alt_text'] as String?,
-              isPrimary: row['is_primary'] == true,
-              sortOrder: ProductImagesSectionBase._asInt(row['sort_order']) ?? 0,
-            ),
-        ];
+    final result = await _repository.loadColorImages(ids);
+    result.fold(
+      (_) => failed = true,
+      (loaded) {
+        images = loaded;
         _baseline = List.unmodifiable(images);
-        _hasLoaded = true;
       },
-      failure: (_) => failed = true,
-      );
-    } catch (_) {
-      failed = true;
-    }
+    );
     loading = false;
     notifyListeners();
   }

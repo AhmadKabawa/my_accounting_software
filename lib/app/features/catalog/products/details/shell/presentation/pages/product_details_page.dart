@@ -3,25 +3,22 @@ import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_attribute_type_change_counter.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_preview_preloaders.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_body.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_anchor_scheduler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_unsaved_changes_handler.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_dirty_tracker.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_status_sync.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_page_builder.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_states.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
@@ -77,8 +74,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       saveProductDefinition: sl<SaveProductDefinitionUseCase>(),
       cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
     );
-    _scope.countAttributeValuesToDelete =
-        ProductAttributeTypeChangeCounter(api: sl<IApiClient>(), scope: _scope).count;
+    _scope.countAttributeValuesToDelete = (currentTypeId, nextTypeId) =>
+        sl<ProductAttributeTypeChangeCounter>().count(
+          scope: _scope,
+          currentTypeId: currentTypeId,
+          nextTypeId: nextTypeId,
+        );
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _unsavedChangesHandler.syncGuardRegistration(
         guard: _guard,
@@ -196,55 +197,18 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         },
       );
 
-  Widget _buildPage(BuildContext context, ProductHeaderSummary summary) {
-    _scope.onNavigate = (value) =>
-        ProductDetailsNavigationMapper.navigate(context, value);
-    _scope.onSave = _coordinator.save;
-    _scope.onDraftChanged = _coordinator.refreshDirtyCount;
-    final location = ProductDetailsNavigationMapper.location(context);
-    final stage = ProductDetailsNavigationMapper.stageFor(location);
-    final stageBlocks = sl<ProductBlockRegistry>().all.toList()
-      ..sort((left, right) {
-        final stageOrder = left.stage.index.compareTo(right.stage.index);
-        return stageOrder == 0 ? left.order.compareTo(right.order) : stageOrder;
-      });
-    final tabBlocks = stageBlocks
-        .where((block) => block.tab == location.tab)
-        .toList();
-    final blocks = location.section == null
-        ? tabBlocks
-        : tabBlocks
-              .where((block) => block.section == location.section)
-              .toList();
-    _anchorScheduler.schedule(
-      anchor: location.anchor,
-      anchorKeys: _anchorKeys,
-      fieldAnchorKeys: _scope.navigationTargets,
-      isMounted: () => mounted,
-    );
-
-    return ProductDetailsPageBody(
-      summary: summary,
-      previewScopeBuilder: widget.previewScopeBuilder,
-      previewColumnBuilder: widget.previewColumnBuilder,
-      location: location,
-      stage: stage,
-      blocks: blocks,
-      stageBlocks: stageBlocks,
-      scope: _scope,
-      coordinator: _coordinator,
-      runtime: _runtime,
-      anchorKeys: _anchorKeys,
-      onNavigate: (value) =>
-          ProductDetailsNavigationMapper.navigate(context, value),
-      onSave: _coordinator.save,
-      onDiscard: _coordinator.discard,
-      onReloadConflict: _reloadAfterConflict,
-      onNavigateToIssue: (key) =>
-          ProductDetailsNavigationMapper.navigate(
-            context,
-            ProductDetailsNavigationMapper.locationForIssue(key),
-          ),
-    );
-  }
+  Widget _buildPage(BuildContext context, ProductHeaderSummary summary) =>
+      ProductDetailsPageBuilder.build(
+        context: context,
+        summary: summary,
+        previewScopeBuilder: widget.previewScopeBuilder,
+        previewColumnBuilder: widget.previewColumnBuilder,
+        scope: _scope,
+        coordinator: _coordinator,
+        runtime: _runtime,
+        anchorKeys: _anchorKeys,
+        anchorScheduler: _anchorScheduler,
+        isMounted: () => mounted,
+        onReloadConflict: _reloadAfterConflict,
+      );
 }

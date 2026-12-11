@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/use_cases/get_product_review_use_case.dart';
@@ -13,10 +14,11 @@ sealed class ProductReviewState extends Equatable {
 }
 class ProductReviewLoading extends ProductReviewState { const ProductReviewLoading(); }
 class ProductReviewLoaded extends ProductReviewState {
-  const ProductReviewLoaded(this.snapshot);
+  const ProductReviewLoaded(this.snapshot, {this.notice});
   final ProductReviewSnapshot snapshot;
+  final Failure? notice;
   @override
-  List<Object?> get props => [snapshot];
+  List<Object?> get props => [snapshot, notice];
 }
 class ProductReviewError extends ProductReviewState {
   const ProductReviewError(this.failure);
@@ -57,7 +59,21 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
     try {
       final result = await _changeStatus(productId: _productId, expectedStatus: snapshot.status, action: action);
       if (isClosed) return;
-      result.fold((failure) => emit(ProductReviewError(failure)), (next) => emit(ProductReviewLoaded(next)));
+      await result.fold<Future<void>>(
+        (failure) async {
+          if (failure.messageKey == ErpErrorKeys.requiredAttributesMissing) {
+            final refreshed = await _getReview(_productId);
+            if (isClosed) return;
+            refreshed.fold(
+              (_) => emit(ProductReviewError(failure)),
+              (next) => emit(ProductReviewLoaded(next, notice: failure)),
+            );
+            return;
+          }
+          emit(ProductReviewError(failure));
+        },
+        (next) async => emit(ProductReviewLoaded(next)),
+      );
     } finally {
       _processing = false;
     }

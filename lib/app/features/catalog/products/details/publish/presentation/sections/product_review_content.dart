@@ -33,7 +33,7 @@ class ProductReviewContent extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AppText(ProductPublishKeys.reviewLoadFailed),
+            AppText(state.failure.messageKey),
             context.ui.spacing.gap(AppSpacing.smMd, axis: Axis.vertical),
             AppButton(
               ProductPublishKeys.retry,
@@ -55,6 +55,7 @@ class ProductReviewContent extends StatelessWidget {
         _ => null,
       };
       final processing = action != null;
+      final notice = state is ProductReviewLoaded ? state.notice : null;
       final dirty = coordinatorState.dirtyCount > 0;
       final statusPresentation = ProductReviewLabels.status(snapshot.status);
       final completed = snapshot.steps.where((step) => step.isComplete).length;
@@ -142,6 +143,10 @@ class ProductReviewContent extends StatelessWidget {
               ],
             ),
           ),
+          if (notice != null) ...[
+            AppText(notice.messageKey, color: context.ui.theme.colors.error),
+            context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+          ],
           ProductReviewSnapshotSections(
             snapshot: snapshot,
             scope: scope,

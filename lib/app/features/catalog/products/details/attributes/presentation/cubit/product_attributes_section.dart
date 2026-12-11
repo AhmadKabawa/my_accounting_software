@@ -1,10 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/attribute_value_models.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/entities/product_attributes_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
@@ -12,16 +10,23 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 class ProductAttributesSection extends ChangeNotifier
     implements ProductSection, ProductAttributeTypeImpactSource {
-  ProductAttributesSection({required this.productId, required this.api});
+  ProductAttributesSection({
+    required this.productId,
+    required ProductAttributesRepository repository,
+  }) : _repository = repository;
 
   final int productId;
-  final IApiClient api;
+  final ProductAttributesRepository _repository;
   bool loading = true;
   bool failed = false;
   int? productTypeId;
   List<AttributeDefinition> definitions = const [];
   Map<int, Object?> values = const {};
   Map<int, List<AttributeOption>> options = const {};
+  List<ProductOptionSetDefinition> optionSets = const [];
+  List<ProductOptionValue> optionValues = const [];
+  List<ProductOptionValue> _baselineOptionValues = const [];
+  List<ProductOptionValue>? _submittedOptionValues;
   Map<int, Object?> _baseline = const {};
   Map<int, Object?>? _submittedValues;
   Future<void>? _loadFuture;
@@ -38,11 +43,39 @@ class ProductAttributesSection extends ChangeNotifier
   Set<int> get currentAttributeIdsForImpact => values.keys.toSet();
 
   @override
+  Set<int> get currentOptionSetIdsForImpact => {
+    for (final value in optionValues) value.optionSetId,
+  };
+
+  @override
   ProductSectionKey get sectionKey => ProductSectionKey.attributes;
+
+  bool get _optionValuesChanged =>
+      !_sameOptionValues(optionValues, _baselineOptionValues);
+
+  bool _sameOptionValues(
+    List<ProductOptionValue> left,
+    List<ProductOptionValue> right,
+  ) {
+    if (left.length != right.length) return false;
+    final a = [...left]..sort(_compareOptionValues);
+    final b = [...right]..sort(_compareOptionValues);
+    for (var index = 0; index < a.length; index++) {
+      if (a[index] != b[index]) return false;
+    }
+    return true;
+  }
+
+  int _compareOptionValues(ProductOptionValue a, ProductOptionValue b) {
+    final set = a.optionSetId.compareTo(b.optionSetId);
+    if (set != 0) return set;
+    final order = a.sortOrder.compareTo(b.sortOrder);
+    return order != 0 ? order : a.optionId.compareTo(b.optionId);
+  }
 
   @override
   bool get isDirty {
-    if (_typeChanged) return true;
+    if (_typeChanged || _optionValuesChanged) return true;
     if (_baseline.isEmpty && values.isEmpty) return false;
     if (_baseline.length != values.length) return true;
     for (final entry in values.entries) {
@@ -59,6 +92,21 @@ class ProductAttributesSection extends ChangeNotifier
     final keys = {..._baseline.keys, ...values.keys};
     for (final key in keys) {
       if (!_sameValue(key, _baseline[key], values[key])) count++;
+    }
+    if (_optionValuesChanged) {
+      final setIds = {
+        for (final value in _baselineOptionValues) value.optionSetId,
+        for (final value in optionValues) value.optionSetId,
+      };
+      for (final setId in setIds) {
+        final before = _baselineOptionValues
+            .where((value) => value.optionSetId == setId)
+            .toList();
+        final after = optionValues
+            .where((value) => value.optionSetId == setId)
+            .toList();
+        if (!_sameOptionValues(before, after)) count++;
+      }
     }
     return count;
   }
@@ -97,6 +145,9 @@ class ProductAttributesSection extends ChangeNotifier
       definitions = const [];
       values = const {};
       options = const {};
+      optionSets = const [];
+      optionValues = const [];
+      _baselineOptionValues = const [];
       _baseline = const {};
       notifyListeners();
       return;
@@ -105,181 +156,62 @@ class ProductAttributesSection extends ChangeNotifier
     definitions = const [];
     values = const {};
     options = const {};
+    optionSets = const [];
+    optionValues = const [];
+    _baselineOptionValues = const [];
     _baseline = const {};
     notifyListeners();
-    final definitionsResult = await api.get<List<AttributeDefinition>>(
-      const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
-      queryParameters: {
-        'select': '*',
-        'product_type_id': 'eq.$typeId',
-        'is_active': 'eq.true',
-        'order': 'sort_order.asc,item_id.asc',
-      },
-      fromJsonList: (rows) => rows
-          .map((row) {
-            final map = row as Map<String, dynamic>;
-            final id = int.tryParse('${map['item_id']}') ?? 0;
-            return AttributeDefinition(
-              id: id,
-              name: '${map['name'] ?? ''}',
-              code: '${map['code'] ?? ''}',
-              dataType: '${map['data_type'] ?? 'text'}',
-              isRequired: map['is_required'] == true,
-              optionSetId: int.tryParse('${map['option_set_id']}'),
-            );
-          })
-          .where((item) => item.id > 0)
-          .toList(growable: false),
-      requiresAuth: true,
-    );
 
-    final valuesResult = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/v_product_attributes'),
-      queryParameters: {'select': '*', 'product_id': 'eq.$productId'},
-      fromJsonList: (rows) => rows
-          .map((row) => row as Map<String, dynamic>)
-          .toList(growable: false),
-      requiresAuth: true,
+    final result = await _repository.load(
+      productId: productId,
+      productTypeId: typeId,
     );
-    definitionsResult.when(
-      success: (loaded) => definitions = loaded,
-      failure: (_) => failed = true,
-    );
-    if (failed) {
-      loading = false;
-      notifyListeners();
-      return;
-    }
-
-    final definitionsById = {
-      for (final definition in definitions) definition.id: definition,
-    };
-    final loadedValues = <int, Object?>{};
-    valuesResult.when(
-      success: (rows) {
-        for (final row in rows) {
-          if (row['kind'] != 'attribute') continue;
-          final id = int.tryParse('${row['item_id']}');
-          final definition = id == null ? null : definitionsById[id];
-          if (id == null || definition == null) continue;
-          final optionId = int.tryParse('${row['option_id']}');
-          if (optionId != null) {
-            loadedValues[id] = optionId;
-            continue;
-          }
-
-          final rawValue = row['display_value'] ?? row['value'];
-          if (rawValue == null) continue;
+    result.fold(
+      (_) => failed = true,
+      (data) {
+        definitions = data.definitions;
+        options = data.attributeOptions;
+        optionSets = data.optionSets;
+        optionValues = data.optionValues;
+        final definitionsById = {
+          for (final definition in definitions) definition.id: definition,
+        };
+        final loadedValues = <int, Object?>{};
+        for (final entry in data.attributeValues.entries) {
+          final definition = definitionsById[entry.key];
+          final rawValue = entry.value;
+          if (definition == null || rawValue == null) continue;
           try {
-            loadedValues[id] = _decodeStoredValue(definition, rawValue);
+            loadedValues[entry.key] = _decodeStoredValue(
+              definition,
+              rawValue,
+            );
           } on FormatException {
-            // Do not allow an unparseable stored value to be silently
-            // converted to a different value when the user saves the form.
             failed = true;
             break;
           }
         }
+        if (!failed) {
+          values = loadedValues;
+          _baseline = Map<int, Object?>.from(loadedValues);
+          _baselineOptionValues = List.unmodifiable(optionValues);
+        }
       },
-      failure: (_) => failed = true,
     );
-    if (failed) {
-      loading = false;
-      notifyListeners();
-      return;
-    }
-
-    values = loadedValues;
-    _baseline = Map<int, Object?>.from(loadedValues);
-    final optionSetIds = {
-      for (final definition in definitions)
-        if (definition.dataType == 'option' && definition.optionSetId != null)
-          definition.optionSetId!,
-    };
-    final nextOptions = <int, List<AttributeOption>>{};
-    if (optionSetIds.isNotEmpty) {
-      final result = await api.get<List<Map<String, dynamic>>>(
-        const AppEndpoint('/rest/v1/options'),
-        queryParameters: {
-          'select': 'id,name,option_set_id',
-          'option_set_id': 'in.(${optionSetIds.join(',')})',
-          'is_active': 'eq.true',
-          'order': 'sort_order.asc,name.asc',
-        },
-        fromJsonList: (rows) => rows
-            .map((row) => row as Map<String, dynamic>)
-            .toList(growable: false),
-        requiresAuth: true,
-      );
-      result.when(
-        success: (rows) {
-          for (final row in rows) {
-            final optionSetId = int.tryParse('${row['option_set_id']}');
-            final optionId = int.tryParse('${row['id']}');
-            if (optionSetId == null ||
-                optionId == null ||
-                !optionSetIds.contains(optionSetId)) {
-              continue;
-            }
-            nextOptions.putIfAbsent(optionSetId, () => []).add(
-              AttributeOption(
-                id: optionId,
-                name: '${row['name'] ?? ''}',
-              ),
-            );
-          }
-        },
-        failure: (_) => failed = true,
-      );
-    }
-    options = nextOptions;
     loading = false;
     notifyListeners();
   }
 
   Future<int?> countValuesRemovedByTypeChange(int nextProductTypeId) async {
-    final results = await Future.wait([
-      api.get<List<int>>(
-        const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
-        queryParameters: {
-          'select': 'item_id',
-          'product_type_id': 'eq.$nextProductTypeId',
-          'kind': 'eq.attribute',
-          'is_active': 'eq.true',
-        },
-        fromJsonList: (rows) => rows
-            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
-            .where((id) => id > 0)
-            .toList(growable: false),
-        requiresAuth: true,
-      ),
-      api.get<List<int>>(
-        const AppEndpoint('/rest/v1/v_product_attributes'),
-        queryParameters: {
-          'select': 'item_id',
-          'product_id': 'eq.$productId',
-          'kind': 'eq.attribute',
-        },
-        fromJsonList: (rows) => rows
-            .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
-            .where((id) => id > 0)
-            .toList(growable: false),
-        requiresAuth: true,
-      ),
-    ]);
-    List<int>? allowedIds;
-    List<int>? persistedIds;
-    results[0].when(
-      success: (ids) => allowedIds = ids,
-      failure: (_) => allowedIds = null,
+    final result = await _repository.countValuesRemovedByTypeChange(
+      productId: productId,
+      nextProductTypeId: nextProductTypeId,
+      currentAttributeIds: values.keys.toSet(),
+      currentOptionSetIds: {
+        for (final value in optionValues) value.optionSetId,
+      },
     );
-    results[1].when(
-      success: (ids) => persistedIds = ids,
-      failure: (_) => persistedIds = null,
-    );
-    if (allowedIds == null || persistedIds == null) return null;
-    final currentIds = {...persistedIds!, ...values.keys};
-    final retainedIds = values.keys.where(allowedIds!.contains).toSet();
-    return currentIds.difference(retainedIds).length;
+    return result.fold((_) => null, (count) => count);
   }
 
   num? _parseNumber(Object value) {
@@ -351,6 +283,38 @@ class ProductAttributesSection extends ChangeNotifier
     notifyListeners();
   }
 
+  void updateOptionSet(int optionSetId, List<int> optionIds) {
+    final definition = optionSets.where((item) => item.id == optionSetId);
+    if (definition.isEmpty) return;
+    final uniqueIds = optionIds.toSet().toList(growable: false);
+    final selected = definition.first.selectionType == 'single'
+        ? uniqueIds.take(1).toList(growable: false)
+        : uniqueIds;
+    final next = optionValues
+        .where((value) => value.optionSetId != optionSetId)
+        .toList();
+    for (var index = 0; index < selected.length; index++) {
+      next.add(
+        ProductOptionValue(
+          optionSetId: optionSetId,
+          optionId: selected[index],
+          sortOrder: index,
+        ),
+      );
+    }
+    next.sort(_compareOptionValues);
+    optionValues = List.unmodifiable(next);
+    notifyListeners();
+  }
+
+  List<int> selectedOptionIds(int optionSetId) {
+    final selected = optionValues
+        .where((value) => value.optionSetId == optionSetId)
+        .toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return selected.map((value) => value.optionId).toList(growable: false);
+  }
+
   @override
   List<SectionIssue> validate() {
     final issues = <SectionIssue>[];
@@ -414,12 +378,28 @@ class ProductAttributesSection extends ChangeNotifier
         }
       }
     }
+    for (final definition in optionSets) {
+      if (definition.isRequired &&
+          !optionValues.any((value) => value.optionSetId == definition.id)) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: 'option_set:${definition.id}',
+            messageKey: ProductAttributesKeys.requiredValue,
+          ),
+        );
+      }
+    }
     return issues;
   }
 
   @override
   Map<String, Object?> buildPayload() {
+    if (loading || failed) {
+      throw StateError('Cannot save attributes while source data is unavailable.');
+    }
     _submittedValues = Map<int, Object?>.from(values);
+    _submittedOptionValues = List.unmodifiable(optionValues);
     final attributes = <Map<String, Object?>>[];
     for (final definition in definitions) {
       final value = values[definition.id];
@@ -448,10 +428,18 @@ class ProductAttributesSection extends ChangeNotifier
       }
       if (entry.length > 1) attributes.add(entry);
     }
-    // product_option_values is a separate product-level relation managed by
-    // its own workflow. Sending a derived list invokes the backend's
-    // full-replacement contract and can delete values this section never loaded.
-    return {'attributes': attributes};
+    final payload = <String, Object?>{'attributes': attributes};
+    if (_optionValuesChanged) {
+      payload['option_values'] = [
+        for (final value in optionValues)
+          {
+            'option_set_id': value.optionSetId,
+            'option_id': value.optionId,
+            'sort_order': value.sortOrder,
+          },
+      ];
+    }
+    return payload;
   }
 
   @override
@@ -460,16 +448,20 @@ class ProductAttributesSection extends ChangeNotifier
     required Map<String, Object?> submittedPayload,
   }) {
     _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _baselineOptionValues = List.unmodifiable(_submittedOptionValues ?? optionValues);
     _baselineProductTypeId = productTypeId;
     _typeChanged = false;
     _submittedValues = null;
+    _submittedOptionValues = null;
     notifyListeners();
   }
 
   @override
   void discard() {
     _submittedValues = null;
+    _submittedOptionValues = null;
     values = Map<int, Object?>.from(_baseline);
+    optionValues = List.unmodifiable(_baselineOptionValues);
     _typeChanged = false;
     notifyListeners();
   }

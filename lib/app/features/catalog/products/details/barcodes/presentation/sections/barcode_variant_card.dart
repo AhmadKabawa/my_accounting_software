@@ -53,6 +53,12 @@ class BarcodeVariantCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText.raw(variant.sku, type: AppTextType.titleSmall),
+          if (!variant.isActive)
+            const AppBadge(
+              label: ProductBarcodesKeys.inactiveVariant,
+              tone: AppBadgeTone.warning,
+              size: AppBadgeSize.small,
+            ),
           SizedBox(height: context.ui.spacing.xs),
           for (final entry in entries) _entry(context, entry),
           if (entries.isEmpty) const AppText(ProductBarcodesKeys.noBarcodes),

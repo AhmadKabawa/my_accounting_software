@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/data/datasources/product_attributes_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/data/repositories/product_attributes_repository_impl.dart';
+
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -8,12 +11,195 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
+  test('loads product option sets and sends a complete replacement on change', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'kind': 'option_set',
+          'item_id': 7,
+          'option_set_id': 7,
+          'name': 'Fabric',
+          'is_required': true,
+          'sort_order': 1,
+        },
+        {
+          'kind': 'option_set',
+          'item_id': 8,
+          'option_set_id': 8,
+          'name': 'Care',
+          'is_required': false,
+          'sort_order': 2,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [],
+      '/rest/v1/product_option_values': [
+        {'option_set_id': 7, 'option_id': 71, 'sort_order': 0},
+        {'option_set_id': 8, 'option_id': 81, 'sort_order': 0},
+      ],
+      '/rest/v1/option_sets': [
+        {'id': 7, 'name': 'Fabric', 'selection_type': 'single', 'is_active': true},
+        {'id': 8, 'name': 'Care', 'selection_type': 'multiple', 'is_active': true},
+      ],
+      '/rest/v1/options': [
+        {'id': 71, 'name': 'Cotton', 'option_set_id': 7, 'sort_order': 0, 'is_active': true},
+        {'id': 72, 'name': 'Silk', 'option_set_id': 7, 'sort_order': 1, 'is_active': true},
+        {'id': 81, 'name': 'Wash', 'option_set_id': 8, 'sort_order': 0, 'is_active': true},
+        {'id': 82, 'name': 'Iron', 'option_set_id': 8, 'sort_order': 1, 'is_active': true},
+        {'id': 83, 'name': 'Inactive saved option', 'option_set_id': 8, 'sort_order': 2, 'is_active': false},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
+
+    await section.load(4);
+
+    expect(section.failed, isFalse);
+    expect(section.optionSets.map((set) => set.selectionType), ['single', 'multiple']);
+    expect(section.optionSets.last.options.map((option) => option.id), [81, 82, 83]);
+    expect(section.selectedOptionIds(7), [71]);
+    expect(section.selectedOptionIds(8), [81]);
+    expect(section.isDirty, isFalse);
+    expect(section.buildPayload().containsKey('option_values'), isFalse);
+
+    section.updateOptionSet(8, [81, 82]);
+    expect(section.isDirty, isTrue);
+    expect(section.buildPayload()['option_values'], [
+      {'option_set_id': 7, 'option_id': 71, 'sort_order': 0},
+      {'option_set_id': 8, 'option_id': 81, 'sort_order': 0},
+      {'option_set_id': 8, 'option_id': 82, 'sort_order': 1},
+    ]);
+
+    section.updateOptionSet(7, [71, 72]);
+    expect(section.selectedOptionIds(7), [71]);
+    section.updateOptionSet(7, []);
+    expect(
+      section.validate().any((issue) => issue.fieldKey == 'option_set:7'),
+      isTrue,
+    );
+  });
+
+
+  test('type-change impact count ignores option-set rows with colliding IDs', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'kind': 'attribute',
+          'item_id': 12,
+          'name': 'Fit',
+          'code': 'fit',
+          'data_type': 'text',
+          'is_required': false,
+        },
+        {
+          'kind': 'option_set',
+          'item_id': 11,
+          'name': 'Fabric choices',
+          'code': 'fabric_choices',
+          'data_type': 'text',
+          'is_required': true,
+          'option_set_id': 11,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+        {'kind': 'option_set', 'item_id': 11, 'display_value': 'not an attribute'},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
+    await section.load(4);
+
+    api.responses['/rest/v1/v_product_type_attribute_defs'] = [
+      {
+        'kind': 'attribute',
+        'item_id': 12,
+        'name': 'Fit',
+        'code': 'fit',
+        'data_type': 'text',
+        'is_required': false,
+      },
+      {
+        'kind': 'option_set',
+        'item_id': 11,
+        'name': 'Fabric choices',
+        'code': 'fabric_choices',
+        'data_type': 'text',
+        'is_required': true,
+        'option_set_id': 11,
+      },
+    ];
+
+    expect(await section.countValuesRemovedByTypeChange(5), 1);
+    final definitionRequest = api.requests
+        .where((request) => request.path == '/rest/v1/v_product_type_attribute_defs')
+        .last;
+    expect(definitionRequest.query['select'], 'item_id,kind,option_set_id');
+    final valueRequest = api.requests
+        .where((request) => request.path == '/rest/v1/v_product_attributes')
+        .last;
+    expect(valueRequest.query['select'], 'item_id,kind');
+  });
+
+
+  test(
+    'separates option-set definitions from attributes even when IDs collide',
+    () async {
+      final api = _OptionSetApiClient({
+        '/rest/v1/v_product_type_attribute_defs': [
+          {
+            'kind': 'attribute',
+            'item_id': 11,
+            'name': 'Fabric',
+            'code': 'fabric',
+            'data_type': 'text',
+            'is_required': false,
+          },
+          {
+            'kind': 'option_set',
+            'item_id': 11,
+            'name': 'Fabric choices',
+            'code': 'fabric_choices',
+            'data_type': 'text',
+            'is_required': true,
+            'option_set_id': 11,
+          },
+          {
+            'item_id': 12,
+            'name': 'Season note',
+            'code': 'season_note',
+            'data_type': 'text',
+            'is_required': false,
+          },
+        ],
+        '/rest/v1/v_product_attributes': [
+          {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+          {'kind': 'option_set', 'item_id': 11, 'display_value': 'not an attribute'},
+        ],
+      });
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
+
+      await section.load(4);
+
+      expect(section.failed, isFalse);
+      expect(section.definitions.map((item) => item.id), [11, 12]);
+      expect(section.definitions.map((item) => item.name), [
+        'Fabric',
+        'Season note',
+      ]);
+      expect(section.values, {11: 'Cotton'});
+      expect(section.buildPayload()['attributes'], [
+        {'attribute_id': 11, 'value_text': 'Cotton'},
+      ]);
+    },
+  );
+
+
   test(
     'attribute section validates required values and builds typed payload',
     () {
       final section = ProductAttributesSection(
         productId: 91,
-        api: FakeCatalogApiClient(),
+        repository: ProductAttributesRepositoryImpl(
+          ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+        ),
       );
       section.definitions = const [
         AttributeDefinition(
@@ -96,7 +282,7 @@ void main() {
           },
         ],
       });
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
       await section.load(4);
 
@@ -109,11 +295,11 @@ void main() {
       expect(optionRequests.single.query['option_set_id'], 'in.(7,8)');
       expect(
         optionRequests.single.query['select'],
-        'id,name,option_set_id',
+        'id,name,option_set_id,sort_order,is_active',
       );
       expect(
         optionRequests.every(
-          (request) => request.query['is_active'] == 'eq.true',
+          (request) => !request.query.containsKey('is_active'),
         ),
         isTrue,
       );
@@ -153,7 +339,7 @@ void main() {
           },
         ],
       });
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
       await section.load(4);
 
@@ -210,7 +396,7 @@ void main() {
         {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
       ],
     });
-    final section = ProductAttributesSection(productId: 91, api: api);
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
     await section.load(4);
     expect(section.isDirty, isFalse);
 
@@ -251,7 +437,7 @@ void main() {
         {'kind': 'attribute', 'item_id': 12, 'display_value': 'Regular'},
       ],
     });
-    final section = ProductAttributesSection(productId: 91, api: api);
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
     await section.load(4);
 
     api.responses['/rest/v1/v_product_type_attribute_defs'] = [
@@ -271,7 +457,9 @@ void main() {
   test('validates JSON text and sends decoded JSON objects', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -305,7 +493,9 @@ void main() {
   test('blocks saving an invalid numeric attribute instead of sending null', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -328,7 +518,9 @@ void main() {
   test('accepts comma decimals and sends a numeric value', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -353,7 +545,9 @@ void main() {
   test('rejects ambiguous numeric separators and validates calendar dates', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -417,7 +611,7 @@ void main() {
           },
         ],
       });
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
       await section.load(4);
 
@@ -442,7 +636,7 @@ void main() {
             'display_value': 'Regular',
           },
         ];
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
       await section.load(4);
       expect(section.values, {11: 'Regular'});
 
@@ -453,7 +647,7 @@ void main() {
       expect(section.values, isEmpty);
       expect(section.options, isEmpty);
       expect(section.loading, isFalse);
-      expect(api.requests.length, 2);
+      expect(api.requests.length, 3);
     },
   );
 
@@ -472,7 +666,7 @@ void main() {
             'display_value': 'Regular',
           },
         ];
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
       await section.load(4);
       expect(section.values, {11: 'Regular'});
 
@@ -532,7 +726,7 @@ class _OptionSetApiClient extends FakeCatalogApiClient {
           .where(
             (row) =>
                 ids.contains(row['option_set_id']) &&
-                row['is_active'] == true,
+                (query['is_active'] != 'eq.true' || row['is_active'] == true),
           )
           .toList(growable: false);
     }

@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_lookup_pic
 import 'package:accounting_software/app/features/catalog/products/details/pickers/presentation/localization/pickers_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 
+@Deprecated('Use LookupPickerField or LookupSinglePickerField.')
 class LookupSinglePicker extends StatelessWidget {
   const LookupSinglePicker({
     super.key,

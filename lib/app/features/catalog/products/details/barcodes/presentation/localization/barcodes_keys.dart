@@ -38,6 +38,10 @@ enum ProductBarcodesKeys implements AppKey {
   noColorAxis(ar: 'بدون لون', en: 'No color'),
   noSizeAxis(ar: 'بدون مقاس', en: 'No size'),
   matrixFullValues(ar: 'الأرقام الكاملة للباركودات الطويلة', en: 'Full values for long barcodes'),
+  matrixView(ar: 'مصفوفة', en: 'Matrix'),
+  listView(ar: 'قائمة', en: 'List'),
+  searchVariants(ar: 'ابحث برمز SKU أو اللون أو المقاس أو الباركود', en: 'Search by SKU, color, size, or barcode'),
+  noSearchResults(ar: 'لا توجد متغيرات تطابق البحث.', en: 'No variants match your search.'),
   matrixHelp(
     ar: 'اكتب الباركود الأساسي لكل متغير في خليته، أو استخدم «تطبيق على» للتوليد. الخلايا المعطلة تركيبات لا يوجد لها متغير؛ تُدار المتغيرات من تبويب المتغيرات.',
     en: 'Type each variant\'s primary barcode in its cell, or use Apply to generate. Disabled cells are combinations without a variant; variants are managed in the Variants tab.',
@@ -60,6 +64,7 @@ enum ProductBarcodesKeys implements AppKey {
   typeCode39(ar: 'CODE 39', en: 'CODE 39'),
   noVariants(ar: 'لا توجد متغيرات لهذا المنتج بعد.', en: 'No variants exist for this product yet.'),
   noBarcodes(ar: 'لا توجد باركودات لهذا المتغير.', en: 'No barcodes exist for this variant.'),
+  inactiveVariant(ar: 'المتغير متوقف — عرض فقط', en: 'Inactive variant — read only'),
   duplicateBarcode(ar: 'هذا الباركود مستخدم بالفعل.', en: 'This barcode is already in use.'),
   duplicateInternalBarcode(
     ar: 'يوجد باركود مالك فعال لهذا المتغير بالفعل.',

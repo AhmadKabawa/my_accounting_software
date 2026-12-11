@@ -631,3 +631,14 @@
 - **الأمان النهائي:** دوال الإنشاء والحفظ والاقتراح `SECURITY INVOKER` وتحافظ على RLS. دوال العداد/المعاينة فقط `SECURITY DEFINER` مع `search_path = ''` وفحص `catalog.manage`. لا توجد صلاحيات مباشرة على جدول العداد، ولا EXECUTE على دالة prefix الداخلية. EXECUTE على next/preview ممنوح لـauthenticated/service_role كي تستدعيهما دوال invoker؛ استدعاء next مباشرة يستهلك رقماً، بينما `suggest_product_model_code` لا يحجز، والواجهة لا تستدعي next مباشرة.
 - **الترحيلات:** `20261210213950` التأسيس، `20261210214022` cast JSONB، `20261210214047` precedence، `20261210215344` إعادة SECURITY INVOKER. راجع الملفات 04–07 في `docs/backend/pending_migrations/`.
 - **الاختبارات:** `MODEL_CODE_TESTS_PASS` في معاملة ROLLBACK؛ يشمل create/save collision retry، full save B-57، NULL، وصلاحيات الأمان. جلستان متوازيتان أنشأتا رمزين متتابعين مختلفين، ثم حُذفت صفوف الاختبار. لم يُختبر REST/JWT عبر HTTP، ولم تُشغّل Flutter tests/analyze في جلسة التعديل.
+
+
+## B-63 — All-branch variant usage status RPC (request only; open)
+
+- **Observed frontend constraint:** `VariantsSectionCubit._fromRecord` currently sets `isProtected: true` for every persisted variant because the CAT-02 read contract has no authoritative usage signal. Keep this fail-closed behavior; do not infer protection from the current product view or a single warehouse.
+- **Request:** provide an RPC that, for every variant belonging to the requested product, reports only whether that variant has any movement or document reference anywhere in the company, across all branches and warehouses. The check must not be scoped to the requesting user's branch.
+- **Data minimization:** return the variant identifier and a boolean usage/protection result only. Do not expose movement quantities, balances, costs, document values, or other sensitive operational details.
+- **Security:** enforce the caller's catalog permission and RLS/security contract inside the RPC. The response must not reveal details about which document or branch caused the protection.
+- **Open contract details:** RPC name/signature, exact boolean field name, and the set of movement/document tables to include must be settled against the complete backend data model before implementation. This request does not invent a function name or SQL.
+- **Acceptance evidence:** SQL tests with activity in another branch, no activity, and multiple activity sources; REST/JWT tests for permitted and denied users; prove that response contains no quantities or costs.
+- **Scope boundary:** documentation request only. Do not implement the RPC, migration, trigger, or schema change in this CAT-02 frontend task.

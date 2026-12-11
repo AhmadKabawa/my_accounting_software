@@ -1,98 +1,22 @@
 import 'package:flutter/foundation.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
-class ProductBarcodeVariant {
-  const ProductBarcodeVariant({
-    required this.id,
-    required this.sku,
-    this.productColorId,
-    this.colorName,
-    this.sizeId,
-    this.sizeName,
-    this.isActive = true,
-  });
-
-  final int id;
-  final String sku;
-  final bool isActive;
-  final int? productColorId;
-  final String? colorName;
-  final int? sizeId;
-  final String? sizeName;
-}
-
-class ProductBarcodeEntry {
-  const ProductBarcodeEntry({
-    this.id,
-    this.tempId,
-    required this.variantId,
-    required this.barcode,
-    required this.barcodeType,
-    required this.source,
-    required this.isPrimary,
-    required this.isActive,
-    this.generateInternal = false,
-  });
-  final int? id;
-  final String? tempId;
-  final int variantId;
-  final String barcode;
-  final String barcodeType;
-  final String source;
-  final bool isPrimary;
-  final bool isActive;
-  final bool generateInternal;
-
-  ProductBarcodeEntry copyWith({
-    int? id,
-    String? barcode,
-    String? barcodeType,
-    String? source,
-    bool? isPrimary,
-    bool? isActive,
-    bool? generateInternal,
-  }) => ProductBarcodeEntry(
-    id: id ?? this.id,
-    tempId: tempId,
-    variantId: variantId,
-    barcode: barcode ?? this.barcode,
-    barcodeType: barcodeType ?? this.barcodeType,
-    source: source ?? this.source,
-    isPrimary: isPrimary ?? this.isPrimary,
-    isActive: isActive ?? this.isActive,
-    generateInternal: generateInternal ?? this.generateInternal,
-  );
-
-  Map<String, Object?> toPayload() => {
-    if (id != null) 'id': id,
-    if (tempId != null) 'temp_id': tempId,
-    'variant_id': variantId,
-    if (generateInternal)
-      'generate_internal': true
-    else
-      'barcode': barcode.trim(),
-    'barcode_type': barcodeType,
-    'source': source,
-    'is_primary': isPrimary,
-    'is_active': isActive,
-  };
-}
+export 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart' show ProductBarcodeVariant, ProductBarcodeEntry;
 
 class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   ProductBarcodesSection({
     required this.productId,
-    required this.api,
+    required ProductBarcodesRepository repository,
     ProductPreviewHub? previewHub,
-  }) : _previewHub = previewHub;
+  }) : _repository = repository, _previewHub = previewHub;
 
   final int productId;
-  final IApiClient api;
+  final ProductBarcodesRepository _repository;
   final ProductPreviewHub? _previewHub;
 
   @override
@@ -144,69 +68,20 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     loading = true;
     failed = false;
     notifyListeners();
-    final variantsResult = await api.get<List<ProductBarcodeVariant>>(
-      const AppEndpoint('/rest/v1/v_variant_attributes'),
-      queryParameters: {
-        'select':
-            'variant_id,sku,is_active,product_color_id,color_name,size_id,size_name',
-        'product_id': 'eq.$productId',
-        'order': 'variant_id.asc',
+    final result = await _repository.load(productId);
+    result.fold(
+      (_) {
+        failed = true;
+        variants = const [];
+        entries = const [];
+        _baseline = const [];
       },
-      fromJsonList: (rows) => rows.map((row) {
-        final map = row as Map<String, dynamic>;
-        return ProductBarcodeVariant(
-          id: _asInt(map['variant_id']) ?? 0,
-          sku: '${map['sku'] ?? ''}',
-          productColorId: _asInt(map['product_color_id']),
-          colorName: map['color_name']?.toString(),
-          sizeId: _asInt(map['size_id']),
-          sizeName: map['size_name']?.toString(),
-          isActive: map['is_active'] != false,
-        );
-      }).where((item) => item.id > 0 && item.isActive).toList(growable: false),
-      requiresAuth: true,
-    );
-    List<ProductBarcodeVariant> loadedVariants = const [];
-    variantsResult.when(
-      success: (value) => loadedVariants = value,
-      failure: (_) => failed = true,
-    );
-    if (failed || loadedVariants.isEmpty) {
-      variants = loadedVariants;
-      entries = const [];
-      _baseline = const [];
-      loading = false;
-      notifyListeners();
-      return;
-    }
-    final variantIds = loadedVariants.map((item) => item.id).toList();
-    final barcodeResult = await api.get<List<ProductBarcodeEntry>>(
-      const AppEndpoint('/rest/v1/barcodes'),
-      queryParameters: {
-        'select': 'id,variant_id,barcode,barcode_type,source,is_primary,is_active',
-        'variant_id': 'in.(${variantIds.join(',')})',
-        'order': 'variant_id.asc,id.asc',
+      (data) {
+        variants = data.variants;
+        entries = data.entries;
+        _baseline = List.unmodifiable(entries);
       },
-      fromJsonList: (rows) => rows.map((row) {
-        final map = row as Map<String, dynamic>;
-        return ProductBarcodeEntry(
-          id: _asInt(map['id']),
-          variantId: _asInt(map['variant_id']) ?? 0,
-          barcode: '${map['barcode'] ?? ''}',
-          barcodeType: '${map['barcode_type'] ?? 'EAN13'}',
-          source: '${map['source'] ?? 'factory'}',
-          isPrimary: map['is_primary'] == true,
-          isActive: map['is_active'] == true,
-        );
-      }).toList(growable: false),
-      requiresAuth: true,
     );
-    barcodeResult.when(
-      success: (value) => entries = value,
-      failure: (_) => failed = true,
-    );
-    variants = loadedVariants;
-    _baseline = List.unmodifiable(entries);
     loading = false;
     notifyListeners();
   }
@@ -265,7 +140,9 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final index = entries.indexWhere(
       (item) => id != null ? item.id == id : item.tempId == tempId,
     );
-    if (index < 0 || !entries[index].isActive) return false;
+    if (index < 0 ||
+        !entries[index].isActive ||
+        !_hasVariant(entries[index].variantId)) return false;
     final target = entries[index];
     entries = [
       for (final entry in entries)
@@ -379,6 +256,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
 
   /// Empties the variant's primary barcode (matrix cell cleared).
   bool clearPrimaryBarcode(int variantId) {
+    if (!_hasVariant(variantId)) return false;
     if (primaryOf(variantId) == null) return true;
     entries = _leavePrimary(variantId, retire: true, retireInternal: true);
     notifyListeners();
@@ -388,6 +266,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   /// Makes the variant's owner (internal) barcode its primary one: promotes
   /// the active owner barcode, or requests a new one at save time.
   bool useInternalAsPrimary(int variantId) {
+    if (!_hasVariant(variantId)) return false;
     for (final entry in entries) {
       if (entry.variantId == variantId &&
           entry.isActive &&
@@ -440,6 +319,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     );
     if (index < 0) return false;
     final entry = entries[index];
+    if (!_hasVariant(entry.variantId)) return false;
     final submittedInFlight = _submittedEntries?.any(
           (submitted) => submitted.tempId == entry.tempId,
         ) ??
@@ -461,6 +341,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final seen = <String>{};
     final activeInternal = <int>{};
     for (final entry in entries) {
+      if (!_hasVariant(entry.variantId)) continue;
       if (!entry.generateInternal && entry.barcode.trim().isNotEmpty &&
           !seen.add(entry.barcode.trim())) {
         issues.add(SectionIssue(
@@ -498,7 +379,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     return {
       'barcodes': [
         for (final entry in entries)
-          if (!_sameEntry(entry, baselineByKey[_entryKey(entry)]))
+          if (_hasVariant(entry.variantId) && !_sameEntry(entry, baselineByKey[_entryKey(entry)]))
             entry.toPayload(),
       ],
     };
@@ -532,7 +413,10 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     notifyListeners();
   }
 
-  bool _hasVariant(int id) => variants.any((item) => item.id == id);
+  bool _hasVariant(int id) => variants.any((item) => item.id == id && item.isActive);
+
+  List<ProductBarcodeVariant> get activeVariants =>
+      variants.where((item) => item.isActive).toList(growable: false);
   String _tempId() => 'barcode-$productId-${++_nextTempId}';
 
   ProductBarcodeEntry _applySaveResult(
@@ -585,6 +469,4 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         left.generateInternal == right.generateInternal;
   }
 
-  int? _asInt(Object? value) =>
-      value is int ? value : int.tryParse(value?.toString() ?? '');
 }

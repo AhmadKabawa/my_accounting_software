@@ -30,6 +30,9 @@ class ScreenHelper {
   /// Check if landscape
   bool get isLandscape => orientation == AppOrientation.landscape;
 
+  /// Maximum content width for page layouts, resolved by the central breakpoints.
+  double get maxContentWidth => ScreenEngine.maxContentWidth(context);
+
   /// Screen width
   double width({double rate = 1}) =>
       ScreenEngine.screenWidth(context, rate: rate);
