@@ -63,7 +63,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
  ],
  breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:ExchangeRatesKeys.title)]),
  capabilities:const CrudCapabilities(showAddAction:false,showRowActions:false,duplicate:false,bulkSelection:false),
- flows:CrudFlowsConfig<ExchangeRate,ExchangeRatesListCubit>(showEditor:(context,{item,duplicate=false})=>showExchangeRateEditor(context),onSaved:(c,{required isNew})=>c.onSaved(),itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',labels:_labels,activate:(c,r)=>c.approve(r),deactivate:(c,r)=>c.stop(r),isActive:(r)=>r.isApproved),
+ flows:CrudFlowsConfig<ExchangeRate,ExchangeRatesListCubit>(showEditor:(context,{item,duplicate=false})=>showExchangeRateEditor(context),onSaved:(c,{required isNew})=>c.onSaved(),itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',labels:_labels),
  extraToolbarActions:(slot){final access=slot.context.read<AccessCubit>();if(!access.can(Permissions.fxRates.manage)&&!access.can(Permissions.fxRates.manual))return const [];return [AppButton(ExchangeRatesKeys.add,icon:AppIcons.add,onPressed:()=>showExchangeRateEditor(slot.context))];},
  headerExtras:(slot)=>const [LatestRatesSummary()],
  onMutated:(context)=>context.read<LatestRatesCubit>().load(),

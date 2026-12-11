@@ -16,7 +16,7 @@ class CurrenciesRepositoryImpl implements CurrenciesRepository {
  const CurrenciesRepositoryImpl(this._remote); final CurrenciesRemoteDataSource _remote;
  @override Future<Either<Failure,PagedResult<Currency>>> getCurrencies(CurrencyListQuery q) async {
   final r=await _remote.getCurrencies(q);
-  return r.when(success:(p)=>Right(PagedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount)),failure:(e)=>Left(ExceptionMapper.map(e)));
+  return r.when(success:(p)=>Right(PagedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount)),failure:(e)=>Left(_failure(e)));
  }
  @override Future<Either<Failure,Currency>> createCurrency(CurrencyDraft d) async=>_mapCurrency(await _remote.createCurrency(d));
  @override Future<Either<Failure,Currency>> updateCurrency(int id,CurrencyDraft d) async=>_mapCurrency(await _remote.updateCurrency(id,d));
@@ -37,6 +37,10 @@ class CurrenciesRepositoryImpl implements CurrenciesRepository {
  Failure _failure(AppException e){
   if(e is ApiException&&e.errorCode=='23505')return const CurrencyDuplicateFailure();
   if(e is ApiException&&e.errorCode=='23503')return const CurrencyCountryReferenceFailure();
+  if(e is ApiException&&e.errorCode=='23514'){
+   if(e.message.contains('Currency is used by an active price list'))return const CurrencyInUseFailure();
+   if(e.message.contains('Base currency cannot be deactivated'))return const CurrencyBaseCannotDeactivateFailure();
+  }
   return ExceptionMapper.map(e);
  }
 }
