@@ -126,6 +126,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     );
     if (draft.isActive && !_conflictAcknowledged) {
       final conflict = await widget.repository.hasActiveRuleConflict(excludingId: widget.item?.id, draft: draft);
+      if (!mounted) return;
       final hasConflict = conflict.fold((_) => null, (value) => value);
       if (hasConflict == null) {
         setState(() => _errors['priority'] = PricingKeys.conflictCheckFailed.tr(context: context));
