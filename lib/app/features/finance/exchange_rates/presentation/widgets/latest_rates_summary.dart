@@ -12,6 +12,7 @@ class LatestRatesSummary extends StatelessWidget {
  const LatestRatesSummary({super.key});
  @override Widget build(BuildContext context)=>BlocBuilder<LatestRatesCubit,LatestRatesState>(builder:(context,state){
   if(state.loading&&state.items.isEmpty)return const LinearProgressIndicator();
+  if(state.failure!=null)return AppText(state.failure!.messageKey);
   if(state.items.isEmpty)return AppText(ExchangeRatesKeys.noLatest);
   final currencies=context.watch<CurrencyOptionsCubit>().state;
   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
