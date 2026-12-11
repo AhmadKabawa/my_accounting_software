@@ -58,6 +58,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
       final allowed = check.fold((_) => false, (v) => v);
       if (!allowed) { if (mounted) setState(() => _errors['currency'] = PricingKeys.currencyInUse.tr(context: context)); return; }
     }
+    if (!mounted) return;
     await context.read<PriceListFormCubit>().save(
       id: widget.item?.id,
       draft: PriceListDraft(name: _fields['name'].text, code: _fields['code'].text,
