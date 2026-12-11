@@ -38,6 +38,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
     statusColumn: CrudStatusColumnConfig<PriceList>(
       labelKey: PricingKeys.status,
       isActive: (row) => row.isActive,
+      canToggleStatus: (row) => !row.isDefault,
       badgeBuilder: (_, row) => AppStatusBadge(
         isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
     ),
