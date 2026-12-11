@@ -247,5 +247,4 @@ class _VariantsContentState extends State<_VariantsContent> {
     );
   }
 
-
 }
