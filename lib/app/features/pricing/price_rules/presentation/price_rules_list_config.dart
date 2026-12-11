@@ -101,15 +101,6 @@ get priceRulesListConfig => CrudListConfig(
   dataSection: buildPriceRulesDataSection,
 );
 
-AppKey _scopeLabel(PricingScopeType v) => switch (v) {
-  PricingScopeType.all => PricingKeys.allScope,
-  PricingScopeType.productType => PricingKeys.productType,
-  PricingScopeType.category => PricingKeys.category,
-  PricingScopeType.brand => PricingKeys.brand,
-  PricingScopeType.product => PricingKeys.product,
-  PricingScopeType.multiple => PricingKeys.multipleScope,
-};
-
 AppKey _scopeFilterLabel(PriceRuleScopeFilter v) => switch (v) {
   PriceRuleScopeFilter.any => PricingKeys.all,
   PriceRuleScopeFilter.all => PricingKeys.allScope,

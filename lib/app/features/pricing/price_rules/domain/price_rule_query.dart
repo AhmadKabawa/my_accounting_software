@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
-import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 
 enum PriceRuleMethodFilter { all, markup, margin }
 enum PriceRuleCostBasisFilter { all, lastPurchase, average }

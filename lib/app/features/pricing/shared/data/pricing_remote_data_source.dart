@@ -187,6 +187,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final select = table == 'currencies' ? 'id,code,name,is_active' :
       table == 'price_lists' ? 'id,code,name,is_active' :
       table == 'products' ? 'id,name,model_code,is_active' : 'id,name,code,is_active';
+    final searchColumns = table == 'products' ? 'name,model_code' : 'name,code';
     return _api.get(endpoint, queryParameters: {
       'select': select, 'is_active': 'eq.true', 'order': 'name.asc',
       'limit': '100',

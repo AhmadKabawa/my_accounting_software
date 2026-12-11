@@ -1,5 +1,4 @@
 import 'package:accounting_software/app/core/error/failures/failure.dart';
-import 'package:accounting_software/app/core/error/failures/failure.dart' show ValidationFailure;
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_draft_validator.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
