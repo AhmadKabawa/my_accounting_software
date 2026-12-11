@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/entities/product_attributes_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
-import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
@@ -11,10 +10,13 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 class ProductAttributesSection extends ChangeNotifier
     implements ProductSection, ProductAttributeTypeImpactSource {
-  ProductAttributesSection({required this.productId, required this.api});
+  ProductAttributesSection({
+    required this.productId,
+    required ProductAttributesRepository repository,
+  }) : _repository = repository;
 
   final int productId;
-  final IApiClient api;
+  final ProductAttributesRepository _repository;
   bool loading = true;
   bool failed = false;
   int? productTypeId;
