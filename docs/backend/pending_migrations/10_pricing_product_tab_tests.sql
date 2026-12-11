@@ -135,4 +135,40 @@ begin
 end
 $test$;
 
+
+-- Execute as an authenticated identity with no role grants. This verifies
+-- permission denial and cost masking at the function boundary, not just ACL.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $auth_test$
+declare
+  v_list bigint;
+  v_product bigint;
+  v_denied boolean := false;
+  v_cost_visible boolean := false;
+begin
+  select id into v_list from public.price_lists where is_active order by id limit 1;
+  select id into v_product from public.products order by id limit 1;
+
+  begin
+    perform * from public.set_variants_price(array[1::bigint],coalesce(v_list,1),10);
+  exception
+    when sqlstate 'ERP16' then v_denied := true;
+    when insufficient_privilege then v_denied := true;
+  end;
+  if not v_denied then raise exception 'User without pricing.manage was not rejected'; end if;
+
+  if v_list is not null and v_product is not null then
+    select exists (
+      select 1 from public.get_product_pricing(v_product,v_list)
+       where last_purchase_cost is not null
+          or average_cost is not null
+          or profit_margin is not null
+    ) into v_cost_visible;
+    if v_cost_visible then raise exception 'Costs leaked without costs.view'; end if;
+  end if;
+end
+$auth_test$;
+reset role;
+
 rollback;
