@@ -155,6 +155,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     final snapshot = widget.fields.snapshot();
     widget.fields.clearAll();
     final undoFeature = widget.onClearAll?.call();
+    if (widget.onClearAll == null) widget.onReset?.call();
     if (!mounted) return null;
     setState(() {
       _failure = null;
