@@ -56,7 +56,12 @@ class BarcodesBlockContent extends StatelessWidget {
   final ValueChanged<int> onAdvancedVariantChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final activeVariants = section.activeVariants;
+    final inactiveVariants = section.variants
+        .where((variant) => !variant.isActive)
+        .toList(growable: false);
+    return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (hasUnsavedVariants) ...[
@@ -81,7 +86,7 @@ class BarcodesBlockContent extends StatelessWidget {
           child: AppButton(
             ProductBarcodesKeys.generateInternalForEmptyVariants,
             variant: AppButtonVariant.secondary,
-            onPressed: onGenerateInternalForEmpty,
+            onPressed: activeVariants.isEmpty ? null : onGenerateInternalForEmpty,
           ),
         ),
       ],
@@ -98,7 +103,7 @@ class BarcodesBlockContent extends StatelessWidget {
             type: AppTextType.bodySmall,
           ),
         ),
-      if (BarcodeMatrixBinding.supports(section.variants)) ...[
+      if (BarcodeMatrixBinding.supports(activeVariants)) ...[
         BarcodeMatrixPanel(
           section: section,
           readOnly: readOnly,
@@ -107,15 +112,18 @@ class BarcodesBlockContent extends StatelessWidget {
         ),
         SizedBox(height: context.ui.spacing.md),
         _advanced(context),
+        for (final variant in inactiveVariants) _card(variant, readOnly: true),
       ] else
-        for (final variant in section.variants) _card(variant),
+        for (final variant in section.variants)
+          _card(variant, readOnly: readOnly || !variant.isActive),
     ],
   );
+  }
 
-  Widget _card(ProductBarcodeVariant variant) => BarcodeVariantCard(
+  Widget _card(ProductBarcodeVariant variant, {bool? readOnly}) => BarcodeVariantCard(
     section: section,
     variant: variant,
-    readOnly: readOnly,
+    readOnly: readOnly ?? this.readOnly,
     controller: controllerFor(variant.id),
     barcodeType: barcodeTypeFor(variant.id),
     isManualType: isManualType(variant.id),
@@ -128,20 +136,20 @@ class BarcodesBlockContent extends StatelessWidget {
   );
 
   Widget _advanced(BuildContext context) {
-    final selected = section.variants.firstWhere(
+    final selected = section.activeVariants.firstWhere(
       (variant) => variant.id == advancedVariantId,
-      orElse: () => section.variants.first,
+      orElse: () => section.activeVariants.first,
     );
     return AppCollapsible(
       header: const AppText(ProductBarcodesKeys.manageUnitBarcodes),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (section.variants.length > 1)
+          if (section.activeVariants.length > 1)
             AppChipSelect<int>(
               multiple: false,
               options: [
-                for (final variant in section.variants)
+                for (final variant in section.activeVariants)
                   AppChipOption(value: variant.id, label: variant.sku),
               ],
               selected: {selected.id},
