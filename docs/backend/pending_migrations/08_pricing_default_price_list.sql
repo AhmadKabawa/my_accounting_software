@@ -40,6 +40,19 @@ security invoker
 set search_path to 'public', 'pg_temp'
 as $function$
 begin
+  if tg_op = 'INSERT' then
+    if new.is_default is true and new.is_active is false then
+      raise exception 'An inactive price list cannot be inserted as the default'
+        using errcode = '23514', constraint = 'price_list_default_must_be_active';
+    end if;
+    return new;
+  end if;
+
+  if new.is_default is true and new.is_active is false then
+    raise exception 'An inactive price list cannot be the default'
+      using errcode = '23514', constraint = 'price_list_default_must_be_active';
+  end if;
+
   if new.currency_id is distinct from old.currency_id then
     perform 1 from public.price_lists where id = old.id for update;
     if exists (select 1 from public.variant_prices where price_list_id = old.id)
@@ -57,9 +70,14 @@ begin
 end
 $function$;
 
+drop trigger if exists trg_guard_price_list_insert on public.price_lists;
+create trigger trg_guard_price_list_insert
+before insert on public.price_lists
+for each row execute function erp.guard_price_list_update();
+
 drop trigger if exists trg_guard_price_list_update on public.price_lists;
 create trigger trg_guard_price_list_update
-before update of currency_id, is_active on public.price_lists
+before update of currency_id, is_active, is_default on public.price_lists
 for each row execute function erp.guard_price_list_update();
 
 revoke all on function erp.guard_price_list_update() from public, anon;

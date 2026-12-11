@@ -12,6 +12,7 @@ declare
   v_auth boolean;
   v_anon boolean;
   v_trigger boolean;
+  v_insert_trigger boolean;
 begin
   select exists (
     select 1 from pg_indexes
@@ -62,6 +63,13 @@ begin
       and t.tgname='trg_guard_price_list_update' and not t.tgisinternal)
     into v_trigger;
   if not v_trigger then raise exception 'Missing price list currency/default guard trigger'; end if;
+
+  select exists (select 1 from pg_trigger t join pg_class c on c.oid=t.tgrelid
+    join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relname='price_lists'
+      and t.tgname='trg_guard_price_list_insert' and not t.tgisinternal)
+    into v_insert_trigger;
+  if not v_insert_trigger then raise exception 'Missing price list default-on-insert guard trigger'; end if;
 end
 $test$;
 
