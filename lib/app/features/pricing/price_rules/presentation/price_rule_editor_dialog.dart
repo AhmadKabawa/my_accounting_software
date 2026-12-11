@@ -12,7 +12,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
-import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_calculator.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/widgets/price_rule_preview.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
@@ -39,6 +39,12 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   bool _conflictAcknowledged = false;
   CrudEditorScope? _currentScope;
   PriceRule? get _source => widget.item ?? widget.seed;
+  PricingLookupOption? get _selectedList {
+    for (final option in widget.lookups['price_lists'] ?? []) {
+      if (option.id == _priceListId) return option;
+    }
+    return null;
+  }
   int? get _targetId => switch (_scope) {
     PricingScopeType.productType => _productTypeId,
     PricingScopeType.category => _categoryId,
@@ -192,7 +198,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         SearchableDropdown<String>(options: const ['last_purchase','average'], labelKey: PricingKeys.costBasis,
           value: _costBasis, optionLabel: (v) => (v == 'average' ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: context),
           onChanged: (v) { if (v != null) setState(() { _costBasis = v; _conflictWarning = false; _conflictAcknowledged = false; }); }),
-        _preview(context),
       ] else ...[
         SearchableDropdown<PricingScopeType>(
           options: const [PricingScopeType.all, PricingScopeType.productType, PricingScopeType.category, PricingScopeType.brand, PricingScopeType.product],
@@ -217,6 +222,9 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
           onChanged: (_) => setState(() { _errors.remove('priority'); _conflictAcknowledged = false; _conflictWarning = false; }),
           validator: (v) => _errors['priority'] ?? (int.tryParse(v?.trim() ?? '') == null ? PricingKeys.invalidPriority.tr(context: context) : null)),
         if (_errors['scope'] != null) AppText.raw(_errors['scope']!),
+        PriceRulePreview(method: _method, percentage: _fields['percentage'].text,
+          roundingIncrement: double.tryParse(_selectedList?.roundingIncrement ?? ''),
+          decimalPlaces: _selectedList?.decimalPlaces),
         const AppText(PricingKeys.scopePriorityWarning),
         const AppText(PricingKeys.roundingMethodGap),
         if (_conflictWarning) const AppText(PricingKeys.conflictWarning),
@@ -225,15 +233,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         child: AppButton(PricingKeys.back, onPressed: () => setState(() => _step--), variant: AppButtonVariant.outlined)),
     ]); },
   );
-  Widget _preview(BuildContext context) {
-    final p = double.tryParse(_fields['percentage'].text) ?? 0;
-    final value = PriceRuleCalculator.calculate(cost: 100, percentage: p, method: _method);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const AppText(PricingKeys.example),
-      const AppText(PricingKeys.exampleInput),
-      AppText.raw(PricingKeys.liveResult.tr(context: context, namedArgs: {'value': value?.toStringAsFixed(2) ?? PricingKeys.notAvailable.tr(context: context)})),
-    ]);
-  }
   AppKey _scopeKey(PricingScopeType v) => switch (v) {
     PricingScopeType.all => PricingKeys.allScope, PricingScopeType.productType => PricingKeys.productType,
     PricingScopeType.category => PricingKeys.category, PricingScopeType.brand => PricingKeys.brand,
