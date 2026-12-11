@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/foundation/types/sort_criteria.dart
 enum CurrencyStatusFilter { all,active,inactive }
 enum CurrencySortField { code('code'),name('name'),createdAt('created_at'); const CurrencySortField(this.column); final String column; }
 class CurrencyListQuery extends Equatable implements PagedQuery<CurrencyListQuery> {
- const CurrencyListQuery({this.search='',this.status=CurrencyStatusFilter.all,this.countryId,this.sortCriteria=const SortCriteria.single(CurrencySortField.code,ascending:true),this.page=1,this.pageSize=25});
+ const CurrencyListQuery({this.search='',this.status=CurrencyStatusFilter.all,this.countryId,this.sortCriteria=const SortCriteria.single(CurrencySortField.code,direction:SortDirection.ascending),this.page=1,this.pageSize=25});
  @override final String search; final CurrencyStatusFilter status; final int? countryId; final SortCriteria<CurrencySortField> sortCriteria; @override final int page,pageSize;
  CurrencySortField get sortField=>sortCriteria.criteria.first.field; bool get sortAscending=>sortCriteria.criteria.first.ascending;
  @override bool get hasActiveFilters=>search.isNotEmpty||status!=CurrencyStatusFilter.all||countryId!=null;

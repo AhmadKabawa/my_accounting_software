@@ -41,7 +41,7 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
  activeFilters:(slot)=>[
   if(slot.state.query.search.isNotEmpty)FilterBarFilter(id:FilterBar.searchFilterId,label:CurrenciesKeys.search,value:slot.state.query.search,onRemove:()=>slot.cubit.searchChanged('')),
   if(slot.state.query.status!=CurrencyStatusFilter.all)FilterBarFilter(id:'status',label:CurrenciesKeys.status,value:(slot.state.query.status==CurrencyStatusFilter.active?CurrenciesKeys.active:CurrenciesKeys.inactive).tr(context:slot.context),onRemove:()=>slot.cubit.setStatus(CurrencyStatusFilter.all)),
-  if(slot.state.query.countryId!=null)FilterBarFilter(id:'country',label:CurrenciesKeys.filterCountry,value:slot.context.read<CountryPickerCubit>().state.options.where((e)=>e.id==slot.state.query.countryId).map((e)=>e.name).firstOrNull??'${slot.state.query.countryId}',onRemove:()=>slot.cubit.setCountryId(null)),
+  if(slot.state.query.countryId!=null)FilterBarFilter(id:'country',label:CurrenciesKeys.filterCountry,value:_countryLabel(slot),onRemove:()=>slot.cubit.setCountryId(null)),
  ],
  breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:CurrenciesKeys.title)]),
  capabilities:const CrudCapabilities(duplicate:false,bulkSelection:false),
@@ -51,14 +51,16 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
   columns:[
    DataTableColumn(labelKey:CurrenciesKeys.code,sortKey:'code',priority:DataTableColumnPriority.primary,cellBuilder:(ctx,c)=>AppText.raw(c.code)),
    DataTableColumn(labelKey:CurrenciesKeys.name,sortKey:'name',priority:DataTableColumnPriority.primary,cellBuilder:(ctx,c)=>AppText.raw(c.name)),
-   DataTableColumn(labelKey:CurrenciesKeys.symbol,cellBuilder:(ctx,c)=>AppText.raw(c.symbol??'—')),
-   DataTableColumn(labelKey:CurrenciesKeys.country,cellBuilder:(ctx,c)=>AppText.raw(c.countryName??'—')),
-   DataTableColumn(labelKey:CurrenciesKeys.decimalPlaces,cellBuilder:(ctx,c)=>AppText.raw(c.decimalPlaces.toString(),tabularFigures:true)),
+   DataTableColumn(labelKey:CurrenciesKeys.symbol,cellBuilder:(ctx,c)=>c.symbol==null?const AppText(CommonKeys.noValue):AppText.raw(c.symbol!)),
+   DataTableColumn(labelKey:CurrenciesKeys.country,cellBuilder:(ctx,c)=>c.countryName==null?const AppText(CommonKeys.noValue):AppText.raw(c.countryName!)),
+   DataTableColumn(labelKey:CurrenciesKeys.decimalPlaces,cellBuilder:(ctx,c)=>AppText.raw(c.decimalPlaces.toString())),
    DataTableColumn(labelKey:CurrenciesKeys.base,cellBuilder:(ctx,c)=>c.isBase?const AppBadge(label:CurrenciesKeys.base,tone:AppBadgeTone.info):const SizedBox.shrink()),
   ],
   statusColumn:CrudStatusColumnConfig<Currency>(labelKey:CurrenciesKeys.status,isActive:(c)=>c.isActive,badgeBuilder:(ctx,c)=>AppBadge(label:c.isActive?CurrenciesKeys.active:CurrenciesKeys.inactive,tone:c.isActive?AppBadgeTone.success:AppBadgeTone.neutral)),
-  cardBuilder:(ctx,c)=>Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(c.code),AppText.raw(c.name),AppText.raw(c.countryName??'—'),AppBadge(label:c.isBase?CurrenciesKeys.base:(c.isActive?CurrenciesKeys.active:CurrenciesKeys.inactive))])),
+  cardBuilder:(ctx,c)=>Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(c.code),AppText.raw(c.name),c.countryName==null?const AppText(CommonKeys.noValue):AppText.raw(c.countryName!),AppBadge(label:c.isBase?CurrenciesKeys.base:(c.isActive?CurrenciesKeys.active:CurrenciesKeys.inactive))])),
  ),
 );
 void _applySorts(CurrenciesListCubit c,List<FilterBarSort> sorts){if(sorts.isEmpty)return;c.setSort(_field(sorts.first.key),sorts.first.ascending);}
 CurrencySortField _field(String key)=>switch(key){'name'=>CurrencySortField.name,'createdAt'=>CurrencySortField.createdAt,_=>CurrencySortField.code};
+
+String _countryLabel(CrudSlotContext<Currency,CurrencyListQuery,CurrenciesListCubit> slot){final id=slot.state.query.countryId!;for(final c in slot.context.read<CountryPickerCubit>().state.options){if(c.id==id)return c.name;}return id.toString();}
