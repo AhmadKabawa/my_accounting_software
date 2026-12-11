@@ -88,11 +88,18 @@ begin
   end;
   if not v_zero_rejected then raise exception 'Zero price was not rejected'; end if;
 
-  -- T4: clear returns the variant to automatic resolution.
+  -- T4: clear returns both variants to automatic resolution and also
+  -- removes future manual prices that may have been scheduled after the set.
+  insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
+  select x,v_list,v_currency,555,now()+interval '2 days'
+    from unnest(array[v_variant,v_variant2]) x;
+
   select closed_count, deleted_future_count
     into v_closed, v_deleted
     from public.clear_variants_price(array[v_variant,v_variant2],v_list);
-  if v_closed < 2 then raise exception 'Clear did not close all open manual prices'; end if;
+  if v_closed < 2 or v_deleted < 2 then
+    raise exception 'Clear counts mismatch: closed %, future deleted %',v_closed,v_deleted;
+  end if;
   if exists(select 1 from public.variant_prices
     where variant_id = any(array[v_variant,v_variant2])
       and price_list_id=v_list and valid_from > now()) then
