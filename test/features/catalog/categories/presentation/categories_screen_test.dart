@@ -128,7 +128,6 @@ void _register(
       createCategory: CreateCategoryUseCase(repository),
       getCategories: GetCategoriesUseCase(repository),
       updateCategory: UpdateCategoryUseCase(repository),
-      getCategories: GetCategoriesUseCase(repository),
       flashMessages: sl<FlashMessages>(),
       category: args.category,
       seed: args.seed,
