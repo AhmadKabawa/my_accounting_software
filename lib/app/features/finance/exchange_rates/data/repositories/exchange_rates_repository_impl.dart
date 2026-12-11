@@ -15,7 +15,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/domain/r
 class ExchangeRatesRepositoryImpl implements ExchangeRatesRepository {
  const ExchangeRatesRepositoryImpl(this._remote);final ExchangeRatesRemoteDataSource _remote;
  @override Future<Either<Failure,PaginatedResult<ExchangeRate>>> getRates(ExchangeRateListQuery q) async {
-  final r=await _remote.getRates(q);return r.when(success:(p)=>Right(PagedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount)),failure:(e)=>Left(ExceptionMapper.map(e)));
+  final r=await _remote.getRates(q);return r.when(success:(p)=>Right(PaginatedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount,currentPage:p.currentPage,totalPages:p.totalPages,isFromCache:p.isFromCache)),failure:(e)=>Left(ExceptionMapper.map(e)));
  }
  @override Future<Either<Failure,List<ExchangeRate>>> getLatestApproved() async {
   final r=await _remote.getLatestApproved();return r.when(success:(items)=>Right(items.map((e)=>e.toEntity()).toList()),failure:(e)=>Left(ExceptionMapper.map(e)));

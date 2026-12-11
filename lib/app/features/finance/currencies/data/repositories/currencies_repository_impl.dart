@@ -16,7 +16,7 @@ class CurrenciesRepositoryImpl implements CurrenciesRepository {
  const CurrenciesRepositoryImpl(this._remote); final CurrenciesRemoteDataSource _remote;
  @override Future<Either<Failure,PaginatedResult<Currency>>> getCurrencies(CurrencyListQuery q) async {
   final r=await _remote.getCurrencies(q);
-  return r.when(success:(p)=>Right(PagedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount)),failure:(e)=>Left(_failure(e)));
+  return r.when(success:(p)=>Right(PaginatedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount,currentPage:p.currentPage,totalPages:p.totalPages,isFromCache:p.isFromCache)),failure:(e)=>Left(_failure(e)));
  }
  @override Future<Either<Failure,Currency>> createCurrency(CurrencyDraft d) async=>_mapCurrency(await _remote.createCurrency(d));
  @override Future<Either<Failure,Currency>> updateCurrency(int id,CurrencyDraft d) async=>_mapCurrency(await _remote.updateCurrency(id,d));

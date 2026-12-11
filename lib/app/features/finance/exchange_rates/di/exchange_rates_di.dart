@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/data/datasources/exchange_rates_remote_data_source.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/data/datasources/exchange_rates_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/data/repositories/exchange_rates_repository_impl.dart';
