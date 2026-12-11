@@ -85,7 +85,10 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
     this.extraBusy = false,
     this.extraDirty = false,
     this.onReset,
+    this.onClearAll,
     this.onSuccess,
+    this.onFailure,
+    this.saveLabelBuilder,
   });
 
   final C cubit;
