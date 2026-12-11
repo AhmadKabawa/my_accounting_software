@@ -414,8 +414,8 @@ tg: set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### currencies
-cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8, decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
-fk: country_id→countries
+cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8 [pending migration 08], decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
+fk: country_id→countries [pending migration 08]
 uq (code)
 ux: ux_currencies_single_base (is_base) WHERE is_base
 ix: ix_currencies_country_id (country_id) [pending migration 08]
