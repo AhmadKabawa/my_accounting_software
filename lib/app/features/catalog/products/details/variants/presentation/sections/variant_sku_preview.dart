@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
@@ -56,6 +57,8 @@ class _VariantsContent extends StatefulWidget {
 }
 
 class _VariantsContentState extends State<_VariantsContent> {
+  AppViewMode _viewMode = AppViewMode.grid;
+
   @override
   Widget build(BuildContext context) => BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
     bloc: widget.cubit,
@@ -80,19 +83,36 @@ class _VariantsContentState extends State<_VariantsContent> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText(ProductVariantsKeys.variantsDescription, type: AppTextType.bodyMedium),
-          VariantMatrixPanel(
-            productId: widget.cubit.productId,
-            colors: state.colors,
-            sizes: state.sizes,
-            rows: rows,
-            modelCode: state.modelCode,
-            units: state.units,
-            selectedUnitId: state.selectedUnitId,
-            enabled: canManage,
-            onUnitChanged: widget.cubit.selectUnitForNew,
-            onSelectionChanged: widget.cubit.syncMatrixSelection,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ViewModeSwitcher(
+              modes: const [AppViewMode.grid, AppViewMode.table],
+              selected: _viewMode,
+              labelBuilder: (mode) => mode == AppViewMode.grid
+                  ? ProductVariantsKeys.matrixView
+                  : ProductVariantsKeys.listView,
+              iconBuilder: (mode) => mode == AppViewMode.grid
+                  ? AppIcons.gridView
+                  : AppIcons.tableView,
+              onChanged: (mode) => setState(() => _viewMode = mode),
+            ),
           ),
-          AppDataView<VariantDraft>(
+          if (_viewMode == AppViewMode.grid)
+            VariantMatrixPanel(
+              productId: widget.cubit.productId,
+              colors: state.colors,
+              sizes: state.sizes,
+              rows: rows,
+              modelCode: state.modelCode,
+              units: state.units,
+              selectedUnitId: state.selectedUnitId,
+              enabled: canManage,
+              onUnitChanged: widget.cubit.selectUnitForNew,
+              onSelectionChanged: widget.cubit.syncMatrixSelection,
+            ),
+          if (_viewMode == AppViewMode.table)
+            AppDataView<VariantDraft>(
+              mode: AppViewMode.table,
             rows: rows,
             rowId: (row) => row.key,
             columns: [
