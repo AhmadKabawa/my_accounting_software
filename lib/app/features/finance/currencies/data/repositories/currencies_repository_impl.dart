@@ -1,0 +1,42 @@
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
+import 'package:accounting_software/app/core/error/exceptions/app_exception.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
+import 'package:accounting_software/app/features/finance/currencies/data/datasources/currencies_remote_data_source.dart';
+import 'package:accounting_software/app/features/finance/currencies/data/models/currency_model.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency_draft.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency_list_query.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failures.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/repositories/currencies_repository.dart';
+class CurrenciesRepositoryImpl implements CurrenciesRepository {
+ const CurrenciesRepositoryImpl(this._remote); final CurrenciesRemoteDataSource _remote;
+ @override Future<Either<Failure,PagedResult<Currency>>> getCurrencies(CurrencyListQuery q) async {
+  final r=await _remote.getCurrencies(q);
+  return r.when(success:(p)=>Right(PagedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount)),failure:(e)=>Left(ExceptionMapper.map(e)));
+ }
+ @override Future<Either<Failure,Currency>> createCurrency(CurrencyDraft d) async=>_mapCurrency(await _remote.createCurrency(d));
+ @override Future<Either<Failure,Currency>> updateCurrency(int id,CurrencyDraft d) async=>_mapCurrency(await _remote.updateCurrency(id,d));
+ @override Future<Either<Failure,Unit>> setActive(Currency c,bool active) async {
+  if(!active&&c.isBase)return const Left(CurrencyBaseCannotDeactivateFailure());
+  if(!active){
+   final check=await _remote.hasActivePriceLists(c.id);
+   final blocked=check.when(success:(used)=>used,failure:(_)=>true);
+   if(blocked){
+    final error=check.when(success:(_)=>null,failure:(e)=>e);
+    return error==null?const Left(CurrencyInUseFailure()):Left(ExceptionMapper.map(error));
+   }
+  }
+  final r=await _remote.setActive(c.id,active);
+  return r.when(success:(_)=>Right(unit),failure:(e)=>Left(ExceptionMapper.map(e)));
+ }
+ Either<Failure,Currency> _mapCurrency(ApiResult<CurrencyModel> r)=>r.when(success:(m)=>Right(m.toEntity()),failure:(e)=>Left(_failure(e)));
+ Failure _failure(AppException e){
+  if(e is ApiException&&e.errorCode=='23505')return const CurrencyDuplicateFailure();
+  if(e is ApiException&&e.errorCode=='23503')return const CurrencyCountryReferenceFailure();
+  return ExceptionMapper.map(e);
+ }
+}
