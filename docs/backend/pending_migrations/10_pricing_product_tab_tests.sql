@@ -86,6 +86,7 @@ begin
   -- T5: preview covers a stocked variant and an unstocked variant.
   select b.variant_id into v_variant_stock
     from public.inventory_balances b
+    join public.variant_costs vc on vc.variant_id=b.variant_id
    where b.quantity_on_hand > 0
    group by b.variant_id order by b.variant_id limit 1;
   select v.id into v_variant_empty
@@ -93,13 +94,18 @@ begin
    where not exists(select 1 from public.inventory_balances b
                      where b.variant_id=v.id)
    order by v.id limit 1;
-  if v_variant_stock is not null then
-    select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
-      into v_qty,v_old,v_new,v_delta
-      from public.preview_cost_change(array[v_variant_stock],321.12345);
-    if v_qty <= 0 or v_new <> round(321.12345,4) then
-      raise exception 'Stocked preview returned incorrect quantity or new average';
-    end if;
+  if v_variant_stock is null then
+    raise exception 'Preview test requires a stocked variant with an existing average cost';
+  end if;
+  select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
+    into v_qty,v_old,v_new,v_delta
+    from public.preview_cost_change(array[v_variant_stock],321.12345);
+  if v_qty <= 0 or v_old is null or v_new <> round(321.12345,4)
+     or v_delta is null then
+    raise exception 'Stocked preview returned incorrect quantity, averages, or valuation delta';
+  end if;
+  if v_variant_empty is null then
+    raise exception 'Preview test requires a variant with no inventory balance rows';
   end if;
   if v_variant_empty is not null then
     select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
