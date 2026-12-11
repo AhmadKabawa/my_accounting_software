@@ -85,7 +85,7 @@ class _PriceRulePriceListFilterState extends State<PriceRulePriceListFilter> {
       if (widget.query.priceListId != null && !_rows.any((x) => x.id == widget.query.priceListId))
         AppEntityOption(value: widget.query.priceListId!, label: widget.query.priceListName ?? '', isActive: false),
     ];
-    return AppEntityPicker<int>(
+    return AppEntityPickerAdapter<int>(
       label: PricingKeys.priceList.tr(context: context), options: options,
       selected: widget.query.priceListId == null ? const [] : [widget.query.priceListId!],
       isLoading: _loading, loadError: _error, onRetry: () => _load(''),
