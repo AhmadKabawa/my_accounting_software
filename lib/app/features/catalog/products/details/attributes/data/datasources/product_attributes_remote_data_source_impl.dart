@@ -301,23 +301,20 @@ class ProductAttributesRemoteDataSourceImpl
             (int.tryParse('${row['item_id']}') ?? 0) > 0)
           int.parse('${row['item_id']}'),
     };
-    final savedOptionValues = <String>{
+    final persistedOptionSetIds = <int>{
       for (final row in persistedOptions)
-        if (int.tryParse('${row['option_set_id']}') != null &&
-            int.tryParse('${row['option_id']}') != null)
-          '${row['option_set_id']}:${row['option_id']}',
+        if (int.tryParse('${row['option_set_id']}') != null)
+          int.parse('${row['option_set_id']}'),
     };
-    final currentOptionValues = <String>{
-      for (final row in persistedOptions)
-        if (int.tryParse('${row['option_set_id']}') != null &&
-            int.tryParse('${row['option_id']}') != null)
-          '${row['option_set_id']}:${row['option_id']}',
-      ...currentOptionSetIds.map((id) => '$id:0'),
-    };
-    final removedOptions = currentOptionValues.where((value) {
-      final setId = int.tryParse(value.split(':').first);
+    final currentOnlyOptionSetIds =
+        currentOptionSetIds.difference(persistedOptionSetIds);
+    final removedOptions = persistedOptions.where((row) {
+      final setId = int.tryParse('${row['option_set_id']}');
       return setId == null || !allowedOptionSetIds.contains(setId);
-    }).length;
+    }).length +
+        currentOnlyOptionSetIds
+            .where((id) => !allowedOptionSetIds.contains(id))
+            .length;
     return ApiSuccess(
       savedAttributeIds.difference(allowedAttributeIds).length + removedOptions,
     );
