@@ -633,11 +633,12 @@
 - **الاختبارات:** `MODEL_CODE_TESTS_PASS` في معاملة ROLLBACK؛ يشمل create/save collision retry، full save B-57، NULL، وصلاحيات الأمان. جلستان متوازيتان أنشأتا رمزين متتابعين مختلفين، ثم حُذفت صفوف الاختبار. لم يُختبر REST/JWT عبر HTTP، ولم تُشغّل Flutter tests/analyze في جلسة التعديل.
 
 
-## B-63 — Server-side enforcement for protected product variants (request only; open)
+## B-63 — All-branch variant usage status RPC (request only; open)
 
-- **Observed frontend constraint:** `VariantsSectionCubit._fromRecord` currently treats every persisted variant as protected because the CAT-02 read contract does not expose an authoritative, all-warehouse usage/lock status. The UI therefore fails closed for persisted rows; it does not infer protection from the current product view or a single warehouse.
-- **Request:** define a server-owned contract for protected-variant status and enforcement. The contract must identify whether a saved variant is protected and provide a stable reason/source suitable for display. The authoritative decision must cover all relevant warehouse/catalog references, not only data visible to the current user or the currently selected warehouse.
-- **Write enforcement:** B-57 must reject prohibited changes to protected variants server-side. Client-side disabled controls are not an authorization or integrity boundary. The API response should use a documented ERP business-rule code rather than relying on a UI-only check.
-- **Open owner decisions:** which fields are immutable, which missing fields may be completed, whether SKU changes are allowed after explicit confirmation, and whether/how a protected variant can be unlocked. This request does not choose unlock semantics or authorize any bypass.
-- **Acceptance evidence:** documented read and write contracts; RLS/permission behavior for users with and without `catalog.manage`; SQL tests for protected and unprotected rows; REST/JWT tests proving the server rejects prohibited changes even when a client submits them directly.
-- **Scope boundary:** this CAT-02 frontend task records the request only. No migration, trigger, RPC, or database change is included or claimed as implemented.
+- **Observed frontend constraint:** `VariantsSectionCubit._fromRecord` currently sets `isProtected: true` for every persisted variant because the CAT-02 read contract has no authoritative usage signal. Keep this fail-closed behavior; do not infer protection from the current product view or a single warehouse.
+- **Request:** provide an RPC that, for every variant belonging to the requested product, reports only whether that variant has any movement or document reference anywhere in the company, across all branches and warehouses. The check must not be scoped to the requesting user's branch.
+- **Data minimization:** return the variant identifier and a boolean usage/protection result only. Do not expose movement quantities, balances, costs, document values, or other sensitive operational details.
+- **Security:** enforce the caller's catalog permission and RLS/security contract inside the RPC. The response must not reveal details about which document or branch caused the protection.
+- **Open contract details:** RPC name/signature, exact boolean field name, and the set of movement/document tables to include must be settled against the complete backend data model before implementation. This request does not invent a function name or SQL.
+- **Acceptance evidence:** SQL tests with activity in another branch, no activity, and multiple activity sources; REST/JWT tests for permitted and denied users; prove that response contains no quantities or costs.
+- **Scope boundary:** documentation request only. Do not implement the RPC, migration, trigger, or schema change in this CAT-02 frontend task.
