@@ -220,6 +220,7 @@ class ProductAttributesRemoteDataSourceImpl
       }
     }
 
+    final orderedOptionSetIds = allOptionSetIds.toList()..sort();
     final allOptions = <int, List<AttributeOption>>{};
     final activeOptions = <int, List<AttributeOption>>{};
     if (allOptionSetIds.isNotEmpty) {
@@ -227,7 +228,7 @@ class ProductAttributesRemoteDataSourceImpl
         ProductAttributesEndpoints.options,
         {
           'select': 'id,name,option_set_id,sort_order,is_active',
-          'option_set_id': 'in.(${allOptionSetIds.join(',')})',
+          'option_set_id': 'in.(${orderedOptionSetIds.join(',')})',
           'order': 'sort_order.asc,name.asc,id.asc',
         },
       );
