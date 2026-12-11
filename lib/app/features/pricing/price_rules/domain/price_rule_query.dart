@@ -63,5 +63,5 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   );
 
   @override
-  List<Object?> get props => [search, method, costBasis, priceListId, targetCurrencyId, scope, status, sort, ascending, page, pageSize];
+  List<Object?> get props => [search, method, costBasis, priceListId, priceListName, targetCurrencyId, targetCurrencyCode, scope, status, sort, ascending, page, pageSize];
 }
