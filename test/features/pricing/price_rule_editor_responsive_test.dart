@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_dialog.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import '../../helpers/screen_matrix.dart';
 
 class _Repository implements PricingRepository {
