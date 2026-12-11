@@ -13,11 +13,9 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_draft.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_list_query.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rate_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
-import 'package:accounting_software/app/features/finance/shared/currency_option.dart';
 class ExchangeRateEditorDialog extends StatefulWidget {
  const ExchangeRateEditorDialog({super.key,this.seed});final ExchangeRate? seed;
  @override State<ExchangeRateEditorDialog> createState()=>_ExchangeRateEditorDialogState();
@@ -29,7 +27,7 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog>{
  bool get _extraDirty=>_from!=_initialFrom||_to!=_initialTo||_date!=_initialDate||_source!=_initialSource||_approved!=_initialApproved;
  bool get _canManage=>context.read<AccessCubit>().can(Permissions.fxRates.manage);
  bool get _canManual=>context.read<AccessCubit>().can(Permissions.fxRates.manual);
- @override void initState(){super.initState();final s=widget.seed;_from=s?.fromCurrencyId;_to=s?.toCurrencyId;_date=DateTime.now();_source=ExchangeRateSource.fromCode(s?.source??'manual');_approved=false;
+ @override void initState(){super.initState();final s=widget.seed;_from=s?.fromCurrencyId;_to=s?.toCurrencyId;_date=DateTime.now();final canManual=context.read<AccessCubit>().can(Permissions.fxRates.manual);_source=s==null?(canManual?ExchangeRateSource.manual:ExchangeRateSource.system):ExchangeRateSource.fromCode(s.source);_approved=false;
   _initialFrom=_from;_initialTo=_to;_initialDate=_date;_initialSource=_source;_initialApproved=_approved;
   _fields=CrudEditorFields(initialValues:{'rate':s?.rate??'','note':s?.note??''});
  }
@@ -59,7 +57,11 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog>{
   await context.read<ExchangeRateFormCubit>().save(ExchangeRateDraft(fromCurrencyId:_from!,toCurrencyId:_to!,rate:rate.toString(),rateDate:date,source:_source.code,note:_note.text.trim().isEmpty?null:_note.text.trim(),isApproved:_approved));
  }
  void _resetFeature(){setState((){_from=_initialFrom;_to=_initialTo;_date=_initialDate;_source=_initialSource;_approved=_initialApproved;});}
- void _clearFeature(){setState((){_from=null;_to=null;_date=null;_source=_canManual?ExchangeRateSource.manual:ExchangeRateSource.system;_approved=false;});}
+ VoidCallback? _clearFeature(){
+  final oldFrom=_from,oldTo=_to,oldDate=_date,oldSource=_source,oldApproved=_approved;
+  setState((){_from=null;_to=null;_date=null;_source=_canManual?ExchangeRateSource.manual:ExchangeRateSource.system;_approved=false;});
+  return ()=>setState((){_from=oldFrom;_to=oldTo;_date=oldDate;_source=oldSource;_approved=oldApproved;});
+ }
  @override Widget build(BuildContext context)=>BlocBuilder<CurrencyOptionsCubit,CurrencyOptionsState>(builder:(context,options)=>CrudEditorDialog<ExchangeRateFormCubit,ExchangeRateFormStatus,ExchangeRateFormEffect>(
   cubit:context.read<ExchangeRateFormCubit>(),fields:_fields,mode:CrudEditorMode.add,
   labels:const CrudEditorLabels(addTitle:ExchangeRatesKeys.addTitle,editTitle:ExchangeRatesKeys.addTitle,duplicateTitle:ExchangeRatesKeys.addTitle,subtitle:ExchangeRatesKeys.title,save:ExchangeRatesKeys.add,cancel:CommonKeys.cancel),

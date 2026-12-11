@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/latest_rates_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
@@ -17,7 +18,7 @@ class LatestRatesSummary extends StatelessWidget {
    Wrap(spacing:8,runSpacing:8,children:[for(final r in state.items)
     Container(padding:const EdgeInsets.all(10),decoration:BoxDecoration(border:Border.all(color:Theme.of(context).colorScheme.outlineVariant),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
      AppText.raw('1 ${currencies.byId(r.fromCurrencyId)?.code??r.fromCurrencyId} = ${r.rate} ${currencies.byId(r.toCurrencyId)?.code??r.toCurrencyId}',weight:FontWeight.w600),
-     AppText.raw(r.rateDate.toLocal().toString().substring(0,10)),
+     AppDateText(value:r.rateDate,dateOnly:true),
      const AppBadge(label:ExchangeRatesKeys.approved,tone:AppBadgeTone.success),
     ])),
    ]),

@@ -77,7 +77,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
    DataTableColumn(labelKey:ExchangeRatesKeys.date,sortKey:'rateDate',cellBuilder:(ctx,r)=>AppDateText(value:r.rateDate,dateOnly:true)),
    DataTableColumn(labelKey:ExchangeRatesKeys.source,cellBuilder:(ctx,r)=>AppBadge(label:_sourceKey(r.source),tone:_sourceTone(r.source))),
    DataTableColumn(labelKey:ExchangeRatesKeys.note,cellBuilder:(ctx,r)=>r.note==null||r.note!.isEmpty?const AppText(CommonKeys.noValue):AppText.raw(r.note!,maxLines:2)),
-   DataTableColumn(labelKey:ExchangeRatesKeys.createdBy,cellBuilder:(ctx,r)=>AppText.raw(_createdBy(r))),
+   DataTableColumn(labelKey:ExchangeRatesKeys.createdBy,cellBuilder:(ctx,r)=>_createdBy(ctx,r)),
   ],
   statusColumn:CrudStatusColumnConfig<ExchangeRate>(labelKey:ExchangeRatesKeys.approved,isActive:(r)=>r.isApproved,badgeBuilder:(ctx,r)=>AppBadge(label:r.isApproved?ExchangeRatesKeys.approved:ExchangeRatesKeys.pending,tone:r.isApproved?AppBadgeTone.success:AppBadgeTone.warning)),
   extraRowActions:(context,r){
@@ -102,4 +102,4 @@ AppBadgeTone _sourceTone(String s)=>switch(s){'manual'=>AppBadgeTone.info,'syste
 String _currencyCode(BuildContext c,int id)=>c.read<CurrencyOptionsCubit>().state.byId(id)?.code??id.toString();
 String _currencyLabel(CrudSlotContext<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit> slot,int id)=>slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code??id.toString();
 String _dateLabel(DateTime d)=>d.toIso8601String().substring(0,10);
-String _createdBy(ExchangeRate r){final id=r.createdBy;if(id==null||id.isEmpty)return '—';return id.length>8?id.substring(0,8):id;}
+Widget _createdBy(BuildContext context,ExchangeRate r){final id=r.createdBy;if(id==null||id.isEmpty)return const AppText(CommonKeys.noValue);return AppText.raw(id.length>8?id.substring(0,8):id);}
