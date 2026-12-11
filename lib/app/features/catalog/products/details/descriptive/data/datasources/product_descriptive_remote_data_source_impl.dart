@@ -76,13 +76,12 @@ class ProductDescriptiveRemoteDataSourceImpl
         productId,
       ),
     ]);
-    final failure = responses
-        .map((response) =>
-            _failure<ProductDescriptiveData, List<Map<String, Object?>>>(
-              response,
-            ))
-        .whereType<ApiFailure<ProductDescriptiveData>>()
-        .firstOrNull;
+    ApiFailure<ProductDescriptiveData>? failure;
+    for (final response in responses) {
+      failure ??= _failure<ProductDescriptiveData, List<Map<String, Object?>>>(
+        response,
+      );
+    }
     if (failure != null) return failure;
 
     final rows = [
