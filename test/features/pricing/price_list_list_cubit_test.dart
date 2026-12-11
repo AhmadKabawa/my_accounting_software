@@ -10,10 +10,16 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 
 class _Repository implements PricingRepository {
   PriceListQuery? lastQuery;
+  bool statusCalled = false;
   @override
   Future<Either<Failure, PagedResult<PriceList>>> getPriceLists(PriceListQuery query) async {
     lastQuery = query;
     return Right(PagedResult<PriceList>(items: const [], totalCount: 0, currentPage: query.page, totalPages: 0));
+  }
+  @override
+  Future<Either<Failure, Unit>> setPriceListActive(int id, bool active) async {
+    statusCalled = true;
+    return const Right(unit);
   }
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -26,6 +32,17 @@ void main() {
     await cubit.setType(PriceListTypeFilter.wholesale);
     expect(repository.lastQuery?.type, PriceListTypeFilter.wholesale);
     expect(repository.lastQuery?.page, 1);
+    await cubit.close();
+  });
+
+  test('default price list cannot be deactivated', () async {
+    final repository = _Repository();
+    final cubit = PriceListListCubit(repository: repository, flashMessages: FlashMessages());
+    const item = PriceList(id: 1, name: 'Default', code: 'DEF', currencyId: 1,
+      currencyCode: 'USD', currencyName: 'US Dollar', priceType: 'retail', isDefault: true, isActive: true);
+    final result = await cubit.setActive(item, false);
+    expect(result.isLeft(), isTrue);
+    expect(repository.statusCalled, isFalse);
     await cubit.close();
   });
 }
