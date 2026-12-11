@@ -110,6 +110,34 @@ void main() {
     },
   );
 
+  test('inactive variants remain visible but cannot be edited or saved', () async {
+    final api = _BarcodeApi()
+      ..variantRows.add({
+        'variant_id': 6,
+        'sku': 'MODEL-OLD',
+        'is_active': false,
+      })
+      ..barcodeRows.add({
+        'id': 73,
+        'variant_id': 6,
+        'barcode': 'inactive-123',
+        'barcode_type': 'CODE128',
+        'source': 'factory',
+        'is_primary': true,
+        'is_active': true,
+      });
+    final section = ProductBarcodesSection(productId: 91, api: api);
+    await section.load();
+
+    expect(section.variants.map((variant) => variant.id), [5, 6]);
+    expect(section.activeVariants.map((variant) => variant.id), [5]);
+    expect(section.entries.map((entry) => entry.variantId), [5, 5, 6]);
+    expect(section.addFactoryBarcode(variantId: 6, barcode: 'inactive-new'), isFalse);
+    expect(section.requestInternalBarcode(variantId: 6), isFalse);
+    expect(section.deactivate(73, null), isFalse);
+    expect(section.buildPayload()['barcodes'], isEmpty);
+  });
+
   test('empty state returns when the product has no variants', () async {
     final api = _BarcodeApi()..variantRows.clear();
     final section = ProductBarcodesSection(productId: 91, api: api);
