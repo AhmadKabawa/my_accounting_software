@@ -295,10 +295,8 @@ begin
 end
 $function$;
 
--- The preview deliberately returns only stock and average-cost values.
--- set_variant_cost's journal valuation is branch-rounded per warehouse group;
--- this preview contract avoids claiming an exact delta where no currency input
--- is provided by p_new_cost. p_new_cost is interpreted as base-currency cost.
+-- Preview mirrors set_variant_cost's valuation calculation exactly. p_new_cost is
+-- interpreted in base currency because this RPC intentionally has no currency arg.
 create or replace function public.preview_cost_change(
   p_variant_ids bigint[],
   p_new_cost numeric
@@ -307,13 +305,19 @@ returns table (
   variant_id bigint,
   quantity_on_hand numeric,
   old_average_cost numeric,
-  new_average_cost numeric
+  new_average_cost numeric,
+  valuation_delta numeric
 )
 language plpgsql
 stable
 security definer
 set search_path to ''
 as $function$
+declare
+  v_old_avg numeric;
+  v_new numeric;
+  v_qty numeric;
+  v_delta numeric;
 begin
   perform erp.require_perm(array['costs.manage']);
   if p_new_cost is null or p_new_cost < 0 then
@@ -323,16 +327,41 @@ begin
     perform erp.raise_err('ERP22','INVALID_STATE','يجب تحديد متغير واحد على الأقل');
   end if;
 
-  return query
-  select v.id,
-         coalesce(sum(ib.quantity_on_hand), 0)::numeric,
-         erp.variant_cost_base(v.id),
-         round(p_new_cost, 4)
-    from public.product_variants v
-    left join public.inventory_balances ib on ib.variant_id = v.id
-   where v.id = any(p_variant_ids)
-   group by v.id
-   order by v.id;
+  for variant_id in
+    select distinct v.id from public.product_variants v
+     where v.id = any(p_variant_ids) order by v.id
+  loop
+    v_old_avg := erp.variant_cost_base(variant_id);
+    v_new := round(p_new_cost * erp.resolve_rate(erp.base_currency_id(), null, now()), 4);
+
+    select coalesce(sum(b.quantity_on_hand), 0)::numeric
+      into v_qty
+      from public.inventory_balances b
+     where b.variant_id = variant_id;
+
+    v_delta := null;
+    if v_old_avg is not null and v_new <> v_old_avg then
+      select coalesce(sum(round((v_new - v_old_avg) * q.qty, 4)), 0)::numeric
+        into v_delta
+        from (
+          select w.branch_id, sum(ib.quantity_on_hand) as qty
+            from public.inventory_balances ib
+            join public.warehouses w on w.id = ib.warehouse_id
+           where ib.variant_id = variant_id
+             and ib.quantity_on_hand > 0
+           group by w.branch_id
+        ) q;
+      if v_delta = 0 then v_delta := 0; end if;
+    elsif v_old_avg is not null then
+      v_delta := 0;
+    end if;
+
+    quantity_on_hand := v_qty;
+    old_average_cost := v_old_avg;
+    new_average_cost := v_new;
+    valuation_delta := v_delta;
+    return next;
+  end loop;
 end
 $function$;
 
