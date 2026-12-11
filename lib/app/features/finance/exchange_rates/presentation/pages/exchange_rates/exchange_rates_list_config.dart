@@ -119,11 +119,11 @@ Widget _createdBy(BuildContext context,ExchangeRate r){final id=r.createdBy;if(i
 
 Future<void> _openNewRate(BuildContext context) async {
  final saved=await showExchangeRateEditor(context);
- if(saved==true&&!context.mounted)return;
- if(saved==true)await context.read<ExchangeRatesListCubit>().onSaved();
+ if(!context.mounted||saved!=true)return;
+ await context.read<ExchangeRatesListCubit>().onSaved();
 }
 Future<void> _openSimilarRate(BuildContext context,ExchangeRate rate) async {
  final saved=await showExchangeRateEditor(context,seed:rate);
- if(saved==true&&!context.mounted)return;
- if(saved==true)await context.read<ExchangeRatesListCubit>().onSaved();
+ if(!context.mounted||saved!=true)return;
+ await context.read<ExchangeRatesListCubit>().onSaved();
 }

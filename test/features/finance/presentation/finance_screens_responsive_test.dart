@@ -39,7 +39,7 @@ class _StaticCountryPickerCubit extends CountryPickerCubit {
  @override Future<void> search(String query) async {}
 }
 class _StaticCurrencyOptionsCubit extends CurrencyOptionsCubit {
- _StaticCurrencyOptionsCubit():super(_NoopApiClient());
+ _StaticCurrencyOptionsCubit():super(GetCurrenciesUseCase(FakeCurrencyRepository()));
  @override Future<void> load() async {}
 }
 void main(){

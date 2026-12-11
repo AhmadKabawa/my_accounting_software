@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency_list_query.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_option.dart';
 class CurrencyOptionsState extends Equatable {
  const CurrencyOptionsState({this.options=const [],this.loading=false,this.error});
@@ -12,15 +11,12 @@ class CurrencyOptionsState extends Equatable {
  @override List<Object?> get props=>[options,loading,error];
 }
 class CurrencyOptionsCubit extends Cubit<CurrencyOptionsState> {
- CurrencyOptionsCubit(this._api):super(const CurrencyOptionsState());
- final IApiClient _api;static const _endpoint=AppEndpoint('/rest/v1/currencies');
+ CurrencyOptionsCubit(this._getCurrencies):super(const CurrencyOptionsState());
+ final GetCurrenciesUseCase _getCurrencies;
  Future<void> load() async {
   emit(state.copyWith(loading:true,clearError:true));
-  final result=await _api.get<List<CurrencyOption>>(_endpoint,queryParameters:{'select':'id,code,name,symbol,is_active,decimal_places,rounding_increment:rounding_increment::text,rounding_method','order':'code.asc,id.asc','limit':'1000'},fromJsonList:(rows)=>rows.map((raw){
-   final r=raw as Map<String,dynamic>;
-   return CurrencyOption(id:int.parse(r['id'].toString()),code:r['code'] as String,name:r['name'] as String,symbol:r['symbol'] as String?,isActive:r['is_active'] as bool? ?? true,decimalPlaces:int.tryParse(r['decimal_places'].toString())??2,roundingIncrement:r['rounding_increment'].toString(),roundingMethod:r['rounding_method'] as String? ?? 'HALF_UP');
-  }).toList());
+  final result=await _getCurrencies(const CurrencyListQuery(status:CurrencyStatusFilter.active,pageSize:1000));
   if(isClosed)return;
-  result.when(success:(items)=>emit(state.copyWith(options:items,loading:false,clearError:true)),failure:(e)=>emit(state.copyWith(loading:false,error:ExceptionMapper.map(e).messageKey.key)));
+  result.fold((f)=>emit(state.copyWith(loading:false,error:f.messageKey.key)),(page)=>emit(state.copyWith(options:page.items.map(CurrencyOption.fromCurrency).toList(),loading:false,clearError:true)));
  }
 }
