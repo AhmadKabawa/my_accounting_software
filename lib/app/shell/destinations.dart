@@ -22,6 +22,7 @@ import 'package:accounting_software/app/features/catalog/collections/presentatio
 import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 /// One place the shell can go to: what to show ([item], the model shared by
 /// the bottom bar, the rail and the sidebar), which `StatefulShellBranch` it
@@ -200,11 +201,23 @@ const appDestinations = [
   ),
   AppDestination(
     item: NavBarItem.icons(
+      icon: AppIcons.sale,
+      activeIcon: AppIcons.sale,
+      label: PricingKeys.title,
+      children: [
+        NavBarChild(group: PricingKeys.title, label: PricingKeys.titleLists, icon: AppIcons.cash, path: '/pricing/price-lists'),
+        NavBarChild(group: PricingKeys.title, label: PricingKeys.titleRules, icon: AppIcons.trendUp, path: '/pricing/price-rules'),
+      ],
+    ),
+    branchIndex: 3,
+  ),
+  AppDestination(
+    item: NavBarItem.icons(
       icon: AppIcons.profile,
       activeIcon: AppIcons.profileActive,
       label: NavKeys.person,
     ),
-    branchIndex: 3,
+    branchIndex: 4,
   ),
 ];
 

@@ -1738,3 +1738,32 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - `currencies` has a pending `finance_currency_update_guard()` trigger: code and is_base are immutable after insert; the base currency cannot be deactivated; deactivation is rejected while any active price list references it (SQLSTATE 23514). Existing `currencies_guard()` body remains unverified and is not modified.
 
 - **Pending migration 08 (not applied):** adds nullable non-unique `currencies.country_id`, its index and FK; adds `finance_currency_update_guard()`; creates `v_latest_approved_exchange_rates`. The current catalog extract does not verify these objects as deployed. Apply this migration before merging the finance UI branch; do not apply it to production as part of this coding task.
+
+
+## 20) PRICING — قوائم الأسعار الافتراضية وقواعد التسعير (2026-12-10)
+
+### 20.1 القوائم الافتراضية
+- `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. لا يوجد فهرس فريد جزئي موثق في هذا النموذج حتى هذا التحديث.
+- الملف `pending_migrations/09_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية. كما يضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع تعيين قائمة غير فعّالة كافتراضية أو إيقاف الافتراضية؛ قيد العملة يرفع 23503.
+- **Migration معلّق:** يجب تطبيقه والتحقق من بيانات البيئة المستهدفة قبل الدمج؛ لم يُطبّق على الإنتاج أو أي قاعدة في هذه المهمة.
+
+### 20.2 قواعد التسعير
+- `price_rules` يحمل معرّفات نطاق nullable مستقلة: `product_type_id, category_id, brand_id, product_id`. لا يوجد عمود `scope_type` في المخطط الموثق؛ إذا احتوت قاعدة قديمة أكثر من FK نطاق، يجب عرضها كما هي وعدم إسقاط أي قيمة ضمن تعديل غير متعلق بالنطاق.
+- قيود النسبة الموثقة: `percentage >= 0`، وإذا `calculation_method='margin'` فيجب أن تكون `percentage < 100`. `cost_basis` قيمته الافتراضية `last_purchase`، والقيم المعروفة `last_purchase/average`.
+- `resolve_price(p_variant, p_price_list, p_display_currency, p_at)` موثق بتوقيعه فقط في §13. لا يحتوي DATA_MODEL على جسم الدالة أو ترتيب حل قواعدها؛ اتجاه الأولوية وترتيب الحل **غير متحققين** ويجب عدم وصفهما في مساعدة الواجهة حتى قراءة التعريف الفعلي.
+- لا توجد في هذه المهمة Migration لتغيير `price_rules` أو `variant_prices`؛ التغيير البنيوي الوحيد هو الفهرس وRPC أعلاه.
+
+
+### 20.3 Pricing resolution — verified against Supabase on 2026-12-11
+
+The following behavior was confirmed from the deployed function definitions and is authoritative for the pricing UI:
+
+- resolve_price: an effective explicit variant price wins first; otherwise exactly one pricing rule is selected.
+- Rule ordering is priority ASC (smaller number wins) before scope specificity. For equal priority the scope order is product, category, brand, product type, then id. A linked price list does not add precedence when priorities tie.
+- Once a rule is selected, missing cost does not cause fallback to another rule and does not produce a selling price.
+- target_currency_id is not read by resolve_price; the result is in the price-list currency. The pricing-rule editor therefore hides this field.
+- set_variant_cost updates both average_cost and last_purchase_cost.
+- Rounding uses rounding_increment or decimal_places; rounding_method is ignored by the verified resolver. The UI preview does not model UP/DOWN behavior; this remains a documented gap.
+- Exchange-rate entry/display direction is expressed as 1 USD = N SYP (base currency first, quote amount second). Do not invert the displayed rate.
+
+This section records the confirmed function behavior supplied after direct Supabase verification; it does not claim that a migration or production write was performed by this change.

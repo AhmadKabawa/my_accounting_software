@@ -90,6 +90,8 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
     this.onReset,
     this.onClearAll,
     this.onSuccess,
+    this.onFailure,
+    this.saveLabelBuilder,
   });
 
   final C cubit;
@@ -107,6 +109,8 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
   final VoidCallback? onReset;
   final VoidCallback? Function()? onClearAll;
   final ValueChanged<E>? onSuccess;
+  final ValueChanged<E>? onFailure;
+  final AppKey Function()? saveLabelBuilder;
 
   @override
   State<CrudEditorDialog<C, S, E>> createState() =>
@@ -220,6 +224,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
               widget.onSuccess?.call(effect);
               Navigator.of(context).pop(result ?? true);
             case CrudEditorFailure(:final messageKey, :final fieldErrors):
+              widget.onFailure?.call(effect);
               if (mounted) {
                 setState(() {
                   _failure = messageKey;
@@ -234,7 +239,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
         child: AppFormDialog(
           titleKey: widget.labels.titleFor(widget.mode),
           subtitleKey: widget.labels.subtitle,
-          saveLabelKey: widget.labels.save,
+          saveLabelKey: widget.saveLabelBuilder?.call() ?? widget.labels.save,
           cancelLabelKey: widget.labels.cancel,
           isEditing: widget.mode == CrudEditorMode.edit,
           requireDirtyToSave: false,

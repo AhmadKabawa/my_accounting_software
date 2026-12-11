@@ -18,11 +18,13 @@ class CrudStatusColumnConfig<T> {
     required this.isActive,
     required this.badgeBuilder,
     this.sortKey,
+    this.canToggleStatus,
   });
 
   final AppKey labelKey;
   final String? sortKey;
   final bool Function(T row) isActive;
+  final bool Function(T row)? canToggleStatus;
   final Widget Function(BuildContext context, T row) badgeBuilder;
 }
 
@@ -91,6 +93,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
             activateLabelKey: activate,
             deactivateLabelKey: deactivate,
             isBusy: (row) => data.busyIds.contains(data.rowId(row)),
+            canToggleStatus: status.canToggleStatus,
           ),
       ],
       rows: data.rows,
@@ -121,9 +124,7 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
       onSort: data.onSort,
       selectedIds: data.selectedIds,
       onSelectionChanged: data.onSelectionChanged,
-      rowActionsBuilder: data.showRowActions || extraRowActions != null
-          ? _rowActions
-          : null,
+      rowActionsBuilder: data.showRowActions ? _rowActions : null,
       onRowTap: onRowTap,
       page: data.query.page,
       pageSize: data.query.pageSize,
@@ -151,7 +152,8 @@ class CrudDataSection<T, Q extends PagedQuery<Q>, C> extends StatelessWidget {
         : flows?.deleteDisabledReason?.call(row);
     bool? isActive;
     VoidCallback? onToggleStatus;
-    if (status != null && flows != null && flows.hasStatus) {
+    if (status != null && flows != null && flows.hasStatus &&
+        (!status.isActive(row) || (status.canToggleStatus?.call(row) ?? true))) {
       isActive = status.isActive(row);
       onToggleStatus = () => flows.toggleStatus(context, row);
     }
