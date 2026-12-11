@@ -6,6 +6,8 @@ class AttributeDefinition {
     required this.dataType,
     required this.isRequired,
     required this.optionSetId,
+    this.unitId,
+    this.unitLabel,
   });
 
   final int id;
@@ -14,6 +16,8 @@ class AttributeDefinition {
   final String dataType;
   final bool isRequired;
   final int? optionSetId;
+  final int? unitId;
+  final String? unitLabel;
 }
 
 class AttributeOption {
