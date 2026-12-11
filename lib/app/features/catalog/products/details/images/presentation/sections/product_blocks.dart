@@ -56,7 +56,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
       ProductSectionKey.colorImages,
       () => ProductColorImagesSection(
         productId: productId,
-        api: widget.api,
+        repository: widget.repository,
         cleanup: widget.cleanup,
       ),
     ) as ProductColorImagesSection;
