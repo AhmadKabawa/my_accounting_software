@@ -186,7 +186,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       ] else if (_step == 1) ...[
         SearchableDropdown<String>(options: const ['markup','margin'], labelKey: PricingKeys.calculationMethod,
           value: _method, optionLabel: (v) => (v == 'markup' ? PricingKeys.markup : PricingKeys.margin).tr(context: context),
-          onChanged: (v) { if (v != null) setState(() { _method = v; _conflictWarning = false; }); }),
+          onChanged: (v) { if (v != null) setState(() { _method = v; _conflictWarning = false; _conflictAcknowledged = false; }); }),
         AppTextField(controller: _fields['percentage'], labelKey: PricingKeys.percentage,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,4}'))],
