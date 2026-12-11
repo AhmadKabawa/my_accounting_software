@@ -2216,11 +2216,15 @@ void main() {
 
   group('custom leading content (color / image / logo)', () {
     Future<void> openPicker(WidgetTester tester) async {
+      // With a selected value the field also hosts the clear button's
+      // InkWell, so target the field's own InkWell (the first one).
       await tester.tap(
-        find.descendant(
-          of: find.byType(AppEntityPicker<int>),
-          matching: find.byType(InkWell),
-        ),
+        find
+            .descendant(
+              of: find.byType(AppEntityPicker<int>),
+              matching: find.byType(InkWell),
+            )
+            .first,
       );
       await tester.pumpAndSettle();
     }
