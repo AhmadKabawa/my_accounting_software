@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/descriptive_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/datasources/product_descriptive_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/domain/entities/product_descriptive_data.dart';
