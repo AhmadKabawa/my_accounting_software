@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
@@ -15,12 +15,13 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PriceListEditorDialog extends StatefulWidget {
-  const PriceListEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.currencies, required this.currencyEditable});
+  const PriceListEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.currencies, required this.currencyEditable, required this.repository});
   final PriceList? item;
   final PriceList? seed;
   final bool duplicate;
   final List<PricingLookupOption> currencies;
   final bool currencyEditable;
+  final PricingRepository repository;
   @override
   State<PriceListEditorDialog> createState() => _PriceListEditorDialogState();
 }
@@ -52,11 +53,11 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
 
   Future<void> _save() async {
     final currency = _currencyId;
-    if (currency == null) { setState(() => _errors['currency'] = PricingKeys.required.tr()); return; }
+    if (currency == null) { setState(() => _errors['currency'] = PricingKeys.required.tr(context: context)); return; }
     if (widget.item != null && currency != widget.item!.currencyId) {
-      final check = await sl<PricingRepository>().canChangePriceListCurrency(widget.item!.id);
+      final check = await widget.repository.canChangePriceListCurrency(widget.item!.id);
       final allowed = check.fold((_) => false, (v) => v);
-      if (!allowed) { if (mounted) setState(() => _errors['currency'] = PricingKeys.currencyInUse.tr()); return; }
+      if (!allowed) { if (mounted) setState(() => _errors['currency'] = PricingKeys.currencyInUse.tr(context: context)); return; }
     }
     await context.read<PriceListFormCubit>().save(
       id: widget.item?.id,

@@ -13,7 +13,25 @@ Future<int?> showPriceRuleEditor(BuildContext context, {PriceRule? item, bool du
   final results = await Future.wait(names.map((name) => repository.getLookup(name)));
   final lookups = <String, List<PricingLookupOption>>{};
   for (var i = 0; i < names.length; i++) {
-    lookups[names[i]] = results[i].fold((_) => <PricingLookupOption>[], (rows) => rows);
+    lookups[names[i]] = results[i].fold((_) => <PricingLookupOption>[], (rows) => rows).toList();
+  }
+  if (item != null) {
+    void retain(String table, int? id, String label, String? code) {
+      if (id == null || lookups[table]!.any((row) => row.id == id)) return;
+      lookups[table]!.add(PricingLookupOption(id: id, label: label.isEmpty ? id.toString() : label, code: code, isActive: false));
+    }
+    retain('price_lists', item.priceListId, item.priceListName ?? '', null);
+    retain('currencies', item.targetCurrencyId, item.targetCurrencyCode ?? '', item.targetCurrencyCode);
+    final targets = <(String, int?)>[
+      ('product_types', item.productTypeId), ('categories', item.categoryId),
+      ('brands', item.brandId), ('products', item.productId),
+    ];
+    var labelIndex = 0;
+    for (final (table, id) in targets) {
+      if (id == null) continue;
+      retain(table, id, labelIndex < item.scopeLabels.length ? item.scopeLabels[labelIndex] : '', null);
+      labelIndex++;
+    }
   }
   return showAppFormDialog<int>(
     context,
