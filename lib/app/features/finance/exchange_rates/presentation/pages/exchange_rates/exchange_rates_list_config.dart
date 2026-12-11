@@ -122,9 +122,11 @@ Future<void> _openNewRate(BuildContext context) async {
  final saved=await showExchangeRateEditor(context);
  if(!context.mounted||saved!=true)return;
  await context.read<ExchangeRatesListCubit>().onSaved();
+ await context.read<LatestRatesCubit>().load();
 }
 Future<void> _openSimilarRate(BuildContext context,ExchangeRate rate) async {
  final saved=await showExchangeRateEditor(context,seed:rate);
  if(!context.mounted||saved!=true)return;
  await context.read<ExchangeRatesListCubit>().onSaved();
+ await context.read<LatestRatesCubit>().load();
 }
