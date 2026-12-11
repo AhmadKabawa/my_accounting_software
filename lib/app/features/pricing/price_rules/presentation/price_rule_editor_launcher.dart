@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_dialog.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_form_cubit.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+
+Future<int?> showPriceRuleEditor(BuildContext context, {PriceRule? item, bool duplicate = false}) async {
+  final repository = sl<PricingRepository>();
+  final names = ['currencies', 'price_lists', 'product_types', 'categories', 'brands', 'products'];
+  final results = await Future.wait(names.map((name) => repository.getLookup(name)));
+  final lookups = <String, List<PricingLookupOption>>{};
+  for (var i = 0; i < names.length; i++) {
+    lookups[names[i]] = results[i].fold((_) => <PricingLookupOption>[], (rows) => rows);
+  }
+  return showAppFormDialog<int>(
+    context,
+    (_) => MultiBlocProvider(
+      providers: [BlocProvider(create: (_) => sl<PriceRuleFormCubit>())],
+      child: PriceRuleEditorDialog(item: duplicate ? null : item, seed: duplicate ? item : null,
+        duplicate: duplicate, lookups: lookups),
+    ),
+  );
+}
