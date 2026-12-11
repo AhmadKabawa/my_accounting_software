@@ -2,9 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_image_url_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/data/datasources/product_images_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/data/images_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/domain/entities/product_image_entry.dart';
 
 class ProductImagesRemoteDataSourceImpl
@@ -52,7 +52,7 @@ class ProductImagesRemoteDataSourceImpl
   ) async {
     if (productId <= 0) return const ApiSuccess([]);
     final result = await _rows(
-      const AppEndpoint('/rest/v1/product_images'),
+      ProductImagesEndpoints.productImages,
       {
         'select':
             'id,product_id,image_url,image_type,alt_text,is_primary,sort_order',
@@ -84,7 +84,7 @@ class ProductImagesRemoteDataSourceImpl
     final ids = productColorIds.toSet().toList()..sort();
     if (ids.isEmpty) return const ApiSuccess([]);
     final result = await _rows(
-      const AppEndpoint('/rest/v1/color_images'),
+      ProductImagesEndpoints.colorImages,
       {
         'select':
             'id,product_color_id,image_url,image_type,alt_text,is_primary,sort_order',
@@ -120,7 +120,7 @@ class ProductImagesRemoteDataSourceImpl
       throw StateError('The product image storage path is invalid.');
     }
     return _api.post<String>(
-      AppEndpoint('/storage/v1/object/product-images/$storagePath'),
+      ProductImagesEndpoints.storageObject(storagePath),
       data: image.bytes,
       options: Options(
         headers: {
