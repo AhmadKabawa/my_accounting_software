@@ -33,6 +33,21 @@ class ProductAttributesRemoteDataSourceImpl
     required int productId,
     required int productTypeId,
   }) async {
+    final attributesResult = await _rows(
+      ProductAttributesEndpoints.attributes,
+      {
+        'select':
+            'id,name,code,data_type,is_required,option_set_id,unit_id,is_active',
+        'is_active': 'eq.true',
+        'order': 'name.asc,id.asc',
+      },
+    );
+    final attributesFailure =
+        _failure<ProductAttributesData, List<Map<String, dynamic>>>(
+          attributesResult,
+        );
+    if (attributesFailure != null) return attributesFailure;
+
     final definitionsResult = await _rows(
       ProductAttributesEndpoints.typeDefinitions,
       {
@@ -49,6 +64,8 @@ class ProductAttributesRemoteDataSourceImpl
     if (definitionsFailure != null) return definitionsFailure;
     final definitionRows =
         (definitionsResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    final attributeRows =
+        (attributesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
 
     final valuesResult = productId <= 0
         ? const ApiSuccess<List<Map<String, dynamic>>>([])
@@ -78,24 +95,48 @@ class ProductAttributesRemoteDataSourceImpl
         );
     if (optionValuesFailure != null) return optionValuesFailure;
 
-    final attributeRows = definitionRows.where((row) {
+    final typeAttributeRows = definitionRows.where((row) {
       final kind = row['kind'];
       return kind == null || kind == 'attribute';
     });
+    final typeAttributesById = <int, Map<String, dynamic>>{
+      for (final row in typeAttributeRows)
+        if ((int.tryParse('${row['item_id']}') ?? 0) > 0)
+          int.parse('${row['item_id']}'): row,
+    };
     final optionSetRows = definitionRows.where(
       (row) => row['kind'] == 'option_set',
     );
+    final orderedAttributeRows = [...attributeRows]..sort((left, right) {
+      final leftId = int.tryParse('${left['id']}') ?? 0;
+      final rightId = int.tryParse('${right['id']}') ?? 0;
+      final leftType = typeAttributesById[leftId];
+      final rightType = typeAttributesById[rightId];
+      final leftOrder = leftType == null
+          ? 1 << 30
+          : int.tryParse('${leftType['sort_order']}') ?? 0;
+      final rightOrder = rightType == null
+          ? 1 << 30
+          : int.tryParse('${rightType['sort_order']}') ?? 0;
+      final order = leftOrder.compareTo(rightOrder);
+      return order != 0
+          ? order
+          : '${left['name'] ?? ''}'.compareTo('${right['name'] ?? ''}');
+    });
     var definitions = <AttributeDefinition>[];
-    for (final row in attributeRows) {
-      final id = int.tryParse('${row['item_id']}') ?? 0;
+    for (final row in orderedAttributeRows) {
+      final id = int.tryParse('${row['id']}') ?? 0;
       if (id <= 0) continue;
+      final typeDefinition = typeAttributesById[id];
       definitions.add(
         AttributeDefinition(
           id: id,
           name: '${row['name'] ?? ''}',
           code: '${row['code'] ?? ''}',
           dataType: '${row['data_type'] ?? 'text'}',
-          isRequired: row['is_required'] == true,
+          isRequired: typeDefinition == null
+              ? row['is_required'] == true
+              : typeDefinition['is_required'] == true,
           optionSetId: int.tryParse('${row['option_set_id']}'),
           unitId: int.tryParse('${row['unit_id']}'),
         ),
@@ -303,14 +344,6 @@ class ProductAttributesRemoteDataSourceImpl
         _failure<int, List<Map<String, dynamic>>>(definitionsResult);
     if (definitionsFailure != null) return definitionsFailure;
 
-    final valuesResult = await _rows(
-      ProductAttributesEndpoints.productAttributes,
-      {'select': 'item_id,kind', 'product_id': 'eq.$productId'},
-    );
-    final valuesFailure =
-        _failure<int, List<Map<String, dynamic>>>(valuesResult);
-    if (valuesFailure != null) return valuesFailure;
-
     final optionValuesResult = await _rows(
       ProductAttributesEndpoints.productOptionValues,
       {'select': 'option_set_id,option_id', 'product_id': 'eq.$productId'},
@@ -321,28 +354,13 @@ class ProductAttributesRemoteDataSourceImpl
 
     final nextDefinitions =
         (definitionsResult as ApiSuccess<List<Map<String, dynamic>>>).data;
-    final persistedAttributes =
-        (valuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
     final persistedOptions =
         (optionValuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
-    final allowedAttributeIds = <int>{
-      for (final row in nextDefinitions)
-        if ((row['kind'] == null || row['kind'] == 'attribute') &&
-            (int.tryParse('${row['item_id']}') ?? 0) > 0)
-          int.parse('${row['item_id']}'),
-    };
     final allowedOptionSetIds = <int>{
       for (final row in nextDefinitions)
         if (row['kind'] == 'option_set' &&
             (int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) > 0)
           int.parse('${row['option_set_id'] ?? row['item_id']}'),
-    };
-    final savedAttributeIds = <int>{
-      ...currentAttributeIds,
-      for (final row in persistedAttributes)
-        if ((row['kind'] == null || row['kind'] == 'attribute') &&
-            (int.tryParse('${row['item_id']}') ?? 0) > 0)
-          int.parse('${row['item_id']}'),
     };
     final persistedOptionSetIds = <int>{
       for (final row in persistedOptions)
@@ -358,8 +376,7 @@ class ProductAttributesRemoteDataSourceImpl
         currentOnlyOptionSetIds
             .where((id) => !allowedOptionSetIds.contains(id))
             .length;
-    return ApiSuccess(
-      savedAttributeIds.difference(allowedAttributeIds).length + removedOptions,
-    );
+    // Attributes are product-level data and survive product-type changes.
+    return ApiSuccess(removedOptions);
   }
 }
