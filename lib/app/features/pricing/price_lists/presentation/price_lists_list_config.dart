@@ -64,14 +64,14 @@ get priceListsListConfig => CrudListConfig(
   ]),
   flows: CrudFlowsConfig<PriceList, PriceListListCubit>(
     showEditor: (context, {item, duplicate = false}) async =>
-      await showPriceListEditor(context, item: item) != null,
+      await showPriceListEditor(context, item: item, duplicate: duplicate) != null,
     onSaved: (cubit, {required isNew}) => cubit.onSaved(isNew: isNew),
     itemLabel: (row) => row.name,
     activate: (cubit, row) => cubit.setActive(row, true),
     deactivate: (cubit, row) => cubit.setActive(row, false),
     isActive: (row) => row.isActive,
     labels: const CrudLabels(
-      edit: PricingKeys.edit, activate: PricingKeys.activate, deactivate: PricingKeys.deactivate,
+      edit: PricingKeys.edit, duplicate: PricingKeys.duplicateList, activate: PricingKeys.activate, deactivate: PricingKeys.deactivate,
       deactivateConfirmationTitle: PricingKeys.deactivateTitle,
       deactivateConfirmationMessage: PricingKeys.deactivateMessage,
     ),

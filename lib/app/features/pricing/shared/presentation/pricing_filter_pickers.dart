@@ -73,7 +73,7 @@ class _PriceRulePriceListFilterState extends State<PriceRulePriceListFilter> {
     setState(() { _loading = true; _error = null; });
     final result = await sl<PricingRepository>().getLookup('price_lists', search: search);
     if (!mounted) return;
-    result.fold((failure) => setState(() { _loading = false; _error = failure.messageKey.key; }),
+    result.fold((failure) => setState(() { _loading = false; _error = failure.messageKey.tr(context: context); }),
       (rows) => setState(() { _loading = false; _rows = rows; }));
   }
 
@@ -91,7 +91,8 @@ class _PriceRulePriceListFilterState extends State<PriceRulePriceListFilter> {
       onQueryChanged: (query, filters, sort, direction) => _load(query),
       onChanged: (values) {
         final selected = values.isEmpty ? null : values.first;
-        final row = _rows.where((x) => x.id == selected).firstOrNull;
+        final matches = _rows.where((x) => x.id == selected).toList();
+        final row = matches.isEmpty ? null : matches.first;
         widget.cubit.setPriceList(selected, row?.label ?? (selected == null ? null : widget.query.priceListName));
       },
     );

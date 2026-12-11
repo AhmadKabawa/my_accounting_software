@@ -7,17 +7,19 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 
-Future<int?> showPriceListEditor(BuildContext context, {PriceList? item}) async {
+Future<int?> showPriceListEditor(BuildContext context, {PriceList? item, bool duplicate = false}) async {
+  final source = item;
   final repository = sl<PricingRepository>();
   final lookups = await repository.getLookup('currencies');
   final currencies = lookups.fold((_) => <PricingLookupOption>[], (rows) => rows);
-  final editable = item == null ? true :
+  final editable = item == null || duplicate ? true :
     (await repository.canChangePriceListCurrency(item.id)).fold((_) => false, (can) => can);
   return showAppFormDialog<int>(
     context,
     (_) => MultiBlocProvider(
       providers: [BlocProvider(create: (_) => sl<PriceListFormCubit>())],
-      child: PriceListEditorDialog(item: item, currencies: currencies, currencyEditable: editable),
+      child: PriceListEditorDialog(item: duplicate ? null : item, seed: duplicate ? source : null,
+        duplicate: duplicate, currencies: currencies, currencyEditable: editable),
     ),
   );
 }
