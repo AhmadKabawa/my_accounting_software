@@ -469,6 +469,4 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
         left.generateInternal == right.generateInternal;
   }
 
-  int? _asInt(Object? value) =>
-      value is int ? value : int.tryParse(value?.toString() ?? '');
 }
