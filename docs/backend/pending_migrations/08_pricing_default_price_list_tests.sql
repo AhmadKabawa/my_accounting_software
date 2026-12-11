@@ -1,0 +1,60 @@
+-- Rollback-only checks for 08_pricing_default_price_list.sql.
+-- Run on an isolated test database after applying the pending migration there.
+-- This script deliberately creates no persistent fixtures.
+
+begin;
+
+do $test$
+declare
+  v_index boolean;
+  v_function boolean;
+  v_invoker boolean;
+  v_auth boolean;
+  v_anon boolean;
+begin
+  select exists (
+    select 1 from pg_indexes
+     where schemaname = 'public'
+       and indexname = 'ux_price_lists_one_default'
+       and indexdef ilike '%unique%'
+       and indexdef ilike '%where (is_default = true)%'
+  ) into v_index;
+  if not v_index then
+    raise exception 'Missing partial unique default index';
+  end if;
+
+  select exists (
+    select 1
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and p.proname = 'set_default_price_list'
+       and pg_get_function_identity_arguments(p.oid) = 'p_price_list_id bigint'
+  ) into v_function;
+  if not v_function then
+    raise exception 'Missing set_default_price_list(bigint)';
+  end if;
+
+  select p.prosecdef = false
+    into v_invoker
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public'
+     and p.proname = 'set_default_price_list';
+  if not coalesce(v_invoker, false) then
+    raise exception 'set_default_price_list must remain SECURITY INVOKER';
+  end if;
+
+  select has_function_privilege('authenticated',
+         'public.set_default_price_list(bigint)', 'EXECUTE')
+    into v_auth;
+  select has_function_privilege('anon',
+         'public.set_default_price_list(bigint)', 'EXECUTE')
+    into v_anon;
+  if not coalesce(v_auth, false) or coalesce(v_anon, false) then
+    raise exception 'Unexpected EXECUTE grants: authenticated=%, anon=%', v_auth, v_anon;
+  end if;
+end
+$test$;
+
+rollback;

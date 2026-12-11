@@ -1716,3 +1716,17 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - A partial unique index enforces global uniqueness for non-NULL `model_code`; blank strings are normalized to NULL at create/update.
 - The public draft-create and B-42 save RPC signatures remain unchanged. The functions themselves remain `SECURITY INVOKER`; the isolated counter/preview helpers are `SECURITY DEFINER`, enforce `catalog.manage`, and use an empty search path. Allocation runs in the same transaction and retries only collisions on `ux_products_model_code`.
 - SQL rollback tests passed through `save_product_definition_full`, including create/save collision retry, blank-to-NULL, and privilege assertions; two parallel authenticated sessions allocated distinct sequence values. Test rows were deleted; the five pre-existing product rows were not modified.
+
+
+## 20) PRICING — قوائم الأسعار الافتراضية وقواعد التسعير (2026-12-10)
+
+### 20.1 القوائم الافتراضية
+- `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. لا يوجد فهرس فريد جزئي موثق في هذا النموذج حتى هذا التحديث.
+- الملف `pending_migrations/08_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية.
+- **Migration معلّق:** يجب تطبيقه والتحقق من بيانات البيئة المستهدفة قبل الدمج؛ لم يُطبّق على الإنتاج أو أي قاعدة في هذه المهمة.
+
+### 20.2 قواعد التسعير
+- `price_rules` يحمل معرّفات نطاق nullable مستقلة: `product_type_id, category_id, brand_id, product_id`. لا يوجد عمود `scope_type` في المخطط الموثق؛ إذا احتوت قاعدة قديمة أكثر من FK نطاق، يجب عرضها كما هي وعدم إسقاط أي قيمة ضمن تعديل غير متعلق بالنطاق.
+- قيود النسبة الموثقة: `percentage >= 0`، وإذا `calculation_method='margin'` فيجب أن تكون `percentage < 100`. `cost_basis` قيمته الافتراضية `last_purchase`، والقيم المعروفة `last_purchase/average`.
+- `resolve_price(p_variant, p_price_list, p_display_currency, p_at)` موثق بتوقيعه فقط في §13. لا يحتوي DATA_MODEL على جسم الدالة أو ترتيب حل قواعدها؛ اتجاه الأولوية وترتيب الحل **غير متحققين** ويجب عدم وصفهما في مساعدة الواجهة حتى قراءة التعريف الفعلي.
+- لا توجد في هذه المهمة Migration لتغيير `price_rules` أو `variant_prices`؛ التغيير البنيوي الوحيد هو الفهرس وRPC أعلاه.
