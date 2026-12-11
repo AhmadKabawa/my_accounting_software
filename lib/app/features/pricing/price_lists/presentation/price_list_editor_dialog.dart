@@ -84,8 +84,10 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     onClearAll: () => setState(() { _currencyId = null; _type = 'retail'; _active = true; _errors.clear(); }),
     builder: (context, scope) => Column(children: [
       AppTextField(controller: _fields['name'], labelKey: PricingKeys.name,
+        onChanged: (_) => setState(() { _errors.remove('name'); }),
         validator: (v) => AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 100})),
       AppTextField(controller: _fields['code'], labelKey: PricingKeys.code, readOnly: widget.item != null,
+        onChanged: (_) => setState(() { _errors.remove('code'); }),
         textDirection: TextDirection.ltr,
         validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
       AppEntityPicker<int>(
