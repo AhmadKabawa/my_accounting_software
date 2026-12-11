@@ -41,6 +41,7 @@ import 'package:accounting_software/app/features/catalog/collections/domain/fail
 import 'package:accounting_software/app/features/catalog/product_types/domain/failures/product_type_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/localization/brands_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/localization/products_keys.dart';
 import 'package:accounting_software/app/features/catalog/units/presentation/localization/units_keys.dart';
 import 'package:accounting_software/app/features/catalog/units/domain/failures/unit_failure_keys.dart';
@@ -105,6 +106,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...AuthKeys.values,
   ...ProfileKeys.values,
   ...BrandsKeys.values,
+  ...PricingKeys.values,
   ...ProductsKeys.values,
   ...UnitsKeys.values,
   ...UnitFailureKeys.values,

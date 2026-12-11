@@ -6,6 +6,7 @@ import 'package:accounting_software/app/features/home/presentation/routing/home_
 import 'package:accounting_software/app/features/on_boarding/presentation/routing/on_boarding_routes.dart';
 import 'package:accounting_software/app/features/profile/presentation/routing/profile_routes.dart';
 import 'package:accounting_software/app/features/catalog/brands/presentation/routing/brands_routes.dart';
+import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/routing/products_routes.dart';
 import 'package:accounting_software/app/features/catalog/colors/presentation/routing/colors_routes.dart';
 import 'package:accounting_software/app/features/catalog/sports/presentation/routing/sports_routes.dart';
@@ -48,6 +49,7 @@ List<RouteItem> buildRouteRegistry({
   ...ProfileRoutes.all,
   ...CatalogRoutes.all,
   ...BrandsRoutes.all,
+  ...PricingRoutes.all,
   ...ProductsRoutes.all,
   ...ColorsRoutes.all,
   ...CategoriesRoutes.all,
