@@ -15,11 +15,18 @@ class ViewModeSwitcher extends StatelessWidget {
     required this.modes,
     required this.selected,
     required this.onChanged,
+    this.labelBuilder,
+    this.iconBuilder,
   });
 
   final List<AppViewMode> modes;
   final AppViewMode selected;
   final ValueChanged<AppViewMode> onChanged;
+  final AppKey Function(AppViewMode mode)? labelBuilder;
+  final AppIconData Function(AppViewMode mode)? iconBuilder;
+
+  AppIconData _iconOf(AppViewMode mode) => iconBuilder?.call(mode) ?? iconOf(mode);
+  AppKey _labelOf(AppViewMode mode) => labelBuilder?.call(mode) ?? labelOf(mode);
 
   static AppIconData iconOf(AppViewMode mode) => switch (mode) {
     AppViewMode.table => AppIcons.tableView,
@@ -43,7 +50,7 @@ class ViewModeSwitcher extends StatelessWidget {
       container: true,
       label:
           '${CatalogUiKeys.viewMode.tr(context: context)}: '
-          '${labelOf(selected).tr(context: context)}',
+          '${_labelOf(selected).tr(context: context)}',
       child: AppDropdownMenu(
         minWidth: AppComponentSize.large,
         anchorBuilder: (context, toggle, open) => Tooltip(
@@ -64,7 +71,7 @@ class ViewModeSwitcher extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       AppIcon(
-                        iconOf(selected),
+                        _iconOf(selected),
                         size: AppIconSize.md,
                         color: saas.onSelected,
                       ),
@@ -88,8 +95,8 @@ class ViewModeSwitcher extends StatelessWidget {
           for (final mode in modes)
             if (mode != selected)
               AppDropdownItem(
-                label: labelOf(mode),
-                icon: iconOf(mode),
+                label: _labelOf(mode),
+                icon: _iconOf(mode),
                 onPressed: () => onChanged(mode),
               ),
         ],
