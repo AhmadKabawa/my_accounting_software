@@ -238,7 +238,7 @@ begin
    where vp.price_list_id = p_price_list_id
      and vp.variant_id = any(p_variant_ids)
      and (vp.valid_from is null or vp.valid_from <= v_now)
-     and vp.valid_to is null;
+     and (vp.valid_to is null or vp.valid_to > v_now);
 
   insert into public.variant_prices (variant_id, price_list_id, currency_id, amount, valid_from)
   select distinct v.id, p_price_list_id, v_currency_id, p_amount, v_now
@@ -298,7 +298,7 @@ begin
    where vp.price_list_id = p_price_list_id
      and vp.variant_id = any(p_variant_ids)
      and (vp.valid_from is null or vp.valid_from <= v_now)
-     and vp.valid_to is null;
+     and (vp.valid_to is null or vp.valid_to > v_now);
   get diagnostics v_closed = row_count;
 
   closed_count := v_closed;
