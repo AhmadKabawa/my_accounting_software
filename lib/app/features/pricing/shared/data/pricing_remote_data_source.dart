@@ -188,11 +188,13 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final select = table == 'currencies' ? 'id,code,name,is_active' :
       table == 'price_lists' ? 'id,code,name,is_active' :
       table == 'products' ? 'id,name,model_code,is_active' : 'id,name,code,is_active';
-    final searchColumns = table == 'products' ? 'name,model_code' : 'name,code';
+    final searchFilter = table == 'products'
+      ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
+      : '(name.ilike."*$escaped*",code.ilike."*$escaped*")';
     return _api.get(endpoint, queryParameters: {
       'select': select, 'is_active': 'eq.true', 'order': 'name.asc',
       'limit': '100',
-      if (escaped.isNotEmpty) 'or': '(name.ilike."*$escaped*",code.ilike."*$escaped*")',
+      if (escaped.isNotEmpty) 'or': searchFilter,
     }, fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
   }
 }
