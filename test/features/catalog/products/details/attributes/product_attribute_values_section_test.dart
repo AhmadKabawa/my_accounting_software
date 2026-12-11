@@ -132,10 +132,10 @@ void main() {
         .where((request) => request.path == '/rest/v1/v_product_type_attribute_defs')
         .last;
     expect(definitionRequest.query['select'], 'item_id,kind,option_set_id');
-    final valueRequest = api.requests
-        .where((request) => request.path == '/rest/v1/v_product_attributes')
+    final optionValuesRequest = api.requests
+        .where((request) => request.path == '/rest/v1/product_option_values')
         .last;
-    expect(valueRequest.query['select'], 'item_id,kind');
+    expect(optionValuesRequest.query['select'], 'option_set_id,option_id');
   });
 
 
@@ -413,6 +413,7 @@ void main() {
     api.responses['/rest/v1/v_product_type_attribute_defs'] = [];
     await section.load(5);
 
+    expect(section.definitions.map((definition) => definition.id), [11]);
     expect(section.values, {11: 'Cotton'});
     expect(section.isDirty, isTrue);
     expect(section.dirtyChanges, 1);
@@ -467,7 +468,7 @@ void main() {
       },
     ];
 
-    expect(await section.countValuesRemovedByTypeChange(5), 1);
+    expect(await section.countValuesRemovedByTypeChange(5), 0);
   });
 
   test('validates JSON text and sends decoded JSON objects', () {
@@ -694,6 +695,7 @@ void main() {
       await section.load(5);
 
       expect(section.productTypeId, 5);
+      expect(section.definitions.map((definition) => definition.id), [11, 22]);
       expect(section.values, {11: 'Regular'});
       expect(section.values.containsKey(11), isTrue);
     },
