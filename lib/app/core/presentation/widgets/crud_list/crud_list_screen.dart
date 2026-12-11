@@ -148,7 +148,7 @@ class _CrudListBody<
                 : null,
             extraActions: config.extraToolbarActions?.call(slot) ?? const [],
           ),
-          addAction: config.capabilities.showAddAction ? addAction : null,
+          addAction: config.capabilities.showAddAction && canManage ? addAction : null,
           loadingViewMode: mode,
           state: loading
               ? AppPageState.loading
@@ -197,8 +197,8 @@ class _CrudListBody<
                     itemLabel: config.itemLabel,
                     flows: config.flows,
                     canDuplicate: config.capabilities.duplicate,
-                    showAddAction: config.capabilities.showAddAction,
-                    showRowActions: config.capabilities.showRowActions,
+                    showAddAction: config.capabilities.showAddAction && canManage,
+                    showRowActions: config.capabilities.showRowActions && canManage,
                     onPageSizeChanged: config.onPageSizeChanged == null
                         ? null
                         : (pageSize) =>
