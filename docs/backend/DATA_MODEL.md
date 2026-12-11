@@ -1730,3 +1730,18 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - قيود النسبة الموثقة: `percentage >= 0`، وإذا `calculation_method='margin'` فيجب أن تكون `percentage < 100`. `cost_basis` قيمته الافتراضية `last_purchase`، والقيم المعروفة `last_purchase/average`.
 - `resolve_price(p_variant, p_price_list, p_display_currency, p_at)` موثق بتوقيعه فقط في §13. لا يحتوي DATA_MODEL على جسم الدالة أو ترتيب حل قواعدها؛ اتجاه الأولوية وترتيب الحل **غير متحققين** ويجب عدم وصفهما في مساعدة الواجهة حتى قراءة التعريف الفعلي.
 - لا توجد في هذه المهمة Migration لتغيير `price_rules` أو `variant_prices`؛ التغيير البنيوي الوحيد هو الفهرس وRPC أعلاه.
+
+
+## 20) Pricing resolution — verified against Supabase on 2026-12-11
+
+The following behavior was confirmed from the deployed function definitions and is authoritative for the pricing UI:
+
+- resolve_price: an effective explicit variant price wins first; otherwise exactly one pricing rule is selected.
+- Rule ordering is priority ASC (smaller number wins) before scope specificity. For equal priority the scope order is product, category, brand, product type, then id. A linked price list does not add precedence when priorities tie.
+- Once a rule is selected, missing cost does not cause fallback to another rule and does not produce a selling price.
+- target_currency_id is not read by resolve_price; the result is in the price-list currency. The pricing-rule editor therefore hides this field.
+- set_variant_cost updates both average_cost and last_purchase_cost.
+- Rounding uses rounding_increment or decimal_places; rounding_method is ignored by the verified resolver. The UI preview does not model UP/DOWN behavior; this remains a documented gap.
+- Exchange-rate entry/display direction is expressed as 1 USD = N SYP (base currency first, quote amount second). Do not invert the displayed rate.
+
+This section records the confirmed function behavior supplied after direct Supabase verification; it does not claim that a migration or production write was performed by this change.
