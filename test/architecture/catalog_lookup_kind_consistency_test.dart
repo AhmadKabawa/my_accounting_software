@@ -105,7 +105,7 @@ void main() {
     expect(
       source,
       contains(
-        "CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug'",
+        "CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => 'slug'",
       ),
     );
     expect(source, contains("CatalogLookupKind.units => 'symbol'"));
