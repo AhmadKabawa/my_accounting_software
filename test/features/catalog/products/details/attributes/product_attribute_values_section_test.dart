@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/data/datasources/product_attributes_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/data/repositories/product_attributes_repository_impl.dart';
+
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -45,7 +48,7 @@ void main() {
         {'id': 83, 'name': 'Inactive saved option', 'option_set_id': 8, 'sort_order': 2, 'is_active': false},
       ],
     });
-    final section = ProductAttributesSection(productId: 91, api: api);
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
     await section.load(4);
 
@@ -101,7 +104,7 @@ void main() {
         {'kind': 'option_set', 'item_id': 11, 'display_value': 'not an attribute'},
       ],
     });
-    final section = ProductAttributesSection(productId: 91, api: api);
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
     await section.load(4);
 
     api.responses['/rest/v1/v_product_type_attribute_defs'] = [
@@ -171,7 +174,7 @@ void main() {
           {'kind': 'option_set', 'item_id': 11, 'display_value': 'not an attribute'},
         ],
       });
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
       await section.load(4);
 
@@ -194,7 +197,9 @@ void main() {
     () {
       final section = ProductAttributesSection(
         productId: 91,
-        api: FakeCatalogApiClient(),
+        repository: ProductAttributesRepositoryImpl(
+          ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+        ),
       );
       section.definitions = const [
         AttributeDefinition(
@@ -277,7 +282,7 @@ void main() {
           },
         ],
       });
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
       await section.load(4);
 
@@ -334,7 +339,7 @@ void main() {
           },
         ],
       });
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
       await section.load(4);
 
@@ -391,7 +396,7 @@ void main() {
         {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
       ],
     });
-    final section = ProductAttributesSection(productId: 91, api: api);
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
     await section.load(4);
     expect(section.isDirty, isFalse);
 
@@ -432,7 +437,7 @@ void main() {
         {'kind': 'attribute', 'item_id': 12, 'display_value': 'Regular'},
       ],
     });
-    final section = ProductAttributesSection(productId: 91, api: api);
+    final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
     await section.load(4);
 
     api.responses['/rest/v1/v_product_type_attribute_defs'] = [
@@ -452,7 +457,9 @@ void main() {
   test('validates JSON text and sends decoded JSON objects', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -486,7 +493,9 @@ void main() {
   test('blocks saving an invalid numeric attribute instead of sending null', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -509,7 +518,9 @@ void main() {
   test('accepts comma decimals and sends a numeric value', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -534,7 +545,9 @@ void main() {
   test('rejects ambiguous numeric separators and validates calendar dates', () {
     final section = ProductAttributesSection(
       productId: 91,
-      api: FakeCatalogApiClient(),
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(FakeCatalogApiClient()),
+      ),
     );
     section.definitions = const [
       AttributeDefinition(
@@ -598,7 +611,7 @@ void main() {
           },
         ],
       });
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
 
       await section.load(4);
 
@@ -623,7 +636,7 @@ void main() {
             'display_value': 'Regular',
           },
         ];
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
       await section.load(4);
       expect(section.values, {11: 'Regular'});
 
@@ -653,7 +666,7 @@ void main() {
             'display_value': 'Regular',
           },
         ];
-      final section = ProductAttributesSection(productId: 91, api: api);
+      final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
       await section.load(4);
       expect(section.values, {11: 'Regular'});
 
