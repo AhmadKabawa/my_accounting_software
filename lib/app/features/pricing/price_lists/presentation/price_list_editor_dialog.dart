@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -84,14 +84,14 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     onReset: () => setState(() { _currencyId = _initialCurrencyId; _type = _initialType; _active = _initialActive; _errors.clear(); }),
     onClearAll: () => setState(() { _currencyId = null; _type = 'retail'; _active = true; _errors.clear(); }),
     builder: (context, scope) => Column(children: [
-      AppTextField(controller: _fields['name'], labelKey: PricingKeys.name,
+      AppTextField(controller: _fields['name'], labelKey: PricingKeys.entityName,
         onChanged: (_) => setState(() { _errors.remove('name'); }),
         validator: (v) => AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 100})),
       AppTextField(controller: _fields['code'], labelKey: PricingKeys.code, readOnly: widget.item != null,
         onChanged: (_) => setState(() { _errors.remove('code'); }),
         textDirection: TextDirection.ltr,
         validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
-      AppEntityPicker<int>(
+      AppEntityPickerField<int>(
         label: PricingKeys.currency.tr(context: context),
         options: [for (final c in widget.currencies) AppEntityOption(value: c.id, label: c.label, code: c.code)],
         selected: _currencyId == null ? const [] : [_currencyId!],
