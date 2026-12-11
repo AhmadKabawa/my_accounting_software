@@ -69,6 +69,7 @@ abstract interface class ProductAttributeTypeImpactSource {
   bool get isReadyForTypeChange;
   int? get productTypeIdForImpact;
   Set<int> get currentAttributeIdsForImpact;
+  Set<int> get currentOptionSetIdsForImpact;
 }
 
 /// Registry owns lifecycle bookkeeping, not section state.
