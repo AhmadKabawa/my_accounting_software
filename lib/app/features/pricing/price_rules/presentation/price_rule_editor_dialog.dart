@@ -169,8 +169,10 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       }),
       if (_step == 0) ...[
         AppTextField(controller: _fields['name'], labelKey: PricingKeys.name,
+          onChanged: (_) => setState(() { _errors.remove('name'); }),
           validator: (v) => _errors['name'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 150})),
         AppTextField(controller: _fields['code'], labelKey: PricingKeys.code, textDirection: TextDirection.ltr,
+          onChanged: (_) => setState(() { _errors.remove('code'); }),
           validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
         AppSwitch(value: _active, labelKey: PricingKeys.isActive, onChanged: (v) => setState(() { _active = v; _conflictAcknowledged = false; _conflictWarning = false; })),
       ] else if (_step == 1) ...[
@@ -208,14 +210,14 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         ],
         AppEntityPicker<int>(label: PricingKeys.priceList.tr(context: context),
           options: _options('price_lists'), selected: _priceListId == null ? const [] : [_priceListId!], errorText: _errors['priceList'],
-          onChanged: (values) => setState(() { _priceListId = values.isEmpty ? null : values.first; if (_priceListId != null) _currencyId = null; _conflictWarning = false; _conflictAcknowledged = false; })),
+          onChanged: (values) => setState(() { _priceListId = values.isEmpty ? null : values.first; _errors.remove('priceList'); if (_priceListId != null) _currencyId = null; _conflictWarning = false; _conflictAcknowledged = false; })),
         if (_priceListId == null)
           AppEntityPicker<int>(label: PricingKeys.targetCurrency.tr(context: context),
             options: _options('currencies'), selected: _currencyId == null ? const [] : [_currencyId!], errorText: _errors['currency'],
-            onChanged: (values) => setState(() { _currencyId = values.isEmpty ? null : values.first; if (_currencyId != null) _priceListId = null; _conflictWarning = false; _conflictAcknowledged = false; })),
+            onChanged: (values) => setState(() { _currencyId = values.isEmpty ? null : values.first; _errors.remove('currency'); if (_currencyId != null) _priceListId = null; _conflictWarning = false; _conflictAcknowledged = false; })),
         AppTextField(controller: _fields['priority'], labelKey: PricingKeys.priority,
           keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: (_) { _conflictAcknowledged = false; _conflictWarning = false; },
+          onChanged: (_) { _errors.remove('priority'); _conflictAcknowledged = false; _conflictWarning = false; },
           validator: (v) => _errors['priority'] ?? (int.tryParse(v?.trim() ?? '') == null ? PricingKeys.invalidPriority.tr(context: context) : null)),
         if (_errors['scope'] != null) AppText.raw(_errors['scope']!),
         if (_conflictWarning) const AppText(PricingKeys.conflictWarning),
