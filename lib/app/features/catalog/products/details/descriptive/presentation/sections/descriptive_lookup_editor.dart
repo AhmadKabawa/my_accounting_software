@@ -179,8 +179,6 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
             showMaterials: false,
             showFabrics: true,
           ),
-          SizedBox(height: context.ui.spacing.md),
-          _picker(context, CatalogLookupKind.careInstructions),
         ],
       );
     }
