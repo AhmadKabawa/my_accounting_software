@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list_query.dart';
@@ -27,7 +28,7 @@ class _PriceListCurrencyFilterState extends State<PriceListCurrencyFilter> {
     setState(() { _loading = true; _error = null; });
     final result = await sl<PricingRepository>().getLookup('currencies', search: search);
     if (!mounted) return;
-    result.fold((failure) => setState(() { _loading = false; _error = failure.messageKey.key; }),
+    result.fold((failure) => setState(() { _loading = false; _error = failure.messageKey.tr(context: context); }),
       (rows) => setState(() { _loading = false; _rows = rows; }));
   }
 
@@ -45,7 +46,8 @@ class _PriceListCurrencyFilterState extends State<PriceListCurrencyFilter> {
       onQueryChanged: (query, filters, sort, direction) => _load(query),
       onChanged: (values) {
         final selected = values.isEmpty ? null : values.first;
-        final row = _rows.where((x) => x.id == selected).firstOrNull;
+        final matches = _rows.where((x) => x.id == selected).toList();
+        final row = matches.isEmpty ? null : matches.first;
         widget.cubit.setCurrency(selected, row?.code ?? (selected == null ? null : widget.query.currencyCode));
       },
     );

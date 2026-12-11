@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/pricing/price_rules/presentatio
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rules_data_section.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_launcher.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_filter_pickers.dart';
 
 CrudListConfig<PriceRule, PriceRuleQuery, PriceRuleListCubit, PriceRuleMutatedEffect>
 get priceRulesListConfig => CrudListConfig(
@@ -39,6 +40,7 @@ get priceRulesListConfig => CrudListConfig(
     applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
   filterControls: (slot) => [
+    PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
     SearchableDropdown<PriceRuleMethodFilter>(
       options: const [PriceRuleMethodFilter.markup, PriceRuleMethodFilter.margin],
       labelKey: PricingKeys.calculationMethod,

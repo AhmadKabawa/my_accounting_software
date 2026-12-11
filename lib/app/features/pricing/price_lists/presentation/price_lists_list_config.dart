@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_lists_data_section.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_editor_launcher.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/pricing_filter_pickers.dart';
 
 CrudListConfig<PriceList, PriceListQuery, PriceListListCubit, PriceListMutatedEffect>
 get priceListsListConfig => CrudListConfig(
@@ -39,6 +40,7 @@ get priceListsListConfig => CrudListConfig(
     applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
   filterControls: (slot) => [
+    PriceListCurrencyFilter(query: slot.state.query, cubit: slot.cubit),
     SearchableDropdown<PriceListTypeFilter>(
       options: const [PriceListTypeFilter.retail, PriceListTypeFilter.wholesale, PriceListTypeFilter.special],
       labelKey: PricingKeys.type, value: slot.state.query.type == PriceListTypeFilter.all ? null : slot.state.query.type,
