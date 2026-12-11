@@ -1726,3 +1726,5 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - Migration: `docs/backend/pending_migrations/08_finance_currency_country_and_latest_rates_view.sql`.
 - `currencies.country_id` مرجع اختياري إلى `countries(id)` مع فهرس عادي غير فريد؛ NULL صالح للعملات فوق الوطنية مثل EUR.
 - هذا التغيير موثق فقط ولم يُطبّق على أي قاعدة بيانات. يجب تطبيق Migration والتحقق من PostgREST schema cache قبل دمج PR.
+
+- `currencies` has a pending `finance_currency_update_guard()` trigger: code and is_base are immutable after insert; the base currency cannot be deactivated; deactivation is rejected while any active price list references it (SQLSTATE 23514). Existing `currencies_guard()` body remains unverified and is not modified.

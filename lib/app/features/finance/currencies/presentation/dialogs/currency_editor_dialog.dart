@@ -32,7 +32,7 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog>{
  @override void dispose(){_fields.dispose();super.dispose();}
  void _changed(CrudEditorScope s){s..clearFailure()..changed();}
  String? _placesError(String? v){final n=int.tryParse(v??'');return n==null||n<0||n>8?CurrenciesKeys.decimalPlacesRange.tr(context:context):null;}
- String? _incrementError(String? v){final s=(v??'').trim();try{final d=Decimal.parse(s);final p=s.split('.');if(d.isNegative||(p.length>1&&p.last.length>6))return CurrenciesKeys.incrementInvalid.tr(context:context);return null;}catch(_){return CurrenciesKeys.incrementInvalid.tr(context:context);}}
+ String? _incrementError(String? v){final s=(v??'').trim();try{final d=Decimal.parse(s);final p=s.split('.');if(d.sign<0||(p.length>1&&p.last.length>6))return CurrenciesKeys.incrementInvalid.tr(context:context);return null;}catch(_){return CurrenciesKeys.incrementInvalid.tr(context:context);}}
  Future<void> _save()=>context.read<CurrencyFormCubit>().save(id:widget.currency?.id,draft:CurrencyDraft(code:_code.text.trim().toUpperCase(),name:_name.text.trim(),symbol:_symbol.text.trim().isEmpty?null:_symbol.text.trim(),countryId:_countryId,decimalPlaces:int.parse(_places.text),roundingIncrement:Decimal.parse(_increment.text).toString(),roundingMethod:_method.code,isActive:_active));
  @override Widget build(BuildContext context)=>CrudEditorDialog<CurrencyFormCubit,CurrencyFormStatus,CurrencyFormEffect>(
   cubit:context.read<CurrencyFormCubit>(),fields:_fields,mode:widget.currency==null?CrudEditorMode.add:CrudEditorMode.edit,
