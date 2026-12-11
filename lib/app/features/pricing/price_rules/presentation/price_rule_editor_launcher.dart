@@ -9,7 +9,7 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 
 Future<int?> showPriceRuleEditor(BuildContext context, {PriceRule? item, bool duplicate = false}) async {
   final repository = sl<PricingRepository>();
-  final names = ['currencies', 'price_lists', 'product_types', 'categories', 'brands', 'products'];
+  final names = ['price_lists', 'product_types', 'categories', 'brands', 'products'];
   final results = await Future.wait(names.map((name) => repository.getLookup(name)));
   final lookups = <String, List<PricingLookupOption>>{};
   for (var i = 0; i < names.length; i++) {
@@ -22,7 +22,6 @@ Future<int?> showPriceRuleEditor(BuildContext context, {PriceRule? item, bool du
       lookups[table]!.add(PricingLookupOption(id: id, label: label.isEmpty ? id.toString() : label, code: code, isActive: false));
     }
     retain('price_lists', item.priceListId, item.priceListName ?? '', null);
-    retain('currencies', item.targetCurrencyId, item.targetCurrencyCode ?? '', item.targetCurrencyCode);
     final targets = <(String, int?)>[
       ('product_types', item.productTypeId), ('categories', item.categoryId),
       ('brands', item.brandId), ('products', item.productId),
