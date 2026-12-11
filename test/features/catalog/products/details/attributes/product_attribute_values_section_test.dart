@@ -131,7 +131,7 @@ void main() {
     final definitionRequest = api.requests
         .where((request) => request.path == '/rest/v1/v_product_type_attribute_defs')
         .last;
-    expect(definitionRequest.query['select'], 'item_id,kind');
+    expect(definitionRequest.query['select'], 'item_id,kind,option_set_id');
     final valueRequest = api.requests
         .where((request) => request.path == '/rest/v1/v_product_attributes')
         .last;

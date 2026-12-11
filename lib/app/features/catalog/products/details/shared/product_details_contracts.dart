@@ -72,6 +72,15 @@ abstract interface class ProductAttributeTypeImpactSource {
   Set<int> get currentOptionSetIdsForImpact;
 }
 
+/// Shared shell contract; the attributes feature owns the implementation.
+abstract interface class ProductAttributeTypeChangeCounter {
+  Future<int?> count({
+    required ProductDetailsScope scope,
+    required int currentTypeId,
+    required int nextTypeId,
+  });
+}
+
 /// Registry owns lifecycle bookkeeping, not section state.
 class ProductDraftRegistry {
   final Map<ProductSectionKey, ProductSection> _sections = {};
