@@ -15,7 +15,7 @@ CREATE OR REPLACE FUNCTION public.finance_currency_update_guard()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = public, pg_temp
-AS $
+AS $finance_currency_update_guard$
 BEGIN
   IF OLD.code IS DISTINCT FROM NEW.code THEN
     RAISE EXCEPTION USING ERRCODE = '23514',
@@ -45,7 +45,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$finance_currency_update_guard$;
 
 DROP TRIGGER IF EXISTS trg_finance_currency_update_guard ON public.currencies;
 CREATE TRIGGER trg_finance_currency_update_guard

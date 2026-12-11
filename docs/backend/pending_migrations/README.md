@@ -23,3 +23,9 @@
 **التحقق:** فحص قراءة Supabase `mgtkjmkaydqrugvhplci` أظهر 0 صفوف مخالفة ووجود الأعمدة والمشغّل المتوقع. تم تنفيذ اختبار SQL تجريبي كامل داخل معاملة `ROLLBACK` بعد تعديل الترحيل ليتطابق مع دالة الحفظ الفعلية `public.save_product_definition(bigint,timestamptz,jsonb)`؛ مرّت الحالات الخمس دون أخطاء. لم تُطبّق التغييرات بصورة دائمة على قاعدة البيانات. `ATTRIBUTE_VALUE_INVALID` مربوط مسبقاً بـ `ErpErrorKeys.attributeValueInvalid`.
 
 اختبارات الانحدار: `04_cat02_product_attribute_type_guard_tests.sql` — خمس حالات مع rollback (إسناد صحيح، رفض نوع آخر، رفض نقل قيمة إلى منتج بنوع مختلف، تعديل قيمة legacy دون تغيير الخاصية، وتغيير النوع مع تنظيف القيم القديمة).
+
+## Migration 08 — Finance currencies and exchange rates
+
+File: `08_finance_currency_country_and_latest_rates_view.sql`.
+
+**Pending; not applied to any database by this task.** It adds nullable, non-unique `currencies.country_id` with an FK and index, the `finance_currency_update_guard()` trigger, and the `v_latest_approved_exchange_rates` invoker view. The finance UI depends on the new country column and latest-rates view: apply and verify this migration in the intended environment **before merging** the finance feature PR. Do not apply it to production as part of this task. After application, refresh `DATA_MODEL.md` from the catalog and run the SQL checks in the migration review.
