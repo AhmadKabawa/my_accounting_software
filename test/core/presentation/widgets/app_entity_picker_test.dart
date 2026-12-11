@@ -147,10 +147,7 @@ void main() {
     expect(tester.takeException(), isNull);
     final filterChip = find.byType(FilterChip).first;
     final filterScrollable = find
-        .ancestor(
-          of: filterChip,
-          matching: find.byType(Scrollable),
-        )
+        .ancestor(of: filterChip, matching: find.byType(Scrollable))
         .first;
     await tester.scrollUntilVisible(
       filterChip,
@@ -158,7 +155,10 @@ void main() {
       scrollable: filterScrollable,
     );
     await tester.pumpAndSettle();
-    expect(tester.getRect(filterChip).overlaps(tester.getRect(filterScrollable)), isTrue);
+    expect(
+      tester.getRect(filterChip).overlaps(tester.getRect(filterScrollable)),
+      isTrue,
+    );
     await tester.tap(filterChip);
     await tester.pumpAndSettle();
     expect(tester.widget<FilterChip>(filterChip).selected, isTrue);
@@ -1463,40 +1463,43 @@ void main() {
             expect(list, findsOneWidget);
             expect(
               tester.getSize(row).height,
-              lessThanOrEqualTo(AppComponentSize.medium.of(
-                tester.element(row),
-              )),
-              reason: 'The pinned quick-add row must honor the medium size token.',
+              lessThanOrEqualTo(
+                AppComponentSize.medium.of(tester.element(row)),
+              ),
+              reason:
+                  'The pinned quick-add row must honor the medium size token.',
             );
             expect(
               tester.getSize(list).height,
               greaterThanOrEqualTo(tester.getSize(row).height),
-              reason: 'The responsive panel must reserve a usable list viewport.',
+              reason:
+                  'The responsive panel must reserve a usable list viewport.',
             );
             final hit = tester.hitTestOnBinding(tester.getCenter(row));
             final rowRenderObject = tester.renderObject(row);
             expect(
-              hit.path.any(
-                (entry) => identical(entry.target, rowRenderObject),
-              ),
+              hit.path.any((entry) => identical(entry.target, rowRenderObject)),
               isTrue,
             );
             if (multi) {
               expect(find.text('Done'), findsOneWidget);
               expect(
-                tester.hitTestOnBinding(tester.getCenter(find.text('Done')))
+                tester
+                    .hitTestOnBinding(tester.getCenter(find.text('Done')))
                     .path,
                 isNotEmpty,
               );
               await tester.tap(find.text('Done'));
               await tester.pumpAndSettle();
-              expect(find.byKey(
-                const ValueKey<String>('app-entity-picker-panel'),
-              ), findsNothing);
+              expect(
+                find.byKey(const ValueKey<String>('app-entity-picker-panel')),
+                findsNothing,
+              );
               expect(
                 selected,
                 isNull,
-                reason: 'Confirming an unchanged draft must not emit a selection.',
+                reason:
+                    'Confirming an unchanged draft must not emit a selection.',
               );
             }
             await tester.pumpWidget(const SizedBox.shrink());
@@ -1516,9 +1519,9 @@ void main() {
           direction: TextDirection.ltr,
           home: Builder(
             builder: (context) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(1.5),
-              ),
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(1.5)),
               child: Scaffold(
                 body: AppEntityPicker<int>(
                   options: const [
@@ -1565,10 +1568,7 @@ void main() {
 
       final filterChip = find.byType(FilterChip).first;
       final filterScrollable = find
-          .ancestor(
-            of: filterChip,
-            matching: find.byType(Scrollable),
-          )
+          .ancestor(of: filterChip, matching: find.byType(Scrollable))
           .first;
       await tester.scrollUntilVisible(
         filterChip,
@@ -1599,10 +1599,7 @@ void main() {
       final panel = find.byKey(
         const ValueKey<String>('app-entity-picker-panel'),
       );
-      final list = find.descendant(
-        of: panel,
-        matching: find.byType(ListView),
-      );
+      final list = find.descendant(of: panel, matching: find.byType(ListView));
       final addRow = find.ancestor(
         of: find.text('Add entity: New item'),
         matching: find.byType(ListTile),
@@ -1654,10 +1651,7 @@ void main() {
         of: find.text('Add entity: New item'),
         matching: find.byType(ListTile),
       );
-      final body = find.ancestor(
-        of: list,
-        matching: find.byType(Column),
-      ).first;
+      final body = find.ancestor(of: list, matching: find.byType(Column)).first;
       expect(list, findsOneWidget);
       expect(addRow, findsOneWidget);
       expect(
@@ -1666,7 +1660,8 @@ void main() {
           tester.getSize(body).height - tester.getSize(addRow).height,
           0.1,
         ),
-        reason: 'Without filters, the list must consume the full body space left after quick-add.',
+        reason:
+            'Without filters, the list must consume the full body space left after quick-add.',
       );
       expect(tester.takeException(), isNull);
     },
@@ -1699,10 +1694,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final rowLabel = find.text('Add entity: Item');
-      final row = find.ancestor(
-        of: rowLabel,
-        matching: find.byType(ListTile),
-      );
+      final row = find.ancestor(of: rowLabel, matching: find.byType(ListTile));
       final list = find.descendant(
         of: find.byKey(const ValueKey<String>('app-entity-picker-panel')),
         matching: find.byType(ListView),
@@ -2221,4 +2213,121 @@ void main() {
       expect(find.text('Add entity: Created'), findsOneWidget);
     },
   );
+
+  group('custom leading content (color / image / logo)', () {
+    Future<void> openPicker(WidgetTester tester) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppEntityPicker<int>),
+          matching: find.byType(InkWell),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('multi panel selected chips render the option leading', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: const [
+                AppEntityOption<int>(
+                  value: 1,
+                  label: 'Red',
+                  leading: ColoredBox(
+                    key: ValueKey('swatch'),
+                    color: Colors.red,
+                  ),
+                ),
+              ],
+              selectionMode: AppEntitySelectionMode.multi,
+              selected: const [1],
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await openPicker(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(InputChip),
+          matching: find.byKey(const ValueKey('swatch')),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('optionLeadingSize and valueLeadingSize size the leading', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: const [
+                AppEntityOption<int>(
+                  value: 1,
+                  label: 'Logo item',
+                  leading: ColoredBox(
+                    key: ValueKey('logo'),
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
+              selected: const [1],
+              optionLeadingSize: 40,
+              valueLeadingSize: 28,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      final logo = find.byKey(const ValueKey('logo'));
+      expect(tester.getSize(logo.first), const Size.square(28));
+
+      await openPicker(tester);
+      final rowLogo = find.descendant(
+        of: find.byType(ListTile),
+        matching: logo,
+      );
+      expect(tester.getSize(rowLogo), const Size.square(40));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('optionContentBuilder replaces row content and keeps tap', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(1366, 900));
+      List<int>? selected;
+      await tester.pumpWidget(
+        buildTestApp(
+          direction: TextDirection.ltr,
+          home: Scaffold(
+            body: AppEntityPicker<int>(
+              options: const [AppEntityOption<int>(value: 1, label: 'One')],
+              optionContentBuilder: (context, option, isSelected) =>
+                  Text('custom ${option.label} $isSelected'),
+              onChanged: (values) => selected = values,
+            ),
+          ),
+        ),
+      );
+      await openPicker(tester);
+
+      expect(find.text('custom One false'), findsOneWidget);
+      await tester.tap(find.text('custom One false'));
+      await tester.pumpAndSettle();
+      expect(selected, [1]);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

@@ -48,6 +48,31 @@ AppEntityPicker<String>(
 );
 ```
 
+## محتوى مخصص: لون أو صورة أو لوغو
+
+`AppEntityOption.leading` يقبل أي Widget، ويظهر في صف القائمة وفي الحقل وفي شيبس العناصر المختارة داخل اللوحة.
+الأحجام اختيارية، والقيمة الافتراضية (null) تحافظ على السلوك السابق:
+
+```dart
+AppEntityPicker<String>(
+  options: [
+    AppEntityOption(
+      value: id,
+      label: name,
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: Image.network(logoUrl, fit: BoxFit.cover),
+      ),
+    ),
+  ],
+  optionLeadingSize: 36, // داخل صفوف القائمة
+  valueLeadingSize: 20,  // في الحقل وشيبس المختارات
+  // اختياري: تصميم مخصص لمكان العنوان والوصف، مع بقاء الضغط والتحديد من المكوّن
+  optionContentBuilder: (context, option, selected) => Text(option.label),
+  onChanged: onChanged,
+)
+```
+
 ## البحث والفلاتر والترتيب من الخادم
 
 يمكن تمرير `onQueryChanged` اختيارياً عندما تكون الخيارات مقسّمة إلى صفحات أو يملك الخادم منطق البحث والترتيب. يستقبل callback القيم التالية: نص البحث، خريطة الفلاتر، معرّف الترتيب، واتجاهه (`AppEntitySortDirection.ascending` أو `descending`). يتبع تغيير نص البحث قيمة `searchDebounce` (300ms افتراضياً)، بينما تُرسل تغييرات الفلاتر والترتيب فوراً. عند تفعيله تصبح `options` القادمة من المالك هي النتائج النهائية؛ لذلك يتوقف المنتقي عن تطبيق البحث والفلاتر والترتيب محلياً. يبقى `onSearchChanged` متاحاً للتوافق مع الاستخدامات الحالية؛ وعند عدم توفير `onQueryChanged` يستمر المنتقي بتطبيق البحث والفلاتر والترتيب محلياً.

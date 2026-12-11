@@ -5,6 +5,15 @@ enum AppEntitySelectionMode { single, multi }
 /// اتجاه ترتيب نتائج الاختيار.
 enum AppEntitySortDirection { ascending, descending }
 
+/// يبني محتوى الصف (مكان العنوان والوصف) داخل القائمة.
+/// السلوك (الضغط، التحديد، مربع الاختيار، لوحة المفاتيح) يبقى من المكوّن.
+typedef AppEntityOptionContentBuilder<T> =
+    Widget Function(
+      BuildContext context,
+      AppEntityOption<T> option,
+      bool selected,
+    );
+
 typedef AppEntityQueryChanged =
     void Function(
       String query,

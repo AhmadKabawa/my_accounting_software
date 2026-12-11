@@ -238,7 +238,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         context.ui.spacing.sm +
         medium * (showQuickAddRow ? 2 : 1) + // at least one visible row
         (_multi
-            ? large * 2 + context.ui.spacing.smMd // counter + footer
+            ? large * 2 +
+                  context
+                      .ui
+                      .spacing
+                      .smMd // counter + footer
             : 0.0);
   }
 
@@ -501,20 +505,35 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                 for (final v in _draft)
                   Padding(
                     padding: context.ui.padding.directional(end: AppSpacing.xs),
-                    child: InputChip(
-                      label: Text(
-                        _findOption(v, all)?.label ??
-                            _picker.unknownItemLabel ??
-                            CommonKeys.noValue.tr(context: context),
-                      ),
-                      onDeleted: () => _removeDraft(v),
-                    ),
+                    child: _selectedChip(v, all),
                   ),
               ],
             ),
           ),
         SizedBox(height: context.ui.spacing.sm),
       ],
+    );
+  }
+
+  Widget _selectedChip(T value, List<AppEntityOption<T>> all) {
+    final option = _findOption(value, all);
+    final leading = option?.leading;
+    final size = _picker.valueLeadingSize ?? context.ui.icon.sm;
+    return InputChip(
+      avatar: leading == null
+          ? null
+          : ExcludeSemantics(
+              child: SizedBox.square(dimension: size, child: leading),
+            ),
+      avatarBoxConstraints: leading == null
+          ? null
+          : BoxConstraints.tightFor(width: size, height: size),
+      label: Text(
+        option?.label ??
+            _picker.unknownItemLabel ??
+            CommonKeys.noValue.tr(context: context),
+      ),
+      onDeleted: () => _removeDraft(value),
     );
   }
 
@@ -600,18 +619,21 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
     final disabled = !selected && (!o.isActive || _maxReached);
     final single = _picker.selectionMode == AppEntitySelectionMode.single;
     final subtitle = _subtitleOf(o);
+    final contentBuilder = _picker.optionContentBuilder;
 
     final leadingWidgets = <Widget>[];
     if (o.leading != null) {
       leadingWidgets.add(
         ExcludeSemantics(
-          child: SizedBox(
-            width: context.ui.icon.md,
-            height: context.ui.icon.md,
+          child: SizedBox.square(
+            dimension: _picker.optionLeadingSize ?? context.ui.icon.md,
             child: o.leading,
           ),
         ),
       );
+    }
+    if (o.leading != null) {
+      leadingWidgets.add(SizedBox(width: context.ui.spacing.xs));
     }
     if (single) {
       leadingWidgets.add(
@@ -657,12 +679,14 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       leading: leadingWidgets.isEmpty
           ? null
           : Row(mainAxisSize: MainAxisSize.min, children: leadingWidgets),
-      title: Text(
-        o.label,
-        style: context.ui.text.of(AppTextType.bodyLarge),
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: subtitle == null
+      title: contentBuilder != null
+          ? contentBuilder(context, o, selected)
+          : Text(
+              o.label,
+              style: context.ui.text.of(AppTextType.bodyLarge),
+              overflow: TextOverflow.ellipsis,
+            ),
+      subtitle: contentBuilder != null || subtitle == null
           ? null
           : Text(
               subtitle,

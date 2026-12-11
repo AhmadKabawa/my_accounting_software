@@ -31,6 +31,9 @@ class AppEntityPicker<T> extends StatefulWidget {
     this.searchDebounce = AppEntityPickerTokens.searchDebounce,
     this.unknownItemLabel,
     this.inactiveItemLabelKey,
+    this.optionLeadingSize,
+    this.valueLeadingSize,
+    this.optionContentBuilder,
   }) : assert(
          maxSelected == null || selectionMode == AppEntitySelectionMode.multi,
          'maxSelected يصلح للاختيار المتعدد فقط',
@@ -82,6 +85,17 @@ class AppEntityPicker<T> extends StatefulWidget {
   /// يظهر عندما تشير قيمة محفوظة إلى عنصر لم يعد موجوداً.
   final String? unknownItemLabel;
   final AppKey? inactiveItemLabelKey;
+
+  /// حجم [AppEntityOption.leading] داخل صفوف القائمة (لون، صورة، لوغو).
+  /// null = حجم الأيقونة المتوسط الافتراضي (السلوك السابق).
+  final double? optionLeadingSize;
+
+  /// حجم [AppEntityOption.leading] في الحقل وفي شيبس العناصر المختارة.
+  /// null = حجم الأيقونة الصغير الافتراضي (السلوك السابق).
+  final double? valueLeadingSize;
+
+  /// اختياري: يستبدل العنوان والوصف في صف القائمة بتصميم مخصص.
+  final AppEntityOptionContentBuilder<T>? optionContentBuilder;
 
   @override
   State<AppEntityPicker<T>> createState() => _AppEntityPickerState<T>();
@@ -868,14 +882,15 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (option?.leading != null)
+          if (option?.leading != null) ...[
             ExcludeSemantics(
-              child: SizedBox(
-                width: context.ui.icon.sm,
-                height: context.ui.icon.sm,
+              child: SizedBox.square(
+                dimension: widget.valueLeadingSize ?? context.ui.icon.sm,
                 child: option!.leading,
               ),
             ),
+            SizedBox(width: context.ui.spacing.xs),
+          ],
           Flexible(
             child: Text(
               label,
@@ -921,6 +936,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
             label: option.label,
             leading: option.leading,
             trailing: option.trailing,
+            leadingSize: widget.valueLeadingSize,
           ),
         if (rest > 0) _MiniChip(label: '+$rest'),
       ],
