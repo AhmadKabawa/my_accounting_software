@@ -6,16 +6,14 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 
-export 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart'
-    show ProductBarcodeVariant, ProductBarcodeEntry;
+export 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart' show ProductBarcodeVariant, ProductBarcodeEntry;
 
 class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   ProductBarcodesSection({
     required this.productId,
     required ProductBarcodesRepository repository,
     ProductPreviewHub? previewHub,
-  }) : _repository = repository,
-       _previewHub = previewHub;
+  }) : _repository = repository, _previewHub = previewHub;
 
   final int productId;
   final ProductBarcodesRepository _repository;
@@ -51,8 +49,6 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   bool loading = true;
   bool failed = false;
   List<ProductBarcodeVariant> variants = const [];
-  List<ProductBarcodeVariant> get activeVariants =>
-      variants.where((variant) => variant.isActive).toList(growable: false);
   List<ProductBarcodeEntry> entries = const [];
   List<ProductBarcodeEntry> _baseline = const [];
   List<ProductBarcodeEntry>? _submittedEntries;
@@ -62,10 +58,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   ProductSectionKey get sectionKey => ProductSectionKey.barcodes;
   @override
   bool get isDirty =>
-      !_sameEntries(
-        entries.where((entry) => _hasVariant(entry.variantId)).toList(),
-        _baseline.where((entry) => _hasVariant(entry.variantId)).toList(),
-      ) ||
+      !_sameEntries(entries, _baseline) ||
       hasInvalidDraft ||
       hasInvalidFactoryDraft;
   @override
@@ -93,8 +86,332 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     notifyListeners();
   }
 
-  bool _hasVariant(int id) =>
-      variants.any((item) => item.id == id && item.isActive);
+  void markInvalidMatrixDraft(bool invalid) {
+    if (hasInvalidDraft == invalid) return;
+    hasInvalidDraft = invalid;
+    notifyListeners();
+  }
+
+  void markInvalidFactoryDraft(bool invalid) {
+    if (hasInvalidFactoryDraft == invalid) return;
+    hasInvalidFactoryDraft = invalid;
+    notifyListeners();
+  }
+
+  bool addFactoryBarcode({
+    required int variantId,
+    required String barcode,
+    String? barcodeType,
+    bool isPrimary = false,
+  }) {
+    final normalized = barcode.trim();
+    if (!_hasVariant(variantId) || normalized.isEmpty) return false;
+    if (!BarcodeFormat.hasValidCheckDigit(
+      normalized,
+      barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
+    )) {
+      markInvalidFactoryDraft(true);
+      return false;
+    }
+    markInvalidFactoryDraft(false);
+    final hasActivePrimary = entries.any(
+      (item) =>
+          item.variantId == variantId && item.isActive && item.isPrimary,
+    );
+    if (entries.any((item) => item.barcode == normalized) ||
+        (isPrimary && hasActivePrimary)) return false;
+    entries = [
+      ...entries,
+      ProductBarcodeEntry(
+        tempId: _tempId(),
+        variantId: variantId,
+        barcode: normalized,
+        barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
+        source: 'factory',
+        isPrimary: isPrimary || !hasActivePrimary,
+        isActive: true,
+      ),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  bool setPrimary({required int? id, required String? tempId}) {
+    final index = entries.indexWhere(
+      (item) => id != null ? item.id == id : item.tempId == tempId,
+    );
+    if (index < 0 || !entries[index].isActive) return false;
+    final target = entries[index];
+    entries = [
+      for (final entry in entries)
+        if (entry.variantId != target.variantId)
+          entry
+        else
+          entry.copyWith(isPrimary: identical(entry, target)),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  bool requestInternalBarcode({
+    required int variantId,
+    bool makePrimary = false,
+  }) {
+    if (!_hasVariant(variantId) ||
+        entries.any(
+          (item) => item.variantId == variantId &&
+              item.source == 'internal' && item.isActive,
+        )) return false;
+    final base = makePrimary
+        ? _leavePrimary(variantId, retire: false)
+        : entries;
+    entries = [
+      ...base,
+      ProductBarcodeEntry(
+        tempId: _tempId(),
+        variantId: variantId,
+        barcode: '',
+        barcodeType: 'EAN13',
+        source: 'internal',
+        isPrimary: !base.any(
+          (item) =>
+              item.variantId == variantId && item.isActive && item.isPrimary,
+        ),
+        isActive: true,
+        generateInternal: true,
+      ),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  /// Active primary barcode of a variant, or null.
+  ProductBarcodeEntry? primaryOf(int variantId) {
+    for (final entry in entries) {
+      if (entry.variantId == variantId && entry.isActive && entry.isPrimary) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  /// Set by the matrix while a cell holds a value that cannot be applied
+  /// (bad check digit, duplicate...). Blocks saving until it is fixed.
+  bool hasInvalidDraft = false;
+  bool hasInvalidFactoryDraft = false;
+
+  /// Requests an internal barcode for every active variant without a primary.
+  /// Existing factory primaries are left untouched; active internal secondaries
+  /// are promoted rather than duplicated.
+  int requestInternalForEmptyVariants() {
+    var requested = 0;
+    for (final variant in variants) {
+      if (primaryOf(variant.id) == null && useInternalAsPrimary(variant.id)) {
+        requested++;
+      }
+    }
+    return requested;
+  }
+
+  /// Makes [barcode] the variant's primary factory barcode (matrix edit).
+  /// An existing active barcode of the same variant is promoted instead of
+  /// duplicated; a value used by another variant or inactive row is refused.
+  /// The previous primary is retired (unsaved rows vanish, saved factory rows
+  /// become inactive, a saved owner barcode only loses its primary flag).
+  bool setPrimaryFactoryBarcode({
+    required int variantId,
+    required String barcode,
+    String? barcodeType,
+  }) {
+    final normalized = barcode.trim();
+    if (!_hasVariant(variantId) || normalized.isEmpty) return false;
+    final current = primaryOf(variantId);
+    if (current != null &&
+        !current.generateInternal &&
+        current.barcode == normalized) {
+      return true;
+    }
+    for (final entry in entries) {
+      if (entry.barcode != normalized) continue;
+      if (entry.variantId != variantId || !entry.isActive) return false;
+      return setPrimary(id: entry.id, tempId: entry.tempId);
+    }
+    entries = [
+      ..._leavePrimary(variantId, retire: true),
+      ProductBarcodeEntry(
+        tempId: _tempId(),
+        variantId: variantId,
+        barcode: normalized,
+        barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
+        source: 'factory',
+        isPrimary: true,
+        isActive: true,
+      ),
+    ];
+    notifyListeners();
+    return true;
+  }
+
+  /// Empties the variant's primary barcode (matrix cell cleared).
+  bool clearPrimaryBarcode(int variantId) {
+    if (primaryOf(variantId) == null) return true;
+    entries = _leavePrimary(variantId, retire: true, retireInternal: true);
+    notifyListeners();
+    return true;
+  }
+
+  /// Makes the variant's owner (internal) barcode its primary one: promotes
+  /// the active owner barcode, or requests a new one at save time.
+  bool useInternalAsPrimary(int variantId) {
+    for (final entry in entries) {
+      if (entry.variantId == variantId &&
+          entry.isActive &&
+          entry.source == 'internal') {
+        return entry.isPrimary ||
+            setPrimary(id: entry.id, tempId: entry.tempId);
+      }
+    }
+    return requestInternalBarcode(variantId: variantId, makePrimary: true);
+  }
+
+  /// Takes the variant's primary flag away. [retire] false: keep the row as a
+  /// secondary barcode. [retire] true: drop unsaved rows and deactivate saved
+  /// factory rows (and saved owner rows when [retireInternal]).
+  List<ProductBarcodeEntry> _leavePrimary(
+    int variantId, {
+    required bool retire,
+    bool retireInternal = false,
+  }) {
+    final inFlight = _submittedEntries ?? const <ProductBarcodeEntry>[];
+    final next = <ProductBarcodeEntry>[];
+    for (final entry in entries) {
+      final leaving =
+          entry.variantId == variantId && entry.isActive && entry.isPrimary;
+      if (!leaving) {
+        next.add(entry);
+        continue;
+      }
+      if (!retire) {
+        next.add(entry.copyWith(isPrimary: false));
+        continue;
+      }
+      final unsaved = entry.id == null &&
+          !inFlight.any((submitted) => submitted.tempId == entry.tempId);
+      if (unsaved) continue;
+      final deactivate = entry.source == 'factory' || retireInternal;
+      next.add(
+        entry.copyWith(
+          isPrimary: false,
+          isActive: deactivate ? false : entry.isActive,
+        ),
+      );
+    }
+    return next;
+  }
+
+  bool deactivate(int? id, String? tempId) {
+    final index = entries.indexWhere(
+      (item) => id != null ? item.id == id : item.tempId == tempId,
+    );
+    if (index < 0) return false;
+    final entry = entries[index];
+    final submittedInFlight = _submittedEntries?.any(
+          (submitted) => submitted.tempId == entry.tempId,
+        ) ??
+        false;
+    final next = [...entries];
+    if (entry.id == null && !submittedInFlight) {
+      next.removeAt(index);
+    } else {
+      next[index] = entry.copyWith(isActive: false, isPrimary: false);
+    }
+    entries = next;
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  List<SectionIssue> validate() {
+    final issues = <SectionIssue>[];
+    final seen = <String>{};
+    final activeInternal = <int>{};
+    for (final entry in entries) {
+      if (!_hasVariant(entry.variantId)) continue;
+      if (!entry.generateInternal && entry.barcode.trim().isNotEmpty &&
+          !seen.add(entry.barcode.trim())) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.duplicateBarcode,
+          fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
+      if (entry.source == 'internal' && entry.isActive &&
+          !activeInternal.add(entry.variantId)) {
+        issues.add(SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.duplicateInternalBarcode,
+          fieldKey: entry.tempId ?? entry.id?.toString(),
+        ));
+      }
+    }
+    if (hasInvalidDraft || hasInvalidFactoryDraft) {
+      issues.add(
+        const SectionIssue(
+          sectionKey: ProductSectionKey.barcodes,
+          messageKey: ProductBarcodesKeys.invalidBarcode,
+        ),
+      );
+    }
+    return List.unmodifiable(issues);
+  }
+
+  @override
+  Map<String, Object?> buildPayload() {
+    _submittedEntries = List.unmodifiable(entries);
+    final baselineByKey = {
+      for (final entry in _baseline) _entryKey(entry): entry,
+    };
+    return {
+      'barcodes': [
+        for (final entry in entries)
+          if (_hasVariant(entry.variantId) && !_sameEntry(entry, baselineByKey[_entryKey(entry)]))
+            entry.toPayload(),
+      ],
+    };
+  }
+
+  @override
+  void onSaved(
+    ProductDefinitionSaveResult result, {
+    required Map<String, Object?> submittedPayload,
+  }) {
+    final submitted = _submittedEntries ?? entries;
+    final savedBaseline = submitted
+        .map((entry) => _applySaveResult(entry, result))
+        .toList(growable: false);
+    entries = [
+      for (final entry in entries) _applySaveResult(entry, result),
+    ];
+    _baseline = List.unmodifiable(savedBaseline);
+    hasInvalidDraft = false;
+    hasInvalidFactoryDraft = false;
+    _submittedEntries = null;
+    notifyListeners();
+  }
+
+  @override
+  void discard() {
+    hasInvalidDraft = false;
+    hasInvalidFactoryDraft = false;
+    _submittedEntries = null;
+    entries = List.unmodifiable(_baseline);
+    notifyListeners();
+  }
+
+  bool _hasVariant(int id) => variants.any((item) => item.id == id && item.isActive);
+
+  List<ProductBarcodeVariant> get activeVariants =>
+      variants.where((item) => item.isActive).toList(growable: false);
   String _tempId() => 'barcode-$productId-${++_nextTempId}';
 
   ProductBarcodeEntry _applySaveResult(
