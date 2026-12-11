@@ -190,6 +190,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         AppTextField(controller: _fields['percentage'], labelKey: PricingKeys.percentage,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,4}'))],
+          onChanged: (_) => setState(() { _conflictWarning = false; _conflictAcknowledged = false; }),
           validator: (v) {
             final p = double.tryParse(v?.trim() ?? '');
             if (p == null || p < 0 || (_method == 'margin' && p >= 100)) return PricingKeys.percentageInvalid.tr(context: context);
