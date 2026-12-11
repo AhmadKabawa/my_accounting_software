@@ -226,6 +226,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
           roundingIncrement: double.tryParse(_selectedList?.roundingIncrement ?? ''),
           decimalPlaces: _selectedList?.decimalPlaces),
         const AppText(PricingKeys.scopePriorityWarning),
+        const AppText(PricingKeys.missingCostBehavior),
         const AppText(PricingKeys.roundingMethodGap),
         if (_conflictWarning) const AppText(PricingKeys.conflictWarning),
       ],
