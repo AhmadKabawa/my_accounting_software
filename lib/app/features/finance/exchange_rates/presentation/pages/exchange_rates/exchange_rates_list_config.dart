@@ -113,5 +113,6 @@ AppKey _sourceKey(String s)=>switch(s){'manual'=>ExchangeRatesKeys.manual,'syste
 AppBadgeTone _sourceTone(String s)=>switch(s){'manual'=>AppBadgeTone.info,'system'=>AppBadgeTone.neutral,'bank'=>AppBadgeTone.success,'market'=>AppBadgeTone.warning,_=>AppBadgeTone.neutral};
 String _currencyCode(BuildContext c,int id)=>c.read<CurrencyOptionsCubit>().state.byId(id)?.code??id.toString();
 String _currencyLabel(CrudSlotContext<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit> slot,int id)=>slot.context.read<CurrencyOptionsCubit>().state.byId(id)?.code??id.toString();
+String? _dateRangeError(CrudSlotContext<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit> slot)=>AppValidator.validateDateRange(start:slot.state.query.dateFrom,end:slot.state.query.dateTo);
 String _dateLabel(DateTime d)=>d.toIso8601String().substring(0,10);
 Widget _createdBy(BuildContext context,ExchangeRate r){final id=r.createdBy;if(id==null||id.isEmpty)return const AppText(CommonKeys.noValue);return AppText.raw(id.length>8?id.substring(0,8):id);}
