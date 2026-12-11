@@ -90,7 +90,7 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
     if (extension == null) {
       return const Left(ValidationFailure(messageKey: ImageKeys.unsupportedType));
     }
-    final path = '${folderForUpload(productColorId: productColorId)}/${encodePathSegment(_uuid())}.${encodePathSegment(extension)}';
+    final path = '${folderForUpload(productColorId: productColorId)}/${_uuid()}.${extension}';
     final url = ProductImageUrlResolver.resolve(path);
     if (url == null) return const Left(UnexpectedFailure());
     final result = await _repository.uploadImage(
