@@ -84,7 +84,7 @@ begin
   select v.id into v_variant_empty
     from public.product_variants v
    where not exists(select 1 from public.inventory_balances b
-                     where b.variant_id=v.id and b.quantity_on_hand > 0)
+                     where b.variant_id=v.id)
    order by v.id limit 1;
   if v_variant_stock is not null then
     select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
