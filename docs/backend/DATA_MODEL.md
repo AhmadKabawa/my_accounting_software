@@ -414,7 +414,8 @@ tg: set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### currencies
-cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
+cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8, decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
+fk: country_id→countries
 uq (code)
 ux: ux_currencies_single_base (is_base) WHERE is_base
 ck: currencies_decimal_places_check: (decimal_places >= 0) AND (decimal_places <= 8); currencies_rounding_increment_check: rounding_increment >= 0
@@ -1716,3 +1717,12 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - A partial unique index enforces global uniqueness for non-NULL `model_code`; blank strings are normalized to NULL at create/update.
 - The public draft-create and B-42 save RPC signatures remain unchanged. The functions themselves remain `SECURITY INVOKER`; the isolated counter/preview helpers are `SECURITY DEFINER`, enforce `catalog.manage`, and use an empty search path. Allocation runs in the same transaction and retries only collisions on `ux_products_model_code`.
 - SQL rollback tests passed through `save_product_definition_full`, including create/save collision retry, blank-to-NULL, and privilege assertions; two parallel authenticated sessions allocated distinct sequence values. Test rows were deleted; the five pre-existing product rows were not modified.
+
+
+### S06 — عرض أسعار الصرف المعتمدة حسب الزوج (pending 2026-12-10)
+
+- `public.v_latest_approved_exchange_rates` يعيد أحدث سجل معتمد لكل زوج مرتب `(from_currency_id, to_currency_id)` باستخدام `DISTINCT ON` وترتيب `rate_date DESC, id DESC`.
+- العرض `security_invoker=true` ويقرأ من `exchange_rates`؛ مُنح SELECT إلى authenticated.
+- Migration: `docs/backend/pending_migrations/08_finance_currency_country_and_latest_rates_view.sql`.
+- `currencies.country_id` مرجع اختياري إلى `countries(id)` مع فهرس عادي غير فريد؛ NULL صالح للعملات فوق الوطنية مثل EUR.
+- هذا التغيير موثق فقط ولم يُطبّق على أي قاعدة بيانات. يجب تطبيق Migration والتحقق من PostgREST schema cache قبل دمج PR.
