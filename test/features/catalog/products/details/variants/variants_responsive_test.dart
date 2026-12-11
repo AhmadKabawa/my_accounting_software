@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/app_theme.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/product_variant_record.dart';
@@ -86,6 +87,13 @@ void main() {
             await tester.pumpAndSettle();
             expect(cubit.state.rows, hasLength(1));
             expect(cubit.state.rows.single.unitId, 3);
+            expect(find.text('TS01-C7-S'), findsWidgets);
+
+            await tester.tap(find.byType(ViewModeSwitcher));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('List view'));
+            await tester.pumpAndSettle();
+            expect(find.byType(VariantMatrixPanel), findsNothing);
             expect(find.text('TS01-C7-S'), findsWidgets);
             expect(tester.takeException(), isNull);
 
