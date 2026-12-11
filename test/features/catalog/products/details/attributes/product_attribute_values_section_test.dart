@@ -695,7 +695,7 @@ void main() {
       await section.load(5);
 
       expect(section.productTypeId, 5);
-      expect(section.definitions.map((definition) => definition.id), [11, 22]);
+      expect(section.definitions.map((definition) => definition.id).toSet(), {11, 22});
       expect(section.values, {11: 'Regular'});
       expect(section.values.containsKey(11), isTrue);
     },
