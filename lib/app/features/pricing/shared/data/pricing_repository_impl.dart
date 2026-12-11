@@ -12,24 +12,18 @@ import 'package:accounting_software/app/features/pricing/price_lists/domain/pric
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
+import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PricingDuplicateFailure extends Failure {
   const PricingDuplicateFailure() : super(messageKey: _duplicateKey);
-  static const _duplicateKey = _PricingFailureKeys.duplicate;
+  static const _duplicateKey = PricingKeys.duplicate;
 }
 class PricingReferenceFailure extends Failure {
-  const PricingReferenceFailure() : super(messageKey: _PricingFailureKeys.reference);
+  const PricingReferenceFailure() : super(messageKey: PricingKeys.reference);
 }
 class PricingCurrencyInUseFailure extends Failure {
-  const PricingCurrencyInUseFailure() : super(messageKey: _PricingFailureKeys.currencyInUse);
+  const PricingCurrencyInUseFailure() : super(messageKey: PricingKeys.currencyInUse);
 }
-abstract final class _PricingFailureKeys {
-  static const duplicate = _PricingKeys.duplicate;
-  static const reference = _PricingKeys.reference;
-  static const currencyInUse = _PricingKeys.currencyInUse;
-}
-import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart' show _PricingKeys;
-
 class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository {
   const PricingRepositoryImpl(this._remote);
   final PricingRemoteDataSource _remote;

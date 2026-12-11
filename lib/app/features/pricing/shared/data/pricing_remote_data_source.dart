@@ -81,11 +81,15 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final prices = await _api.get<List<Map<String, dynamic>>>(PricingEndpoints.variantPrices,
       queryParameters: {'select': 'id', 'price_list_id': 'eq.$id', 'limit': '1'},
       fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
-    if (prices is ApiFailure<List<Map<String, dynamic>>>) return prices;
+    if (prices is ApiFailure<List<Map<String, dynamic>>>) {
+      return ApiFailure<bool>(prices.exception);
+    }
     final rules = await _api.get<List<Map<String, dynamic>>>(PricingEndpoints.priceRules,
       queryParameters: {'select': 'id', 'price_list_id': 'eq.$id', 'limit': '1'},
       fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
-    if (rules is ApiFailure<List<Map<String, dynamic>>>) return rules;
+    if (rules is ApiFailure<List<Map<String, dynamic>>>) {
+      return ApiFailure<bool>(rules.exception);
+    }
     final hasPrices = (prices as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
     final hasRules = (rules as ApiSuccess<List<Map<String, dynamic>>>).data.isNotEmpty;
     return ApiSuccess(hasPrices || hasRules);
