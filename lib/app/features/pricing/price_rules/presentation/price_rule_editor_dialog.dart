@@ -84,7 +84,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     setState(() {
       _scope = value; _productTypeId = null; _categoryId = null;
       _brandId = null; _productId = null; _errors.remove('scope');
-      _conflictWarning = false;
+      _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
 
