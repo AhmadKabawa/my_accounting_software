@@ -5,7 +5,6 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart' show PricingLookupOption;
 import '../../helpers/screen_matrix.dart';
 
 class _Repository implements PricingRepository {
@@ -21,6 +20,7 @@ void main() {
         home: BlocProvider(
           create: (_) => PriceListFormCubit(repository),
           child: Scaffold(body: SingleChildScrollView(child: PriceListEditorDialog(
+            duplicate: false, repository: repository,
             currencies: const [PricingLookupOption(id: 1, label: 'USD', code: 'USD')],
             currencyEditable: true,
           ))),
