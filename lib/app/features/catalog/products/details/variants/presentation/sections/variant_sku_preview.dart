@@ -125,7 +125,7 @@ class _VariantsContentState extends State<_VariantsContent> {
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.manualOverride,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => AppText(row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => AppText(row.isPersisted ? ProductVariantsKeys.savedSku : row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.defaultVariant,
