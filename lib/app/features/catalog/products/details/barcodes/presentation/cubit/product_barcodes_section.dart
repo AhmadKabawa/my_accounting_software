@@ -391,6 +391,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   /// Makes the variant's owner (internal) barcode its primary one: promotes
   /// the active owner barcode, or requests a new one at save time.
   bool useInternalAsPrimary(int variantId) {
+    if (!_hasVariant(variantId)) return false;
     for (final entry in entries) {
       if (entry.variantId == variantId &&
           entry.isActive &&
