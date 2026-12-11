@@ -60,6 +60,7 @@ enum ProductBarcodesKeys implements AppKey {
   typeCode39(ar: 'CODE 39', en: 'CODE 39'),
   noVariants(ar: 'لا توجد متغيرات لهذا المنتج بعد.', en: 'No variants exist for this product yet.'),
   noBarcodes(ar: 'لا توجد باركودات لهذا المتغير.', en: 'No barcodes exist for this variant.'),
+  inactiveVariant(ar: 'المتغير متوقف — عرض فقط', en: 'Inactive variant — read only'),
   duplicateBarcode(ar: 'هذا الباركود مستخدم بالفعل.', en: 'This barcode is already in use.'),
   duplicateInternalBarcode(
     ar: 'يوجد باركود مالك فعال لهذا المتغير بالفعل.',
