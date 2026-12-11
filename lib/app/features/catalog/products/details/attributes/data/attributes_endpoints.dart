@@ -10,4 +10,5 @@ abstract final class ProductAttributesEndpoints {
   );
   static const optionSets = AppEndpoint('/rest/v1/option_sets');
   static const options = AppEndpoint('/rest/v1/options');
+  static const units = AppEndpoint('/rest/v1/units');
 }
