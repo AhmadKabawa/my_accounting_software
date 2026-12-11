@@ -55,7 +55,7 @@ get priceRulesListConfig => CrudListConfig(
       allOptionLabel: PricingKeys.allCostBases, mode: SearchableDropdownMode.panel,
       optionLabel: (v) => (v == PriceRuleCostBasisFilter.average ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: slot.context),
       onChanged: (v) => slot.cubit.setCostBasis(v ?? PriceRuleCostBasisFilter.all)),
-    SearchableDropdown<PricingScopeType>(
+    SearchableDropdown<PriceRuleScopeFilter>(
       options: const [PriceRuleScopeFilter.all, PriceRuleScopeFilter.productType, PriceRuleScopeFilter.category, PriceRuleScopeFilter.brand, PriceRuleScopeFilter.product],
       labelKey: PricingKeys.scope,
       value: slot.state.query.scope == PriceRuleScopeFilter.any ? null : slot.state.query.scope,

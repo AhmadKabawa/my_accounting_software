@@ -42,7 +42,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
         isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
     ),
     extraRowActions: (context, row) => [
-      if (!row.isDefault && row.isActive)
+      if (data.showRowActions && !row.isDefault && row.isActive)
         AppRowAction(icon: AppIcons.star, labelKey: PricingKeys.setDefault,
           onPressed: () => data.cubit.setDefault(row)),
     ],
