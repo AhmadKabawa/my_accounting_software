@@ -24,9 +24,9 @@ void main() {
 
       expect(details.map((block) => block.id).toList(), [
         '01.3',
-        '01.4',
         '01.8',
         '01.5',
+        '01.4',
         '03.2',
         '04.1',
       ]);

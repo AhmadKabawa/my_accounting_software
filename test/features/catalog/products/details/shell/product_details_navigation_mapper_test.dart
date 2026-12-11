@@ -16,10 +16,10 @@ List<ProductBlockSpec> _blocks() => [
   ),
   _block(
     'block-01-4',
-    ProductStageGroup.description,
-    order: 40,
+    ProductStageGroup.attributes,
+    order: 55,
     tab: ProductDetailsTab.details,
-    section: ProductDetailsSection.descriptive,
+    section: ProductDetailsSection.attributes,
   ),
   _block(
     'block-01-5',
@@ -137,6 +137,18 @@ void main() {
           blocks,
         ),
         ProductStageGroup.attributes,
+      );
+    });
+
+    test('material validation issues navigate to the Attributes section', () {
+      expect(
+        ProductDetailsNavigationMapper.locationForIssue(
+          ProductSectionKey.descriptive,
+        ),
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.details,
+          section: ProductDetailsSection.attributes,
+        ),
       );
     });
 

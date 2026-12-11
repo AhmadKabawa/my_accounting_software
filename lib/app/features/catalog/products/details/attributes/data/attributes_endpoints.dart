@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 
 abstract final class ProductAttributesEndpoints {
+  static const attributes = AppEndpoint('/rest/v1/attributes');
   static const typeDefinitions = AppEndpoint(
     '/rest/v1/v_product_type_attribute_defs',
   );

@@ -386,14 +386,14 @@ void main() {
           .where((block) => block.stageGroup == ProductStageGroup.description)
           .map((block) => block.id)
           .toSet(),
-      {'01.3', '01.4', '01.8'},
+      {'01.3', '01.8'},
     );
     expect(
       blocks
           .where((block) => block.stageGroup == ProductStageGroup.attributes)
           .map((block) => block.id)
           .toSet(),
-      {'01.5'},
+      {'01.4', '01.5'},
     );
     expect(ProductStage.values, hasLength(5));
   });

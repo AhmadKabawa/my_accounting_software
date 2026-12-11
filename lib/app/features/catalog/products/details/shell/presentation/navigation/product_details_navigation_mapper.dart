@@ -117,7 +117,7 @@ class ProductDetailsNavigationMapper {
         ),
         ProductSectionKey.descriptive => const ProductDetailsLocation(
           tab: ProductDetailsTab.details,
-          section: ProductDetailsSection.descriptive,
+          section: ProductDetailsSection.attributes,
         ),
         ProductSectionKey.attributes => const ProductDetailsLocation(
           tab: ProductDetailsTab.details,
