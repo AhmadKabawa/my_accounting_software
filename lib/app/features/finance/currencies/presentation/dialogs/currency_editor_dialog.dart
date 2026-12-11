@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
@@ -42,7 +43,7 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog>{
    AppTextField(controller:_code,labelKey:CurrenciesKeys.code,readOnly:widget.currency!=null,textDirection:TextDirection.ltr,textCapitalization:TextCapitalization.characters,inputFormatters:[LengthLimitingTextInputFormatter(10),TextInputFormatter.withFunction((a,b)=>b.copyWith(text:b.text.toUpperCase(),selection:b.selection))],validator:(v){final s=v?.trim()??'';if(s.isEmpty)return CurrenciesKeys.required.tr(context:context);if(s.length>10)return CurrenciesKeys.codeTooLong.tr(context:context);return scope.fieldErrorFor('code')?.tr(context:context);},onChanged:(_)=>_changed(scope)),
    AppTextField(controller:_name,labelKey:CurrenciesKeys.name,validator:(v){final s=v?.trim()??'';if(s.isEmpty)return CurrenciesKeys.required.tr(context:context);if(s.length>100)return CurrenciesKeys.nameTooLong.tr(context:context);return null;},onChanged:(_)=>_changed(scope)),
    AppTextField(controller:_symbol,labelKey:CurrenciesKeys.symbol,validator:(v)=>(v?.length??0)>10?CurrenciesKeys.symbolTooLong.tr(context:context):null,onChanged:(_)=>_changed(scope)),
-   CurrencyCountryPickerField(value:_countryId,onChanged:(v)=>setState(()=>_countryId=v),onDirty:()=>_changed(scope)),
+   CurrencyCountryPickerField(value:_countryId,errorText:scope.fieldErrorFor('country_id')?.tr(context:context),onChanged:(v)=>setState(()=>_countryId=v),onDirty:()=>_changed(scope)),
    AppTextField(controller:_places,labelKey:CurrenciesKeys.decimalPlaces,keyboardType:TextInputType.number,inputFormatters:[FilteringTextInputFormatter.digitsOnly,LengthLimitingTextInputFormatter(1)],validator:_placesError,onChanged:(_)=>_changed(scope)),
    AppTextField(controller:_increment,labelKey:CurrenciesKeys.roundingIncrement,keyboardType:const TextInputType.numberWithOptions(decimal:true),textDirection:TextDirection.ltr,validator:_incrementError,onChanged:(_)=>_changed(scope)),
    AppText(CurrenciesKeys.roundingIncrementHelp),

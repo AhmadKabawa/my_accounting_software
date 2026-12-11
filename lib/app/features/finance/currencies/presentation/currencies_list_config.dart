@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
-import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -12,7 +13,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_entity_pic
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_bulk_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_data_section.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
@@ -44,7 +44,7 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
   if(slot.state.query.countryId!=null)FilterBarFilter(id:'country',label:CurrenciesKeys.filterCountry,value:_countryLabel(slot),onRemove:()=>slot.cubit.setCountryId(null)),
  ],
  breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:CurrenciesKeys.title)]),
- capabilities:const CrudCapabilities(duplicate:false,bulkSelection:false),
+ capabilities:const CrudCapabilities(duplicate:false,bulkSelection:false),viewModes:const [AppViewMode.table,AppViewMode.cards],
  flows:CrudFlowsConfig<Currency,CurrenciesListCubit>(showEditor:(context,{item,duplicate=false})=>showCurrencyEditor(context,currency:item),onSaved:(c,{required isNew})=>c.onSaved(isNew:isNew),itemLabel:(c)=>c.name,labels:_labels,activate:(c,item)=>c.activate(item),deactivate:(c,item)=>c.deactivate(item),isActive:(c)=>c.isActive),
  dataSection:(data)=>CrudDataSection<Currency,CurrencyListQuery,CurrenciesListCubit>(
   data:data,labels:_labels,icon:AppIcons.cash,emptyTitleKey:CurrenciesKeys.empty,emptyDescriptionKey:CurrenciesKeys.emptyDescription,noResultsTitleKey:CurrenciesKeys.noResults,noResultsDescriptionKey:CurrenciesKeys.noResultsDescription,

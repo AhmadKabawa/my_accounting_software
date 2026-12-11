@@ -12,6 +12,6 @@ class CurrencyListQuery extends Equatable implements PagedQuery<CurrencyListQuer
  @override CurrencyListQuery withPage(int v)=>copyWith(page:v);
  @override CurrencyListQuery cleared()=>copyWith(search:'',status:CurrencyStatusFilter.all,clearCountry:true,page:1);
  CurrencyListQuery copyWith({String? search,CurrencyStatusFilter? status,int? countryId,bool clearCountry=false,SortCriteria<CurrencySortField>? sortCriteria,int? page,int? pageSize})=>CurrencyListQuery(search:search??this.search,status:status??this.status,countryId:clearCountry?null:countryId??this.countryId,sortCriteria:sortCriteria??this.sortCriteria,page:page??this.page,pageSize:pageSize??this.pageSize);
- CurrencyListQuery withSort(CurrencySortField f,bool a)=>copyWith(sortCriteria:SortCriteria.single(f,ascending:a),page:1);
+ CurrencyListQuery withSort(CurrencySortField f,bool a)=>copyWith(sortCriteria:SortCriteria.single(f,direction:a?SortDirection.ascending:SortDirection.descending),page:1);
  @override List<Object?> get props=>[search,status,countryId,sortCriteria,page,pageSize];
 }
