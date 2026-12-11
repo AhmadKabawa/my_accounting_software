@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -11,7 +9,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
 
 class BarcodesBlockContent extends StatefulWidget {
@@ -180,9 +178,35 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             noSizeLabel: ProductBarcodesKeys.noSizeAxis.tr(context: context),
           ),
           SizedBox(height: context.ui.spacing.md),
-          _advanced(context),
-          for (final variant in inactiveVariants)
-            _card(variant, readOnly: true),
+          BarcodeAdvancedPanel(
+          section: section,
+          advancedVariantId: widget.advancedVariantId,
+          readOnly: widget.readOnly,
+          barcodeTypes: widget.barcodeTypes,
+          controllerFor: widget.controllerFor,
+          barcodeTypeFor: widget.barcodeTypeFor,
+          isManualType: widget.isManualType,
+          onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+          onBarcodeChanged: widget.onBarcodeChanged,
+          onAddFactory: widget.onAddFactory,
+          onGenerateInternal: widget.onGenerateInternal,
+          errorsByVariant: widget.errorsByVariant,
+          onAdvancedVariantChanged: widget.onAdvancedVariantChanged,
+        ),
+          BarcodeVariantCards(
+          section: section,
+          variants: inactiveVariants,
+          readOnly: true,
+          barcodeTypes: widget.barcodeTypes,
+          controllerFor: widget.controllerFor,
+          barcodeTypeFor: widget.barcodeTypeFor,
+          isManualType: widget.isManualType,
+          onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+          onBarcodeChanged: widget.onBarcodeChanged,
+          onAddFactory: widget.onAddFactory,
+          onGenerateInternal: widget.onGenerateInternal,
+          errorsByVariant: widget.errorsByVariant,
+        ),
         ] else ...[
           SizedBox(height: context.ui.spacing.sm),
           AppTextField(
@@ -193,61 +217,23 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           if (listVariants.isEmpty)
             const AppText(ProductBarcodesKeys.noSearchResults)
           else
-            for (final variant in listVariants)
-              _card(
-                variant,
-                readOnly: widget.readOnly || !variant.isActive,
-              ),
+            BarcodeVariantCards(
+            section: section,
+            variants: listVariants,
+            readOnly: widget.readOnly,
+            barcodeTypes: widget.barcodeTypes,
+            controllerFor: widget.controllerFor,
+            barcodeTypeFor: widget.barcodeTypeFor,
+            isManualType: widget.isManualType,
+            onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+            onBarcodeChanged: widget.onBarcodeChanged,
+            onAddFactory: widget.onAddFactory,
+            onGenerateInternal: widget.onGenerateInternal,
+            errorsByVariant: widget.errorsByVariant,
+          ),
         ],
       ],
     );
   }
 
-  Widget _card(ProductBarcodeVariant variant, {bool? readOnly}) =>
-      BarcodeVariantCard(
-        section: widget.section,
-        variant: variant,
-        readOnly: readOnly ?? widget.readOnly,
-        controller: widget.controllerFor(variant.id),
-        barcodeType: widget.barcodeTypeFor(variant.id),
-        isManualType: widget.isManualType(variant.id),
-        barcodeTypes: widget.barcodeTypes,
-        onBarcodeTypeChanged: widget.onBarcodeTypeChanged(variant.id),
-        onBarcodeChanged: widget.onBarcodeChanged(variant.id),
-        onAddFactory: widget.onAddFactory(variant.id),
-        onGenerateInternal: widget.onGenerateInternal(variant.id),
-        errorKey: widget.errorsByVariant[variant.id],
-      );
-
-  Widget _advanced(BuildContext context) {
-    final activeVariants = widget.section.activeVariants;
-    final selected = activeVariants.firstWhere(
-      (variant) => variant.id == widget.advancedVariantId,
-      orElse: () => activeVariants.first,
-    );
-    return AppCollapsible(
-      header: const AppText(ProductBarcodesKeys.manageUnitBarcodes),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (activeVariants.length > 1)
-            AppChipSelect<int>(
-              multiple: false,
-              options: [
-                for (final variant in activeVariants)
-                  AppChipOption(value: variant.id, label: variant.sku),
-              ],
-              selected: {selected.id},
-              onChanged: (value) {
-                if (value.isNotEmpty) {
-                  widget.onAdvancedVariantChanged(value.first);
-                }
-              },
-            ),
-          SizedBox(height: context.ui.spacing.sm),
-          _card(selected),
-        ],
-      ),
-    );
-  }
 }
