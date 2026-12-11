@@ -2,8 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/foundation/date/date_only.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -77,6 +80,26 @@ class ProductAttributeField extends StatelessWidget {
             ),
           ],
         );
+      case 'date':
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppText.raw(definition.name, type: AppTextType.labelMedium),
+            SizedBox(height: context.ui.spacing.xs),
+            AppDatePickerField(
+              label: _AttributeLabel(definition.name),
+              value: DateOnly.fromApiString(
+                section.values[definition.id]?.toString(),
+              ),
+              enabled: enabled,
+              clearable: !definition.isRequired,
+              onChanged: (value) => section.update(
+                definition.id,
+                value == null ? null : DateOnly.toApiString(value),
+              ),
+            ),
+          ],
+        );
       default:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,4 +146,20 @@ class ProductAttributeField extends StatelessWidget {
         );
     }
   }
+}
+
+
+class _AttributeLabel implements AppKey {
+  const _AttributeLabel(this.value);
+
+  final String value;
+
+  @override
+  String get key => value;
+
+  @override
+  String get ar => value;
+
+  @override
+  String get en => value;
 }
