@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/repositories/product_barcodes_repository_impl.dart';
+
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -69,7 +72,7 @@ class _MatrixApi extends FakeCatalogApiClient {
 }
 
 Future<(ProductBarcodesSection, BarcodeMatrixBinding)> _load() async {
-  final section = ProductBarcodesSection(productId: 91, api: _MatrixApi());
+  final section = ProductBarcodesSection(productId: 91, repository: ProductBarcodesRepositoryImpl(ProductBarcodesRemoteDataSourceImpl(_MatrixApi())));
   await section.load();
   final binding = BarcodeMatrixBinding(
     section: section,
