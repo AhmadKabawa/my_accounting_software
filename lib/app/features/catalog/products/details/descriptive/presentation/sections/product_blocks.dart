@@ -34,6 +34,7 @@ class DescriptiveClassificationBlock extends StatelessWidget {
       CatalogLookupKind.collections,
       CatalogLookupKind.sports,
       CatalogLookupKind.tags,
+      CatalogLookupKind.careInstructions,
     ],
   );
 }
@@ -52,7 +53,6 @@ class MaterialsCompositionBlock extends StatelessWidget {
     kinds: const [
       CatalogLookupKind.materials,
       CatalogLookupKind.fabricTypes,
-      CatalogLookupKind.careInstructions,
     ],
     materialComposition: true,
   );
