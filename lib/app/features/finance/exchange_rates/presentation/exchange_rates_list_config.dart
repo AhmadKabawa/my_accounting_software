@@ -33,7 +33,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/latest_rates_summary.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 
-const _labels=CrudLabels(edit:ExchangeRatesKeys.add,activate:ExchangeRatesKeys.approve,deactivate:ExchangeRatesKeys.stop,deactivateConfirmationTitle:ExchangeRatesKeys.stopTitle,deactivateConfirmationMessage:ExchangeRatesKeys.stopMessage);
+const _labels=CrudLabels(edit:ExchangeRatesKeys.add);
 CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,ExchangeRatesListEffect> get exchangeRatesListConfig=>CrudListConfig(
  screenId:'finance.exchangeRates',titleKey:ExchangeRatesKeys.title,manageAccess:Permissions.fxRates.manage,searchHintKey:ExchangeRatesKeys.search,addLabelKey:ExchangeRatesKeys.add,createCubit:()=>sl<ExchangeRatesListCubit>(),rowId:(r)=>r.id,itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',
  sort:CrudSortConfig<ExchangeRateListQuery,ExchangeRatesListCubit>(
@@ -62,7 +62,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
   if(slot.state.query.dateTo!=null)FilterBarFilter(id:'dateTo',label:ExchangeRatesKeys.dateTo,value:_dateLabel(slot.state.query.dateTo!),onRemove:()=>slot.cubit.setDateTo(null)),
  ],
  breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:ExchangeRatesKeys.title)]),
- capabilities:const CrudCapabilities(showAddAction:false,showRowActions:true,duplicate:false,bulkSelection:false),
+ capabilities:const CrudCapabilities(showAddAction:false,showRowActions:false,duplicate:false,bulkSelection:false),
  flows:CrudFlowsConfig<ExchangeRate,ExchangeRatesListCubit>(showEditor:(context,{item,duplicate=false})=>showExchangeRateEditor(context),onSaved:(c,{required isNew})=>c.onSaved(),itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',labels:_labels,activate:(c,r)=>c.approve(r),deactivate:(c,r)=>c.stop(r),isActive:(r)=>r.isApproved),
  extraToolbarActions:(slot){final access=slot.context.read<AccessCubit>();if(!access.can(Permissions.fxRates.manage)&&!access.can(Permissions.fxRates.manual))return const [];return [AppButton(ExchangeRatesKeys.add,icon:AppIcons.add,onPressed:()=>showExchangeRateEditor(slot.context))];},
  headerExtras:(slot)=>const [LatestRatesSummary()],
@@ -76,15 +76,24 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
    DataTableColumn(labelKey:ExchangeRatesKeys.rate,sortKey:'rate',numeric:true,cellBuilder:(ctx,r)=>Column(crossAxisAlignment:CrossAxisAlignment.end,children:[AppText.raw(r.rate),AppText.raw('1 ${_currencyCode(ctx,r.fromCurrencyId)} = ${r.rate} ${_currencyCode(ctx,r.toCurrencyId)}',type:AppTextType.labelSmall)])),
    DataTableColumn(labelKey:ExchangeRatesKeys.date,sortKey:'rateDate',cellBuilder:(ctx,r)=>AppDateText(value:r.rateDate,dateOnly:true)),
    DataTableColumn(labelKey:ExchangeRatesKeys.source,cellBuilder:(ctx,r)=>AppBadge(label:_sourceKey(r.source),tone:_sourceTone(r.source))),
+   DataTableColumn(labelKey:ExchangeRatesKeys.approved,cellBuilder:(ctx,r)=>AppBadge(label:r.isApproved?ExchangeRatesKeys.approved:ExchangeRatesKeys.pending,tone:r.isApproved?AppBadgeTone.success:AppBadgeTone.warning)),
    DataTableColumn(labelKey:ExchangeRatesKeys.note,cellBuilder:(ctx,r)=>r.note==null||r.note!.isEmpty?const AppText(CommonKeys.noValue):AppText.raw(r.note!,maxLines:2)),
    DataTableColumn(labelKey:ExchangeRatesKeys.createdBy,cellBuilder:(ctx,r)=>_createdBy(ctx,r)),
   ],
-  statusColumn:CrudStatusColumnConfig<ExchangeRate>(labelKey:ExchangeRatesKeys.approved,isActive:(r)=>r.isApproved,badgeBuilder:(ctx,r)=>AppBadge(label:r.isApproved?ExchangeRatesKeys.approved:ExchangeRatesKeys.pending,tone:r.isApproved?AppBadgeTone.success:AppBadgeTone.warning)),
   extraRowActions:(context,r){
-   final access=context.read<AccessCubit>();final allowed=r.source=='manual'?access.can(Permissions.fxRates.manual):access.can(Permissions.fxRates.manage);
-   final options=context.read<CurrencyOptionsCubit>().state;final from=options.byId(r.fromCurrencyId),to=options.byId(r.toCurrencyId);
-   final canCopy=allowed&&from?.isActive==true&&to?.isActive==true;
-   return [AppRowAction(icon:AppIcons.copy,labelKey:ExchangeRatesKeys.similar,onPressed:canCopy?()=>showExchangeRateEditor(context,seed:r):null,disabledReasonKey:ExchangeRatesKeys.managePermission)];
+   final access=context.read<AccessCubit>();
+   final canManage=access.can(Permissions.fxRates.manage);
+   final canManual=access.can(Permissions.fxRates.manual);
+   if(!canManage&&!canManual)return const [];
+   final options=context.read<CurrencyOptionsCubit>().state;
+   final from=options.byId(r.fromCurrencyId),to=options.byId(r.toCurrencyId);
+   final allowedSimilar=r.source=='manual'?canManual:canManage;
+   final canCopy=allowedSimilar&&from?.isActive==true&&to?.isActive==true;
+   return [
+    if(!r.isApproved)AppRowAction(icon:AppIcons.check,labelKey:ExchangeRatesKeys.approve,onPressed:canManage?(){context.read<ExchangeRatesListCubit>().approve(r);}:null,disabledReasonKey:ExchangeRatesKeys.managePermission),
+    if(r.isApproved)AppRowAction(icon:AppIcons.block,labelKey:ExchangeRatesKeys.stop,onPressed:canManage?(){context.read<ExchangeRatesListCubit>().stop(r);}:null,disabledReasonKey:ExchangeRatesKeys.managePermission),
+    AppRowAction(icon:AppIcons.copy,labelKey:ExchangeRatesKeys.similar,onPressed:canCopy?(){showExchangeRateEditor(context,seed:r);}:null,disabledReasonKey:!allowedSimilar?(r.source=='manual'?ExchangeRatesKeys.manualPermission:ExchangeRatesKeys.managePermission):ExchangeRatesKeys.activeCurrencies),
+   ];
   },
   cardBuilder:(ctx,r)=>Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    AppText.raw('1 ${_currencyCode(ctx,r.fromCurrencyId)} = ${r.rate} ${_currencyCode(ctx,r.toCurrencyId)}',weight:FontWeight.w600),
