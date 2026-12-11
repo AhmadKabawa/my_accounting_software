@@ -1,4 +1,3 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/exceptions/api_exception.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -48,19 +47,23 @@ void main() {
         ),
       );
 
-      final results = await Future.wait([
-        repository.getProductPricing(1, 1),
-        repository.setVariantsPrice([1], 1, '10'),
-        repository.clearVariantsPrice([1], 1),
-        repository.previewCostChange([1], '10'),
+      final failures = await Future.wait([
+        repository.getProductPricing(1, 1).then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
+        repository.setVariantsPrice([1], 1, '10').then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
+        repository.clearVariantsPrice([1], 1).then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
+        repository.previewCostChange([1], '10').then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
       ]);
 
-      for (final result in results) {
-        expect(result, isA<Left<Failure, dynamic>>());
-        result.fold(
-          (failure) => expect(failure, isA<PermissionFailure>()),
-          (_) => fail('Expected a permission failure'),
-        );
+      for (final failure in failures) {
+        expect(failure, isA<PermissionFailure>());
       }
     });
 
