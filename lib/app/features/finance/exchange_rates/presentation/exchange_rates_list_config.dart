@@ -74,7 +74,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
   columns:[
    DataTableColumn(labelKey:ExchangeRatesKeys.from,priority:DataTableColumnPriority.primary,cellBuilder:(ctx,r)=>AppText.raw(_currencyCode(ctx,r.fromCurrencyId))),
    DataTableColumn(labelKey:ExchangeRatesKeys.to,priority:DataTableColumnPriority.primary,cellBuilder:(ctx,r)=>AppText.raw(_currencyCode(ctx,r.toCurrencyId))),
-   DataTableColumn(labelKey:ExchangeRatesKeys.rate,sortKey:'rate',numeric:true,cellBuilder:(ctx,r)=>Column(crossAxisAlignment:CrossAxisAlignment.end,children:[AppText.raw(r.rate),AppText.raw('1 ${_currencyCode(ctx,r.fromCurrencyId)} = ${r.rate} ${_currencyCode(ctx,r.toCurrencyId)}',type:AppTextType.labelSmall)])),
+   DataTableColumn(labelKey:ExchangeRatesKeys.rate,sortKey:'rate',numeric:true,cellBuilder:(ctx,r)=>Column(crossAxisAlignment:CrossAxisAlignment.end,children:[AppText.raw(r.rate),AppText.raw('1 ${_currencyCode(ctx,r.fromCurrencyId)} = ${r.rate} ${_currencyCode(ctx,r.toCurrencyId)}')])),
    DataTableColumn(labelKey:ExchangeRatesKeys.date,sortKey:'rateDate',cellBuilder:(ctx,r)=>AppDateText(value:r.rateDate,dateOnly:true)),
    DataTableColumn(labelKey:ExchangeRatesKeys.source,cellBuilder:(ctx,r)=>AppBadge(label:_sourceKey(r.source),tone:_sourceTone(r.source))),
    DataTableColumn(labelKey:ExchangeRatesKeys.approved,cellBuilder:(ctx,r)=>AppBadge(label:r.isApproved?ExchangeRatesKeys.approved:ExchangeRatesKeys.pending,tone:r.isApproved?AppBadgeTone.success:AppBadgeTone.warning)),

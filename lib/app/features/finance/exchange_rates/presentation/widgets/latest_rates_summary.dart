@@ -15,7 +15,7 @@ class LatestRatesSummary extends StatelessWidget {
   if(state.items.isEmpty)return AppText(ExchangeRatesKeys.noLatest);
   final currencies=context.watch<CurrencyOptionsCubit>().state;
   return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-   AppText(ExchangeRatesKeys.latest,type:AppTextType.titleSmall),
+   AppText(ExchangeRatesKeys.latest),
    Wrap(spacing:8,runSpacing:8,children:[for(final r in state.items)
     Container(padding:EdgeInsets.all(AppSpacing.sm.of(context)),decoration:BoxDecoration(border:Border.all(color:Theme.of(context).colorScheme.outlineVariant),borderRadius:AppRadius.md.circular(context)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
      AppText.raw('1 ${currencies.byId(r.fromCurrencyId)?.code??r.fromCurrencyId} = ${r.rate} ${currencies.byId(r.toCurrencyId)?.code??r.toCurrencyId}',weight:FontWeight.w600),

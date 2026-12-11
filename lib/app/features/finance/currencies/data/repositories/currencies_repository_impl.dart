@@ -27,7 +27,7 @@ class CurrenciesRepositoryImpl implements CurrenciesRepository {
    final blocked=check.when(success:(used)=>used,failure:(_)=>true);
    if(blocked){
     final error=check.when(success:(_)=>null,failure:(e)=>e);
-    return error==null?const Left(CurrencyInUseFailure()):Left(ExceptionMapper.map(error));
+    return error==null?const Left(CurrencyInUseFailure()):Left(_failure(error));
    }
   }
   final r=await _remote.setActive(c.id,active);
