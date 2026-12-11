@@ -24,8 +24,9 @@ class ExchangeRatesRemoteDataSourceImpl implements ExchangeRatesRemoteDataSource
    if(q.source!=ExchangeRateSourceFilter.all)'source':'eq.${q.source.name}',
    if(q.approval==ExchangeRateApprovalFilter.approved)'is_approved':'eq.true',
    if(q.approval==ExchangeRateApprovalFilter.pending)'is_approved':'eq.false',
-   if(from!=null)'rate_date':'gte.$from',
-   if(to!=null)'rate_date':'lte.$to',
+   if(from!=null&&to!=null)'and':'(rate_date.gte.$from,rate_date.lte.$to)',
+   if(from!=null&&to==null)'rate_date':'gte.$from',
+   if(to!=null&&from==null)'rate_date':'lte.$to',
   });
  }
  @override Future<ApiResult<List<ExchangeRateModel>>> getLatestApproved()=>_api.get(ExchangeRatesEndpoint.latest,queryParameters:{'select':ExchangeRatesEndpoint.select,'order':'rate_date.desc,id.desc'},fromJsonList:(rows)=>rows.map((r)=>ExchangeRateModel.fromJson(r as Map<String,dynamic>)).toList());

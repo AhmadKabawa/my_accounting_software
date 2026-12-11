@@ -88,6 +88,7 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
     this.extraBusy = false,
     this.extraDirty = false,
     this.onReset,
+    this.onClearAll,
     this.onSuccess,
   });
 
@@ -104,6 +105,7 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
 
   /// Restores feature-owned values that are not held by [CrudEditorFields].
   final VoidCallback? onReset;
+  final VoidCallback? Function()? onClearAll;
   final ValueChanged<E>? onSuccess;
 
   @override
@@ -152,13 +154,16 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
   VoidCallback? _clearFields() {
     final snapshot = widget.fields.snapshot();
     widget.fields.clearAll();
-    widget.onReset?.call();
+    final undoFeature = widget.onClearAll?.call();
     if (!mounted) return null;
     setState(() {
       _failure = null;
       _fieldErrors = const {};
     });
-    return () => widget.fields.restoreSnapshot(snapshot);
+    return () {
+      widget.fields.restoreSnapshot(snapshot);
+      undoFeature?.call();
+    };
   }
 
   VoidCallback? _restoreFields() {

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -61,7 +62,7 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog>{
  void _clearFeature(){setState((){_from=null;_to=null;_date=null;_source=_canManual?ExchangeRateSource.manual:ExchangeRateSource.system;_approved=false;});}
  @override Widget build(BuildContext context)=>BlocBuilder<CurrencyOptionsCubit,CurrencyOptionsState>(builder:(context,options)=>CrudEditorDialog<ExchangeRateFormCubit,ExchangeRateFormStatus,ExchangeRateFormEffect>(
   cubit:context.read<ExchangeRateFormCubit>(),fields:_fields,mode:CrudEditorMode.add,
-  labels:const CrudEditorLabels(addTitle:ExchangeRatesKeys.addTitle,editTitle:ExchangeRatesKeys.addTitle,duplicateTitle:ExchangeRatesKeys.addTitle,subtitle:ExchangeRatesKeys.title,save:ExchangeRatesKeys.add,cancel:ExchangeRatesKeys.stop),
+  labels:const CrudEditorLabels(addTitle:ExchangeRatesKeys.addTitle,editTitle:ExchangeRatesKeys.addTitle,duplicateTitle:ExchangeRatesKeys.addTitle,subtitle:ExchangeRatesKeys.title,save:ExchangeRatesKeys.add,cancel:CommonKeys.cancel),
   isSaving:(s)=>s==ExchangeRateFormStatus.saving,
   outcome:(e)=>switch(e){ExchangeRateSavedEffect()=>const CrudEditorSuccess(),ExchangeRateSaveFailedEffect(:final messageKey,:final fieldErrors)=>CrudEditorFailure(messageKey,fieldErrors:fieldErrors)},
   onSave:_save,extraDirty:_extraDirty,onReset:_resetFeature,onClearAll:_clearFeature,
