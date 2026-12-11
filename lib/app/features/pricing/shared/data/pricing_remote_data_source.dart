@@ -147,7 +147,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       'is_active': 'eq.true', 'limit': '1',
       if (excludingId != null) 'id': 'neq.$excludingId',
     };
-    for (final field in ['price_list_id','target_currency_id','product_type_id','category_id','brand_id','product_id']) {
+    for (final field in ['price_list_id','product_type_id','category_id','brand_id','product_id']) {
       final value = body[field];
       query[field] = value == null ? 'is.null' : 'eq.$value';
     }
@@ -191,7 +191,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final select = table == 'products' ? 'id,name,model_code,status' : 'id,name,$codeField,is_active';
     final searchFilter = table == 'products'
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
-      : '(name.ilike."*$escaped*",code.ilike."*$escaped*")';
+      : '(name.ilike."*$escaped*",$codeField.ilike."*$escaped*")';
     return _api.get(endpoint, queryParameters: {
       'select': select, if (table != 'products') 'is_active': 'eq.true', 'order': 'name.asc',
       'limit': '100',
