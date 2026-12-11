@@ -19,6 +19,7 @@ import 'package:accounting_software/app/features/catalog/products/details/varian
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcodes_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/di/descriptive_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/di/attributes_di.dart';
@@ -33,6 +34,7 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 void registerProductDetailBlocks() {
   registerAttributesDi();
   registerBarcodesDi();
+  registerDescriptiveDi();
   final registry = sl<ProductBlockRegistry>();
   ProductDetailsPreviewPreloaders.register(
     ProductSectionKey.colors,
