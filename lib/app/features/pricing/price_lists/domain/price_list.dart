@@ -1,0 +1,25 @@
+class PriceList {
+  const PriceList({
+    required this.id,
+    required this.name,
+    required this.code,
+    required this.currencyId,
+    required this.currencyCode,
+    required this.currencyName,
+    required this.priceType,
+    required this.isDefault,
+    required this.isActive,
+    this.createdAt,
+  });
+
+  final int id;
+  final String name;
+  final String code;
+  final int currencyId;
+  final String currencyCode;
+  final String currencyName;
+  final String priceType;
+  final bool isDefault;
+  final bool isActive;
+  final DateTime? createdAt;
+}

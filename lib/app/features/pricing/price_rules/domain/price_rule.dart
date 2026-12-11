@@ -1,0 +1,45 @@
+enum PricingScopeType { all, productType, category, brand, product, multiple }
+
+class PriceRule {
+  const PriceRule({
+    required this.id, required this.name, required this.code,
+    required this.calculationMethod, required this.percentage,
+    required this.costBasis, required this.priority, required this.isActive,
+    required this.productTypeId, required this.categoryId,
+    required this.brandId, required this.productId,
+    required this.priceListId, required this.priceListName,
+    required this.targetCurrencyId, required this.targetCurrencyCode,
+    required this.scopeLabels, this.createdAt,
+  });
+
+  final int id;
+  final String name;
+  final String code;
+  final String calculationMethod;
+  final String percentage;
+  final String costBasis;
+  final int priority;
+  final bool isActive;
+  final int? productTypeId;
+  final int? categoryId;
+  final int? brandId;
+  final int? productId;
+  final int? priceListId;
+  final String? priceListName;
+  final int? targetCurrencyId;
+  final String? targetCurrencyCode;
+  final List<String> scopeLabels;
+  final DateTime? createdAt;
+
+  PricingScopeType get scopeType {
+    final ids = [productTypeId, categoryId, brandId, productId].whereType<int>();
+    if (ids.length > 1) return PricingScopeType.multiple;
+    if (ids.isEmpty) return PricingScopeType.all;
+    if (productTypeId != null) return PricingScopeType.productType;
+    if (categoryId != null) return PricingScopeType.category;
+    if (brandId != null) return PricingScopeType.brand;
+    return PricingScopeType.product;
+  }
+
+  String get scopeLabel => scopeLabels.isEmpty ? 'all' : scopeLabels.join(' · ');
+}
