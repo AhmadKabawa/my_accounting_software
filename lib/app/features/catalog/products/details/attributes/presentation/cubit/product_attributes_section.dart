@@ -1,10 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/attribute_value_models.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/entities/product_attributes_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
-import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
@@ -155,293 +154,56 @@ class ProductAttributesSection extends ChangeNotifier
     _baselineOptionValues = const [];
     _baseline = const {};
     notifyListeners();
-    List<Map<String, dynamic>> optionSetDefinitionRows = const [];
-    final definitionsResult = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
-      queryParameters: {
-        'select': '*',
-        'product_type_id': 'eq.$typeId',
-        'is_active': 'eq.true',
-        'order': 'sort_order.asc,item_id.asc',
-      },
-      fromJsonList: (rows) => rows
-          .map((row) => row as Map<String, dynamic>)
-          .toList(growable: false),
-      requiresAuth: true,
-    );
 
-    final valuesResult = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/v_product_attributes'),
-      queryParameters: {'select': '*', 'product_id': 'eq.$productId'},
-      fromJsonList: (rows) => rows
-          .map((row) => row as Map<String, dynamic>)
-          .toList(growable: false),
-      requiresAuth: true,
+    final result = await _repository.load(
+      productId: productId,
+      productTypeId: typeId,
     );
-    definitionsResult.when(
-      success: (rows) {
-        definitions = rows
-            .where((row) => row['kind'] == null || row['kind'] == 'attribute')
-            .map((row) => AttributeDefinition(
-                  id: int.tryParse('${row['item_id']}') ?? 0,
-                  name: '${row['name'] ?? ''}',
-                  code: '${row['code'] ?? ''}',
-                  dataType: '${row['data_type'] ?? 'text'}',
-                  isRequired: row['is_required'] == true,
-                  optionSetId: int.tryParse('${row['option_set_id']}'),
-                ))
-            .where((item) => item.id > 0)
-            .toList(growable: false);
-        optionSetDefinitionRows = rows
-            .where((row) => row['kind'] == 'option_set')
-            .toList(growable: false);
-      },
-      failure: (_) => failed = true,
-    );
-    if (failed) {
-      loading = false;
-      notifyListeners();
-      return;
-    }
-
-    final definitionsById = {
-      for (final definition in definitions) definition.id: definition,
-    };
-    final loadedValues = <int, Object?>{};
-    valuesResult.when(
-      success: (rows) {
-        for (final row in rows) {
-          if (row['kind'] != null && row['kind'] != 'attribute') continue;
-          final id = int.tryParse('${row['item_id']}');
-          final definition = id == null ? null : definitionsById[id];
-          if (id == null || definition == null) continue;
-          final optionId = int.tryParse('${row['option_id']}');
-          if (optionId != null) {
-            loadedValues[id] = optionId;
-            continue;
-          }
-
-          final rawValue = row['display_value'] ?? row['value'];
-          if (rawValue == null) continue;
+    result.fold(
+      (_) => failed = true,
+      (data) {
+        definitions = data.definitions;
+        options = data.attributeOptions;
+        optionSets = data.optionSets;
+        optionValues = data.optionValues;
+        final definitionsById = {
+          for (final definition in definitions) definition.id: definition,
+        };
+        final loadedValues = <int, Object?>{};
+        for (final entry in data.attributeValues.entries) {
+          final definition = definitionsById[entry.key];
+          if (definition == null) continue;
           try {
-            loadedValues[id] = _decodeStoredValue(definition, rawValue);
+            loadedValues[entry.key] = _decodeStoredValue(
+              definition,
+              entry.value,
+            );
           } on FormatException {
-            // Do not allow an unparseable stored value to be silently
-            // converted to a different value when the user saves the form.
             failed = true;
             break;
           }
         }
+        if (!failed) {
+          values = loadedValues;
+          _baseline = Map<int, Object?>.from(loadedValues);
+          _baselineOptionValues = List.unmodifiable(optionValues);
+        }
       },
-      failure: (_) => failed = true,
     );
-    if (failed) {
-      loading = false;
-      notifyListeners();
-      return;
-    }
-
-    values = loadedValues;
-    _baseline = Map<int, Object?>.from(loadedValues);
-
-    final optionValuesResult = await api.get<List<Map<String, dynamic>>>(
-      const AppEndpoint('/rest/v1/product_option_values'),
-      queryParameters: {
-        'select': 'product_id,option_set_id,option_id,sort_order',
-        'product_id': 'eq.$productId',
-        'order': 'option_set_id.asc,sort_order.asc,option_id.asc',
-      },
-      fromJsonList: (rows) => rows
-          .map((row) => row as Map<String, dynamic>)
-          .toList(growable: false),
-      requiresAuth: true,
-    );
-    optionValuesResult.when(
-      success: (rows) {
-        optionValues = [
-          for (final row in rows)
-            if (int.tryParse('${row['option_set_id']}') != null &&
-                int.tryParse('${row['option_id']}') != null)
-              ProductOptionValue(
-                optionSetId: int.parse('${row['option_set_id']}'),
-                optionId: int.parse('${row['option_id']}'),
-                sortOrder: int.tryParse('${row['sort_order']}') ?? 0,
-              ),
-        ];
-      },
-      failure: (_) => failed = true,
-    );
-    if (failed) {
-      loading = false;
-      notifyListeners();
-      return;
-    }
-
-    final productOptionSetIds = <int>{
-      for (final row in optionSetDefinitionRows)
-        if (int.tryParse('${row['option_set_id'] ?? row['item_id']}') != null)
-          int.parse('${row['option_set_id'] ?? row['item_id']}'),
-      for (final value in optionValues) value.optionSetId,
-    };
-    final allOptionSetIds = <int>{
-      ...productOptionSetIds,
-      for (final definition in definitions)
-        if (definition.optionSetId != null) definition.optionSetId!,
-    };
-
-    final optionSetMetadata = <int, Map<String, dynamic>>{};
-    if (productOptionSetIds.isNotEmpty) {
-      final result = await api.get<List<Map<String, dynamic>>>(
-        const AppEndpoint('/rest/v1/option_sets'),
-        queryParameters: {
-          'select': 'id,name,selection_type,is_active',
-          'id': 'in.(${productOptionSetIds.join(',')})',
-          'order': 'id.asc',
-        },
-        fromJsonList: (rows) => rows
-            .map((row) => row as Map<String, dynamic>)
-            .toList(growable: false),
-        requiresAuth: true,
-      );
-      result.when(
-        success: (rows) {
-          for (final row in rows) {
-            final id = int.tryParse('${row['id']}');
-            if (id != null) optionSetMetadata[id] = row;
-          }
-        },
-        failure: (_) => failed = true,
-      );
-    }
-    if (failed) {
-      loading = false;
-      notifyListeners();
-      return;
-    }
-
-    final nextOptions = <int, List<AttributeOption>>{};
-    final allOptions = <int, List<AttributeOption>>{};
-    if (allOptionSetIds.isNotEmpty) {
-      final result = await api.get<List<Map<String, dynamic>>>(
-        const AppEndpoint('/rest/v1/options'),
-        queryParameters: {
-          'select': 'id,name,option_set_id,sort_order,is_active',
-          'option_set_id': 'in.(${allOptionSetIds.join(',')})',
-          'order': 'sort_order.asc,name.asc,id.asc',
-        },
-        fromJsonList: (rows) => rows
-            .map((row) => row as Map<String, dynamic>)
-            .toList(growable: false),
-        requiresAuth: true,
-      );
-      result.when(
-        success: (rows) {
-          for (final row in rows) {
-            final setId = int.tryParse('${row['option_set_id']}');
-            final optionId = int.tryParse('${row['id']}');
-            if (setId == null || optionId == null) continue;
-            final option = AttributeOption(
-              id: optionId,
-              name: '${row['name'] ?? ''}',
-              sortOrder: int.tryParse('${row['sort_order']}') ?? 0,
-              isActive: row['is_active'] == true,
-            );
-            allOptions.putIfAbsent(setId, () => []).add(option);
-            if (option.isActive) {
-              nextOptions.putIfAbsent(setId, () => []).add(option);
-            }
-          }
-        },
-        failure: (_) => failed = true,
-      );
-    }
-    options = nextOptions;
-    optionSets = [
-      for (final row in optionSetDefinitionRows)
-        if (int.tryParse('${row['option_set_id'] ?? row['item_id']}') != null)
-          ProductOptionSetDefinition(
-            id: int.parse('${row['option_set_id'] ?? row['item_id']}'),
-            name: '${optionSetMetadata[int.parse('${row['option_set_id'] ?? row['item_id']}')]?['name'] ?? row['name'] ?? ''}',
-            selectionType: '${optionSetMetadata[int.parse('${row['option_set_id'] ?? row['item_id']}')]?['selection_type'] ?? 'single'}',
-            isRequired: row['is_required'] == true,
-            sortOrder: int.tryParse('${row['sort_order']}') ?? 0,
-            options: List.unmodifiable(allOptions[int.parse('${row['option_set_id'] ?? row['item_id']}')] ?? const []),
-          ),
-    ];
-    optionSets.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    _baselineOptionValues = List.unmodifiable(optionValues);
-    if (failed) {
-      loading = false;
-      notifyListeners();
-      return;
-    }
     loading = false;
     notifyListeners();
   }
 
   Future<int?> countValuesRemovedByTypeChange(int nextProductTypeId) async {
-    final results = await Future.wait([
-      api.get<List<Map<String, dynamic>>>(
-        const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
-        queryParameters: {
-          'select': 'item_id,kind,option_set_id',
-          'product_type_id': 'eq.$nextProductTypeId',
-          'is_active': 'eq.true',
-        },
-        fromJsonList: (rows) => rows.map((row) => row as Map<String, dynamic>).toList(growable: false),
-        requiresAuth: true,
-      ),
-      api.get<List<Map<String, dynamic>>>(
-        const AppEndpoint('/rest/v1/v_product_attributes'),
-        queryParameters: {'select': 'item_id,kind', 'product_id': 'eq.$productId'},
-        fromJsonList: (rows) => rows.map((row) => row as Map<String, dynamic>).toList(growable: false),
-        requiresAuth: true,
-      ),
-      api.get<List<Map<String, dynamic>>>(
-        const AppEndpoint('/rest/v1/product_option_values'),
-        queryParameters: {'select': 'option_set_id,option_id', 'product_id': 'eq.$productId'},
-        fromJsonList: (rows) => rows.map((row) => row as Map<String, dynamic>).toList(growable: false),
-        requiresAuth: true,
-      ),
-    ]);
-    List<Map<String, dynamic>>? nextDefinitions;
-    List<Map<String, dynamic>>? persistedAttributes;
-    List<Map<String, dynamic>>? persistedOptions;
-    results[0].when(success: (rows) => nextDefinitions = rows, failure: (_) => nextDefinitions = null);
-    results[1].when(success: (rows) => persistedAttributes = rows, failure: (_) => persistedAttributes = null);
-    results[2].when(success: (rows) => persistedOptions = rows, failure: (_) => persistedOptions = null);
-    if (nextDefinitions == null || persistedAttributes == null || persistedOptions == null) return null;
-    final allowedAttributeIds = <int>{
-      for (final row in nextDefinitions!)
-        if ((row['kind'] == null || row['kind'] == 'attribute') &&
-            (int.tryParse('${row['item_id']}') ?? 0) > 0)
-          int.parse('${row['item_id']}'),
-    };
-    final allowedOptionSetIds = <int>{
-      for (final row in nextDefinitions!)
-        if (row['kind'] == 'option_set' &&
-            (int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) > 0)
-          int.parse('${row['option_set_id'] ?? row['item_id']}'),
-    };
-    final currentAttributeIds = <int>{
-      ...values.keys,
-      for (final row in persistedAttributes!)
-        if ((row['kind'] == null || row['kind'] == 'attribute') &&
-            (int.tryParse('${row['item_id']}') ?? 0) > 0)
-          int.parse('${row['item_id']}'),
-    };
-    final currentOptionValues = <String>{
-      for (final value in optionValues) '${value.optionSetId}:${value.optionId}',
-      for (final row in persistedOptions!)
-        if (int.tryParse('${row['option_set_id']}') != null &&
-            int.tryParse('${row['option_id']}') != null)
-          '${row['option_set_id']}:${row['option_id']}',
-    };
-    return currentAttributeIds.difference(allowedAttributeIds).length +
-        currentOptionValues.where((value) {
-          final setId = int.tryParse(value.split(':').first);
-          return setId == null || !allowedOptionSetIds.contains(setId);
-        }).length;
+    final result = await _repository.countValuesRemovedByTypeChange(
+      productId: productId,
+      nextProductTypeId: nextProductTypeId,
+      currentAttributeIds: values.keys.toSet(),
+      currentOptionSetIds: {
+        for (final value in optionValues) value.optionSetId,
+      },
+    );
+    return result.fold((_) => null, (count) => count);
   }
 
   num? _parseNumber(Object value) {
