@@ -85,7 +85,7 @@ class ProductAttributesRemoteDataSourceImpl
     final optionSetRows = definitionRows.where(
       (row) => row['kind'] == 'option_set',
     );
-    final definitions = <AttributeDefinition>[];
+    var definitions = <AttributeDefinition>[];
     for (final row in attributeRows) {
       final id = int.tryParse('${row['item_id']}') ?? 0;
       if (id <= 0) continue;
@@ -97,9 +97,52 @@ class ProductAttributesRemoteDataSourceImpl
           dataType: '${row['data_type'] ?? 'text'}',
           isRequired: row['is_required'] == true,
           optionSetId: int.tryParse('${row['option_set_id']}'),
+          unitId: int.tryParse('${row['unit_id']}'),
         ),
       );
     }
+    final unitIds = definitions
+        .map((definition) => definition.unitId)
+        .whereType<int>()
+        .toSet();
+    final unitLabels = <int, String>{};
+    if (unitIds.isNotEmpty) {
+      final unitsResult = await _rows(
+        ProductAttributesEndpoints.units,
+        {
+          'select': 'id,name,symbol',
+          'id': 'in.(${unitIds.join(',')})',
+          'order': 'id.asc',
+        },
+      );
+      final unitsFailure =
+          _failure<ProductAttributesData, List<Map<String, dynamic>>>(
+            unitsResult,
+          );
+      if (unitsFailure != null) return unitsFailure;
+      for (final row
+          in (unitsResult as ApiSuccess<List<Map<String, dynamic>>>).data) {
+        final id = int.tryParse('${row['id']}');
+        if (id == null) continue;
+        final symbol = row['symbol']?.toString().trim() ?? '';
+        final name = row['name']?.toString().trim() ?? '';
+        unitLabels[id] = symbol.isNotEmpty ? symbol : name;
+      }
+      definitions = [
+        for (final definition in definitions)
+          AttributeDefinition(
+            id: definition.id,
+            name: definition.name,
+            code: definition.code,
+            dataType: definition.dataType,
+            isRequired: definition.isRequired,
+            optionSetId: definition.optionSetId,
+            unitId: definition.unitId,
+            unitLabel: unitLabels[definition.unitId],
+          ),
+      ];
+    }
+
     final optionValueRows =
         (optionValuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
     final productOptionSetIds = <int>{
