@@ -94,6 +94,23 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       });
 
   @override
+  Future<Either<Failure, bool>> hasActiveRuleConflict({int? excludingId, required PriceRuleDraft draft}) =>
+      execute(() async {
+        final result = await _remote.hasActiveRuleConflict(
+          excludingId: excludingId,
+          body: {
+            'priority': draft.priority, 'price_list_id': draft.priceListId,
+            'product_type_id': draft.productTypeId, 'category_id': draft.categoryId,
+            'brand_id': draft.brandId, 'product_id': draft.productId,
+          },
+        );
+        return switch (result) {
+          ApiSuccess(:final data) => Right(data),
+          ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
+        };
+      });
+
+  @override
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active) =>
       _unit(() => _remote.setPriceRuleActive(id, active));
   @override
@@ -129,7 +146,9 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       return const PricingDuplicateFailure();
     }
     if (exception is ApiException && exception.errorCode == '23503') {
-      return const PricingReferenceFailure();
+      final details = exception is ApiException ? '${exception.details ?? ''} ${exception.message}' : '';
+      final field = details.contains('price_list_id') ? 'priceList' : details.contains('target_currency_id') ? 'currency' : 'scope';
+      return PricingReferenceFailure(field);
     }
     return ExceptionMapper.map(exception);
   }

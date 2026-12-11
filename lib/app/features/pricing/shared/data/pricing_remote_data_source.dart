@@ -25,6 +25,7 @@ abstract interface class PricingRemoteDataSource {
   Future<ApiResult<bool>> hasPriceListReferences(int id);
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery query);
   Future<ApiResult<PricingRuleRow>> savePriceRule({int? id, required Map<String, dynamic> body});
+  Future<ApiResult<bool>> hasActiveRuleConflict({int? excludingId, required Map<String, dynamic> body});
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active);
   Future<ApiResult<Unit>> deletePriceRule(int id);
   Future<ApiResult<List<Map<String, dynamic>>>> getLookup(String table, {String search = ''});
@@ -132,6 +133,27 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
           : _api.patch(PricingEndpoints.priceRules, queryParameters: {'id': 'eq.$id'},
               data: body, options: Options(headers: {'Prefer': 'return=representation'}),
               fromJsonList: (rows) => PostgrestValue.single(rows, (m) => PricingRuleRow(m), what: 'price rule'));
+
+  @override
+  Future<ApiResult<bool>> hasActiveRuleConflict({int? excludingId, required Map<String, dynamic> body}) async {
+    final query = <String, dynamic>{
+      'select': 'id', 'priority': 'eq.${body['priority']}',
+      'is_active': 'eq.true', 'limit': '1',
+      if (excludingId != null) 'id': 'neq.$excludingId',
+    };
+    for (final field in ['price_list_id','product_type_id','category_id','brand_id','product_id']) {
+      final value = body[field];
+      query[field] = value == null ? 'is.null' : 'eq.$value';
+    }
+    final result = await _api.get<List<Map<String, dynamic>>>(
+      PricingEndpoints.priceRules, queryParameters: query,
+      fromJsonList: (rows) => rows.cast<Map<String, dynamic>>(),
+    );
+    return switch (result) {
+      ApiSuccess(:final data) => ApiSuccess(data.isNotEmpty),
+      ApiFailure(:final exception) => ApiFailure(exception),
+    };
+  }
 
   @override
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active) => _api.patch(
