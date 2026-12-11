@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/app_skeleton.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/domain/repositories/product_descriptive_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/descriptive_material_composition_fields.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/sections/product_descriptive_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -42,7 +42,7 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
             ProductSectionKey.descriptive,
             () => ProductDescriptiveSection(
               productId: widget.scope.productId ?? 0,
-              api: sl<IApiClient>(),
+              repository: sl<ProductDescriptiveRepository>(),
             ),
           )
           as ProductDescriptiveSection;
