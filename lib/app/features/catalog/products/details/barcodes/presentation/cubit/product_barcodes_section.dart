@@ -125,6 +125,8 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   bool loading = true;
   bool failed = false;
   List<ProductBarcodeVariant> variants = const [];
+  List<ProductBarcodeVariant> get activeVariants =>
+      variants.where((variant) => variant.isActive).toList(growable: false);
   List<ProductBarcodeEntry> entries = const [];
   List<ProductBarcodeEntry> _baseline = const [];
   List<ProductBarcodeEntry>? _submittedEntries;
@@ -163,7 +165,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
           sizeName: map['size_name']?.toString(),
           isActive: map['is_active'] != false,
         );
-      }).where((item) => item.id > 0 && item.isActive).toList(growable: false),
+      }).where((item) => item.id > 0).toList(growable: false),
       requiresAuth: true,
     );
     List<ProductBarcodeVariant> loadedVariants = const [];
@@ -265,7 +267,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final index = entries.indexWhere(
       (item) => id != null ? item.id == id : item.tempId == tempId,
     );
-    if (index < 0 || !entries[index].isActive) return false;
+    if (index < 0 || !entries[index].isActive || !_hasVariant(entries[index].variantId)) return false;
     final target = entries[index];
     entries = [
       for (final entry in entries)
@@ -330,7 +332,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   /// are promoted rather than duplicated.
   int requestInternalForEmptyVariants() {
     var requested = 0;
-    for (final variant in variants) {
+    for (final variant in activeVariants) {
       if (primaryOf(variant.id) == null && useInternalAsPrimary(variant.id)) {
         requested++;
       }
@@ -379,6 +381,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
 
   /// Empties the variant's primary barcode (matrix cell cleared).
   bool clearPrimaryBarcode(int variantId) {
+    if (!_hasVariant(variantId)) return false;
     if (primaryOf(variantId) == null) return true;
     entries = _leavePrimary(variantId, retire: true, retireInternal: true);
     notifyListeners();
@@ -440,6 +443,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     );
     if (index < 0) return false;
     final entry = entries[index];
+    if (!_hasVariant(entry.variantId)) return false;
     final submittedInFlight = _submittedEntries?.any(
           (submitted) => submitted.tempId == entry.tempId,
         ) ??
@@ -498,7 +502,8 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     return {
       'barcodes': [
         for (final entry in entries)
-          if (!_sameEntry(entry, baselineByKey[_entryKey(entry)]))
+          if (_hasVariant(entry.variantId) &&
+              !_sameEntry(entry, baselineByKey[_entryKey(entry)]))
             entry.toPayload(),
       ],
     };
@@ -532,7 +537,8 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     notifyListeners();
   }
 
-  bool _hasVariant(int id) => variants.any((item) => item.id == id);
+  bool _hasVariant(int id) =>
+      variants.any((item) => item.id == id && item.isActive);
   String _tempId() => 'barcode-$productId-${++_nextTempId}';
 
   ProductBarcodeEntry _applySaveResult(
