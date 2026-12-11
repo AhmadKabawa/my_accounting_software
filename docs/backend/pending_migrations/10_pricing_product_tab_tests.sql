@@ -126,12 +126,29 @@ begin
 
   -- T8: the existing price_rules table write path accepts product_id directly;
   -- no additional RPC is needed for a single-product scope.
-  select exists (
-    select 1 from information_schema.columns
-     where table_schema='public' and table_name='price_rules'
-       and column_name='product_id'
-  ) into v_has_product_scope_path;
-  if not v_has_product_scope_path then raise exception 'price_rules.product_id scope is missing'; end if;
+  select
+    exists (
+      select 1 from information_schema.columns
+       where table_schema='public' and table_name='price_rules'
+         and column_name='product_id'
+    )
+    and exists (
+      select 1 from pg_constraint
+       where conrelid='public.price_rules'::regclass
+         and conname='price_rules_product_id_fkey'
+    )
+    and exists (
+      select 1 from pg_policies
+       where schemaname='public' and tablename='price_rules'
+         and cmd='INSERT' and with_check ilike '%pricing.manage%'
+    )
+    and exists (
+      select 1 from public.price_rules where product_id is not null
+    )
+    into v_has_product_scope_path;
+  if not v_has_product_scope_path then
+    raise exception 'Existing price_rules product scope/FK/CRUD insert policy is not available';
+  end if;
 
   -- T9: write RPCs are authenticated-only (service_role is retained for jobs).
   if has_function_privilege('anon','public.set_variants_price(bigint[],bigint,numeric)','EXECUTE')
@@ -155,47 +172,52 @@ declare
   v_product bigint;
   v_denied boolean := false;
   v_cost_visible boolean := false;
+  v_rule_visible boolean := false;
+  v_rule_data_visible boolean := false;
 begin
-  select id into v_list from public.price_lists where is_active order by id limit 1;
-  select id into v_product from public.products order by id limit 1;
+  select r.product_id, pl.id
+    into v_product, v_list
+    from public.price_rules r
+    join public.price_lists pl
+      on pl.is_active and (r.price_list_id is null or r.price_list_id=pl.id)
+    join public.product_variants v on v.product_id=r.product_id
+    join public.variant_costs vc on vc.variant_id=v.id
+   where r.product_id is not null
+     and r.is_active
+     and r.calculation_method in ('markup','margin')
+     and not exists (
+       select 1 from public.variant_prices vp
+        where vp.variant_id=v.id and vp.price_list_id=pl.id
+          and (vp.valid_from is null or vp.valid_from<=now())
+          and (vp.valid_to is null or vp.valid_to>now())
+     )
+   order by r.id, pl.id, v.id
+   limit 1;
+  if v_product is null then
+    raise exception 'Permission test requires a costed product-scoped rule without a current manual price';
+  end if;
 
   begin
-    perform * from public.set_variants_price(array[1::bigint],coalesce(v_list,1),10);
+    perform * from public.set_variants_price(array[1::bigint],v_list,10);
   exception
     when sqlstate 'ERP16' then v_denied := true;
     when insufficient_privilege then v_denied := true;
   end;
   if not v_denied then raise exception 'User without pricing.manage was not rejected'; end if;
 
-  if v_list is not null and v_product is not null then
-    select exists (
-      select 1 from public.get_product_pricing(v_product,v_list)
-       where last_purchase_cost is not null
-          or average_cost is not null
-          or profit_margin is not null
-    ) into v_cost_visible;
-    if v_cost_visible then raise exception 'Costs leaked without costs.view'; end if;
-  end if;
-
-  -- The product-scoped rule is readable only to pricing.manage/costs.view.
-  -- A user without either permission may see RULE as the source, not rule data.
-  if exists (
-    select 1 from public.price_rules r
-    join public.product_variants v on v.product_id=r.product_id
-    where r.product_id is not null and r.is_active
-  ) then
-    select r.product_id into v_product
-      from public.price_rules r
-     where r.product_id is not null and r.is_active
-     order by r.id limit 1;
-    select id into v_list from public.price_lists where is_active order by id limit 1;
-    if exists (
-      select 1 from public.get_product_pricing(v_product,v_list)
-       where price_source='RULE'
-         and (winning_rule_id is not null or winning_rule_name is not null)
-    ) then
-      raise exception 'Rule identity leaked without pricing.manage or costs.view';
-    end if;
+  select
+    coalesce(bool_or(last_purchase_cost is not null
+                  or average_cost is not null
+                  or profit_margin is not null),false),
+    coalesce(bool_or(price_source='RULE'),false),
+    coalesce(bool_or(price_source='RULE'
+                  and (winning_rule_id is not null or winning_rule_name is not null)),false)
+    into v_cost_visible, v_rule_visible, v_rule_data_visible
+    from public.get_product_pricing(v_product,v_list);
+  if v_cost_visible then raise exception 'Costs leaked without costs.view'; end if;
+  if not v_rule_visible then raise exception 'Expected the cost rule to resolve for permission masking test'; end if;
+  if v_rule_data_visible then
+    raise exception 'Rule identity leaked without pricing.manage or costs.view';
   end if;
 end
 $auth_test$;
