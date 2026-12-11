@@ -3,13 +3,13 @@ import 'package:dartz/dartz.dart' show Either, Right;
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/routing/unsaved_changes_guard.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_attribute_type_change_counter.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_preview_preloaders.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
@@ -79,7 +79,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       cleanupStoragePaths: sl<ProductStorageCleanup>().deletePaths,
     );
     _scope.countAttributeValuesToDelete =
-        ProductAttributeTypeChangeCounter(api: sl<IApiClient>(), scope: _scope).count;
+        ProductAttributeTypeChangeCounter(
+          repository: sl<ProductAttributesRepository>(),
+          scope: _scope,
+        ).count;
     _coordinatorSubscription = _coordinator.stream.listen((_) {
       _unsavedChangesHandler.syncGuardRegistration(
         guard: _guard,
