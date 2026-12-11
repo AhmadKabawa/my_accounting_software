@@ -456,7 +456,7 @@ class ProductImagesSection extends ProductImagesSectionBase {
   ProductSectionKey get sectionKey => ProductSectionKey.productImages;
   @override
   String folderForUpload({int? productColorId}) =>
-      'products/${encodePathSegment(productId.toString())}';
+      'products/${productId.toString()}';
 
   @override
   Future<void> load() async {
@@ -480,7 +480,7 @@ class ProductColorImagesSection extends ProductImagesSectionBase {
 
   ProductColorImagesSection({
     required super.productId,
-    required super.api,
+    required super.repository,
     required super.cleanup,
     super.random,
   });
@@ -489,7 +489,7 @@ class ProductColorImagesSection extends ProductImagesSectionBase {
   ProductSectionKey get sectionKey => ProductSectionKey.colorImages;
   @override
   String folderForUpload({int? productColorId}) =>
-      'colors/${encodePathSegment(productColorId.toString())}';
+      'colors/${(productColorId ?? 0).toString()}';
 
   @override
   Future<Either<Failure, String>> uploadImage(
