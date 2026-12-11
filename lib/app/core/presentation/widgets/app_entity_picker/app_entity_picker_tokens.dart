@@ -18,4 +18,8 @@ abstract final class AppEntityPickerTokens {
 
   /// Pointer travel threshold that distinguishes a drag from a tap.
   static const double touchSlop = 18.0;
+
+  /// Minimum anchored panel height (tablet/desktop), in large-component rows.
+  /// Prevents the panel from collapsing below its header and search bar.
+  static const int minPanelRows = 5;
 }

@@ -72,9 +72,11 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         context.ui.spacing.md * 2 +
         context.ui.spacing.sm +
         (_multi ? context.ui.spacing.sm : 0.0);
-    final rowsHeight = mediumHeight * rowCount;
+    // A ListTile with a checkbox/subtitle is taller than the medium token.
+    final rowsHeight = math.max(mediumHeight, largeHeight) * rowCount;
     final quickAddHeight = _showAddNewRow(all) ? mediumHeight : 0.0;
-    final selectedHeight = _multi && _draft.isNotEmpty ? mediumHeight * 2 : 0.0;
+    // Selected chips now live on a single horizontally scrolling line.
+    final selectedHeight = _multi && _draft.isNotEmpty ? largeHeight : 0.0;
     final filters = _picker.filters ?? <AppEntityFilter<T>>[];
     final filtersHeight = _filtersOpen && filters.isNotEmpty
         ? (largeHeight + mediumHeight) * filters.length +
@@ -166,7 +168,8 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
         }
         return LayoutBuilder(
           builder: (context, constraints) {
-            return Column(
+            final minContentHeight = _minContentHeight(showQuickAddRow);
+            final content = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _header(),
@@ -210,10 +213,33 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
                 if (_multi) _footer(),
               ],
             );
+            // Last-resort guard: when the host gives less room than the fixed
+            // chrome needs (tiny window, keyboard, large text), scroll instead
+            // of throwing a RenderFlex overflow.
+            if (constraints.maxHeight.isFinite &&
+                constraints.maxHeight < minContentHeight) {
+              return SingleChildScrollView(
+                child: SizedBox(height: minContentHeight, child: content),
+              );
+            }
+            return content;
           },
         );
       },
     );
+  }
+
+  double _minContentHeight(bool showQuickAddRow) {
+    final large = AppComponentSize.large.of(context);
+    final medium = AppComponentSize.medium.of(context);
+    final compact = context.ui.screen.isMobile;
+    return large + // header
+        large * (compact ? 2 : 1) + // search (+ actions row on phone)
+        context.ui.spacing.sm +
+        medium * (showQuickAddRow ? 2 : 1) + // at least one visible row
+        (_multi
+            ? large * 2 + context.ui.spacing.smMd // counter + footer
+            : 0.0);
   }
 
   Widget _header() {
@@ -466,20 +492,26 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
             ],
           ),
         if (_draft.isNotEmpty)
-          Wrap(
-            spacing: context.ui.spacing.xs,
-            runSpacing: context.ui.spacing.xs,
-            children: [
-              for (final v in _draft)
-                InputChip(
-                  label: Text(
-                    _findOption(v, all)?.label ??
-                        _picker.unknownItemLabel ??
-                        CommonKeys.noValue.tr(context: context),
+          // One horizontally scrolling line: a growing Wrap pushed the list
+          // down and forced a second, tiny vertical scroll area.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final v in _draft)
+                  Padding(
+                    padding: context.ui.padding.directional(end: AppSpacing.xs),
+                    child: InputChip(
+                      label: Text(
+                        _findOption(v, all)?.label ??
+                            _picker.unknownItemLabel ??
+                            CommonKeys.noValue.tr(context: context),
+                      ),
+                      onDeleted: () => _removeDraft(v),
+                    ),
                   ),
-                  onDeleted: () => _removeDraft(v),
-                ),
-            ],
+              ],
+            ),
           ),
         SizedBox(height: context.ui.spacing.sm),
       ],
@@ -525,27 +557,34 @@ class _AppEntityPanelState<T> extends State<_AppEntityPanel<T>> {
       children: [
         if (showAddNewRow) _addNewRow(trimmed),
         Expanded(
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (picker.hasMore &&
-                  !picker.isLoading &&
-                  picker.onLoadMore != null &&
-                  notification.metrics.extentAfter < 200) {
-                picker.onLoadMore!();
-              }
-              return false;
-            },
-            child: ListView.builder(
-              itemCount: visible.length + (picker.isLoading ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index < visible.length) {
-                  return _optionRow(visible[index], index);
+          // ListTile paints tile/selected colors on the nearest Material.
+          // Without this local Material that is the whole panel, so the
+          // selected (green) row stayed painted over the search and filter
+          // area while the list scrolled underneath it.
+          child: Material(
+            type: MaterialType.transparency,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (picker.hasMore &&
+                    !picker.isLoading &&
+                    picker.onLoadMore != null &&
+                    notification.metrics.extentAfter < 200) {
+                  picker.onLoadMore!();
                 }
-                return Padding(
-                  padding: context.ui.padding.all(AppSpacing.smMd),
-                  child: const Center(child: AppLoadingIndicator()),
-                );
+                return false;
               },
+              child: ListView.builder(
+                itemCount: visible.length + (picker.isLoading ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index < visible.length) {
+                    return _optionRow(visible[index], index);
+                  }
+                  return Padding(
+                    padding: context.ui.padding.all(AppSpacing.smMd),
+                    child: const Center(child: AppLoadingIndicator()),
+                  );
+                },
+              ),
             ),
           ),
         ),

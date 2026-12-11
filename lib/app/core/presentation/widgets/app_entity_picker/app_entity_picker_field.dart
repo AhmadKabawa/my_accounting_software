@@ -116,6 +116,14 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
   bool _scrollCheckScheduled = false;
   int _scrollCheckGeneration = 0;
   double? _panelPreferredHeight;
+
+  /// Height actually used by the anchored panel. While the page scrolls the
+  /// panel follows its field at this height; it never shrinks — if it no
+  /// longer fits on its side, it closes instead (shrinking caused overflow).
+  double? _panelShownHeight;
+
+  /// True for the overlay rebuild requested by an ancestor scroll.
+  bool _scrollRelayout = false;
   bool? _panelOpenBelow;
   _AppEntityLayout? _panelOpenLayout;
 
@@ -282,7 +290,11 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         }
         searchFrom = viewport.parent;
       }
-      if (mounted && _overlayController.isShowing) setState(() {});
+      if (mounted && _overlayController.isShowing) {
+        setState(() {
+          _scrollRelayout = true;
+        });
+      }
     });
     WidgetsBinding.instance.scheduleFrame();
   }
@@ -292,6 +304,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     if (_panelOpenLayout != currentLayout) {
       _panelOpenLayout = currentLayout;
       _panelOpenBelow = null;
+      _panelShownHeight = null;
     }
   }
 
@@ -303,6 +316,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         currentLayout == _AppEntityLayout.phone) {
       return;
     }
+    _panelShownHeight = null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _overlayController.isShowing) setState(() {});
     });
@@ -383,15 +397,17 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         (multi ? context.ui.spacing.sm : 0.0);
     final optionCount = widget.options.length + _extra.value.length;
     final rowCount = math.max(1, math.min(optionCount, 4));
-    final selectedHeight = multi && _selected.isNotEmpty
-        ? mediumHeight * 2
-        : 0.0;
-    return chromeHeight + mediumHeight * rowCount + selectedHeight;
+    // A ListTile with a checkbox/subtitle is taller than the medium token.
+    final rowHeight = math.max(mediumHeight, largeHeight);
+    final selectedHeight = multi && _selected.isNotEmpty ? largeHeight : 0.0;
+    return chromeHeight + rowHeight * rowCount + selectedHeight;
   }
 
   Future<void> _open() async {
     if (!mounted || _overlayController.isShowing || _opening) return;
     _panelPreferredHeight = null;
+    _panelShownHeight = null;
+    _scrollRelayout = false;
     _panelOpenBelow = null;
     _panelOpenLayout = _layoutOf(context);
     _opening = true;
@@ -426,6 +442,8 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
     _panelOpenBelow = null;
     _panelOpenLayout = null;
     _panelPreferredHeight = null;
+    _panelShownHeight = null;
+    _scrollRelayout = false;
     _outsidePointerDowns.clear();
     _overlayController.hide();
     if (result != null) _commit(result);
@@ -440,10 +458,16 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         builder: (context, constraints) {
           if (_layoutOf(context) == _AppEntityLayout.phone) {
             final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+            final topInset = MediaQuery.paddingOf(context).top;
             final availableHeight = math.max(
               0.0,
               constraints.maxHeight - bottomInset,
             );
+            // With the keyboard open, 88% of what is left is too short for
+            // header + search + list (+ selection bar + footer in multi mode).
+            final phoneHeight = bottomInset > 0
+                ? math.max(0.0, availableHeight - topInset)
+                : availableHeight * AppEntityPickerTokens.phonePanelHeight;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -460,9 +484,7 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
                     padding: EdgeInsets.only(bottom: bottomInset),
                     child: SizedBox(
                       width: constraints.maxWidth,
-                      height:
-                          availableHeight *
-                          AppEntityPickerTokens.phonePanelHeight,
+                      height: phoneHeight,
                       child: Material(
                         key: _panelMaterialKey,
                         color: context.ui.theme.colors.surface,
@@ -544,18 +566,42 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
           if (!spaceBelow.isFinite || !spaceAbove.isFinite) {
             return const SizedBox.shrink();
           }
+          // Never size the panel below a usable minimum: the old estimate
+          // could produce a panel shorter than its own header + search bar.
+          final minPanelHeight = math.min(
+            maxPanelHeight,
+            AppComponentSize.large.of(context) *
+                AppEntityPickerTokens.minPanelRows,
+          );
+          final targetHeight = preferredHeight
+              .clamp(minPanelHeight, maxPanelHeight)
+              .toDouble();
           final suggestedOpenBelow =
-              spaceBelow >= preferredHeight || spaceBelow >= spaceAbove;
+              spaceBelow >= targetHeight || spaceBelow >= spaceAbove;
           final openBelow = _panelOpenBelow ?? suggestedOpenBelow;
           _panelOpenBelow ??= openBelow;
           final availableHeight = math.max(
             0.0,
             openBelow ? spaceBelow : spaceAbove,
           );
-          final height = math.min(
-            math.min(maxPanelHeight, preferredHeight),
-            availableHeight,
-          );
+          var height = math.min(targetHeight, availableHeight);
+          final scrollRelayout = _scrollRelayout;
+          _scrollRelayout = false;
+          final shownHeight = _panelShownHeight;
+          if (scrollRelayout &&
+              shownHeight != null &&
+              height < shownHeight - 0.5) {
+            // The page scrolled and the panel no longer fits on its side.
+            // Close it instead of shrinking it into an overflow. Keep the
+            // previous height for this last frame so the panel state stays
+            // mounted until _closePanel resets its remote search.
+            height = shownHeight;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && _overlayController.isShowing) _closePanel(null);
+            });
+          } else {
+            _panelShownHeight = height;
+          }
           final availableWidth = math.max(
             0.0,
             constraints.maxWidth - margin * 2,
@@ -663,7 +709,9 @@ class _AppEntityPickerState<T> extends State<AppEntityPicker<T>>
         onClose: _closePanel,
         onQuickAddOpenChanged: _handleQuickAddOpenChanged,
         onPreferredHeightChanged: (height) {
-          if (!mounted || _panelPreferredHeight == height) return;
+          // Grow only: shrinking on every keystroke made the panel jump and
+          // left it too short when results were few.
+          if (!mounted || height <= (_panelPreferredHeight ?? 0.0)) return;
           _panelPreferredHeight = height;
           if (_overlayController.isShowing) setState(() {});
         },

@@ -61,25 +61,37 @@ class _StatusView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.ui.theme.colors;
-    return Center(
-      child: Padding(
-        padding: context.ui.padding.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.ui.text
-                  .of(AppTextType.bodyMedium)
-                  .copyWith(color: scheme.onSurfaceVariant),
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              SizedBox(height: context.ui.spacing.smMd),
-              OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
+    // Scroll-safe: empty/error states used to overflow in a short body.
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: box.maxHeight.isFinite ? box.maxHeight : 0.0,
+          ),
+          child: Center(child: _content(context, scheme)),
         ),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, ColorScheme scheme) {
+    return Padding(
+      padding: context.ui.padding.all(AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: context.ui.text
+                .of(AppTextType.bodyMedium)
+                .copyWith(color: scheme.onSurfaceVariant),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            SizedBox(height: context.ui.spacing.smMd),
+            OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
       ),
     );
   }
