@@ -41,7 +41,7 @@ class ProductOptionSetEditor extends StatelessWidget {
           options: options,
           selected: selectedIds,
           selectionMode: definition.selectionType == 'multiple'
-              ? AppEntitySelectionMode.multiple
+              ? AppEntitySelectionMode.multi
               : AppEntitySelectionMode.single,
           enabled: enabled,
           readOnly: !enabled,
