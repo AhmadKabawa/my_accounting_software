@@ -11,18 +11,18 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/domain/repositories/product_images_repository.dart';
 
 class ImagesBlock extends StatefulWidget {
   const ImagesBlock({
     super.key,
     required this.scope,
-    required this.api,
+    required this.repository,
     required this.cleanup,
   });
 
   final ProductDetailsScope scope;
-  final IApiClient api;
+  final ProductImagesRepository repository;
   final ProductStorageCleanup cleanup;
 
   @override
@@ -48,7 +48,7 @@ class _ImagesBlockState extends State<ImagesBlock> {
       ProductSectionKey.productImages,
       () => ProductImagesSection(
         productId: productId,
-        api: widget.api,
+        repository: widget.repository,
         cleanup: widget.cleanup,
       ),
     ) as ProductImagesSection;
