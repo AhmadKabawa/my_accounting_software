@@ -204,6 +204,9 @@ begin
   if p_variant_ids is null or cardinality(p_variant_ids) = 0 then
     perform erp.raise_err('ERP22','INVALID_STATE','يجب تحديد متغير واحد على الأقل');
   end if;
+  if array_position(p_variant_ids, null) is not null then
+    perform erp.raise_err('ERP22','INVALID_STATE','قائمة المتغيرات تحتوي على قيمة فارغة');
+  end if;
 
   select pl.currency_id into v_currency_id
     from public.price_lists pl
@@ -272,6 +275,9 @@ begin
   if p_variant_ids is null or cardinality(p_variant_ids) = 0 then
     perform erp.raise_err('ERP22','INVALID_STATE','يجب تحديد متغير واحد على الأقل');
   end if;
+  if array_position(p_variant_ids, null) is not null then
+    perform erp.raise_err('ERP22','INVALID_STATE','قائمة المتغيرات تحتوي على قيمة فارغة');
+  end if;
   if not exists (select 1 from public.price_lists pl where pl.id = p_price_list_id) then
     perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة');
   end if;
@@ -337,6 +343,9 @@ begin
   end if;
   if p_variant_ids is null or cardinality(p_variant_ids) = 0 then
     perform erp.raise_err('ERP22','INVALID_STATE','يجب تحديد متغير واحد على الأقل');
+  end if;
+  if array_position(p_variant_ids, null) is not null then
+    perform erp.raise_err('ERP22','INVALID_STATE','قائمة المتغيرات تحتوي على قيمة فارغة');
   end if;
   if (select count(distinct x) from unnest(p_variant_ids) x) <>
      (select count(distinct v.id) from public.product_variants v where v.id = any(p_variant_ids)) then
