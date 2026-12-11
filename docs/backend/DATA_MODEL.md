@@ -36,6 +36,7 @@
 | DEV-03 | 2026-11-30 | CAT-02: حفظ تعريف المنتج وإضافة ERP30 وبيانات seed T43 | `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43` | `public.save_product_definition`, `erp.sync_product_links`, `erp.jsonb_ids`, `error_codes.ERP30` | مطبَّق + مختبَر SQL — غير متحقَّق (لا REST/JWT) | §16 |
 | DEV-04 | 2026-12-02 | CAT-02/Backend: مصدر الباركود، usage views، مسارات الصور، ERP01، قرار Views التكلفة، وإنشاء مسودة W2 | `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft` | `barcodes.source`, `assign_internal_barcode`, `v_tag_usage`, `v_sport_usage`, `attach_product_image`, `attach_color_image`, `create_product_draft` | مطبَّق بنيوياً؛ اختبارات SQL لـcreate_product_draft؛ REST/JWT غير متحقق | §17 |
 | DEV-05 | 2026-12-02 | CAT-02: B-57 للحفظ الذري الكامل وB-60 لمنع ربط لون غير فعال | `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values` | `save_product_definition_full`, `guard_active_color_component`, `trg_guard_active_color_component` | مطبق + مختبر SQL؛ REST/JWT غير متحقق | §19 |
+| DEV-06 | 2026-12-12 | تبويب تسعير المنتج: قراءة الأسعار، تعميم/مسح السعر، ومعاينة التكلفة | `10_pricing_product_tab.sql` (pending) | `get_product_pricing`, `set_variants_price`, `clear_variants_price`, `preview_cost_change` | مكتوب كـ pending؛ لم يطبق ولم يختبر على قاعدة | §20 |
 
 ---
 
@@ -1767,3 +1768,18 @@ The following behavior was confirmed from the deployed function definitions and 
 - Exchange-rate entry/display direction is expressed as 1 USD = N SYP (base currency first, quote amount second). Do not invert the displayed rate.
 
 This section records the confirmed function behavior supplied after direct Supabase verification; it does not claim that a migration or production write was performed by this change.
+
+
+## 20) DEV-06 — تبويب تسعير المنتج (2026-12-12، pending)
+
+الملفات المعلقة: `pending_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. تُطبق بعد Migration 09 فقط؛ لم تُطبق على قاعدة البيانات.
+
+العقود الجديدة:
+- `public.get_product_pricing(p_product_id bigint, p_price_list_id bigint)` — صف لكل متغير؛ السعر اليدوي الحالي والمستقبلي، السعر الفعلي عبر `resolve_price`، والقاعدة الفائزة. يحول ERP15 إلى `NO_RATE` لكل متغير. أعمدة التكلفة والهامش NULL لمن لا يملك `costs.view`. كما أن `winning_rule_id/name` لا يظهران إلا لمن يملك `pricing.manage` أو `costs.view`؛ تبقى قيمة المصدر `RULE` متاحة دون كشف تفاصيل القاعدة.
+- `public.set_variants_price(p_variant_ids bigint[], p_price_list_id bigint, p_amount numeric)` — يتطلب `pricing.manage`، قائمة فعالة، مبلغاً أكبر من صفر؛ عملة `price_lists.currency_id` هي العملة الوحيدة الممكنة. يحذف الأسعار المستقبلية ويغلق المفتوح ثم يدخل السعر الجديد، ذرياً.
+- `public.clear_variants_price(p_variant_ids bigint[], p_price_list_id bigint)` — يتطلب `pricing.manage`، يغلق المفتوح ويحذف المستقبل.
+- `public.preview_cost_change(p_variant_ids bigint[], p_new_cost numeric)` — يتطلب `costs.manage` ولا يكتب. يطابق تقريب `set_variant_cost` لكل فرع؛ `p_new_cost` بالعملة الأساسية.
+
+تبقى `set_model_price` و`set_model_cost` و`set_variant_cost` دون تعديل، لكنها ليست API التي تستخدمها طبقة تبويب المنتج الجديدة. إنشاء قاعدة بنطاق منتج واحد يتم عبر مسار CRUD الحالي مباشرةً على `price_rules.product_id`؛ لا حاجة إلى RPC جديدة.
+
+الحالة: كود SQL واختباراته ملفات pending فقط؛ لا دليل تطبيق أو اختبار JWT/REST فعلي حتى الآن.

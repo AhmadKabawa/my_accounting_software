@@ -1,5 +1,9 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_repository_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source_impl.dart';
@@ -39,6 +43,12 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
+  sl.registerLazySingleton<ProductPricingRemoteDataSource>(
+    () => ProductPricingRemoteDataSourceImpl(sl<IApiClient>()),
+  );
+  sl.registerLazySingleton<ProductPricingRepository>(
+    () => ProductPricingRepositoryImpl(sl<ProductPricingRemoteDataSource>()),
+  );
   sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
   sl.registerLazySingleton<ProductStorageCleanup>(
     () => ProductStorageCleanupImpl(sl<IApiClient>()),

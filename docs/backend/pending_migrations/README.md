@@ -35,3 +35,19 @@ File: `08_finance_currency_country_and_latest_rates_view.sql`.
 `09_pricing_default_price_list.sql` checks the current default-row count before creating the partial unique index, then installs `public.set_default_price_list(bigint)` as SECURITY INVOKER with `pricing.manage`. The RPC serializes switches and updates the previous and next defaults in one transaction. Run `09_pricing_default_price_list_tests.sql` on an isolated test database after applying the migration there.
 
 **Not applied to production. This migration must be applied and its preflight/data checks resolved before merging the feature.** The current production default-row count has not been queried from this repository session.
+
+
+## Migration 10 — تبويب تسعير المنتج
+
+الملفات:
+- `10_pricing_product_tab.sql`
+- `10_pricing_product_tab_tests.sql`
+
+**الحالة: معلّقة؛ لم تُطبّق على أي قاعدة بيانات.** ترتيب التطبيق الإلزامي: Migration 09 ثم Migration 10. اختبارات 10 rollback-only وتُشغّل على قاعدة اختبار معزولة بعد تطبيق 09 و10؛ لا تنفذها على الإنتاج.
+
+تضيف الدفعة:
+- قراءة موحدة لتسعير متغيرات المنتج، مع معالجة ERP15 لكل متغير وإرجاع `NO_RATE` دون إسقاط بقية الصفوف.
+- تعميم/مسح السعر اليدوي على مجموعة متغيرات، مع استخدام عملة قائمة الأسعار فقط، وإغلاق المفتوح وحذف المستقبل داخل معاملة RPC واحدة.
+- معاينة تكلفة تعتمد معادلة إعادة التقييم في `set_variant_cost`، وتعيد فرق التقييم مجمّعاً بعد التقريب لكل فرع. `p_new_cost` مقوم بالعملة الأساسية لعدم وجود معامل عملة في عقد المعاينة.
+
+لا تُعدّل هذه الدفعة `set_model_price` أو `set_model_cost` أو `set_variant_cost` أو دوال الحل الحالية. لا تُطبق migration ضمن مهمة تطوير Flutter.
