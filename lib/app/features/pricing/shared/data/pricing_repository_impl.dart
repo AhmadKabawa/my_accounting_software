@@ -147,7 +147,8 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
     }
     if (exception is ApiException && exception.errorCode == '23503') {
       final details = exception is ApiException ? '${exception.details ?? ''} ${exception.message}' : '';
-      final field = details.contains('price_list_id') ? 'priceList' : details.contains('target_currency_id') ? 'currency' : 'scope';
+      final field = details.contains('price_list_id') ? 'priceList' :
+          details.contains('target_currency_id') || details.contains('currency_id') || details.contains('price_list_currency_in_use') ? 'currency' : 'scope';
       return PricingReferenceFailure(field);
     }
     return ExceptionMapper.map(exception);
