@@ -127,7 +127,7 @@ void main() {
       },
     ];
 
-    expect(await section.countValuesRemovedByTypeChange(5), 1);
+    expect(await section.countValuesRemovedByTypeChange(5), 0);
     final definitionRequest = api.requests
         .where((request) => request.path == '/rest/v1/v_product_type_attribute_defs')
         .last;
@@ -382,6 +382,16 @@ void main() {
 
   test('product type changes mark attributes dirty and send replacement payload', () async {
     final api = _OptionSetApiClient({
+      '/rest/v1/attributes': [
+        {
+          'id': 11,
+          'name': 'Fabric',
+          'code': 'fabric',
+          'data_type': 'text',
+          'is_required': false,
+          'is_active': true,
+        },
+      ],
       '/rest/v1/v_product_type_attribute_defs': [
         {
           'item_id': 11,
@@ -403,17 +413,23 @@ void main() {
     api.responses['/rest/v1/v_product_type_attribute_defs'] = [];
     await section.load(5);
 
-    expect(section.values, isEmpty);
+    expect(section.values, {11: 'Cotton'});
     expect(section.isDirty, isTrue);
     expect(section.dirtyChanges, 1);
-    expect(section.buildPayload()['attributes'], isEmpty);
+    expect(section.buildPayload()['attributes'], [
+      {'attribute_id': 11, 'value_text': 'Cotton'},
+    ]);
 
     section.discard();
     expect(section.isDirty, isFalse);
   });
 
-  test('counts only values not assigned to the next product type', () async {
+  test('does not count product attributes as removed on type change', () async {
     final api = _OptionSetApiClient({
+      '/rest/v1/attributes': [
+        {'id': 11, 'name': 'Fabric', 'code': 'fabric', 'data_type': 'text', 'is_required': false, 'is_active': true},
+        {'id': 12, 'name': 'Fit', 'code': 'fit', 'data_type': 'text', 'is_required': false, 'is_active': true},
+      ],
       '/rest/v1/v_product_type_attribute_defs': [
         {
           'item_id': 11,
@@ -624,18 +640,17 @@ void main() {
   test(
     'empty product type clears previous attribute definitions and values',
     () async {
-      final api = FakeCatalogApiClient()
-        ..rows = [
-          {
-            'item_id': 11,
-            'name': 'Fit',
-            'code': 'fit',
-            'data_type': 'text',
-            'is_required': true,
-            'kind': 'attribute',
-            'display_value': 'Regular',
-          },
-        ];
+      final api = _OptionSetApiClient({
+        '/rest/v1/attributes': [
+          {'id': 11, 'name': 'Fit', 'code': 'fit', 'data_type': 'text', 'is_required': true, 'is_active': true},
+        ],
+        '/rest/v1/v_product_type_attribute_defs': [
+          {'item_id': 11, 'name': 'Fit', 'code': 'fit', 'data_type': 'text', 'is_required': true, 'kind': 'attribute'},
+        ],
+        '/rest/v1/v_product_attributes': [
+          {'kind': 'attribute', 'item_id': 11, 'display_value': 'Regular'},
+        ],
+      });
       final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
       await section.load(4);
       expect(section.values, {11: 'Regular'});
@@ -647,45 +662,40 @@ void main() {
       expect(section.values, isEmpty);
       expect(section.options, isEmpty);
       expect(section.loading, isFalse);
-      expect(api.requests.length, 3);
+      expect(api.requests.length, 4);
     },
   );
 
   test(
-    'changing product type discards values outside its definitions',
+    'changing product type keeps values for attributes not linked to the new type',
     () async {
-      final api = FakeCatalogApiClient()
-        ..rows = [
-          {
-            'item_id': 11,
-            'name': 'Fit',
-            'code': 'fit',
-            'data_type': 'text',
-            'is_required': false,
-            'kind': 'attribute',
-            'display_value': 'Regular',
-          },
-        ];
+      final api = _OptionSetApiClient({
+        '/rest/v1/attributes': [
+          {'id': 11, 'name': 'Fit', 'code': 'fit', 'data_type': 'text', 'is_required': false, 'is_active': true},
+          {'id': 22, 'name': 'Fabric', 'code': 'fabric', 'data_type': 'text', 'is_required': false, 'is_active': true},
+        ],
+        '/rest/v1/v_product_type_attribute_defs': [
+          {'item_id': 11, 'name': 'Fit', 'code': 'fit', 'data_type': 'text', 'is_required': false, 'kind': 'attribute'},
+        ],
+        '/rest/v1/v_product_attributes': [
+          {'kind': 'attribute', 'item_id': 11, 'display_value': 'Regular'},
+        ],
+      });
       final section = ProductAttributesSection(productId: 91, repository: ProductAttributesRepositoryImpl(ProductAttributesRemoteDataSourceImpl(api)));
       await section.load(4);
       expect(section.values, {11: 'Regular'});
 
-      api.rows = [
-        {
-          'item_id': 22,
-          'name': 'Fabric',
-          'code': 'fabric',
-          'data_type': 'text',
-          'is_required': false,
-          'kind': 'attribute',
-          'display_value': 'Cotton',
-        },
+      api.responses['/rest/v1/v_product_type_attribute_defs'] = [
+        {'item_id': 22, 'name': 'Fabric', 'code': 'fabric', 'data_type': 'text', 'is_required': false, 'kind': 'attribute'},
+      ];
+      api.responses['/rest/v1/v_product_attributes'] = [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Regular'},
       ];
       await section.load(5);
 
       expect(section.productTypeId, 5);
-      expect(section.values, {22: 'Cotton'});
-      expect(section.values.containsKey(11), isFalse);
+      expect(section.values, {11: 'Regular'});
+      expect(section.values.containsKey(11), isTrue);
     },
   );
 }
@@ -715,6 +725,25 @@ class _OptionSetApiClient extends FakeCatalogApiClient {
       ),
     );
     var rows = responses[path.toStringPath()] ?? const [];
+    if (path.toStringPath() == '/rest/v1/attributes' &&
+        !responses.containsKey('/rest/v1/attributes')) {
+      rows = [
+        for (final row
+            in responses['/rest/v1/v_product_type_attribute_defs'] ??
+                const <Map<String, dynamic>>[])
+          if (row['kind'] == null || row['kind'] == 'attribute')
+            {
+              'id': row['item_id'],
+              'name': row['name'],
+              'code': row['code'],
+              'data_type': row['data_type'],
+              'is_required': row['is_required'],
+              'option_set_id': row['option_set_id'],
+              'unit_id': row['unit_id'],
+              'is_active': true,
+            },
+      ];
+    }
     if (path.toStringPath() == '/rest/v1/options') {
       final filter = query['option_set_id'] as String;
       final ids = filter
