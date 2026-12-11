@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failures.dart';
 
 enum PriceListFormStatus { idle, saving }
 

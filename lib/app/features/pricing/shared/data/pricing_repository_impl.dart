@@ -13,17 +13,8 @@ import 'package:accounting_software/app/features/pricing/price_lists/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failures.dart';
 
-class PricingDuplicateFailure extends Failure {
-  const PricingDuplicateFailure() : super(messageKey: _duplicateKey);
-  static const _duplicateKey = PricingKeys.duplicate;
-}
-class PricingReferenceFailure extends Failure {
-  const PricingReferenceFailure() : super(messageKey: PricingKeys.reference);
-}
-class PricingCurrencyInUseFailure extends Failure {
-  const PricingCurrencyInUseFailure() : super(messageKey: PricingKeys.currencyInUse);
-}
 class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository {
   const PricingRepositoryImpl(this._remote);
   final PricingRemoteDataSource _remote;
