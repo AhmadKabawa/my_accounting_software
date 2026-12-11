@@ -40,10 +40,8 @@ get priceRulesListConfig => CrudListConfig(
     applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
   filterControls: (slot) => [
-    if (slot.state.query.targetCurrencyId == null)
-      PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit)
-    else
-      PriceRuleCurrencyFilter(query: slot.state.query, cubit: slot.cubit),
+    PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
+    PriceRuleCurrencyFilter(query: slot.state.query, cubit: slot.cubit),
     SearchableDropdown<PriceRuleMethodFilter>(
       options: const [PriceRuleMethodFilter.markup, PriceRuleMethodFilter.margin],
       labelKey: PricingKeys.calculationMethod,
