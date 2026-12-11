@@ -18,6 +18,7 @@ import '../cubit/variant_draft.dart';
 import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
+import 'variant_sku_status_label.dart';
 
 class VariantRowCardContent extends StatelessWidget {
   const VariantRowCardContent({
@@ -177,11 +178,7 @@ class VariantRowCardContent extends StatelessWidget {
             ),
           SizedBox(height: context.ui.spacing.xs),
           AppText(
-            row.isPersisted
-                ? ProductVariantsKeys.savedSku
-                : row.isSkuManual
-                ? ProductVariantsKeys.manualOverride
-                : ProductVariantsKeys.generatedSku,
+            variantSkuStatusLabel(row),
             type: AppTextType.bodySmall,
           ),
           AppText(
