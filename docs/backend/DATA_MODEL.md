@@ -1775,7 +1775,7 @@ This section records the confirmed function behavior supplied after direct Supab
 الملفات المعلقة: `pending_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. تُطبق بعد Migration 09 فقط؛ لم تُطبق على قاعدة البيانات.
 
 العقود الجديدة:
-- `public.get_product_pricing(p_product_id bigint, p_price_list_id bigint)` — صف لكل متغير؛ السعر اليدوي الحالي والمستقبلي، السعر الفعلي عبر `resolve_price`، والقاعدة الفائزة. يحول ERP15 إلى `NO_RATE` لكل متغير. أعمدة التكلفة والهامش NULL لمن لا يملك `costs.view`.
+- `public.get_product_pricing(p_product_id bigint, p_price_list_id bigint)` — صف لكل متغير؛ السعر اليدوي الحالي والمستقبلي، السعر الفعلي عبر `resolve_price`، والقاعدة الفائزة. يحول ERP15 إلى `NO_RATE` لكل متغير. أعمدة التكلفة والهامش NULL لمن لا يملك `costs.view`. كما أن `winning_rule_id/name` لا يظهران إلا لمن يملك `pricing.manage` أو `costs.view`؛ تبقى قيمة المصدر `RULE` متاحة دون كشف تفاصيل القاعدة.
 - `public.set_variants_price(p_variant_ids bigint[], p_price_list_id bigint, p_amount numeric)` — يتطلب `pricing.manage`، قائمة فعالة، مبلغاً أكبر من صفر؛ عملة `price_lists.currency_id` هي العملة الوحيدة الممكنة. يحذف الأسعار المستقبلية ويغلق المفتوح ثم يدخل السعر الجديد، ذرياً.
 - `public.clear_variants_price(p_variant_ids bigint[], p_price_list_id bigint)` — يتطلب `pricing.manage`، يغلق المفتوح ويحذف المستقبل.
 - `public.preview_cost_change(p_variant_ids bigint[], p_new_cost numeric)` — يتطلب `costs.manage` ولا يكتب. يطابق تقريب `set_variant_cost` لكل فرع؛ `p_new_cost` بالعملة الأساسية.
