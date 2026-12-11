@@ -91,13 +91,13 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
       return const Left(ValidationFailure(messageKey: ImageKeys.unsupportedType));
     }
     final path = '${folderForUpload(productColorId: productColorId)}/${encodePathSegment(_uuid())}.${encodePathSegment(extension)}';
+    final url = ProductImageUrlResolver.resolve(path);
+    if (url == null) return const Left(UnexpectedFailure());
     final result = await _repository.uploadImage(
       image: image,
       storagePath: path,
     );
     return result.map((storedPath) {
-      final url = ProductImageUrlResolver.resolve(storedPath) ?? '';
-      if (url.isEmpty) throw StateError('The uploaded image path is invalid.');
       _pendingUploads.add(storedPath);
       _pathByPublicUrl[url] = storedPath;
       cleanupFailed = false;
@@ -382,14 +382,11 @@ abstract class ProductImagesSectionBase extends ChangeNotifier
   }
 
   Future<void> _cleanupSelected(List<String> paths) async {
-    final Set<String>? references;
-    try {
-      references = await _readReferencedPaths();
-    } catch (_) {
-      cleanupFailed = true;
-      notifyListeners();
-      return;
-    }
+    final referencesResult = await _repository.readReferencedPaths(productId);
+    final references = referencesResult.fold<Set<String>?>(
+      (_) => null,
+      (paths) => paths,
+    );
     if (references == null) {
       cleanupFailed = true;
       notifyListeners();
@@ -480,7 +477,6 @@ class ProductImagesSection extends ProductImagesSectionBase {
 }
 
 class ProductColorImagesSection extends ProductImagesSectionBase {
-  bool _hasLoaded = false;
 
   ProductColorImagesSection({
     required super.productId,
@@ -517,7 +513,6 @@ class ProductColorImagesSection extends ProductImagesSectionBase {
       (loaded) {
         images = loaded;
         _baseline = List.unmodifiable(images);
-        _hasLoaded = true;
       },
     );
     loading = false;
