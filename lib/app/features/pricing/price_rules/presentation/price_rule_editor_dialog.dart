@@ -218,7 +218,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
             onChanged: (values) => setState(() { _currencyId = values.isEmpty ? null : values.first; _errors.remove('currency'); if (_currencyId != null) _priceListId = null; _conflictWarning = false; _conflictAcknowledged = false; })),
         AppTextField(controller: _fields['priority'], labelKey: PricingKeys.priority,
           keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: (_) { _errors.remove('priority'); _conflictAcknowledged = false; _conflictWarning = false; },
+          onChanged: (_) => setState(() { _errors.remove('priority'); _conflictAcknowledged = false; _conflictWarning = false; }),
           validator: (v) => _errors['priority'] ?? (int.tryParse(v?.trim() ?? '') == null ? PricingKeys.invalidPriority.tr(context: context) : null)),
         if (_errors['scope'] != null) AppText.raw(_errors['scope']!),
         if (_conflictWarning) const AppText(PricingKeys.conflictWarning),
