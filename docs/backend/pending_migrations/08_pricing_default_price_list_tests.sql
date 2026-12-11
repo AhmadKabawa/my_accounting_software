@@ -19,7 +19,7 @@ begin
      where schemaname = 'public'
        and indexname = 'ux_price_lists_one_default'
        and indexdef ilike '%unique%'
-       and indexdef ilike '%where (is_default = true)%'
+       and indexdef ilike '%where (is_default is true)%'
   ) into v_index;
   if not v_index then
     raise exception 'Missing partial unique default index';
