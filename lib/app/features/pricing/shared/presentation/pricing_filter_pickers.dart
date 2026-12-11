@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list_query.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_list_cubit.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
@@ -39,7 +39,7 @@ class _PriceListCurrencyFilterState extends State<PriceListCurrencyFilter> {
       if (widget.query.currencyId != null && !_rows.any((x) => x.id == widget.query.currencyId))
         AppEntityOption(value: widget.query.currencyId!, label: widget.query.currencyCode ?? '', isActive: false),
     ];
-    return AppEntityPicker<int>(
+    return AppEntityPickerField<int>(
       label: PricingKeys.currency.tr(context: context), options: options,
       selected: widget.query.currencyId == null ? const [] : [widget.query.currencyId!],
       isLoading: _loading, loadError: _error, onRetry: () => _load(''),
