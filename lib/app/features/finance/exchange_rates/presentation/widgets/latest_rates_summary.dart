@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/latest_rates_cubit.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
+class LatestRatesSummary extends StatelessWidget {
+ const LatestRatesSummary({super.key});
+ @override Widget build(BuildContext context)=>BlocBuilder<LatestRatesCubit,LatestRatesState>(builder:(context,state){
+  if(state.loading&&state.items.isEmpty)return const LinearProgressIndicator();
+  if(state.items.isEmpty)return AppText(ExchangeRatesKeys.noLatest);
+  final currencies=context.watch<CurrencyOptionsCubit>().state;
+  return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+   AppText(ExchangeRatesKeys.latest,type:AppTextType.titleSmall),
+   Wrap(spacing:8,runSpacing:8,children:[for(final r in state.items)
+    Container(padding:const EdgeInsets.all(10),decoration:BoxDecoration(border:Border.all(color:Theme.of(context).colorScheme.outlineVariant),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     AppText.raw('1 ${currencies.byId(r.fromCurrencyId)?.code??r.fromCurrencyId} = ${r.rate} ${currencies.byId(r.toCurrencyId)?.code??r.toCurrencyId}',weight:FontWeight.w600),
+     AppText.raw(r.rateDate.toLocal().toString().substring(0,10)),
+     const AppBadge(label:ExchangeRatesKeys.approved,tone:AppBadgeTone.success),
+    ])),
+   ]),
+  ]);
+ });
+}
