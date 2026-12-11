@@ -5,12 +5,13 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 enum PriceRuleMethodFilter { all, markup, margin }
 enum PriceRuleCostBasisFilter { all, lastPurchase, average }
 enum PriceRuleStatusFilter { all, active, inactive }
+enum PriceRuleScopeFilter { any, all, productType, category, brand, product }
 
 class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   const PriceRuleQuery({
     this.search = '', this.method = PriceRuleMethodFilter.all,
     this.costBasis = PriceRuleCostBasisFilter.all, this.priceListId,
-    this.priceListName, this.scope = PricingScopeType.all,
+    this.priceListName, this.scope = PriceRuleScopeFilter.any,
     this.status = PriceRuleStatusFilter.all, this.sort = 'priority',
     this.ascending = true, this.page = 1, this.pageSize = 25,
   });
@@ -20,7 +21,7 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   final PriceRuleCostBasisFilter costBasis;
   final int? priceListId;
   final String? priceListName;
-  final PricingScopeType scope;
+  final PriceRuleScopeFilter scope;
   final PriceRuleStatusFilter status;
   final String sort;
   final bool ascending;
@@ -30,7 +31,7 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   @override
   bool get hasActiveFilters => search.trim().isNotEmpty ||
       method != PriceRuleMethodFilter.all || costBasis != PriceRuleCostBasisFilter.all ||
-      priceListId != null || scope != PricingScopeType.all ||
+      priceListId != null || scope != PriceRuleScopeFilter.any ||
       status != PriceRuleStatusFilter.all;
   @override
   PriceRuleQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -43,7 +44,7 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
     String? search, PriceRuleMethodFilter? method,
     PriceRuleCostBasisFilter? costBasis, int? priceListId,
     String? priceListName, bool clearPriceList = false,
-    PricingScopeType? scope, PriceRuleStatusFilter? status,
+    PriceRuleScopeFilter? scope, PriceRuleStatusFilter? status,
     String? sort, bool? ascending, int? page, int? pageSize,
   }) => PriceRuleQuery(
     search: search ?? this.search,

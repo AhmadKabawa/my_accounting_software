@@ -100,10 +100,10 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) {
     final search = PostgrestValue.escapeLike(q.search.trim());
     final scopeColumn = switch (q.scope) {
-      PricingScopeType.productType => 'product_type_id',
-      PricingScopeType.category => 'category_id',
-      PricingScopeType.brand => 'brand_id',
-      PricingScopeType.product => 'product_id',
+      PriceRuleScopeFilter.productType => 'product_type_id',
+      PriceRuleScopeFilter.category => 'category_id',
+      PriceRuleScopeFilter.brand => 'brand_id',
+      PriceRuleScopeFilter.product => 'product_id',
       _ => null,
     };
     return _api.getPaginated<PricingRuleRow>(

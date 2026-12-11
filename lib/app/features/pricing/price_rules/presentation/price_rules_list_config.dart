@@ -56,12 +56,13 @@ get priceRulesListConfig => CrudListConfig(
       optionLabel: (v) => (v == PriceRuleCostBasisFilter.average ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: slot.context),
       onChanged: (v) => slot.cubit.setCostBasis(v ?? PriceRuleCostBasisFilter.all)),
     SearchableDropdown<PricingScopeType>(
-      options: const [PricingScopeType.all, PricingScopeType.productType, PricingScopeType.category, PricingScopeType.brand, PricingScopeType.product],
+      options: const [PriceRuleScopeFilter.all, PriceRuleScopeFilter.productType, PriceRuleScopeFilter.category, PriceRuleScopeFilter.brand, PriceRuleScopeFilter.product],
       labelKey: PricingKeys.scope,
-      value: slot.state.query.scope,
+      value: slot.state.query.scope == PriceRuleScopeFilter.any ? null : slot.state.query.scope,
+      allOptionLabel: PricingKeys.all,
       mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => _scopeLabel(v).tr(context: slot.context),
-      onChanged: (v) => slot.cubit.setScope(v ?? PricingScopeType.all)),
+      optionLabel: (v) => _scopeFilterLabel(v).tr(context: slot.context),
+      onChanged: (v) => slot.cubit.setScope(v ?? PriceRuleScopeFilter.any)),
     SearchableDropdown<PriceRuleStatusFilter>(
       options: const [PriceRuleStatusFilter.active, PriceRuleStatusFilter.inactive],
       labelKey: PricingKeys.status,
@@ -74,7 +75,7 @@ get priceRulesListConfig => CrudListConfig(
     if (slot.state.query.search.trim().isNotEmpty) FilterBarFilter(id: FilterBar.searchFilterId, label: PricingKeys.searchRules, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
     if (slot.state.query.method != PriceRuleMethodFilter.all) FilterBarFilter(id: 'method', label: PricingKeys.calculationMethod, value: (slot.state.query.method == PriceRuleMethodFilter.markup ? PricingKeys.markup : PricingKeys.margin).tr(context: slot.context), onRemove: () => slot.cubit.setMethod(PriceRuleMethodFilter.all)),
     if (slot.state.query.costBasis != PriceRuleCostBasisFilter.all) FilterBarFilter(id: 'cost', label: PricingKeys.costBasis, value: (slot.state.query.costBasis == PriceRuleCostBasisFilter.average ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: slot.context), onRemove: () => slot.cubit.setCostBasis(PriceRuleCostBasisFilter.all)),
-    if (slot.state.query.scope != PricingScopeType.all) FilterBarFilter(id: 'scope', label: PricingKeys.scope, value: _scopeLabel(slot.state.query.scope).tr(context: slot.context), onRemove: () => slot.cubit.setScope(PricingScopeType.all)),
+    if (slot.state.query.scope != PriceRuleScopeFilter.any) FilterBarFilter(id: 'scope', label: PricingKeys.scope, value: _scopeFilterLabel(slot.state.query.scope).tr(context: slot.context), onRemove: () => slot.cubit.setScope(PriceRuleScopeFilter.any)),
     if (slot.state.query.priceListId != null) FilterBarFilter(id: 'priceList', label: PricingKeys.priceList, value: slot.state.query.priceListName ?? '', onRemove: () => slot.cubit.setPriceList(null, null)),
     if (slot.state.query.status != PriceRuleStatusFilter.all) FilterBarFilter(id: 'status', label: PricingKeys.status, value: (slot.state.query.status == PriceRuleStatusFilter.active ? PricingKeys.active : PricingKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(PriceRuleStatusFilter.all)),
   ],
@@ -107,4 +108,13 @@ AppKey _scopeLabel(PricingScopeType v) => switch (v) {
   PricingScopeType.brand => PricingKeys.brand,
   PricingScopeType.product => PricingKeys.product,
   PricingScopeType.multiple => PricingKeys.multipleScope,
+};
+
+AppKey _scopeFilterLabel(PriceRuleScopeFilter v) => switch (v) {
+  PriceRuleScopeFilter.any => PricingKeys.all,
+  PriceRuleScopeFilter.all => PricingKeys.allScope,
+  PriceRuleScopeFilter.productType => PricingKeys.productType,
+  PriceRuleScopeFilter.category => PricingKeys.category,
+  PriceRuleScopeFilter.brand => PricingKeys.brand,
+  PriceRuleScopeFilter.product => PricingKeys.product,
 };

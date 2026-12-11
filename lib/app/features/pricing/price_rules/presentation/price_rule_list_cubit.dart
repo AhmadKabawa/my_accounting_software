@@ -28,7 +28,7 @@ class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, Price
 
   Future<void> setMethod(PriceRuleMethodFilter value) => applyQueryAndLoad(state.query.copyWith(method: value, page: 1));
   Future<void> setCostBasis(PriceRuleCostBasisFilter value) => applyQueryAndLoad(state.query.copyWith(costBasis: value, page: 1));
-  Future<void> setScope(PricingScopeType value) => applyQueryAndLoad(state.query.copyWith(scope: value, page: 1));
+  Future<void> setScope(PriceRuleScopeFilter value) => applyQueryAndLoad(state.query.copyWith(scope: value, page: 1));
   Future<void> setStatus(PriceRuleStatusFilter value) => applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
   Future<void> setPriceList(int? id, String? name) => applyQueryAndLoad(
     state.query.copyWith(priceListId: id, priceListName: name, clearPriceList: id == null, page: 1),
