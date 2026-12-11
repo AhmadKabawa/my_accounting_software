@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/datasources/product_descriptive_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/descriptive/data/repositories/product_descriptive_repository_impl.dart';
+
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
@@ -59,7 +62,7 @@ void main() {
         {'care_instruction_id': 9, 'sort_order': 4, 'notes': 'Wash cold'},
       ],
     });
-    final section = ProductDescriptiveSection(productId: 91, api: api);
+    final section = ProductDescriptiveSection(productId: 91, repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(api)));
 
     await section.load();
 
@@ -103,7 +106,7 @@ void main() {
       '/rest/v1/product_fabrics': [],
       '/rest/v1/product_care_instructions': [],
     });
-    final section = ProductDescriptiveSection(productId: 91, api: api);
+    final section = ProductDescriptiveSection(productId: 91, repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(api)));
     await section.load();
 
     section.updateLookup(CatalogLookupKind.ageGroups, [1, 2]);
@@ -145,7 +148,7 @@ void main() {
   test('selecting a single material defaults it to 100 percent and primary', () async {
     final section = ProductDescriptiveSection(
       productId: 0,
-      api: _DescriptiveApiClient(const {}),
+      repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(_DescriptiveApiClient(const {}))),
     );
     await section.load();
 
@@ -169,7 +172,7 @@ void main() {
       '/rest/v1/product_fabrics': [],
       '/rest/v1/product_care_instructions': [],
     });
-    final section = ProductDescriptiveSection(productId: 91, api: api);
+    final section = ProductDescriptiveSection(productId: 91, repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(api)));
     await section.load();
 
     expect(section.materialPercentages, {17: '100'});
@@ -180,7 +183,7 @@ void main() {
   test('fabric primary selection follows the unique server index', () async {
     final section = ProductDescriptiveSection(
       productId: 0,
-      api: _DescriptiveApiClient(const {}),
+      repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(_DescriptiveApiClient(const {}))),
     );
     await section.load();
 
@@ -194,7 +197,7 @@ void main() {
   test('rejects incomplete or non-total material percentages', () async {
     final section = ProductDescriptiveSection(
       productId: 0,
-      api: _DescriptiveApiClient(const {}),
+      repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(_DescriptiveApiClient(const {}))),
     );
     await section.load();
     section.updateLookup(CatalogLookupKind.materials, [1, 2]);
@@ -212,7 +215,7 @@ void main() {
   test('onSaved advances baseline and discard restores loaded associations', () async {
     final section = ProductDescriptiveSection(
       productId: 0,
-      api: _DescriptiveApiClient(const {}),
+      repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(_DescriptiveApiClient(const {}))),
     );
     await section.load();
     section.updateLookup(CatalogLookupKind.tags, [11]);
@@ -245,7 +248,7 @@ void main() {
   test('an unloaded section is not dirty and cannot clear saved associations', () {
     final section = ProductDescriptiveSection(
       productId: 91,
-      api: _DescriptiveApiClient(const {}),
+      repository: ProductDescriptiveRepositoryImpl(ProductDescriptiveRemoteDataSourceImpl(_DescriptiveApiClient(const {}))),
     );
     expect(section.isDirty, isFalse);
     expect(section.buildPayload()['descriptive'], isNotNull);
