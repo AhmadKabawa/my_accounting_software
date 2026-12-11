@@ -1,0 +1,325 @@
+import 'package:accounting_software/app/core/foundation/types/api_result.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/data/attributes_endpoints.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/data/datasources/product_attributes_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/entities/product_attributes_data.dart';
+
+class ProductAttributesRemoteDataSourceImpl
+    implements ProductAttributesRemoteDataSource {
+  const ProductAttributesRemoteDataSourceImpl(this._api);
+
+  final IApiClient _api;
+
+  Future<ApiResult<List<Map<String, dynamic>>>> _rows(
+    AppEndpoint endpoint,
+    Map<String, dynamic> query,
+  ) => _api.get<List<Map<String, dynamic>>>(
+    endpoint,
+    queryParameters: query,
+    fromJsonList: (rows) => rows
+        .map((row) => row as Map<String, dynamic>)
+        .toList(growable: false),
+    requiresAuth: true,
+  );
+
+  ApiFailure<T>? _failure<T, R>(ApiResult<R> result) => result.when(
+    success: (_) => null,
+    failure: (exception) => ApiFailure<T>(exception),
+  );
+
+  @override
+  Future<ApiResult<ProductAttributesData>> load({
+    required int productId,
+    required int productTypeId,
+  }) async {
+    final definitionsResult = await _rows(
+      ProductAttributesEndpoints.typeDefinitions,
+      {
+        'select': '*',
+        'product_type_id': 'eq.$productTypeId',
+        'is_active': 'eq.true',
+        'order': 'sort_order.asc,item_id.asc',
+      },
+    );
+    final definitionsFailure =
+        _failure<ProductAttributesData, List<Map<String, dynamic>>>(
+          definitionsResult,
+        );
+    if (definitionsFailure != null) return definitionsFailure;
+    final definitionRows =
+        (definitionsResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+
+    final valuesResult = productId <= 0
+        ? const ApiSuccess<List<Map<String, dynamic>>>([])
+        : await _rows(
+            ProductAttributesEndpoints.productAttributes,
+            {'select': '*', 'product_id': 'eq.$productId'},
+          );
+    final valuesFailure =
+        _failure<ProductAttributesData, List<Map<String, dynamic>>>(
+          valuesResult,
+        );
+    if (valuesFailure != null) return valuesFailure;
+
+    final optionValuesResult = productId <= 0
+        ? const ApiSuccess<List<Map<String, dynamic>>>([])
+        : await _rows(
+            ProductAttributesEndpoints.productOptionValues,
+            {
+              'select': 'product_id,option_set_id,option_id,sort_order',
+              'product_id': 'eq.$productId',
+              'order': 'option_set_id.asc,sort_order.asc,option_id.asc',
+            },
+          );
+    final optionValuesFailure =
+        _failure<ProductAttributesData, List<Map<String, dynamic>>>(
+          optionValuesResult,
+        );
+    if (optionValuesFailure != null) return optionValuesFailure;
+
+    final attributeRows = definitionRows.where((row) {
+      final kind = row['kind'];
+      return kind == null || kind == 'attribute';
+    });
+    final optionSetRows = definitionRows.where(
+      (row) => row['kind'] == 'option_set',
+    );
+    final definitions = <AttributeDefinition>[];
+    for (final row in attributeRows) {
+      final id = int.tryParse('${row['item_id']}') ?? 0;
+      if (id <= 0) continue;
+      definitions.add(
+        AttributeDefinition(
+          id: id,
+          name: '${row['name'] ?? ''}',
+          code: '${row['code'] ?? ''}',
+          dataType: '${row['data_type'] ?? 'text'}',
+          isRequired: row['is_required'] == true,
+          optionSetId: int.tryParse('${row['option_set_id']}'),
+        ),
+      );
+    }
+    final optionValueRows =
+        (optionValuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    final productOptionSetIds = <int>{
+      for (final row in optionSetRows)
+        if ((int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) > 0)
+          int.parse('${row['option_set_id'] ?? row['item_id']}'),
+      for (final row in optionValueRows)
+        if ((int.tryParse('${row['option_set_id']}') ?? 0) > 0)
+          int.parse('${row['option_set_id']}'),
+    };
+    final allOptionSetIds = <int>{
+      ...productOptionSetIds,
+      for (final definition in definitions)
+        if (definition.optionSetId != null) definition.optionSetId!,
+    };
+
+    final optionSetMetadata = <int, Map<String, dynamic>>{};
+    if (productOptionSetIds.isNotEmpty) {
+      final result = await _rows(
+        ProductAttributesEndpoints.optionSets,
+        {
+          'select': 'id,name,selection_type,is_active',
+          'id': 'in.(${productOptionSetIds.join(',')})',
+          'order': 'id.asc',
+        },
+      );
+      final failure =
+          _failure<ProductAttributesData, List<Map<String, dynamic>>>(result);
+      if (failure != null) return failure;
+      for (final row
+          in (result as ApiSuccess<List<Map<String, dynamic>>>).data) {
+        final id = int.tryParse('${row['id']}');
+        if (id != null) optionSetMetadata[id] = row;
+      }
+    }
+
+    final allOptions = <int, List<AttributeOption>>{};
+    final activeOptions = <int, List<AttributeOption>>{};
+    if (allOptionSetIds.isNotEmpty) {
+      final result = await _rows(
+        ProductAttributesEndpoints.options,
+        {
+          'select': 'id,name,option_set_id,sort_order,is_active',
+          'option_set_id': 'in.(${allOptionSetIds.join(',')})',
+          'order': 'sort_order.asc,name.asc,id.asc',
+        },
+      );
+      final failure =
+          _failure<ProductAttributesData, List<Map<String, dynamic>>>(result);
+      if (failure != null) return failure;
+      for (final row
+          in (result as ApiSuccess<List<Map<String, dynamic>>>).data) {
+        final setId = int.tryParse('${row['option_set_id']}');
+        final optionId = int.tryParse('${row['id']}');
+        if (setId == null || optionId == null) continue;
+        final option = AttributeOption(
+          id: optionId,
+          name: '${row['name'] ?? ''}',
+          sortOrder: int.tryParse('${row['sort_order']}') ?? 0,
+          isActive: row['is_active'] == true,
+        );
+        allOptions.putIfAbsent(setId, () => []).add(option);
+        if (option.isActive) {
+          activeOptions.putIfAbsent(setId, () => []).add(option);
+        }
+      }
+    }
+
+    final optionSets = <ProductOptionSetDefinition>[];
+    for (final row in optionSetRows) {
+      final id = int.tryParse('${row['option_set_id'] ?? row['item_id']}');
+      if (id == null || id <= 0) continue;
+      final metadata = optionSetMetadata[id];
+      optionSets.add(
+        ProductOptionSetDefinition(
+          id: id,
+          name: '${metadata?['name'] ?? row['name'] ?? ''}',
+          selectionType: '${metadata?['selection_type'] ?? 'single'}',
+          isRequired: row['is_required'] == true,
+          sortOrder: int.tryParse('${row['sort_order']}') ?? 0,
+          options: List.unmodifiable(allOptions[id] ?? const []),
+        ),
+      );
+    }
+    optionSets.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+    final definitionsById = {
+      for (final definition in definitions) definition.id: definition,
+    };
+    final attributeValues = <int, Object?>{};
+    final valueRows =
+        (valuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    for (final row in valueRows) {
+      final kind = row['kind'];
+      if (kind != null && kind != 'attribute') continue;
+      final id = int.tryParse('${row['item_id']}');
+      if (id == null || !definitionsById.containsKey(id)) continue;
+      final optionId = int.tryParse('${row['option_id']}');
+      final rawValue = row['display_value'] ?? row['value'];
+      if (optionId != null) {
+        attributeValues[id] = optionId;
+      } else if (rawValue != null) {
+        attributeValues[id] = rawValue;
+      }
+    }
+
+    final attributeOptions = <int, List<AttributeOption>>{};
+    for (final definition in definitions) {
+      final setId = definition.optionSetId;
+      if (setId != null) {
+        attributeOptions[setId] = List.unmodifiable(
+          activeOptions[setId] ?? const [],
+        );
+      }
+    }
+    final optionValues = <ProductOptionValue>[];
+    for (final row in optionValueRows) {
+      final setId = int.tryParse('${row['option_set_id']}');
+      final optionId = int.tryParse('${row['option_id']}');
+      if (setId == null || optionId == null) continue;
+      optionValues.add(
+        ProductOptionValue(
+          optionSetId: setId,
+          optionId: optionId,
+          sortOrder: int.tryParse('${row['sort_order']}') ?? 0,
+        ),
+      );
+    }
+
+    return ApiSuccess(
+      ProductAttributesData(
+        definitions: List.unmodifiable(definitions),
+        attributeValues: Map.unmodifiable(attributeValues),
+        attributeOptions: Map.unmodifiable(attributeOptions),
+        optionSets: List.unmodifiable(optionSets),
+        optionValues: List.unmodifiable(optionValues),
+      ),
+    );
+  }
+
+  @override
+  Future<ApiResult<int>> countValuesRemovedByTypeChange({
+    required int productId,
+    required int nextProductTypeId,
+    required Set<int> currentAttributeIds,
+    required Set<int> currentOptionSetIds,
+  }) async {
+    if (productId <= 0) return const ApiSuccess(0);
+    final definitionsResult = await _rows(
+      ProductAttributesEndpoints.typeDefinitions,
+      {
+        'select': 'item_id,kind,option_set_id',
+        'product_type_id': 'eq.$nextProductTypeId',
+        'is_active': 'eq.true',
+      },
+    );
+    final definitionsFailure =
+        _failure<int, List<Map<String, dynamic>>>(definitionsResult);
+    if (definitionsFailure != null) return definitionsFailure;
+
+    final valuesResult = await _rows(
+      ProductAttributesEndpoints.productAttributes,
+      {'select': 'item_id,kind', 'product_id': 'eq.$productId'},
+    );
+    final valuesFailure =
+        _failure<int, List<Map<String, dynamic>>>(valuesResult);
+    if (valuesFailure != null) return valuesFailure;
+
+    final optionValuesResult = await _rows(
+      ProductAttributesEndpoints.productOptionValues,
+      {'select': 'option_set_id,option_id', 'product_id': 'eq.$productId'},
+    );
+    final optionValuesFailure =
+        _failure<int, List<Map<String, dynamic>>>(optionValuesResult);
+    if (optionValuesFailure != null) return optionValuesFailure;
+
+    final nextDefinitions =
+        (definitionsResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    final persistedAttributes =
+        (valuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    final persistedOptions =
+        (optionValuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    final allowedAttributeIds = <int>{
+      for (final row in nextDefinitions)
+        if ((row['kind'] == null || row['kind'] == 'attribute') &&
+            (int.tryParse('${row['item_id']}') ?? 0) > 0)
+          int.parse('${row['item_id']}'),
+    };
+    final allowedOptionSetIds = <int>{
+      for (final row in nextDefinitions)
+        if (row['kind'] == 'option_set' &&
+            (int.tryParse('${row['option_set_id'] ?? row['item_id']}') ?? 0) > 0)
+          int.parse('${row['option_set_id'] ?? row['item_id']}'),
+    };
+    final savedAttributeIds = <int>{
+      ...currentAttributeIds,
+      for (final row in persistedAttributes)
+        if ((row['kind'] == null || row['kind'] == 'attribute') &&
+            (int.tryParse('${row['item_id']}') ?? 0) > 0)
+          int.parse('${row['item_id']}'),
+    };
+    final savedOptionValues = <String>{
+      for (final row in persistedOptions)
+        if (int.tryParse('${row['option_set_id']}') != null &&
+            int.tryParse('${row['option_id']}') != null)
+          '${row['option_set_id']}:${row['option_id']}',
+    };
+    final currentOptionValues = <String>{
+      for (final row in persistedOptions)
+        if (int.tryParse('${row['option_set_id']}') != null &&
+            int.tryParse('${row['option_id']}') != null)
+          '${row['option_set_id']}:${row['option_id']}',
+      ...currentOptionSetIds.map((id) => '$id:0'),
+    };
+    final removedOptions = currentOptionValues.where((value) {
+      final setId = int.tryParse(value.split(':').first);
+      return setId == null || !allowedOptionSetIds.contains(setId);
+    }).length;
+    return ApiSuccess(
+      savedAttributeIds.difference(allowedAttributeIds).length + removedOptions,
+    );
+  }
+}
