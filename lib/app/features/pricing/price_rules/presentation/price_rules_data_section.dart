@@ -30,7 +30,7 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
         cellBuilder: (context, row) => AppText.raw(row.scopeType == PricingScopeType.all
           ? PricingKeys.allScope.tr(context: context) : row.scopeLabel)),
       DataTableColumn(labelKey: PricingKeys.priceList, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (_, row) => AppText.raw(row.priceListName ?? PricingKeys.notAvailable.tr(context: context))),
+        cellBuilder: (context, row) => AppText.raw(row.priceListName ?? PricingKeys.notAvailable.tr(context: context))),
     ],
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
