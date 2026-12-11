@@ -16,7 +16,6 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_form_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
-
 class PriceRuleEditorDialog extends StatefulWidget {
   const PriceRuleEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.lookups, required this.repository});
   final PriceRule? item;
@@ -27,7 +26,6 @@ class PriceRuleEditorDialog extends StatefulWidget {
   @override
   State<PriceRuleEditorDialog> createState() => _PriceRuleEditorDialogState();
 }
-
 class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   late final CrudEditorFields _fields;
   int _step = 0;
@@ -40,7 +38,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   bool _conflictWarning = false;
   bool _conflictAcknowledged = false;
   CrudEditorScope? _currentScope;
-
   PriceRule? get _source => widget.item ?? widget.seed;
   int? get _targetId => switch (_scope) {
     PricingScopeType.productType => _productTypeId,
@@ -49,7 +46,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     PricingScopeType.product => _productId,
     _ => null,
   };
-
   @override
   void initState() {
     super.initState();
@@ -66,10 +62,8 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     _costBasis = source?.costBasis ?? 'last_purchase';
     _active = source?.isActive ?? true;
   }
-
   @override
   void dispose() { _fields.dispose(); super.dispose(); }
-
   bool get _extraDirty {
     final s = _source;
     return _scope != (s?.scopeType ?? PricingScopeType.all) ||
@@ -79,7 +73,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _method != (s?.calculationMethod ?? 'markup') ||
       _costBasis != (s?.costBasis ?? 'last_purchase') || _active != (s?.isActive ?? true);
   }
-
   void _changeScope(PricingScopeType value) {
     setState(() {
       _scope = value; _productTypeId = null; _categoryId = null;
@@ -87,7 +80,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
-
   void _setTarget(int? id) {
     setState(() {
       _productTypeId = _scope == PricingScopeType.productType ? id : null;
@@ -97,11 +89,9 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _errors.remove('scope'); _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
-
   void _clearExtra() {
     setState(() { _step = 0; _scope = PricingScopeType.all; _productTypeId = null; _categoryId = null; _brandId = null; _productId = null; _priceListId = null; _currencyId = null; _method = 'markup'; _costBasis = 'last_purchase'; _active = true; _errors.clear(); _conflictWarning = false; _conflictAcknowledged = false; });
   }
-
   void _resetExtra() {
     final s = _source;
     setState(() {
@@ -114,7 +104,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _errors.clear(); _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
-
   Future<void> _save(CrudEditorScope scope) async {
     if (_step < 2) {
       if (scope.formKey.currentState?.validate() != true) return;
@@ -149,12 +138,10 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     }
     await context.read<PriceRuleFormCubit>().save(id: widget.item?.id, draft: draft);
   }
-
   List<AppEntityOption<int>> _options(String key) => [
     for (final item in widget.lookups[key] ?? [])
       AppEntityOption(value: item.id, label: item.label, code: item.code, isActive: item.isActive),
   ];
-
   @override
   Widget build(BuildContext context) => CrudEditorDialog<PriceRuleFormCubit, PriceRuleFormStatus, PriceRuleFormEffect>(
     cubit: context.read<PriceRuleFormCubit>(), fields: _fields,
@@ -234,7 +221,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         child: AppButton(PricingKeys.back, onPressed: () => setState(() => _step--), variant: AppButtonVariant.outlined)),
     ]); },
   );
-
   Widget _preview(BuildContext context) {
     final p = double.tryParse(_fields['percentage'].text) ?? 0;
     final value = PriceRuleCalculator.calculate(cost: 100, percentage: p, method: _method);
@@ -244,7 +230,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       AppText.raw(PricingKeys.liveResult.tr(context: context, namedArgs: {'value': value?.toStringAsFixed(2) ?? '—'})),
     ]);
   }
-
   AppKey _scopeKey(PricingScopeType v) => switch (v) {
     PricingScopeType.all => PricingKeys.allScope, PricingScopeType.productType => PricingKeys.productType,
     PricingScopeType.category => PricingKeys.category, PricingScopeType.brand => PricingKeys.brand,
