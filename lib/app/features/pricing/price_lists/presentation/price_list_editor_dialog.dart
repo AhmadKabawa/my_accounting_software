@@ -67,6 +67,27 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     );
   }
 
+  VoidCallback? _clearAll() {
+    final currencyId = _currencyId;
+    final type = _type;
+    final active = _active;
+    final errors = Map<String, String>.from(_errors);
+    setState(() {
+      _currencyId = null;
+      _type = 'retail';
+      _active = true;
+      _errors.clear();
+    });
+    return () => setState(() {
+      _currencyId = currencyId;
+      _type = type;
+      _active = active;
+      _errors
+        ..clear()
+        ..addAll(errors);
+    });
+  }
+
   @override
   Widget build(BuildContext context) => CrudEditorDialog<PriceListFormCubit, PriceListFormStatus, PriceListFormEffect>(
     cubit: context.read<PriceListFormCubit>(),
@@ -83,7 +104,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     onSave: _save,
     extraDirty: _extraDirty,
     onReset: () => setState(() { _currencyId = _initialCurrencyId; _type = _initialType; _active = _initialActive; _errors.clear(); }),
-    onClearAll: () => setState(() { _currencyId = null; _type = 'retail'; _active = true; _errors.clear(); }),
+    onClearAll: _clearAll,
     builder: (context, scope) => Column(children: [
       AppTextField(controller: _fields['name'], labelKey: PricingKeys.entityName,
         onChanged: (_) => setState(() { _errors.remove('name'); }),
