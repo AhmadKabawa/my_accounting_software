@@ -4,7 +4,7 @@ import 'package:accounting_software/app/core/error/exceptions/app_exception.dart
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
-import 'package:accounting_software/app/core/presentation/state_management/paged_list/paged_result.dart';
+import 'package:accounting_software/app/core/foundation/types/paginated_result.dart';
 import 'package:accounting_software/app/features/finance/currencies/data/datasources/currencies_remote_data_source.dart';
 import 'package:accounting_software/app/features/finance/currencies/data/models/currency_model.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency.dart';
@@ -14,7 +14,7 @@ import 'package:accounting_software/app/features/finance/currencies/domain/failu
 import 'package:accounting_software/app/features/finance/currencies/domain/repositories/currencies_repository.dart';
 class CurrenciesRepositoryImpl implements CurrenciesRepository {
  const CurrenciesRepositoryImpl(this._remote); final CurrenciesRemoteDataSource _remote;
- @override Future<Either<Failure,PagedResult<Currency>>> getCurrencies(CurrencyListQuery q) async {
+ @override Future<Either<Failure,PaginatedResult<Currency>>> getCurrencies(CurrencyListQuery q) async {
   final r=await _remote.getCurrencies(q);
   return r.when(success:(p)=>Right(PagedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount)),failure:(e)=>Left(_failure(e)));
  }

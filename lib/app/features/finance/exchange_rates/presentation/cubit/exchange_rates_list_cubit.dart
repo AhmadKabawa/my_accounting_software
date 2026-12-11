@@ -8,13 +8,14 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/fl
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_list_query.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/failures/exchange_rate_failures.dart';
-import 'package:accounting_software/app/features/finance/exchange_rates/domain/repositories/exchange_rates_repository.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/get_exchange_rates_use_case.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/set_exchange_rate_approval_use_case.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 class ExchangeRatesListEffect { const ExchangeRatesListEffect(this.kind);final PagedMutationKind kind; }
 class ExchangeRatesListCubit extends PagedListCubit<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListEffect> {
- ExchangeRatesListCubit({required ExchangeRatesRepository repository,required FlashMessages flashMessages}):_repo=repository,super(initialQuery:const ExchangeRateListQuery(page:AppConfig.defaultPage,pageSize:AppConfig.defaultPageSize),flashMessages:flashMessages);
- final ExchangeRatesRepository _repo;
- @override Future<Either<Failure,PagedResult<ExchangeRate>>> fetch(ExchangeRateListQuery q)=>_repo.getRates(q);
+ ExchangeRatesListCubit({required GetExchangeRatesUseCase getRates,required SetExchangeRateApprovalUseCase setApproval,required FlashMessages flashMessages}):_getRates=getRates,_setApproval=setApproval,super(initialQuery:const ExchangeRateListQuery(page:AppConfig.defaultPage,pageSize:AppConfig.defaultPageSize),flashMessages:flashMessages);
+ final GetExchangeRatesUseCase _getRates;final SetExchangeRateApprovalUseCase _setApproval;
+ @override Future<Either<Failure,PagedResult<ExchangeRate>>> fetch(ExchangeRateListQuery q)=>_getRates(q);
  @override Future<Either<Failure,Unit>> deleteItem(ExchangeRate item)=>Future.value(const Left(ExchangeRateImmutableFailure()));
  @override AppKey get deletedMessageKey=>ExchangeRatesKeys.immutable;
  @override ExchangeRatesListEffect buildMutationEffect(PagedMutationKind k)=>ExchangeRatesListEffect(k);
@@ -25,7 +26,7 @@ class ExchangeRatesListCubit extends PagedListCubit<ExchangeRate,ExchangeRateLis
  Future<void> setDateFrom(DateTime? v)=>applyQueryAndLoad(state.query.copyWith(dateFrom:v,clearDateFrom:v==null,page:1));
  Future<void> setDateTo(DateTime? v)=>applyQueryAndLoad(state.query.copyWith(dateTo:v,clearDateTo:v==null,page:1));
  Future<void> setSort(ExchangeRateSortField f,bool a)=>applyQueryAndLoad(state.query.withSort(f,a));
- Future<Either<Failure,Unit>> approve(ExchangeRate r)=>runMutation(()=>_repo.setApproved(r.id,true),kind:PagedMutationKind.statusChanged,successMessage:ExchangeRatesKeys.statusUpdated,flashFailure:true,rowId:r.id);
- Future<Either<Failure,Unit>> stop(ExchangeRate r)=>runMutation(()=>_repo.setApproved(r.id,false),kind:PagedMutationKind.statusChanged,successMessage:ExchangeRatesKeys.statusUpdated,flashFailure:true,rowId:r.id);
+ Future<Either<Failure,Unit>> approve(ExchangeRate r)=>runMutation(()=>_setApproval(SetExchangeRateApprovalParams(id:r.id,isApproved:true)),kind:PagedMutationKind.statusChanged,successMessage:ExchangeRatesKeys.statusUpdated,flashFailure:true,rowId:r.id);
+ Future<Either<Failure,Unit>> stop(ExchangeRate r)=>runMutation(()=>_setApproval(SetExchangeRateApprovalParams(id:r.id,isApproved:false)),kind:PagedMutationKind.statusChanged,successMessage:ExchangeRatesKeys.statusUpdated,flashFailure:true,rowId:r.id);
  Future<void> onSaved()=>reloadAfterMutation(PagedMutationKind.created);
 }
