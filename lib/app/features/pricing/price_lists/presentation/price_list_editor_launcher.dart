@@ -12,7 +12,7 @@ Future<int?> showPriceListEditor(BuildContext context, {PriceList? item, bool du
   final repository = sl<PricingRepository>();
   final lookups = await repository.getLookup('currencies');
   final currencies = lookups.fold((_) => <PricingLookupOption>[], (rows) => rows).toList();
-  if (item != null && !currencies.any((row) => row.id == item.currencyId)) {
+  if (!duplicate && item != null && !currencies.any((row) => row.id == item.currencyId)) {
     currencies.add(PricingLookupOption(id: item.currencyId, label: item.currencyName.isEmpty ? item.currencyCode : item.currencyName, code: item.currencyCode, isActive: false));
   }
   final editable = item == null || duplicate ? true :
