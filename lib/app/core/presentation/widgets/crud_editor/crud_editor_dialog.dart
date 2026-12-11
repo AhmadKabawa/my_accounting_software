@@ -106,6 +106,7 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
   /// Lets a feature map a failed save to field-level validation without
   /// replacing the shared dialog lifecycle or error presentation.
   final ValueChanged<E>? onFailure;
+  final AppKey Function()? saveLabelBuilder;
 
   @override
   State<CrudEditorDialog<C, S, E>> createState() =>
@@ -212,7 +213,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
         child: AppFormDialog(
           titleKey: widget.labels.titleFor(widget.mode),
           subtitleKey: widget.labels.subtitle,
-          saveLabelKey: widget.labels.save,
+          saveLabelKey: widget.saveLabelBuilder?.call() ?? widget.labels.save,
           cancelLabelKey: widget.labels.cancel,
           isEditing: widget.mode == CrudEditorMode.edit,
           requireDirtyToSave: false,
