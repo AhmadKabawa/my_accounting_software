@@ -89,6 +89,8 @@ enum PricingKeys implements AppKey {
   duplicateRule(ar: 'تكرار', en: 'Duplicate'),
   deleteRule(ar: 'حذف', en: 'Delete'),
   confirmDelete(ar: 'هل تريد حذف قاعدة التسعير هذه؟', en: 'Delete this pricing rule?'),
+  conflictCheckFailed(ar: 'تعذر التحقق من تعارض الأولوية؛ أعد المحاولة قبل الحفظ', en: 'Could not verify priority conflicts; retry before saving'),
+  permissionRequired(ar: 'لا تملك صلاحية عرض قواعد التسعير', en: 'You do not have permission to view pricing rules'),
   conflictWarning(ar: 'توجد قاعدة فعّالة أخرى بنفس النطاق والقائمة والأولوية', en: 'Another active rule has the same scope, list and priority'),
   noScopeTarget(ar: 'اختر قيمة للنطاق المحدد', en: 'Choose a value for the selected scope'),
   saved(ar: 'تم الحفظ بنجاح', en: 'Saved successfully'),

@@ -29,7 +29,7 @@ class PriceRuleFormCubit extends BaseCubit<PriceRuleFormStatus, PriceRuleFormEff
     result.fold(
       (failure) => emitEffect(PriceRuleSaveFailedEffect(
         failure, failure is PricingDuplicateFailure ? 'code' :
-          failure is PricingReferenceFailure ? 'scope' : null,
+          failure is PricingReferenceFailure ? failure.field : null,
       )),
       (item) => emitEffect(PriceRuleSavedEffect(item)),
     );
