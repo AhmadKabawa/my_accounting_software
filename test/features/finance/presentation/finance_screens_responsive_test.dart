@@ -65,7 +65,7 @@ void main(){
     sl.registerFactory<LatestRatesCubit>(()=>LatestRatesCubit(GetLatestApprovedExchangeRatesUseCase(repo)));
     sl.registerFactory<ExchangeRatesListCubit>(()=>ExchangeRatesListCubit(getRates:GetExchangeRatesUseCase(repo),setApproval:SetExchangeRateApprovalUseCase(repo),flashMessages:sl()));
     addTearDown(()=>sl.reset());
-    await pumpScreenMatrix(tester,width:width,direction:direction,dark:false,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:ExchangeRatesScreen())));
+    await pumpScreenMatrix(tester,width:width,direction:direction,dark:dark,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:ExchangeRatesScreen())));
     expect(find.byType(ExchangeRatesScreen),findsOneWidget);expect(tester.takeException(),isNull);
    });
    }
