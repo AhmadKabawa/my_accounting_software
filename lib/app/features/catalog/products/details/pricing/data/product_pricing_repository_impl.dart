@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/error/mappers/exception_mapper.dart
 import 'package:accounting_software/app/core/foundation/base/repository_executor.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPricingRepository {
@@ -27,9 +28,9 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
       ApiSuccess(:final data)=>Right(data.map((m)=>m.toEntity()).toList()),
       ApiFailure(:final exception)=>Left(ExceptionMapper.map(exception)),
     };});
-  Future<Either<Failure,ProductPriceMutationResult>> _mutation(Future<ApiResult<dynamic>> Function() action) =>
+  Future<Either<Failure,ProductPriceMutationResult>> _mutation(Future<ApiResult<ProductPriceMutationModel>> Function() action) =>
     execute(() async { final r=await action(); return switch(r) {
-      ApiSuccess(:final data)=>Right((data as dynamic).toEntity() as ProductPriceMutationResult),
+      ApiSuccess(:final data)=>Right(data.toEntity()),
       ApiFailure(:final exception)=>Left(ExceptionMapper.map(exception)),
     };});
 }
