@@ -17,7 +17,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
   CrudDataSection<PriceList, PriceListQuery, PriceListListCubit>(
     data: data,
     columns: [
-      DataTableColumn(labelKey: PricingKeys.name, sortKey: 'name', priority: DataTableColumnPriority.primary,
+      DataTableColumn(labelKey: PricingKeys.entityName, sortKey: 'name', priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => AppText.raw(row.name)),
       DataTableColumn(labelKey: PricingKeys.code, sortKey: 'code', priority: DataTableColumnPriority.secondary,
         cellBuilder: (_, row) => AppText.raw(row.code)),
@@ -26,7 +26,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
       DataTableColumn(labelKey: PricingKeys.type, sortKey: 'price_type', priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText(_typeKey(row.priceType))),
       DataTableColumn(labelKey: PricingKeys.defaultList, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (_, row) => row.isDefault ? const AppText(PricingKeys.defaultList) : const AppText.raw('—')),
+        cellBuilder: (_, row) => row.isDefault ? const AppText(PricingKeys.defaultList) : const AppText(PricingKeys.notAvailable)),
     ],
     labels: const CrudLabels(
       edit: PricingKeys.edit,
