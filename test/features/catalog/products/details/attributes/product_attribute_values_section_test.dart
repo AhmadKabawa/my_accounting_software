@@ -67,6 +67,11 @@ void main() {
 
     section.updateOptionSet(7, [71, 72]);
     expect(section.selectedOptionIds(7), [71]);
+    section.updateOptionSet(7, []);
+    expect(
+      section.validate().any((issue) => issue.fieldKey == 'option_set:7'),
+      isTrue,
+    );
   });
 
 

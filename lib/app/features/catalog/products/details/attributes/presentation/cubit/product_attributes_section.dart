@@ -608,6 +608,18 @@ class ProductAttributesSection extends ChangeNotifier
         }
       }
     }
+    for (final definition in optionSets) {
+      if (definition.isRequired &&
+          !optionValues.any((value) => value.optionSetId == definition.id)) {
+        issues.add(
+          SectionIssue(
+            sectionKey: ProductSectionKey.attributes,
+            fieldKey: 'option_set:${definition.id}',
+            messageKey: ProductAttributesKeys.requiredValue,
+          ),
+        );
+      }
+    }
     return issues;
   }
 
