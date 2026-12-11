@@ -48,13 +48,16 @@ bool _isAllowedWizardPickerImport(String importer, String target) =>
         target ==
             'lib/app/features/catalog/products/details/pickers/di/pickers_di.dart');
 
+// Product option-set editor uses the shared catalog picker wrapper.
 bool _isAllowedCatalogEntityPickerImport(String importer, String target) =>
     target ==
         'lib/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart' &&
     (importer ==
             'lib/app/features/catalog/products/details/shared/presentation/lookup_picker_field.dart' ||
         importer ==
-            'lib/app/features/catalog/products/details/attributes/presentation/sections/type_attributes_block.dart');
+            'lib/app/features/catalog/products/details/attributes/presentation/sections/type_attributes_block.dart' ||
+        importer ==
+            'lib/app/features/catalog/products/details/attributes/presentation/sections/product_option_set_editor.dart');
 
 Set<String> catalogDetailsBoundaryViolations(Map<String, String> sources) {
   final violations = <String>{};
