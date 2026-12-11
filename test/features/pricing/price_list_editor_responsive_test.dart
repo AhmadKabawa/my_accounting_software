@@ -18,11 +18,11 @@ void main() {
       await pumpScreenMatrix(tester, width: width, direction: TextDirection.rtl, dark: false,
         home: BlocProvider(
           create: (_) => PriceListFormCubit(repository),
-          child: Scaffold(body: SingleChildScrollView(child: PriceListEditorDialog(
+          child: Scaffold(body: PriceListEditorDialog(
             duplicate: false, repository: repository,
             currencies: const [PricingLookupOption(id: 1, label: 'USD', code: 'USD')],
             currencyEditable: true,
-          ))),
+          )),
         ),
       );
     }
