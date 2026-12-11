@@ -7,7 +7,7 @@ import 'package:accounting_software/app/core/foundation/validation/app_validator
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -49,7 +49,7 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog>{
    AppTextField(controller:_places,labelKey:CurrenciesKeys.decimalPlaces,keyboardType:TextInputType.number,inputFormatters:[FilteringTextInputFormatter.digitsOnly,LengthLimitingTextInputFormatter(1)],validator:_placesError,onChanged:(_)=>_changed(scope)),
    AppTextField(controller:_increment,labelKey:CurrenciesKeys.roundingIncrement,keyboardType:const TextInputType.numberWithOptions(decimal:true),textDirection:TextDirection.ltr,validator:_incrementError,onChanged:(_)=>_changed(scope)),
    AppText(CurrenciesKeys.roundingIncrementHelp),
-   AppEntityPicker<MoneyRoundingMethod>(label:CurrenciesKeys.roundingMethod.tr(context:context),options:[AppEntityOption(value:MoneyRoundingMethod.halfUp,label:CurrenciesKeys.halfUp.tr(context:context)),AppEntityOption(value:MoneyRoundingMethod.up,label:CurrenciesKeys.up.tr(context:context)),AppEntityOption(value:MoneyRoundingMethod.down,label:CurrenciesKeys.down.tr(context:context))],selected:[_method],onChanged:(v){setState(()=>_method=v.first);_changed(scope);}),
+   CoreEntityPickerField<MoneyRoundingMethod>(label:CurrenciesKeys.roundingMethod.tr(context:context),options:[AppEntityOption(value:MoneyRoundingMethod.halfUp,label:CurrenciesKeys.halfUp.tr(context:context)),AppEntityOption(value:MoneyRoundingMethod.up,label:CurrenciesKeys.up.tr(context:context)),AppEntityOption(value:MoneyRoundingMethod.down,label:CurrenciesKeys.down.tr(context:context))],selected:[_method],onChanged:(v){setState(()=>_method=v.first);_changed(scope);}),
    if(widget.currency?.isBase==true)AppText(CurrenciesKeys.base),
    AppSwitch(value:_active,labelKey:_active?CurrenciesKeys.active:CurrenciesKeys.inactive,onChanged:widget.currency?.isBase==true?null:(v){setState(()=>_active=v);_changed(scope);}),
    _preview(),

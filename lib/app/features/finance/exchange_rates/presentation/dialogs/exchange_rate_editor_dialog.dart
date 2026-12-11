@@ -5,8 +5,9 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -138,11 +139,11 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      if(options.loading)const LinearProgressIndicator(),
      if(options.error!=null)AppText(ExchangeRatesKeys.currenciesLoadError),
-     AppEntityPicker<int>(label:ExchangeRatesKeys.from.tr(context:context),options:currencies,selected:_from==null?const []:[_from!],isLoading:options.loading,loadError:options.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),errorText:_fromError??scope.fieldErrorFor('from_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_from=v.isEmpty?null:v.first);_changed(scope);}),
-     AppEntityPicker<int>(label:ExchangeRatesKeys.to.tr(context:context),options:currencies,selected:_to==null?const []:[_to!],isLoading:options.loading,loadError:options.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),errorText:_toError??scope.fieldErrorFor('to_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_to=v.isEmpty?null:v.first);_changed(scope);}),
+     CoreEntityPickerField<int>(label:ExchangeRatesKeys.from.tr(context:context),options:currencies,selected:_from==null?const []:[_from!],isLoading:options.loading,loadError:options.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),errorText:_fromError??scope.fieldErrorFor('from_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_from=v.isEmpty?null:v.first);_changed(scope);}),
+     CoreEntityPickerField<int>(label:ExchangeRatesKeys.to.tr(context:context),options:currencies,selected:_to==null?const []:[_to!],isLoading:options.loading,loadError:options.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),errorText:_toError??scope.fieldErrorFor('to_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_to=v.isEmpty?null:v.first);_changed(scope);}),
      AppTextField(controller:_rate,labelKey:ExchangeRatesKeys.rate,keyboardType:const TextInputType.numberWithOptions(decimal:true),textDirection:TextDirection.ltr,validator:(v)=>scope.fieldErrorFor('rate')?.tr(context:context)??_rateError(v),onChanged:(_)=>_changed(scope)),
      AppDatePickerField(label:ExchangeRatesKeys.date,value:_date,onChanged:(v){setState(()=>_date=v);_changed(scope);},errorText:_dateError??scope.fieldErrorFor('rate_date')?.tr(context:context),validator:(v)=>v==null?ExchangeRatesKeys.dateInvalid.tr(context:context):null),
-     AppEntityPicker<ExchangeRateSource>(label:ExchangeRatesKeys.source.tr(context:context),options:_sources(context),selected:[_source],onChanged:(v){if(v.isNotEmpty){setState(()=>_source=v.first);_changed(scope);}}),
+     CoreEntityPickerField<ExchangeRateSource>(label:ExchangeRatesKeys.source.tr(context:context),options:_sources(context),selected:[_source],onChanged:(v){if(v.isNotEmpty){setState(()=>_source=v.first);_changed(scope);}}),
      AppTextField(controller:_note,labelKey:ExchangeRatesKeys.note,maxLines:2,validator:_noteError,onChanged:(_)=>_changed(scope)),
      if(_permissionError!=null)AppText.raw(_permissionError!),
      AppSwitch(value:_approved,labelKey:_approved?ExchangeRatesKeys.approved:ExchangeRatesKeys.pending,onChanged:_canManage?(v){setState(()=>_approved=v);_changed(scope);}:null),

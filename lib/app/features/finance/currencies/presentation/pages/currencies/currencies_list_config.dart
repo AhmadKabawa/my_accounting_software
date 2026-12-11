@@ -8,9 +8,10 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/core_entity_picker_field/core_entity_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -37,7 +38,7 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
  ),
  filterControls:(slot)=>[
   SearchableDropdown<CurrencyStatusFilter>(options:const [CurrencyStatusFilter.active,CurrencyStatusFilter.inactive],labelKey:CurrenciesKeys.status,optionLabel:(v)=>(v==CurrencyStatusFilter.active?CurrenciesKeys.active:CurrenciesKeys.inactive).tr(context:slot.context),value:slot.state.query.status==CurrencyStatusFilter.all?null:slot.state.query.status,allOptionLabel:CurrenciesKeys.allStatuses,mode:SearchableDropdownMode.panel,onChanged:(v)=>slot.cubit.setStatus(v??CurrencyStatusFilter.all)),
-  BlocBuilder<CountryPickerCubit,CountryPickerState>(builder:(context,state)=>AppEntityPicker<int>(label:CurrenciesKeys.filterCountry.tr(context:context),options:[for(final c in state.options)AppEntityOption(value:c.id,label:c.name,code:c.code)],selected:slot.state.query.countryId==null?const []:[slot.state.query.countryId!],onChanged:(ids)=>slot.cubit.setCountryId(ids.isEmpty?null:ids.first),onQueryChanged:(q,_,__,___)=>context.read<CountryPickerCubit>().search(q),isLoading:state.loading,loadError:state.error==null?null:CurrenciesKeys.countryLoadError.tr(context:context),onRetry:()=>context.read<CountryPickerCubit>().search(''))),
+  BlocBuilder<CountryPickerCubit,CountryPickerState>(builder:(context,state)=>CoreEntityPickerField<int>(label:CurrenciesKeys.filterCountry.tr(context:context),options:[for(final c in state.options)AppEntityOption(value:c.id,label:c.name,code:c.code)],selected:slot.state.query.countryId==null?const []:[slot.state.query.countryId!],onChanged:(ids)=>slot.cubit.setCountryId(ids.isEmpty?null:ids.first),onQueryChanged:(q,_,__,___)=>context.read<CountryPickerCubit>().search(q),isLoading:state.loading,loadError:state.error==null?null:CurrenciesKeys.countryLoadError.tr(context:context),onRetry:()=>context.read<CountryPickerCubit>().search(''))),
  ],
  activeFilters:(slot)=>[
   if(slot.state.query.search.isNotEmpty)FilterBarFilter(id:FilterBar.searchFilterId,label:CurrenciesKeys.search,value:slot.state.query.search,onRemove:()=>slot.cubit.searchChanged('')),
