@@ -116,6 +116,7 @@ DataTableColumn<T> crudStatusColumn<T>({
   required AppKey activateLabelKey,
   required AppKey deactivateLabelKey,
   bool Function(T row)? isBusy,
+  bool Function(T row)? canToggleStatus,
   String? sortKey,
   DataTableColumnPriority priority = DataTableColumnPriority.secondary,
 }) => DataTableColumn<T>(
@@ -129,7 +130,7 @@ DataTableColumn<T> crudStatusColumn<T>({
       value: isActive(row),
       semanticsKey: isActive(row) ? deactivateLabelKey : activateLabelKey,
       loading: isBusy?.call(row) ?? false,
-      onChanged: (_) => onToggleStatus(row),
+      onChanged: (canToggleStatus?.call(row) ?? true) ? (_) => onToggleStatus(row) : null,
     ),
   ),
 );

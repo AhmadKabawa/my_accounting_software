@@ -56,6 +56,8 @@ Future<void> _open(
   bool extraDirty = false,
   CrudEditorMode mode = CrudEditorMode.add,
   ValueChanged<bool?>? onResult,
+  Future<void> Function()? onSave,
+  ValueChanged<_Effect>? onFailure,
 }) async {
   await tester.pumpWidget(
     buildTestApp(
@@ -75,7 +77,8 @@ Future<void> _open(
                     _Saved() => const CrudEditorSuccess(),
                     _Failed() => const CrudEditorFailure(_failure),
                   },
-                  onSave: () async => cubit.succeed(),
+                  onSave: onSave ?? () async => cubit.succeed(),
+                  onFailure: onFailure,
                   extraBusy: extraBusy,
                   extraDirty: extraDirty,
                   builder: (context, scope) => Column(
@@ -124,6 +127,28 @@ Future<void> _disposeEditor(
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
+
+
+  testWidgets('failed save reports its effect to the feature field mapper', (
+    tester,
+  ) async {
+    final cubit = _EditorCubit();
+    final fields = _fields();
+    var failureReported = false;
+    await _open(
+      tester,
+      cubit: cubit,
+      fields: fields,
+      onSave: () async => cubit.fail(),
+      onFailure: (effect) => failureReported = effect is _Failed,
+    );
+    await tester.enterText(find.byType(TextFormField).first, 'Beta');
+    await tester.tap(_action(_save));
+    await tester.pumpAndSettle();
+    expect(failureReported, isTrue);
+    expect(find.byType(AppFormDialog), findsOneWidget);
+    await _disposeEditor(tester, fields, cubit);
+  });
 
   testWidgets('success closes with true', (tester) async {
     final cubit = _EditorCubit();

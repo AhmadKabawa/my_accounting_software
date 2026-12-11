@@ -70,7 +70,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
     _summaryFuture = _statusSync.loadSummary();
   }
-
   void _initializeRuntime() {
     _runtime = ProductDetailsRuntime(
       productId: widget.productId,

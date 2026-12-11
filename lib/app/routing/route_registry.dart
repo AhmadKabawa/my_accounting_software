@@ -24,6 +24,9 @@ import 'package:accounting_software/app/features/catalog/fabric_types/presentati
 import 'package:accounting_software/app/features/catalog/care_instructions/presentation/routing/care_instructions_routes.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/routing/seasons_routes.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/routing/collections_routes.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/routing/currencies_routes.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/routing/exchange_rates_routes.dart';
+import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/features/splash/presentation/routing/splash_routes.dart';
 
 /// Build stable feature destinations for dashboard discovery. Disabled
@@ -61,6 +64,9 @@ List<RouteItem> buildRouteRegistry({
   ...CareInstructionsRoutes.all,
   ...SeasonsRoutes.all,
   ...CollectionsRoutes.all,
+  ...CurrenciesRoutes.all,
+  ...ExchangeRatesRoutes.all,
+  ...PricingRoutes.all,
   ...UnitsRoutes.all,
   ...OptionSetsRoutes.all,
   ...AttributesRoutes.all,

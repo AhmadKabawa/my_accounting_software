@@ -47,9 +47,10 @@ final class CrudEditorSuccess extends CrudEditorOutcome {
 }
 
 final class CrudEditorFailure extends CrudEditorOutcome {
-  const CrudEditorFailure(this.messageKey);
+  const CrudEditorFailure(this.messageKey, {this.fieldErrors = const {}});
 
   final AppKey messageKey;
+  final Map<String, AppKey> fieldErrors;
 }
 
 class CrudEditorScope {
@@ -59,6 +60,7 @@ class CrudEditorScope {
     required this.busy,
     required this.clearFailure,
     required this.changed,
+    required this.fieldErrorFor,
   });
 
   final GlobalKey<FormState> formKey;
@@ -66,6 +68,7 @@ class CrudEditorScope {
   final bool busy;
   final VoidCallback clearFailure;
   final VoidCallback changed;
+  final AppKey? Function(String field) fieldErrorFor;
 }
 
 /// Shared lifecycle and form shell for feature-specific CRUD editor fields.
@@ -85,7 +88,10 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
     this.extraBusy = false,
     this.extraDirty = false,
     this.onReset,
+    this.onClearAll,
     this.onSuccess,
+    this.onFailure,
+    this.saveLabelBuilder,
   });
 
   final C cubit;
@@ -101,7 +107,10 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
 
   /// Restores feature-owned values that are not held by [CrudEditorFields].
   final VoidCallback? onReset;
+  final VoidCallback? Function()? onClearAll;
   final ValueChanged<E>? onSuccess;
+  final ValueChanged<E>? onFailure;
+  final AppKey Function()? saveLabelBuilder;
 
   @override
   State<CrudEditorDialog<C, S, E>> createState() =>
@@ -112,6 +121,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     extends State<CrudEditorDialog<C, S, E>> {
   GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   AppKey? _failure;
+  Map<String, AppKey> _fieldErrors = const {};
 
   @override
   void initState() {
@@ -133,8 +143,11 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
   }
 
   void _clearFailure() {
-    if (_failure == null || !mounted) return;
-    setState(() => _failure = null);
+    if ((_failure == null && _fieldErrors.isEmpty) || !mounted) return;
+    setState(() {
+      _failure = null;
+      _fieldErrors = const {};
+    });
   }
 
   Future<void> _save() async {
@@ -145,10 +158,17 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
   VoidCallback? _clearFields() {
     final snapshot = widget.fields.snapshot();
     widget.fields.clearAll();
-    widget.onReset?.call();
+    final undoFeature = widget.onClearAll?.call();
+    if (widget.onClearAll == null) widget.onReset?.call();
     if (!mounted) return null;
-    setState(() => _failure = null);
-    return () => widget.fields.restoreSnapshot(snapshot);
+    setState(() {
+      _failure = null;
+      _fieldErrors = const {};
+    });
+    return () {
+      widget.fields.restoreSnapshot(snapshot);
+      undoFeature?.call();
+    };
   }
 
   VoidCallback? _restoreFields() {
@@ -158,6 +178,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     if (!mounted) return null;
     setState(() {
       _failure = null;
+      _fieldErrors = const {};
       _formKey = GlobalKey<FormState>();
     });
     return () => widget.fields.restoreSnapshot(snapshot);
@@ -169,6 +190,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     if (!mounted) return;
     setState(() {
       _failure = null;
+      _fieldErrors = const {};
       // Recreate FormFieldState to clear validation messages without
       // overwriting externally owned controllers with empty initial values.
       _formKey = GlobalKey<FormState>();
@@ -192,6 +214,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
         busy: busy,
         clearFailure: _clearFailure,
         changed: _onFieldsChanged,
+        fieldErrorFor: (field) => _fieldErrors[field],
       );
       return BlocEffectListener<E, C>(
         cubit: widget.cubit,
@@ -200,14 +223,23 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
             case CrudEditorSuccess(:final result):
               widget.onSuccess?.call(effect);
               Navigator.of(context).pop(result ?? true);
-            case CrudEditorFailure(:final messageKey):
-              if (mounted) setState(() => _failure = messageKey);
+            case CrudEditorFailure(:final messageKey, :final fieldErrors):
+              widget.onFailure?.call(effect);
+              if (mounted) {
+                setState(() {
+                  _failure = messageKey;
+                  _fieldErrors = fieldErrors;
+                });
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _formKey.currentState?.validate();
+                });
+              }
           }
         },
         child: AppFormDialog(
           titleKey: widget.labels.titleFor(widget.mode),
           subtitleKey: widget.labels.subtitle,
-          saveLabelKey: widget.labels.save,
+          saveLabelKey: widget.saveLabelBuilder?.call() ?? widget.labels.save,
           cancelLabelKey: widget.labels.cancel,
           isEditing: widget.mode == CrudEditorMode.edit,
           requireDirtyToSave: false,

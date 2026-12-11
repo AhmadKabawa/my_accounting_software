@@ -24,7 +24,7 @@
 | `presentation/design_system/responsive/` | القياس والـ Tokens وواجهات Responsive | `presentation/design_system/responsive/extension/ui_extension.dart` |
 | `presentation/design_system/theme/` | Light/Dark Theme والألوان والطباعة وThemeCubit | `presentation/design_system/theme/app_theme.dart` |
 | `presentation/state_management/` | BaseCubit وEffects وBlocObserver | `presentation/state_management/base_cubit.dart` |
-| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*`؛ يتضمن `app_collapsible/app_collapsible.dart` للطي القابل لإعادة الاستخدام |
+| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*`؛ يتضمن `core_entity_picker_field/core_entity_picker_field.dart` كواجهة Core لاستخدام منتقي الكيانات في الميزات خارج catalog، ويظل `AppEntityPicker` الأساسي مكوّن التنفيذ المشترك.
 | `routing/` | `RouteItem`، transitions، observer ومساعدات GoRouter (المسارات نفسها في الميزات) | `routing/route_item.dart` |
 | `storage/` | عقد التخزين وتطبيقات SharedPreferences وSecure وHive | `storage/storage_service.dart` |
 
@@ -376,3 +376,13 @@
 ### AppCollapsible (CAT-02)
 - `presentation/widgets/app_collapsible/app_collapsible.dart`: حاوية Core قابلة للطي، تقبل `header` و`child` وتبدأ مطوية افتراضياً (`initiallyExpanded: false`). تستخدم Tokens للمسافات والأيقونات و`AppDivider`، وتعلن حالة expanded في Semantics.
 - اختبارها في `test/core/presentation/widgets/app_collapsible_test.dart`. استخدمها للكتل التي تحتاج طياً؛ لا تستخدم `ExpansionTile` الخام في Features.
+
+
+## CRUD editor field-level server validation
+
+`CrudEditorDialog.onFailure` forwards the original failed effect to the feature owner while retaining the shared top-level error banner and dialog lifecycle. Features use it to map database errorCode values (for example 23505/23503) onto the corresponding form field. The feature still owns the field mapping and validation text; Core does not know business fields.
+
+
+## CRUD editor lifecycle extensions
+
+`CrudEditorDialog` supports a feature-owned `onClearAll` callback for non-edit modes (including duplicate), separate from `onReset` which restores original values. It also supports `saveLabelBuilder` for step-based editors and `onFailure` for field-level server validation.

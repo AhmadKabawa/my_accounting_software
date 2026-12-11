@@ -414,11 +414,13 @@ tg: set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### currencies
-cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
+cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8 [pending migration 08], decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
+fk: country_id→countries [pending migration 08]
 uq (code)
 ux: ux_currencies_single_base (is_base) WHERE is_base
+ix: ix_currencies_country_id (country_id) [pending migration 08]
 ck: currencies_decimal_places_check: (decimal_places >= 0) AND (decimal_places <= 8); currencies_rounding_increment_check: rounding_increment >= 0
-tg: audit=audit_row()@Aiud, set_updated_at@Bu
+tg: audit=audit_row()@Aiud, finance_currency_update_guard()@Biu(code,is_base,is_active) [pending migration 08], set_updated_at@Bu
 rls: on | read: true | write: perm[finance.manage]
 
 #### customer_addresses
@@ -1166,7 +1168,7 @@ rls: on | read: can_access_warehouse(id) | write: perm[org.manage]
 
 ---
 
-## 9) الـ Views (20)
+## 9) الـ Views (21)
 
 كلها في `public`. الأعمدة والأنواع مقروءة من `pg_attribute`؛ `from` = الجداول/الـ Views التي يعتمد عليها (من `pg_depend`). `invoker` = `security_invoker=true` (تحترم RLS للمستخدم). `barrier` = `security_barrier=true` **بلا** `security_invoker` أي تعمل بصلاحيات المالك (وتُقيّد نفسها داخلياً بصلاحية التكلفة) — 4 Views وهي ما ينبّه عليه مستشار الأمان. `grants`: `ALL` = authenticated يملك كل امتيازات DML الافتراضية على الـ View (الـ Views المجمَّعة لا تقبل الكتابة عملياً)، `SELECT` = قراءة فقط.
 
@@ -1177,6 +1179,11 @@ from: gl_accounts, journal_entries, journal_entry_lines
 #### v_financial_account_balances  `[invoker, ALL]`
 cols: financial_account_id:i8, name:v(150), type:v(10), branch_id:i8, currency_id:i8, currency_code:v(10), balance:n, total_in:n, total_out:n, last_transaction_date:ts, is_active:b
 from: currencies, financial_accounts, financial_transactions
+
+#### v_latest_approved_exchange_rates  [invoker, SELECT] [pending migration 08]
+cols: id:i8, from_currency_id:i8, to_currency_id:i8, rate:n(20,8), rate_date:ts, source:v(50), note:t, is_approved:b, created_by:u, created_at:ts
+from: exchange_rates
+note: DISTINCT ON (from_currency_id,to_currency_id), latest rate_date/id among approved rows only.
 
 #### v_low_stock  `[invoker, ALL]`
 cols: warehouse_id:i8, warehouse_code:v(50), warehouse_name:v(150), branch_id:i8, is_sellable:b, variant_id:i8, sku:v(100), variant_name:v(250), product_id:i8, product_name:v(250), quantity_on_hand:n(20,4), quantity_reserved:n(20,4), quantity_available:n, quantity_incoming:n, min_quantity:n(20,4), reorder_quantity:n(20,4), below_min:b
@@ -1350,6 +1357,8 @@ from: currencies, price_lists, product_variants, variant_prices
 `account_currency_guard` · `apply_stock_movement` (AFTER INSERT على `stock_movements`) · `assign_doc_number` · `assign_invoice_code` · `audit_rate_change` · `audit_row` · `cash_reconciliation_guard` · `check_materials_total` · `exchange_rate_guard` · `expense_receipt_guard` (جديد s3) · `expense_review_guard` · `financial_account_guard` · `fiscal_period_guard` · `forbid_change` · `forbid_direct_post` · `gl_account_guard` · `guard_status_permission` · `journal_guard` · `journal_reversal_flip` · `money_transfer_guard` · `payment_allocation_guard` · `payment_line_guard` · `pos_session_assignment_guard` · `pos_session_guard` · `product_attribute_value_guard` · `product_option_value_guard` · `product_publish_guard` · `protect_posted_children` · `protect_posted_doc` · `purchase_return_guard` · `purchase_return_item_guard` · `reason_guard` · `role_permissions_guard` · `roles_guard` · `sale_header_guard` · `sale_item_guard` · `sales_return_guard` · `sales_return_item_guard` · `self_access_guard` · `set_created_by` · `set_updated_at` · `set_updated_by` · `stock_adj_item_calc` · `transfer_guard` · `trg_check_color_components` · `trg_pv_variant_key` · `trg_vov_variant_key` · `user_roles_guard` · `users_guard`
 
 ---
+
+> **Pending migration 08:** `finance_currency_update_guard()` → trigger (blocks currency code/base-flag mutation, base deactivation, and deactivation while an active price list uses the currency).
 
 ## 11) Storage وEdge Functions
 
@@ -1716,3 +1725,45 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - A partial unique index enforces global uniqueness for non-NULL `model_code`; blank strings are normalized to NULL at create/update.
 - The public draft-create and B-42 save RPC signatures remain unchanged. The functions themselves remain `SECURITY INVOKER`; the isolated counter/preview helpers are `SECURITY DEFINER`, enforce `catalog.manage`, and use an empty search path. Allocation runs in the same transaction and retries only collisions on `ux_products_model_code`.
 - SQL rollback tests passed through `save_product_definition_full`, including create/save collision retry, blank-to-NULL, and privilege assertions; two parallel authenticated sessions allocated distinct sequence values. Test rows were deleted; the five pre-existing product rows were not modified.
+
+
+### S06 — عرض أسعار الصرف المعتمدة حسب الزوج (pending 2026-12-10)
+
+- `public.v_latest_approved_exchange_rates` يعيد أحدث سجل معتمد لكل زوج مرتب `(from_currency_id, to_currency_id)` باستخدام `DISTINCT ON` وترتيب `rate_date DESC, id DESC`.
+- العرض `security_invoker=true` ويقرأ من `exchange_rates`؛ مُنح SELECT إلى authenticated.
+- Migration: `docs/backend/pending_migrations/08_finance_currency_country_and_latest_rates_view.sql`.
+- `currencies.country_id` مرجع اختياري إلى `countries(id)` مع فهرس عادي غير فريد؛ NULL صالح للعملات فوق الوطنية مثل EUR.
+- هذا التغيير موثق فقط ولم يُطبّق على أي قاعدة بيانات. يجب تطبيق Migration والتحقق من PostgREST schema cache قبل دمج PR.
+
+- `currencies` has a pending `finance_currency_update_guard()` trigger: code and is_base are immutable after insert; the base currency cannot be deactivated; deactivation is rejected while any active price list references it (SQLSTATE 23514). Existing `currencies_guard()` body remains unverified and is not modified.
+
+- **Pending migration 08 (not applied):** adds nullable non-unique `currencies.country_id`, its index and FK; adds `finance_currency_update_guard()`; creates `v_latest_approved_exchange_rates`. The current catalog extract does not verify these objects as deployed. Apply this migration before merging the finance UI branch; do not apply it to production as part of this coding task.
+
+
+## 20) PRICING — قوائم الأسعار الافتراضية وقواعد التسعير (2026-12-10)
+
+### 20.1 القوائم الافتراضية
+- `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. لا يوجد فهرس فريد جزئي موثق في هذا النموذج حتى هذا التحديث.
+- الملف `pending_migrations/09_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية. كما يضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع تعيين قائمة غير فعّالة كافتراضية أو إيقاف الافتراضية؛ قيد العملة يرفع 23503.
+- **Migration معلّق:** يجب تطبيقه والتحقق من بيانات البيئة المستهدفة قبل الدمج؛ لم يُطبّق على الإنتاج أو أي قاعدة في هذه المهمة.
+
+### 20.2 قواعد التسعير
+- `price_rules` يحمل معرّفات نطاق nullable مستقلة: `product_type_id, category_id, brand_id, product_id`. لا يوجد عمود `scope_type` في المخطط الموثق؛ إذا احتوت قاعدة قديمة أكثر من FK نطاق، يجب عرضها كما هي وعدم إسقاط أي قيمة ضمن تعديل غير متعلق بالنطاق.
+- قيود النسبة الموثقة: `percentage >= 0`، وإذا `calculation_method='margin'` فيجب أن تكون `percentage < 100`. `cost_basis` قيمته الافتراضية `last_purchase`، والقيم المعروفة `last_purchase/average`.
+- `resolve_price(p_variant, p_price_list, p_display_currency, p_at)` موثق بتوقيعه فقط في §13. لا يحتوي DATA_MODEL على جسم الدالة أو ترتيب حل قواعدها؛ اتجاه الأولوية وترتيب الحل **غير متحققين** ويجب عدم وصفهما في مساعدة الواجهة حتى قراءة التعريف الفعلي.
+- لا توجد في هذه المهمة Migration لتغيير `price_rules` أو `variant_prices`؛ التغيير البنيوي الوحيد هو الفهرس وRPC أعلاه.
+
+
+### 20.3 Pricing resolution — verified against Supabase on 2026-12-11
+
+The following behavior was confirmed from the deployed function definitions and is authoritative for the pricing UI:
+
+- resolve_price: an effective explicit variant price wins first; otherwise exactly one pricing rule is selected.
+- Rule ordering is priority ASC (smaller number wins) before scope specificity. For equal priority the scope order is product, category, brand, product type, then id. A linked price list does not add precedence when priorities tie.
+- Once a rule is selected, missing cost does not cause fallback to another rule and does not produce a selling price.
+- target_currency_id is not read by resolve_price; the result is in the price-list currency. The pricing-rule editor therefore hides this field.
+- set_variant_cost updates both average_cost and last_purchase_cost.
+- Rounding uses rounding_increment or decimal_places; rounding_method is ignored by the verified resolver. The UI preview does not model UP/DOWN behavior; this remains a documented gap.
+- Exchange-rate entry/display direction is expressed as 1 USD = N SYP (base currency first, quote amount second). Do not invert the displayed rate.
+
+This section records the confirmed function behavior supplied after direct Supabase verification; it does not claim that a migration or production write was performed by this change.

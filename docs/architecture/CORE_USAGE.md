@@ -20,6 +20,7 @@
 | رسالة للمستخدم | `MessageViewWidgets.showMessage` | `widgets/app_message/message_view_widgets.dart` |
 | نصاً مترجماً | `AppKey` من enum القسم (`CommonKeys` أو `AuthKeys` مثلاً) | `localization/keys/` أو `features/<feature>/presentation/localization/` |
 | طلب شبكة | `IApiClient` + `<Feature>Endpoints` | `network/` + `features/<f>/data/` |
+| محرر CRUD موحد | `CrudEditorDialog`; اربط `onFailure` لتعيين أخطاء الخادم على الحقول | `widgets/crud_editor/crud_editor.dart` |
 | تحويل خطأ | `ExceptionMapper` ثم `Failure.messageKey` | `error/` |
 | إعداداً أو قيمة بيئة | `AppConfig` | `foundation/config/app_config.dart` |
 | تحققاً من حقل نموذج | `AppValidator` | `foundation/validation/app_validator.dart` |

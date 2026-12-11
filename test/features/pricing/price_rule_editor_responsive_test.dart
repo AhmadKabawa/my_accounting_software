@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_editor_dialog.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_form_cubit.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import '../../helpers/screen_matrix.dart';
+
+class _Repository implements PricingRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  testWidgets('three-step editor fits the 360/600/900/1200 RTL matrix', (tester) async {
+    for (final width in [360.0, 600.0, 900.0, 1200.0]) {
+      final repository = _Repository();
+      await pumpScreenMatrix(tester, width: width, direction: TextDirection.rtl, dark: false,
+        home: BlocProvider(
+          create: (_) => PriceRuleFormCubit(repository),
+          child: Scaffold(body: PriceRuleEditorDialog(
+            duplicate: false, lookups: const {}, repository: repository,
+          )),
+        ),
+      );
+    }
+  });
+}

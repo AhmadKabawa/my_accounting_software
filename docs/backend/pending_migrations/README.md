@@ -23,3 +23,15 @@
 **التحقق:** فحص قراءة Supabase `mgtkjmkaydqrugvhplci` أظهر 0 صفوف مخالفة ووجود الأعمدة والمشغّل المتوقع. تم تنفيذ اختبار SQL تجريبي كامل داخل معاملة `ROLLBACK` بعد تعديل الترحيل ليتطابق مع دالة الحفظ الفعلية `public.save_product_definition(bigint,timestamptz,jsonb)`؛ مرّت الحالات الخمس دون أخطاء. لم تُطبّق التغييرات بصورة دائمة على قاعدة البيانات. `ATTRIBUTE_VALUE_INVALID` مربوط مسبقاً بـ `ErpErrorKeys.attributeValueInvalid`.
 
 اختبارات الانحدار: `04_cat02_product_attribute_type_guard_tests.sql` — خمس حالات مع rollback (إسناد صحيح، رفض نوع آخر، رفض نقل قيمة إلى منتج بنوع مختلف، تعديل قيمة legacy دون تغيير الخاصية، وتغيير النوع مع تنظيف القيم القديمة).
+
+## Migration 08 — Finance currencies and exchange rates
+
+File: `08_finance_currency_country_and_latest_rates_view.sql`.
+
+**Pending; not applied to any database by this task.** It adds nullable, non-unique `currencies.country_id` with an FK and index, the `finance_currency_update_guard()` trigger, and the `v_latest_approved_exchange_rates` invoker view. The finance UI depends on the new country column and latest-rates view: apply and verify this migration in the intended environment **before merging** the finance feature PR. Do not apply it to production as part of this task. After application, refresh `DATA_MODEL.md` from the catalog and run the SQL checks in the migration review.
+
+
+## Migration 09 — PRICING default price list (pending)
+`09_pricing_default_price_list.sql` checks the current default-row count before creating the partial unique index, then installs `public.set_default_price_list(bigint)` as SECURITY INVOKER with `pricing.manage`. The RPC serializes switches and updates the previous and next defaults in one transaction. Run `09_pricing_default_price_list_tests.sql` on an isolated test database after applying the migration there.
+
+**Not applied to production. This migration must be applied and its preflight/data checks resolved before merging the feature.** The current production default-row count has not been queried from this repository session.
