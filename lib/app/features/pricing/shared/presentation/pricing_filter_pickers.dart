@@ -55,51 +55,6 @@ class _PriceListCurrencyFilterState extends State<PriceListCurrencyFilter> {
 }
 
 
-class PriceRuleCurrencyFilter extends StatefulWidget {
-  const PriceRuleCurrencyFilter({super.key, required this.query, required this.cubit});
-  final PriceRuleQuery query;
-  final PriceRuleListCubit cubit;
-  @override
-  State<PriceRuleCurrencyFilter> createState() => _PriceRuleCurrencyFilterState();
-}
-
-class _PriceRuleCurrencyFilterState extends State<PriceRuleCurrencyFilter> {
-  List<PricingLookupOption> _rows = [];
-  bool _loading = false;
-  String? _error;
-  @override
-  void initState() { super.initState(); _load(''); }
-
-  Future<void> _load(String search) async {
-    setState(() { _loading = true; _error = null; });
-    final result = await sl<PricingRepository>().getLookup('currencies', search: search);
-    if (!mounted) return;
-    result.fold((failure) => setState(() { _loading = false; _error = failure.messageKey.tr(context: context); }),
-      (rows) => setState(() { _loading = false; _rows = rows; }));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final options = [
-      for (final row in _rows) AppEntityOption(value: row.id, label: row.label, code: row.code),
-      if (widget.query.targetCurrencyId != null && !_rows.any((x) => x.id == widget.query.targetCurrencyId))
-        AppEntityOption(value: widget.query.targetCurrencyId!, label: widget.query.targetCurrencyCode ?? '', isActive: false),
-    ];
-    return AppEntityPickerAdapter<int>(
-      label: PricingKeys.targetCurrency.tr(context: context), options: options,
-      selected: widget.query.targetCurrencyId == null ? const [] : [widget.query.targetCurrencyId!],
-      isLoading: _loading, loadError: _error, onRetry: () => _load(''),
-      onQueryChanged: (query, filters, sort, direction) => _load(query),
-      onChanged: (values) {
-        final selected = values.isEmpty ? null : values.first;
-        final matches = _rows.where((x) => x.id == selected).toList();
-        final row = matches.isEmpty ? null : matches.first;
-        widget.cubit.setTargetCurrency(selected, row?.code ?? (selected == null ? null : widget.query.targetCurrencyCode));
-      },
-    );
-  }
-}
-
 class PriceRulePriceListFilter extends StatefulWidget {
   const PriceRulePriceListFilter({super.key, required this.query, required this.cubit});
   final PriceRuleQuery query;
