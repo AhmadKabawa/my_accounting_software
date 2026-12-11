@@ -15,6 +15,7 @@ Future<int?> showPriceRuleEditor(BuildContext context, {PriceRule? item, bool du
   for (var i = 0; i < names.length; i++) {
     lookups[names[i]] = results[i].fold((_) => <PricingLookupOption>[], (rows) => rows).toList();
   }
+  if (!context.mounted) return null;
   if (item != null) {
     void retain(String table, int? id, String label, String? code) {
       if (id == null || lookups[table]!.any((row) => row.id == id)) return;
