@@ -44,9 +44,11 @@ begin
 
   -- T1/T2: future price is removed, open manual price is closed, and new
   -- positive price uses the price-list currency without a currency argument.
+  -- Isolate the two selected variant/list fixtures from any pre-existing
+  -- current or historical rows; the surrounding transaction restores them.
   delete from public.variant_prices
    where variant_id = any(array[v_variant,v_variant2])
-     and price_list_id=v_list and valid_from > now();
+     and price_list_id=v_list;
   insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
   select x,v_list,v_currency,111,now()-interval '1 day'
     from unnest(array[v_variant,v_variant2]) x;
