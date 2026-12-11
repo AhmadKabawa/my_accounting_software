@@ -31,7 +31,7 @@ get priceRulesListConfig => CrudListConfig(
       FilterBarSortOption(key: 'priority', label: PricingKeys.sortPriority),
       FilterBarSortOption(key: 'name', label: PricingKeys.sortName),
       FilterBarSortOption(key: 'percentage', label: PricingKeys.sortPercentage),
-      FilterBarSortOption(key: 'created_at', label: PricingKeys.sortCreated),
+      FilterBarSortOption(key: 'updated_at', label: PricingKeys.sortUpdated),
     ],
     current: (q) => [FilterBarSort(q.sort, q.ascending)],
     tableKey: (q) => q.sort,

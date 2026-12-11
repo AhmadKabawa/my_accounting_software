@@ -9,7 +9,7 @@ class PriceList {
     required this.priceType,
     required this.isDefault,
     required this.isActive,
-    this.createdAt,
+    this.updatedAt,
   });
 
   final int id;
@@ -21,5 +21,7 @@ class PriceList {
   final String priceType;
   final bool isDefault;
   final bool isActive;
-  final DateTime? createdAt;
+  /// `price_lists` has no `created_at` column; `updated_at` (+std) is the
+  /// only timestamp the table exposes.
+  final DateTime? updatedAt;
 }

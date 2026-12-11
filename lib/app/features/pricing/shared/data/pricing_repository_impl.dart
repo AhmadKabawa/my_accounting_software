@@ -164,7 +164,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       priceType: j['price_type'] as String,
       isDefault: j['is_default'] as bool? ?? false,
       isActive: j['is_active'] as bool? ?? true,
-      createdAt: DateTime.tryParse(j['created_at']?.toString() ?? ''),
+      updatedAt: DateTime.tryParse(j['updated_at']?.toString() ?? ''),
     );
   }
 
@@ -187,7 +187,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       brandId: _int(j['brand_id']), productId: _int(j['product_id']),
       priceListId: _int(j['price_list_id']), priceListName: list?['name']?.toString(),
       targetCurrencyId: _int(j['target_currency_id']), targetCurrencyCode: currency?['code']?.toString(),
-      scopeLabels: labels, createdAt: DateTime.tryParse(j['created_at']?.toString() ?? ''),
+      scopeLabels: labels, updatedAt: DateTime.tryParse(j['updated_at']?.toString() ?? ''),
     );
   }
 

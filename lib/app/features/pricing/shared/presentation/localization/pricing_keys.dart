@@ -31,7 +31,7 @@ enum PricingKeys implements AppKey {
   sortName(ar: 'الاسم', en: 'Name'),
   sortCode(ar: 'الرمز', en: 'Code'),
   sortType(ar: 'النوع', en: 'Type'),
-  sortCreated(ar: 'تاريخ الإنشاء', en: 'Created at'),
+  sortUpdated(ar: 'آخر تعديل', en: 'Last updated'),
   sortPriority(ar: 'الأولوية', en: 'Priority'),
   sortPercentage(ar: 'النسبة', en: 'Percentage'),
   listEmpty(ar: 'لا توجد قوائم أسعار', en: 'No price lists'),

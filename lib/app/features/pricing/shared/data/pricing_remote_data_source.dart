@@ -44,7 +44,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       fromJson: PricingListRow.new,
       page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase,
       queryParameters: {
-        'select': 'id,name,code,currency_id,price_type,is_default,is_active,created_at,currencies(id,code,name)',
+        'select': 'id,name,code,currency_id,price_type,is_default,is_active,updated_at,currencies(id,code,name)',
         'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},id.asc',
         if (search.isNotEmpty) 'or': '(name.ilike."*$search*",code.ilike."*$search*")',
         if (q.type != PriceListTypeFilter.all) 'price_type': 'eq.${q.type.name}',
@@ -111,7 +111,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       PricingEndpoints.priceRules, fromJson: PricingRuleRow.new,
       page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase,
       queryParameters: {
-        'select': 'id,name,code,calculation_method,percentage,cost_basis,product_type_id,category_id,brand_id,product_id,price_list_id,target_currency_id,priority,is_active,created_at,price_lists(id,name,code),target_currency:currencies(id,code),product_types(id,name),categories(id,name),brands(id,name),products(id,name)',
+        'select': 'id,name,code,calculation_method,percentage,cost_basis,product_type_id,category_id,brand_id,product_id,price_list_id,target_currency_id,priority,is_active,updated_at,price_lists(id,name,code),target_currency:currencies(id,code),product_types(id,name),categories(id,name),brands(id,name),products(id,name)',
         'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},id.asc',
         if (search.isNotEmpty) 'or': '(name.ilike."*$search*",code.ilike."*$search*")',
         if (q.method != PriceRuleMethodFilter.all) 'calculation_method': 'eq.${q.method.name}',

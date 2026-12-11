@@ -31,7 +31,7 @@ get priceListsListConfig => CrudListConfig(
       FilterBarSortOption(key: 'name', label: PricingKeys.sortName),
       FilterBarSortOption(key: 'code', label: PricingKeys.sortCode),
       FilterBarSortOption(key: 'price_type', label: PricingKeys.sortType),
-      FilterBarSortOption(key: 'created_at', label: PricingKeys.sortCreated),
+      FilterBarSortOption(key: 'updated_at', label: PricingKeys.sortUpdated),
     ],
     current: (q) => [FilterBarSort(q.sort, q.ascending)],
     tableKey: (q) => q.sort,
