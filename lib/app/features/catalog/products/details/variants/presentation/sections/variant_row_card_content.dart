@@ -177,7 +177,9 @@ class VariantRowCardContent extends StatelessWidget {
             ),
           SizedBox(height: context.ui.spacing.xs),
           AppText(
-            row.isSkuManual
+            row.isPersisted
+                ? ProductVariantsKeys.savedSku
+                : row.isSkuManual
                 ? ProductVariantsKeys.manualOverride
                 : ProductVariantsKeys.generatedSku,
             type: AppTextType.bodySmall,
