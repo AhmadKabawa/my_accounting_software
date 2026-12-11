@@ -8,7 +8,7 @@ void main() {
   });
 
   test('rounding increment precedes decimal places and does not use a rounding mode', () {
-    expect(PriceRuleCalculator.calculate(cost: 100, percentage: 12.34, method: 'markup', roundingIncrement: 0.05, decimalPlaces: 2), 112.35);
+    expect(PriceRuleCalculator.calculate(cost: 100, percentage: 12.34, method: 'markup', roundingIncrement: 0.05, decimalPlaces: 2), closeTo(112.35, 0.000001));
     expect(PriceRuleCalculator.calculate(cost: 100, percentage: 12.34, method: 'markup', decimalPlaces: 0), 112);
   });
 
