@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_image_url_resolver.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/data/datasources/product_images_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/data/images_endpoints.dart';
