@@ -198,7 +198,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
           }),
         SearchableDropdown<String>(options: const ['last_purchase','average'], labelKey: PricingKeys.costBasis,
           value: _costBasis, optionLabel: (v) => (v == 'average' ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: context),
-          onChanged: (v) { if (v != null) setState(() => _costBasis = v); }),
+          onChanged: (v) { if (v != null) setState(() { _costBasis = v; _conflictWarning = false; _conflictAcknowledged = false; }); }),
         _preview(context),
       ] else ...[
         SearchableDropdown<PricingScopeType>(
