@@ -57,6 +57,8 @@ enum PricingKeys implements AppKey {
   confirmDelete(ar: 'هل تريد حذف قاعدة التسعير هذه؟', en: 'Delete this pricing rule?'),
   conflictWarning(ar: 'توجد قاعدة فعّالة أخرى بنفس النطاق والقائمة والأولوية', en: 'Another active rule has the same scope, list and priority'),
   noScopeTarget(ar: 'اختر قيمة للنطاق المحدد', en: 'Choose a value for the selected scope'),
+  saved(ar: 'تم الحفظ بنجاح', en: 'Saved successfully'),
+  defaultCannotDeactivate(ar: 'لا يمكن إيقاف قائمة الأسعار الافتراضية', en: 'The default price list cannot be deactivated'),
   currencyLocked(ar: 'العملة ثابتة لوجود أسعار أو قواعد مرتبطة', en: 'Currency is locked by existing prices or rules');
 
   const PricingKeys({required this.ar, required this.en});
