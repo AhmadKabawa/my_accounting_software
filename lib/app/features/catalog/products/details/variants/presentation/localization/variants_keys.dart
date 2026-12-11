@@ -33,6 +33,8 @@ enum ProductVariantsKeys implements AppKey {
     en: 'The matrix is available only to users allowed to manage variants.',
   ),
   matrixDescription(ar: 'فعّل التركيبات المطلوبة من تقاطع ألوان المنتج ومقاساته. التركيبات المحفوظة مقفلة.', en: 'Enable the required combinations where product colors and sizes intersect. Saved combinations are locked.'),
+  matrixView(ar: 'عرض المصفوفة', en: 'Matrix view'),
+  listView(ar: 'عرض القائمة', en: 'List view'),
   noColor(ar: 'بدون لون', en: 'No color'),
   noSize(ar: 'بدون مقاس', en: 'No size'),
   noUnits(ar: 'لا توجد وحدات متاحة.', en: 'No units are available.'),
