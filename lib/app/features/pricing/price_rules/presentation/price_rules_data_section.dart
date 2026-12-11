@@ -18,7 +18,7 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
     columns: [
       DataTableColumn(labelKey: PricingKeys.priority, sortKey: 'priority', numeric: true,
         priority: DataTableColumnPriority.primary, cellBuilder: (_, row) => AppText.raw(row.priority.toString())),
-      DataTableColumn(labelKey: PricingKeys.name, sortKey: 'name', priority: DataTableColumnPriority.primary,
+      DataTableColumn(labelKey: PricingKeys.entityName, sortKey: 'name', priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => AppText.raw(row.name)),
       DataTableColumn(labelKey: PricingKeys.calculationMethod, priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText(row.calculationMethod == 'markup' ? PricingKeys.markup : PricingKeys.margin)),
@@ -30,7 +30,7 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
         cellBuilder: (context, row) => AppText.raw(row.scopeType == PricingScopeType.all
           ? PricingKeys.allScope.tr(context: context) : row.scopeLabel)),
       DataTableColumn(labelKey: PricingKeys.priceList, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (_, row) => AppText.raw(row.priceListName ?? row.targetCurrencyCode ?? '—')),
+        cellBuilder: (_, row) => AppText.raw(row.priceListName ?? row.targetCurrencyCode ?? PricingKeys.notAvailable.tr(context: context))),
     ],
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
@@ -62,7 +62,7 @@ Widget _card(BuildContext context, PriceRule row) => Column(
     AppText.raw('${(row.calculationMethod == 'markup' ? PricingKeys.markup : PricingKeys.margin).tr(context: context)} · ${row.percentage}%'),
     AppText.raw(row.scopeType == PricingScopeType.all ? PricingKeys.allScope.tr(context: context) : row.scopeLabel),
     AppText(row.costBasis == 'average' ? PricingKeys.average : PricingKeys.lastPurchase),
-    AppText.raw(row.priceListName ?? row.targetCurrencyCode ?? '—'),
+    AppText.raw(row.priceListName ?? PricingKeys.notAvailable.tr(context: context)),
     AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
   ],
 );
