@@ -45,6 +45,7 @@ declare
   v_last numeric;
   v_average numeric;
   v_margin numeric;
+  v_cost_rate numeric;
 begin
   if not exists (select 1 from public.products p where p.id = p_product_id) then
     perform erp.raise_err('ERP22','INVALID_STATE','المنتج غير موجود');
@@ -136,10 +137,21 @@ begin
     end;
 
     if v_can_view_cost then
-      v_last := r.last_purchase_cost;
-      v_average := r.average_cost;
+      begin
+        v_last := erp.resolve_cost_basis(r.variant_id, v_now, 'last_purchase');
+        v_average := erp.resolve_cost_basis(r.variant_id, v_now, 'average');
+      exception
+        when sqlstate 'ERP15' then
+          v_last := null;
+          v_average := null;
+      end;
       if v_amount is not null and v_average is not null and v_amount <> 0 then
-        v_margin := ((v_amount - v_average) / v_amount) * 100;
+        begin
+          v_cost_rate := erp.resolve_rate(v_list_currency, null, v_now);
+          v_margin := ((v_amount - (v_average / v_cost_rate)) / v_amount) * 100;
+        exception
+          when sqlstate 'ERP15' then v_margin := null;
+        end;
       end if;
     end if;
 
@@ -325,6 +337,10 @@ begin
   end if;
   if p_variant_ids is null or cardinality(p_variant_ids) = 0 then
     perform erp.raise_err('ERP22','INVALID_STATE','يجب تحديد متغير واحد على الأقل');
+  end if;
+  if (select count(distinct x) from unnest(p_variant_ids) x) <>
+     (select count(distinct v.id) from public.product_variants v where v.id = any(p_variant_ids)) then
+    perform erp.raise_err('ERP22','INVALID_STATE','يوجد متغير غير موجود ضمن التحديد');
   end if;
 
   for variant_id in
