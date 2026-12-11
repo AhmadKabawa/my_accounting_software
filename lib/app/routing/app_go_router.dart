@@ -13,6 +13,7 @@ import 'package:accounting_software/app/core/storage/shared_preferences/app_sett
 import 'package:accounting_software/app/core/routing/app_router_observer.dart';
 import 'package:accounting_software/app/features/auth/domain/session/session_gate.dart';
 import 'package:accounting_software/app/features/catalog/presentation/routing/catalog_go_routes.dart';
+import 'package:accounting_software/app/features/finance/presentation/routing/finance_go_routes.dart';
 import 'package:accounting_software/app/features/splash/presentation/routing/splash_go_routes.dart';
 import 'package:accounting_software/app/features/on_boarding/presentation/routing/on_boarding_go_routes.dart';
 import 'package:accounting_software/app/features/auth/presentation/routing/auth_go_routes.dart';
@@ -109,6 +110,10 @@ class AppRouter {
               accessCubit: accessCubit,
               isAuthenticated: () => session.current is SessionAuthenticated,
             ),
+          ),
+          StatefulShellBranch(
+            initialLocation: '/finance/currencies',
+            routes: buildFinanceGoRoutes(),
           ),
           StatefulShellBranch(
             routes: buildProfileGoRoutes(
