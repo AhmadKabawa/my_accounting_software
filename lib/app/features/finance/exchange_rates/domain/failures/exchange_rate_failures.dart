@@ -1,0 +1,7 @@
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+class ExchangeRateFieldFailure extends Failure { const ExchangeRateFieldFailure(super.messageKey,this.fieldErrors);final Map<String,AppKey> fieldErrors; }
+class ExchangeRateDuplicateFailure extends ExchangeRateFieldFailure { const ExchangeRateDuplicateFailure():super(ExchangeRatesKeys.duplicate,{'rate_date':ExchangeRatesKeys.duplicate}); }
+class ExchangeRateCurrencyReferenceFailure extends ExchangeRateFieldFailure { const ExchangeRateCurrencyReferenceFailure():super(ExchangeRatesKeys.invalidCurrency,{'from_currency_id':ExchangeRatesKeys.invalidCurrency,'to_currency_id':ExchangeRatesKeys.invalidCurrency}); }
+class ExchangeRateImmutableFailure extends Failure { const ExchangeRateImmutableFailure():super(messageKey:ExchangeRatesKeys.immutable); }
