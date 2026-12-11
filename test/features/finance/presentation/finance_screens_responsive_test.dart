@@ -46,17 +46,18 @@ void main(){
  setUpAll(()=>useTranslations(const Locale('en')));
  for(final width in [360.0,600.0,900.0,1200.0]){
   for(final direction in [TextDirection.rtl,TextDirection.ltr]){
-   testWidgets('currencies screen renders at $width / $direction', (tester) async {
+   for(final dark in [false,true]){
+   testWidgets('currencies screen renders at $width / $direction / dark=$dark', (tester) async {
     final repo=FakeCurrencyRepository();
     sl.registerFactory<FlashMessages>(FlashMessages.new);
     sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage:MemoryStorage()));
     sl.registerFactory<CountryPickerCubit>(_StaticCountryPickerCubit.new);
     sl.registerFactory<CurrenciesListCubit>(()=>CurrenciesListCubit(getCurrencies:GetCurrenciesUseCase(repo),setCurrencyActive:SetCurrencyActiveUseCase(repo),flashMessages:sl()));
     addTearDown(()=>sl.reset());
-    await pumpScreenMatrix(tester,width:width,direction:direction,dark:false,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:CurrenciesScreen())));
+    await pumpScreenMatrix(tester,width:width,direction:direction,dark:dark,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:CurrenciesScreen())));
     expect(find.byType(CurrenciesScreen),findsOneWidget);expect(tester.takeException(),isNull);
    });
-   testWidgets('exchange-rates screen renders at $width / $direction',(tester) async {
+   testWidgets('exchange-rates screen renders at $width / $direction / dark=$dark',(tester) async {
     final repo=FakeExchangeRatesRepository();
     sl.registerFactory<FlashMessages>(FlashMessages.new);
     sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage:MemoryStorage()));
@@ -67,6 +68,7 @@ void main(){
     await pumpScreenMatrix(tester,width:width,direction:direction,dark:false,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:ExchangeRatesScreen())));
     expect(find.byType(ExchangeRatesScreen),findsOneWidget);expect(tester.takeException(),isNull);
    });
+   }
   }
  }
 }
