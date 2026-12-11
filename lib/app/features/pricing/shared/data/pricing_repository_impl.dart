@@ -100,6 +100,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
           excludingId: excludingId,
           body: {
             'priority': draft.priority, 'price_list_id': draft.priceListId,
+            'target_currency_id': draft.targetCurrencyId,
             'product_type_id': draft.productTypeId, 'category_id': draft.categoryId,
             'brand_id': draft.brandId, 'product_id': draft.productId,
           },
