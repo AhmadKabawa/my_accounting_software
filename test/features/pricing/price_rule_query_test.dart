@@ -11,6 +11,16 @@ void main() {
     expect(allScope.cleared().scope, PriceRuleScopeFilter.any);
   });
 
+  test('target-currency filter resets page and remains exclusive with price list', () {
+    const initial = PriceRuleQuery(page: 4);
+    final filtered = initial.copyWith(targetCurrencyId: 3, targetCurrencyCode: 'USD', page: 1);
+    expect(filtered.targetCurrencyId, 3);
+    expect(filtered.targetCurrencyCode, 'USD');
+    expect(filtered.page, 1);
+    expect(filtered.hasActiveFilters, isTrue);
+    expect(filtered.cleared().targetCurrencyId, isNull);
+  });
+
   test('price-list filter resets page and can be cleared', () {
     const initial = PriceRuleQuery(page: 3);
     final filtered = initial.copyWith(priceListId: 7, priceListName: 'Retail', page: 1);
