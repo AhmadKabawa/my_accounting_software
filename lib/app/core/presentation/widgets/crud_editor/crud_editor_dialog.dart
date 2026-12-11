@@ -103,6 +103,10 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
   final VoidCallback? onReset;
   final ValueChanged<E>? onSuccess;
 
+  /// Lets a feature map a failed save to field-level validation without
+  /// replacing the shared dialog lifecycle or error presentation.
+  final ValueChanged<E>? onFailure;
+
   @override
   State<CrudEditorDialog<C, S, E>> createState() =>
       _CrudEditorDialogState<C, S, E>();
@@ -201,6 +205,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
               widget.onSuccess?.call(effect);
               Navigator.of(context).pop(result ?? true);
             case CrudEditorFailure(:final messageKey):
+              widget.onFailure?.call(effect);
               if (mounted) setState(() => _failure = messageKey);
           }
         },

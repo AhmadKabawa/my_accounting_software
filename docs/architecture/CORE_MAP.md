@@ -376,3 +376,8 @@
 ### AppCollapsible (CAT-02)
 - `presentation/widgets/app_collapsible/app_collapsible.dart`: حاوية Core قابلة للطي، تقبل `header` و`child` وتبدأ مطوية افتراضياً (`initiallyExpanded: false`). تستخدم Tokens للمسافات والأيقونات و`AppDivider`، وتعلن حالة expanded في Semantics.
 - اختبارها في `test/core/presentation/widgets/app_collapsible_test.dart`. استخدمها للكتل التي تحتاج طياً؛ لا تستخدم `ExpansionTile` الخام في Features.
+
+
+## CRUD editor field-level server validation
+
+`CrudEditorDialog.onFailure` forwards the original failed effect to the feature owner while retaining the shared top-level error banner and dialog lifecycle. Features use it to map database errorCode values (for example 23505/23503) onto the corresponding form field. The feature still owns the field mapping and validation text; Core does not know business fields.
