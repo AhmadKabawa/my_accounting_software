@@ -39,6 +39,8 @@ begin
   delete from public.variant_prices
    where variant_id=v_variant and price_list_id=v_list and valid_from > now();
   insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
+  values(v_variant,v_list,v_currency,111,now()-interval '1 day');
+  insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
   values(v_variant,v_list,v_currency,999,now()+interval '1 day');
 
   select updated_count, deleted_future_count
@@ -55,6 +57,11 @@ begin
     where variant_id=v_variant and price_list_id=v_list and currency_id=v_currency
       and amount=123.45 and valid_from <= now() and valid_to is null) then
     raise exception 'New manual price was not inserted in price-list currency';
+  end if;
+  if not exists(select 1 from public.variant_prices
+    where variant_id=v_variant and price_list_id=v_list and amount=111
+      and valid_to = now()) then
+    raise exception 'Previously current manual price was not closed at transaction time';
   end if;
 
   -- T3: zero is rejected explicitly.
@@ -103,13 +110,15 @@ begin
     end if;
   end if;
 
-  -- T6/T7: non-manager cost hiding and row-local NO_RATE behavior are
-  -- guarded in the function body; JWT role tests remain a deployment gate.
+  -- T6: cost visibility is guarded in the function body; the authenticated
+  -- role test below exercises the actual NULL result.
   select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
          ilike '%erp.has_permission(''costs.view'')%'
     into v_has_cost_guard;
   if not v_has_cost_guard then raise exception 'Missing costs.view masking guard'; end if;
 
+  -- T7: a row-local ERP15 handler must exist; the actual NO_RATE result and
+  -- preservation of sibling rows are exercised in the dedicated test below.
   select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
          ilike '%sqlstate ''ERP15''%'
     into v_has_no_rate_handler;
@@ -167,8 +176,85 @@ begin
     ) into v_cost_visible;
     if v_cost_visible then raise exception 'Costs leaked without costs.view'; end if;
   end if;
+
+  -- The product-scoped rule is readable only to pricing.manage/costs.view.
+  -- A user without either permission may see RULE as the source, not rule data.
+  if exists (
+    select 1 from public.price_rules r
+    join public.product_variants v on v.product_id=r.product_id
+    where r.product_id is not null and r.is_active
+  ) then
+    select r.product_id into v_product
+      from public.price_rules r
+     where r.product_id is not null and r.is_active
+     order by r.id limit 1;
+    select id into v_list from public.price_lists where is_active order by id limit 1;
+    if exists (
+      select 1 from public.get_product_pricing(v_product,v_list)
+       where price_source='RULE'
+         and (winning_rule_id is not null or winning_rule_name is not null)
+    ) then
+      raise exception 'Rule identity leaked without pricing.manage or costs.view';
+    end if;
+  end if;
 end
 $auth_test$;
 reset role;
+
+-- T10: exercise a real missing exchange-rate failure. The seeded product-scoped
+-- rule has a costed variant and no manual price in the SYP list. Temporarily
+-- revoke the SYP/base rate inside this rollback-only transaction.
+do $no_rate_test$
+declare
+  v_product bigint;
+  v_list bigint;
+  v_currency bigint;
+  v_base bigint := erp.base_currency_id();
+  v_rows integer;
+  v_no_rate integer;
+begin
+  select r.product_id, pl.id, pl.currency_id
+    into v_product, v_list, v_currency
+    from public.price_rules r
+    join public.price_lists pl
+      on pl.is_active
+     and (r.price_list_id is null or r.price_list_id=pl.id)
+     and pl.currency_id <> v_base
+    join public.product_variants v on v.product_id=r.product_id
+    join public.variant_costs vc on vc.variant_id=v.id
+   where r.is_active
+     and r.product_id is not null
+     and r.calculation_method in ('markup','margin')
+     and not exists (
+       select 1 from public.variant_prices vp
+        where vp.variant_id=v.id and vp.price_list_id=pl.id
+          and (vp.valid_from is null or vp.valid_from<=now())
+          and (vp.valid_to is null or vp.valid_to>now())
+     )
+   order by r.id, pl.id, v.id
+   limit 1;
+  if v_product is null then
+    raise exception 'NO_RATE test requires an active product-scoped cost rule and a non-base active price list';
+  end if;
+
+  update public.exchange_rates
+     set is_approved=false
+   where is_approved
+     and rate_date <= now()
+     and ((from_currency_id=v_currency and to_currency_id=v_base)
+       or (from_currency_id=v_base and to_currency_id=v_currency));
+
+  select count(*), count(*) filter (where price_source='NO_RATE')
+    into v_rows, v_no_rate
+    from public.get_product_pricing(v_product,v_list);
+
+  if v_rows = 0 or v_no_rate = 0 then
+    raise exception 'Missing exchange rate did not return NO_RATE per affected variant (rows %, NO_RATE %)',v_rows,v_no_rate;
+  end if;
+  if v_rows <> (select count(*) from public.product_variants where product_id=v_product) then
+    raise exception 'A missing exchange rate caused product pricing rows to be dropped';
+  end if;
+end
+$no_rate_test$;
 
 rollback;
