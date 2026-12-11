@@ -91,4 +91,4 @@ to them requires a separate backend contract change and corresponding tests.
 
 integration PR remains the delivery vehicle for the implemented price-list and pricing
 rules UI. The migration and prerequisite checks above are deployment/integration
-gates; exchange-rate entry is separate follow-up scope.
+gates; exchange-rate entry is included in this combined integration, with its remaining database-verification work tracked in the finance deferred-work report.
