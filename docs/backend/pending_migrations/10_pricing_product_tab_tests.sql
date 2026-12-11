@@ -24,6 +24,8 @@ declare
   v_has_cost_guard boolean;
   v_has_no_rate_handler boolean;
   v_has_product_scope_path boolean;
+  v_cost_rows_before integer;
+  v_adjustments_before integer;
 begin
   select id, currency_id into v_list, v_currency
     from public.price_lists where is_active order by id limit 1;
@@ -95,7 +97,9 @@ begin
     raise exception 'Clear did not remove future prices';
   end if;
 
-  -- T5: preview covers a stocked variant and an unstocked variant.
+  -- T5: preview covers a stocked variant and an unstocked variant and does not write.
+  select count(*) into v_cost_rows_before from public.variant_costs;
+  select count(*) into v_adjustments_before from public.cost_adjustments;
   select b.variant_id into v_variant_stock
     from public.inventory_balances b
     join public.variant_costs vc on vc.variant_id=b.variant_id
@@ -126,6 +130,10 @@ begin
     if v_qty <> 0 or v_new <> round(321.12345,4) then
       raise exception 'No-stock preview returned incorrect quantity or new average';
     end if;
+  end if;
+  if (select count(*) from public.variant_costs) <> v_cost_rows_before
+     or (select count(*) from public.cost_adjustments) <> v_adjustments_before then
+    raise exception 'Cost preview unexpectedly wrote cost or adjustment records';
   end if;
 
   -- T6: cost visibility is guarded in the function body; the authenticated
