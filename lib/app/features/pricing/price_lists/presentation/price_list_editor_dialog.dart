@@ -74,7 +74,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
       duplicateTitle: PricingKeys.duplicateList, subtitle: PricingKeys.subtitle, save: PricingKeys.save, cancel: PricingKeys.cancel),
     isSaving: (s) => s == PriceListFormStatus.saving,
     outcome: (e) => switch (e) {
-      PriceListSavedEffect() => const CrudEditorSuccess(),
+      PriceListSavedEffect(:final item) => CrudEditorSuccess(item.id),
       PriceListSaveFailedEffect(:final failure) => CrudEditorFailure(failure.messageKey),
     },
     onFailure: (e) { if (e is PriceListSaveFailedEffect && e.field != null) setState(() => _errors[e.field!] = e.failure.messageKey.tr(context: context)); },
