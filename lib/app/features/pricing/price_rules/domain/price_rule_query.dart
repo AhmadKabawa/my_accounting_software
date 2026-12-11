@@ -10,7 +10,8 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   const PriceRuleQuery({
     this.search = '', this.method = PriceRuleMethodFilter.all,
     this.costBasis = PriceRuleCostBasisFilter.all, this.priceListId,
-    this.priceListName, this.scope = PriceRuleScopeFilter.any,
+    this.priceListName, this.targetCurrencyId, this.targetCurrencyCode,
+    this.scope = PriceRuleScopeFilter.any,
     this.status = PriceRuleStatusFilter.all, this.sort = 'priority',
     this.ascending = true, this.page = 1, this.pageSize = 25,
   });
@@ -20,6 +21,8 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   final PriceRuleCostBasisFilter costBasis;
   final int? priceListId;
   final String? priceListName;
+  final int? targetCurrencyId;
+  final String? targetCurrencyCode;
   final PriceRuleScopeFilter scope;
   final PriceRuleStatusFilter status;
   final String sort;
@@ -30,7 +33,7 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   @override
   bool get hasActiveFilters => search.trim().isNotEmpty ||
       method != PriceRuleMethodFilter.all || costBasis != PriceRuleCostBasisFilter.all ||
-      priceListId != null || scope != PriceRuleScopeFilter.any ||
+      priceListId != null || targetCurrencyId != null || scope != PriceRuleScopeFilter.any ||
       status != PriceRuleStatusFilter.all;
   @override
   PriceRuleQuery withSearch(String value) => copyWith(search: value, page: 1);
@@ -43,6 +46,7 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
     String? search, PriceRuleMethodFilter? method,
     PriceRuleCostBasisFilter? costBasis, int? priceListId,
     String? priceListName, bool clearPriceList = false,
+    int? targetCurrencyId, String? targetCurrencyCode, bool clearTargetCurrency = false,
     PriceRuleScopeFilter? scope, PriceRuleStatusFilter? status,
     String? sort, bool? ascending, int? page, int? pageSize,
   }) => PriceRuleQuery(
@@ -51,11 +55,13 @@ class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
     costBasis: costBasis ?? this.costBasis,
     priceListId: clearPriceList ? null : priceListId ?? this.priceListId,
     priceListName: clearPriceList ? null : priceListName ?? this.priceListName,
+    targetCurrencyId: clearTargetCurrency ? null : targetCurrencyId ?? this.targetCurrencyId,
+    targetCurrencyCode: clearTargetCurrency ? null : targetCurrencyCode ?? this.targetCurrencyCode,
     scope: scope ?? this.scope, status: status ?? this.status,
     sort: sort ?? this.sort, ascending: ascending ?? this.ascending,
     page: page ?? this.page, pageSize: pageSize ?? this.pageSize,
   );
 
   @override
-  List<Object?> get props => [search, method, costBasis, priceListId, scope, status, sort, ascending, page, pageSize];
+  List<Object?> get props => [search, method, costBasis, priceListId, targetCurrencyId, scope, status, sort, ascending, page, pageSize];
 }
