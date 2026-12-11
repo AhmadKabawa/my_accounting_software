@@ -14,7 +14,7 @@
 
 ## القائمة
 الأعمدة: الأولوية، الاسم، الطريقة، النسبة، أساس التكلفة، النطاق، القائمة أو العملة، الحالة.
-البحث الخادمي: name/code. الفلاتر الخادمية: calculation_method، cost_basis، price_list_id، scope type، is_active. الفرز الخادمي: priority افتراضياً، name، percentage، created_at. كل تغيير يعيد الصفحة إلى 1. حالات loading/empty/no-results/error/refresh-failure/read-only.
+البحث الخادمي: name/code. الفلاتر الخادمية: calculation_method، cost_basis، price_list_id أو target_currency_id، scope type، is_active. اختيار القائمة يمسح فلتر العملة والعكس. الفرز الخادمي: priority افتراضياً، name، percentage، created_at. كل تغيير يعيد الصفحة إلى 1. حالات loading/empty/no-results/error/refresh-failure/read-only.
 التحذير عن التعارض يعرض عند وجود قاعدتين فعالتين بنفس معرّفات النطاق والقائمة والأولوية؛ الفحص خادمي ولا يستبدل القيد أو يمنع الحفظ.
 
 ## المحرر — ثلاث خطوات
