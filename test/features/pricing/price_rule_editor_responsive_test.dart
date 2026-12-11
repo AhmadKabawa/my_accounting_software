@@ -18,9 +18,9 @@ void main() {
       await pumpScreenMatrix(tester, width: width, direction: TextDirection.rtl, dark: false,
         home: BlocProvider(
           create: (_) => PriceRuleFormCubit(repository),
-          child: Scaffold(body: SingleChildScrollView(child: PriceRuleEditorDialog(
+          child: Scaffold(body: PriceRuleEditorDialog(
             duplicate: false, lookups: const {}, repository: repository,
-          ))),
+          )),
         ),
       );
     }
