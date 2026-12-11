@@ -19,7 +19,7 @@ import 'package:accounting_software/app/features/catalog/size_systems/presentati
 import 'package:accounting_software/app/features/catalog/presentation/localization/catalog_hub_keys.dart';
 import 'package:accounting_software/app/features/catalog/seasons/presentation/localization/seasons_keys.dart';
 import 'package:accounting_software/app/features/catalog/collections/presentation/localization/collections_keys.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 

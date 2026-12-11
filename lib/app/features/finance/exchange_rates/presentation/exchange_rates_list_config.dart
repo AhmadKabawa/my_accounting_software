@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -23,7 +24,7 @@ import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_list_query.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rates_list_cubit.dart';
@@ -95,7 +96,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
     AppRowAction(icon:AppIcons.copy,labelKey:ExchangeRatesKeys.similar,onPressed:canCopy?(){showExchangeRateEditor(context,seed:r);}:null,disabledReasonKey:!allowedSimilar?(r.source=='manual'?ExchangeRatesKeys.manualPermission:ExchangeRatesKeys.managePermission):ExchangeRatesKeys.activeCurrencies),
    ];
   },
-  cardBuilder:(ctx,r)=>Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+  cardBuilder:(ctx,r)=>Padding(padding:EdgeInsets.all(AppSpacing.md.of(ctx)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    AppText.raw('1 ${_currencyCode(ctx,r.fromCurrencyId)} = ${r.rate} ${_currencyCode(ctx,r.toCurrencyId)}',weight:FontWeight.w600),
    AppDateText(value:r.rateDate,dateOnly:true),AppBadge(label:_sourceKey(r.source),tone:_sourceTone(r.source)),
    AppBadge(label:r.isApproved?ExchangeRatesKeys.approved:ExchangeRatesKeys.pending,tone:r.isApproved?AppBadgeTone.success:AppBadgeTone.warning),

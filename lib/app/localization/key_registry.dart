@@ -27,9 +27,11 @@ import 'package:accounting_software/app/features/auth/presentation/localization/
 import 'package:accounting_software/app/features/home/presentation/localization/home_keys.dart';
 import 'package:accounting_software/app/features/on_boarding/presentation/localization/onboarding_keys.dart';
 import 'package:accounting_software/app/features/profile/presentation/localization/profile_keys.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/failures/currency_failure_keys.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/failures/exchange_rate_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/brands/domain/failures/brand_failure_keys.dart';
 import 'package:accounting_software/app/features/catalog/materials/presentation/localization/materials_keys.dart';
 import 'package:accounting_software/app/features/catalog/materials/domain/failures/material_failure_keys.dart';
@@ -140,6 +142,8 @@ final List<AppKey> allKeys = <AppKey>[
   ...FinanceKeys.values,
   ...CurrenciesKeys.values,
   ...ExchangeRatesKeys.values,
+  ...CurrencyFailureKeys.values,
+  ...ExchangeRateFailureKeys.values,
   ...MaterialsKeys.values,
   ...MaterialFailureKeys.values,
   ...FabricTypesKeys.values,

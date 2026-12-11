@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/screen_engine.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
@@ -24,7 +25,7 @@ import 'package:accounting_software/app/features/finance/currencies/presentation
 import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/dialogs/currency_editor_launcher.dart';
 import 'package:accounting_software/app/features/finance/currencies/presentation/localization/currencies_keys.dart';
-import 'package:accounting_software/app/features/finance/currencies/presentation/localization/finance_keys.dart';
+import 'package:accounting_software/app/features/finance/presentation/localization/finance_keys.dart';
 
 const _labels=CrudLabels(edit:CurrenciesKeys.edit,activate:CurrenciesKeys.activate,deactivate:CurrenciesKeys.deactivate,deactivateConfirmationTitle:CurrenciesKeys.deactivateTitle,deactivateConfirmationMessage:CurrenciesKeys.deactivateMessage);
 CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffect> get currenciesListConfig=>CrudListConfig(
@@ -57,7 +58,7 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
    DataTableColumn(labelKey:CurrenciesKeys.base,cellBuilder:(ctx,c)=>c.isBase?const AppBadge(label:CurrenciesKeys.base,tone:AppBadgeTone.info):const SizedBox.shrink()),
   ],
   statusColumn:CrudStatusColumnConfig<Currency>(labelKey:CurrenciesKeys.status,isActive:(c)=>c.isActive,badgeBuilder:(ctx,c)=>AppBadge(label:c.isActive?CurrenciesKeys.active:CurrenciesKeys.inactive,tone:c.isActive?AppBadgeTone.success:AppBadgeTone.neutral)),
-  cardBuilder:(ctx,c)=>Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(c.code),AppText.raw(c.name),c.countryName==null?const AppText(CommonKeys.noValue):AppText.raw(c.countryName!),AppBadge(label:c.isBase?CurrenciesKeys.base:(c.isActive?CurrenciesKeys.active:CurrenciesKeys.inactive))])),
+  cardBuilder:(ctx,c)=>Padding(padding:EdgeInsets.all(AppSpacing.md.of(ctx)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[AppText.raw(c.code),AppText.raw(c.name),c.countryName==null?const AppText(CommonKeys.noValue):AppText.raw(c.countryName!),AppBadge(label:c.isBase?CurrenciesKeys.base:(c.isActive?CurrenciesKeys.active:CurrenciesKeys.inactive))])),
  ),
 );
 void _applySorts(CurrenciesListCubit c,List<FilterBarSort> sorts){if(sorts.isEmpty)return;c.setSort(_field(sorts.first.key),sorts.first.ascending);}
