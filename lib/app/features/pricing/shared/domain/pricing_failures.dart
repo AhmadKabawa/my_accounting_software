@@ -5,7 +5,8 @@ class PricingDuplicateFailure extends Failure {
   const PricingDuplicateFailure() : super(messageKey: PricingKeys.duplicate);
 }
 class PricingReferenceFailure extends Failure {
-  const PricingReferenceFailure() : super(messageKey: PricingKeys.reference);
+  const PricingReferenceFailure([this.field = 'scope']) : super(messageKey: PricingKeys.reference);
+  final String field;
 }
 class PricingCurrencyInUseFailure extends Failure {
   const PricingCurrencyInUseFailure() : super(messageKey: PricingKeys.currencyInUse);

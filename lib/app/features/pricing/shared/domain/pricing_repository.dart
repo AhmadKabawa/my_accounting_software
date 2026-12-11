@@ -43,6 +43,7 @@ abstract interface class PricingRepository {
   Future<Either<Failure, bool>> canChangePriceListCurrency(int id);
   Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(PriceRuleQuery query);
   Future<Either<Failure, PriceRule>> savePriceRule({int? id, required PriceRuleDraft draft});
+  Future<Either<Failure, bool>> hasActiveRuleConflict({int? excludingId, required PriceRuleDraft draft});
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active);
   Future<Either<Failure, Unit>> deletePriceRule(int id);
   Future<Either<Failure, List<PricingLookupOption>>> getLookup(String table, {String search = ''});
