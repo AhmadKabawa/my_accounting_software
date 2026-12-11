@@ -11,3 +11,7 @@ class PricingReferenceFailure extends Failure {
 class PricingCurrencyInUseFailure extends Failure {
   const PricingCurrencyInUseFailure() : super(messageKey: PricingKeys.currencyInUse);
 }
+
+class PricingRuleConflictFailure extends Failure {
+  const PricingRuleConflictFailure() : super(messageKey: PricingKeys.conflictWarning);
+}
