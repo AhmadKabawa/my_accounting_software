@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stepper/app_stepper.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -203,13 +203,13 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
           const AppText(PricingKeys.multipleScope),
           AppText.raw((_source?.scopeLabels ?? []).join(' · ')),
         ] else if (_scope != PricingScopeType.all) ...[
-          AppEntityPickerField<int>(label: _scopeKey(_scope).tr(context: context),
+          AppEntityPickerAdapter<int>(label: _scopeKey(_scope).tr(context: context),
             options: _options(_tableForScope(_scope)),
             selected: _targetId == null ? const [] : [_targetId!],
             errorText: _errors['scope'],
             onChanged: (values) => _setTarget(values.isEmpty ? null : values.first)),
         ],
-        AppEntityPicker<int>(label: PricingKeys.priceList.tr(context: context),
+        AppEntityPickerAdapter<int>(label: PricingKeys.priceList.tr(context: context),
           options: _options('price_lists'), selected: _priceListId == null ? const [] : [_priceListId!], errorText: _errors['priceList'],
           onChanged: (values) => setState(() { _priceListId = values.isEmpty ? null : values.first; _errors.remove('priceList'); _conflictWarning = false; _conflictAcknowledged = false; })),
         if (_priceListId == null)
