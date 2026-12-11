@@ -31,7 +31,7 @@ class CurrenciesRepositoryImpl implements CurrenciesRepository {
    }
   }
   final r=await _remote.setActive(c.id,active);
-  return r.when(success:(_)=>Right(unit),failure:(e)=>Left(ExceptionMapper.map(e)));
+  return r.when(success:(_)=>Right(unit),failure:(e)=>Left(_failure(e)));
  }
  Either<Failure,Currency> _mapCurrency(ApiResult<CurrencyModel> r)=>r.when(success:(m)=>Right(m.toEntity()),failure:(e)=>Left(_failure(e)));
  Failure _failure(AppException e){

@@ -83,7 +83,7 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog>{
     if(options.error!=null)AppText(ExchangeRatesKeys.currenciesLoadError),
     AppEntityPicker<int>(label:ExchangeRatesKeys.from.tr(context:context),options:currencies,selected:_from==null?const []:[_from!],isLoading:options.loading,errorText:_fromError??scope.fieldErrorFor('from_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_from=v.isEmpty?null:v.first);_changed(scope);}),
     AppEntityPicker<int>(label:ExchangeRatesKeys.to.tr(context:context),options:currencies,selected:_to==null?const []:[_to!],isLoading:options.loading,errorText:_toError??scope.fieldErrorFor('to_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_to=v.isEmpty?null:v.first);_changed(scope);}),
-    if(_permissionError!=null)AppText.raw(_permissionError!,color:Theme.of(context).colorScheme.error),
+    if(_permissionError!=null)AppText.raw(_permissionError!),
     if((_from!=null&&options.byId(_from)?.isActive==false)||(_to!=null&&options.byId(_to)?.isActive==false))AppText(ExchangeRatesKeys.activeCurrencies,color:Theme.of(context).colorScheme.error),
     AppTextField(controller:_rate,labelKey:ExchangeRatesKeys.rate,keyboardType:const TextInputType.numberWithOptions(decimal:true),textDirection:TextDirection.ltr,validator:(v)=>scope.fieldErrorFor('rate')?.tr(context:context)??_rateError(v),onChanged:(_)=>_changed(scope)),
     AppDatePickerField(label:ExchangeRatesKeys.date,value:_date,onChanged:(v){setState(()=>_date=v);_changed(scope);},errorText:_dateError??scope.fieldErrorFor('rate_date')?.tr(context:context),validator:(v)=>v==null?ExchangeRatesKeys.dateInvalid.tr(context:context):null),
