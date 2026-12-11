@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
-import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
@@ -31,7 +31,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
             ProductSectionKey.attributes,
             () => ProductAttributesSection(
               productId: widget.scope.productId ?? 0,
-              api: sl<IApiClient>(),
+              repository: sl<ProductAttributesRepository>(),
             ),
           )
           as ProductAttributesSection;
