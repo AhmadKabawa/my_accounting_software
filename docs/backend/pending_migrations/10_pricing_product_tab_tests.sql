@@ -26,6 +26,8 @@ declare
   v_has_product_scope_path boolean;
   v_cost_rows_before integer;
   v_adjustments_before integer;
+  v_rule_product bigint;
+  v_rule_list bigint;
 begin
   select id, currency_id into v_list, v_currency
     from public.price_lists where is_active order by id limit 1;
@@ -185,6 +187,33 @@ begin
     raise exception 'Existing price_rules product scope/FK/CRUD insert policy is not available';
   end if;
 
+  -- Resolve a seeded product-rule fixture before switching to an identity
+  -- whose RLS policy intentionally hides price_rules.
+  select r.product_id, pl.id
+    into v_rule_product, v_rule_list
+    from public.price_rules r
+    join public.price_lists pl
+      on pl.is_active and (r.price_list_id is null or r.price_list_id=pl.id)
+    join public.product_variants v on v.product_id=r.product_id
+    join public.variant_costs vc on vc.variant_id=v.id
+   where r.product_id is not null
+     and r.is_active
+     and r.calculation_method in ('markup','margin')
+     and (case when r.cost_basis='average' then vc.average_cost else vc.last_purchase_cost end) is not null
+     and not exists (
+       select 1 from public.variant_prices vp
+        where vp.variant_id=v.id and vp.price_list_id=pl.id
+          and (vp.valid_from is null or vp.valid_from<=now())
+          and (vp.valid_to is null or vp.valid_to>now())
+     )
+   order by r.id, pl.id, v.id
+   limit 1;
+  if v_rule_product is null then
+    raise exception 'Permission test requires a costed product-scoped rule without a current manual price';
+  end if;
+  perform set_config('test.pricing.product_id',v_rule_product::text,true);
+  perform set_config('test.pricing.price_list_id',v_rule_list::text,true);
+
   -- T9: write RPCs are authenticated-only (service_role is retained for jobs).
   if has_function_privilege('anon','public.set_variants_price(bigint[],bigint,numeric)','EXECUTE')
      or has_function_privilege('anon','public.clear_variants_price(bigint[],bigint)','EXECUTE') then
@@ -210,28 +239,8 @@ declare
   v_rule_visible boolean := false;
   v_rule_data_visible boolean := false;
 begin
-  select r.product_id, pl.id
-    into v_product, v_list
-    from public.price_rules r
-    join public.price_lists pl
-      on pl.is_active and (r.price_list_id is null or r.price_list_id=pl.id)
-    join public.product_variants v on v.product_id=r.product_id
-    join public.variant_costs vc on vc.variant_id=v.id
-   where r.product_id is not null
-     and r.is_active
-     and r.calculation_method in ('markup','margin')
-     and (case when r.cost_basis='average' then vc.average_cost else vc.last_purchase_cost end) is not null
-     and not exists (
-       select 1 from public.variant_prices vp
-        where vp.variant_id=v.id and vp.price_list_id=pl.id
-          and (vp.valid_from is null or vp.valid_from<=now())
-          and (vp.valid_to is null or vp.valid_to>now())
-     )
-   order by r.id, pl.id, v.id
-   limit 1;
-  if v_product is null then
-    raise exception 'Permission test requires a costed product-scoped rule without a current manual price';
-  end if;
+  v_product := current_setting('test.pricing.product_id')::bigint;
+  v_list := current_setting('test.pricing.price_list_id')::bigint;
 
   begin
     perform * from public.set_variants_price(array[1::bigint],v_list,10);
