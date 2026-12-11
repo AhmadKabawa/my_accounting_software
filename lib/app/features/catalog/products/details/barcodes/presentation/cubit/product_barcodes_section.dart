@@ -140,7 +140,9 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     final index = entries.indexWhere(
       (item) => id != null ? item.id == id : item.tempId == tempId,
     );
-    if (index < 0 || !entries[index].isActive) return false;
+    if (index < 0 ||
+        !entries[index].isActive ||
+        !_hasVariant(entries[index].variantId)) return false;
     final target = entries[index];
     entries = [
       for (final entry in entries)
@@ -254,6 +256,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
 
   /// Empties the variant's primary barcode (matrix cell cleared).
   bool clearPrimaryBarcode(int variantId) {
+    if (!_hasVariant(variantId)) return false;
     if (primaryOf(variantId) == null) return true;
     entries = _leavePrimary(variantId, retire: true, retireInternal: true);
     notifyListeners();
@@ -263,6 +266,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   /// Makes the variant's owner (internal) barcode its primary one: promotes
   /// the active owner barcode, or requests a new one at save time.
   bool useInternalAsPrimary(int variantId) {
+    if (!_hasVariant(variantId)) return false;
     for (final entry in entries) {
       if (entry.variantId == variantId &&
           entry.isActive &&
@@ -315,6 +319,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
     );
     if (index < 0) return false;
     final entry = entries[index];
+    if (!_hasVariant(entry.variantId)) return false;
     final submittedInFlight = _submittedEntries?.any(
           (submitted) => submitted.tempId == entry.tempId,
         ) ??
