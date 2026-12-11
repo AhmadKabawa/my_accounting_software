@@ -7,11 +7,13 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 
 class PricingLookupOption {
-  const PricingLookupOption({required this.id, required this.label, this.code, this.isActive = true});
+  const PricingLookupOption({required this.id, required this.label, this.code, this.isActive = true, this.roundingIncrement, this.decimalPlaces});
   final int id;
   final String label;
   final String? code;
   final bool isActive;
+  final String? roundingIncrement;
+  final int? decimalPlaces;
 }
 
 class PriceListDraft {
