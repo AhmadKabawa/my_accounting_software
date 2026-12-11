@@ -8,6 +8,7 @@ declare
   v_list bigint;
   v_currency bigint;
   v_variant bigint;
+  v_variant2 bigint;
   v_variant_stock bigint;
   v_variant_empty bigint;
   v_future_count integer;
@@ -33,40 +34,51 @@ begin
    where exists (select 1 from public.products p where p.id=v.product_id)
    order by v.id limit 1;
   if v_variant is null then raise exception 'Test requires at least one product variant'; end if;
+  select v.id into v_variant2
+    from public.product_variants v
+   where v.id <> v_variant
+   order by v.id limit 1;
+  if v_variant2 is null then raise exception 'Bulk price test requires two product variants'; end if;
 
   -- T1/T2: future price is removed, open manual price is closed, and new
   -- positive price uses the price-list currency without a currency argument.
   delete from public.variant_prices
-   where variant_id=v_variant and price_list_id=v_list and valid_from > now();
+   where variant_id = any(array[v_variant,v_variant2])
+     and price_list_id=v_list and valid_from > now();
   insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
-  values(v_variant,v_list,v_currency,111,now()-interval '1 day');
+  select x,v_list,v_currency,111,now()-interval '1 day'
+    from unnest(array[v_variant,v_variant2]) x;
   insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
-  values(v_variant,v_list,v_currency,999,now()+interval '1 day');
+  select x,v_list,v_currency,999,now()+interval '1 day'
+    from unnest(array[v_variant,v_variant2]) x;
 
   select updated_count, deleted_future_count
     into v_updated, v_deleted
-    from public.set_variants_price(array[v_variant],v_list,123.45);
-  if v_updated <> 1 or v_deleted < 1 then
+    from public.set_variants_price(array[v_variant,v_variant2],v_list,123.45);
+  if v_updated <> 2 or v_deleted < 2 then
     raise exception 'Bulk price counts mismatch: updated %, future deleted %',v_updated,v_deleted;
   end if;
   if exists(select 1 from public.variant_prices
-    where variant_id=v_variant and price_list_id=v_list and valid_from > now()) then
+    where variant_id = any(array[v_variant,v_variant2])
+      and price_list_id=v_list and valid_from > now()) then
     raise exception 'Future price was not deleted';
   end if;
-  if not exists(select 1 from public.variant_prices
-    where variant_id=v_variant and price_list_id=v_list and currency_id=v_currency
-      and amount=123.45 and valid_from <= now() and valid_to is null) then
-    raise exception 'New manual price was not inserted in price-list currency';
+  if (select count(*) from public.variant_prices
+    where variant_id = any(array[v_variant,v_variant2])
+      and price_list_id=v_list and currency_id=v_currency
+      and amount=123.45 and valid_from <= now() and valid_to is null) <> 2 then
+    raise exception 'New manual prices were not inserted for both variants in price-list currency';
   end if;
-  if not exists(select 1 from public.variant_prices
-    where variant_id=v_variant and price_list_id=v_list and amount=111
-      and valid_to = now()) then
-    raise exception 'Previously current manual price was not closed at transaction time';
+  if (select count(*) from public.variant_prices
+    where variant_id = any(array[v_variant,v_variant2])
+      and price_list_id=v_list and amount=111
+      and valid_to = now()) <> 2 then
+    raise exception 'Previously current manual prices were not closed at transaction time';
   end if;
 
   -- T3: zero is rejected explicitly.
   begin
-    perform * from public.set_variants_price(array[v_variant],v_list,0);
+    perform * from public.set_variants_price(array[v_variant,v_variant2],v_list,0);
   exception when sqlstate 'ERP22' then
     v_zero_rejected := true;
   end;
@@ -75,11 +87,11 @@ begin
   -- T4: clear returns the variant to automatic resolution.
   select closed_count, deleted_future_count
     into v_closed, v_deleted
-    from public.clear_variants_price(array[v_variant],v_list);
-  if v_closed < 1 then raise exception 'Clear did not close the open manual price'; end if;
+    from public.clear_variants_price(array[v_variant,v_variant2],v_list);
+  if v_closed < 2 then raise exception 'Clear did not close all open manual prices'; end if;
   if exists(select 1 from public.variant_prices
-    where variant_id=v_variant and price_list_id=v_list
-      and valid_from > now()) then
+    where variant_id = any(array[v_variant,v_variant2])
+      and price_list_id=v_list and valid_from > now()) then
     raise exception 'Clear did not remove future prices';
   end if;
 
