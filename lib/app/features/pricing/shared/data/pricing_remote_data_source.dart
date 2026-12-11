@@ -117,6 +117,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
         if (q.costBasis != PriceRuleCostBasisFilter.all)
           'cost_basis': 'eq.${q.costBasis == PriceRuleCostBasisFilter.lastPurchase ? 'last_purchase' : 'average'}',
         if (q.priceListId != null) 'price_list_id': 'eq.${q.priceListId}',
+        if (q.targetCurrencyId != null) 'target_currency_id': 'eq.${q.targetCurrencyId}',
         if (scopeColumn != null) '$scopeColumn': 'not.is.null',
         if (q.scope == PriceRuleScopeFilter.all) 'product_type_id': 'is.null',
         if (q.scope == PriceRuleScopeFilter.all) 'category_id': 'is.null',
