@@ -1770,7 +1770,7 @@ The following behavior was confirmed from the deployed function definitions and 
 This section records the confirmed function behavior supplied after direct Supabase verification; it does not claim that a migration or production write was performed by this change.
 
 
-## DEV-06 — تبويب تسعير المنتج (2026-12-12، pending)
+## 20) DEV-06 — تبويب تسعير المنتج (2026-12-12، pending)
 
 الملفات المعلقة: `pending_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. تُطبق بعد Migration 09 فقط؛ لم تُطبق على قاعدة البيانات.
 
