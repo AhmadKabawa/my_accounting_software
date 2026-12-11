@@ -108,7 +108,7 @@ class CatalogLookupRemoteDataSourceImpl
     CatalogLookupKind.seasons => 'id,name,code,season_type',
     CatalogLookupKind.collections => 'id,name,code',
     CatalogLookupKind.sports => 'id,name,code,sort_order',
-    CatalogLookupKind.tags => 'id,name,code',
+    CatalogLookupKind.tags => 'id,name,slug',
     CatalogLookupKind.materials => 'id,name,code,material_type',
     CatalogLookupKind.fabricTypes => 'id,name,code,fabric_category',
     CatalogLookupKind.careInstructions => 'id,name,code,care_type,sort_order',
@@ -140,7 +140,7 @@ class CatalogLookupRemoteDataSourceImpl
   }
 
   String _codeColumn(CatalogLookupKind kind) => switch (kind) {
-    CatalogLookupKind.brands || CatalogLookupKind.categories => 'slug',
+    CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => 'slug',
     CatalogLookupKind.units => 'symbol',
     _ => 'code',
   };
@@ -167,7 +167,7 @@ class CatalogLookupRemoteDataSourceImpl
       throw const FormatException('Invalid catalog lookup fields');
     }
     final rawCode = switch (kind) {
-      CatalogLookupKind.brands || CatalogLookupKind.categories => row['slug'],
+      CatalogLookupKind.brands || CatalogLookupKind.categories || CatalogLookupKind.tags => row['slug'],
       CatalogLookupKind.colors => row['code'],
       CatalogLookupKind.units => row['symbol'],
       _ => row['code'],
