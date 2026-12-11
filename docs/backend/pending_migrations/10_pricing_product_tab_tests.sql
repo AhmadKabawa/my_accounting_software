@@ -211,8 +211,8 @@ begin
   if v_rule_product is null then
     raise exception 'Permission test requires a costed product-scoped rule without a current manual price';
   end if;
-  perform set_config('test.pricing.product_id',v_rule_product::text,true);
-  perform set_config('test.pricing.price_list_id',v_rule_list::text,true);
+  perform set_config('test.pricing_product_id',v_rule_product::text,true);
+  perform set_config('test.pricing_price_list_id',v_rule_list::text,true);
 
   -- T9: write RPCs are authenticated-only (service_role is retained for jobs).
   if has_function_privilege('anon','public.set_variants_price(bigint[],bigint,numeric)','EXECUTE')
@@ -239,8 +239,8 @@ declare
   v_rule_visible boolean := false;
   v_rule_data_visible boolean := false;
 begin
-  v_product := current_setting('test.pricing.product_id')::bigint;
-  v_list := current_setting('test.pricing.price_list_id')::bigint;
+  v_product := current_setting('test.pricing_product_id')::bigint;
+  v_list := current_setting('test.pricing_price_list_id')::bigint;
 
   begin
     perform * from public.set_variants_price(array[1::bigint],v_list,10);
