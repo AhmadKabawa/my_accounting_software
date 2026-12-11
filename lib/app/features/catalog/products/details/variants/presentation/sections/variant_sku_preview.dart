@@ -20,6 +20,7 @@ import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_matrix_panel.dart';
 import 'variant_row_card.dart';
+import 'variant_row_labels.dart';
 import 'variant_sku_status_label.dart';
 class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
@@ -131,17 +132,17 @@ class _VariantsContentState extends State<_VariantsContent> {
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.chooseColor,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => _colorName(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_colorName(state, row)!, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => row.colorName(state) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(row.colorName(state)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.chooseSize,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => _sizeName(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_sizeName(state, row)!, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => row.sizeName(state) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(row.sizeName(state)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.chooseUnit,
                 priority: DataTableColumnPriority.secondary,
-                cellBuilder: (context, row) => _unitLabel(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_unitLabel(state, row)!, type: AppTextType.bodySmall),
+                cellBuilder: (context, row) => row.unitLabel(state) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(row.unitLabel(state)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
                 labelKey: ProductVariantsKeys.skuStatus,
@@ -177,7 +178,7 @@ class _VariantsContentState extends State<_VariantsContent> {
                   child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
                 ),
                 AppText.raw(
-                  '${_colorName(state, row) ?? ''} · ${_sizeName(state, row) ?? ''} · ${_unitLabel(state, row) ?? ''}',
+                  '${row.colorName(state) ?? ''} · ${row.sizeName(state) ?? ''} · ${row.unitLabel(state) ?? ''}',
                   type: AppTextType.bodySmall,
                 ),
                 AppText(
@@ -246,25 +247,5 @@ class _VariantsContentState extends State<_VariantsContent> {
     );
   }
 
-  String? _colorName(VariantsSectionState state, VariantDraft row) {
-    for (final color in state.colors) {
-      if (row.productColorId != null && color.id == row.productColorId) return color.name;
-      if (row.productColorTempId != null && color.tempId == row.productColorTempId) return color.name;
-    }
-    return null;
-  }
 
-  String? _unitLabel(VariantsSectionState state, VariantDraft row) {
-    for (final unit in state.units) {
-      if (row.unitId != null && unit.id == row.unitId) return unit.name;
-    }
-    return null;
-  }
-
-  String? _sizeName(VariantsSectionState state, VariantDraft row) {
-    for (final size in state.sizes) {
-      if (size.id == row.sizeId) return size.name;
-    }
-    return null;
-  }
 }
