@@ -1767,3 +1767,18 @@ The following behavior was confirmed from the deployed function definitions and 
 - Exchange-rate entry/display direction is expressed as 1 USD = N SYP (base currency first, quote amount second). Do not invert the displayed rate.
 
 This section records the confirmed function behavior supplied after direct Supabase verification; it does not claim that a migration or production write was performed by this change.
+
+
+## DEV-06 — تبويب تسعير المنتج (2026-12-12، pending)
+
+الملفات المعلقة: `pending_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. تُطبق بعد Migration 09 فقط؛ لم تُطبق على قاعدة البيانات.
+
+العقود الجديدة:
+- `public.get_product_pricing(p_product_id bigint, p_price_list_id bigint)` — صف لكل متغير؛ السعر اليدوي الحالي والمستقبلي، السعر الفعلي عبر `resolve_price`، والقاعدة الفائزة. يحول ERP15 إلى `NO_RATE` لكل متغير. أعمدة التكلفة والهامش NULL لمن لا يملك `costs.view`.
+- `public.set_variants_price(p_variant_ids bigint[], p_price_list_id bigint, p_amount numeric)` — يتطلب `pricing.manage`، قائمة فعالة، مبلغاً أكبر من صفر؛ عملة `price_lists.currency_id` هي العملة الوحيدة الممكنة. يحذف الأسعار المستقبلية ويغلق المفتوح ثم يدخل السعر الجديد، ذرياً.
+- `public.clear_variants_price(p_variant_ids bigint[], p_price_list_id bigint)` — يتطلب `pricing.manage`، يغلق المفتوح ويحذف المستقبل.
+- `public.preview_cost_change(p_variant_ids bigint[], p_new_cost numeric)` — يتطلب `costs.manage` ولا يكتب. يطابق تقريب `set_variant_cost` لكل فرع؛ `p_new_cost` بالعملة الأساسية.
+
+تبقى `set_model_price` و`set_model_cost` و`set_variant_cost` دون تعديل، لكنها ليست API التي تستخدمها طبقة تبويب المنتج الجديدة. إنشاء قاعدة بنطاق منتج واحد يتم عبر مسار CRUD الحالي مباشرةً على `price_rules.product_id`؛ لا حاجة إلى RPC جديدة.
+
+الحالة: كود SQL واختباراته ملفات pending فقط؛ لا دليل تطبيق أو اختبار JWT/REST فعلي حتى الآن.
