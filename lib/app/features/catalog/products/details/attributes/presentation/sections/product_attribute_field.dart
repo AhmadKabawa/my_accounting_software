@@ -31,7 +31,8 @@ class ProductAttributeField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool readOnly;
 
-  String get _label => definition.unitLabel == null || definition.unitLabel!.isEmpty
+  String get _label =>
+      definition.unitLabel == null || definition.unitLabel!.isEmpty
       ? definition.name
       : '${definition.name} (${definition.unitLabel})';
 
@@ -60,7 +61,7 @@ class ProductAttributeField extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppText.raw(definition.name, type: AppTextType.labelMedium),
+            AppText.raw(_label, type: AppTextType.labelMedium),
             SizedBox(height: context.ui.spacing.xs),
             CatalogEntityPickerCubitField<int>(
               key: ValueKey('attribute-option-set-${definition.optionSetId}'),
@@ -85,28 +86,23 @@ class ProductAttributeField extends StatelessWidget {
           ],
         );
       case 'date':
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppText.raw(definition.name, type: AppTextType.labelMedium),
-            SizedBox(height: context.ui.spacing.xs),
-            AppDatePickerField(
-              label: _AttributeLabel(_label),
-              value: DateOnly.fromApiString(
-                section.values[definition.id]?.toString(),
-              ),
-              enabled: enabled,
-              clearable: !definition.isRequired,
-              onChanged: (value) => section.update(
-                definition.id,
-                value == null ? null : DateOnly.toApiString(value),
-              ),
-            );
+        return AppDatePickerField(
+          label: _AttributeLabel(_label),
+          value: DateOnly.fromApiString(
+            section.values[definition.id]?.toString(),
+          ),
+          enabled: enabled,
+          clearable: !definition.isRequired,
+          onChanged: (value) => section.update(
+            definition.id,
+            value == null ? null : DateOnly.toApiString(value),
+          ),
+        );
       default:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppText.raw(definition.name, type: AppTextType.labelMedium),
+            AppText.raw(_label, type: AppTextType.labelMedium),
             SizedBox(height: context.ui.spacing.xs),
             AppTextField(
               controller: controller,
@@ -117,8 +113,6 @@ class ProductAttributeField extends StatelessWidget {
               hideLabel: true,
               keyboardType: definition.dataType == 'number'
                   ? const TextInputType.numberWithOptions(decimal: true)
-                  : definition.dataType == 'date'
-                  ? TextInputType.datetime
                   : TextInputType.text,
               inputFormatters: definition.dataType == 'number'
                   ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,-]'))]
@@ -149,7 +143,6 @@ class ProductAttributeField extends StatelessWidget {
     }
   }
 }
-
 
 class _AttributeLabel implements AppKey {
   const _AttributeLabel(this.value);
