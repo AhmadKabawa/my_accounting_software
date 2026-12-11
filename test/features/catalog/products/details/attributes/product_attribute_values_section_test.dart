@@ -8,6 +8,67 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
+  test('type-change impact count ignores option-set rows with colliding IDs', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'kind': 'attribute',
+          'item_id': 12,
+          'name': 'Fit',
+          'code': 'fit',
+          'data_type': 'text',
+          'is_required': false,
+        },
+        {
+          'kind': 'option_set',
+          'item_id': 11,
+          'name': 'Fabric choices',
+          'code': 'fabric_choices',
+          'data_type': 'text',
+          'is_required': true,
+          'option_set_id': 11,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+        {'kind': 'option_set', 'item_id': 11, 'display_value': 'not an attribute'},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, api: api);
+    await section.load(4);
+
+    api.responses['/rest/v1/v_product_type_attribute_defs'] = [
+      {
+        'kind': 'attribute',
+        'item_id': 12,
+        'name': 'Fit',
+        'code': 'fit',
+        'data_type': 'text',
+        'is_required': false,
+      },
+      {
+        'kind': 'option_set',
+        'item_id': 11,
+        'name': 'Fabric choices',
+        'code': 'fabric_choices',
+        'data_type': 'text',
+        'is_required': true,
+        'option_set_id': 11,
+      },
+    ];
+
+    expect(await section.countValuesRemovedByTypeChange(5), 1);
+    final definitionRequest = api.requests
+        .where((request) => request.path == '/rest/v1/v_product_type_attribute_defs')
+        .last;
+    expect(definitionRequest.query['select'], 'item_id,kind');
+    final valueRequest = api.requests
+        .where((request) => request.path == '/rest/v1/v_product_attributes')
+        .last;
+    expect(valueRequest.query['select'], 'item_id,kind');
+  });
+
+
   test(
     'separates option-set definitions from attributes even when IDs collide',
     () async {

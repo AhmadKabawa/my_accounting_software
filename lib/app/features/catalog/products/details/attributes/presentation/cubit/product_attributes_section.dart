@@ -246,7 +246,7 @@ class ProductAttributesSection extends ChangeNotifier
       api.get<List<int>>(
         const AppEndpoint('/rest/v1/v_product_type_attribute_defs'),
         queryParameters: {
-          'select': 'item_id',
+          'select': 'item_id,kind',
           'product_type_id': 'eq.$nextProductTypeId',
           'is_active': 'eq.true',
         },
@@ -263,10 +263,14 @@ class ProductAttributesSection extends ChangeNotifier
       api.get<List<int>>(
         const AppEndpoint('/rest/v1/v_product_attributes'),
         queryParameters: {
-          'select': 'item_id',
+          'select': 'item_id,kind',
           'product_id': 'eq.$productId',
         },
         fromJsonList: (rows) => rows
+            .where((row) {
+              final kind = (row as Map<String, dynamic>)['kind'];
+              return kind == null || kind == 'attribute';
+            })
             .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
             .where((id) => id > 0)
             .toList(growable: false),
