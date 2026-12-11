@@ -86,6 +86,7 @@ enum PricingKeys implements AppKey {
   example(ar: 'مثال توضيحي', en: 'Illustrative example'),
   exampleInput(ar: 'تكلفة 100', en: 'Cost 100'),
   liveResult(ar: 'سعر البيع: {value}', en: 'Selling price: {value}'),
+  duplicateList(ar: 'تكرار القائمة', en: 'Duplicate list'),
   duplicateRule(ar: 'تكرار', en: 'Duplicate'),
   deleteRule(ar: 'حذف', en: 'Delete'),
   confirmDelete(ar: 'هل تريد حذف قاعدة التسعير هذه؟', en: 'Delete this pricing rule?'),

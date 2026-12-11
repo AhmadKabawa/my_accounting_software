@@ -1722,7 +1722,7 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 
 ### 20.1 القوائم الافتراضية
 - `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. لا يوجد فهرس فريد جزئي موثق في هذا النموذج حتى هذا التحديث.
-- الملف `pending_migrations/08_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية.
+- الملف `pending_migrations/08_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية. كما يضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع إيقاف القائمة الافتراضية؛ القيد المرتبط يرفع 23503.
 - **Migration معلّق:** يجب تطبيقه والتحقق من بيانات البيئة المستهدفة قبل الدمج؛ لم يُطبّق على الإنتاج أو أي قاعدة في هذه المهمة.
 
 ### 20.2 قواعد التسعير
