@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_collapsibl
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
@@ -13,7 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
 
-class BarcodesBlockContent extends StatelessWidget {
+class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
     required this.section,
@@ -56,105 +57,191 @@ class BarcodesBlockContent extends StatelessWidget {
   final ValueChanged<int> onAdvancedVariantChanged;
 
   @override
+  State<BarcodesBlockContent> createState() => _BarcodesBlockContentState();
+}
+
+class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
+  late final TextEditingController _searchController;
+  bool _showMatrix = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool _matches(ProductBarcodeVariant variant, String query) {
+    if (query.isEmpty) return true;
+    final searchParts = <String>[
+      variant.sku,
+      variant.colorName ?? '',
+      variant.sizeName ?? '',
+      for (final entry in widget.section.entries)
+        if (entry.variantId == variant.id) entry.barcode,
+    ];
+    return searchParts.any(
+      (part) => part.toLowerCase().contains(query),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final section = widget.section;
     final activeVariants = section.activeVariants;
     final inactiveVariants = section.variants
         .where((variant) => !variant.isActive)
         .toList(growable: false);
+    final matrixAvailable = BarcodeMatrixBinding.supports(activeVariants);
+    final query = _searchController.text.trim().toLowerCase();
+    final listVariants = section.variants
+        .where((variant) => _matches(variant, query))
+        .toList(growable: false);
+
     return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (hasUnsavedVariants) ...[
-        const InlineBanner(
-          messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
-          variant: InlineBannerVariant.warning,
-        ),
-        SizedBox(height: context.ui.spacing.xs),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AppButton(
-            ProductPublishKeys.saveNow,
-            isLoading: isSaving,
-            onPressed: isSaving || onSave == null ? null : () => onSave!(),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.hasUnsavedVariants) ...[
+          const InlineBanner(
+            messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
+            variant: InlineBannerVariant.warning,
           ),
-        ),
+          SizedBox(height: context.ui.spacing.xs),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              ProductPublishKeys.saveNow,
+              isLoading: widget.isSaving,
+              onPressed: widget.isSaving || widget.onSave == null
+                  ? null
+                  : () => widget.onSave!(),
+            ),
+          ),
+        ],
+        if (!widget.readOnly) ...[
+          SizedBox(height: context.ui.spacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              ProductBarcodesKeys.generateInternalForEmptyVariants,
+              variant: AppButtonVariant.secondary,
+              onPressed: activeVariants.isEmpty
+                  ? null
+                  : widget.onGenerateInternalForEmpty,
+            ),
+          ),
+        ],
+        if (widget.bulkRequestedCount != null)
+          Padding(
+            padding: EdgeInsets.only(top: context.ui.spacing.xs),
+            child: AppText.raw(
+              widget.bulkRequestedCount == 0
+                  ? ProductBarcodesKeys.bulkNoEmptyVariants.tr(context: context)
+                  : ProductBarcodesKeys.bulkInternalRequested.tr(
+                      context: context,
+                      namedArgs: {
+                        'count': widget.bulkRequestedCount.toString(),
+                      },
+                    ),
+              type: AppTextType.bodySmall,
+            ),
+          ),
+        if (matrixAvailable) ...[
+          SizedBox(height: context.ui.spacing.sm),
+          AppChipSelect<bool>(
+            multiple: false,
+            options: [
+              AppChipOption(
+                value: true,
+                label: ProductBarcodesKeys.matrixView.tr(context: context),
+              ),
+              AppChipOption(
+                value: false,
+                label: ProductBarcodesKeys.listView.tr(context: context),
+              ),
+            ],
+            selected: {_showMatrix},
+            onChanged: (value) {
+              if (value.isNotEmpty) setState(() => _showMatrix = value.first);
+            },
+          ),
+        ],
+        if (matrixAvailable && _showMatrix) ...[
+          SizedBox(height: context.ui.spacing.sm),
+          BarcodeMatrixPanel(
+            section: section,
+            readOnly: widget.readOnly,
+            noColorLabel: ProductBarcodesKeys.noColorAxis.tr(context: context),
+            noSizeLabel: ProductBarcodesKeys.noSizeAxis.tr(context: context),
+          ),
+          SizedBox(height: context.ui.spacing.md),
+          _advanced(context),
+          for (final variant in inactiveVariants)
+            _card(variant, readOnly: true),
+        ] else ...[
+          SizedBox(height: context.ui.spacing.sm),
+          AppTextField(
+            controller: _searchController,
+            labelKey: ProductBarcodesKeys.searchVariants,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (listVariants.isEmpty)
+            const AppText(ProductBarcodesKeys.noSearchResults)
+          else
+            for (final variant in listVariants)
+              _card(
+                variant,
+                readOnly: widget.readOnly || !variant.isActive,
+              ),
+        ],
       ],
-      if (!readOnly) ...[
-        SizedBox(height: context.ui.spacing.sm),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AppButton(
-            ProductBarcodesKeys.generateInternalForEmptyVariants,
-            variant: AppButtonVariant.secondary,
-            onPressed: activeVariants.isEmpty ? null : onGenerateInternalForEmpty,
-          ),
-        ),
-      ],
-      if (bulkRequestedCount != null)
-        Padding(
-          padding: EdgeInsets.only(top: context.ui.spacing.xs),
-          child: AppText.raw(
-            bulkRequestedCount == 0
-                ? ProductBarcodesKeys.bulkNoEmptyVariants.tr(context: context)
-                : ProductBarcodesKeys.bulkInternalRequested.tr(
-                    context: context,
-                    namedArgs: {'count': bulkRequestedCount.toString()},
-                  ),
-            type: AppTextType.bodySmall,
-          ),
-        ),
-      if (BarcodeMatrixBinding.supports(activeVariants)) ...[
-        BarcodeMatrixPanel(
-          section: section,
-          readOnly: readOnly,
-          noColorLabel: ProductBarcodesKeys.noColorAxis.tr(context: context),
-          noSizeLabel: ProductBarcodesKeys.noSizeAxis.tr(context: context),
-        ),
-        SizedBox(height: context.ui.spacing.md),
-        _advanced(context),
-        for (final variant in inactiveVariants) _card(variant, readOnly: true),
-      ] else
-        for (final variant in section.variants)
-          _card(variant, readOnly: readOnly || !variant.isActive),
-    ],
-  );
+    );
   }
 
-  Widget _card(ProductBarcodeVariant variant, {bool? readOnly}) => BarcodeVariantCard(
-    section: section,
-    variant: variant,
-    readOnly: readOnly ?? this.readOnly,
-    controller: controllerFor(variant.id),
-    barcodeType: barcodeTypeFor(variant.id),
-    isManualType: isManualType(variant.id),
-    barcodeTypes: barcodeTypes,
-    onBarcodeTypeChanged: onBarcodeTypeChanged(variant.id),
-    onBarcodeChanged: onBarcodeChanged(variant.id),
-    onAddFactory: onAddFactory(variant.id),
-    onGenerateInternal: onGenerateInternal(variant.id),
-    errorKey: errorsByVariant[variant.id],
-  );
+  Widget _card(ProductBarcodeVariant variant, {bool? readOnly}) =>
+      BarcodeVariantCard(
+        section: widget.section,
+        variant: variant,
+        readOnly: readOnly ?? widget.readOnly,
+        controller: widget.controllerFor(variant.id),
+        barcodeType: widget.barcodeTypeFor(variant.id),
+        isManualType: widget.isManualType(variant.id),
+        barcodeTypes: widget.barcodeTypes,
+        onBarcodeTypeChanged: widget.onBarcodeTypeChanged(variant.id),
+        onBarcodeChanged: widget.onBarcodeChanged(variant.id),
+        onAddFactory: widget.onAddFactory(variant.id),
+        onGenerateInternal: widget.onGenerateInternal(variant.id),
+        errorKey: widget.errorsByVariant[variant.id],
+      );
 
   Widget _advanced(BuildContext context) {
-    final selected = section.activeVariants.firstWhere(
-      (variant) => variant.id == advancedVariantId,
-      orElse: () => section.activeVariants.first,
+    final activeVariants = widget.section.activeVariants;
+    final selected = activeVariants.firstWhere(
+      (variant) => variant.id == widget.advancedVariantId,
+      orElse: () => activeVariants.first,
     );
     return AppCollapsible(
       header: const AppText(ProductBarcodesKeys.manageUnitBarcodes),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (section.activeVariants.length > 1)
+          if (activeVariants.length > 1)
             AppChipSelect<int>(
               multiple: false,
               options: [
-                for (final variant in section.activeVariants)
+                for (final variant in activeVariants)
                   AppChipOption(value: variant.id, label: variant.sku),
               ],
               selected: {selected.id},
               onChanged: (value) {
-                if (value.isNotEmpty) onAdvancedVariantChanged(value.first);
+                if (value.isNotEmpty) {
+                  widget.onAdvancedVariantChanged(value.first);
+                }
               },
             ),
           SizedBox(height: context.ui.spacing.sm),
