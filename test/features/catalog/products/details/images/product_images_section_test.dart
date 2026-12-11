@@ -2,6 +2,9 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/data/datasources/product_images_remote_data_source_impl.dart';
+import 'package:accounting_software/app/features/catalog/products/details/images/data/repositories/product_images_repository_impl.dart';
+
 import 'package:accounting_software/app/core/foundation/image/image_upload.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/cubit/product_images_section.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
@@ -39,7 +42,7 @@ void main() {
       final cleanup = ImageTestCleanup();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: cleanup,
         random: Random(4),
       );
@@ -68,7 +71,7 @@ void main() {
     test('B-57 failure leaves the same pending path and dirty payload for retry', () async {
       final section = ProductImagesSection(
         productId: 7,
-        api: ImageTestApi(),
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(ImageTestApi())),
         cleanup: ImageTestCleanup(),
         random: Random(5),
       );
@@ -90,7 +93,7 @@ void main() {
     test('successful B-57 maps the image ID and clears pending uploads', () async {
       final section = ProductImagesSection(
         productId: 7,
-        api: ImageTestApi(),
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(ImageTestApi())),
         cleanup: ImageTestCleanup(),
         random: Random(6),
       );
@@ -126,7 +129,7 @@ void main() {
         ];
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: ImageTestCleanup(),
       );
       await section.load();
@@ -161,7 +164,7 @@ void main() {
         ];
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: ImageTestCleanup(),
       );
       await section.load();
@@ -187,7 +190,7 @@ void main() {
       final cleanup = ImageTestCleanup();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: cleanup,
         random: Random(7),
       );
@@ -210,7 +213,7 @@ void main() {
       final cleanup = ImageTestCleanup();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: cleanup,
         random: Random(8),
       );
@@ -232,7 +235,7 @@ void main() {
       final cleanup = ImageTestCleanup();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: cleanup,
         random: Random(10),
       );
@@ -255,7 +258,7 @@ void main() {
       final api = ImageTestApi();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: ImageTestCleanup(),
         random: Random(11),
       );
@@ -280,7 +283,7 @@ void main() {
       final cleanup = ImageTestCleanup();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: cleanup,
         random: Random(12),
       );
@@ -302,7 +305,7 @@ void main() {
       final cleanup = ImageTestCleanup();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: cleanup,
         random: Random(13),
       );
@@ -327,7 +330,7 @@ void main() {
       final api = ImageTestApi();
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: ImageTestCleanup(),
       );
       await section.load();
@@ -353,7 +356,7 @@ void main() {
       final api = ImageTestApi()..failUploads = true;
       final section = ProductImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: ImageTestCleanup(),
       );
       await section.load();
@@ -371,7 +374,7 @@ void main() {
       final api = ImageTestApi();
       final section = ProductColorImagesSection(
         productId: 7,
-        api: api,
+        repository: ProductImagesRepositoryImpl(ProductImagesRemoteDataSourceImpl(api)),
         cleanup: ImageTestCleanup(),
         random: Random(9),
       );
