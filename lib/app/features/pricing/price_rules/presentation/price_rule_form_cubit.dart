@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart' show ValidationFailure;
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_draft_validator.dart';
 import 'package:accounting_software/app/core/presentation/state_management/base_cubit.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
@@ -23,6 +25,12 @@ class PriceRuleFormCubit extends BaseCubit<PriceRuleFormStatus, PriceRuleFormEff
 
   Future<void> save({int? id, required PriceRuleDraft draft}) async {
     if (state == PriceRuleFormStatus.saving || isClosed) return;
+    final errors = PricingDraftValidator.priceRule(draft);
+    if (errors.isNotEmpty) {
+      final first = errors.entries.first;
+      emitEffect(PriceRuleSaveFailedEffect(ValidationFailure(messageKey: first.value), first.key));
+      return;
+    }
     emit(PriceRuleFormStatus.saving);
     final result = await _repository.savePriceRule(id: id, draft: draft);
     if (isClosed) return;
