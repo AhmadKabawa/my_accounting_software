@@ -20,7 +20,7 @@ Future<int?> showPriceRuleEditor(BuildContext context, {PriceRule? item, bool du
     (_) => MultiBlocProvider(
       providers: [BlocProvider(create: (_) => sl<PriceRuleFormCubit>())],
       child: PriceRuleEditorDialog(item: duplicate ? null : item, seed: duplicate ? item : null,
-        duplicate: duplicate, lookups: lookups),
+        duplicate: duplicate, lookups: lookups, repository: repository),
     ),
   );
 }

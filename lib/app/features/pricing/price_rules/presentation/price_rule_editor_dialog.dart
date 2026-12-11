@@ -18,11 +18,12 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PriceRuleEditorDialog extends StatefulWidget {
-  const PriceRuleEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.lookups});
+  const PriceRuleEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.lookups, required this.repository});
   final PriceRule? item;
   final PriceRule? seed;
   final bool duplicate;
   final Map<String, List<PricingLookupOption>> lookups;
+  final PricingRepository repository;
   @override
   State<PriceRuleEditorDialog> createState() => _PriceRuleEditorDialogState();
 }
@@ -37,6 +38,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   late bool _active;
   final Map<String, String> _errors = {};
   bool _conflictWarning = false;
+  bool _conflictAcknowledged = false;
   CrudEditorScope? _currentScope;
 
   PriceRule? get _source => widget.item ?? widget.seed;
@@ -92,7 +94,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _categoryId = _scope == PricingScopeType.category ? id : null;
       _brandId = _scope == PricingScopeType.brand ? id : null;
       _productId = _scope == PricingScopeType.product ? id : null;
-      _errors.remove('scope'); _conflictWarning = false;
+      _errors.remove('scope'); _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
 
@@ -105,7 +107,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _priceListId = s?.priceListId; _currencyId = s?.targetCurrencyId;
       _method = s?.calculationMethod ?? 'markup';
       _costBasis = s?.costBasis ?? 'last_purchase'; _active = s?.isActive ?? true;
-      _errors.clear(); _conflictWarning = false;
+      _errors.clear(); _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
 
@@ -129,6 +131,18 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       productTypeId: _productTypeId, categoryId: _categoryId, brandId: _brandId, productId: _productId,
       priceListId: _priceListId, targetCurrencyId: _currencyId,
     );
+    if (!_conflictAcknowledged) {
+      final conflict = await widget.repository.hasActiveRuleConflict(excludingId: widget.item?.id, draft: draft);
+      final hasConflict = conflict.fold((_) => null, (value) => value);
+      if (hasConflict == null) {
+        setState(() => _errors['priority'] = PricingKeys.conflictCheckFailed.tr(context: context));
+        return;
+      }
+      if (hasConflict) {
+        setState(() { _conflictWarning = true; _conflictAcknowledged = true; });
+        return;
+      }
+    }
     await context.read<PriceRuleFormCubit>().save(id: widget.item?.id, draft: draft);
   }
 
@@ -160,9 +174,9 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       ], currentIndex: _step, onStepTap: (v) => setState(() => _step = v)),
       if (_step == 0) ...[
         AppTextField(controller: _fields['name'], labelKey: PricingKeys.name,
-          validator: (v) => AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 150})),
+          validator: (v) => _errors['name'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 150})),
         AppTextField(controller: _fields['code'], labelKey: PricingKeys.code, textDirection: TextDirection.ltr,
-          validator: (v) => AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
+          validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
         AppSwitch(value: _active, labelKey: PricingKeys.isActive, onChanged: (v) => setState(() => _active = v)),
       ] else if (_step == 1) ...[
         SearchableDropdown<String>(options: const ['markup','margin'], labelKey: PricingKeys.calculationMethod,
@@ -198,13 +212,14 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         ],
         AppEntityPicker<int>(label: PricingKeys.priceList.tr(context: context),
           options: _options('price_lists'), selected: _priceListId == null ? const [] : [_priceListId!],
-          onChanged: (values) => setState(() { _priceListId = values.isEmpty ? null : values.first; _conflictWarning = false; })),
+          onChanged: (values) => setState(() { _priceListId = values.isEmpty ? null : values.first; _conflictWarning = false; _conflictAcknowledged = false; })),
         if (_priceListId == null)
           AppEntityPicker<int>(label: PricingKeys.targetCurrency.tr(context: context),
             options: _options('currencies'), selected: _currencyId == null ? const [] : [_currencyId!],
             onChanged: (values) => setState(() => _currencyId = values.isEmpty ? null : values.first)),
         AppTextField(controller: _fields['priority'], labelKey: PricingKeys.priority,
           keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: (_) { _conflictAcknowledged = false; _conflictWarning = false; },
           validator: (v) => int.tryParse(v?.trim() ?? '') == null ? PricingKeys.invalidPriority.tr(context: context) : null),
         if (_errors['scope'] != null) AppText.raw(_errors['scope']!),
         if (_conflictWarning) const AppText(PricingKeys.conflictWarning),
