@@ -1,9 +1,8 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/core/localization/keys/nav_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
@@ -14,7 +13,6 @@ import 'package:accounting_software/app/features/pricing/price_lists/presentatio
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_list_effect.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_lists_data_section.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/presentation/price_list_editor_launcher.dart';
-import 'package:accounting_software/app/features/pricing/presentation/routing/pricing_routes.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 CrudListConfig<PriceList, PriceListQuery, PriceListListCubit, PriceListMutatedEffect>
@@ -45,7 +43,7 @@ get priceListsListConfig => CrudListConfig(
       options: const [PriceListTypeFilter.retail, PriceListTypeFilter.wholesale, PriceListTypeFilter.special],
       labelKey: PricingKeys.type, value: slot.state.query.type == PriceListTypeFilter.all ? null : slot.state.query.type,
       allOptionLabel: PricingKeys.allTypes, mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => _typeLabel(v), onChanged: (v) => slot.cubit.setType(v ?? PriceListTypeFilter.all)),
+      optionLabel: (v) => _typeLabel(v).tr(context: slot.context), onChanged: (v) => slot.cubit.setType(v ?? PriceListTypeFilter.all)),
     SearchableDropdown<PriceListStatusFilter>(
       options: const [PriceListStatusFilter.active, PriceListStatusFilter.inactive],
       labelKey: PricingKeys.status, value: slot.state.query.status == PriceListStatusFilter.all ? null : slot.state.query.status,
@@ -60,7 +58,6 @@ get priceListsListConfig => CrudListConfig(
     if (slot.state.query.status != PriceListStatusFilter.all) FilterBarFilter(id: 'status', label: PricingKeys.status, value: (slot.state.query.status == PriceListStatusFilter.active ? PricingKeys.active : PricingKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(PriceListStatusFilter.all)),
   ],
   breadcrumb: (context) => AppBreadcrumb(items: [
-    AppBreadcrumbItem(label: NavKeys.home, onTap: () => context.go('/')),
     const AppBreadcrumbItem(label: PricingKeys.titleLists),
   ]),
   flows: CrudFlowsConfig<PriceList, PriceListListCubit>(

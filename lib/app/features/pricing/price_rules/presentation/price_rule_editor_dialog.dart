@@ -37,6 +37,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   late bool _active;
   final Map<String, String> _errors = {};
   bool _conflictWarning = false;
+  CrudEditorScope? _currentScope;
 
   PriceRule? get _source => widget.item ?? widget.seed;
   int? get _targetId => switch (_scope) {
@@ -136,9 +137,6 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       AppEntityOption(value: item.id, label: item.label, code: item.code, isActive: item.isActive),
   ];
 
-  String _lookupName(String key, int? id) =>
-    (widget.lookups[key] ?? []).where((x) => x.id == id).map((x) => x.label).firstOrNull ?? '';
-
   @override
   Widget build(BuildContext context) => CrudEditorDialog<PriceRuleFormCubit, PriceRuleFormStatus, PriceRuleFormEffect>(
     cubit: context.read<PriceRuleFormCubit>(), fields: _fields,
@@ -152,14 +150,11 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       PriceRuleSaveFailedEffect(:final failure) => CrudEditorFailure(failure.messageKey),
     },
     onFailure: (e) { if (e is PriceRuleSaveFailedEffect && e.field != null) setState(() => _errors[e.field!] = e.failure.messageKey.tr(context: context)); },
-    onSave: () => _save(CrudEditorScope(
-      formKey: GlobalKey<FormState>(), fields: _fields, busy: false,
-      clearFailure: () {}, changed: () {},
-    )),
+    onSave: () => _save(_currentScope!),
     extraDirty: _extraDirty,
     onReset: _resetExtra,
     saveLabelBuilder: () => _step == 2 ? PricingKeys.save : PricingKeys.next,
-    builder: (context, scope) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    builder: (context, scope) { _currentScope = scope; return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       AppStepper(steps: const [
         AppStep(label: PricingKeys.basic), AppStep(label: PricingKeys.calculation), AppStep(label: PricingKeys.application),
       ], currentIndex: _step, onStepTap: (v) => setState(() => _step = v)),
@@ -215,8 +210,8 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
         if (_conflictWarning) const AppText(PricingKeys.conflictWarning),
       ],
       if (_step > 0) Align(alignment: AlignmentDirectional.centerStart,
-        child: AppButton(PricingKeys.back, onPressed: () => setState(() => _step--), variant: AppButtonVariant.outline)),
-    ]),
+        child: AppButton(PricingKeys.back, onPressed: () => setState(() => _step--), variant: AppButtonVariant.outlined)),
+    ]); },
   );
 
   Widget _preview(BuildContext context) {

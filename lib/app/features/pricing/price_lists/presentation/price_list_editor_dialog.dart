@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
@@ -74,7 +75,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
       PriceListSavedEffect() => const CrudEditorSuccess(),
       PriceListSaveFailedEffect(:final failure) => CrudEditorFailure(failure.messageKey),
     },
-    onFailure: (e) { if (e is PriceListSaveFailedEffect && e.field != null) setState(() => _errors[e.field!] = e.failure.messageKey.tr()); },
+    onFailure: (e) { if (e is PriceListSaveFailedEffect && e.field != null) setState(() => _errors[e.field!] = e.failure.messageKey.tr(context: context)); },
     onSave: _save,
     extraDirty: _extraDirty,
     onReset: () => setState(() { _currencyId = _initialCurrencyId; _type = _initialType; _active = _initialActive; _errors.clear(); }),
