@@ -1,0 +1,138 @@
+-- Rollback-only regression checks for 10_pricing_product_tab.sql.
+-- Run on an isolated database after applying migration 09 then migration 10.
+-- Uses existing catalog fixtures; all writes are rolled back.
+begin;
+
+do $test$
+declare
+  v_list bigint;
+  v_currency bigint;
+  v_variant bigint;
+  v_variant_stock bigint;
+  v_variant_empty bigint;
+  v_future_count integer;
+  v_closed integer;
+  v_deleted integer;
+  v_updated integer;
+  v_zero_rejected boolean := false;
+  v_price numeric;
+  v_qty numeric;
+  v_old numeric;
+  v_new numeric;
+  v_delta numeric;
+  v_has_cost_guard boolean;
+  v_has_no_rate_handler boolean;
+  v_has_product_scope_path boolean;
+begin
+  select id, currency_id into v_list, v_currency
+    from public.price_lists where is_active order by id limit 1;
+  if v_list is null then raise exception 'Test requires an active price list'; end if;
+
+  select v.id into v_variant
+    from public.product_variants v
+   where exists (select 1 from public.products p where p.id=v.product_id)
+   order by v.id limit 1;
+  if v_variant is null then raise exception 'Test requires at least one product variant'; end if;
+
+  -- T1/T2: future price is removed, open manual price is closed, and new
+  -- positive price uses the price-list currency without a currency argument.
+  delete from public.variant_prices
+   where variant_id=v_variant and price_list_id=v_list and valid_from > now();
+  insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
+  values(v_variant,v_list,v_currency,999,now()+interval '1 day');
+
+  select updated_count, deleted_future_count
+    into v_updated, v_deleted
+    from public.set_variants_price(array[v_variant],v_list,123.45);
+  if v_updated <> 1 or v_deleted < 1 then
+    raise exception 'Bulk price counts mismatch: updated %, future deleted %',v_updated,v_deleted;
+  end if;
+  if exists(select 1 from public.variant_prices
+    where variant_id=v_variant and price_list_id=v_list and valid_from > now()) then
+    raise exception 'Future price was not deleted';
+  end if;
+  if not exists(select 1 from public.variant_prices
+    where variant_id=v_variant and price_list_id=v_list and currency_id=v_currency
+      and amount=123.45 and valid_from <= now() and valid_to is null) then
+    raise exception 'New manual price was not inserted in price-list currency';
+  end if;
+
+  -- T3: zero is rejected explicitly.
+  begin
+    perform * from public.set_variants_price(array[v_variant],v_list,0);
+  exception when sqlstate 'ERP22' then
+    v_zero_rejected := true;
+  end;
+  if not v_zero_rejected then raise exception 'Zero price was not rejected'; end if;
+
+  -- T4: clear returns the variant to automatic resolution.
+  select closed_count, deleted_future_count
+    into v_closed, v_deleted
+    from public.clear_variants_price(array[v_variant],v_list);
+  if v_closed < 1 then raise exception 'Clear did not close the open manual price'; end if;
+  if exists(select 1 from public.variant_prices
+    where variant_id=v_variant and price_list_id=v_list
+      and valid_from > now()) then
+    raise exception 'Clear did not remove future prices';
+  end if;
+
+  -- T5: preview covers a stocked variant and an unstocked variant.
+  select b.variant_id into v_variant_stock
+    from public.inventory_balances b
+   where b.quantity_on_hand > 0
+   group by b.variant_id order by b.variant_id limit 1;
+  select v.id into v_variant_empty
+    from public.product_variants v
+   where not exists(select 1 from public.inventory_balances b
+                     where b.variant_id=v.id and b.quantity_on_hand > 0)
+   order by v.id limit 1;
+  if v_variant_stock is not null then
+    select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
+      into v_qty,v_old,v_new,v_delta
+      from public.preview_cost_change(array[v_variant_stock],321.12345);
+    if v_qty <= 0 or v_new <> round(321.12345,4) then
+      raise exception 'Stocked preview returned incorrect quantity or new average';
+    end if;
+  end if;
+  if v_variant_empty is not null then
+    select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
+      into v_qty,v_old,v_new,v_delta
+      from public.preview_cost_change(array[v_variant_empty],321.12345);
+    if v_qty <> 0 or v_new <> round(321.12345,4) then
+      raise exception 'No-stock preview returned incorrect quantity or new average';
+    end if;
+  end if;
+
+  -- T6/T7: non-manager cost hiding and row-local NO_RATE behavior are
+  -- guarded in the function body; JWT role tests remain a deployment gate.
+  select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
+         ilike '%erp.has_permission(''costs.view'')%'
+    into v_has_cost_guard;
+  if not v_has_cost_guard then raise exception 'Missing costs.view masking guard'; end if;
+
+  select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
+         ilike '%sqlstate ''ERP15''%'
+    into v_has_no_rate_handler;
+  if not v_has_no_rate_handler then raise exception 'Missing per-variant NO_RATE handler'; end if;
+
+  -- T8: the existing price_rules table write path accepts product_id directly;
+  -- no additional RPC is needed for a single-product scope.
+  select exists (
+    select 1 from information_schema.columns
+     where table_schema='public' and table_name='price_rules'
+       and column_name='product_id'
+  ) into v_has_product_scope_path;
+  if not v_has_product_scope_path then raise exception 'price_rules.product_id scope is missing'; end if;
+
+  -- T9: write RPCs are authenticated-only (service_role is retained for jobs).
+  if has_function_privilege('anon','public.set_variants_price(bigint[],bigint,numeric)','EXECUTE')
+     or has_function_privilege('anon','public.clear_variants_price(bigint[],bigint)','EXECUTE') then
+    raise exception 'Anonymous EXECUTE grant must be absent';
+  end if;
+  if not has_function_privilege('authenticated','public.set_variants_price(bigint[],bigint,numeric)','EXECUTE') then
+    raise exception 'authenticated must be able to invoke set_variants_price';
+  end if;
+end
+$test$;
+
+rollback;
