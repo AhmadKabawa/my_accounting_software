@@ -35,7 +35,7 @@ void main() {
         CatalogLookupKind.seasons => 'id,name,code,season_type',
         CatalogLookupKind.collections => 'id,name,code',
         CatalogLookupKind.sports => 'id,name,code,sort_order',
-        CatalogLookupKind.tags => 'id,name,code',
+        CatalogLookupKind.tags => 'id,name,slug',
         CatalogLookupKind.materials => 'id,name,code,material_type',
         CatalogLookupKind.fabricTypes => 'id,name,code,fabric_category',
         CatalogLookupKind.careInstructions =>
@@ -109,7 +109,8 @@ void main() {
       final item = (result as ApiSuccess<List<CatalogLookup>>).data.single;
       final expectedCode = switch (kind) {
         CatalogLookupKind.brands ||
-        CatalogLookupKind.categories => 'example-slug',
+        CatalogLookupKind.categories ||
+        CatalogLookupKind.tags => 'example-slug',
         CatalogLookupKind.units => 'ea',
         _ => 'EX',
       };
