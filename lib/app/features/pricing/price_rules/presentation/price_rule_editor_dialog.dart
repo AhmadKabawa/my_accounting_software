@@ -95,8 +95,52 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _errors.remove('scope'); _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
-  void _clearExtra() {
-    setState(() { _step = 0; _scope = PricingScopeType.all; _productTypeId = null; _categoryId = null; _brandId = null; _productId = null; _priceListId = null; _method = 'markup'; _costBasis = 'last_purchase'; _active = true; _errors.clear(); _conflictWarning = false; _conflictAcknowledged = false; });
+  VoidCallback? _clearExtra() {
+    final step = _step;
+    final scope = _scope;
+    final productTypeId = _productTypeId;
+    final categoryId = _categoryId;
+    final brandId = _brandId;
+    final productId = _productId;
+    final priceListId = _priceListId;
+    final method = _method;
+    final costBasis = _costBasis;
+    final active = _active;
+    final errors = Map<String, String>.from(_errors);
+    final conflictWarning = _conflictWarning;
+    final conflictAcknowledged = _conflictAcknowledged;
+    setState(() {
+      _step = 0;
+      _scope = PricingScopeType.all;
+      _productTypeId = null;
+      _categoryId = null;
+      _brandId = null;
+      _productId = null;
+      _priceListId = null;
+      _method = 'markup';
+      _costBasis = 'last_purchase';
+      _active = true;
+      _errors.clear();
+      _conflictWarning = false;
+      _conflictAcknowledged = false;
+    });
+    return () => setState(() {
+      _step = step;
+      _scope = scope;
+      _productTypeId = productTypeId;
+      _categoryId = categoryId;
+      _brandId = brandId;
+      _productId = productId;
+      _priceListId = priceListId;
+      _method = method;
+      _costBasis = costBasis;
+      _active = active;
+      _errors
+        ..clear()
+        ..addAll(errors);
+      _conflictWarning = conflictWarning;
+      _conflictAcknowledged = conflictAcknowledged;
+    });
   }
   void _resetExtra() {
     final s = _source;
