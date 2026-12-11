@@ -1,0 +1,72 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/domain/access_repository.dart';
+import 'package:accounting_software/app/core/access/domain/get_my_access_usecase.dart';
+import 'package:accounting_software/app/core/access/models/access_snapshot.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/network/api_client_interface.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
+import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/usecase/get_currencies_use_case.dart';
+import 'package:accounting_software/app/features/finance/currencies/domain/usecase/set_currency_active_use_case.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/country_picker_cubit.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/cubit/currencies_list_cubit.dart';
+import 'package:accounting_software/app/features/finance/currencies/presentation/pages/currencies/currencies_screen.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/get_exchange_rates_use_case.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/get_latest_approved_exchange_rates_use_case.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/usecase/set_exchange_rate_approval_use_case.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rates_list_cubit.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/latest_rates_cubit.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/presentation/pages/exchange_rates/exchange_rates_screen.dart';
+import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
+import '../support/fake_finance_repositories.dart';
+import '../../../helpers/localized_app.dart';
+import '../../../helpers/memory_storage.dart';
+import '../../../helpers/screen_matrix.dart';
+
+class _NoopAccessRepository implements AccessRepository {
+ @override Future<Either<Failure,AccessSnapshot>> getMyAccess() async=>const Right(AccessSnapshot(userId:'test-user',username:'test',email:null,isSuperAdmin:false,roles:[],permissions:{},branches:[],warehouses:[],posTerminals:[]));
+}
+class _NoopApiClient implements IApiClient {
+ @override dynamic noSuchMethod(Invocation invocation)=>super.noSuchMethod(invocation);
+}
+class _StaticCountryPickerCubit extends CountryPickerCubit {
+ _StaticCountryPickerCubit():super(_NoopApiClient());
+ @override Future<void> search(String query) async {}
+}
+class _StaticCurrencyOptionsCubit extends CurrencyOptionsCubit {
+ _StaticCurrencyOptionsCubit():super(_NoopApiClient());
+ @override Future<void> load() async {}
+}
+void main(){
+ setUpAll(()=>useTranslations(const Locale('en')));
+ for(final width in [360.0,600.0,900.0,1200.0]){
+  for(final direction in [TextDirection.rtl,TextDirection.ltr]){
+   testWidgets('currencies screen renders at $width / $direction', (tester) async {
+    final repo=FakeCurrencyRepository();
+    sl.registerFactory<FlashMessages>(FlashMessages.new);
+    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage:MemoryStorage()));
+    sl.registerFactory<CountryPickerCubit>(_StaticCountryPickerCubit.new);
+    sl.registerFactory<CurrenciesListCubit>(()=>CurrenciesListCubit(getCurrencies:GetCurrenciesUseCase(repo),setCurrencyActive:SetCurrencyActiveUseCase(repo),flashMessages:sl()));
+    addTearDown(()=>sl.reset());
+    await pumpScreenMatrix(tester,width:width,direction:direction,dark:false,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:CurrenciesScreen())));
+    expect(find.byType(CurrenciesScreen),findsOneWidget);expect(tester.takeException(),isNull);
+   });
+   testWidgets('exchange-rates screen renders at $width / $direction',(tester) async {
+    final repo=FakeExchangeRatesRepository();
+    sl.registerFactory<FlashMessages>(FlashMessages.new);
+    sl.registerSingleton<AppSettingsManager>(AppSettingsManager(storage:MemoryStorage()));
+    sl.registerFactory<CurrencyOptionsCubit>(_StaticCurrencyOptionsCubit.new);
+    sl.registerFactory<LatestRatesCubit>(()=>LatestRatesCubit(GetLatestApprovedExchangeRatesUseCase(repo)));
+    sl.registerFactory<ExchangeRatesListCubit>(()=>ExchangeRatesListCubit(getRates:GetExchangeRatesUseCase(repo),setApproval:SetExchangeRateApprovalUseCase(repo),flashMessages:sl()));
+    addTearDown(()=>sl.reset());
+    await pumpScreenMatrix(tester,width:width,direction:direction,dark:false,home:BlocProvider<AccessCubit>(create:(_)=>AccessCubit(getMyAccess:GetMyAccessUseCase(_NoopAccessRepository()))..load(),child:const Scaffold(body:ExchangeRatesScreen())));
+    expect(find.byType(ExchangeRatesScreen),findsOneWidget);expect(tester.takeException(),isNull);
+   });
+  }
+ }
+}
