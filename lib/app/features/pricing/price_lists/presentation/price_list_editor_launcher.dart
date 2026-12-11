@@ -17,6 +17,7 @@ Future<int?> showPriceListEditor(BuildContext context, {PriceList? item, bool du
   }
   final editable = item == null || duplicate ? true :
     (await repository.canChangePriceListCurrency(item.id)).fold((_) => false, (can) => can);
+  if (!context.mounted) return null;
   return showAppFormDialog<int>(
     context,
     (_) => MultiBlocProvider(
