@@ -8,6 +8,7 @@ on:
       - vscode
       - 'feat/**'
       - 'codex/**'
+      - 'fix/**'
   pull_request:
   schedule:
     - cron: '0 2 * * *'

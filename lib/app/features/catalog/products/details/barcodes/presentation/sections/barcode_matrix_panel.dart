@@ -62,19 +62,61 @@ class _BarcodeMatrixPanelState extends State<BarcodeMatrixPanel> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppText(ProductBarcodesKeys.matrixHelp, type: AppTextType.bodySmall),
-      SizedBox(height: context.ui.spacing.sm),
-      IgnorePointer(
-        ignoring: widget.readOnly,
-        child: AppMatrixEditor(
-          controller: _binding.controller,
-          rowHeaderBuilder: (context, item) => AppText.raw(item.label),
-          columnHeaderBuilder: (context, item) => AppText.raw(item.label),
+  Widget build(BuildContext context) {
+    final longPrimaryValues = widget.section.variants
+        .map((variant) => (
+              variant: variant,
+              entry: widget.section.primaryOf(variant.id),
+            ))
+        .where(
+          (item) =>
+              item.entry != null &&
+              !item.entry!.generateInternal &&
+              item.entry!.barcode.length > 12,
+        )
+        .toList(growable: false);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppText(ProductBarcodesKeys.matrixHelp, type: AppTextType.bodySmall),
+        SizedBox(height: context.ui.spacing.sm),
+        IgnorePointer(
+          ignoring: widget.readOnly,
+          child: AppMatrixEditor(
+            controller: _binding.controller,
+            rowHeaderBuilder: (context, item) => AppText.raw(item.label),
+            columnHeaderBuilder: (context, item) => AppText.raw(item.label),
+          ),
         ),
-      ),
-    ],
-  );
+        if (longPrimaryValues.isNotEmpty) ...[
+          SizedBox(height: context.ui.spacing.md),
+          AppText(
+            ProductBarcodesKeys.matrixFullValues,
+            type: AppTextType.titleSmall,
+          ),
+          SizedBox(height: context.ui.spacing.xs),
+          for (final item in longPrimaryValues)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
+              child: Wrap(
+                spacing: context.ui.spacing.sm,
+                runSpacing: context.ui.spacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  AppText.raw(item.variant.sku, type: AppTextType.labelSmall),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: AppText.raw(
+                      item.entry!.barcode,
+                      type: AppTextType.codeMono,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
 }

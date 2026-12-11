@@ -75,6 +75,7 @@ class ProductDetailsPageContent extends StatelessWidget {
     final blockList = ProductDetailsBlockList(
       blocks: blocks,
       scope: scope,
+      coordinator: coordinator,
       anchorKeys: anchorKeys,
       highlightedAnchor: location.anchor,
     );
@@ -239,6 +240,6 @@ class ProductDetailsPageContent extends StatelessWidget {
 
   Widget _mobileBody(BuildContext context, Widget blockList) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [blockList, previewColumnBuilder(isDesktop: false)],
+    children: [previewColumnBuilder(isDesktop: false), blockList],
   );
 }

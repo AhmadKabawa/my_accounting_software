@@ -37,6 +37,7 @@ enum ProductImagesKeys implements AppKey {
   noColorImages(ar: 'لا توجد صور لهذا اللون بعد', en: 'No images for this color yet'),
   noSavedColors(ar: 'لا توجد ألوان محفوظة', en: 'No saved colors'),
   saveProductFirst(ar: 'احفظ المنتج أولاً لإضافة صور لهذا اللون.', en: 'Save the product first to add images for this color.'),
+  saveColorsFirst(ar: 'احفظ الألوان أولاً لإضافة صور', en: 'Save the colors first to add images.'),
   loadFailed(ar: 'تعذّر تحميل الصور.', en: 'Images could not be loaded.'),
   retry(ar: 'إعادة المحاولة', en: 'Retry'),
   cleanupFailed(ar: 'تعذّر تنظيف ملف صورة غير محفوظ. أعد المحاولة.', en: 'An unreferenced image could not be cleaned up. Retry.'),

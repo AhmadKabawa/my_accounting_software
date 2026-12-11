@@ -98,7 +98,6 @@ void main() {
                 child: Column(
                   children: [
                     ColorPaletteBlock(scope: scope),
-                    AddColorBlock(scope: scope),
                   ],
                 ),
               ),

@@ -1,52 +1,93 @@
-/// Pure barcode helpers (no Flutter): symbology detection and GS1 check digit.
-///
-/// Factory barcodes are entered as plain values; the symbology is detected from
-/// the value so the user does not have to choose it (CAT-02 barcode decision).
+/// Pure barcode helpers: symbology detection and GS1 check digits.
 abstract final class BarcodeFormat {
   static const ean13 = 'EAN13';
   static const ean8 = 'EAN8';
   static const upc = 'UPC';
+  static const upce = 'UPCE';
+  static const itf14 = 'ITF14';
   static const code128 = 'CODE128';
-
-  static const _ean13Length = 13;
-  static const _upcLength = 12;
-  static const _ean8Length = 8;
-  static const _checkedLengths = {_ean13Length, _upcLength, _ean8Length};
-  static const _tripleWeight = 3;
-  static const _modulo = 10;
+  static const code39 = 'CODE39';
 
   static final _digits = RegExp(r'^\d+$');
-  static final _zero = '0'.codeUnitAt(0);
+  static final _code39 = RegExp(r'^[0-9A-Z\-.$/+% ]+$');
 
-  /// 13 digits = EAN13, 12 = UPC, 8 = EAN8, anything else = CODE128.
+  /// Detects fixed-length GTIN formats first, then Code 39's unambiguous
+  /// uppercase alphabet. Ambiguous/general input falls back to Code 128.
   static String detectType(String value) {
     final text = value.trim();
     if (_digits.hasMatch(text)) {
-      switch (text.length) {
-        case _ean13Length:
-          return ean13;
-        case _upcLength:
-          return upc;
-        case _ean8Length:
-          return ean8;
+      if (text.length == 14) return itf14;
+      if (text.length == 13) return ean13;
+      if (text.length == 12) return upc;
+      if (text.length == 8) {
+        if (_isValidUpce(text)) return upce;
+        return ean8;
       }
+    }
+    if (text.isNotEmpty &&
+        _code39.hasMatch(text) &&
+        RegExp(r'[A-Z]').hasMatch(text)) {
+      return code39;
     }
     return code128;
   }
 
-  /// False only for an 8/12/13-digit value whose GS1 check digit is wrong.
-  /// Any other value has no check digit to verify and passes.
-  static bool hasValidCheckDigit(String value) {
+  /// CODE128 and CODE39 carry no mandatory GS1 check digit. GTIN symbologies
+  /// are checked only when the caller's selected/detected type requires it.
+  static bool hasValidCheckDigit(String value, {String? barcodeType}) {
     final text = value.trim();
-    if (!_digits.hasMatch(text) || !_checkedLengths.contains(text.length)) {
-      return true;
+    final type = barcodeType ?? detectType(text);
+    if (type == code128 || type == code39) return true;
+    if (!_digits.hasMatch(text)) return false;
+
+    switch (type) {
+      case ean13:
+        return text.length == 13 && _hasGtinCheckDigit(text);
+      case upc:
+        return text.length == 12 && _hasGtinCheckDigit(text);
+      case ean8:
+        return text.length == 8 && _hasGtinCheckDigit(text);
+      case itf14:
+        return text.length == 14 && _hasGtinCheckDigit(text);
+      case upce:
+        return _isValidUpce(text);
+      default:
+        return true;
     }
+  }
+
+  static bool _hasGtinCheckDigit(String value) {
+    if (value.length < 2) return false;
     var sum = 0;
-    for (var i = 0; i < text.length - 1; i++) {
-      final digit = text.codeUnitAt(text.length - 2 - i) - _zero;
-      sum += i.isEven ? digit * _tripleWeight : digit;
+    for (var i = 0; i < value.length - 1; i++) {
+      final digit = int.parse(value[value.length - 2 - i]);
+      sum += i.isEven ? digit * 3 : digit;
     }
-    final expected = (_modulo - sum % _modulo) % _modulo;
-    return expected == text.codeUnitAt(text.length - 1) - _zero;
+    final expected = (10 - sum % 10) % 10;
+    return expected == int.parse(value[value.length - 1]);
+  }
+
+  static bool _isValidUpce(String value) {
+    if (value.length != 8 || !_digits.hasMatch(value)) return false;
+    final numberSystem = value[0];
+    if (numberSystem != '0' && numberSystem != '1') return false;
+
+    final compressed = value.substring(1, 7);
+    final checkDigit = value[7];
+    final d2 = compressed[0];
+    final d3 = compressed[1];
+    final d4 = compressed[2];
+    final d5 = compressed[3];
+    final d6 = compressed[4];
+    final d7 = compressed[5];
+
+    final String upcBody = switch (d7) {
+      '0' || '1' || '2' =>
+        '$numberSystem$d2$d3$d7' + '0000' + '$d4$d5$d6',
+      '3' => '$numberSystem$d2$d3$d4' + '00000' + '$d5$d6',
+      '4' => '$numberSystem$d2$d3$d4$d5' + '00000' + '$d6',
+      _ => '$numberSystem$d2$d3$d4$d5$d6' + '0000' + '$d7',
+    };
+    return _hasGtinCheckDigit('$upcBody$checkDigit');
   }
 }

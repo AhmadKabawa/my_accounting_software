@@ -112,7 +112,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(
-      find.text('Save the product first to add images for this color.'),
+      find.text('Save the colors first to add images.'),
       findsOneWidget,
     );
     // The only batch picker is for product images; no color picker

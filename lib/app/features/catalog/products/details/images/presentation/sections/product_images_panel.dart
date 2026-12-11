@@ -36,7 +36,7 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
 
   List<Map<String, Object?>> get _savedColors => widget.colors.where((color) {
     final key = color['key'];
-    return key is String && key.startsWith('id:') && color['id'] is int;
+    return key is String && key.startsWith('id:') && color['id'] is int && (color['id'] as int) > 0;
   }).toList(growable: false);
 
   void _queueFiles(List<PickedImage> files) {
@@ -170,11 +170,11 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
         SizedBox(height: AppSpacing.sm.of(context)),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 1200
-                ? 3
-                : constraints.maxWidth >= 600
-                    ? 2
-                    : 1;
+            final columns = context.ui.screen.isMobile
+                ? 1
+                : context.ui.screen.isTablet
+                ? 2
+                : 3;
             final gap = AppSpacing.md.of(context);
             final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
             return Wrap(

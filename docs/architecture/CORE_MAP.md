@@ -24,7 +24,7 @@
 | `presentation/design_system/responsive/` | القياس والـ Tokens وواجهات Responsive | `presentation/design_system/responsive/extension/ui_extension.dart` |
 | `presentation/design_system/theme/` | Light/Dark Theme والألوان والطباعة وThemeCubit | `presentation/design_system/theme/app_theme.dart` |
 | `presentation/state_management/` | BaseCubit وEffects وBlocObserver | `presentation/state_management/base_cubit.dart` |
-| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*` |
+| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*`؛ يتضمن `app_collapsible/app_collapsible.dart` للطي القابل لإعادة الاستخدام |
 | `routing/` | `RouteItem`، transitions، observer ومساعدات GoRouter (المسارات نفسها في الميزات) | `routing/route_item.dart` |
 | `storage/` | عقد التخزين وتطبيقات SharedPreferences وSecure وHive | `storage/storage_service.dart` |
 
@@ -371,3 +371,8 @@
 
 
 `CrudListConfig.onPageSizeChanged` forwards the shared pagination size selector to the feature Cubit; the default remains unset for screens that do not support changing page size.
+
+
+### AppCollapsible (CAT-02)
+- `presentation/widgets/app_collapsible/app_collapsible.dart`: حاوية Core قابلة للطي، تقبل `header` و`child` وتبدأ مطوية افتراضياً (`initiallyExpanded: false`). تستخدم Tokens للمسافات والأيقونات و`AppDivider`، وتعلن حالة expanded في Semantics.
+- اختبارها في `test/core/presentation/widgets/app_collapsible_test.dart`. استخدمها للكتل التي تحتاج طياً؛ لا تستخدم `ExpansionTile` الخام في Features.

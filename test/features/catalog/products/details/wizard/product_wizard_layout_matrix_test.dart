@@ -32,11 +32,11 @@ import 'package:accounting_software/app/features/catalog/products/details/wizard
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/localization/wizard_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_basics_step.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/presentation/widgets/product_wizard_catalog_step.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_command.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/product_definition_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/suggest_product_model_code_use_case.dart';
+import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_page.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/lookup_query.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/repositories/catalog_lookup_repository.dart';
@@ -138,15 +138,15 @@ class _DraftRepository implements CreateProductDraftRepository {
   ) async => Left(const UnexpectedFailure());
 }
 
-class _UnusedProductDefinitionRepository implements ProductDefinitionRepository {
+class _ProductDefinitionRepository implements ProductDefinitionRepository {
   @override
   Future<Either<Failure, String>> suggestModelCode(int? brandId) async =>
-      const Left(UnexpectedFailure());
+      const Right('GEN-00001');
 
   @override
   Future<Either<Failure, ProductDefinitionSaveResult>> save(
     ProductDefinitionSaveCommand command,
-  ) async => const Left(UnexpectedFailure());
+  ) async => throw UnimplementedError('Saving is not used in this layout test');
 }
 
 class _BrandSlugRepository implements ProductBrandSlugRepository {
@@ -191,7 +191,7 @@ void main() {
                 ),
                 slugGenerator: ProductSlugGenerator(random: Random(1)),
                 suggestModelCode: SuggestProductModelCodeUseCase(
-                  _UnusedProductDefinitionRepository(),
+                  _ProductDefinitionRepository(),
                 ),
               );
               sl.registerSingleton<AccessCubit>(access);

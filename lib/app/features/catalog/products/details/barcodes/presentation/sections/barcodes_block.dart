@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -37,9 +39,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   ProductBarcodesSection? _section;
   final Map<int, TextEditingController> _factoryControllers = {};
   final Map<int, String> _manualBarcodeTypes = {};
-  bool _duplicateFactory = false;
-  bool _duplicateInternal = false;
-  bool _invalidFactory = false;
+  final Map<int, AppKey> _errorsByVariant = {};
   bool _hasUnsavedVariantChanges = false;
   int? _bulkRequestedCount;
   int? _advancedVariantId;
@@ -102,59 +102,66 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     return value.isEmpty ? BarcodeFormat.ean13 : BarcodeFormat.detectType(value);
   }
 
+  void _setVariantError(int variantId, AppKey? error) {
+    if (error == null) {
+      _errorsByVariant.remove(variantId);
+    } else {
+      _errorsByVariant[variantId] = error;
+    }
+    _section?.markInvalidFactoryDraft(
+      _errorsByVariant.values.contains(ProductBarcodesKeys.invalidCheckDigit),
+    );
+  }
+
   void _onFactoryBarcodeChanged(int variantId, String value) {
     final normalized = value.trim();
-    final clearsError =
-        normalized.isEmpty || BarcodeFormat.hasValidCheckDigit(normalized);
-    if (clearsError) _section?.markInvalidFactoryDraft(false);
-    if (_invalidFactory && clearsError) {
-      setState(() => _invalidFactory = false);
-    } else if (!_manualBarcodeTypes.containsKey(variantId)) {
-      setState(() {});
-    }
+    final type = _barcodeTypeFor(variantId);
+    final error = normalized.isNotEmpty &&
+            !BarcodeFormat.hasValidCheckDigit(normalized, barcodeType: type)
+        ? ProductBarcodesKeys.invalidCheckDigit
+        : null;
+    setState(() {
+      _setVariantError(variantId, error);
+    });
   }
 
   void _addFactoryBarcode(int variantId) {
     final section = _section;
     if (section == null) return;
     final value = _controllerFor(variantId).text.trim();
-    if (value.isEmpty || !BarcodeFormat.hasValidCheckDigit(value)) {
-      section.markInvalidFactoryDraft(value.isNotEmpty);
-      setState(() {
-        _invalidFactory = true;
-        _duplicateFactory = false;
-        _duplicateInternal = false;
-      });
+    if (value.isEmpty) {
+      setState(() => _setVariantError(variantId, ProductBarcodesKeys.invalidBarcode));
+      return;
+    }
+    final type = _barcodeTypeFor(variantId);
+    if (!BarcodeFormat.hasValidCheckDigit(value, barcodeType: type)) {
+      setState(() => _setVariantError(variantId, ProductBarcodesKeys.invalidCheckDigit));
       return;
     }
     final added = section.addFactoryBarcode(
       variantId: variantId,
       barcode: value,
-      barcodeType: _barcodeTypeFor(variantId),
+      barcodeType: type,
     );
-    setState(() {
-      _duplicateFactory = !added;
-      _duplicateInternal = false;
-      _invalidFactory = false;
-    });
+    setState(() => _setVariantError(
+      variantId,
+      added ? null : ProductBarcodesKeys.duplicateBarcode,
+    ));
     if (added) _controllerFor(variantId).clear();
   }
 
   void _generateInternalBarcode(int variantId) {
-    final added =
-        _section?.requestInternalBarcode(variantId: variantId) ?? false;
-    setState(() {
-      _duplicateInternal = !added;
-      _duplicateFactory = false;
-      _invalidFactory = false;
-    });
+    final added = _section?.requestInternalBarcode(variantId: variantId) ?? false;
+    setState(() => _setVariantError(
+      variantId,
+      added ? null : ProductBarcodesKeys.duplicateInternalBarcode,
+    ));
   }
 
   void _generateInternalForEmptyVariants() {
     final count = _section?.requestInternalForEmptyVariants() ?? 0;
     setState(() => _bulkRequestedCount = count);
   }
-
   @override
   Widget build(BuildContext context) {
     final section = _section;
@@ -191,37 +198,47 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           return const AppText(ProductBarcodesKeys.noVariants);
         }
         final scope = widget.scope!;
-        return BarcodesBlockContent(
-          section: section,
-          readOnly: scope.readOnly || !scope.canManage,
-          hasUnsavedVariants: _hasUnsavedVariantChanges ||
-              _variantsAreDirty(scope),
-          duplicateFactory: _duplicateFactory,
-          duplicateInternal: _duplicateInternal,
-          invalidFactory: _invalidFactory,
-          bulkRequestedCount: _bulkRequestedCount,
-          barcodeTypes: _barcodeTypes,
-          controllerFor: _controllerFor,
-          barcodeTypeFor: _barcodeTypeFor,
-          isManualType: (id) => _manualBarcodeTypes.containsKey(id),
-          onBarcodeTypeChanged: (id) => (type) =>
-              setState(() => _manualBarcodeTypes[id] = type),
-          onBarcodeChanged: (id) => (value) =>
-              _onFactoryBarcodeChanged(id, value),
-          onAddFactory: (id) => () => _addFactoryBarcode(id),
-          onGenerateInternal: (id) => () => _generateInternalBarcode(id),
-          onGenerateInternalForEmpty: _generateInternalForEmptyVariants,
-          advancedVariantId: _advancedVariantId,
-          onAdvancedVariantChanged: (id) =>
-              setState(() => _advancedVariantId = id),
+        return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
+          builder: (context, saveState) => BarcodesBlockContent(
+            section: section,
+            readOnly: scope.readOnly || !scope.canManage,
+            hasUnsavedVariants: _hasUnsavedVariantChanges ||
+                _variantsAreDirty(scope),
+            errorsByVariant: Map.unmodifiable(_errorsByVariant),
+            isSaving: saveState.status == SaveStatus.saving,
+            onSave: scope.onSave,
+            bulkRequestedCount: _bulkRequestedCount,
+            barcodeTypes: _barcodeTypes,
+            controllerFor: _controllerFor,
+            barcodeTypeFor: _barcodeTypeFor,
+            isManualType: (id) => _manualBarcodeTypes.containsKey(id),
+            onBarcodeTypeChanged: (id) => (type) => setState(() {
+              _manualBarcodeTypes[id] = type;
+              final value = _controllerFor(id).text.trim();
+              final valid = value.isEmpty ||
+                  BarcodeFormat.hasValidCheckDigit(value, barcodeType: type);
+              _setVariantError(
+                id,
+                valid ? null : ProductBarcodesKeys.invalidCheckDigit,
+              );
+            }),
+            onBarcodeChanged: (id) => (value) =>
+                _onFactoryBarcodeChanged(id, value),
+            onAddFactory: (id) => () => _addFactoryBarcode(id),
+            onGenerateInternal: (id) => () => _generateInternalBarcode(id),
+            onGenerateInternalForEmpty: _generateInternalForEmptyVariants,
+            advancedVariantId: _advancedVariantId,
+            onAdvancedVariantChanged: (id) =>
+                setState(() => _advancedVariantId = id),
+          ),
         );
       },
     );
   }
-
   @override
   void dispose() {
     _section?.markInvalidFactoryDraft(false);
+    _errorsByVariant.clear();
     _section?.removeListener(_onBarcodeSectionChanged);
     _eventsSubscription?.cancel();
     _previewSubscription?.cancel();

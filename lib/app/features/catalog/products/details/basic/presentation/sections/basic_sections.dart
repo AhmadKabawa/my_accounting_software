@@ -49,8 +49,14 @@ class BasicSections {
       header: header,
       categories: categories,
     );
-    header.onChanged = sections.publish;
-    categories.onChanged = sections.publish;
+    header.onChanged = () {
+      sections.publish();
+      scope.onDraftChanged?.call();
+    };
+    categories.onChanged = () {
+      sections.publish();
+      scope.onDraftChanged?.call();
+    };
     sections.publish();
     return sections;
   }

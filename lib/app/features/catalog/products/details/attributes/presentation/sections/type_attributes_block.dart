@@ -52,6 +52,8 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
   void initState() {
     super.initState();
     _section.addListener(_onSectionChanged);
+    widget.scope.countAttributeValuesToDelete =
+        (_, nextTypeId) => _section.countValuesRemovedByTypeChange(nextTypeId);
     _headerSubscription = _header.stream.listen(_onHeaderChanged);
     _onHeaderChanged(_header.state);
   }
@@ -232,6 +234,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
   void dispose() {
     _headerSubscription?.cancel();
     _section.removeListener(_onSectionChanged);
+    widget.scope.countAttributeValuesToDelete = null;
     for (final controller in _controllers.values) {
       controller.dispose();
     }

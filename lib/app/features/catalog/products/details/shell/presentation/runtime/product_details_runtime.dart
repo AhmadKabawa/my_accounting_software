@@ -26,6 +26,7 @@ class ProductDetailsRuntime {
       events: events,
       cleanupStoragePaths: cleanupStoragePaths,
     );
+    registry.onChanged = coordinator.refreshDirtyCount;
     previewSnapshots = ProductPreviewSnapshotStore(previewHub);
   }
 
@@ -38,6 +39,7 @@ class ProductDetailsRuntime {
 
   Future<void> close() async {
     await coordinator.close();
+    registry.dispose();
     await events.close();
     await previewSnapshots.close();
     await previewHub.close();

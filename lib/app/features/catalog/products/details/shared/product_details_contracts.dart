@@ -64,16 +64,14 @@ abstract interface class ProductSection {
   void discard();
 }
 
-/// Optional read-only snapshot exposed by the attribute section for type-change impact checks.
-abstract interface class ProductAttributeTypeImpactSource {
-  bool get isReadyForTypeChange;
-  int? get productTypeIdForImpact;
-  Set<int> get currentAttributeIdsForImpact;
-}
-
 /// Registry owns lifecycle bookkeeping, not section state.
 class ProductDraftRegistry {
   final Map<ProductSectionKey, ProductSection> _sections = {};
+  final Map<ProductSectionKey, VoidCallback> _listeners = {};
+  final Map<ProductSectionKey, StreamSubscription<dynamic>> _subscriptions = {};
+
+  /// Called whenever a registered Listenable section changes its draft.
+  VoidCallback? onChanged;
 
   Iterable<ProductSection> get sections => _sections.values;
 
@@ -94,10 +92,42 @@ class ProductDraftRegistry {
         'A section is already registered: ${section.sectionKey}',
       );
     }
+    if (identical(existing, section)) return;
     _sections[section.sectionKey] = section;
+    if (section is Listenable) {
+      void listener() => onChanged?.call();
+      _listeners[section.sectionKey] = listener;
+      (section as Listenable).addListener(listener);
+    } else if (section is Cubit<dynamic>) {
+      _subscriptions[section.sectionKey] = (section as Cubit<dynamic>).stream.listen((_) {
+        onChanged?.call();
+      });
+    }
   }
 
-  void unregister(ProductSectionKey key) => _sections.remove(key);
+  void unregister(ProductSectionKey key) {
+    final section = _sections.remove(key);
+    final listener = _listeners.remove(key);
+    if (section is Listenable && listener != null) {
+      (section as Listenable).removeListener(listener);
+    }
+    final subscription = _subscriptions.remove(key);
+    if (subscription != null) unawaited(subscription.cancel());
+  }
+
+  void dispose() {
+    for (final entry in _listeners.entries) {
+      final section = _sections[entry.key];
+      if (section is Listenable) (section as Listenable).removeListener(entry.value);
+    }
+    _listeners.clear();
+    for (final subscription in _subscriptions.values) {
+      unawaited(subscription.cancel());
+    }
+    _subscriptions.clear();
+    _sections.clear();
+    onChanged = null;
+  }
 
   ProductSection? section(ProductSectionKey key) => _sections[key];
 
@@ -550,8 +580,10 @@ class ProductDetailsScope {
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
   ValueChanged<ProductDetailsLocation>? onNavigate;
+  Future<void> Function()? onSave;
+  VoidCallback? onDraftChanged;
   Future<int?> Function(int currentTypeId, int nextTypeId)?
-  countAttributeValuesToDelete;
+      countAttributeValuesToDelete;
   final Map<String, GlobalKey> navigationTargets = {};
   final Map<ProductSectionKey, ProductSection> _sections = {};
 
@@ -644,14 +676,7 @@ class ProductDetailsLocation extends Equatable {
 
 enum ProductStage { identity, configuration, salesUnits, visualContent, review }
 
-enum ProductStageGroup {
-  identity,
-  classification,
-  description,
-  attributes,
-  productType,
-  advanced,
-}
+enum ProductStageGroup { identity, classification, description, attributes }
 
 enum ProductBlockSaveMode { definition }
 
@@ -671,6 +696,8 @@ class ProductBlockSpec {
     required this.stage,
     this.stageGroup,
     this.badgeKey,
+    this.sectionKeys = const {},
+    this.collapsibleByDefault = false,
     this.saveMode = ProductBlockSaveMode.definition,
   });
 
@@ -682,6 +709,8 @@ class ProductBlockSpec {
   final AppKey titleKey;
   final AppKey descriptionKey;
   final AppKey? badgeKey;
+  final Set<ProductSectionKey> sectionKeys;
+  final bool collapsibleByDefault;
   final String anchorId;
   final ProductStage stage;
   final ProductStageGroup? stageGroup;

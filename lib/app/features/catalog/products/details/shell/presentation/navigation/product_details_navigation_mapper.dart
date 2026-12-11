@@ -65,33 +65,23 @@ class ProductDetailsNavigationMapper {
         ),
       };
 
-  static ProductStageGroup? groupFor(ProductDetailsLocation location) {
-    // Anchor identity is more precise than the containing section: the
-    // descriptive and attributes sections each contain both primary and
-    // advanced blocks.
-    switch (location.anchor) {
-      case 'block-01-1':
-        return ProductStageGroup.identity;
-      case 'block-01-2':
-        return ProductStageGroup.classification;
-      case 'block-01-3':
-        return ProductStageGroup.description;
-      case 'block-01-4':
-      case 'block-01-6':
-        return ProductStageGroup.advanced;
-      case 'block-01-5':
-        return ProductStageGroup.attributes;
-      case 'block-01-7':
-        return ProductStageGroup.productType;
+  static ProductStageGroup? groupFor(
+    ProductDetailsLocation location,
+    Iterable<ProductBlockSpec> blocks,
+  ) {
+    final anchor = location.anchor;
+    if (anchor != null) {
+      for (final block in blocks) {
+        if (block.anchorId == anchor) return block.stageGroup;
+      }
     }
-    if (location.tab == ProductDetailsTab.basic) {
-      return ProductStageGroup.identity;
-    }
-    return switch (location.section) {
-      ProductDetailsSection.descriptive => ProductStageGroup.description,
-      ProductDetailsSection.attributes => ProductStageGroup.attributes,
-      _ => null,
-    };
+
+    final candidates = blocks.where(
+      (block) =>
+          block.tab == location.tab &&
+          (location.section == null || block.section == location.section),
+    ).toList()..sort((left, right) => left.order.compareTo(right.order));
+    return candidates.isEmpty ? null : candidates.first.stageGroup;
   }
 
   static Set<ProductStage> dirtyStages(ProductDraftRegistry registry) {

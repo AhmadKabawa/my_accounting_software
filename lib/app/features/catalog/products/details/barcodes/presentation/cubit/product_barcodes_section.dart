@@ -231,7 +231,10 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   }) {
     final normalized = barcode.trim();
     if (!_hasVariant(variantId) || normalized.isEmpty) return false;
-    if (!BarcodeFormat.hasValidCheckDigit(normalized)) {
+    if (!BarcodeFormat.hasValidCheckDigit(
+      normalized,
+      barcodeType: barcodeType ?? BarcodeFormat.detectType(normalized),
+    )) {
       markInvalidFactoryDraft(true);
       return false;
     }

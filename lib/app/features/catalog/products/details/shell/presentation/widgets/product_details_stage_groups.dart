@@ -28,8 +28,6 @@ class ProductDetailsStageGroups extends StatelessWidget {
       ProductStageGroup.classification,
       ProductStageGroup.description,
       ProductStageGroup.attributes,
-      ProductStageGroup.productType,
-      ProductStageGroup.advanced,
     ];
     return Wrap(
       spacing: context.ui.spacing.sm,
@@ -56,7 +54,9 @@ class ProductDetailsStageGroups extends StatelessWidget {
                         .of(context),
               ),
               onSelected: (_) {
-                final first = blocks.firstWhere(
+                final ordered = blocks.toList()
+                  ..sort((left, right) => left.order.compareTo(right.order));
+                final first = ordered.firstWhere(
                   (block) => block.stageGroup == group,
                 );
                 onSelected(first.section, first.anchorId);
@@ -71,7 +71,6 @@ class ProductDetailsStageGroups extends StatelessWidget {
     ProductStageGroup.classification => ProductBasicKeys.categoriesLabel,
     ProductStageGroup.description => ProductBasicKeys.descriptionGroup,
     ProductStageGroup.attributes => ProductBasicKeys.attributesGroup,
-    ProductStageGroup.productType => ProductBasicKeys.productTypeLabel,
-    ProductStageGroup.advanced => ProductDetailsShellKeys.advancedGroup,
+
   };
 }

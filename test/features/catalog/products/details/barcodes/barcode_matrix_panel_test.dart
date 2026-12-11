@@ -66,4 +66,68 @@ void main() {
       }
     }
   }
+  testWidgets('long primary barcode remains fully readable in code style', (
+    tester,
+  ) async {
+    useTranslations(const Locale('en'));
+    final section = ProductBarcodesSection(
+      productId: 91,
+      api: FakeCatalogApiClient(),
+    );
+    section.variants = const [
+      ProductBarcodeVariant(
+        id: 5,
+        sku: 'MODEL-RED-S',
+        productColorId: 11,
+        colorName: 'Red',
+        sizeId: 21,
+        sizeName: 'S',
+      ),
+      ProductBarcodeVariant(
+        id: 6,
+        sku: 'MODEL-BLUE-M',
+        productColorId: 12,
+        colorName: 'Blue',
+        sizeId: 22,
+        sizeName: 'M',
+      ),
+    ];
+    section.entries = const [
+      ProductBarcodeEntry(
+        id: 71,
+        variantId: 5,
+        barcode: '123456789012345678901234567890',
+        barcodeType: 'CODE128',
+        source: 'factory',
+        isPrimary: true,
+        isActive: true,
+      ),
+    ];
+
+    await pumpScreenMatrix(
+      tester,
+      width: 390,
+      direction: TextDirection.ltr,
+      dark: false,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: BarcodeMatrixPanel(
+            section: section,
+            readOnly: false,
+            noColorLabel: 'No color',
+            noSizeLabel: 'No size',
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Text && widget.data == '123456789012345678901234567890',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
 }
