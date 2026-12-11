@@ -125,6 +125,8 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
             label: (row['name'] ?? row['code'] ?? '').toString(),
             code: (row['code'] ?? row['model_code'] ?? row['slug'])?.toString(),
             isActive: row['is_active'] as bool? ?? true,
+            roundingIncrement: (row['currencies'] as Map<String, dynamic>?)?['rounding_increment']?.toString(),
+            decimalPlaces: int.tryParse(((row['currencies'] as Map<String, dynamic>?)?['decimal_places'] ?? '').toString()),
           )).toList()),
           ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
         };
