@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/details/sizes/
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcodes_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
@@ -31,6 +32,7 @@ import 'package:accounting_software/app/features/catalog/products/details/publis
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
   registerAttributesDi();
+  registerBarcodesDi();
   final registry = sl<ProductBlockRegistry>();
   ProductDetailsPreviewPreloaders.register(
     ProductSectionKey.colors,
