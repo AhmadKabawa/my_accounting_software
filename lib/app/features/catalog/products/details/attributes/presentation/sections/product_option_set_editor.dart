@@ -35,7 +35,10 @@ class ProductOptionSetEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppText.raw(definition.name, type: AppTextType.labelMedium),
+        AppText.raw(
+          definition.isRequired ? '${definition.name} *' : definition.name,
+          type: AppTextType.labelMedium,
+        ),
         context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
         CatalogEntityPickerField<int>(
           options: options,
