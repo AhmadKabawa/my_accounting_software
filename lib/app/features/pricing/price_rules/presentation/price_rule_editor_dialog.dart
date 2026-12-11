@@ -98,6 +98,10 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     });
   }
 
+  void _clearExtra() {
+    setState(() { _step = 0; _scope = PricingScopeType.all; _productTypeId = null; _categoryId = null; _brandId = null; _productId = null; _priceListId = null; _currencyId = null; _method = 'markup'; _costBasis = 'last_purchase'; _active = true; _errors.clear(); _conflictWarning = false; _conflictAcknowledged = false; });
+  }
+
   void _resetExtra() {
     final s = _source;
     setState(() {
@@ -167,6 +171,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     onSave: () => _save(_currentScope!),
     extraDirty: _extraDirty,
     onReset: _resetExtra,
+    onClearAll: _clearExtra,
     saveLabelBuilder: () => _step == 2 ? PricingKeys.save : PricingKeys.next,
     builder: (context, scope) { _currentScope = scope; return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       AppStepper(steps: const [

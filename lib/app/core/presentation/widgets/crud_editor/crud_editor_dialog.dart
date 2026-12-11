@@ -101,6 +101,9 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
 
   /// Restores feature-owned values that are not held by [CrudEditorFields].
   final VoidCallback? onReset;
+
+  /// Clears feature-owned selections when the shared form clears all fields.
+  final VoidCallback? onClearAll;
   final ValueChanged<E>? onSuccess;
 
   /// Lets a feature map a failed save to field-level validation without
@@ -217,7 +220,7 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
           cancelLabelKey: widget.labels.cancel,
           isEditing: widget.mode == CrudEditorMode.edit,
           requireDirtyToSave: false,
-          onClearAll: widget.mode == CrudEditorMode.add ? _clearFields : null,
+          onClearAll: widget.mode == CrudEditorMode.edit ? null : _clearFields,
           onRestoreOriginal: widget.mode == CrudEditorMode.edit
               ? _restoreFields
               : null,
