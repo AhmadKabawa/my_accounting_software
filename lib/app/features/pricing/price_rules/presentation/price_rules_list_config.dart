@@ -40,7 +40,10 @@ get priceRulesListConfig => CrudListConfig(
     applyTable: (cubit, sort) => cubit.setSort(sort.key, sort.ascending),
   ),
   filterControls: (slot) => [
-    PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
+    if (slot.state.query.targetCurrencyId == null)
+      PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit)
+    else
+      PriceRuleCurrencyFilter(query: slot.state.query, cubit: slot.cubit),
     SearchableDropdown<PriceRuleMethodFilter>(
       options: const [PriceRuleMethodFilter.markup, PriceRuleMethodFilter.margin],
       labelKey: PricingKeys.calculationMethod,
@@ -77,6 +80,7 @@ get priceRulesListConfig => CrudListConfig(
     if (slot.state.query.costBasis != PriceRuleCostBasisFilter.all) FilterBarFilter(id: 'cost', label: PricingKeys.costBasis, value: (slot.state.query.costBasis == PriceRuleCostBasisFilter.average ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: slot.context), onRemove: () => slot.cubit.setCostBasis(PriceRuleCostBasisFilter.all)),
     if (slot.state.query.scope != PriceRuleScopeFilter.any) FilterBarFilter(id: 'scope', label: PricingKeys.scope, value: _scopeFilterLabel(slot.state.query.scope).tr(context: slot.context), onRemove: () => slot.cubit.setScope(PriceRuleScopeFilter.any)),
     if (slot.state.query.priceListId != null) FilterBarFilter(id: 'priceList', label: PricingKeys.priceList, value: slot.state.query.priceListName ?? '', onRemove: () => slot.cubit.setPriceList(null, null)),
+    if (slot.state.query.targetCurrencyId != null) FilterBarFilter(id: 'currency', label: PricingKeys.targetCurrency, value: slot.state.query.targetCurrencyCode ?? '', onRemove: () => slot.cubit.setTargetCurrency(null, null)),
     if (slot.state.query.status != PriceRuleStatusFilter.all) FilterBarFilter(id: 'status', label: PricingKeys.status, value: (slot.state.query.status == PriceRuleStatusFilter.active ? PricingKeys.active : PricingKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(PriceRuleStatusFilter.all)),
   ],
   breadcrumb: (context) => AppBreadcrumb(items: [
