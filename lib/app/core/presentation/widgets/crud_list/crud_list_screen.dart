@@ -17,7 +17,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_page_templ
 import 'package:accounting_software/app/core/presentation/widgets/app_page_template/list_toolbar_config.dart';
 import 'package:accounting_software/app/core/storage/shared_preferences/app_settings_manager.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
-
 /// Core-owned CRUD list composition. Feature widgets remain responsible for
 /// rendering their rows and for all feature-specific business operations.
 class CrudListScreen<
@@ -28,9 +27,7 @@ class CrudListScreen<
 >
     extends StatelessWidget {
   const CrudListScreen({super.key, required this.config});
-
   final CrudListConfig<T, Q, C, E> config;
-
   @override
   Widget build(BuildContext context) {
     final screen = MultiBlocProvider(
@@ -61,7 +58,6 @@ class CrudListScreen<
     return config.providersWrapper?.call(screen) ?? screen;
   }
 }
-
 class _CrudListBody<
   T,
   Q extends PagedQuery<Q>,
@@ -70,9 +66,7 @@ class _CrudListBody<
 >
     extends StatelessWidget {
   const _CrudListBody({required this.config});
-
   final CrudListConfig<T, Q, C, E> config;
-
   @override
   Widget build(
     BuildContext context,
@@ -108,7 +102,6 @@ class _CrudListBody<
           ...config.filterControls(slot),
           ...?config.extraFilterControls?.call(slot),
         ];
-
         return ListPageTemplate(
           titleKey: config.titleKey,
           breadcrumb: config.breadcrumb(context),
@@ -210,7 +203,6 @@ class _CrudListBody<
       },
     ),
   );
-
   List<BulkAction> _bulkActions(
     CrudSlotContext<T, Q, C> slot,
     List<T> selected,
@@ -241,7 +233,6 @@ class _CrudListBody<
       onDelete: delete == null ? null : (items) => delete(slot.cubit, items),
     );
   }
-
   Widget? _headerWidgets(CrudSlotContext<T, Q, C> slot) {
     final stats = config.statsBuilder?.call(slot);
     final extras = config.headerExtras?.call(slot) ?? const <Widget>[];
