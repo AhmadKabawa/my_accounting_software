@@ -9,6 +9,59 @@ import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
   test(
+    'separates option-set definitions from attributes even when IDs collide',
+    () async {
+      final api = _OptionSetApiClient({
+        '/rest/v1/v_product_type_attribute_defs': [
+          {
+            'kind': 'attribute',
+            'item_id': 11,
+            'name': 'Fabric',
+            'code': 'fabric',
+            'data_type': 'text',
+            'is_required': false,
+          },
+          {
+            'kind': 'option_set',
+            'item_id': 11,
+            'name': 'Fabric choices',
+            'code': 'fabric_choices',
+            'data_type': 'text',
+            'is_required': true,
+            'option_set_id': 11,
+          },
+          {
+            'item_id': 12,
+            'name': 'Season note',
+            'code': 'season_note',
+            'data_type': 'text',
+            'is_required': false,
+          },
+        ],
+        '/rest/v1/v_product_attributes': [
+          {'kind': 'attribute', 'item_id': 11, 'display_value': 'Cotton'},
+          {'kind': 'option_set', 'item_id': 11, 'display_value': 'not an attribute'},
+        ],
+      });
+      final section = ProductAttributesSection(productId: 91, api: api);
+
+      await section.load(4);
+
+      expect(section.failed, isFalse);
+      expect(section.definitions.map((item) => item.id), [11, 12]);
+      expect(section.definitions.map((item) => item.name), [
+        'Fabric',
+        'Season note',
+      ]);
+      expect(section.values, {11: 'Cotton'});
+      expect(section.buildPayload()['attributes'], [
+        {'attribute_id': 11, 'value_text': 'Cotton'},
+      ]);
+    },
+  );
+
+
+  test(
     'attribute section validates required values and builds typed payload',
     () {
       final section = ProductAttributesSection(

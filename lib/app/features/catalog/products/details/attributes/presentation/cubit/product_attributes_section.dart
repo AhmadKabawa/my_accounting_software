@@ -116,6 +116,11 @@ class ProductAttributesSection extends ChangeNotifier
         'order': 'sort_order.asc,item_id.asc',
       },
       fromJsonList: (rows) => rows
+          .where((row) {
+            final kind = (row as Map<String, dynamic>)['kind'];
+            // Older view fixtures may omit kind; those rows are attributes.
+            return kind == null || kind == 'attribute';
+          })
           .map((row) {
             final map = row as Map<String, dynamic>;
             final id = int.tryParse('${map['item_id']}') ?? 0;
@@ -243,10 +248,13 @@ class ProductAttributesSection extends ChangeNotifier
         queryParameters: {
           'select': 'item_id',
           'product_type_id': 'eq.$nextProductTypeId',
-          'kind': 'eq.attribute',
           'is_active': 'eq.true',
         },
         fromJsonList: (rows) => rows
+            .where((row) {
+              final kind = (row as Map<String, dynamic>)['kind'];
+              return kind == null || kind == 'attribute';
+            })
             .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
             .where((id) => id > 0)
             .toList(growable: false),
@@ -257,7 +265,6 @@ class ProductAttributesSection extends ChangeNotifier
         queryParameters: {
           'select': 'item_id',
           'product_id': 'eq.$productId',
-          'kind': 'eq.attribute',
         },
         fromJsonList: (rows) => rows
             .map((row) => int.tryParse('${(row as Map<String, dynamic>)['item_id']}') ?? 0)
