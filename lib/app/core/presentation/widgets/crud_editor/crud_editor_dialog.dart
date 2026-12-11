@@ -7,9 +7,7 @@ import 'package:accounting_software/app/core/presentation/state_management/base_
 import 'package:accounting_software/app/core/presentation/state_management/bloc_effect_listener.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_editor/crud_editor_fields.dart';
-
 enum CrudEditorMode { add, edit, duplicate }
-
 class CrudEditorLabels {
   const CrudEditorLabels({
     required this.addTitle,
@@ -19,39 +17,31 @@ class CrudEditorLabels {
     required this.save,
     required this.cancel,
   });
-
   final AppKey addTitle;
   final AppKey editTitle;
   final AppKey duplicateTitle;
   final AppKey subtitle;
   final AppKey save;
   final AppKey cancel;
-
   AppKey titleFor(CrudEditorMode mode) => switch (mode) {
     CrudEditorMode.add => addTitle,
     CrudEditorMode.edit => editTitle,
     CrudEditorMode.duplicate => duplicateTitle,
   };
 }
-
 sealed class CrudEditorOutcome {
   const CrudEditorOutcome();
 }
-
 final class CrudEditorSuccess extends CrudEditorOutcome {
   const CrudEditorSuccess([this.result]);
-
   /// Value returned by the editor after a successful save.
   /// Existing editors omit it and retain the historical `true` result.
   final Object? result;
 }
-
 final class CrudEditorFailure extends CrudEditorOutcome {
   const CrudEditorFailure(this.messageKey);
-
   final AppKey messageKey;
 }
-
 class CrudEditorScope {
   const CrudEditorScope({
     required this.formKey,
@@ -60,14 +50,12 @@ class CrudEditorScope {
     required this.clearFailure,
     required this.changed,
   });
-
   final GlobalKey<FormState> formKey;
   final CrudEditorFields fields;
   final bool busy;
   final VoidCallback clearFailure;
   final VoidCallback changed;
 }
-
 /// Shared lifecycle and form shell for feature-specific CRUD editor fields.
 ///
 /// The caller owns [fields] and must dispose it with its editor state.
@@ -90,7 +78,6 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
     this.onFailure,
     this.saveLabelBuilder,
   });
-
   final C cubit;
   final CrudEditorFields fields;
   final CrudEditorMode mode;
@@ -101,35 +88,28 @@ class CrudEditorDialog<C extends BaseCubit<S, E>, S, E> extends StatefulWidget {
   final Widget Function(BuildContext context, CrudEditorScope scope) builder;
   final bool extraBusy;
   final bool extraDirty;
-
   /// Restores feature-owned values that are not held by [CrudEditorFields].
   final VoidCallback? onReset;
-
   /// Clears feature-owned selections when the shared form clears all fields.
   final VoidCallback? onClearAll;
   final ValueChanged<E>? onSuccess;
-
   /// Lets a feature map a failed save to field-level validation without
   /// replacing the shared dialog lifecycle or error presentation.
   final ValueChanged<E>? onFailure;
   final AppKey Function()? saveLabelBuilder;
-
   @override
   State<CrudEditorDialog<C, S, E>> createState() =>
       _CrudEditorDialogState<C, S, E>();
 }
-
 class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     extends State<CrudEditorDialog<C, S, E>> {
   GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   AppKey? _failure;
-
   @override
   void initState() {
     super.initState();
     widget.fields.addListener(_onFieldsChanged);
   }
-
   @override
   void didUpdateWidget(covariant CrudEditorDialog<C, S, E> oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -138,21 +118,17 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
       widget.fields.addListener(_onFieldsChanged);
     }
   }
-
   void _onFieldsChanged() {
     if (mounted) setState(() {});
   }
-
   void _clearFailure() {
     if (_failure == null || !mounted) return;
     setState(() => _failure = null);
   }
-
   Future<void> _save() async {
     if (_formKey.currentState?.validate() != true) return;
     await widget.onSave();
   }
-
   VoidCallback? _clearFields() {
     final snapshot = widget.fields.snapshot();
     widget.fields.clearAll();
@@ -161,7 +137,6 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     setState(() => _failure = null);
     return () => widget.fields.restoreSnapshot(snapshot);
   }
-
   VoidCallback? _restoreFields() {
     final snapshot = widget.fields.snapshot();
     widget.fields.reset();
@@ -173,7 +148,6 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
     });
     return () => widget.fields.restoreSnapshot(snapshot);
   }
-
   void _reset() {
     widget.fields.reset();
     widget.onReset?.call();
@@ -185,13 +159,11 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
       _formKey = GlobalKey<FormState>();
     });
   }
-
   @override
   void dispose() {
     widget.fields.removeListener(_onFieldsChanged);
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) => BlocBuilder<C, S>(
     bloc: widget.cubit,
@@ -241,7 +213,6 @@ class _CrudEditorDialogState<C extends BaseCubit<S, E>, S, E>
       );
     },
   );
-
   Widget _spacedFields(BuildContext context, Widget fields) {
     if (fields is! Column) return fields;
     return Column(
