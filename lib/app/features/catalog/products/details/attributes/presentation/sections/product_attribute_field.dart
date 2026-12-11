@@ -31,10 +31,13 @@ class ProductAttributeField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool readOnly;
 
-  String get _label =>
-      definition.unitLabel == null || definition.unitLabel!.isEmpty
-      ? definition.name
-      : '${definition.name} (${definition.unitLabel})';
+  String get _label {
+    final requiredMarker = definition.isRequired ? ' *' : '';
+    final unit = definition.unitLabel;
+    return unit == null || unit.isEmpty
+        ? '${definition.name}$requiredMarker'
+        : '${definition.name} ($unit)$requiredMarker';
+  }
 
   @override
   Widget build(BuildContext context) {
