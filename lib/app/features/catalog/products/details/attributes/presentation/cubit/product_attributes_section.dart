@@ -179,11 +179,12 @@ class ProductAttributesSection extends ChangeNotifier
         final loadedValues = <int, Object?>{};
         for (final entry in data.attributeValues.entries) {
           final definition = definitionsById[entry.key];
-          if (definition == null || entry.value == null) continue;
+          final rawValue = entry.value;
+          if (definition == null || rawValue == null) continue;
           try {
             loadedValues[entry.key] = _decodeStoredValue(
               definition,
-              entry.value,
+              rawValue,
             );
           } on FormatException {
             failed = true;
