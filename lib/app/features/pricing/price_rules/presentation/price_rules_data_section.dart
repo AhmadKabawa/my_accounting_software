@@ -46,8 +46,8 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
       badgeBuilder: (_, row) => AppStatusBadge(isActive: row.isActive,
         activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
     ),
-    cardBuilder: (_, row) => _card(row),
-    gridBuilder: (_, row) => _card(row),
+    cardBuilder: (context, row) => _card(context, row),
+    gridBuilder: (context, row) => _card(context, row),
     icon: AppIcons.trendUp,
     emptyTitleKey: PricingKeys.rulesEmpty,
     emptyDescriptionKey: PricingKeys.rulesEmptyDescription,
@@ -55,12 +55,13 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
     noResultsDescriptionKey: PricingKeys.noResultsDescription,
   );
 
-Widget _card(PriceRule row) => Column(
+Widget _card(BuildContext context, PriceRule row) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     AppText.raw('#${row.priority} · ${row.name}'),
-    AppText.raw('${row.calculationMethod} · ${row.percentage}%'),
-    AppText.raw(row.scopeLabel),
+    AppText.raw('${(row.calculationMethod == 'markup' ? PricingKeys.markup : PricingKeys.margin).tr(context: context)} · ${row.percentage}%'),
+    AppText.raw(row.scopeType == PricingScopeType.all ? PricingKeys.allScope.tr(context: context) : row.scopeLabel),
+    AppText(row.costBasis == 'average' ? PricingKeys.average : PricingKeys.lastPurchase),
     AppText.raw(row.priceListName ?? row.targetCurrencyCode ?? '—'),
     AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
   ],
