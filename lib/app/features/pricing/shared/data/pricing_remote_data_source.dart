@@ -188,12 +188,12 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final escaped = PostgrestValue.escapeLike(search.trim());
     final codeField = table == 'products' ? 'model_code' :
       table == 'categories' || table == 'brands' ? 'slug' : 'code';
-    final select = 'id,name,$codeField,is_active';
+    final select = table == 'products' ? 'id,name,model_code,status' : 'id,name,$codeField,is_active';
     final searchFilter = table == 'products'
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
       : '(name.ilike."*$escaped*",code.ilike."*$escaped*")';
     return _api.get(endpoint, queryParameters: {
-      'select': select, 'is_active': 'eq.true', 'order': 'name.asc',
+      'select': select, if (table != 'products') 'is_active': 'eq.true', 'order': 'name.asc',
       'limit': '100',
       if (escaped.isNotEmpty) 'or': searchFilter,
     }, fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
