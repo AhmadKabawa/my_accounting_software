@@ -191,6 +191,7 @@ begin
    where r.product_id is not null
      and r.is_active
      and r.calculation_method in ('markup','margin')
+     and (case when r.cost_basis='average' then vc.average_cost else vc.last_purchase_cost end) is not null
      and not exists (
        select 1 from public.variant_prices vp
         where vp.variant_id=v.id and vp.price_list_id=pl.id
@@ -253,6 +254,7 @@ begin
    where r.is_active
      and r.product_id is not null
      and r.calculation_method in ('markup','margin')
+     and (case when r.cost_basis='average' then vc.average_cost else vc.last_purchase_cost end) is not null
      and not exists (
        select 1 from public.variant_prices vp
         where vp.variant_id=v.id and vp.price_list_id=pl.id
