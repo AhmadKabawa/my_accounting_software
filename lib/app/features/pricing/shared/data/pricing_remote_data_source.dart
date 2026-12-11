@@ -188,7 +188,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final escaped = PostgrestValue.escapeLike(search.trim());
     final codeField = table == 'products' ? 'model_code' :
       table == 'categories' || table == 'brands' ? 'slug' : 'code';
-    final select = table == 'products' ? 'id,name,model_code,status' : 'id,name,$codeField,is_active';
+    final select = table == 'products' ? 'id,name,model_code,status' : table == 'price_lists' ? 'id,name,code,is_active,currencies(decimal_places,rounding_increment)' : 'id,name,$codeField,is_active';
     final searchFilter = table == 'products'
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
       : '(name.ilike."*$escaped*",$codeField.ilike."*$escaped*")';
