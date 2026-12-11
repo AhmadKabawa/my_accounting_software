@@ -136,10 +136,10 @@ final List<AppKey> allKeys = <AppKey>[
   ...CatalogHubKeys.values,
   // [catalogD:begin]
   ...CountriesKeys.values,
+  // [catalogD:end]
   ...FinanceKeys.values,
   ...CurrenciesKeys.values,
   ...ExchangeRatesKeys.values,
-  // [catalogD:end]
   ...MaterialsKeys.values,
   ...MaterialFailureKeys.values,
   ...FabricTypesKeys.values,
