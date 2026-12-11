@@ -123,7 +123,7 @@ class _VariantsContentState extends State<_VariantsContent> {
                 cellBuilder: (context, row) => _unitLabel(state, row) == null ? AppText(ProductVariantsKeys.notSelected, type: AppTextType.bodySmall) : AppText.raw(_unitLabel(state, row)!, type: AppTextType.bodySmall),
               ),
               DataTableColumn<VariantDraft>(
-                labelKey: ProductVariantsKeys.manualOverride,
+                labelKey: ProductVariantsKeys.skuStatus,
                 priority: DataTableColumnPriority.secondary,
                 cellBuilder: (context, row) => AppText(row.isPersisted ? ProductVariantsKeys.savedSku : row.isSkuManual ? ProductVariantsKeys.manualOverride : ProductVariantsKeys.generatedSku, type: AppTextType.bodySmall),
               ),
