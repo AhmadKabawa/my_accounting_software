@@ -163,7 +163,7 @@ class ProductAttributesSection extends ChangeNotifier
     valuesResult.when(
       success: (rows) {
         for (final row in rows) {
-          if (row['kind'] != 'attribute') continue;
+          if (row['kind'] != null && row['kind'] != 'attribute') continue;
           final id = int.tryParse('${row['item_id']}');
           final definition = id == null ? null : definitionsById[id];
           if (id == null || definition == null) continue;
@@ -360,6 +360,38 @@ class ProductAttributesSection extends ChangeNotifier
     }
     values = next;
     notifyListeners();
+  }
+
+  void updateOptionSet(int optionSetId, List<int> optionIds) {
+    final definition = optionSets.where((item) => item.id == optionSetId);
+    if (definition.isEmpty) return;
+    final uniqueIds = optionIds.toSet().toList(growable: false);
+    final selected = definition.first.selectionType == 'single'
+        ? uniqueIds.take(1).toList(growable: false)
+        : uniqueIds;
+    final next = optionValues
+        .where((value) => value.optionSetId != optionSetId)
+        .toList();
+    for (var index = 0; index < selected.length; index++) {
+      next.add(
+        ProductOptionValue(
+          optionSetId: optionSetId,
+          optionId: selected[index],
+          sortOrder: index,
+        ),
+      );
+    }
+    next.sort(_compareOptionValues);
+    optionValues = List.unmodifiable(next);
+    notifyListeners();
+  }
+
+  List<int> selectedOptionIds(int optionSetId) {
+    final selected = optionValues
+        .where((value) => value.optionSetId == optionSetId)
+        .toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return selected.map((value) => value.optionId).toList(growable: false);
   }
 
   @override

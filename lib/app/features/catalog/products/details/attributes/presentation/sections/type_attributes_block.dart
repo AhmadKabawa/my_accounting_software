@@ -19,6 +19,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_values_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_option_set_editor.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
 
@@ -115,7 +116,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
         ],
       );
     }
-    if (_section.definitions.isEmpty) {
+    if (_section.definitions.isEmpty && _section.optionSets.isEmpty) {
       return const AppEmptyState(
         icon: AppIcons.info,
         titleKey: ProductAttributesKeys.attributesTitle,
@@ -130,6 +131,18 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
           KeyedSubtree(
             key: widget.scope.navigationTargetKey('attribute:${definition.id}'),
             child: _field(context, definition),
+          ),
+          SizedBox(height: context.ui.spacing.md),
+        ],
+        for (final optionSet in _section.optionSets) ...[
+          KeyedSubtree(
+            key: widget.scope.navigationTargetKey('option_set:${optionSet.id}'),
+            child: ProductOptionSetEditor(
+              definition: optionSet,
+              selectedIds: _section.selectedOptionIds(optionSet.id),
+              enabled: !widget.scope.readOnly,
+              onChanged: (ids) => _section.updateOptionSet(optionSet.id, ids),
+            ),
           ),
           SizedBox(height: context.ui.spacing.md),
         ],

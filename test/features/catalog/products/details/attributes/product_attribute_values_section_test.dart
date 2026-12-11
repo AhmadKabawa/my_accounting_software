@@ -8,6 +8,68 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import '../../../support/fake_catalog_api_client.dart';
 
 void main() {
+  test('loads product option sets and sends a complete replacement on change', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/v_product_type_attribute_defs': [
+        {
+          'kind': 'option_set',
+          'item_id': 7,
+          'option_set_id': 7,
+          'name': 'Fabric',
+          'is_required': true,
+          'sort_order': 1,
+        },
+        {
+          'kind': 'option_set',
+          'item_id': 8,
+          'option_set_id': 8,
+          'name': 'Care',
+          'is_required': false,
+          'sort_order': 2,
+        },
+      ],
+      '/rest/v1/v_product_attributes': [],
+      '/rest/v1/product_option_values': [
+        {'option_set_id': 7, 'option_id': 71, 'sort_order': 0},
+        {'option_set_id': 8, 'option_id': 81, 'sort_order': 0},
+      ],
+      '/rest/v1/option_sets': [
+        {'id': 7, 'name': 'Fabric', 'selection_type': 'single', 'is_active': true},
+        {'id': 8, 'name': 'Care', 'selection_type': 'multiple', 'is_active': true},
+      ],
+      '/rest/v1/options': [
+        {'id': 71, 'name': 'Cotton', 'option_set_id': 7, 'sort_order': 0, 'is_active': true},
+        {'id': 72, 'name': 'Silk', 'option_set_id': 7, 'sort_order': 1, 'is_active': true},
+        {'id': 81, 'name': 'Wash', 'option_set_id': 8, 'sort_order': 0, 'is_active': true},
+        {'id': 82, 'name': 'Iron', 'option_set_id': 8, 'sort_order': 1, 'is_active': true},
+        {'id': 83, 'name': 'Inactive saved option', 'option_set_id': 8, 'sort_order': 2, 'is_active': false},
+      ],
+    });
+    final section = ProductAttributesSection(productId: 91, api: api);
+
+    await section.load(4);
+
+    expect(section.failed, isFalse);
+    expect(section.optionSets.map((set) => set.selectionType), ['single', 'multiple']);
+    expect(section.optionSets.last.options.map((option) => option.id), [81, 82, 83]);
+    expect(section.selectedOptionIds(7), [71]);
+    expect(section.selectedOptionIds(8), [81]);
+    expect(section.isDirty, isFalse);
+    expect(section.buildPayload().containsKey('option_values'), isFalse);
+
+    section.updateOptionSet(8, [81, 82]);
+    expect(section.isDirty, isTrue);
+    expect(section.buildPayload()['option_values'], [
+      {'option_set_id': 7, 'option_id': 71, 'sort_order': 0},
+      {'option_set_id': 8, 'option_id': 81, 'sort_order': 0},
+      {'option_set_id': 8, 'option_id': 82, 'sort_order': 1},
+    ]);
+
+    section.updateOptionSet(7, [71, 72]);
+    expect(section.selectedOptionIds(7), [71]);
+  });
+
+
   test('type-change impact count ignores option-set rows with colliding IDs', () async {
     final api = _OptionSetApiClient({
       '/rest/v1/v_product_type_attribute_defs': [
@@ -223,11 +285,11 @@ void main() {
       expect(optionRequests.single.query['option_set_id'], 'in.(7,8)');
       expect(
         optionRequests.single.query['select'],
-        'id,name,option_set_id',
+        'id,name,option_set_id,sort_order,is_active',
       );
       expect(
         optionRequests.every(
-          (request) => request.query['is_active'] == 'eq.true',
+          (request) => !request.query.containsKey('is_active'),
         ),
         isTrue,
       );
@@ -567,7 +629,7 @@ void main() {
       expect(section.values, isEmpty);
       expect(section.options, isEmpty);
       expect(section.loading, isFalse);
-      expect(api.requests.length, 2);
+      expect(api.requests.length, 3);
     },
   );
 
@@ -646,7 +708,7 @@ class _OptionSetApiClient extends FakeCatalogApiClient {
           .where(
             (row) =>
                 ids.contains(row['option_set_id']) &&
-                row['is_active'] == true,
+                (query['is_active'] != 'eq.true' || row['is_active'] == true),
           )
           .toList(growable: false);
     }
