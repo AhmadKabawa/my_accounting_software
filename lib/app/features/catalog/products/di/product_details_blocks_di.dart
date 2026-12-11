@@ -113,14 +113,14 @@ void registerProductDetailBlocks() {
     ProductBlockSpec(
       id: '01.4',
       tab: ProductDetailsTab.details,
-      section: ProductDetailsSection.descriptive,
-      order: 40,
+      section: ProductDetailsSection.attributes,
+      order: 55,
       builder: (_, scope) => MaterialsCompositionBlock(scope: scope),
       titleKey: ProductDescriptiveKeys.materialsTitle,
       descriptionKey: ProductDescriptiveKeys.materialsDescription,
       anchorId: 'block-01-4',
       stage: ProductStage.identity,
-      stageGroup: ProductStageGroup.description,
+      stageGroup: ProductStageGroup.attributes,
       sectionKeys: {ProductSectionKey.descriptive},
     ),
   );
