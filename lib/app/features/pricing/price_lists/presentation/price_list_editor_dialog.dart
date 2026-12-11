@@ -40,7 +40,8 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
     super.initState();
     final row = widget.item ?? widget.seed;
     _fields = CrudEditorFields(initialValues: {'name': row?.name ?? '', 'code': widget.duplicate ? '' : row?.code ?? ''});
-    _currencyId = _initialCurrencyId = row?.currencyId;
+    final seedCurrencyIsActive = widget.currencies.any((item) => item.id == row?.currencyId && item.isActive);
+    _currencyId = _initialCurrencyId = widget.duplicate && !seedCurrencyIsActive ? null : row?.currencyId;
     _type = _initialType = row?.priceType ?? 'retail';
     _active = _initialActive = row?.isActive ?? true;
   }
