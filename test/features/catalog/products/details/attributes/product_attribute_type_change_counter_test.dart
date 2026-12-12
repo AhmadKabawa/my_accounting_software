@@ -51,6 +51,16 @@ void main() {
       ..loading = false
       ..failed = false
       ..productTypeId = 4
+      ..definitions = const [
+        AttributeDefinition(
+          id: 11,
+          name: 'Fabric',
+          code: 'fabric',
+          dataType: 'text',
+          isRequired: false,
+          optionSetId: null,
+        ),
+      ]
       ..values = const {11: 'Cotton'};
     registry.register(section);
     addTearDown(registry.dispose);
