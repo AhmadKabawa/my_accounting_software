@@ -33,10 +33,7 @@ class ProductAttributeField extends StatelessWidget {
 
   String get _label {
     final requiredMarker = definition.isRequired ? ' *' : '';
-    final unit = definition.unitLabel;
-    return unit == null || unit.isEmpty
-        ? '${definition.name}$requiredMarker'
-        : '${definition.name} ($unit)$requiredMarker';
+    return '${definition.name}$requiredMarker';
   }
 
   @override
@@ -124,6 +121,14 @@ class ProductAttributeField extends StatelessWidget {
               maxLines: definition.dataType == 'json' ? 8 : 1,
               textDirection: definition.dataType == 'json'
                   ? TextDirection.ltr
+                  : null,
+              suffix: definition.dataType == 'number' &&
+                      definition.unitLabel != null &&
+                      definition.unitLabel!.isNotEmpty
+                  ? AppText.raw(
+                      definition.unitLabel!,
+                      type: AppTextType.labelSmall,
+                    )
                   : null,
               onChanged: (value) {
                 if (value.isEmpty) {
