@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -12,20 +11,17 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_scan_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_scan_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
-
 class BarcodesBlock extends StatefulWidget {
   const BarcodesBlock({super.key, this.scope});
-
   final ProductDetailsScope? scope;
-
   @override
   State<BarcodesBlock> createState() => _BarcodesBlockState();
 }
-
 class _BarcodesBlockState extends State<BarcodesBlock> {
   static const _barcodeTypes = <String>[
     'EAN13',
@@ -46,7 +42,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   int? _advancedVariantId;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
-
   @override
   void initState() {
     super.initState();
@@ -197,8 +192,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
             section: section,
-            scanCubit: _scanCubit,
-            scanService: sl(),
+            scanBarBuilder: (onFoundHere) => BarcodeScanBar(
+              cubit: _scanCubit!,
+              scanService: sl(),
+              readOnly: scope.readOnly || !scope.canManage,
+              productId: section.productId,
+              onFoundHere: onFoundHere,
+            ),
             readOnly: scope.readOnly || !scope.canManage,
             hasUnsavedVariants: _hasUnsavedVariantChanges ||
                 _variantsAreDirty(scope),
