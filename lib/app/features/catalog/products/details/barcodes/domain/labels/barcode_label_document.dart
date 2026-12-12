@@ -25,43 +25,24 @@ final class BarcodeLabelDocument implements PrintableDocument {
   @override
   List<PrintFormat> get supportedFormats => const [PrintFormat.html];
 
+  List<BarcodeLabel> get skippedLabels => [
+    for (final label in labels)
+      if (_renderLabel(label) == null) label,
+  ];
+
+  List<PrintableLabel> get printableLabels => [
+    for (final label in labels)
+      if (_renderLabel(label) case final printable?) printable,
+  ];
+
   @override
   PrintPayload render(PrintFormat format) {
     if (format != PrintFormat.html) {
       throw UnsupportedError('Barcode labels only render as HTML.');
     }
-    final printable = <PrintableLabel>[];
-    for (final label in labels) {
-      final barcode = _barcodeFor(label.barcodeType);
-      if (barcode == null || !barcode.isValid(label.barcode)) continue;
-      try {
-        final svg = barcode.toSvg(
-          label.barcode,
-          width: 360,
-          height: 110,
-          drawText: false,
-          fullSvg: true,
-        );
-        final lines = <String>[
-          if ((label.productName ?? productName)?.trim().isNotEmpty ?? false)
-            (label.productName ?? productName)!.trim(),
-          if (label.sku.trim().isNotEmpty) label.sku.trim(),
-          if ([label.colorName, label.sizeName]
-              .where((value) => value?.trim().isNotEmpty ?? false)
-              .isNotEmpty)
-            [
-              label.colorName?.trim(),
-              label.sizeName?.trim(),
-            ].where((value) => value?.isNotEmpty ?? false).join(' / '),
-        ];
-        printable.add(PrintableLabel(barcodeSvg: svg, lines: lines));
-      } catch (_) {
-        // Invalid or unrenderable barcodes are excluded from this print batch.
-      }
-    }
     return HtmlPrintPayload(
       buildLabelSheetHtml(
-        printable,
+        printableLabels,
         spec: const LabelSheetSpec(
           widthMm: BarcodeLabelLimits.defaultWidthMm,
           heightMm: BarcodeLabelLimits.defaultHeightMm,
@@ -69,6 +50,37 @@ final class BarcodeLabelDocument implements PrintableDocument {
         title: title,
       ),
     );
+  }
+
+  PrintableLabel? _renderLabel(BarcodeLabel label) {
+    final barcode = _barcodeFor(label.barcodeType);
+    if (barcode == null || !barcode.isValid(label.barcode)) return null;
+    try {
+      final svg = barcode.toSvg(
+        label.barcode,
+        width: 360,
+        height: 110,
+        drawText: false,
+        fullSvg: true,
+      );
+      final name = (label.productName ?? productName)?.trim();
+      final color = label.colorName?.trim();
+      final size = label.sizeName?.trim();
+      return PrintableLabel(
+        barcodeSvg: svg,
+        lines: [
+          if (name != null && name.isNotEmpty) name,
+          if (label.sku.trim().isNotEmpty) label.sku.trim(),
+          if ((color?.isNotEmpty ?? false) || (size?.isNotEmpty ?? false))
+            [
+              if (color?.isNotEmpty ?? false) color,
+              if (size?.isNotEmpty ?? false) size,
+            ].join(' / '),
+        ],
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Barcode? _barcodeFor(String type) => switch (type.toUpperCase()) {
