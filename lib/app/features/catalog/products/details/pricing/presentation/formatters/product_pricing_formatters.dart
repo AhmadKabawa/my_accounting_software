@@ -80,7 +80,7 @@ class ProductPricingFormatters {
   /// numeric run isolated in LTR with one decimal place.
   static String formatMargin(String? value) {
     final parsed = value == null ? null : tryDecimal(value);
-    if (parsed == null) return '—';
+    if (parsed == null) return null;
     return '\u2066${parsed.toStringAsFixed(1)}%\u2069';
   }
 
