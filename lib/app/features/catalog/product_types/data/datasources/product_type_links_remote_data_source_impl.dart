@@ -183,6 +183,12 @@ class ProductTypeLinksRemoteDataSourceImpl
       );
 
   @override
+  Future<ApiResult<Unit>> createAttributeLinks(List<Map<String, dynamic>> bodies) =>
+      bodies.isEmpty
+          ? Future.value(ApiSuccess<Unit>(unit))
+          : _write(ProductTypeLinksEndpoints.attributeLinks, body: bodies, method: _WriteMethod.post);
+
+  @override
   Future<ApiResult<Unit>> patchAttributeLink(
     int productTypeId,
     int attributeId,
@@ -234,6 +240,12 @@ class ProductTypeLinksRemoteDataSourceImpl
     body: body,
     method: _WriteMethod.post,
   );
+
+  @override
+  Future<ApiResult<Unit>> createCareInstructionLinks(List<Map<String, dynamic>> bodies) =>
+      bodies.isEmpty
+          ? Future.value(ApiSuccess<Unit>(unit))
+          : _write(ProductTypeLinksEndpoints.careInstructionLinks, body: bodies, method: _WriteMethod.post);
 
   @override
   Future<ApiResult<Unit>> patchCareInstructionLink(
@@ -303,6 +315,12 @@ class ProductTypeLinksRemoteDataSourceImpl
       );
 
   @override
+  Future<ApiResult<Unit>> createOptionSetLinks(List<Map<String, dynamic>> bodies) =>
+      bodies.isEmpty
+          ? Future.value(ApiSuccess<Unit>(unit))
+          : _write(ProductTypeLinksEndpoints.optionSetLinks, body: bodies, method: _WriteMethod.post);
+
+  @override
   Future<ApiResult<Unit>> patchOptionSetLink(
     int productTypeId,
     int optionSetId,
@@ -349,7 +367,7 @@ class ProductTypeLinksRemoteDataSourceImpl
   Future<ApiResult<Unit>> _write(
     AppEndpoint endpoint, {
     Map<String, dynamic>? query,
-    Map<String, dynamic>? body,
+    Object? body,
     required _WriteMethod method,
   }) {
     final options = Options(headers: {'Prefer': 'return=minimal'});
