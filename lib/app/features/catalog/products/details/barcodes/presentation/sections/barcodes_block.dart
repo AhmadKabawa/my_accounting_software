@@ -62,7 +62,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           ),
         )
         as ProductBarcodesSection;
-    _scanCubit = sl<BarcodeScanCubit>(param1: _section!, param2: scope.canManage && !scope.readOnly);
+    _scanCubit = sl<BarcodeScanCubit>(\n      param1: _section!,\n      param2: scope.canManage && !scope.readOnly,\n    );
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
     unawaited(_section!.load());
@@ -84,7 +84,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
 
   bool _variantsAreDirty(ProductDetailsScope scope) =>
       scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
-
   void _refreshUnsavedVariantChanges() {
     final scope = widget.scope;
     if (scope == null || !mounted) return;
@@ -93,17 +92,14 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       setState(() => _hasUnsavedVariantChanges = dirty);
     }
   }
-
   TextEditingController _controllerFor(int variantId) =>
       _factoryControllers.putIfAbsent(variantId, TextEditingController.new);
-
   String _barcodeTypeFor(int variantId) {
     final manual = _manualBarcodeTypes[variantId];
     if (manual != null) return manual;
     final value = _controllerFor(variantId).text.trim();
     return value.isEmpty ? BarcodeFormat.ean13 : BarcodeFormat.detectType(value);
   }
-
   void _setVariantError(int variantId, AppKey? error) {
     if (error == null) {
       _errorsByVariant.remove(variantId);
@@ -114,7 +110,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _errorsByVariant.values.contains(ProductBarcodesKeys.invalidCheckDigit),
     );
   }
-
   void _onFactoryBarcodeChanged(int variantId, String value) {
     final normalized = value.trim();
     final type = _barcodeTypeFor(variantId);
@@ -126,7 +121,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _setVariantError(variantId, error);
     });
   }
-
   void _addFactoryBarcode(int variantId) {
     final section = _section;
     if (section == null) return;
@@ -151,7 +145,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     ));
     if (added) _controllerFor(variantId).clear();
   }
-
   void _generateInternalBarcode(int variantId) {
     final added = _section?.requestInternalBarcode(variantId: variantId) ?? false;
     setState(() => _setVariantError(
@@ -159,7 +152,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       added ? null : ProductBarcodesKeys.duplicateInternalBarcode,
     ));
   }
-
   void _generateInternalForEmptyVariants() {
     final count = _section?.requestInternalForEmptyVariants() ?? 0;
     setState(() => _bulkRequestedCount = count);
