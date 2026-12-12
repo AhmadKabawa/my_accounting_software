@@ -69,7 +69,7 @@ class _DescriptiveMaterialCompositionFieldsState
 
   @override
   Widget build(BuildContext context) {
-    _syncControllers();
+    if (widget.showMaterials) _syncControllers();
     final materials = widget.section
         .idsFor(CatalogLookupKind.materials);
     final fabrics = widget.section
@@ -154,11 +154,6 @@ class _DescriptiveMaterialCompositionFieldsState
             ),
         ],
         if (widget.showFabrics && fabrics.isNotEmpty) ...[
-          AppText(
-            ProductDescriptiveKeys.fabricsTitle,
-            type: AppTextType.titleSmall,
-          ),
-          SizedBox(height: context.ui.spacing.sm),
           for (final id in fabrics)
             Padding(
               padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
@@ -171,6 +166,7 @@ class _DescriptiveMaterialCompositionFieldsState
                           CommonKeys.noValue.tr(context: context),
                       type: AppTextType.labelMedium,
                     ),
+                    SizedBox(height: context.ui.spacing.xs),
                     Row(
                       children: [
                         Radio<int>(
