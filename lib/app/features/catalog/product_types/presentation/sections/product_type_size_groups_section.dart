@@ -79,11 +79,12 @@ class _ProductTypeSizeGroupsSectionState
         ),
         context.ui.spacing.gap(AppSpacing.sm),
         AppText(ProductTypesKeys.nextAddSettings, type: AppTextType.labelMedium),
-        Row(
-          children: [
-            if (widget.state.genderOptions.isNotEmpty)
-              Expanded(
-                child: ProductTypeLinkOptionPicker(
+        context.ui.grid.widget(
+          mobile: (_) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.state.genderOptions.isNotEmpty)
+                ProductTypeLinkOptionPicker(
                   options: widget.state.genderOptions,
                   label: ProductTypesKeys.gender,
                   selected: _genderId == null ? const [] : [_genderId!],
@@ -93,17 +94,67 @@ class _ProductTypeSizeGroupsSectionState
                     () => _genderId = ids.isEmpty ? null : ids.first,
                   ),
                 ),
+              AppSwitch(
+                value: _default,
+                labelKey: ProductTypesKeys.isDefault,
+                onChanged: widget.state.processing.contains('size-group-add')
+                    ? null
+                    : (value) => setState(() => _default = value),
               ),
-            if (widget.state.genderOptions.isNotEmpty)
-              context.ui.spacing.gap(AppSpacing.sm),
-            AppSwitch(
-              value: _default,
-              labelKey: ProductTypesKeys.isDefault,
-              onChanged: widget.state.processing.contains('size-group-add')
-                  ? null
-                  : (value) => setState(() => _default = value),
-            ),
-          ],
+            ],
+          ),
+          tablet: (_) => Row(
+            children: [
+              if (widget.state.genderOptions.isNotEmpty)
+                Expanded(
+                  child: ProductTypeLinkOptionPicker(
+                    options: widget.state.genderOptions,
+                    label: ProductTypesKeys.gender,
+                    selected: _genderId == null ? const [] : [_genderId!],
+                    clearable: true,
+                    enabled: !widget.state.processing.contains('size-group-add'),
+                    onSelectionChanged: (ids) => setState(
+                      () => _genderId = ids.isEmpty ? null : ids.first,
+                    ),
+                  ),
+                ),
+              if (widget.state.genderOptions.isNotEmpty)
+                context.ui.spacing.gap(AppSpacing.sm),
+              AppSwitch(
+                value: _default,
+                labelKey: ProductTypesKeys.isDefault,
+                onChanged: widget.state.processing.contains('size-group-add')
+                    ? null
+                    : (value) => setState(() => _default = value),
+              ),
+            ],
+          ),
+          desktop: (_) => Row(
+            children: [
+              if (widget.state.genderOptions.isNotEmpty)
+                Expanded(
+                  child: ProductTypeLinkOptionPicker(
+                    options: widget.state.genderOptions,
+                    label: ProductTypesKeys.gender,
+                    selected: _genderId == null ? const [] : [_genderId!],
+                    clearable: true,
+                    enabled: !widget.state.processing.contains('size-group-add'),
+                    onSelectionChanged: (ids) => setState(
+                      () => _genderId = ids.isEmpty ? null : ids.first,
+                    ),
+                  ),
+                ),
+              if (widget.state.genderOptions.isNotEmpty)
+                context.ui.spacing.gap(AppSpacing.sm),
+              AppSwitch(
+                value: _default,
+                labelKey: ProductTypesKeys.isDefault,
+                onChanged: widget.state.processing.contains('size-group-add')
+                    ? null
+                    : (value) => setState(() => _default = value),
+              ),
+            ],
+          ),
         ),
       ],
     );

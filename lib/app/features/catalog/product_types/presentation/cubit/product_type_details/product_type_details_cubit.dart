@@ -815,19 +815,6 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     );
   }
 
-  Future<void> removeCareInstructions(Set<int> careInstructionIds) async {
-    final current = _loaded;
-    if (current == null || careInstructionIds.isEmpty) return;
-    await _mutate(
-      'care-instruction-bulk-delete',
-      section: ProductTypeDetailsSection.careInstructions,
-      request: () => _repository.deleteCareInstructionLinks(
-        current.productTypeId,
-        careInstructionIds.toList(growable: false),
-      ),
-    );
-  }
-
   Future<void> moveCareInstruction(
     ProductTypeCareInstructionLink link, {
     required bool moveUp,

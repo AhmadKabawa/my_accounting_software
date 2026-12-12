@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 
 /// Shared layout and state presentation for product-type relationship managers.
 class ProductTypeLinkSection extends StatelessWidget {
@@ -50,18 +50,48 @@ class ProductTypeLinkSection extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: ProductTypeSectionTitle(
+        context.ui.grid.widget(
+          mobile: (_) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProductTypeSectionTitle(
                 titleKey,
                 count,
                 countLabelKey: countLabelKey,
               ),
-            ),
-            if (canManage && manageAction != null) manageAction!,
-          ],
+              if (canManage && manageAction != null)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: manageAction!,
+                ),
+            ],
+          ),
+          tablet: (_) => Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: ProductTypeSectionTitle(
+                  titleKey,
+                  count,
+                  countLabelKey: countLabelKey,
+                ),
+              ),
+              if (canManage && manageAction != null) manageAction!,
+            ],
+          ),
+          desktop: (_) => Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: ProductTypeSectionTitle(
+                  titleKey,
+                  count,
+                  countLabelKey: countLabelKey,
+                ),
+              ),
+              if (canManage && manageAction != null) manageAction!,
+            ],
+          ),
         ),
         if (sectionState.status == ProductTypeSectionStatus.loading ||
             sectionState.processingKeys.isNotEmpty)
