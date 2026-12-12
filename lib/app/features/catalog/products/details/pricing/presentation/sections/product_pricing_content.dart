@@ -5,6 +5,12 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_document.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_price_cards_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
@@ -200,6 +206,76 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
         ],
       ],
     );
+  }
+
+
+  Future<void> _printPriceCards(BuildContext context, ProductPricingState state) async {
+    if (!sl.isRegistered<PrintService>() || !sl<PrintService>().capabilities.isSupported) {
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: ProductPricingKeys.priceCardsUnsupported,
+        type: MessageType.warning,
+      );
+      return;
+    }
+    final request = await showAppFormDialog<PriceCardsRequest>(
+      context,
+      (_) => PricingPriceCardsDialog(
+        state: state,
+        scope: widget.scope,
+        scanService: sl<ScanService>(),
+        titleKey: ProductPricingKeys.priceCardsTitle,
+        selectionLabel: ProductPricingKeys.priceCardsSelection.tr(context: context),
+        colorLabel: ProductPricingKeys.priceCardsColor.tr(context: context),
+        sizeLabel: ProductPricingKeys.priceCardsSize.tr(context: context),
+        manualLabel: ProductPricingKeys.priceCardsManual.tr(context: context),
+        scanLabel: ProductPricingKeys.priceCardsScan.tr(context: context),
+        copiesLabel: ProductPricingKeys.priceCardsCopies.tr(context: context),
+        secondPriceLabel: ProductPricingKeys.priceCardsSecondPrice.tr(context: context),
+        sizeLabelText: ProductPricingKeys.priceCardsSelection.tr(context: context),
+        layoutLabel: ProductPricingKeys.priceCardsLayout.tr(context: context),
+        thermalLabel: ProductPricingKeys.priceCardsThermal.tr(context: context),
+        a4Label: ProductPricingKeys.priceCardsA4.tr(context: context),
+        previewLabel: ProductPricingKeys.priceCardsPreview.tr(context: context),
+        confirmLabel: ProductPricingKeys.confirm.tr(context: context),
+        cancelLabel: ProductPricingKeys.cancel.tr(context: context),
+        excludedLabel: ProductPricingKeys.priceCardsExcluded.tr(context: context),
+        missingBarcodeLabel: ProductPricingKeys.priceCardsMissingBarcode.tr(context: context),
+        priceMissingLabel: ProductPricingKeys.priceCardsMissingPrice.tr(context: context),
+        rateMissingLabel: ProductPricingKeys.priceCardsMissingRate.tr(context: context),
+      ),
+    );
+    if (request == null || !context.mounted) return;
+    final copies = request.batch.layout == PriceCardLayout.a4Grid
+        ? 1
+        : request.batch.copies;
+    final result = await sl<PrintService>().print(
+      PrintJob(
+        document: PricingPriceCardsDocument(batch: request.batch),
+        copies: copies,
+      ),
+    );
+    if (!context.mounted) return;
+    switch (result) {
+      case PrintDispatched():
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: ProductPricingKeys.priceCardsDispatched,
+          type: MessageType.success,
+        );
+      case PrintUnsupported():
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: ProductPricingKeys.priceCardsUnsupported,
+          type: MessageType.warning,
+        );
+      case PrintFailed():
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: ProductPricingKeys.priceCardsFailed,
+          type: MessageType.error,
+        );
+    }
   }
 
   Widget _successBanner(ProductPricingState state) => switch (state.successMessage) {
