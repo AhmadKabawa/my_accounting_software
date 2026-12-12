@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rule_cell.dart';
 
 class ProductPricingVariantCells {
   const ProductPricingVariantCells(this.state);
@@ -67,56 +68,9 @@ class ProductPricingVariantCells {
     ProductRulePricing? rule,
     ProductPricingPriceList list, {
     bool canViewCosts = false,
-  }) {
-    if (state.rulePricingUnavailable) {
-      return const AppText(ProductPricingKeys.ruleDataUnavailable);
-    }
-    if (rule == null || rule.status == ProductRulePriceStatus.noRule) {
-      return const AppText(ProductPricingKeys.rulePriceNoRule);
-    }
-    if (rule.status == ProductRulePriceStatus.noCost) {
-      return const AppText(ProductPricingKeys.rulePriceNoCost);
-    }
-    if (rule.status == ProductRulePriceStatus.noRate) {
-      return const AppText(ProductPricingKeys.rulePriceNoRate);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: AppText.raw(ProductPricingFormatters.formatPrice(
-            context, rule.rulePrice, list, state.currencyDecimalPlaces,
-            state.currencyRoundingMethod, state.currencyRoundingIncrement,
-          )),
-        ),
-        if (rule.ruleName != null)
-          AppText.raw(rule.ruleName!, type: AppTextType.bodySmall),
-        if (rule.rulePercentage != null) ...[
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: AppText.raw(ProductPricingFormatters.formatRuleEquation(
-              context, rule.ruleMethod, rule.rulePercentage,
-            ) ?? ''),
-          ),
-          if (canViewCosts) ...[
-            AppText.raw(ProductPricingKeys.ruleCostBasisValue.tr(
-              context: context,
-              namedArgs: {'basis': costBasisLabel(context, rule.ruleCostBasis)},
-            )),
-            AppText.raw(ProductPricingKeys.baseCostValue.tr(
-              context: context,
-              namedArgs: {
-                'amount': '\u2066${ProductPricingFormatters.formatLookupMoney(
-                  context, rule.baseCost, state.baseCurrency,
-                )}\u2069',
-              },
-            )),
-          ],
-        ],
-      ],
-    );
-  }
+  }) => ProductPricingRuleCell(state).build(
+    context, rule, list, canViewCosts: canViewCosts,
+  );
 
   Widget difference(
     BuildContext context,
@@ -247,8 +201,4 @@ class ProductPricingVariantCells {
     _ => ProductPricingKeys.missingPrice,
   };
 
-  String costBasisLabel(BuildContext context, String? basis) =>
-      basis == 'average'
-          ? ProductPricingKeys.costBasisAverage.tr(context: context)
-          : ProductPricingKeys.costBasisLastPurchase.tr(context: context);
 }
