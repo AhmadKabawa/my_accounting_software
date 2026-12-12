@@ -31,7 +31,7 @@ final class PricingPriceCardsPrintAction {
       context,
       (_) => PricingPriceCardsDialog(
         state: state,
-        scope: widget.scope,
+        scope: scope,
         scanService: sl<ScanService>(),
         titleKey: ProductPricingKeys.priceCardsTitle,
         selectionLabel: ProductPricingKeys.priceCardsSelection.tr(context: context),
@@ -85,8 +85,5 @@ final class PricingPriceCardsPrintAction {
           type: MessageType.error,
         );
     }
-  }
-
-
   }
 }
