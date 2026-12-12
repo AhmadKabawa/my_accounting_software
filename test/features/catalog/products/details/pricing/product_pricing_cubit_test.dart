@@ -122,6 +122,21 @@ void main() {
       await cubit.close();
     });
 
+    test('keeps market cost unavailable when the optional RPC repository is absent', () async {
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: _ProductPricingFake(
+          [_variant(10)],
+          priceLists: [_list(2, isDefault: true)],
+        ),
+      );
+      await cubit.load();
+      expect(cubit.state.marketCostAvailable, isFalse);
+      expect(cubit.state.marketCosts, isEmpty);
+      expect(cubit.state.failure, isNull);
+      await cubit.close();
+    });
+
     test('handles a product with no active price lists', () async {
       final cubit = ProductPricingCubit(productId: 7, productPricing: _ProductPricingFake([]));
       await cubit.load();
