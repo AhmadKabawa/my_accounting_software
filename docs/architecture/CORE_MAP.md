@@ -24,7 +24,7 @@
 | `presentation/design_system/responsive/` | القياس والـ Tokens وواجهات Responsive | `presentation/design_system/responsive/extension/ui_extension.dart` |
 | `presentation/design_system/theme/` | Light/Dark Theme والألوان والطباعة وThemeCubit | `presentation/design_system/theme/app_theme.dart` |
 | `presentation/state_management/` | BaseCubit وEffects وBlocObserver | `presentation/state_management/base_cubit.dart` |
-| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*`؛ يتضمن `core_entity_picker_field/core_entity_picker_field.dart` كواجهة Core لاستخدام منتقي الكيانات في الميزات خارج catalog، ويظل `AppEntityPicker` الأساسي مكوّن التنفيذ المشترك.
+| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*`؛ يتضمن `AppScanInput` (`app_scan_input/app_scan_input.dart`) لإدخال قارئ HID/لوحة المفاتيح عبر `ScanService`، و`core_entity_picker_field/core_entity_picker_field.dart` كواجهة Core لاستخدام منتقي الكيانات خارج catalog.
 | `routing/` | `RouteItem`، transitions، observer ومساعدات GoRouter (المسارات نفسها في الميزات) | `routing/route_item.dart` |
 | `storage/` | عقد التخزين وتطبيقات SharedPreferences وSecure وHive | `storage/storage_service.dart` |
 
