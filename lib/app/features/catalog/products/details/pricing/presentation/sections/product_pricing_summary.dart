@@ -26,13 +26,14 @@ class ProductPricingSummary extends StatelessWidget {
     final belowCost = variants.where((row) =>
       row.profitMargin != null &&
       (num.tryParse(row.profitMargin!) ?? 0) < 0).length;
-    return ListStatsBar<Never>(
+    return ListStatsBar<String>(
       selected: null,
       onSelected: null,
       items: [
         StatItem(
           labelKey: ProductPricingKeys.missingPriceTitle,
           value: '\u2066$missingPrice\u2069',
+          filter: 'missing_price',
           icon: AppIcons.products,
           tone: AppBadgeTone.neutral,
         ),
@@ -40,6 +41,7 @@ class ProductPricingSummary extends StatelessWidget {
           StatItem(
             labelKey: ProductPricingKeys.missingCostTitle,
             value: '\u2066$missingCost\u2069',
+            filter: 'missing_cost',
             icon: AppIcons.products,
             tone: AppBadgeTone.warning,
           ),
@@ -47,6 +49,7 @@ class ProductPricingSummary extends StatelessWidget {
           StatItem(
             labelKey: ProductPricingKeys.belowCostTitle,
             value: '\u2066$belowCost\u2069',
+            filter: 'below_cost',
             icon: AppIcons.products,
             tone: AppBadgeTone.warning,
           ),
