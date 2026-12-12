@@ -41,8 +41,8 @@ class ProductPricingRulesSection extends StatelessWidget {
           AppCard(
             padding: AppSpacing.sm,
             child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
+              spacing: AppSpacing.sm.of(context),
+              runSpacing: AppSpacing.xs.of(context),
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 AppText.raw(rule.ruleName, type: AppTextType.titleSmall),
