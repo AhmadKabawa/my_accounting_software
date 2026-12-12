@@ -198,9 +198,12 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           return const AppText(ProductBarcodesKeys.noVariants);
         }
         final scope = widget.scope!;
+        final identity = scope.latestPreviewSlice<IdentityPreviewSlice>();
+        final productName = identity?.values['name']?.toString();
         return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
             section: section,
+            productName: productName,
             readOnly: scope.readOnly || !scope.canManage,
             hasUnsavedVariants: _hasUnsavedVariantChanges ||
                 _variantsAreDirty(scope),
