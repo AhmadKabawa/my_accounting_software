@@ -152,7 +152,7 @@ enum ProductPricingKeys implements AppKey {
   marketCostCurrent(ar: 'تكلفة السوق الحالية: {amount} · {date}', en: 'Current market cost: {amount} · {date}'),
   marketCostBase(ar: 'بالعملة الأساسية: {amount}', en: 'Base currency: {amount}'),
   marketCostBasis(ar: 'أساس القاعدة: {basis}. تُستخدم تكلفة السوق فقط إذا كانت أحدث من آخر شراء.', en: 'Rule basis: {basis}. Market cost is used only when newer than the last purchase.'),
-  marketCostNoRate(ar: 'لا يوجد سعر صرف معتمد لهذه العملة؛ لم تُحفظ تكلفة السوق.', en: 'No approved exchange rate for this currency; market cost was not saved.');
+  marketCostNoRate(ar: 'بعض العملات لا تملك سعر صرف معتمداً؛ لن تظهر ضمن عملات إدخال تكلفة السوق.', en: 'Some currencies have no approved exchange rate and are unavailable for market-cost entry.');
 
   const ProductPricingKeys({required this.ar, required this.en});
   @override final String ar;

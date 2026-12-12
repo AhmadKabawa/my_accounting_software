@@ -18,7 +18,21 @@ class ProductMarketCostSection extends StatelessWidget {
     if (!state.marketCostAvailable) {
       return const InlineBanner(messageKey: ProductPricingKeys.marketCostUnavailable, variant: InlineBannerVariant.info);
     }
-    final currencies = state.currenciesById.values.toList()..sort((a,b) => a.code.compareTo(b.code));
+    final allCurrencies = state.currenciesById.values.toList();
+    final baseCurrency = state.baseCurrency;
+    final eligibleCurrencyIds = <int>{};
+    if (baseCurrency != null) {
+      eligibleCurrencyIds.add(baseCurrency.id);
+      final now = DateTime.now().toUtc();
+      for (final rate in state.approvedExchangeRates) {
+        if (rate.rateDate.toUtc().isAfter(now)) continue;
+        if (rate.fromCurrencyId == baseCurrency.id) eligibleCurrencyIds.add(rate.toCurrencyId);
+        if (rate.toCurrencyId == baseCurrency.id) eligibleCurrencyIds.add(rate.fromCurrencyId);
+      }
+    }
+    final currencies = allCurrencies.where((currency) => eligibleCurrencyIds.contains(currency.id)).toList()
+      ..sort((a,b) => a.code.compareTo(b.code));
+    final hasCurrenciesWithoutRate = allCurrencies.any((currency) => !eligibleCurrencyIds.contains(currency.id));
     final costs = {for (final item in state.marketCosts) item.variantId: item};
     final colors = state.variants.map((row) => row.colorName).whereType<String>().toSet().toList()..sort();
     final sizes = state.variants.map((row) => row.sizeName).whereType<String>().toSet().toList()..sort();
@@ -27,7 +41,7 @@ class ProductMarketCostSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.marketCost, type: AppTextType.titleMedium),
-        const AppText(ProductPricingKeys.marketCostDescription),
+        const AppText(ProductPricingKeys.marketCostDescription),\n        if (canManage && hasCurrenciesWithoutRate)\n          const InlineBanner(messageKey: ProductPricingKeys.marketCostNoRate, variant: InlineBannerVariant.warning),
         if (canManage && currencies.isNotEmpty)
           Wrap(
             spacing: AppSpacing.sm.of(context),
