@@ -18,7 +18,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 class ProductPricingVariantsSection extends StatelessWidget {
   const ProductPricingVariantsSection({
