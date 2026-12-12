@@ -117,14 +117,15 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   Future<void> reloadAndCheckRule(int ruleId) async {
     final selected = state.selectedPriceList;
     if (selected == null) return;
-    final previousWinner = state.applicableRules.where((rule) => rule.isWinning).firstOrNull?.ruleId;
+    final previousWinners = state.applicableRules.where((rule) => rule.isWinning).toList();
+    final previousWinner = previousWinners.isEmpty ? null : previousWinners.first.ruleId;
     emit(state.copyWith(loading: true, clearFailure: true, clearRuleOutcome: true));
     await _loadVariants(selected.id);
     if (isClosed) return;
-    final winner = state.applicableRules.where((rule) => rule.isWinning).firstOrNull;
+    final winningRules = state.applicableRules.where((rule) => rule.isWinning).toList();
+    final winner = winningRules.isEmpty ? null : winningRules.first;
     final nextWinner = winner?.ruleId;
-    final didWin = nextWinner == ruleId && previousWinner != ruleId ||
-        nextWinner == ruleId;
+    final didWin = nextWinner == ruleId && previousWinner != ruleId;
     emit(state.copyWith(ruleOutcome: ProductRuleOutcome(
       didWin ? ProductRuleOutcomeKind.won : ProductRuleOutcomeKind.overridden,
       winningRuleName: winner?.ruleName,
