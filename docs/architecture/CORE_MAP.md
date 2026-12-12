@@ -46,7 +46,7 @@
 - `test/core/platform/platform_capabilities_test.dart` covers the VM/native capabilities; `test/core/platform/file_drop/file_drop_target_test.dart` covers the test adapter. The Web stub is selected by conditional import; device/browser behavior still needs manual verification.
 
 ### Scan service
-- `ScanService` (`platform/scan/scan_service.dart`) is the platform-independent scan port. v1 currently supports keyboard-wedge input; `KeyboardOnlyScanService` reports camera unavailable. Features depend on the port and `AppScanInput`, never adapter classes. Camera permission and capture UI belong to a future platform adapter.
+- `ScanService` (`platform/scan/scan_service.dart`) is the platform-independent scan port. It is justified by the shared capability named in PLATFORM_STRATEGY P2 and the first actual consumer in CAT-02 under P7; sales/purchase invoices are the planned second consumer. v1 currently supports keyboard-wedge input; `KeyboardOnlyScanService` reports camera unavailable. Features depend on the port and `AppScanInput`, never adapter classes. Camera permission and capture UI belong to a future platform adapter.
 
 ### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).
