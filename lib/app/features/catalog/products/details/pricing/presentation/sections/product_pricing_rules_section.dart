@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/navigation/product_price_rule_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+
+class ProductPricingRulesSection extends StatelessWidget {
+  const ProductPricingRulesSection({
+    super.key, required this.state, required this.productId, required this.canManage,
+  });
+  final ProductPricingState state;
+  final int productId;
+  final bool canManage;
+
+  static const _minimumPriority = -2147483648;
+
+  int get _suggestedPriority {
+    if (state.applicableRules.isEmpty) return 0;
+    final minimum = state.applicableRules.map((rule) => rule.priority).reduce((a, b) => a < b ? a : b);
+    return minimum == _minimumPriority ? _minimumPriority : minimum - 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ProductPricingCubit>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const AppText(ProductPricingKeys.applicableRules, type: AppTextType.titleMedium),
+        if (state.applicableRulesUnavailable)
+          const AppText(ProductPricingKeys.ruleDataUnavailable),
+        if (state.applicableRules.isEmpty)
+          const AppText(ProductPricingKeys.emptyRules, type: AppTextType.bodySmall),
+        for (final rule in state.applicableRules)
+          AppCard(
+            padding: AppSpacing.sm,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AppText.raw(rule.ruleName, type: AppTextType.labelLarge),
+                if (rule.isWinning)
+                  const AppBadge(label: ProductPricingKeys.ruleWinnerBadge, tone: AppBadgeTone.success),
+                AppText.raw(ProductPricingKeys.ruleScope.tr(
+                  context: context,
+                  namedArgs: {'scope': _scope(context, rule.scopeType)},
+                )),
+                AppText.raw(ProductPricingKeys.ruleMethod.tr(
+                  context: context,
+                  namedArgs: {'method': _method(context, rule.method)},
+                )),
+                AppText.raw(ProductPricingKeys.rulePercentage.tr(
+                  context: context,
+                  namedArgs: {'percentage': ProductPricingFormatters.formatMargin(rule.percentage)},
+                )),
+                AppText.raw(ProductPricingKeys.rulePriority.tr(
+                  context: context,
+                  namedArgs: {'priority': rule.priority.toString()},
+                )),
+              ],
+            ),
+          ),
+        if (canManage)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              ProductPricingKeys.newProductRule,
+              onPressed: state.saving ? null : () async {
+                final saved = await sl<ProductPriceRuleEditor>().show(
+                  context: context,
+                  productId: productId,
+                  priceListId: state.selectedPriceList!.id,
+                  suggestedPriority: _suggestedPriority,
+                );
+                if (saved != null && context.mounted) {
+                  await cubit.reloadAndCheckRule(saved);
+                }
+              },
+              variant: AppButtonVariant.secondary,
+            ),
+          ),
+      ],
+    );
+  }
+
+  String _scope(BuildContext context, String value) => switch (value) {
+    'product' => ProductPricingKeys.scopeProduct.tr(context: context),
+    'category' => ProductPricingKeys.scopeCategory.tr(context: context),
+    'brand' => ProductPricingKeys.scopeBrand.tr(context: context),
+    'product_type' => ProductPricingKeys.scopeProductType.tr(context: context),
+    _ => ProductPricingKeys.scopeGlobal.tr(context: context),
+  };
+
+  String _method(BuildContext context, String value) => value == 'margin'
+      ? ProductPricingKeys.methodMargin.tr(context: context)
+      : ProductPricingKeys.methodMarkup.tr(context: context);
+}
