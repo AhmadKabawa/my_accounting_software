@@ -23,13 +23,11 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 
 class ProductPricingVariantsSection extends StatelessWidget {
   const ProductPricingVariantsSection({
-    super.key, required this.state, required this.scope, required this.canManage,
-    required this.canViewCosts, required this.canManageCosts, required this.modelPrice,
+    super.key, required this.state, required this.canManage,
+    required this.canViewCosts, required this.canManageCosts,
   });
   final ProductPricingState state;
-  final ProductDetailsScope scope;
   final bool canManage, canViewCosts, canManageCosts;
-  final String? modelPrice;
 
   @override
   Widget build(BuildContext context) {
