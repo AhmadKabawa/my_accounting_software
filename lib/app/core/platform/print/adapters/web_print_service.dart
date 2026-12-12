@@ -61,22 +61,19 @@ final class WebPrintService implements PrintService {
           );
         }
       });
-      frame.addEventListener(
-        'load',
-        ((web.Event event) {
-          try {
-            frame.contentWindow?.print();
-            if (!completer.isCompleted) {
-              completer.complete(const PrintDispatched());
-            }
-          } catch (error) {
-            cleanup();
-            if (!completer.isCompleted) {
-              completer.complete(PrintFailed(error));
-            }
+      frame.onLoad.listen((_) {
+        try {
+          frame.contentWindow?.print();
+          if (!completer.isCompleted) {
+            completer.complete(const PrintDispatched());
           }
-        }).toJS,
-      );
+        } catch (error) {
+          cleanup();
+          if (!completer.isCompleted) {
+            completer.complete(PrintFailed(error));
+          }
+        }
+      });
       web.document.body?.append(frame);
       return completer.future;
     } catch (error) {
