@@ -189,7 +189,8 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               messageKey: ProductPricingKeys.noBaseCurrency,
               variant: InlineBannerVariant.warning,
             ),
-          ProductPricingSummary(state: state, canViewCosts: true),\n          ProductMarketCostSection(state: state, canManage: canManageCosts),
+          ProductPricingSummary(state: state, canViewCosts: true),
+          ProductMarketCostSection(state: state, canManage: canManageCosts),
           ProductPricingVariantsSection(
             state: state,
             canManage: false,

@@ -68,7 +68,7 @@ class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSour
   Future<ApiResult<int>> setVariantsMarketCost(List<int> variantIds, String amount, int currencyId, String reason) =>
     _api.post(ProductMarketCostEndpoints.setVariantsMarketCost,
       data: {'p_variant_ids': variantIds, 'p_amount': amount, 'p_currency': currencyId, 'p_reason': reason},
-      fromJson: (json) => int.parse((json['inserted_count'] ?? 0).toString()));
+      fromJsonList: (rows) => int.parse((Map<String, dynamic>.from(rows.first as Map)['inserted_count'] ?? 0).toString()));
 
   @override
   Future<ApiResult<List<ProductPricingPriceListModel>>> getActivePriceLists() =>
