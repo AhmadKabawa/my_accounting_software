@@ -419,6 +419,10 @@ class _FakeTypesRepository implements ProductTypesRepository {
 
 class _FakeLinksRepository implements ProductTypeLinksRepository {
   List<ProductTypeSizeGroupLink> sizeGroups = [];
+  List<ProductTypeAttributeLink> attributeLinks = [];
+  List<ProductTypeOptionSetLink> optionSetLinks = [];
+  final List<Map<String, dynamic>> batchBodies = [];
+  Failure? batchFailure;
   final List<String> calls = [];
   final List<ProductTypeCareInstructionLink> careInstructionLinks = [];
   final List<Map<String, dynamic>> carePatchBodies = [];
@@ -448,7 +452,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     calls.add('get-attributes');
     await gate?.future;
     final failure = attributeFailure;
-    return failure == null ? const Right([]) : Left(failure);
+    return failure == null ? Right(attributeLinks) : Left(failure);
   }
 
   @override
@@ -457,7 +461,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async {
     calls.add('get-option-sets');
     await gate?.future;
-    return const Right([]);
+    return Right(optionSetLinks);
   }
 
   @override
@@ -528,11 +532,47 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> createAttributeLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
+    calls.add('create-attributes-bulk');
+    batchBodies.addAll(bodies);
+    final failure = batchFailure;
+    if (failure != null) return Left(failure);
+    for (final body in bodies) {
+      final id = body['attribute_id'] as int;
+      attributeLinks.add(ProductTypeAttributeLink(
+        attributeId: id,
+        name: 'Attribute $id',
+        code: 'ATTR$id',
+        dataType: 'text',
+        isRequired: body['is_required'] as bool,
+        sortOrder: body['sort_order'] as int,
+      ));
+    }
+    return const Right(unit);
+  }
+
+  @override
   Future<Either<Failure, Unit>> patchAttributeLink(
     int productTypeId,
     int attributeId,
     Map<String, dynamic> body,
-  ) async => const Right(unit);
+  ) async {
+    final index = attributeLinks.indexWhere((item) => item.attributeId == attributeId);
+    if (index >= 0) {
+      final item = attributeLinks[index];
+      attributeLinks[index] = ProductTypeAttributeLink(
+        attributeId: item.attributeId,
+        name: item.name,
+        code: item.code,
+        dataType: item.dataType,
+        isRequired: body['is_required'] as bool? ?? item.isRequired,
+        sortOrder: body['sort_order'] as int? ?? item.sortOrder,
+      );
+    }
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteAttributeLink(
@@ -546,6 +586,24 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     List<int> attributeIds,
   ) async {
     calls.add('delete-attributes-bulk');
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> createCareInstructionLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
+    calls.add('create-care-instructions-bulk');
+    batchBodies.addAll(bodies);
+    final failure = batchFailure;
+    if (failure != null) return Left(failure);
+    for (final body in bodies) {
+      careInstructionLinks.add(ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(body['care_instruction_id'] as int),
+        isRequired: body['is_required'] as bool,
+        sortOrder: body['sort_order'] as int,
+      ));
+    }
     return const Right(unit);
   }
 
@@ -603,6 +661,18 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLinks(
+    int productTypeId,
+    List<int> careInstructionIds,
+  ) async {
+    calls.add('delete-care-instructions-bulk');
+    careInstructionLinks.removeWhere(
+      (item) => careInstructionIds.contains(item.careInstruction.id),
+    );
+    return const Right(unit);
+  }
+
+  @override
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(
     int productTypeId,
   ) async => const Right(unit);
@@ -613,11 +683,45 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> createOptionSetLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
+    calls.add('create-option-sets-bulk');
+    batchBodies.addAll(bodies);
+    final failure = batchFailure;
+    if (failure != null) return Left(failure);
+    for (final body in bodies) {
+      final id = body['option_set_id'] as int;
+      optionSetLinks.add(ProductTypeOptionSetLink(
+        optionSetId: id,
+        name: 'Option set $id',
+        code: 'OPT$id',
+        isRequired: body['is_required'] as bool,
+        sortOrder: body['sort_order'] as int,
+      ));
+    }
+    return const Right(unit);
+  }
+
+  @override
   Future<Either<Failure, Unit>> patchOptionSetLink(
     int productTypeId,
     int optionSetId,
     Map<String, dynamic> body,
-  ) async => const Right(unit);
+  ) async {
+    final index = optionSetLinks.indexWhere((item) => item.optionSetId == optionSetId);
+    if (index >= 0) {
+      final item = optionSetLinks[index];
+      optionSetLinks[index] = ProductTypeOptionSetLink(
+        optionSetId: item.optionSetId,
+        name: item.name,
+        code: item.code,
+        isRequired: body['is_required'] as bool? ?? item.isRequired,
+        sortOrder: body['sort_order'] as int? ?? item.sortOrder,
+      );
+    }
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> deleteOptionSetLink(
