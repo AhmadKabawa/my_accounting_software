@@ -1,6 +1,6 @@
 -- Product details pricing tab data contract.
--- PENDING ONLY: review and apply through the normal migration process.
--- Apply after 09_pricing_default_price_list.sql. Never apply from this task.
+-- Applied to test project mgtkjmkaydqrugvhplci as migration 20261211231811.
+-- Reference SQL only; do not reapply during code/documentation synchronization.
 begin;
 
 create or replace function public.get_product_pricing(
@@ -336,6 +336,7 @@ declare
   v_new numeric;
   v_qty numeric;
   v_delta numeric;
+  v_variant_id bigint;
 begin
   perform erp.require_perm(array['costs.manage']);
   if p_new_cost is null or p_new_cost < 0 then
@@ -352,17 +353,17 @@ begin
     perform erp.raise_err('ERP22','INVALID_STATE','يوجد متغير غير موجود ضمن التحديد');
   end if;
 
-  for variant_id in
+  for v_variant_id in
     select distinct v.id from public.product_variants v
      where v.id = any(p_variant_ids) order by v.id
   loop
-    v_old_avg := erp.variant_cost_base(variant_id);
+    v_old_avg := erp.variant_cost_base(v_variant_id);
     v_new := round(p_new_cost * erp.resolve_rate(erp.base_currency_id(), null, now()), 4);
 
     select coalesce(sum(b.quantity_on_hand), 0)::numeric
       into v_qty
       from public.inventory_balances b
-     where b.variant_id = variant_id;
+     where b.variant_id = v_variant_id;
 
     v_delta := null;
     if v_old_avg is not null and v_new <> v_old_avg then
@@ -372,7 +373,7 @@ begin
           select w.branch_id, sum(ib.quantity_on_hand) as qty
             from public.inventory_balances ib
             join public.warehouses w on w.id = ib.warehouse_id
-           where ib.variant_id = variant_id
+           where ib.variant_id = v_variant_id
              and ib.quantity_on_hand > 0
            group by w.branch_id
         ) q;
@@ -385,6 +386,7 @@ begin
     old_average_cost := v_old_avg;
     new_average_cost := v_new;
     valuation_delta := v_delta;
+    variant_id := v_variant_id;
     return next;
   end loop;
 end

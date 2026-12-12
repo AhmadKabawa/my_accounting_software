@@ -1,5 +1,6 @@
 -- Product rule-price preview and applicable-rule diagnostics.
--- PENDING ONLY: apply after 10_pricing_product_tab.sql. Do not execute here.
+-- Applied to test project mgtkjmkaydqrugvhplci as migrations 20261212213351 and 20261212213411.
+-- Reference SQL only; do not reapply during code/documentation synchronization.
 begin;
 
 create or replace function public.get_product_applicable_rules(
@@ -88,9 +89,9 @@ begin
     ) as rule_rank
     from candidates c
   )
-  select r.id, r.name, r.calculation_method, r.percentage,
-         r.priority, r.rule_rank, (r.rule_rank = 1),
-         r.matched_scope, r.cost_basis
+  select r.id::bigint, r.name::text, r.calculation_method::text, r.percentage::numeric,
+         r.priority::integer, r.rule_rank, (r.rule_rank = 1),
+         r.matched_scope::text, r.cost_basis::text
     from ranked r
    order by r.rule_rank;
 end
