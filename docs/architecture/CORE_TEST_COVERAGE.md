@@ -222,3 +222,9 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `app_scan_input_test`: Enter submission, normalization, clear/refocus, camera capability visibility and fake camera results, disabled state, RTL/LTR.
 - `scan_boundaries_test`: feature adapter-import boundary and its self-check.
 - No physical HID scanner, Arabic keyboard layout, Android virtual keyboard/Bluetooth scanner, camera, or native platform adapter was tested.
+
+## تغطية طباعة ملصقات CAT-02 (R8)
+
+- `barcode_label_document_test.dart`: صيغ EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14، القيم غير الصالحة/غير المدعومة، حذف الحقول الاختيارية، وتهريب نصوص الملصق.
+- `print_barcode_labels_test.dart`: إرسال المستند إلى FakePrintService، نسخ الطباعة، Unsupported عند غياب باركود صالح أو تجاوز الحدود، وتمرير PrintFailed.
+- `barcode_print_button_test.dart` و`barcode_print_dialog_test.dart`: أهلية الباركود المحفوظ، حالات تعطيل الدعم/dirty/غياب الأهلية، اختيار المتغيرات، حدود النسخ، وRTL/LTR بعرضي 360 و900. الاختبارات مكتوبة؛ CI هو المرجع النهائي.

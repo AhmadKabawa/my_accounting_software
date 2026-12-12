@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:accounting_software/app/core/localization/cubit/locale_cubit.dart';
 import 'package:accounting_software/app/core/contracts/quick_create/quick_create_resolver.dart';
 import 'package:accounting_software/app/core/di/scan_di.dart';
+import 'package:accounting_software/app/core/platform/print/print_di.dart';
 import 'package:accounting_software/app/core/storage/hive/cache_manager.dart';
 import 'package:accounting_software/app/core/storage/hive/hive_manager.dart';
 import 'package:accounting_software/app/core/storage/hive/hive_storage_service.dart';
@@ -30,6 +31,7 @@ final sl = GetIt.instance;
 /// registered by their own DI entry points from the composition root.
 Future<void> initCoreDI({required AppEndpoint refreshEndpoint}) async {
   registerScanCore();
+  registerPrintCore(sl);
   sl.registerLazySingleton<QuickCreateResolver>(QuickCreateResolver.new);
   sl.registerLazySingleton<Connectivity>(() => Connectivity());
   sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));

@@ -60,6 +60,11 @@ class BarcodesBlockContent extends StatefulWidget {
 class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   late final TextEditingController _searchController;
   bool _showMatrix = true;
+
+  void _showFoundBarcode(String barcode) {
+    _searchController.text = barcode;
+    setState(() => _showMatrix = false);
+  }
   void _showFoundBarcode(String barcode) {
     _searchController.text = barcode;
     setState(() => _showMatrix = false);

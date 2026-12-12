@@ -28,6 +28,7 @@ class ProductDetailsRuntime {
     );
     registry.onChanged = coordinator.refreshDirtyCount;
     previewSnapshots = ProductPreviewSnapshotStore(previewHub);
+    scope.latestPreview = previewSnapshots.latest;
   }
 
   final ProductDraftRegistry registry;

@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/labels/barcode_label_limits.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
+
+final class BarcodePrintRequest {
+  const BarcodePrintRequest({required this.variantIds, required this.copies});
+
+  final Set<int> variantIds;
+  final int copies;
+}
+
+class BarcodePrintDialog extends StatefulWidget {
+  const BarcodePrintDialog({super.key, required this.variants});
+
+  final List<ProductBarcodeVariant> variants;
+
+  @override
+  State<BarcodePrintDialog> createState() => _BarcodePrintDialogState();
+}
+
+class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
+  late final TextEditingController _copiesController;
+  late Set<int> _selectedIds;
+
+  int? get _copies => int.tryParse(_copiesController.text);
+
+  int get _total => _selectedIds.length * (_copies ?? 0);
+
+  AppKey? get _validationMessage {
+    if (_selectedIds.isEmpty) return BarcodePrintKeys.noSelection;
+    final copies = _copies;
+    if (copies == null) return BarcodePrintKeys.copiesRequired;
+    if (copies < 1 ||
+        copies > BarcodeLabelLimits.maxCopiesPerLabel ||
+        _total > BarcodeLabelLimits.maxTotalLabels) {
+      return BarcodePrintKeys.overLimit;
+    }
+    return null;
+  }
+
+  bool get _valid {
+    final copies = _copies;
+    return _selectedIds.isNotEmpty &&
+        copies != null &&
+        copies >= 1 &&
+        copies <= BarcodeLabelLimits.maxCopiesPerLabel &&
+        _total <= BarcodeLabelLimits.maxTotalLabels;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _copiesController = TextEditingController(text: '1');
+    _selectedIds = widget.variants.map((variant) => variant.id).toSet();
+  }
+
+  @override
+  void dispose() {
+    _copiesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_valid) return;
+    Navigator.of(context).pop(
+      BarcodePrintRequest(
+        variantIds: Set.unmodifiable(_selectedIds),
+        copies: _copies!,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final options = [
+      for (final variant in widget.variants)
+        AppChipOption<int>(
+          value: variant.id,
+          label: [
+            variant.sku,
+            if (variant.colorName?.isNotEmpty ?? false) variant.colorName!,
+            if (variant.sizeName?.isNotEmpty ?? false) variant.sizeName!,
+          ].join(' · '),
+        ),
+    ];
+    return AppFormDialog(
+      titleKey: BarcodePrintKeys.title,
+      saveLabelKey: BarcodePrintKeys.print,
+      onSave: _submit,
+      saveEnabled: _valid,
+      dirty: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AppText(BarcodePrintKeys.selectVariants),
+          SizedBox(height: context.ui.spacing.sm),
+          AppChipSelect<int>(
+            options: options,
+            selected: _selectedIds,
+            onChanged: (value) => setState(() => _selectedIds = value),
+            multiple: true,
+            searchable: true,
+          ),
+          SizedBox(height: context.ui.spacing.md),
+          AppTextField(
+            controller: _copiesController,
+            labelKey: BarcodePrintKeys.copies,
+            keyboardType: TextInputType.number,
+            textDirection: TextDirection.ltr,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (_) => setState(() {}),
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+          AppText.raw(
+            BarcodePrintKeys.totalLabels.tr(
+              context: context,
+              namedArgs: {'count': _total.toString()},
+            ),
+          ),
+          if (_validationMessage != null)
+            Padding(
+              padding: EdgeInsets.only(top: context.ui.spacing.xs),
+              child: AppText(_validationMessage!),
+            ),
+        ],
+      ),
+    );
+  }
+}
