@@ -4,64 +4,77 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_lookup_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
+
 class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSource {
   const ProductPricingRemoteDataSourceImpl(this._api);
   final IApiClient _api;
+
   @override
   Future<ApiResult<List<ProductVariantPricingModel>>> getProductPricing(int productId, int priceListId) =>
     _api.post(ProductPricingEndpoints.getProductPricing,
       data: {'p_product_id': productId, 'p_price_list_id': priceListId},
       fromJsonList: (rows) => rows.map((row) => ProductVariantPricingModel(Map<String,dynamic>.from(row as Map))).toList());
+
+  @override
+  Future<ApiResult<List<ProductRulePricingModel>>> getProductRulePricing(int productId, int priceListId) =>
+    _api.post(ProductPricingEndpoints.getProductRulePricing,
+      data: {'p_product_id': productId, 'p_price_list_id': priceListId},
+      fromJsonList: (rows) => rows.map((row) => ProductRulePricingModel(Map<String,dynamic>.from(row as Map))).toList());
+
+  @override
+  Future<ApiResult<List<ProductApplicableRuleModel>>> getProductApplicableRules(int productId, int priceListId) =>
+    _api.post(ProductPricingEndpoints.getProductApplicableRules,
+      data: {'p_product_id': productId, 'p_price_list_id': priceListId},
+      fromJsonList: (rows) => rows.map((row) => ProductApplicableRuleModel(Map<String,dynamic>.from(row as Map))).toList());
+
   @override
   Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(List<int> ids, int priceListId, String amount) =>
     _api.post(ProductPricingEndpoints.setVariantsPrice,
       data: {'p_variant_ids': ids, 'p_price_list_id': priceListId, 'p_amount': amount},
       fromJsonList: (rows) => ProductPriceMutationModel(Map<String,dynamic>.from(rows.first as Map)));
+
   @override
   Future<ApiResult<ProductPriceMutationModel>> clearVariantsPrice(List<int> ids, int priceListId) =>
     _api.post(ProductPricingEndpoints.clearVariantsPrice,
       data: {'p_variant_ids': ids, 'p_price_list_id': priceListId},
       fromJsonList: (rows) => ProductPriceMutationModel(Map<String,dynamic>.from(rows.first as Map)));
+
   @override
   Future<ApiResult<int>> setModelCost(int productId, String cost, int currencyId, String reason) =>
     _api.post(ProductPricingEndpoints.setModelCost,
       data: {'p_product': productId, 'p_cost': cost, 'p_currency': currencyId, 'p_reason': reason});
+
   @override
   Future<ApiResult<num>> setVariantCost(int variantId, String cost, int currencyId, String reason) =>
     _api.post(ProductPricingEndpoints.setVariantCost,
       data: {'p_variant': variantId, 'p_cost': cost, 'p_currency': currencyId, 'p_reason': reason});
+
   @override
   Future<ApiResult<List<ProductPricingPriceListModel>>> getActivePriceLists() =>
     _api.get(ProductPricingEndpoints.priceLists,
       queryParameters: {
         'select': 'id,name,currency_id,price_type,is_default,is_active,currencies(id,code,name)',
-        'is_active': 'eq.true',
-        'order': 'is_default.desc,name.asc',
-        'limit': '100',
+        'is_active': 'eq.true', 'order': 'is_default.desc,name.asc', 'limit': '100',
       },
-      fromJsonList: (rows) => rows.map((row) => ProductPricingPriceListModel(Map<String, dynamic>.from(row as Map))).toList());
+      fromJsonList: (rows) => rows.map((row) => ProductPricingPriceListModel(Map<String,dynamic>.from(row as Map))).toList());
 
   @override
   Future<ApiResult<List<ProductPricingCurrencyModel>>> getCurrencies() =>
     _api.get(ProductPricingEndpoints.currencies,
       queryParameters: {
         'select': 'id,name,code,symbol,is_active,decimal_places,rounding_increment,rounding_method,is_base',
-        'is_active': 'eq.true',
-        'order': 'code.asc',
-        'limit': '100',
+        'is_active': 'eq.true', 'order': 'code.asc', 'limit': '100',
       },
-      fromJsonList: (rows) => rows.map((row) => ProductPricingCurrencyModel(Map<String, dynamic>.from(row as Map))).toList());
+      fromJsonList: (rows) => rows.map((row) => ProductPricingCurrencyModel(Map<String,dynamic>.from(row as Map))).toList());
 
   @override
   Future<ApiResult<List<ProductPricingExchangeRateModel>>> getLatestApprovedExchangeRates() =>
     _api.get(ProductPricingEndpoints.exchangeRates,
       queryParameters: {
         'select': 'from_currency_id,to_currency_id,rate:rate::text,rate_date',
-        'is_approved': 'eq.true',
-        'order': 'rate_date.desc,id.desc',
-        'limit': '100',
+        'is_approved': 'eq.true', 'order': 'rate_date.desc,id.desc', 'limit': '100',
       },
-      fromJsonList: (rows) => rows.map((row) => ProductPricingExchangeRateModel(Map<String, dynamic>.from(row as Map))).toList());
+      fromJsonList: (rows) => rows.map((row) => ProductPricingExchangeRateModel(Map<String,dynamic>.from(row as Map))).toList());
 
   @override
   Future<ApiResult<List<ProductCostPreviewModel>>> previewCostChange(List<int> ids, String newCost) =>
