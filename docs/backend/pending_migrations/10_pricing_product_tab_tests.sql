@@ -21,6 +21,8 @@ declare
   v_old numeric;
   v_new numeric;
   v_delta numeric;
+  v_preview_rows integer;
+  v_preview_mismatches integer;
   v_has_cost_guard boolean;
   v_has_no_rate_handler boolean;
   v_has_product_scope_path boolean;
@@ -124,23 +126,26 @@ begin
   if v_variant_stock is null then
     raise exception 'Preview test requires a stocked variant with an existing average cost';
   end if;
-  select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
-    into v_qty,v_old,v_new,v_delta
-    from public.preview_cost_change(array[v_variant_stock],321.12345);
-  if v_qty <= 0 or v_old is null or v_new <> round(321.12345,4)
-     or v_delta is null then
-    raise exception 'Stocked preview returned incorrect quantity, averages, or valuation delta';
-  end if;
-  if v_variant_empty is null then
-    raise exception 'Preview test requires a variant with no inventory balance rows';
-  end if;
-  if v_variant_empty is not null then
-    select quantity_on_hand,old_average_cost,new_average_cost,valuation_delta
-      into v_qty,v_old,v_new,v_delta
-      from public.preview_cost_change(array[v_variant_empty],321.12345);
-    if v_qty <> 0 or v_new <> round(321.12345,4) then
-      raise exception 'No-stock preview returned incorrect quantity or new average';
-    end if;
+  select count(*),
+         count(*) filter (
+           where (variant_id = v_variant_stock
+                  and quantity_on_hand <> coalesce((
+                    select sum(b.quantity_on_hand)::numeric
+                      from public.inventory_balances b
+                     where b.variant_id = v_variant_stock
+                  ), 0))
+              or (variant_id = v_variant_empty and quantity_on_hand <> 0)
+              or new_average_cost <> round(321.12345, 4)
+         )
+    into v_preview_rows, v_preview_mismatches
+    from public.preview_cost_change(
+      array[v_variant_stock, v_variant_empty], 321.12345
+    );
+
+  if v_preview_rows <> 2 or v_preview_mismatches <> 0 then
+    raise exception
+      'Two-variant preview must return one row per variant with correct quantities (rows %, mismatches %)',
+      v_preview_rows, v_preview_mismatches;
   end if;
   if (select count(*) from public.variant_costs) <> v_cost_rows_before
      or (select count(*) from public.cost_adjustments) <> v_adjustments_before then

@@ -16,26 +16,21 @@
 
 ## Migration 04 — حماية نوع الخاصية في CAT-02
 
-تم تصحيح ملف `04_cat02_product_attribute_type_guard.sql` ليضيف فحص ملكية الخاصية داخل `erp.product_attribute_value_guard` عند INSERT أو تغيّر `attribute_id` أو `product_id`. يستخدم ERP27 / ATTRIBUTE_VALUE_INVALID ورسالة «الخاصية لا تتبع نوع المنتج» مع تفاصيل الخاصية ونوع المنتج. تحديث القيمة القديمة دون تغيير `attribute_id` أو `product_id` لا يخضع لفحص الملكية.
+**الحالة: مطبّق جزئياً على مشروع الاختبار فقط.** الإصدار `20261212213318` طبّق تعريف `erp.product_attribute_value_guard` وحماية ملكية الخاصية/نوع المنتج. ملف 04 هنا يحتفظ بتعريف الحارس فقط ولا يعيد تعريف `public.save_product_definition`؛ نسخة B-57 المطبّقة أحدث، وإعادة تعريفها من هذه المسودة كانت ستلغي تعديلات الحفظ الذري الأحدث.
 
-تحدّث migration أيضاً `save_product_definition` (توقيعها `bigint, timestamptz, jsonb`) لحذف القيم التي لا تتبع النوع الجديد بعد تحديث الرأس وقبل معالجة حمولة الخصائص، ضمن المعاملة نفسها. لا يضاف trigger مستقل على products.
-
-**التحقق:** فحص قراءة Supabase `mgtkjmkaydqrugvhplci` أظهر 0 صفوف مخالفة ووجود الأعمدة والمشغّل المتوقع. تم تنفيذ اختبار SQL تجريبي كامل داخل معاملة `ROLLBACK` بعد تعديل الترحيل ليتطابق مع دالة الحفظ الفعلية `public.save_product_definition(bigint,timestamptz,jsonb)`؛ مرّت الحالات الخمس دون أخطاء. لم تُطبّق التغييرات بصورة دائمة على قاعدة البيانات. `ATTRIBUTE_VALUE_INVALID` مربوط مسبقاً بـ `ErpErrorKeys.attributeValueInvalid`.
-
-اختبارات الانحدار: `04_cat02_product_attribute_type_guard_tests.sql` — خمس حالات مع rollback (إسناد صحيح، رفض نوع آخر، رفض نقل قيمة إلى منتج بنوع مختلف، تعديل قيمة legacy دون تغيير الخاصية، وتغيير النوع مع تنظيف القيم القديمة).
+**غير مطبّق:** تنظيف قيم الخصائص القديمة تلقائياً عند تغيير نوع المنتج. هذا السلوك خارج نطاق التنفيذ الحالي، ولا تدّعي اختبارات 04 تغطيه. اختبارات الانحدار المتبقية أربع حالات: إسناد صحيح، رفض خاصية من نوع آخر، رفض نقل قيمة إلى منتج بنوع آخر، والسماح بتعديل قيمة legacy دون تغيير الخاصية.
 
 ## Migration 08 — Finance currencies and exchange rates
 
-File: `08_finance_currency_country_and_latest_rates_view.sql`.
+**الحالة: مطبّق على مشروع الاختبار `mgtkjmkaydqrugvhplci`** بالإصدار `20261212213308` (`finance_currency_country_and_latest_rates_view`).
 
-**Pending; not applied to any database by this task.** It adds nullable, non-unique `currencies.country_id` with an FK and index, the `finance_currency_update_guard()` trigger, and the `v_latest_approved_exchange_rates` invoker view. The finance UI depends on the new country column and latest-rates view: apply and verify this migration in the intended environment **before merging** the finance feature PR. Do not apply it to production as part of this task. After application, refresh `DATA_MODEL.md` from the catalog and run the SQL checks in the migration review.
+يشمل `currencies.country_id` الاختياري وفهرسه وFK إلى `countries(id)`، والدالة `public.finance_currency_update_guard()` ومشغّل `trg_finance_currency_update_guard`، والعرض `public.v_latest_approved_exchange_rates` الذي يعيد أحدث سعر معتمد لكل زوج عملات مرتب.
 
+## Migration 09 — PRICING default price list
 
-## Migration 09 — PRICING default price list (pending)
-`09_pricing_default_price_list.sql` checks the current default-row count before creating the partial unique index, then installs `public.set_default_price_list(bigint)` as SECURITY INVOKER with `pricing.manage`. The RPC serializes switches and updates the previous and next defaults in one transaction. Run `09_pricing_default_price_list_tests.sql` on an isolated test database after applying the migration there.
+**الحالة: مطبّق على مشروع الاختبار `mgtkjmkaydqrugvhplci`** بالإصدار `20261211230933` (`pricing_default_price_list`).
 
-**Not applied to production. This migration must be applied and its preflight/data checks resolved before merging the feature.** The current production default-row count has not been queried from this repository session.
-
+يتضمن الفهرس الجزئي `ux_price_lists_one_default`، وحارس تغييرات القائمة `erp.guard_price_list_update()` ومشغّليه، وRPC `public.set_default_price_list(bigint)` بصلاحية `pricing.manage`.
 
 ## Migration 10 — تبويب تسعير المنتج
 
@@ -43,18 +38,22 @@ File: `08_finance_currency_country_and_latest_rates_view.sql`.
 - `10_pricing_product_tab.sql`
 - `10_pricing_product_tab_tests.sql`
 
-**الحالة: معلّقة؛ لم تُطبّق على أي قاعدة بيانات.** ترتيب التطبيق الإلزامي: Migration 09 ثم Migration 10. اختبارات 10 rollback-only وتُشغّل على قاعدة اختبار معزولة بعد تطبيق 09 و10؛ لا تنفذها على الإنتاج.
+**الحالة: مطبّق على مشروع الاختبار `mgtkjmkaydqrugvhplci`** بالإصدار `20261211231811` (`pricing_product_tab`). نسخة SQL المرجعية في هذا المجلد تضبط التباس `variant_id` في `preview_cost_change`؛ تعديل الملف لا ينفّذ SQL.
 
-تضيف الدفعة:
-- قراءة موحدة لتسعير متغيرات المنتج، مع معالجة ERP15 لكل متغير وإرجاع `NO_RATE` دون إسقاط بقية الصفوف.
-- تعميم/مسح السعر اليدوي على مجموعة متغيرات، مع استخدام عملة قائمة الأسعار فقط، وإغلاق المفتوح وحذف المستقبل داخل معاملة RPC واحدة.
-- معاينة تكلفة تعتمد معادلة إعادة التقييم في `set_variant_cost`، وتعيد فرق التقييم مجمّعاً بعد التقريب لكل فرع. `p_new_cost` مقوم بالعملة الأساسية لعدم وجود معامل عملة في عقد المعاينة.
+توفر الدفعة:
+- `get_product_pricing` لقراءة أسعار المتغيرات ومصدر السعر، مع حجب بيانات التكلفة والمخزون وتفاصيل القاعدة وفق الصلاحيات.
+- `set_variants_price` و`clear_variants_price` لتعميم السعر اليدوي أو إزالته ضمن معاملة.
+- `preview_cost_change` لمعاينة أثر تغيير التكلفة دون كتابة.
 
-لا تُعدّل هذه الدفعة `set_model_price` أو `set_model_cost` أو `set_variant_cost` أو دوال الحل الحالية. لا تُطبق migration ضمن مهمة تطوير Flutter.
+## Migration 11 — قواعد التسعير حسب المنتج
 
+**الحالة: مطبّق على مشروع الاختبار `mgtkjmkaydqrugvhplci`** بالإصدارين `20261212213351` (`pricing_tab_rule_price`) و`20261212213411` (`pricing_tab_rule_price_return_type_fix`). عولج نوع الإرجاع في `get_product_applicable_rules` بإجبار الأنواع (`id/name/calculation_method/percentage/priority`) صراحةً، لتفادي الخطأ 42804 الناتج عن `varchar(150)` في `name`.
 
-## Product pricing tab — ترتيب الهجرات
+اختبارات 11 تُشغّل بعد 10 و11 على قاعدة اختبار معزولة، لكنها **لم تُشغّل ضمن هذه المهمة**. لا تُعد تشغيل ملفات SQL لمجرد وجودها في هذا المجلد.
 
-- 10_pricing_product_tab.sql ثم 11_pricing_tab_rule_price.sql.
-- ملف الاختبارات 11_pricing_tab_rule_price_tests.sql يُشغّل في قاعدة اختبار معزولة بعد تطبيق الهجرتين 10 و11، ويجري ROLLBACK.
-- Migration 11 ملف pending فقط في هذا التغيير؛ لم تُطبّق على قاعدة البيانات ولا تُنفّذ تلقائياً من التطبيق أو CI.
+## حدود التحقق لهذه الدفعة
+
+- جميع الإصدارات المذكورة مطبّقة على مشروع الاختبار `mgtkjmkaydqrugvhplci` فقط؛ **الإنتاج لم يُمس**.
+- لم يُتحقق من REST/PostgREST أو JWT عبر التطبيق، ولم يُنفّذ تحقق من التطبيق.
+- اختبارات SQL الموجودة في ملفات `*_tests.sql` **لم تُشغّل ضمن هذه المهمة**.
+- Migration 04 تعني تطبيق دالة الحماية فقط؛ تنظيف الخصائص عند تغيير نوع المنتج غير مطبّق.

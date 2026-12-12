@@ -2,6 +2,34 @@
 -- Run after migration 10 then 11 on an isolated database. Never apply this file.
 begin;
 
+select set_config(
+  'test.super_admin_uid',
+  coalesce((
+    select ur.user_id::text
+      from public.user_roles ur
+      join public.roles r on r.id = ur.role_id
+     where r.code = 'SUPER_ADMIN'
+     order by ur.id
+     limit 1
+  ), ''),
+  true
+);
+
+do $identity$
+begin
+  if coalesce(current_setting('test.super_admin_uid', true), '') = '' then
+    raise exception 'Pricing rule tests require a SUPER_ADMIN fixture in user_roles';
+  end if;
+end
+$identity$;
+
+select set_config('request.jwt.claim.sub', current_setting('test.super_admin_uid'), true);
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', current_setting('test.super_admin_uid'), 'role', 'authenticated')::text,
+  true
+);
+
 do $test$
 declare
   v_product bigint;
@@ -21,6 +49,7 @@ declare
   v_has_rule_mask boolean;
   v_has_cost_mask boolean;
   v_no_cost_tested boolean := false;
+  v_applicable_count integer;
 begin
   if to_regprocedure('public.get_product_rule_pricing(bigint,bigint)') is null
      or to_regprocedure('public.get_product_applicable_rules(bigint,bigint)') is null then
@@ -94,7 +123,17 @@ begin
      )
    order by r.priority, r.id, pl.id, v.id limit 1;
 
+  if v_variant is null then
+    raise exception 'Applicable-rule test requires a product with an active rule';
+  end if;
+
   if v_variant is not null then
+    select count(*) into v_applicable_count
+      from public.get_product_applicable_rules(v_product, v_list);
+    if v_applicable_count < 1 then
+      raise exception 'Product with an active rule returned no applicable-rule rows';
+    end if;
+
     select rule_price, rule_status into v_rule_price, v_status
       from public.get_product_rule_pricing(v_product,v_list)
      where variant_id=v_variant;
