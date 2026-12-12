@@ -92,7 +92,7 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
   Future<Either<Failure, List<ProductMarketCost>>> getProductMarketCosts(int productId) {
     final remote = _remote;
     if (remote is! ProductMarketCostRemoteDataSource) {
-      return Future.value(left(const UnexpectedFailure()));
+      return Future.value(Left<Failure, List<ProductMarketCost>>(const UnexpectedFailure()));
     }
     return execute(() async {
       final result = await remote.getProductMarketCosts(productId);
@@ -104,7 +104,7 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
   Future<Either<Failure, List<ProductMarketCost>>> getVariantMarketCostHistory(int variantId) {
     final remote = _remote;
     if (remote is! ProductMarketCostRemoteDataSource) {
-      return Future.value(left(const UnexpectedFailure()));
+      return Future.value(Left<Failure, int>(const UnexpectedFailure()));
     }
     return execute(() async {
       final result = await remote.getVariantMarketCostHistory(variantId);

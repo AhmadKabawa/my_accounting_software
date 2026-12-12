@@ -81,7 +81,7 @@ void main() {
     ));
     expect(find.text('Add market cost'), findsOneWidget);
     expect(find.text('Color: Black'), findsOneWidget);
-    expect(find.text('Size: M'), findsOneWidget);
+    expect(find.text('Size: M'), findsOneWidget);\n    expect(find.text('Selected variants'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

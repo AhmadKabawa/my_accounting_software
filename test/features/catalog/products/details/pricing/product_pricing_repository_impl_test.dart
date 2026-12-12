@@ -61,7 +61,7 @@ class _FailingProductPricingRemoteDataSource
 }
 
 void main() {
-  group('ProductPricingRepositoryImpl failure mapping', () {
+  group('ProductPricingRepositoryImpl failure mapping', () {\n    test('keeps the optional market-cost API unavailable for legacy remote sources', () async {\n      final repository = ProductPricingRepositoryImpl(\n        _FailingProductPricingRemoteDataSource(ApiException.erp(errorCode: 'ERP16')),\n      );\n      final result = await repository.getProductMarketCosts(1);\n      result.fold(\n        (failure) => expect(failure, isA<UnexpectedFailure>()),\n        (_) => fail('Expected optional API to be unavailable'),\n      );\n    });\n
     test('maps ERP16 to PermissionFailure for every operation', () async {
       final repository = ProductPricingRepositoryImpl(
         _FailingProductPricingRemoteDataSource(
