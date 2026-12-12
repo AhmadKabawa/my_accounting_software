@@ -170,7 +170,8 @@ class VariantRowCardContent extends StatelessWidget {
               }
             },
           ),
-          if (row.isProtected && !readOnly && !savedSkuUnlocked)
+          if (row.isProtected && !readOnly && !savedSkuUnlocked) ...[
+            SizedBox(height: context.ui.spacing.xs),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: AppButton(
@@ -180,6 +181,7 @@ class VariantRowCardContent extends StatelessWidget {
                 onPressed: onConfirmSavedSkuEdit,
               ),
             ),
+          ],
           SizedBox(height: context.ui.spacing.xs),
           AppText(
             variantSkuStatusLabel(row),
@@ -192,6 +194,7 @@ class VariantRowCardContent extends StatelessWidget {
                 : ProductVariantsKeys.notSelected,
             type: AppTextType.bodySmall,
           ),
+          SizedBox(height: context.ui.spacing.sm),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppRowActions(
