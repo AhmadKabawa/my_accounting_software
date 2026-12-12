@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
-import '../../helpers/localized_app.dart';
-import '../../core/platform/scan/fake_scan_service.dart';
+import '../../../helpers/localized_app.dart';
+import '../../platform/scan/fake_scan_service.dart';
 
 void main() {
   setUpAll(() => useTranslations(const Locale('en')));
