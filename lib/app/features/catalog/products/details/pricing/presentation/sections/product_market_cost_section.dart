@@ -97,7 +97,7 @@ class ProductMarketCostSection extends StatelessWidget {
             const AppText(ProductPricingKeys.marketCostNoHistory),
           if (state.marketCostHistoryVariantId == row.variantId)
             for (final entry in state.marketCostHistory)
-              AppText.raw('${entry.createdAt ?? ''} · ${entry.inputAmount ?? ''} · ${state.currenciesById[entry.inputCurrencyId]?.code ?? ''} · ${entry.reason ?? ''}'),
+              AppText.raw('${entry.createdAt ?? ''} · ${entry.inputAmount ?? ''} ${state.currenciesById[entry.inputCurrencyId]?.code ?? ''} · ${ProductPricingKeys.marketCostBase.tr(context: context, namedArgs: {'amount': entry.baseCost ?? ''})} · FX ${entry.exchangeRate ?? ''} · ${entry.reason ?? ''}'),
         ],
       ],
     );

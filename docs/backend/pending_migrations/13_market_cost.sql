@@ -9,11 +9,13 @@ create or replace function erp.track_last_purchase_cost_timestamp()
 returns trigger language plpgsql security invoker set search_path to '' as $function$
 begin
   if tg_op = 'INSERT' then
-    if new.last_purchase_cost is not null and new.last_purchase_cost_at is null then
+    if new.last_purchase_cost is null then
+      new.last_purchase_cost_at := null;
+    elsif new.last_purchase_cost_at is null then
       new.last_purchase_cost_at := coalesce(new.updated_at, now());
     end if;
   elsif new.last_purchase_cost is distinct from old.last_purchase_cost then
-    new.last_purchase_cost_at := now();
+    new.last_purchase_cost_at := case when new.last_purchase_cost is null then null else now() end;
   end if;
   return new;
 end $function$;
@@ -141,7 +143,7 @@ revoke all on function erp.forbid_variant_market_cost_mutation() from public,ano
 revoke all on function public.set_variants_market_cost(bigint[],numeric,bigint,text) from public,anon;
 revoke all on function public.get_product_market_costs(bigint) from public,anon;
 revoke all on function public.get_variant_market_cost_history(bigint) from public,anon;
-grant execute on function public.set_variants_market_cost(bigint[],numeric,bigint,text) to authenticated,service_role;
+grant execute on function public.set_variants_market_cost(bigint[],numeric,bigint,text) to authenticated;
 grant execute on function public.get_product_market_costs(bigint) to authenticated,service_role;
 grant execute on function public.get_variant_market_cost_history(bigint) to authenticated,service_role;
 comment on table public.variant_market_costs is 'Append-only market cost observations; separate from accounting valuation.';
