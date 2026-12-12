@@ -415,13 +415,13 @@ tg: set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### currencies
-cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8 [pending migration 08], decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
-fk: country_id→countries [pending migration 08]
+cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8 [Migration 08 applied 2026-12-12], decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
+fk: country_id→countries
 uq (code)
 ux: ux_currencies_single_base (is_base) WHERE is_base
-ix: ix_currencies_country_id (country_id) [pending migration 08]
+ix: ix_currencies_country_id (country_id)
 ck: currencies_decimal_places_check: (decimal_places >= 0) AND (decimal_places <= 8); currencies_rounding_increment_check: rounding_increment >= 0
-tg: audit=audit_row()@Aiud, finance_currency_update_guard()@Biu(code,is_base,is_active) [pending migration 08], set_updated_at@Bu
+tg: audit=audit_row()@Aiud, finance_currency_update_guard()@Biu(code,is_base,is_active), set_updated_at@Bu
 rls: on | read: true | write: perm[finance.manage]
 
 #### customer_addresses
@@ -1181,7 +1181,7 @@ from: gl_accounts, journal_entries, journal_entry_lines
 cols: financial_account_id:i8, name:v(150), type:v(10), branch_id:i8, currency_id:i8, currency_code:v(10), balance:n, total_in:n, total_out:n, last_transaction_date:ts, is_active:b
 from: currencies, financial_accounts, financial_transactions
 
-#### v_latest_approved_exchange_rates  [invoker, SELECT] [pending migration 08]
+#### v_latest_approved_exchange_rates  [invoker, SELECT]
 cols: id:i8, from_currency_id:i8, to_currency_id:i8, rate:n(20,8), rate_date:ts, source:v(50), note:t, is_approved:b, created_by:u, created_at:ts
 from: exchange_rates
 note: DISTINCT ON (from_currency_id,to_currency_id), latest rate_date/id among approved rows only.
@@ -1359,7 +1359,7 @@ from: currencies, price_lists, product_variants, variant_prices
 
 ---
 
-> **Pending migration 08:** `finance_currency_update_guard()` → trigger (blocks currency code/base-flag mutation, base deactivation, and deactivation while an active price list uses the currency).
+> **Migration 08 applied to the test project (2026-12-12):** `finance_currency_update_guard()` is attached through `trg_finance_currency_update_guard`; production and REST/JWT verification are outside this record.
 
 ## 11) Storage وEdge Functions
 
@@ -1736,7 +1736,7 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - `currencies.country_id` مرجع اختياري إلى `countries(id)` مع فهرس عادي غير فريد؛ NULL صالح للعملات فوق الوطنية مثل EUR.
 - طُبّق على مشروع الاختبار بالإصدار `20261212213308`. لم يُتحقق من PostgREST schema cache أو REST/JWT عبر التطبيق؛ الإنتاج لم يُمس.
 
-- `currencies` has a pending `finance_currency_update_guard()` trigger: code and is_base are immutable after insert; the base currency cannot be deactivated; deactivation is rejected while any active price list references it (SQLSTATE 23514). Existing `currencies_guard()` body remains unverified and is not modified.
+- `currencies` has the applied `finance_currency_update_guard()` trigger: code and is_base are immutable after insert; the base currency cannot be deactivated; deactivation is rejected while any active price list references it (SQLSTATE 23514). Existing `currencies_guard()` body remains unverified and is not modified.
 
 - **Migration 08 applied to the test project:** `20261212213308` adds nullable `currencies.country_id` with FK to `countries(id)` and index `ix_currencies_country_id`; `public.finance_currency_update_guard()` is attached by `trg_finance_currency_update_guard` before updates to `code`, `is_base`, and `is_active`; `public.v_latest_approved_exchange_rates` is a `security_invoker` view selecting the latest approved row per ordered currency pair. Production was not changed; REST/JWT and app-level behavior remain unverified.
 
@@ -1744,8 +1744,8 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 ## 20) PRICING — قوائم الأسعار الافتراضية وقواعد التسعير (2026-12-10)
 
 ### 20.1 القوائم الافتراضية
-- `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. لا يوجد فهرس فريد جزئي موثق في هذا النموذج حتى هذا التحديث.
-- الملف `pending_migrations/09_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية. كما يضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع تعيين قائمة غير فعّالة كافتراضية أو إيقاف الافتراضية؛ قيد العملة يرفع 23503.
+- `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. Migration 09 أضافت الفهرس الفريد الجزئي `ux_price_lists_one_default` على `is_default WHERE is_default IS TRUE`.
+- Migration `20261211230933` في `pending_migrations/09_pricing_default_price_list.sql` أضافت `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. تفحص بيانات القوائم قبل إنشاء الفهرس. كما تضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع تعيين قائمة غير فعّالة كافتراضية أو إيقاف الافتراضية؛ قيد العملة يرفع 23503.
 - **الحالة:** مطبّق على مشروع الاختبار `mgtkjmkaydqrugvhplci` بالإصدار `20261211230933`؛ الإنتاج لم يُمس، وREST/JWT والتطبيق غير متحقق منها.
 
 ### 20.2 قواعد التسعير
