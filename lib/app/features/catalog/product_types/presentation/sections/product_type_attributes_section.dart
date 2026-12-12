@@ -103,7 +103,9 @@ class ProductTypeAttributesSection extends StatelessWidget {
       compare: (a, b, key) => switch (key) {
         'name' => a.name.compareTo(b.name),
         'type' => attributeDataTypeLabel(context, a.dataType).compareTo(attributeDataTypeLabel(context, b.dataType)),
-        'order' => a.sortOrder.compareTo(b.sortOrder),
+        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
+            ? a.sortOrder.compareTo(b.sortOrder)
+            : a.name.compareTo(b.name),
         _ => 0,
       },
       onBulkRemove: canManage && section.processingKeys.isEmpty

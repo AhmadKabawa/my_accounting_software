@@ -112,7 +112,9 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         'careType' => careTypeLabel(a.careInstruction.careType)
             .tr(context: context)
             .compareTo(careTypeLabel(b.careInstruction.careType).tr(context: context)),
-        'order' => a.sortOrder.compareTo(b.sortOrder),
+        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
+            ? a.sortOrder.compareTo(b.sortOrder)
+            : a.careInstruction.name.compareTo(b.careInstruction.name),
         _ => 0,
       },
       onBulkRemove: canManage && section.processingKeys.isEmpty
@@ -157,7 +159,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
     final cards = ProductTypeLinkCards(
       rows: links,
       rowId: (item) => item.careInstruction.id,
-      onBulkRemove: canManage
+      onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeCareInstructions(ids.cast<int>().toSet())
           : null,
       itemBuilder: (context, item) {

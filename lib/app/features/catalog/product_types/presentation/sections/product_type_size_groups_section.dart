@@ -48,7 +48,9 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
           cubit.updateSizeGroup(link: item, isDefault: value),
       onRemove: (item) =>
           confirmProductTypeSizeGroupRemoval(context, item, cubit),
-      onBulkRemove: canManage ? (ids) => cubit.removeSizeGroups(ids) : null,
+      onBulkRemove: canManage && section.processingKeys.isEmpty
+          ? (ids) => cubit.removeSizeGroups(ids)
+          : null,
     );
     final cards = ProductTypeLinkCards(
       rows: links,
@@ -59,7 +61,7 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
       itemBuilder: (context, item) => ProductTypeSizeGroupCard(
         link: item,
         canManage: canManage,
-        processing: state.processing.contains('size-group-${item.id}'),
+        processing: section.processingKeys.isNotEmpty,
         onDefaultChanged: (value) =>
             cubit.updateSizeGroup(link: item, isDefault: value),
         onRemove: () => confirmProductTypeSizeGroupRemoval(

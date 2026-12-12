@@ -97,7 +97,9 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
       searchText: (item) => '${item.name} ${item.code}',
       compare: (a, b, key) => switch (key) {
         'name' => a.name.compareTo(b.name),
-        'order' => a.sortOrder.compareTo(b.sortOrder),
+        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
+            ? a.sortOrder.compareTo(b.sortOrder)
+            : a.name.compareTo(b.name),
         _ => 0,
       },
       onBulkRemove: canManage && section.processingKeys.isEmpty
@@ -143,7 +145,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
     final cards = ProductTypeLinkCards(
       rows: links,
       rowId: (item) => item.optionSetId,
-      onBulkRemove: canManage
+      onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeOptionSets(ids.cast<int>().toSet())
           : null,
       itemBuilder: (context, item) {
