@@ -70,8 +70,26 @@ final class BarcodeScanSessionDone extends BarcodeScanOutcome {
   const BarcodeScanSessionDone();
 }
 
-class BarcodeScanState extends Equatable {
-  const BarcodeScanState({
+sealed class BarcodeScanState extends Equatable {
+  const BarcodeScanState();
+
+  BarcodeScanMode get mode;
+  int? get currentVariantId;
+  bool get busy;
+  BarcodeScanOutcome? get outcome;
+
+  BarcodeScanReady copyWith({
+    BarcodeScanMode? mode,
+    int? currentVariantId,
+    bool clearCurrentVariant = false,
+    bool? busy,
+    BarcodeScanOutcome? outcome,
+    bool clearOutcome = false,
+  });
+}
+
+final class BarcodeScanReady extends BarcodeScanState {
+  const BarcodeScanReady({
     required this.mode,
     required this.currentVariantId,
     this.busy = false,
@@ -83,14 +101,15 @@ class BarcodeScanState extends Equatable {
   final bool busy;
   final BarcodeScanOutcome? outcome;
 
-  BarcodeScanState copyWith({
+  @override
+  BarcodeScanReady copyWith({
     BarcodeScanMode? mode,
     int? currentVariantId,
     bool clearCurrentVariant = false,
     bool? busy,
     BarcodeScanOutcome? outcome,
     bool clearOutcome = false,
-  }) => BarcodeScanState(
+  }) => BarcodeScanReady(
     mode: mode ?? this.mode,
     currentVariantId: clearCurrentVariant
         ? null
@@ -112,7 +131,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
        _repository = repository,
        _canManage = canManage,
        super(
-         BarcodeScanState(
+         BarcodeScanReady(
            mode: BarcodeScanMode.search,
            currentVariantId: _firstWithoutPrimary(section),
          ),
