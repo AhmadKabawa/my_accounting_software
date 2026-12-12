@@ -1,7 +1,8 @@
-import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost.dart';\n\nclass ProductMarketCostModel {
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost.dart';
+
+class ProductMarketCostModel {
   const ProductMarketCostModel(this.json);
   final Map<String, dynamic> json;
-
   static String? _optional(Object? value) => value == null ? null : value.toString();
 
   ProductMarketCost toEntity() => ProductMarketCost(
@@ -15,22 +16,4 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
     createdBy: _optional(json['created_by']),
     createdAt: _optional(json['created_at']),
   );
-}
-
-class ProductMarketCost {
-  const ProductMarketCost({
-    this.id,
-    required this.variantId,
-    this.inputAmount,
-    this.inputCurrencyId,
-    this.baseCost,
-    this.exchangeRate,
-    this.reason,
-    this.createdBy,
-    this.createdAt,
-  });
-  final int? id;
-  final int variantId;
-  final String? inputAmount, baseCost, exchangeRate, reason, createdBy, createdAt;
-  final int? inputCurrencyId;
 }

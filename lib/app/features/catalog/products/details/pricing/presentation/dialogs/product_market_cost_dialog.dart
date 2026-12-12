@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -35,7 +36,7 @@ class _MarketCostFormState extends State<_MarketCostForm> {
     _currencyId=widget.currencies.firstWhere((c)=>c.isBase,orElse:()=>widget.currencies.first).id;
   }
   @override void dispose(){_amount.dispose();_reason.dispose();super.dispose();}
-  void _save(){
+  Future<void> _save() async {
     final parsed=num.tryParse(_amount.text.trim());
     if(parsed==null||!parsed.isFinite||parsed<=0){setState(()=>_error=ProductPricingKeys.amountRequired);return;}
     if(_currencyId==null){setState(()=>_error=ProductPricingKeys.marketCostCurrency);return;}
@@ -56,7 +57,12 @@ class _MarketCostFormState extends State<_MarketCostForm> {
       AppChipSelect<int>(multiple:false,
         options:widget.currencies.map((c)=>AppChipOption<int>(value:c.id,label:c.code)).toList(),
         selected:_currencyId==null?const {}:{_currencyId!},
-        onChanged:(values){if(values.isNotEmpty)setState(()=>{_currencyId=values.first;_error=null;});}),
+        onChanged:(values){
+          if(values.isNotEmpty) setState(() {
+            _currencyId=values.first;
+            _error=null;
+          });
+        }),
       AppTextField(controller:_reason,labelKey:ProductPricingKeys.marketCostReason,maxLines:2,
         onChanged:(_)=>setState(()=>_error=null)),
     ]),

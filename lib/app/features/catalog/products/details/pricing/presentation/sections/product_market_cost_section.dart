@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -22,6 +23,7 @@ class ProductMarketCostSection extends StatelessWidget {
     final costs = {for (final item in state.marketCosts) item.variantId: item};
     final colors = state.variants.map((row) => row.colorName).whereType<String>().toSet().toList()..sort();
     final sizes = state.variants.map((row) => row.sizeName).whereType<String>().toSet().toList()..sort();
+    final rules = {for (final rule in state.rulePrices) rule.variantId: rule};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -37,18 +39,18 @@ class ProductMarketCostSection extends StatelessWidget {
                   context, state.variants.map((row) => row.variantId).toList(), currencies),
                 variant: AppButtonVariant.secondary),
               if (state.selectedVariantIds.isNotEmpty)
-                AppButton(ProductPricingKeys.marketCostSelected.tr(context: context,
+                AppButton.raw(ProductPricingKeys.marketCostSelected.tr(context: context,
                   namedArgs: {'count': state.selectedVariantIds.length.toString()}),
                   onPressed: state.saving ? null : () => ProductMarketCostDialog.add(
                     context, state.selectedVariantIds.toList(), currencies),
                   variant: AppButtonVariant.secondary),
               for (final color in colors)
-                AppButton(ProductPricingKeys.marketCostColor.tr(context: context,namedArgs: {'name': color}),
+                AppButton.raw(ProductPricingKeys.marketCostColor.tr(context: context,namedArgs: {'name': color}),
                   onPressed: state.saving ? null : () => ProductMarketCostDialog.add(context,
                     state.variants.where((row)=>row.colorName==color).map((row)=>row.variantId).toList(),currencies),
                   variant: AppButtonVariant.outlined),
               for (final size in sizes)
-                AppButton(ProductPricingKeys.marketCostSize.tr(context: context,namedArgs: {'name': size}),
+                AppButton.raw(ProductPricingKeys.marketCostSize.tr(context: context,namedArgs: {'name': size}),
                   onPressed: state.saving ? null : () => ProductMarketCostDialog.add(context,
                     state.variants.where((row)=>row.sizeName==size).map((row)=>row.variantId).toList(),currencies),
                   variant: AppButtonVariant.outlined),
@@ -63,9 +65,16 @@ class ProductMarketCostSection extends StatelessWidget {
             }))
           else
             const AppText(ProductPricingKeys.notAvailable),
-          if (canManage)
-            AppButton(ProductPricingKeys.marketCostHistory, variant: AppButtonVariant.text,
-              onPressed: () => cubit.loadVariantMarketCostHistory(row.variantId)),
+          if (rules[row.variantId]?.ruleCostBasis != null)
+            AppText.raw(ProductPricingKeys.marketCostBasis.tr(context: context, namedArgs: {
+              'basis': rules[row.variantId]!.ruleCostBasis == 'average'
+                  ? ProductPricingKeys.costBasisAverage.tr(context: context)
+                  : ProductPricingKeys.costBasisLastPurchase.tr(context: context),
+            })),
+          AppButton(ProductPricingKeys.marketCostHistory, variant: AppButtonVariant.text,
+            onPressed: () => cubit.loadVariantMarketCostHistory(row.variantId)),
+          if (state.marketCostHistoryVariantId == row.variantId && state.marketCostHistory.isEmpty)
+            const AppText(ProductPricingKeys.marketCostNoHistory),
           if (state.marketCostHistoryVariantId == row.variantId)
             for (final entry in state.marketCostHistory)
               AppText.raw('${entry.createdAt ?? ''} · ${entry.inputAmount ?? ''} · ${state.currenciesById[entry.inputCurrencyId]?.code ?? ''} · ${entry.reason ?? ''}'),
