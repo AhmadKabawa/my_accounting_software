@@ -67,7 +67,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
  ],
  breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:ExchangeRatesKeys.title)]),
  capabilities:const CrudCapabilities(showAddAction:true,showRowActions:false,duplicate:false,bulkSelection:false),
- flows:CrudFlowsConfig<ExchangeRate,ExchangeRatesListCubit>(showEditor:(context,{item,duplicate=false})=>showExchangeRateEditor(context),onSaved:(c,{required isNew})=>c.onSaved(),itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',labels:_labels),
+ flows:CrudFlowsConfig<ExchangeRate,ExchangeRatesListCubit>(showEditor:(context,{item,duplicate=false}) async {final id=await showExchangeRateEditor(context,seed:item,duplicate:duplicate);return id!=null;},onSaved:(c,{required isNew})=>c.onSaved(),itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',labels:_labels),
  extraToolbarActions:(slot){final access=slot.context.read<AccessCubit>();if(!access.can(Permissions.fxRates.manage)&&!access.can(Permissions.fxRates.manual))return const [];return [AppButton(ExchangeRatesKeys.add,icon:AppIcons.add,onPressed:()=>_openNewRate(slot.context))];},
  headerExtras:(slot)=>const [LatestRatesSummary()],
  onMutated:(context)=>context.read<LatestRatesCubit>().load(),
@@ -120,8 +120,8 @@ String _dateLabel(DateTime d)=>d.toIso8601String().substring(0,10);
 Widget _createdBy(BuildContext context,ExchangeRate r){final id=r.createdBy;if(id==null||id.isEmpty)return const AppText(CommonKeys.noValue);return AppText.raw(id.length>8?id.substring(0,8):id);}
 
 Future<void> _openSimilarRate(BuildContext context,ExchangeRate rate) async {
- final saved=await showExchangeRateEditor(context,seed:rate);
- if(!context.mounted||saved!=true)return;
+ final saved=await showExchangeRateEditor(context,seed:rate,duplicate:true);
+ if(!context.mounted||saved==null)return;
  await context.read<ExchangeRatesListCubit>().onSaved();
  await context.read<LatestRatesCubit>().load();
 }
