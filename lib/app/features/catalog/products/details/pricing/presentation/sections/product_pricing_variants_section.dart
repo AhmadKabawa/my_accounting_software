@@ -4,7 +4,6 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
@@ -14,9 +13,9 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_cost_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_cells.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_columns.dart';
 
 class ProductPricingVariantsSection extends StatelessWidget {
   const ProductPricingVariantsSection({
@@ -26,6 +25,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     required this.canViewCosts,
     required this.canManageCosts,
     required this.modelPrice,
+    this.showCostsOnly = false,
   });
 
   final ProductPricingState state;
@@ -33,6 +33,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
   final bool canViewCosts;
   final bool canManageCosts;
   final String? modelPrice;
+  final bool showCostsOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -40,17 +41,31 @@ class ProductPricingVariantsSection extends StatelessWidget {
     final list = state.selectedPriceList!;
     final cells = ProductPricingVariantCells(state);
     final rules = {for (final rule in state.rulePrices) rule.variantId: rule};
-    final rows = state.variants;
+    final rows = !showCostsOnly && state.showMissingPriceOnly
+        ? state.variants.where(_hasNoPrice).toList()
+        : state.variants;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.variants, type: AppTextType.titleMedium),
+        if (!showCostsOnly)
+          AppButton(
+          state.showMissingPriceOnly
+              ? ProductPricingKeys.clearMissingPriceFilter
+              : ProductPricingKeys.filterMissingPrice,
+          variant: AppButtonVariant.outlined,
+          onPressed: cubit.toggleMissingPriceFilter,
+        ),
         if (canManageCosts && canViewCosts && state.baseCurrency != null)
           ProductPricingCostDialogButton(state: state, rows: rows),
         if (canManage && state.selectedVariantIds.isNotEmpty)
           _bulkActions(context, cubit, rows, list),
         AppDataView<ProductVariantPricing>(
-          columns: _columns(context, cells, rules, list),
+          columns: ProductPricingVariantColumns.build(
+            context, state, cells, rules, list,
+            canViewCosts: canViewCosts,
+            showCostsOnly: showCostsOnly,
+          ),
           rows: rows,
           rowId: (row) => row.variantId,
           loading: state.loading,
@@ -64,15 +79,24 @@ class ProductPricingVariantsSection extends StatelessWidget {
           cardBuilder: (context, row) => cells.compactCard(
             context, row, rules[row.variantId], list,
             canViewCosts: canViewCosts,
+            showCostsOnly: showCostsOnly,
           ),
           emptyState: AppEmptyState(
             icon: AppIcons.products,
-            titleKey: ProductPricingKeys.noVariants,
+            titleKey: state.showMissingPriceOnly
+                ? ProductPricingKeys.noMissingPriceVariants
+                : ProductPricingKeys.noVariants,
             descriptionKey: ProductPricingKeys.noVariantsDescription,
           ),
         ),
       ],
     );
+  }
+
+  bool _hasNoPrice(ProductVariantPricing row) {
+    final source = row.priceSource.toUpperCase();
+    return source == 'NONE' || source == 'NO_PRICE' ||
+        (row.effectivePrice == null && source != 'NO_RATE');
   }
 
   Widget _bulkActions(
@@ -115,64 +139,6 @@ class ProductPricingVariantsSection extends StatelessWidget {
     ],
   );
 
-  List<DataTableColumn<ProductVariantPricing>> _columns(
-    BuildContext context,
-    ProductPricingVariantCells cells,
-    Map<int, ProductRulePricing> rules,
-    ProductPricingPriceList list,
-  ) => [
-    DataTableColumn(
-      labelKey: ProductPricingKeys.variants,
-      priority: DataTableColumnPriority.primary,
-      cellBuilder: (context, row) => cells.identity(context, row),
-    ),
-    DataTableColumn(
-      labelKey: ProductPricingKeys.price,
-      cellBuilder: (context, row) => cells.effectivePrice(context, row, list),
-    ),
-    DataTableColumn(
-      labelKey: ProductPricingKeys.rulePrice,
-      cellBuilder: (context, row) => cells.rulePrice(
-        context, rules[row.variantId], list,
-      ),
-    ),
-    DataTableColumn(
-      labelKey: ProductPricingKeys.ruleDifference,
-      cellBuilder: (context, row) => cells.difference(
-        context, row, rules[row.variantId], list,
-      ),
-    ),
-    if (canViewCosts) ...[
-      DataTableColumn(
-        labelKey: ProductPricingKeys.averageCost,
-        priority: DataTableColumnPriority.hiddenOnMobile,
-        numeric: true,
-        cellBuilder: (context, row) => cells.ltr(
-          ProductPricingFormatters.formatLookupMoney(
-            context, row.averageCost, state.baseCurrency,
-          ),
-        ),
-      ),
-      DataTableColumn(
-        labelKey: ProductPricingKeys.lastPurchaseCost,
-        priority: DataTableColumnPriority.hiddenOnMobile,
-        numeric: true,
-        cellBuilder: (context, row) => cells.ltr(
-          ProductPricingFormatters.formatLookupMoney(
-            context, row.lastPurchaseCost, state.baseCurrency,
-          ),
-        ),
-      ),
-      DataTableColumn(
-        labelKey: ProductPricingKeys.margin,
-        priority: DataTableColumnPriority.hiddenOnMobile,
-        numeric: true,
-        cellBuilder: (context, row) => cells.ltr(
-          ProductPricingFormatters.formatMargin(context, row.profitMargin),
-        ),
-      ),
-    ],
-  ];
 
   Widget _rowActions(
     BuildContext context,

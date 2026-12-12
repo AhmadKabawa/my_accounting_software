@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -105,9 +106,7 @@ class _ProductCostFormState extends State<_ProductCostForm> {
 
   @override
   Widget build(BuildContext context) => AppFormDialog(
-    titleKey: widget.variantId == null
-        ? ProductPricingKeys.modelCost
-        : ProductPricingKeys.variantCost,
+    titleKey: ProductPricingKeys.costCorrectionTitle,
     onSave: _save,
     saveEnabled: _amount.text.trim().isNotEmpty && _reason.text.trim().isNotEmpty,
     dirty: _amount.text.trim().isNotEmpty || _reason.text.trim().isNotEmpty,
@@ -115,6 +114,10 @@ class _ProductCostFormState extends State<_ProductCostForm> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const InlineBanner(
+          messageKey: ProductPricingKeys.costCorrectionWarning,
+          variant: InlineBannerVariant.warning,
+        ),
         AppTextField(
           controller: _amount,
           labelKey: ProductPricingKeys.cost,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
@@ -9,9 +10,10 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
 class ProductPricingHeader extends StatelessWidget {
-  const ProductPricingHeader({super.key, required this.state, required this.onPriceListChanged});
+  const ProductPricingHeader({super.key, required this.state, required this.onPriceListChanged, required this.onToggleBaseCurrency});
   final ProductPricingState state;
   final ValueChanged<ProductPricingPriceList> onPriceListChanged;
+  final VoidCallback onToggleBaseCurrency;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -44,6 +46,16 @@ class ProductPricingHeader extends StatelessWidget {
             ),
             if (state.selectedPriceList!.isDefault)
               const AppBadge(label: ProductPricingKeys.defaultList),
+            if (state.baseCurrency != null &&
+                state.selectedPriceList!.currencyId != state.baseCurrency!.id)
+              AppButton(
+                state.showBaseCurrencyPrices
+                    ? ProductPricingKeys.showListCurrency
+                    : ProductPricingKeys.showBaseCurrency,
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.outlined,
+                onPressed: state.exchangeRate == null ? null : onToggleBaseCurrency,
+              ),
           ],
         ),
         if (state.baseCurrency != null &&

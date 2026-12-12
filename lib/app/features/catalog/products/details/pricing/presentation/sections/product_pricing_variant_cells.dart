@@ -31,10 +31,26 @@ class ProductPricingVariantCells {
     children: [
       Directionality(
         textDirection: TextDirection.ltr,
-        child: AppText.raw(ProductPricingFormatters.formatPrice(
-          context, row.effectivePrice, list, state.currencyDecimalPlaces,
-          state.currencyRoundingMethod, state.currencyRoundingIncrement,
-        )),
+        child: AppText.raw(
+          row.priceSource.toUpperCase() == 'NO_RATE'
+              ? ProductPricingKeys.missingRate.tr(context: context)
+              : row.effectivePrice == null
+                  ? ProductPricingKeys.missingPrice.tr(context: context)
+                  : state.showBaseCurrencyPrices
+                      ? ProductPricingFormatters.formatBaseCurrencyApproximation(
+                          context,
+                          row.effectivePrice,
+                          state.baseCurrency,
+                          state.exchangeRate,
+                          state.exchangeRateIsPriceToBase,
+                        )
+                      : ProductPricingFormatters.formatPrice(
+                          context, row.effectivePrice, list,
+                          state.currencyDecimalPlaces,
+                          state.currencyRoundingMethod,
+                          state.currencyRoundingIncrement,
+                        ),
+        ),
       ),
       AppBadge(
         label: sourceKey(row.priceSource),
@@ -49,8 +65,9 @@ class ProductPricingVariantCells {
   Widget rulePrice(
     BuildContext context,
     ProductRulePricing? rule,
-    ProductPricingPriceList list,
-  ) {
+    ProductPricingPriceList list, {
+    bool canViewCosts = false,
+  }) {
     if (state.rulePricingUnavailable) {
       return const AppText(ProductPricingKeys.ruleDataUnavailable);
     }
@@ -82,18 +99,20 @@ class ProductPricingVariantCells {
               context, rule.ruleMethod, rule.rulePercentage,
             ) ?? ''),
           ),
-          AppText.raw(ProductPricingKeys.ruleCostBasisValue.tr(
-            context: context,
-            namedArgs: {'basis': costBasisLabel(context, rule.ruleCostBasis)},
-          )),
-          AppText.raw(ProductPricingKeys.baseCostValue.tr(
-            context: context,
-            namedArgs: {
-              'amount': '\u2066${ProductPricingFormatters.formatLookupMoney(
-                context, rule.baseCost, state.baseCurrency,
-              )}\u2069',
-            },
-          )),
+          if (canViewCosts) ...[
+            AppText.raw(ProductPricingKeys.ruleCostBasisValue.tr(
+              context: context,
+              namedArgs: {'basis': costBasisLabel(context, rule.ruleCostBasis)},
+            )),
+            AppText.raw(ProductPricingKeys.baseCostValue.tr(
+              context: context,
+              namedArgs: {
+                'amount': '\u2066${ProductPricingFormatters.formatLookupMoney(
+                  context, rule.baseCost, state.baseCurrency,
+                )}\u2069',
+              },
+            )),
+          ],
         ],
       ],
     );
@@ -120,6 +139,11 @@ class ProductPricingVariantCells {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const AppBadge(
+          label: ProductPricingKeys.manualOverridesRule,
+          tone: AppBadgeTone.info,
+          size: AppBadgeSize.small,
+        ),
         AppBadge(
           label: badge,
           tone: comparison == RulePriceComparison.matches
@@ -145,13 +169,18 @@ class ProductPricingVariantCells {
     ProductRulePricing? rule,
     ProductPricingPriceList list, {
     required bool canViewCosts,
+    bool showCostsOnly = false,
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       identity(context, row),
-      labelledValue(context, ProductPricingKeys.price, effectivePrice(context, row, list)),
-      labelledValue(context, ProductPricingKeys.rulePrice, rulePrice(context, rule, list)),
-      labelledValue(context, ProductPricingKeys.ruleDifference, difference(context, row, rule, list)),
+      if (!showCostsOnly) ...[
+        labelledValue(context, ProductPricingKeys.price, effectivePrice(context, row, list)),
+        labelledValue(context, ProductPricingKeys.rulePrice, rulePrice(
+          context, rule, list, canViewCosts: canViewCosts,
+        )),
+        labelledValue(context, ProductPricingKeys.ruleDifference, difference(context, row, rule, list)),
+      ],
       if (canViewCosts) costSummary(context, row),
     ],
   );
@@ -206,7 +235,6 @@ class ProductPricingVariantCells {
       ltr(value),
     ],
   );
-
   Widget ltr(String value) => Directionality(
     textDirection: TextDirection.ltr,
     child: AppText.raw(value),
