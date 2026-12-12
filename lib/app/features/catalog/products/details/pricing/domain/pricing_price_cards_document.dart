@@ -4,6 +4,10 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 enum PriceCardSize { mm50x30, mm70x50 }
 enum PriceCardLayout { thermalPage, a4Grid }
 
+const _barcodeSvgWidth = 360;
+const _barcodeSvgHeight = 110;
+const _barcodeHeightMm = 11;
+
 /// Immutable print data; deliberately independent of product presentation widgets.
 final class PricingPriceCard {
   const PricingPriceCard({
@@ -98,7 +102,7 @@ body{font-family:Tahoma,Arial,sans-serif}
 .product-name{font-size:10pt;font-weight:700;direction:rtl}
 .variant{font-size:8pt;direction:rtl}
 .sku,.barcode-value,.price-value{direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif}
-.barcode{height:11mm;display:flex;justify-content:center;align-items:center;direction:ltr}
+.barcode{height:${_barcodeHeightMm}mm;display:flex;justify-content:center;align-items:center;direction:ltr}
 .barcode svg{max-width:100%;max-height:100%}
 .price-row{display:flex;justify-content:center;gap:3mm;font-weight:700;font-size:12pt}
 .second-price{font-size:9pt}
@@ -136,7 +140,7 @@ $bodyMarkup
         _ => null,
       };
       if (barcode == null || !barcode.isValid(card.barcode!)) return null;
-      return barcode.toSvg(card.barcode!, width: 360, height: 110, drawText: false, fullSvg: true);
+      return barcode.toSvg(card.barcode!, width: _barcodeSvgWidth, height: _barcodeSvgHeight, drawText: false, fullSvg: true);
     } catch (_) {
       return null;
     }
