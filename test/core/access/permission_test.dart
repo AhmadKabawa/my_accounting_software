@@ -43,7 +43,7 @@ void main() {
       ]);
       expect(combined.covers(Permissions.fxRates.manage), isTrue);
       expect(combined.covers(Permissions.fxRates.manual), isTrue);
-      expect(const Permission('fx.rate.view').covers(const Permission('fx.rate.view')), isFalse);
+      expect(combined.covers(const Permission('fx.rate.view')), isFalse);
     });
 
     test('of() builds module.action', () {
