@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/finance/currencies/domain/entity/currency_list_query.dart';
 void main(){
  test('default sort is code ascending and filters are server query state',(){
+  expect(CurrencySortField.createdAt.column, 'created_at');
   const q=CurrencyListQuery();
   expect(q.sortField,CurrencySortField.code);expect(q.sortAscending,isTrue);expect(q.hasActiveFilters,isFalse);
   final filtered=q.copyWith(countryId:44,status:CurrencyStatusFilter.active);
