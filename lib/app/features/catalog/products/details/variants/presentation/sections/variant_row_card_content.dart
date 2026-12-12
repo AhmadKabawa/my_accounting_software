@@ -104,7 +104,11 @@ class VariantRowCardContent extends StatelessWidget {
             ProductVariantsKeys.chooseColor,
             type: AppTextType.labelSmall,
           ),
-          AppText.raw(colorName ?? ProductVariantsKeys.notSelected.tr(context: context), type: AppTextType.bodySmall),
+          SizedBox(height: context.ui.spacing.xs),
+          AppText.raw(
+            colorName ?? ProductVariantsKeys.notSelected.tr(context: context),
+            type: AppTextType.bodySmall,
+          ),
           if (!identityLocked)
             AppText(
               ProductVariantsKeys.editColorInMatrix,
@@ -181,6 +185,7 @@ class VariantRowCardContent extends StatelessWidget {
             variantSkuStatusLabel(row),
             type: AppTextType.bodySmall,
           ),
+          SizedBox(height: context.ui.spacing.xs),
           AppText(
             row.isDefault
                 ? ProductVariantsKeys.defaultVariant
