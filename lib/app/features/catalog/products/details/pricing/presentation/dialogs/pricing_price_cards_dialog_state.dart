@@ -90,37 +90,6 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
     return reasons;
   }
 
-  void _scan(ScanEvent event) {
-    final barcodeMatch = _primaryBarcodes.entries
-        .where((entry) => entry.value['barcode']?.toString().toLowerCase() == event.value.toLowerCase())
-        .map((entry) => entry.key)
-        .toSet();
-    final match = widget.state.variants.where((row) =>
-      row.sku.toLowerCase() == event.value.toLowerCase() ||
-      barcodeMatch.contains(row.variantId),
-    ).toList();
-    if (match.isEmpty) return;
-    setState(() {
-      _mode = _PriceCardSelectionMode.scan;
-      _scannedIds.add(match.first.variantId);
-    });
-  }
 
-  Future<void> _submit() async {
-    final copies = int.tryParse(_copies.text.trim());
-    if (_productName.isEmpty || copies == null || copies < 1 || copies > 50) {
-      setState(() => _error = 'Enter a product name and copies from 1 to 50.');
-      return;
-    }
-    final cards = _cards;
-    if (cards.isEmpty || cards.length * copies > 500) {
-      setState(() => _error = 'Select at least one priced variant; total cards cannot exceed 500.');
-      return;
-    }
-    Navigator.of(context).pop(PriceCardsRequest(
-      productName: _productName,
-      batch: PriceCardBatch(cards: cards, copies: copies, size: _cardSize, layout: _layout)..validate(),
-    ));
-  }
 
 }
