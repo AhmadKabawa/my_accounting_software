@@ -12,7 +12,6 @@ class _HtmlDocument implements PrintableDocument {
   @override
   List<PrintFormat> get supportedFormats => const [
     PrintFormat.html,
-    PrintFormat.values.first,
   ];
 
   @override
