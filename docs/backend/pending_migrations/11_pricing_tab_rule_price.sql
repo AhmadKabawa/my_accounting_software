@@ -23,7 +23,7 @@ security definer
 set search_path to ''
 as $function$
 begin
-  if not (erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
+  if not (erp.has_permission('catalog.manage') or erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة قواعد التسعير');
   end if;
   if not exists (select 1 from public.products p where p.id = p_product_id) then
@@ -130,7 +130,7 @@ declare
   v_rounded_price numeric;
   r record;
 begin
-  if not (erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
+  if not (erp.has_permission('catalog.manage') or erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة أسعار القواعد');
   end if;
   if not exists (select 1 from public.products p where p.id = p_product_id) then
@@ -246,6 +246,7 @@ declare
   v_now timestamptz := now();
   v_list_currency bigint;
   v_can_view_cost boolean := erp.has_permission('costs.view');
+  v_can_view_rule_details boolean := erp.has_permission('pricing.manage') or erp.has_permission('costs.view');
   v_can_view_stock boolean := erp.has_permission('inventory.view');
   r record;
   v_amount numeric;
@@ -258,7 +259,7 @@ declare
   v_margin numeric;
   v_cost_rate numeric;
 begin
-  if not (erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
+  if not (erp.has_permission('catalog.manage') or erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة بيانات تسعير المنتج');
   end if;
   if not exists (select 1 from public.products p where p.id = p_product_id) then
@@ -317,7 +318,12 @@ begin
         v_source := 'MANUAL';
       elsif v_source like 'RULE:%' then
         v_rule_id := nullif(split_part(v_source, ':', 2), '')::bigint;
-        select pr.name into v_rule_name from public.price_rules pr where pr.id = v_rule_id;
+        if v_can_view_rule_details then
+          select pr.name into v_rule_name from public.price_rules pr where pr.id = v_rule_id;
+        else
+          v_rule_id := null;
+          v_rule_name := null;
+        end if;
         v_source := 'RULE';
       elsif v_amount is null then
         v_source := 'NONE';
