@@ -255,6 +255,7 @@ class ProductAttributesSection extends ChangeNotifier
     final matches = availableAttributes.where((item) => item.id == id);
     if (matches.isEmpty) return;
     _manualExtraIds.add(id);
+    _removedAttributeIds.remove(id);
     definitions = [...definitions, matches.first]
       ..sort((a, b) => a.name.compareTo(b.name));
     final remaining = availableAttributes.where((item) => item.id != id);
