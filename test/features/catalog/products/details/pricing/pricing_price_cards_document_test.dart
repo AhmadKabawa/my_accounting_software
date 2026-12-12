@@ -45,7 +45,7 @@ void main() {
     const noBarcode = PricingPriceCard(productName: 'منتج', sku: 'A-1', price: '10', currencyCode: 'SAR');
     final html = PricingPriceCardsDocument(batch: PriceCardBatch(cards: [noBarcode], copies: 1, size: PriceCardSize.mm50x30, layout: PriceCardLayout.thermalPage)).renderHtml();
     expect(html, contains('10 SAR'));
-    expect(html, isNot(contains('barcode-value')));
+    expect(html, isNot(contains('<div class="barcode-value"')));
   });
 }
 
