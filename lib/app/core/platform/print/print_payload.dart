@@ -1,5 +1,3 @@
-import 'print_format.dart';
-
 /// Platform-neutral content produced by a [PrintableDocument].
 sealed class PrintPayload {
   const PrintPayload();
