@@ -75,7 +75,8 @@ class ProductPricingState extends Equatable {
   final List<ProductMarketCost> marketCosts;
   final bool marketCostAvailable;
   final List<ProductMarketCost> marketCostHistory;
-  final int? marketCostHistoryVariantId;\n  final List<ProductPricingExchangeRate> approvedExchangeRates;
+  final int? marketCostHistoryVariantId;
+  final List<ProductPricingExchangeRate> approvedExchangeRates;
 
   ProductPricingState copyWith({
     bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
