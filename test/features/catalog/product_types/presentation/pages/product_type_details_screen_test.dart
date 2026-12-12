@@ -425,7 +425,29 @@ void main() {
   testWidgets('read-only users see sections without write controls', (
     tester,
   ) async {
-    _register();
+    _register(
+      sizeGroupLinks: const [
+        ProductTypeSizeGroupLink(
+          id: 1,
+          sizeGroupId: 10,
+          sizeGroupName: 'Adult',
+          sizeGroupCode: 'ADULT',
+          sizeSystemName: 'EU',
+          genderId: null,
+          genderName: null,
+          isDefault: false,
+          sortOrder: 1,
+        ),
+      ],
+      sizeGroupOptions: const [
+        ProductTypeLinkOption(
+          id: 11,
+          name: 'Youth',
+          code: 'YOUTH',
+          isActive: true,
+        ),
+      ],
+    );
     await pumpScreenMatrix(
       tester,
       width: 900,
@@ -437,6 +459,7 @@ void main() {
     expect(find.byType(SearchableDropdown), findsNothing);
     expect(find.byWidgetPredicate((widget) => widget is AppEntityPicker<int>), findsNothing);
     expect(find.byTooltip(ProductTypesKeys.removeLink.en), findsNothing);
+    expect(find.byType(Checkbox), findsNothing);
     expect(find.text(ProductTypesKeys.addSizeGroupFromSystem.en), findsNothing);
     expect(find.text(ProductTypesKeys.manageSizeSystems.en), findsNothing);
     expect(find.byTooltip(ProductTypesKeys.moveAttributeUp.en), findsNothing);
