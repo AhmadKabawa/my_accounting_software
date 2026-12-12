@@ -167,7 +167,6 @@ class _ProductImagesPanelState extends State<ProductImagesPanel> {
             ),
         ],
         SizedBox(height: AppSpacing.md.of(context)),
-        SizedBox(height: AppSpacing.sm.of(context)),
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = context.ui.screen.isMobile
