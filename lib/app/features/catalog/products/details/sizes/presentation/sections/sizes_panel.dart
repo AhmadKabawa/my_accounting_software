@@ -18,8 +18,14 @@ class SizesPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppText(title, type: AppTextType.titleSmall),
-          if (body != null) AppText(body!, type: AppTextType.bodyMedium),
-          if (action != null) action!,
+          if (body != null) ...[
+            SizedBox(height: context.ui.spacing.xs),
+            AppText(body!, type: AppTextType.bodyMedium),
+          ],
+          if (action != null) ...[
+            SizedBox(height: context.ui.spacing.sm),
+            action!,
+          ],
         ],
       ),
     ),
