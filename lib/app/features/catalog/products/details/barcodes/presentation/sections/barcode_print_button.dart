@@ -85,11 +85,28 @@ class BarcodePrintButton extends StatelessWidget {
               : {'count': skippedCount.toString()},
           type: skippedCount == 0 ? MessageType.success : MessageType.warning,
         );
+      case PrintUnsupported() when skippedCount > 0:
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: BarcodePrintKeys.allSkipped,
+          messageArgs: {'count': skippedCount.toString()},
+          type: MessageType.warning,
+        );
       case PrintUnsupported():
-      case PrintFailed():
         MessageViewWidgets.showMessage(
           context,
           messageKey: BarcodePrintKeys.failed,
+          type: MessageType.error,
+        );
+      case PrintFailed():
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: skippedCount == 0
+              ? BarcodePrintKeys.failed
+              : BarcodePrintKeys.failedWithSkipped,
+          messageArgs: skippedCount == 0
+              ? null
+              : {'count': skippedCount.toString()},
           type: MessageType.error,
         );
     }
