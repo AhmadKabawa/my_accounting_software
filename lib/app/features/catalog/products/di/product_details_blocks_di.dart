@@ -102,11 +102,11 @@ void registerProductDetailBlocks() {
       order: 30,
       builder: (_, scope) => ProductDescriptionBlock(scope: scope),
       titleKey: ProductDescriptiveKeys.descriptionTitle,
-      descriptionKey: ProductDescriptiveKeys.classificationDescription,
+      descriptionKey: ProductDescriptiveKeys.descriptionContentDescription,
       anchorId: 'block-01-3',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.description,
-      sectionKeys: {ProductSectionKey.descriptive},
+      sectionKeys: {ProductSectionKey.descriptive, ProductSectionKey.header},
     ),
   );
   registry.register(
