@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/dialogs/attribute_editor_launcher.dart';
-import 'package:accounting_software/app/features/catalog/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_link_option.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attribute_labels.dart';
 import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 
 /// Entity picker for attributes available to link to a product type.
@@ -19,26 +19,14 @@ class ProductTypeAttributePicker extends StatelessWidget {
     required this.options,
     required this.cubit,
     required this.enabled,
-    required this.onSelected,
+    required this.onSelectedMany,
   });
 
   final List<ProductTypeLinkOption> options;
   final ProductTypeDetailsCubit cubit;
   final bool enabled;
-  final ValueChanged<int> onSelected;
+  final ValueChanged<List<int>> onSelectedMany;
 
-  String _dataTypeLabel(BuildContext context, String type) {
-    final key = switch (type) {
-      'text' => AttributesKeys.text,
-      'number' => AttributesKeys.number,
-      'boolean' => AttributesKeys.boolean,
-      'date' => AttributesKeys.date,
-      'json' => AttributesKeys.json,
-      'option' => AttributesKeys.option,
-      _ => null,
-    };
-    return key?.tr(context: context) ?? type;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,13 +47,14 @@ class ProductTypeAttributePicker extends StatelessWidget {
             code: item.code,
             subtitle: item.detail == null
                 ? null
-                : _dataTypeLabel(context, item.detail!),
+                : attributeDataTypeLabel(context, item.detail!),
             isActive: item.isActive,
             data: item,
           ),
       ],
       label: ProductTypesKeys.addAttribute.tr(context: context),
       selected: const [],
+      selectionMode: AppEntitySelectionMode.multi,
       clearable: false,
       enabled: enabled,
       filters: [
@@ -77,7 +66,7 @@ class ProductTypeAttributePicker extends StatelessWidget {
               for (final type in dataTypes)
                 AppEntityFilterValue<int>(
                   id: type,
-                  label: _dataTypeLabel(context, type),
+                  label: attributeDataTypeLabel(context, type),
                   matches: (option) =>
                       (option.data as ProductTypeLinkOption?)?.detail == type,
                 ),
@@ -123,7 +112,9 @@ class ProductTypeAttributePicker extends StatelessWidget {
                 value: item.id,
                 label: item.name,
                 code: item.code,
-                subtitle: item.detail,
+                subtitle: item.detail == null
+                    ? null
+                    : attributeDataTypeLabel(context, item.detail!),
                 isActive: item.isActive,
                 data: item,
               );
@@ -133,9 +124,7 @@ class ProductTypeAttributePicker extends StatelessWidget {
         },
       ),
       canQuickAdd: true,
-      onChanged: (ids) {
-        if (ids.isNotEmpty) onSelected(ids.first);
-      },
+      onChanged: onSelectedMany,
     );
   }
 }

@@ -127,6 +127,10 @@ class ProductTypeLinksRepositoryImpl
       execute(() async => (await _remote.createAttributeLink(body)).toEither());
 
   @override
+  Future<Either<Failure, Unit>> createAttributeLinks(List<Map<String, dynamic>> bodies) =>
+      execute(() async => (await _remote.createAttributeLinks(bodies)).toEither());
+
+  @override
   Future<Either<Failure, Unit>> patchAttributeLink(
     int productTypeId,
     int attributeId,
@@ -169,6 +173,10 @@ class ProductTypeLinksRepositoryImpl
   );
 
   @override
+  Future<Either<Failure, Unit>> createCareInstructionLinks(List<Map<String, dynamic>> bodies) =>
+      execute(() async => (await _remote.createCareInstructionLinks(bodies)).toEither());
+
+  @override
   Future<Either<Failure, Unit>> patchCareInstructionLink(
     int productTypeId,
     int careInstructionId,
@@ -193,6 +201,15 @@ class ProductTypeLinksRepositoryImpl
   );
 
   @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLinks(
+    int productTypeId,
+    List<int> careInstructionIds,
+  ) => execute(() async => (await _remote.deleteCareInstructionLinks(
+    productTypeId,
+    careInstructionIds,
+  )).toEither());
+
+  @override
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId) =>
       execute(
         () async =>
@@ -204,6 +221,10 @@ class ProductTypeLinksRepositoryImpl
     Map<String, dynamic> body,
   ) =>
       execute(() async => (await _remote.createOptionSetLink(body)).toEither());
+
+  @override
+  Future<Either<Failure, Unit>> createOptionSetLinks(List<Map<String, dynamic>> bodies) =>
+      execute(() async => (await _remote.createOptionSetLinks(bodies)).toEither());
 
   @override
   Future<Either<Failure, Unit>> patchOptionSetLink(

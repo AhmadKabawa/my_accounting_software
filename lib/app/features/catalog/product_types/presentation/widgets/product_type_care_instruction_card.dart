@@ -39,7 +39,10 @@ class ProductTypeCareInstructionCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppText.raw(link.careInstruction.name, type: AppTextType.titleSmall),
-        AppText.raw(link.careInstruction.code, type: AppTextType.labelSmall),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: AppText.raw(link.careInstruction.code, type: AppTextType.labelSmall),
+        ),
         AppText(careTypeLabel(link.careInstruction.careType)),
         if (canManage)
           AppSwitch(

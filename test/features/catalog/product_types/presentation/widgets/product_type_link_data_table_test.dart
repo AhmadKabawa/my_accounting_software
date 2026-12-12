@@ -47,6 +47,46 @@ void main() {
     expect(find.text('Link 1'), findsNothing);
   });
 
+  testWidgets('hides the pager on one page and shows the no-results state', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductTypeLinkDataTable<String>(
+            rows: const ['Only link'],
+            columns: [
+              DataTableColumn<String>(
+                labelKey: ProductTypesKeys.attributes,
+                cellBuilder: (_, row) => AppText.raw(row),
+              ),
+            ],
+            rowId: (row) => row,
+            searchText: (row) => row,
+            compare: (a, b, key) => a.compareTo(b),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('Previous page'), findsNothing);
+    expect(find.byTooltip('Next page'), findsNothing);
+    await tester.enterText(find.byType(TextFormField), 'Only');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(ProductTypesKeys.clearSearch.en), findsOneWidget);
+    await tester.tap(find.byTooltip(ProductTypesKeys.clearSearch.en));
+    await tester.pumpAndSettle();
+    expect(find.text('Only link'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'not found');
+    await tester.pumpAndSettle();
+    expect(find.text(ProductTypesKeys.noMatchingLinks.en), findsOneWidget);
+    expect(find.byType(AppDataTable<String>), findsNothing);
+  });
+
   testWidgets('retains row selection when moving between pages', (
     tester,
   ) async {
@@ -57,6 +97,7 @@ void main() {
 
     await tester.tap(find.byType(Checkbox).at(1));
     await tester.pump();
+    expect(find.text('1 selected'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.chevron_right));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox).at(1));

@@ -30,6 +30,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final busy = processing.isNotEmpty;
     return ProductTypeLinkDataTable<ProductTypeSizeGroupLink>(
       columns: [
         DataTableColumn(
@@ -71,7 +72,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
               ? AppSwitch(
                   value: item.isDefault,
                   labelKey: ProductTypesKeys.isDefault,
-                  onChanged: processing.contains('size-group-${item.id}')
+                  onChanged: busy
                       ? null
                       : (value) => onDefaultChanged(item, value),
                   loading: processing.contains('size-group-${item.id}'),
@@ -97,10 +98,12 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
         'name' => a.sizeGroupName.compareTo(b.sizeGroupName),
         'system' => (a.sizeSystemName ?? '').compareTo(b.sizeSystemName ?? ''),
         'gender' => (a.genderName ?? '').compareTo(b.genderName ?? ''),
-        'order' => a.sortOrder.compareTo(b.sortOrder),
+        'order' => a.sortOrder.compareTo(b.sortOrder) != 0
+            ? a.sortOrder.compareTo(b.sortOrder)
+            : a.sizeGroupName.compareTo(b.sizeGroupName),
         _ => 0,
       },
-      onBulkRemove: canManage && onBulkRemove != null
+      onBulkRemove: canManage && !busy && onBulkRemove != null
           ? (ids) => onBulkRemove!(ids.cast<int>().toSet())
           : null,
       rowId: (item) => item.id,
@@ -108,7 +111,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
           ? (context, item) => AppIconButton(
               AppIcons.close,
               tooltipKey: ProductTypesKeys.removeLink,
-              onPressed: processing.contains('size-group-${item.id}')
+              onPressed: busy
                   ? null
                   : () => onRemove(item),
             )

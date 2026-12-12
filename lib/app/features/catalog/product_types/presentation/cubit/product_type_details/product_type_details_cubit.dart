@@ -371,6 +371,36 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     );
   }
 
+  Future<void> addAttributes(List<int> ids) async {
+    final current = _loaded;
+    if (current == null ||
+        ids.isEmpty ||
+        current.section(ProductTypeDetailsSection.attributes).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.attributes).processingKeys.isNotEmpty) {
+      return;
+    }
+    final linked = current.attributes.map((item) => item.attributeId).toSet();
+    final additions = ids.toSet().where((id) => !linked.contains(id)).toList();
+    if (additions.isEmpty) return;
+    final nextOrder = current.attributes.fold<int>(
+      0,
+      (value, item) => item.sortOrder > value ? item.sortOrder : value,
+    ) + 1;
+    await _mutate(
+      'attribute-add',
+      section: ProductTypeDetailsSection.attributes,
+      request: () => _repository.createAttributeLinks([
+        for (var index = 0; index < additions.length; index++)
+          {
+            'product_type_id': current.productTypeId,
+            'attribute_id': additions[index],
+            'is_required': false,
+            'sort_order': nextOrder + index,
+          },
+      ]),
+    );
+  }
+
   Future<void> updateAttribute(
     ProductTypeAttributeLink link, {
     bool? isRequired,
@@ -433,6 +463,36 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         'sort_order': sortOrder,
       }),
       checkPublishedProducts: isRequired,
+    );
+  }
+
+  Future<void> addOptionSets(List<int> ids) async {
+    final current = _loaded;
+    if (current == null ||
+        ids.isEmpty ||
+        current.section(ProductTypeDetailsSection.optionSets).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.optionSets).processingKeys.isNotEmpty) {
+      return;
+    }
+    final linked = current.optionSets.map((item) => item.optionSetId).toSet();
+    final additions = ids.toSet().where((id) => !linked.contains(id)).toList();
+    if (additions.isEmpty) return;
+    final nextOrder = current.optionSets.fold<int>(
+      0,
+      (value, item) => item.sortOrder > value ? item.sortOrder : value,
+    ) + 1;
+    await _mutate(
+      'option-set-add',
+      section: ProductTypeDetailsSection.optionSets,
+      request: () => _repository.createOptionSetLinks([
+        for (var index = 0; index < additions.length; index++)
+          {
+            'product_type_id': current.productTypeId,
+            'option_set_id': additions[index],
+            'is_required': false,
+            'sort_order': nextOrder + index,
+          },
+      ]),
     );
   }
 
@@ -570,6 +630,38 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     );
   }
 
+  Future<void> addCareInstructions(List<int> ids) async {
+    final current = _loaded;
+    if (current == null ||
+        ids.isEmpty ||
+        current.section(ProductTypeDetailsSection.careInstructions).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.careInstructions).processingKeys.isNotEmpty) {
+      return;
+    }
+    final linked = current.careInstructions
+        .map((item) => item.careInstruction.id)
+        .toSet();
+    final additions = ids.toSet().where((id) => !linked.contains(id)).toList();
+    if (additions.isEmpty) return;
+    final nextOrder = current.careInstructions.fold<int>(
+      0,
+      (value, item) => item.sortOrder > value ? item.sortOrder : value,
+    ) + 1;
+    await _mutate(
+      'care-instruction-add',
+      section: ProductTypeDetailsSection.careInstructions,
+      request: () => _repository.createCareInstructionLinks([
+        for (var index = 0; index < additions.length; index++)
+          {
+            'product_type_id': current.productTypeId,
+            'care_instruction_id': additions[index],
+            'is_required': false,
+            'sort_order': nextOrder + index,
+          },
+      ]),
+    );
+  }
+
   Future<void> updateCareInstruction(
     ProductTypeCareInstructionLink link, {
     bool? isRequired,
@@ -603,6 +695,175 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
       request: () => _repository.deleteCareInstructionLink(
         current.productTypeId,
         link.careInstruction.id,
+      ),
+    );
+  }
+
+  Future<void> moveAttribute(
+    ProductTypeAttributeLink link, {
+    required bool moveUp,
+  }) async {
+    final current = _loaded;
+    if (current == null ||
+        current.section(ProductTypeDetailsSection.attributes).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.attributes).processingKeys.isNotEmpty) {
+      return;
+    }
+    final ordered = [...current.attributes]
+      ..sort((a, b) {
+        final order = a.sortOrder.compareTo(b.sortOrder);
+        return order != 0 ? order : a.name.compareTo(b.name);
+      });
+    final index = ordered.indexWhere((item) => item.attributeId == link.attributeId);
+    final adjacent = index + (moveUp ? -1 : 1);
+    if (index < 0 || adjacent < 0 || adjacent >= ordered.length) return;
+    final first = ordered[index];
+    final second = ordered[adjacent];
+    await _mutate(
+      'attribute-order-${first.attributeId}-${second.attributeId}',
+      section: ProductTypeDetailsSection.attributes,
+      request: () async {
+        final normalized = <int>[];
+        final originals = {for (final item in ordered) item.attributeId: item.sortOrder};
+        for (var position = 0; position < ordered.length; position++) {
+          final item = ordered[position];
+          final target = position + 1;
+          if (item.sortOrder == target) continue;
+          final result = await _repository.patchAttributeLink(
+            current.productTypeId,
+            item.attributeId,
+            {'sort_order': target},
+          );
+          if (result.isLeft()) {
+            for (final id in normalized.reversed) {
+              await _repository.patchAttributeLink(
+                current.productTypeId, id, {'sort_order': originals[id]},
+              );
+            }
+            return result;
+          }
+          normalized.add(item.attributeId);
+        }
+        final firstResult = await _repository.patchAttributeLink(
+          current.productTypeId, first.attributeId, {'sort_order': adjacent + 1},
+        );
+        if (firstResult.isLeft()) {
+          for (final item in ordered.reversed) {
+            await _repository.patchAttributeLink(
+              current.productTypeId,
+              item.attributeId,
+              {'sort_order': originals[item.attributeId]},
+            );
+          }
+          return firstResult;
+        }
+        final secondResult = await _repository.patchAttributeLink(
+          current.productTypeId, second.attributeId, {'sort_order': index + 1},
+        );
+        if (secondResult.isLeft()) {
+          for (final item in ordered.reversed) {
+            await _repository.patchAttributeLink(
+              current.productTypeId,
+              item.attributeId,
+              {'sort_order': originals[item.attributeId]},
+            );
+          }
+          return secondResult;
+        }
+        return const Right(unit);
+      },
+    );
+  }
+
+  Future<void> moveOptionSet(
+    ProductTypeOptionSetLink link, {
+    required bool moveUp,
+  }) async {
+    final current = _loaded;
+    if (current == null ||
+        current.section(ProductTypeDetailsSection.optionSets).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.optionSets).processingKeys.isNotEmpty) {
+      return;
+    }
+    final ordered = [...current.optionSets]
+      ..sort((a, b) {
+        final order = a.sortOrder.compareTo(b.sortOrder);
+        return order != 0 ? order : a.name.compareTo(b.name);
+      });
+    final index = ordered.indexWhere((item) => item.optionSetId == link.optionSetId);
+    final adjacent = index + (moveUp ? -1 : 1);
+    if (index < 0 || adjacent < 0 || adjacent >= ordered.length) return;
+    final first = ordered[index];
+    final second = ordered[adjacent];
+    await _mutate(
+      'option-set-order-${first.optionSetId}-${second.optionSetId}',
+      section: ProductTypeDetailsSection.optionSets,
+      request: () async {
+        final normalized = <int>[];
+        final originals = {for (final item in ordered) item.optionSetId: item.sortOrder};
+        for (var position = 0; position < ordered.length; position++) {
+          final item = ordered[position];
+          final target = position + 1;
+          if (item.sortOrder == target) continue;
+          final result = await _repository.patchOptionSetLink(
+            current.productTypeId,
+            item.optionSetId,
+            {'sort_order': target},
+          );
+          if (result.isLeft()) {
+            for (final id in normalized.reversed) {
+              await _repository.patchOptionSetLink(
+                current.productTypeId, id, {'sort_order': originals[id]},
+              );
+            }
+            return result;
+          }
+          normalized.add(item.optionSetId);
+        }
+        final firstResult = await _repository.patchOptionSetLink(
+          current.productTypeId, first.optionSetId, {'sort_order': adjacent + 1},
+        );
+        if (firstResult.isLeft()) {
+          for (final item in ordered.reversed) {
+            await _repository.patchOptionSetLink(
+              current.productTypeId,
+              item.optionSetId,
+              {'sort_order': originals[item.optionSetId]},
+            );
+          }
+          return firstResult;
+        }
+        final secondResult = await _repository.patchOptionSetLink(
+          current.productTypeId, second.optionSetId, {'sort_order': index + 1},
+        );
+        if (secondResult.isLeft()) {
+          for (final item in ordered.reversed) {
+            await _repository.patchOptionSetLink(
+              current.productTypeId,
+              item.optionSetId,
+              {'sort_order': originals[item.optionSetId]},
+            );
+          }
+          return secondResult;
+        }
+        return const Right(unit);
+      },
+    );
+  }
+
+  Future<void> removeCareInstructions(Set<int> careInstructionIds) async {
+    final current = _loaded;
+    if (current == null ||
+        careInstructionIds.isEmpty ||
+        current.section(ProductTypeDetailsSection.careInstructions).processingKeys.isNotEmpty) {
+      return;
+    }
+    await _mutate(
+      'care-instruction-bulk-delete',
+      section: ProductTypeDetailsSection.careInstructions,
+      request: () => _repository.deleteCareInstructionLinks(
+        current.productTypeId,
+        careInstructionIds.toList(growable: false),
       ),
     );
   }
