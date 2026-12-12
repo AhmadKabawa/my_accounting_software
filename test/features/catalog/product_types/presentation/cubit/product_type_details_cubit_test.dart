@@ -168,7 +168,12 @@ void main() {
     expect(links.calls.where((call) => call == 'create-attributes-bulk'), hasLength(1));
     expect(links.batchBodies.map((body) => body['attribute_id']), [2, 3]);
     expect(links.batchBodies.map((body) => body['sort_order']), [6, 7]);
-    expect((cubit.state as ProductTypeDetailsLoaded).attributes.map((item) => item.attributeId), [1, 2, 3]);
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(state.attributes.map((item) => item.attributeId), [1, 2, 3]);
+    expect(state.optionSets, isEmpty);
+    expect(state.careInstructions, isEmpty);
+    expect(links.calls.where((call) => call == 'get-option-sets'), hasLength(1));
+    expect(links.calls.where((call) => call == 'get-care-instructions'), hasLength(1));
   });
 
   test('batch attribute failure leaves the relationship list unchanged', () async {
@@ -261,6 +266,91 @@ void main() {
     expect(links.attributeLinks.map((item) => item.sortOrder), [1, 2]);
     expect(state.updateFailure, isA<ValidationFailure>());
     expect(links.calls.where((call) => call == 'get-attributes').length, greaterThan(1));
+  });
+
+  test('batch option-set failure leaves the relationship list unchanged', () async {
+    links.batchFailure = const ValidationFailure();
+    await cubit.load(9);
+
+    await cubit.addOptionSets([11, 12]);
+
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(state.optionSets, isEmpty);
+    expect(state.updateFailure, isA<ValidationFailure>());
+  });
+
+  test('batch care-instruction failure leaves the relationship list unchanged', () async {
+    links.batchFailure = const ValidationFailure();
+    await cubit.load(9);
+
+    await cubit.addCareInstructions([21, 22]);
+
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(state.careInstructions, isEmpty);
+    expect(state.updateFailure, isA<ValidationFailure>());
+  });
+
+  test('bulk care-instruction removal sends one repository mutation', () async {
+    links.careInstructionLinks = [
+      ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(21),
+        isRequired: false,
+        sortOrder: 1,
+      ),
+      ProductTypeCareInstructionLink(
+        careInstruction: _careInstruction(22),
+        isRequired: false,
+        sortOrder: 2,
+      ),
+    ];
+    await cubit.load(9);
+
+    await cubit.removeCareInstructions({21, 22});
+
+    expect(links.calls.where((call) => call == 'delete-care-instructions-bulk'), hasLength(1));
+    expect((cubit.state as ProductTypeDetailsLoaded).careInstructions, isEmpty);
+  });
+
+  test('moveOptionSet blocks concurrent moves and sends two patches', () async {
+    links.optionSetLinks = [
+      const ProductTypeOptionSetLink(
+        optionSetId: 1, name: 'A', code: 'A', isRequired: false, sortOrder: 1,
+      ),
+      const ProductTypeOptionSetLink(
+        optionSetId: 2, name: 'B', code: 'B', isRequired: false, sortOrder: 2,
+      ),
+    ];
+    links.optionSetPatchGate = Completer<void>();
+    await cubit.load(9);
+
+    final firstMove = cubit.moveOptionSet(links.optionSetLinks.last, moveUp: true);
+    await Future<void>.delayed(Duration.zero);
+    await cubit.moveOptionSet(links.optionSetLinks.first, moveUp: false);
+    expect(links.optionSetPatchCalls, 1);
+
+    links.optionSetPatchGate!.complete();
+    await firstMove;
+    expect(links.optionSetPatchCalls, 2);
+  });
+
+  test('moveOptionSet reloads and restores order after a patch failure', () async {
+    links.optionSetLinks = [
+      const ProductTypeOptionSetLink(
+        optionSetId: 1, name: 'A', code: 'A', isRequired: false, sortOrder: 1,
+      ),
+      const ProductTypeOptionSetLink(
+        optionSetId: 2, name: 'B', code: 'B', isRequired: false, sortOrder: 2,
+      ),
+    ];
+    links.failOptionSetPatchCall = 1;
+    await cubit.load(9);
+
+    await cubit.moveOptionSet(links.optionSetLinks.last, moveUp: true);
+
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(links.optionSetLinks.map((item) => item.sortOrder), [1, 2]);
+    expect(state.updateFailure, isA<ValidationFailure>());
+    expect(links.calls.where((call) => call == 'get-option-sets').length, greaterThan(1));
   });
 
   test('moveOptionSet swaps adjacent sort orders', () async {
@@ -567,6 +657,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   int? failAttributePatchCall;
   int optionSetPatchCalls = 0;
   int? failOptionSetPatchCall;
+  Completer<void>? optionSetPatchGate;
 
   @override
   Future<Either<Failure, List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(
@@ -849,6 +940,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     Map<String, dynamic> body,
   ) async {
     optionSetPatchCalls++;
+    await optionSetPatchGate?.future;
     if (optionSetPatchCalls == failOptionSetPatchCall) {
       return const Left(ValidationFailure());
     }
