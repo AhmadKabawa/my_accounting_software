@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
+
 class ProductVariantPricingModel {
   const ProductVariantPricingModel(this.json);
   final Map<String,dynamic> json;
@@ -8,7 +10,7 @@ class ProductVariantPricingModel {
     variantId: _int(json['variant_id']), sku: (json['sku'] ?? '').toString(),
     colorName: _optional(json['color_name']), sizeName: _optional(json['size_name']),
     isActive: json['is_active'] as bool? ?? false,
-    quantityOnHand: (json['quantity_on_hand'] ?? '0').toString(),
+    quantityOnHand: _optional(json['quantity_on_hand']),
     manualPrice: _optional(json['manual_price']),
     manualPriceId: json['manual_price_id'] == null ? null : _int(json['manual_price_id']),
     manualValidFrom: _optional(json['manual_valid_from']),
@@ -23,6 +25,46 @@ class ProductVariantPricingModel {
     profitMargin: _optional(json['profit_margin']),
   );
 }
+
+class ProductRulePricingModel {
+  const ProductRulePricingModel(this.json);
+  final Map<String, dynamic> json;
+  static int _int(Object? value) => int.parse(value.toString());
+  static String? _optional(Object? value) => value == null ? null : value.toString();
+  ProductRulePricing toEntity() => ProductRulePricing(
+    variantId: _int(json['variant_id']),
+    ruleId: json['rule_id'] == null ? null : _int(json['rule_id']),
+    ruleName: _optional(json['rule_name']),
+    ruleMethod: _optional(json['rule_method']),
+    rulePercentage: _optional(json['rule_percentage']),
+    ruleCostBasis: _optional(json['rule_cost_basis']),
+    baseCost: _optional(json['base_cost']),
+    rulePrice: _optional(json['rule_price']),
+    status: switch ((json['rule_status'] ?? 'NO_RULE').toString().toUpperCase()) {
+      'OK' => ProductRulePriceStatus.ok,
+      'NO_COST' => ProductRulePriceStatus.noCost,
+      'NO_RATE' => ProductRulePriceStatus.noRate,
+      _ => ProductRulePriceStatus.noRule,
+    },
+  );
+}
+
+class ProductApplicableRuleModel {
+  const ProductApplicableRuleModel(this.json);
+  final Map<String, dynamic> json;
+  ProductApplicableRule toEntity() => ProductApplicableRule(
+    ruleId: int.parse(json['rule_id'].toString()),
+    ruleName: (json['rule_name'] ?? '').toString(),
+    method: (json['rule_method'] ?? '').toString(),
+    percentage: json['rule_percentage'].toString(),
+    priority: int.parse(json['priority'].toString()),
+    rank: int.parse(json['rank'].toString()),
+    isWinning: json['is_winning'] as bool? ?? false,
+    scopeType: (json['scope_type'] ?? 'global').toString(),
+    costBasis: json['rule_cost_basis']?.toString(),
+  );
+}
+
 class ProductPriceMutationModel {
   const ProductPriceMutationModel(this.json);
   final Map<String,dynamic> json;
@@ -31,6 +73,7 @@ class ProductPriceMutationModel {
     deletedFutureCount: int.parse((json['deleted_future_count'] ?? 0).toString()),
   );
 }
+
 class ProductCostPreviewModel {
   const ProductCostPreviewModel(this.json);
   final Map<String,dynamic> json;
