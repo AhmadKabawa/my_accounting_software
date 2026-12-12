@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/localization/keys/common_keys.dart'
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_result_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import '../../../helpers/localized_app.dart';
@@ -37,6 +38,24 @@ void main() {
     await tester.tap(find.byTooltip(CatalogUiKeys.finishSelection.en));
     expect(cleared, isTrue);
     expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('supports a feature-specific deselect label', (tester) async {
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: BulkActionBar(
+            selectedCount: 2,
+            actions: const [],
+            onClear: () {},
+            clearLabelKey: ProductPricingKeys.deselect,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text(ProductPricingKeys.deselect.en), findsOneWidget);
   });
 
   testWidgets('shows page selection controls with zero selected rows', (
