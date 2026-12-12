@@ -255,7 +255,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final applicableRulesResult = await _productPricing.getProductApplicableRules(_productId, priceListId);
     final marketRepository = _productPricing;
     final marketCostsResult = marketRepository is ProductMarketCostRepository
-        ? await marketRepository.getProductMarketCosts(_productId)
+        ? await (marketRepository as ProductMarketCostRepository).getProductMarketCosts(_productId)
         : null;
     if (isClosed) return;
 
@@ -373,8 +373,8 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> loadVariantMarketCostHistory(int variantId) async {
-    final repository = _productPricing;
-    if (repository is! ProductMarketCostRepository) return;
+    if (_productPricing is! ProductMarketCostRepository) return;
+    final repository = _productPricing as ProductMarketCostRepository;
     emit(state.copyWith(clearMarketCostHistory: true));
     final result = await repository.getVariantMarketCostHistory(variantId);
     if (isClosed) return;
@@ -385,8 +385,8 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) async {
-    final repository = _productPricing;
-    if (repository is! ProductMarketCostRepository || ids.isEmpty || state.saving) return;
+    if (_productPricing is! ProductMarketCostRepository || ids.isEmpty || state.saving) return;
+    final repository = _productPricing as ProductMarketCostRepository;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
     final result = await repository.setVariantsMarketCost(ids, amount, currencyId, reason);
     if (isClosed) return;

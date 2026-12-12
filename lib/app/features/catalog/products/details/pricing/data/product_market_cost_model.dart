@@ -6,7 +6,7 @@ class ProductMarketCostModel {
   static String? _optional(Object? value) => value == null ? null : value.toString();
 
   ProductMarketCost toEntity() => ProductMarketCost(
-    id: json['id'] == null ? null : int.parse(json['id'].toString()),
+    id: int.tryParse(json['id']?.toString() ?? ''),
     variantId: int.parse(json['variant_id'].toString()),
     inputAmount: _optional(json['input_amount']),
     inputCurrencyId: json['input_currency_id'] == null ? null : int.parse(json['input_currency_id'].toString()),

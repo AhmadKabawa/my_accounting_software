@@ -60,7 +60,9 @@ class ProductMarketCostDialog {
       ).toList()..sort((a, b) => b.rateDate.compareTo(a.rateDate));
       if (rates.isNotEmpty) {
         final rate = Decimal.parse(rates.first.rate);
-        inputToBase = rates.first.fromCurrencyId == inputCurrencyId ? rate : Decimal.fromInt(1) / rate;
+        inputToBase = rates.first.fromCurrencyId == inputCurrencyId
+            ? rate
+            : (Decimal.fromInt(1) / rate).toDecimal(scaleOnInfinitePrecision: 18);
       }
     }
     Decimal? basePerList;
@@ -68,7 +70,9 @@ class ProductMarketCostDialog {
       basePerList = Decimal.fromInt(1);
     } else if (state.exchangeRate != null) {
       final rate = Decimal.parse(state.exchangeRate!);
-      basePerList = state.exchangeRateIsPriceToBase ? rate : Decimal.fromInt(1) / rate;
+      basePerList = state.exchangeRateIsPriceToBase
+          ? rate
+          : (Decimal.fromInt(1) / rate).toDecimal(scaleOnInfinitePrecision: 18);
     }
     if (inputToBase == null || basePerList == null || inputToBase <= Decimal.zero || basePerList <= Decimal.zero) {
       return ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context);
@@ -103,10 +107,10 @@ class ProductMarketCostDialog {
         lines.add('$label: ${ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context)}');
         continue;
       }
-      final percentage = Decimal.parse(rule.rulePercentage!) / Decimal.fromInt(100);
+      final percentage = (Decimal.parse(rule.rulePercentage!) / Decimal.fromInt(100)).toDecimal(scaleOnInfinitePrecision: 18);
       final baseSellingPrice = switch (rule.ruleMethod) {
         'markup' => baseCost * (Decimal.fromInt(1) + percentage),
-        'margin' when percentage < Decimal.fromInt(1) => baseCost / (Decimal.fromInt(1) - percentage),
+        'margin' when percentage < Decimal.fromInt(1) => (baseCost / (Decimal.fromInt(1) - percentage)).toDecimal(scaleOnInfinitePrecision: 18),
         _ => null,
       };
       if (baseSellingPrice == null) {
@@ -115,7 +119,7 @@ class ProductMarketCostDialog {
       }
       final projected = ProductPricingFormatters.formatLookupMoney(
         context,
-        (baseSellingPrice / basePerList).toString(),
+        (baseSellingPrice / basePerList).toDecimal(scaleOnInfinitePrecision: 18).toString(),
         listCurrency,
       );
       final current = rule.rulePrice == null

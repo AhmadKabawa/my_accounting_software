@@ -90,10 +90,10 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
 
   @override
   Future<Either<Failure, List<ProductMarketCost>>> getProductMarketCosts(int productId) {
-    final remote = _remote;
-    if (remote is! ProductMarketCostRemoteDataSource) {
+    if (_remote is! ProductMarketCostRemoteDataSource) {
       return Future.value(Left<Failure, List<ProductMarketCost>>(const UnexpectedFailure()));
     }
+    final remote = _remote as ProductMarketCostRemoteDataSource;
     return execute(() async {
       final result = await remote.getProductMarketCosts(productId);
       return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
@@ -102,10 +102,10 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
 
   @override
   Future<Either<Failure, List<ProductMarketCost>>> getVariantMarketCostHistory(int variantId) {
-    final remote = _remote;
-    if (remote is! ProductMarketCostRemoteDataSource) {
-      return Future.value(Left<Failure, int>(const UnexpectedFailure()));
+    if (_remote is! ProductMarketCostRemoteDataSource) {
+      return Future.value(Left<Failure, List<ProductMarketCost>>(const UnexpectedFailure()));
     }
+    final remote = _remote as ProductMarketCostRemoteDataSource;
     return execute(() async {
       final result = await remote.getVariantMarketCostHistory(variantId);
       return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
@@ -114,10 +114,10 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
 
   @override
   Future<Either<Failure, int>> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) {
-    final remote = _remote;
-    if (remote is! ProductMarketCostRemoteDataSource) {
-      return Future.value(left(const UnexpectedFailure()));
+    if (_remote is! ProductMarketCostRemoteDataSource) {
+      return Future.value(Left<Failure, int>(const UnexpectedFailure()));
     }
+    final remote = _remote as ProductMarketCostRemoteDataSource;
     return execute(() async => (await remote.setVariantsMarketCost(ids, amount, currencyId, reason)).toEither());
   }
 
