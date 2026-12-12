@@ -245,6 +245,36 @@ void main() {
     expect(section.isDirty, isFalse);
   });
 
+
+  test('repeated load does not reload or overwrite an unsaved descriptive draft', () async {
+    final api = _DescriptiveApiClient({
+      '/rest/v1/product_age_groups': [],
+      '/rest/v1/product_seasons': [],
+      '/rest/v1/product_collections': [],
+      '/rest/v1/product_sports': [],
+      '/rest/v1/product_tags': [],
+      '/rest/v1/product_materials': [],
+      '/rest/v1/product_fabrics': [],
+      '/rest/v1/product_care_instructions': [],
+    });
+    final section = ProductDescriptiveSection(
+      productId: 91,
+      repository: ProductDescriptiveRepositoryImpl(
+        ProductDescriptiveRemoteDataSourceImpl(api),
+      ),
+    );
+
+    await section.load();
+    section.updateLookup(CatalogLookupKind.tags, [42]);
+    final requestCount = api.requests.length;
+
+    await section.load();
+
+    expect(api.requests, hasLength(requestCount));
+    expect(section.idsFor(CatalogLookupKind.tags), [42]);
+    expect(section.isDirty, isTrue);
+  });
+
   test('an unloaded section is not dirty and cannot clear saved associations', () {
     final section = ProductDescriptiveSection(
       productId: 91,

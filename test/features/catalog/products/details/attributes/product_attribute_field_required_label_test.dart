@@ -9,7 +9,7 @@ import '../../../support/fake_catalog_api_client.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
-  testWidgets('required attribute label includes unit and required marker', (
+  testWidgets('required attribute label and unit suffix render separately', (
     tester,
   ) async {
     useTranslations(const Locale('en'));
@@ -47,7 +47,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Weight (kg) *'), findsOneWidget);
+    expect(find.text('Weight *'), findsOneWidget);
+    expect(find.text('kg'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -15,16 +15,16 @@ class DescriptiveMaterialCompositionFields extends StatefulWidget {
   const DescriptiveMaterialCompositionFields({
     super.key,
     required this.section,
-    required this.materialPicker,
-    required this.fabricPicker,
+    this.materialPicker,
+    this.fabricPicker,
     required this.readOnly,
     this.showMaterials = true,
     this.showFabrics = true,
   });
 
   final ProductDescriptiveSection section;
-  final LookupPickerCubit materialPicker;
-  final LookupPickerCubit fabricPicker;
+  final LookupPickerCubit? materialPicker;
+  final LookupPickerCubit? fabricPicker;
   final bool readOnly;
   final bool showMaterials;
   final bool showFabrics;
@@ -69,7 +69,7 @@ class _DescriptiveMaterialCompositionFieldsState
 
   @override
   Widget build(BuildContext context) {
-    _syncControllers();
+    if (widget.showMaterials) _syncControllers();
     final materials = widget.section
         .idsFor(CatalogLookupKind.materials);
     final fabrics = widget.section
@@ -110,7 +110,7 @@ class _DescriptiveMaterialCompositionFieldsState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppText.raw(
-                      widget.materialPicker.resolve(id)?.name ??
+                      widget.materialPicker?.resolve(id)?.name ??
                           CommonKeys.noValue.tr(context: context),
                       type: AppTextType.labelMedium,
                     ),
@@ -154,11 +154,6 @@ class _DescriptiveMaterialCompositionFieldsState
             ),
         ],
         if (widget.showFabrics && fabrics.isNotEmpty) ...[
-          AppText(
-            ProductDescriptiveKeys.fabricsTitle,
-            type: AppTextType.titleSmall,
-          ),
-          SizedBox(height: context.ui.spacing.sm),
           for (final id in fabrics)
             Padding(
               padding: EdgeInsets.only(bottom: context.ui.spacing.sm),
@@ -167,10 +162,11 @@ class _DescriptiveMaterialCompositionFieldsState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText.raw(
-                      widget.fabricPicker.resolve(id)?.name ??
+                      widget.fabricPicker?.resolve(id)?.name ??
                           CommonKeys.noValue.tr(context: context),
                       type: AppTextType.labelMedium,
                     ),
+                    SizedBox(height: context.ui.spacing.xs),
                     Row(
                       children: [
                         Radio<int>(

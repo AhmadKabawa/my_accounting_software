@@ -51,7 +51,26 @@ void main() {
       ..loading = false
       ..failed = false
       ..productTypeId = 4
-      ..values = const {11: 'Cotton'};
+      ..definitions = const [
+        AttributeDefinition(
+          id: 11,
+          name: 'Fabric',
+          code: 'fabric',
+          dataType: 'text',
+          isRequired: false,
+          optionSetId: null,
+        ),
+        AttributeDefinition(
+          id: 12,
+          name: 'Season',
+          code: 'season',
+          dataType: 'text',
+          isRequired: false,
+          optionSetId: null,
+          isTypeLinked: false,
+        ),
+      ]
+      ..values = const {11: 'Cotton', 12: 'Summer'};
     registry.register(section);
     addTearDown(registry.dispose);
     addTearDown(section.dispose);

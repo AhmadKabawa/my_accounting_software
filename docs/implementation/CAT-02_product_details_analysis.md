@@ -191,3 +191,32 @@ Do not duplicate full explanations across these files. Link to the owning source
 ## P1 foundation hand-off
 
 The P1 implementation branch is `merge/cat02-ui-1-foundation`. Its shared hand-off contract is documented in [CAT-02_UI_CONTRACTS.md](CAT-02_UI_CONTRACTS.md). The implementation status, unverified items, and CI evidence are tracked in [CAT-02_P1_STATUS.md](CAT-02_P1_STATUS.md). P2 remains blocked until P1 is reviewed and merged into the base branch.
+
+
+## UI cleanup implementation delta — 2026-12-11
+
+- أزيل تكرار عنوان ووصف نوع المنتج من جسم البطاقة.
+- نُقلت واجهة الأصالة من Advanced Settings إلى ProductDescriptionBlock، وأضيفت `header` إلى مفاتيح تتبع المسودة للبلوك 01.3 مع وصف مستقل للبطاقة.
+- أضيف تبويب `classification` ونُقلت إليه بطاقة CatalogPlacementBlock. روابط أخطاء categories/genders توجه إليه، ومجموعات التنقل تستخدم تبويب أول بلوك دون anchor.
+- فُصلت بطاقة الخامات 01.4 عن بطاقة أنواع الأقمشة 01.9. أصبح DescriptiveLookupEditor يعرض أنواع lookup المطلوبة فقط، ومعاملات منتقي الخامات/الأقمشة اختيارية.
+- ProductDescriptiveSection.load كان محمياً مسبقاً عبر Future مشترك؛ الاستدعاءات المتزامنة من البطاقتين تستخدم التحميل نفسه ولا تعيد تهيئة المسودة بعد اكتماله.
+- أضيف isTypeLinked وavailableAttributes إلى نموذج بيانات الخصائص، وحُصر تحميل definitions على المرتبط بالنوع أو ذي القيمة المحفوظة. أضيفت عمليات addExtra/removeAttribute وتجميع بصري أولي للخصائص المرتبطة والإضافية.
+- لم يكتمل بعد فحص التباعد الشامل، تبديل عرض الباركود، وتغطية الاختبارات المطلوبة. لا تعتبر هذه المراجعة إثباتاً لنجاح البناء؛ ينتظر التحقق نتائج CI.
+
+
+- روابط قائمة الأقسام غير المحفوظة في شاشة المراجعة توجّه categories/genders أيضاً إلى تبويب classification؛ روابط header تبقى في basic.
+- يعرض ProductAttributeField وحدة الرقم كلاحقة للحقل مع لوحة إدخال رقمية، ويعرض JSON متعدد الأسطر باتجاه LTR. حساب أثر تغيير النوع يستثني الخصائص الإضافية من مجموعة الخصائص المرتبطة التي قد تُزال.
+- التبديل بين مصفوفة/قائمة الباركود كان موجوداً مسبقاً في BarcodesBlockContent: المصفوفة افتراضية، والقائمة تستخدم ProductBarcodesSection نفسه؛ لم يُضف منطق بيانات مكرر.
+- استُكملت اختبارات تسجيل بلوك الأقمشة، ورابط classification المباشر، وفصل الخصائص المرتبطة عن الخصائص الإضافية، ومنع إزالة المطلوب.
+
+
+## Follow-up implementation — 2026-12-12
+
+- راجعت `ProductDescriptiveSection.load()`: يحتفظ بـ `_loadFuture` بعد نجاح التحميل، لذلك البطاقتان 01.4 و01.9 لا تعيدان التحميل ولا تمحوان مسودة غير محفوظة. أضيف اختبار يثبت عدم تكرار طلبات API وبقاء تغييرات tags بعد استدعاء load مرة أخرى.
+- تأكد فصل الخامات والأقمشة فعلياً: `MaterialsCompositionBlock` يطلب `materials` فقط، و`FabricTypesBlock` يطلب `fabricTypes` فقط. معاملَا picker اختياريان وتتحكم `showMaterials/showFabrics` في بناء الصفوف. نسب الخامات مستقلة ومجموعها يُتحقق منه؛ نسب الأقمشة غير مدعومة بعقد B-57 الحالي وفق R70.
+- تحقق أن تبديل الباركود مصفوفة/قائمة كان منفذاً مسبقاً: `_showMatrix` محلي في `BarcodesBlockContent` وافتراضيه true، والقائمة تستعمل `BarcodeVariantCards` مع callbacks ومصدر البيانات نفسيهما. أضيف اختبار widget للتبديل. بطاقة الباركود نفسها تملك bottom padding بمقدار spacing.md، لذلك لم تضف فجوة خارجية مكررة.
+- أصلحت فجوات عمودية في بطاقة مجموعة المقاسات، وإرشاد اللون في بطاقة المتغير، وحالة الألوان الفارغة. راجعت كذلك البطاقات/الشبكات في الصور والمراجعة؛ تستخدم tokens وفواصل مناسبة ولا تحتاج تعديلاً إضافياً في هذه الجولة.
+- لا توجد بيئة Flutter محلية. CI على الفرع الأب نجح بالكامل على SHA `0730343458b366e84c0e2b0f34bfab8f0c83edbc`; نتائج الفرع المتسلسل لا تُعد مثبتة حتى تنتهي GitHub Actions على SHA النهائي لهذا الفرع.
+
+- استكمل تدقيق التباعد في قائمة المتغيرات: أضيف spacing.xs بين اسم المتغير وSKU وبيانات اللون/المقاس/الوحدة والحالة والافتراضي. وأضيف runSpacing لصف أزرار بطاقة رفع الصور حتى يلتف بأمان على الشاشات الضيقة.
+- أضيفت فجوات xs بين عناوين ومحتوى لوحة مقارنة اقتراحات المقاسات، وspacing.md بين أقسام الاختيار الحالي والمقترح وبين القائمة وأزرار الإجراء.

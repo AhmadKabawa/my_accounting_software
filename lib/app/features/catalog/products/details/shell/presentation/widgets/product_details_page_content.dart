@@ -211,15 +211,7 @@ class ProductDetailsPageContent extends StatelessWidget {
   Widget _groups() => ProductDetailsStageGroups(
     selected: groupFor(location),
     blocks: stageBlocks,
-    onSelected: (section, anchor) => onNavigate(
-      ProductDetailsLocation(
-        tab: section == null
-            ? ProductDetailsTab.basic
-            : ProductDetailsTab.details,
-        section: section,
-        anchor: anchor,
-      ),
-    ),
+    onSelected: onNavigate,
   );
 
   Widget _desktopBody(BuildContext context, Widget blockList) => Row(

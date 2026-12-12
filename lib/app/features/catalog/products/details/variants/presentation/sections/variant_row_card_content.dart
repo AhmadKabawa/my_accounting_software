@@ -104,12 +104,18 @@ class VariantRowCardContent extends StatelessWidget {
             ProductVariantsKeys.chooseColor,
             type: AppTextType.labelSmall,
           ),
-          AppText.raw(colorName ?? ProductVariantsKeys.notSelected.tr(context: context), type: AppTextType.bodySmall),
-          if (!identityLocked)
+          SizedBox(height: context.ui.spacing.xs),
+          AppText.raw(
+            colorName ?? ProductVariantsKeys.notSelected.tr(context: context),
+            type: AppTextType.bodySmall,
+          ),
+          if (!identityLocked) ...[
+            SizedBox(height: context.ui.spacing.xs),
             AppText(
               ProductVariantsKeys.editColorInMatrix,
               type: AppTextType.bodySmall,
             ),
+          ],
           SizedBox(height: context.ui.spacing.sm),
           LocalLookupPickerField(
             spec: LookupFieldSpecs.size.copyWith(
@@ -166,7 +172,8 @@ class VariantRowCardContent extends StatelessWidget {
               }
             },
           ),
-          if (row.isProtected && !readOnly && !savedSkuUnlocked)
+          if (row.isProtected && !readOnly && !savedSkuUnlocked) ...[
+            SizedBox(height: context.ui.spacing.xs),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: AppButton(
@@ -176,17 +183,20 @@ class VariantRowCardContent extends StatelessWidget {
                 onPressed: onConfirmSavedSkuEdit,
               ),
             ),
+          ],
           SizedBox(height: context.ui.spacing.xs),
           AppText(
             variantSkuStatusLabel(row),
             type: AppTextType.bodySmall,
           ),
+          SizedBox(height: context.ui.spacing.xs),
           AppText(
             row.isDefault
                 ? ProductVariantsKeys.defaultVariant
                 : ProductVariantsKeys.notSelected,
             type: AppTextType.bodySmall,
           ),
+          SizedBox(height: context.ui.spacing.sm),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppRowActions(

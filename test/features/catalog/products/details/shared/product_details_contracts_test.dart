@@ -325,6 +325,16 @@ void main() {
       expect(location.section, isNull);
     });
 
+    test('classification tab parses directly from URI', () {
+      final location = ProductDetailsLocation.fromUri(
+        Uri.parse('/catalog/products/7?tab=classification'),
+      );
+
+      expect(location.tab, ProductDetailsTab.classification);
+      expect(location.section, isNull);
+      expect(location.anchor, isNull);
+    });
+
     test('location query round-trips', () {
       const expected = ProductDetailsLocation(
         tab: ProductDetailsTab.details,
@@ -347,13 +357,14 @@ void main() {
     final ids = sl<ProductBlockRegistry>().all
         .map((block) => block.id)
         .toList();
-    expect(ids, hasLength(14));
+    expect(ids, hasLength(15));
     expect(ids.toSet(), {
       '01.1',
       '01.2',
       '01.6',
       '01.3',
       '01.4',
+      '01.9',
       '01.8',
       '01.5',
       '01.7',
@@ -393,7 +404,7 @@ void main() {
           .where((block) => block.stageGroup == ProductStageGroup.attributes)
           .map((block) => block.id)
           .toSet(),
-      {'01.4', '01.5'},
+      {'01.4', '01.5', '01.9'},
     );
     expect(ProductStage.values, hasLength(5));
   });

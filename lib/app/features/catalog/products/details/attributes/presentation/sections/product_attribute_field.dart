@@ -33,10 +33,7 @@ class ProductAttributeField extends StatelessWidget {
 
   String get _label {
     final requiredMarker = definition.isRequired ? ' *' : '';
-    final unit = definition.unitLabel;
-    return unit == null || unit.isEmpty
-        ? '${definition.name}$requiredMarker'
-        : '${definition.name} ($unit)$requiredMarker';
+    return '${definition.name}$requiredMarker';
   }
 
   @override
@@ -58,6 +55,7 @@ class ProductAttributeField extends StatelessWidget {
           ],
         );
       case 'option':
+      case 'option_set_id':
         final options =
             section.options[definition.optionSetId] ??
             const <AttributeOption>[];
@@ -120,11 +118,18 @@ class ProductAttributeField extends StatelessWidget {
               inputFormatters: definition.dataType == 'number'
                   ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,-]'))]
                   : null,
-              maxLines: definition.dataType == 'json'
-                  ? 8
-                  : definition.dataType == 'text'
-                  ? 3
-                  : 1,
+              maxLines: definition.dataType == 'json' ? 8 : 1,
+              textDirection: definition.dataType == 'json'
+                  ? TextDirection.ltr
+                  : null,
+              suffix: definition.dataType == 'number' &&
+                      definition.unitLabel != null &&
+                      definition.unitLabel!.isNotEmpty
+                  ? AppText.raw(
+                      definition.unitLabel!,
+                      type: AppTextType.labelSmall,
+                    )
+                  : null,
               onChanged: (value) {
                 if (value.isEmpty) {
                   section.update(definition.id, null);

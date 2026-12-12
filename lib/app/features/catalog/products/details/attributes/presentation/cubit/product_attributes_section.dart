@@ -21,7 +21,11 @@ class ProductAttributesSection extends ChangeNotifier
   bool failed = false;
   int? productTypeId;
   List<AttributeDefinition> definitions = const [];
+  List<AttributeDefinition> availableAttributes = const [];
+  List<AttributeDefinition> _baselineDefinitions = const [];
   Map<int, Object?> values = const {};
+  final Set<int> _manualExtraIds = {};
+  final Set<int> _removedAttributeIds = {};
   Map<int, List<AttributeOption>> options = const {};
   List<ProductOptionSetDefinition> optionSets = const [];
   List<ProductOptionValue> optionValues = const [];
@@ -40,7 +44,11 @@ class ProductAttributesSection extends ChangeNotifier
   int? get productTypeIdForImpact => productTypeId;
 
   @override
-  Set<int> get currentAttributeIdsForImpact => values.keys.toSet();
+  Set<int> get currentAttributeIdsForImpact => {
+    for (final definition in definitions)
+      if (definition.isTypeLinked && values.containsKey(definition.id))
+        definition.id,
+  };
 
   @override
   Set<int> get currentOptionSetIdsForImpact => {
@@ -135,14 +143,20 @@ class ProductAttributesSection extends ChangeNotifier
   }
 
   Future<void> _load(int typeId) async {
+    final previousValues = Map<int, Object?>.from(values);
+    final previousDefinitions = {for (final item in definitions) item.id: item};
     _baselineProductTypeId ??= typeId > 0 ? typeId : null;
     _typeChanged =
         _baselineProductTypeId != null && typeId != _baselineProductTypeId;
     productTypeId = typeId;
     failed = false;
     if (typeId <= 0) {
+      _manualExtraIds.clear();
+      _removedAttributeIds.clear();
+      _baselineDefinitions = const [];
       loading = false;
       definitions = const [];
+      availableAttributes = const [];
       values = const {};
       options = const {};
       optionSets = const [];
@@ -169,7 +183,42 @@ class ProductAttributesSection extends ChangeNotifier
     result.fold(
       (_) => failed = true,
       (data) {
-        definitions = data.definitions;
+        availableAttributes = data.availableAttributes;
+        _baselineDefinitions = List.unmodifiable(data.definitions);
+        final nextDefinitions = <int, AttributeDefinition>{
+          for (final definition in data.definitions)
+            if (!_removedAttributeIds.contains(definition.id))
+              definition.id: definition,
+        };
+        for (final id in _manualExtraIds) {
+          final available = data.availableAttributes.where((item) => item.id == id);
+          if (available.isNotEmpty) nextDefinitions[id] = available.first;
+        }
+        for (final entry in previousValues.entries) {
+          if (nextDefinitions.containsKey(entry.key)) continue;
+          final oldDefinition = previousDefinitions[entry.key];
+          final available = data.availableAttributes.where((item) => item.id == entry.key);
+          final definition = oldDefinition ?? (available.isEmpty ? null : available.first);
+          if (definition != null) {
+            nextDefinitions[entry.key] = AttributeDefinition(
+              id: definition.id,
+              name: definition.name,
+              code: definition.code,
+              dataType: definition.dataType,
+              isRequired: false,
+              optionSetId: definition.optionSetId,
+              unitId: definition.unitId,
+              unitLabel: definition.unitLabel,
+              isTypeLinked: false,
+            );
+          }
+        }
+        definitions = nextDefinitions.values.toList(growable: false)
+          ..sort((a, b) => a.name.compareTo(b.name));
+        final displayedIds = definitions.map((item) => item.id).toSet();
+        availableAttributes = List.unmodifiable(
+          availableAttributes.where((item) => !displayedIds.contains(item.id)),
+        );
         options = data.attributeOptions;
         optionSets = data.optionSets;
         optionValues = data.optionValues;
@@ -192,7 +241,13 @@ class ProductAttributesSection extends ChangeNotifier
           }
         }
         if (!failed) {
-          values = loadedValues;
+          values = {
+            ...loadedValues,
+            for (final entry in previousValues.entries)
+              if (definitions.any((item) => item.id == entry.key) &&
+                  !loadedValues.containsKey(entry.key))
+                entry.key: entry.value,
+          };
           _baseline = Map<int, Object?>.from(loadedValues);
           _baselineOptionValues = List.unmodifiable(optionValues);
         }
@@ -202,11 +257,46 @@ class ProductAttributesSection extends ChangeNotifier
     notifyListeners();
   }
 
+  void addExtra(int id) {
+    if (definitions.any((item) => item.id == id)) return;
+    final matches = availableAttributes.where((item) => item.id == id);
+    if (matches.isEmpty) return;
+    _manualExtraIds.add(id);
+    _removedAttributeIds.remove(id);
+    definitions = [...definitions, matches.first]
+      ..sort((a, b) => a.name.compareTo(b.name));
+    final remaining = availableAttributes.where((item) => item.id != id);
+    availableAttributes = List.unmodifiable(remaining);
+    notifyListeners();
+  }
+
+  void removeAttribute(int id) {
+    final matches = definitions.where((item) => item.id == id);
+    if (matches.isEmpty ||
+        (matches.first.isRequired && matches.first.isTypeLinked)) {
+      return;
+    }
+    final definition = matches.first;
+    definitions = definitions.where((item) => item.id != id).toList();
+    values = Map<int, Object?>.from(values)..remove(id);
+    _manualExtraIds.remove(id);
+    _removedAttributeIds.add(id);
+    if (!definition.isTypeLinked) {
+      availableAttributes = [...availableAttributes, definition]
+        ..sort((a, b) => a.name.compareTo(b.name));
+    }
+    notifyListeners();
+  }
+
   Future<int?> countValuesRemovedByTypeChange(int nextProductTypeId) async {
     final result = await _repository.countValuesRemovedByTypeChange(
       productId: productId,
       nextProductTypeId: nextProductTypeId,
-      currentAttributeIds: values.keys.toSet(),
+      currentAttributeIds: {
+        for (final definition in definitions)
+          if (definition.isTypeLinked && values.containsKey(definition.id))
+            definition.id,
+      },
       currentOptionSetIds: {
         for (final value in optionValues) value.optionSetId,
       },
@@ -448,9 +538,11 @@ class ProductAttributesSection extends ChangeNotifier
     required Map<String, Object?> submittedPayload,
   }) {
     _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _baselineDefinitions = List.unmodifiable(definitions);
     _baselineOptionValues = List.unmodifiable(_submittedOptionValues ?? optionValues);
     _baselineProductTypeId = productTypeId;
     _typeChanged = false;
+    _removedAttributeIds.clear();
     _submittedValues = null;
     _submittedOptionValues = null;
     notifyListeners();
@@ -460,9 +552,21 @@ class ProductAttributesSection extends ChangeNotifier
   void discard() {
     _submittedValues = null;
     _submittedOptionValues = null;
+    final currentDefinitions = definitions;
+    definitions = List.unmodifiable(_baselineDefinitions);
+    final baselineIds = definitions.map((item) => item.id).toSet();
+    availableAttributes = [
+      ...availableAttributes.where((item) => !baselineIds.contains(item.id)),
+      for (final definition in currentDefinitions)
+        if (!baselineIds.contains(definition.id) &&
+            !availableAttributes.any((item) => item.id == definition.id))
+          definition,
+    ]..sort((a, b) => a.name.compareTo(b.name));
     values = Map<int, Object?>.from(_baseline);
     optionValues = List.unmodifiable(_baselineOptionValues);
     _typeChanged = false;
+    _removedAttributeIds.clear();
+    _manualExtraIds.clear();
     notifyListeners();
   }
 }

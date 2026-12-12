@@ -123,8 +123,29 @@ class ProductAttributesRemoteDataSourceImpl
           ? order
           : '${left['name'] ?? ''}'.compareTo('${right['name'] ?? ''}');
     });
+    final valueRows =
+        (valuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    final savedAttributeIds = <int>{
+      for (final row in valueRows)
+        if ((row['kind'] == null || row['kind'] == 'attribute') &&
+            (row['option_id'] != null ||
+                row['display_value'] != null ||
+                row['value'] != null) &&
+            (int.tryParse('${row['item_id']}') ?? 0) > 0)
+          int.parse('${row['item_id']}'),
+    };
+    final visibleAttributeRows = orderedAttributeRows.where((row) {
+      final id = int.tryParse('${row['id']}') ?? 0;
+      return typeAttributesById.containsKey(id) || savedAttributeIds.contains(id);
+    }).toList(growable: false);
+    final availableAttributeRows = orderedAttributeRows.where((row) {
+      final id = int.tryParse('${row['id']}') ?? 0;
+      return id > 0 &&
+          !typeAttributesById.containsKey(id) &&
+          !savedAttributeIds.contains(id);
+    }).toList(growable: false);
     var definitions = <AttributeDefinition>[];
-    for (final row in orderedAttributeRows) {
+    for (final row in visibleAttributeRows) {
       final id = int.tryParse('${row['id']}') ?? 0;
       if (id <= 0) continue;
       final typeDefinition = typeAttributesById[id];
@@ -139,10 +160,23 @@ class ProductAttributesRemoteDataSourceImpl
               : typeDefinition['is_required'] == true,
           optionSetId: int.tryParse('${row['option_set_id']}'),
           unitId: int.tryParse('${row['unit_id']}'),
+          isTypeLinked: typeDefinition != null,
         ),
       );
     }
-    final unitIds = definitions
+    final unitIds = [...definitions, ...[
+      for (final row in availableAttributeRows)
+        AttributeDefinition(
+          id: int.tryParse('${row['id']}') ?? 0,
+          name: '${row['name'] ?? ''}',
+          code: '${row['code'] ?? ''}',
+          dataType: '${row['data_type'] ?? 'text'}',
+          isRequired: false,
+          optionSetId: int.tryParse('${row['option_set_id']}'),
+          unitId: int.tryParse('${row['unit_id']}'),
+          isTypeLinked: false,
+        ),
+    ]]
         .map((definition) => definition.unitId)
         .whereType<int>()
         .toSet();
@@ -180,6 +214,7 @@ class ProductAttributesRemoteDataSourceImpl
             optionSetId: definition.optionSetId,
             unitId: definition.unitId,
             unitLabel: unitLabels[definition.unitId],
+            isTypeLinked: definition.isTypeLinked,
           ),
       ];
     }
@@ -271,12 +306,24 @@ class ProductAttributesRemoteDataSourceImpl
     }
     optionSets.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
+    final availableAttributes = <AttributeDefinition>[
+      for (final row in availableAttributeRows)
+        AttributeDefinition(
+          id: int.tryParse('${row['id']}') ?? 0,
+          name: '${row['name'] ?? ''}',
+          code: '${row['code'] ?? ''}',
+          dataType: '${row['data_type'] ?? 'text'}',
+          isRequired: false,
+          optionSetId: int.tryParse('${row['option_set_id']}'),
+          unitId: int.tryParse('${row['unit_id']}'),
+          unitLabel: unitLabels[int.tryParse('${row['unit_id']}') ?? -1],
+          isTypeLinked: false,
+        ),
+    ];
     final definitionsById = {
       for (final definition in definitions) definition.id: definition,
     };
     final attributeValues = <int, Object?>{};
-    final valueRows =
-        (valuesResult as ApiSuccess<List<Map<String, dynamic>>>).data;
     for (final row in valueRows) {
       final kind = row['kind'];
       if (kind != null && kind != 'attribute') continue;
@@ -321,6 +368,7 @@ class ProductAttributesRemoteDataSourceImpl
         attributeOptions: Map.unmodifiable(attributeOptions),
         optionSets: List.unmodifiable(optionSets),
         optionValues: List.unmodifiable(optionValues),
+        availableAttributes: List.unmodifiable(availableAttributes),
       ),
     );
   }

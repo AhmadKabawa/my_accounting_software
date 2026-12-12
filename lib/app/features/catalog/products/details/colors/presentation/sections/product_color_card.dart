@@ -64,6 +64,7 @@ class ProductColorCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppText.raw(color.name, type: AppTextType.titleSmall),
+                      SizedBox(height: ui.spacing.xs),
                       AppText(
                         color.isComposite
                             ? ProductColorsKeys.composite
@@ -84,8 +85,10 @@ class ProductColorCard extends StatelessWidget {
                 type: AppTextType.labelSmall,
               ),
             ],
-            if (hasInactive)
+            if (hasInactive) ...[
+              SizedBox(height: ui.spacing.xs),
               AppText(ProductColorsKeys.inactive, type: AppTextType.labelSmall),
+            ],
             if (!readOnly) ...[
               SizedBox(height: ui.spacing.sm),
               Wrap(

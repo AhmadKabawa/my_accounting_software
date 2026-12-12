@@ -4,10 +4,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -16,7 +18,10 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_option_set_editor.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
+
+part 'type_attributes_block_view.part.dart';
 
 class TypeAttributesBlock extends StatefulWidget {
   const TypeAttributesBlock({super.key, required this.scope});
@@ -63,30 +68,19 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
     if (mounted) setState(() {});
   }
 
-  TextEditingController _controller(AttributeDefinition definition) {
-    final controller = _controllers.putIfAbsent(
-      definition.id,
-      TextEditingController.new,
-    );
-    final focusNode = _focusNodes.putIfAbsent(definition.id, FocusNode.new);
-    if (focusNode.hasFocus) return controller;
-    final value = _section.values[definition.id];
-    final text = value == null
-        ? ''
-        : definition.dataType == 'json' && value is! String
-        ? const JsonEncoder.withIndent('  ').convert(value)
-        : '$value';
-    if (controller.text != text) {
-      controller.value = TextEditingValue(
-        text: text,
-        selection: TextSelection.collapsed(offset: text.length),
-      );
-    }
-    return controller;
-  }
-
   @override
   Widget build(BuildContext context) {
+    if (_header.state.loading) {
+      return const AppSkeleton.tableRow(columns: 2);
+    }
+    if (_header.state.productTypeId <= 0) {
+      return const AppEmptyState(
+        icon: AppIcons.info,
+        titleKey: ProductAttributesKeys.attributesTitle,
+        descriptionKey: ProductAttributesKeys.chooseProductTypeFirst,
+        compact: true,
+      );
+    }
     if (_section.loading) return const AppSkeleton.tableRow(columns: 2);
     if (_section.failed) {
       return Column(
@@ -110,45 +104,18 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
       );
     }
     if (_section.definitions.isEmpty && _section.optionSets.isEmpty) {
-      return const AppEmptyState(
+      return AppEmptyState(
         icon: AppIcons.info,
         titleKey: ProductAttributesKeys.attributesTitle,
         descriptionKey: ProductAttributesKeys.attributesDescription,
+        action: _section.availableAttributes.isEmpty
+            ? null
+            : _availableAttributePicker(context),
         compact: true,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final definition in _section.definitions) ...[
-          KeyedSubtree(
-            key: widget.scope.navigationTargetKey('attribute:${definition.id}'),
-            child: ProductAttributeField(
-              section: _section,
-              definition: definition,
-              controller: _controller(definition),
-              focusNode: _focusNodes[definition.id],
-              readOnly: widget.scope.readOnly,
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.md),
-        ],
-        for (final optionSet in _section.optionSets) ...[
-          KeyedSubtree(
-            key: widget.scope.navigationTargetKey('option_set:${optionSet.id}'),
-            child: ProductOptionSetEditor(
-              definition: optionSet,
-              selectedIds: _section.selectedOptionIds(optionSet.id),
-              enabled: !widget.scope.readOnly,
-              onChanged: (ids) => _section.updateOptionSet(optionSet.id, ids),
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.md),
-        ],
-      ],
-    );
+    return this._buildAttributes(context);
   }
-
 
   @override
   void dispose() {

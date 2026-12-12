@@ -99,6 +99,7 @@ void main() {
                     children: [
                       DescriptiveClassificationBlock(scope: scope),
                       MaterialsCompositionBlock(scope: scope),
+                      FabricTypesBlock(scope: scope),
                     ],
                   ),
                 ),
