@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
@@ -83,6 +85,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
    DataTableColumn(labelKey:ExchangeRatesKeys.createdBy,cellBuilder:(ctx,r)=>_createdBy(ctx,r)),
   ],
   extraRowActions:(context,r){
+   final cubit=context.read<ExchangeRatesListCubit>();
    final access=context.read<AccessCubit>();
    final canManage=access.can(Permissions.fxRates.manage);
    final canManual=access.can(Permissions.fxRates.manual);
@@ -92,8 +95,8 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
    final allowedSimilar=r.source=='manual'?canManual:canManage;
    final canCopy=allowedSimilar&&from?.isActive==true&&to?.isActive==true;
    return [
-    if(!r.isApproved)AppRowAction(icon:AppIcons.check,labelKey:ExchangeRatesKeys.approve,onPressed:canManage?(){context.read<ExchangeRatesListCubit>().approve(r);}:null,disabledReasonKey:ExchangeRatesKeys.managePermission),
-    if(r.isApproved)AppRowAction(icon:AppIcons.block,labelKey:ExchangeRatesKeys.stop,onPressed:canManage?(){context.read<ExchangeRatesListCubit>().stop(r);}:null,disabledReasonKey:ExchangeRatesKeys.managePermission),
+    if(!r.isApproved)AppRowAction(icon:AppIcons.check,labelKey:ExchangeRatesKeys.approve,onPressed:canManage?() async {final confirmed=await showConfirmDialog(context,titleKey:ExchangeRatesKeys.approveTitle,messageKey:ExchangeRatesKeys.approveMessage);if(!confirmed||!context.mounted)return;await cubit.approve(r);}:null,disabledReasonKey:ExchangeRatesKeys.managePermission),
+    if(r.isApproved)AppRowAction(icon:AppIcons.block,labelKey:ExchangeRatesKeys.stop,onPressed:canManage?() async {final confirmed=await showConfirmDialog(context,titleKey:ExchangeRatesKeys.stopTitle,messageKey:ExchangeRatesKeys.stopMessage);if(!confirmed||!context.mounted)return;await cubit.stop(r);}:null,disabledReasonKey:ExchangeRatesKeys.managePermission),
     AppRowAction(icon:AppIcons.copy,labelKey:ExchangeRatesKeys.similar,onPressed:canCopy?(){_openSimilarRate(context,r);}:null,disabledReasonKey:!allowedSimilar?(r.source=='manual'?ExchangeRatesKeys.manualPermission:ExchangeRatesKeys.managePermission):ExchangeRatesKeys.activeCurrencies),
    ];
   },
