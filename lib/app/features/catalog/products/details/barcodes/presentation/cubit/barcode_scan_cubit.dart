@@ -243,12 +243,16 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       emit(state.copyWith(outcome: const BarcodeDuplicate()));
       return;
     }
+    final hadInvalidFactoryDraft = _section.hasInvalidFactoryDraft;
     final added = _section.addFactoryBarcode(
       variantId: variantId,
       barcode: value,
       barcodeType: type,
       isPrimary: true,
     );
+    if (hadInvalidFactoryDraft) {
+      _section.markInvalidFactoryDraft(true);
+    }
     if (!added) {
       emit(state.copyWith(outcome: const BarcodeDuplicate()));
       return;
