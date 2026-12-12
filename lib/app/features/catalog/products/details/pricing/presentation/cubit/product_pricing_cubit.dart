@@ -5,7 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_model.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost.dart';
 
 enum ProductPricingSuccess { pricesSaved, automaticRestored, costSaved, marketCostSaved }
 enum ProductRuleOutcomeKind { won, overridden }
@@ -66,7 +66,11 @@ class ProductPricingState extends Equatable {
   final ProductPricingCurrency? baseCurrency;
   final String? exchangeRate;
   final bool exchangeRateIsPriceToBase;
-  final ProductRuleOutcome? ruleOutcome;\n  final List<ProductMarketCost> marketCosts;\n  final bool marketCostAvailable;\n  final List<ProductMarketCost> marketCostHistory;\n  final int? marketCostHistoryVariantId;
+  final ProductRuleOutcome? ruleOutcome;
+  final List<ProductMarketCost> marketCosts;
+  final bool marketCostAvailable;
+  final List<ProductMarketCost> marketCostHistory;
+  final int? marketCostHistoryVariantId;
 
   ProductPricingState copyWith({
     bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
