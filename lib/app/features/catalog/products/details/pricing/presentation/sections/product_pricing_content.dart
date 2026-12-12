@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_loading/ap
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_summary.dart';
@@ -71,6 +72,7 @@ class ProductPricingContent extends StatelessWidget {
     bool canViewCosts,
     bool canManageCosts,
   ) {
+    final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
     final noRate = state.exchangeRate == null ||
         state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
     return Column(
@@ -118,6 +120,7 @@ class ProductPricingContent extends StatelessWidget {
           canManage: canManage,
           canViewCosts: canViewCosts,
           canManageCosts: canManageCosts,
+          modelPrice: modelPrice,
         ),
       ],
     );
