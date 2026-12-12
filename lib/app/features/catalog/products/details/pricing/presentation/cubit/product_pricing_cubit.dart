@@ -46,6 +46,7 @@ class ProductPricingState extends Equatable {
     this.marketCostAvailable = false,
     this.marketCostHistory = const [],
     this.marketCostHistoryVariantId,
+    this.approvedExchangeRates = const [],
   });
   final bool loading;
   final bool saving;
@@ -101,6 +102,7 @@ class ProductPricingState extends Equatable {
     List<ProductMarketCost>? marketCostHistory,
     int? marketCostHistoryVariantId,
     bool clearMarketCostHistory = false,
+    List<ProductPricingExchangeRate>? approvedExchangeRates,
   }) => ProductPricingState(
     loading: loading ?? this.loading,
     saving: saving ?? this.saving,
@@ -130,6 +132,7 @@ class ProductPricingState extends Equatable {
     marketCostAvailable: marketCostAvailable ?? this.marketCostAvailable,
     marketCostHistory: clearMarketCostHistory ? const [] : marketCostHistory ?? this.marketCostHistory,
     marketCostHistoryVariantId: clearMarketCostHistory ? null : marketCostHistoryVariantId ?? this.marketCostHistoryVariantId,
+    approvedExchangeRates: approvedExchangeRates ?? this.approvedExchangeRates,
   );
 
   @override
@@ -238,6 +241,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       exchangeRate: rate,
       clearExchangeRate: rate == null,
       exchangeRateIsPriceToBase: rateIsPriceToBase,
+      approvedExchangeRates: approvedRates,
     ));
   }
 
