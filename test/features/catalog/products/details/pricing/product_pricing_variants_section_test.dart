@@ -62,7 +62,7 @@ void main() {
             width: 340,
             child: ProductPricingVariantsSection(
               state: _state(), canManage: false, canViewCosts: false,
-              canManageCosts: false,
+              canManageCosts: false, modelPrice: null,
             ),
           ),
         ),
