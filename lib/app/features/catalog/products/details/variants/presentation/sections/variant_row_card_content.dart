@@ -109,11 +109,13 @@ class VariantRowCardContent extends StatelessWidget {
             colorName ?? ProductVariantsKeys.notSelected.tr(context: context),
             type: AppTextType.bodySmall,
           ),
-          if (!identityLocked)
+          if (!identityLocked) ...[
+            SizedBox(height: context.ui.spacing.xs),
             AppText(
               ProductVariantsKeys.editColorInMatrix,
               type: AppTextType.bodySmall,
             ),
+          ],
           SizedBox(height: context.ui.spacing.sm),
           LocalLookupPickerField(
             spec: LookupFieldSpecs.size.copyWith(
