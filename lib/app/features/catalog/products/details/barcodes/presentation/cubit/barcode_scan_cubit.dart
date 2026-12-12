@@ -120,7 +120,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   final ProductBarcodesSection _section;
   final ProductBarcodesRepository _repository;
-  final bool _canManage;
+  final bool _canManage;\n  final Set<int> _skippedVariantIds = {};
 
   String? get currentVariantSku {
     final id = state.currentVariantId;
@@ -230,7 +230,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   int? _nextWithoutPrimary({int? excluding}) {
     for (final variant in _section.activeVariants) {
-      if (variant.id != excluding && _section.primaryOf(variant.id) == null) {
+      if (variant.id != excluding &&\n          !_skippedVariantIds.contains(variant.id) &&\n          _section.primaryOf(variant.id) == null) {
         return variant.id;
       }
     }
@@ -239,7 +239,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   void skip() {
     if (state.mode != BarcodeScanMode.add || state.busy) return;
-    final next = _nextWithoutPrimary(excluding: state.currentVariantId);
+    final current = state.currentVariantId;\n    if (current != null) _skippedVariantIds.add(current);\n    final next = _nextWithoutPrimary(excluding: current);
     emit(state.copyWith(
       currentVariantId: next,
       clearCurrentVariant: next == null,
