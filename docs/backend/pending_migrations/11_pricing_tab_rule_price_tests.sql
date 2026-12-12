@@ -18,6 +18,7 @@ declare
   v_has_scope_order boolean;
   v_has_permission_guard boolean;
   v_has_stock_mask boolean;
+  v_has_rule_mask boolean;
   v_no_cost_tested boolean := false;
 begin
   if to_regprocedure('public.get_product_rule_pricing(bigint,bigint)') is null
@@ -48,7 +49,7 @@ begin
   end if;
 
   select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
-      ilike '%pricing.manage%'
+      ilike '%catalog.manage%'
      and pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
       ilike '%costs.view%'
     into v_has_permission_guard;
@@ -57,8 +58,13 @@ begin
      and pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
       ilike '%case when v_can_view_stock%'
     into v_has_stock_mask;
-  if not v_has_permission_guard or not v_has_stock_mask then
-    raise exception 'Product pricing read permission or inventory quantity mask is missing';
+  select pg_get_functiondef('public.get_product_rule_pricing(bigint,bigint)'::regprocedure)
+      ilike '%case when v_can_view_details%'
+     and pg_get_functiondef('public.get_product_rule_pricing(bigint,bigint)'::regprocedure)
+      ilike '%rule_name := v_rule.rule_name%'
+    into v_has_rule_mask;
+  if not v_has_permission_guard or not v_has_stock_mask or not v_has_rule_mask then
+    raise exception 'Product pricing read permission, rule detail mask, or inventory quantity mask is missing';
   end if;
 
   -- Find a real active rule/cost/list fixture with no manual override.
