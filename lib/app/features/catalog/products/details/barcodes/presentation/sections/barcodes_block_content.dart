@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
@@ -9,8 +8,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_scan_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_scan_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
@@ -19,8 +16,7 @@ class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
     required this.section,
-    this.scanCubit,
-    this.scanService,
+    this.scanBarBuilder,
     required this.readOnly,
     required this.hasUnsavedVariants,
     required this.errorsByVariant,
@@ -40,8 +36,7 @@ class BarcodesBlockContent extends StatefulWidget {
     required this.onAdvancedVariantChanged,
   });
   final ProductBarcodesSection section;
-  final BarcodeScanCubit? scanCubit;
-  final ScanService? scanService;
+  final Widget Function(ValueChanged<String> onFoundHere)? scanBarBuilder;
   final bool readOnly;
   final bool hasUnsavedVariants;
   final Map<int, AppKey> errorsByVariant;
@@ -107,14 +102,8 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.scanCubit != null && widget.scanService != null)
-          BarcodeScanBar(
-            cubit: widget.scanCubit!,
-            scanService: widget.scanService!,
-            readOnly: widget.readOnly,
-            productId: section.productId,
-            onFoundHere: _showFoundBarcode,
-          ),
+        if (widget.scanBarBuilder != null)
+          widget.scanBarBuilder!(_showFoundBarcode),
         if (widget.hasUnsavedVariants) ...[
           const InlineBanner(
             messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
