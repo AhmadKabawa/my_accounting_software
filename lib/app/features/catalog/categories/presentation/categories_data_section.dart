@@ -190,8 +190,9 @@ Widget buildCategoriesDataSection(
               ),
             ],
             labels: categoriesCrudLabels,
-            extraRowActions: (actionContext, node) =>
-                buildCategoryExtraRowActions(
+            extraRowActions: (actionContext, node) => !canManage
+                ? const []
+                : buildCategoryExtraRowActions(
                   context: actionContext,
                   node: node,
                   tree: data.cubit.tree,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/access/permissions.dart';
@@ -57,4 +56,4 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
 void _applySorts(CurrenciesListCubit c,List<FilterBarSort> sorts){if(sorts.isEmpty)return;c.setSort(_field(sorts.first.key),sorts.first.ascending);}
 CurrencySortField _field(String key)=>switch(key){'name'=>CurrencySortField.name,'createdAt'=>CurrencySortField.createdAt,_=>CurrencySortField.code};
 
-String _countryLabel(CrudSlotContext<Currency,CurrencyListQuery,CurrenciesListCubit> slot){final id=slot.state.query.countryId!;for(final c in slot.context.read<CountryPickerCubit>().state.options){if(c.id==id)return c.name;}return id.toString();}
+String? _countryLabel(CrudSlotContext<Currency,CurrencyListQuery,CurrenciesListCubit> slot){final id=slot.state.query.countryId;if(id==null)return null;for(final c in slot.context.read<CountryPickerCubit>().state.options){if(c.id==id)return c.name;}return id.toString();}
