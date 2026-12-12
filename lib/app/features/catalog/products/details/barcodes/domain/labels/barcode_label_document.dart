@@ -65,19 +65,26 @@ final class BarcodeLabelDocument implements PrintableDocument {
         fullSvg: true,
       );
       final name = (label.productName ?? productName)?.trim();
+      final sku = label.sku.trim();
       final color = label.colorName?.trim();
       final size = label.sizeName?.trim();
+      final lines = <String>[];
+      final ltrLineIndexes = <int>{};
+      if (name != null && name.isNotEmpty) lines.add(name);
+      if (sku.isNotEmpty) {
+        ltrLineIndexes.add(lines.length);
+        lines.add(sku);
+      }
+      if ((color?.isNotEmpty ?? false) || (size?.isNotEmpty ?? false)) {
+        lines.add([
+          if (color?.isNotEmpty ?? false) color,
+          if (size?.isNotEmpty ?? false) size,
+        ].join(' / '));
+      }
       return PrintableLabel(
         barcodeSvg: svg,
-        lines: [
-          if (name != null && name.isNotEmpty) name,
-          if (label.sku.trim().isNotEmpty) label.sku.trim(),
-          if ((color?.isNotEmpty ?? false) || (size?.isNotEmpty ?? false))
-            [
-              if (color?.isNotEmpty ?? false) color,
-              if (size?.isNotEmpty ?? false) size,
-            ].join(' / '),
-        ],
+        lines: lines,
+        ltrLineIndexes: ltrLineIndexes,
       );
     } catch (_) {
       return null;
