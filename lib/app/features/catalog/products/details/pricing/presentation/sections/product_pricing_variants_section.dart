@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
@@ -238,7 +237,17 @@ class ProductPricingVariantsSection extends StatelessWidget {
       ],
   );
 
-  Widget _rowActions(BuildContext context, ProductVariantPricing row, List<ProductVariantPricing> rows, ProductRulePricing? rule) => AppRowActions(
+  Widget _costSummary(BuildContext context, ProductVariantPricing row) => Wrap(
+    spacing: 10,
+    runSpacing: 4,
+    children: [
+      _ltr(ProductPricingFormatters.formatLookupMoney(context, row.averageCost, state.baseCurrency)),
+      _ltr(ProductPricingFormatters.formatLookupMoney(context, row.lastPurchaseCost, state.baseCurrency)),
+      _ltr(ProductPricingFormatters.formatMargin(row.profitMargin)),
+    ],
+  );
+
+  Widget _rowActions(BuildContext context, ProductVariantPricing row, List<ProductVariantPricing> rows) => AppRowActions(
     primary: [
       if (canManage && modelPrice != null &&
           (row.effectivePrice == null || row.priceSource.toUpperCase() == 'NONE'))
