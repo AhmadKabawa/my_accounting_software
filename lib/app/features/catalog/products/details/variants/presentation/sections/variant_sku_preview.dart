@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
@@ -83,7 +84,11 @@ class _VariantsContentState extends State<_VariantsContent> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppText(ProductVariantsKeys.variantsDescription, type: AppTextType.bodyMedium),
+          AppText(
+            ProductVariantsKeys.variantsDescription,
+            type: AppTextType.bodyMedium,
+          ),
+          SizedBox(height: context.ui.spacing.md),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ViewModeSwitcher(
