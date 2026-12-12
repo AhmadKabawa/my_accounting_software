@@ -181,6 +181,28 @@ void main() {
     section.dispose();
   });
 
+
+  test('valid scan preserves a pre-existing invalid factory draft', () async {
+    final repository = _Repository();
+    final section = _section(
+      repository,
+      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
+    )..markInvalidFactoryDraft(true);
+    final cubit = BarcodeScanCubit(
+      section: section,
+      repository: repository,
+      canManage: true,
+    );
+    cubit.setMode(BarcodeScanMode.add);
+
+    await cubit.submit(_event('4006381333931'));
+
+    expect(section.primaryOf(1)?.barcode, '4006381333931');
+    expect(section.hasInvalidFactoryDraft, isTrue);
+    await cubit.close();
+    section.dispose();
+  });
+
   test('successful assignment advances and completes the session', () async {
     final repository = _Repository();
     final section = _section(
