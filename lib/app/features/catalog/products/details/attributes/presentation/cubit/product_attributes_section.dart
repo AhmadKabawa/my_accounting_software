@@ -288,7 +288,11 @@ class ProductAttributesSection extends ChangeNotifier
     final result = await _repository.countValuesRemovedByTypeChange(
       productId: productId,
       nextProductTypeId: nextProductTypeId,
-      currentAttributeIds: values.keys.toSet(),
+      currentAttributeIds: {
+        for (final definition in definitions)
+          if (definition.isTypeLinked && values.containsKey(definition.id))
+            definition.id,
+      },
       currentOptionSetIds: {
         for (final value in optionValues) value.optionSetId,
       },
