@@ -292,6 +292,22 @@ class ProductTypeLinksRemoteDataSourceImpl
   }
 
   @override
+  Future<ApiResult<Unit>> deleteCareInstructionLinks(
+    int productTypeId,
+    List<int> careInstructionIds,
+  ) {
+    if (careInstructionIds.isEmpty) return Future.value(ApiSuccess<Unit>(unit));
+    return _write(
+      ProductTypeLinksEndpoints.careInstructionLinks,
+      query: {
+        'product_type_id': 'eq.$productTypeId',
+        'care_instruction_id': 'in.(${careInstructionIds.join(',')})',
+      },
+      method: _WriteMethod.delete,
+    );
+  }
+
+  @override
   Future<ApiResult<Unit>> deleteAllProductTypeLinks(int productTypeId) async {
     final query = {'product_type_id': 'eq.$productTypeId'};
     final results = await Future.wait([
