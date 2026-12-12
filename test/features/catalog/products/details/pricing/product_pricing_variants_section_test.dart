@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_section.dart';
 import '../../../../../helpers/localized_app.dart';
 
@@ -41,6 +42,37 @@ void main() {
       ),
     ));
     expect(find.byType(AppDataTable<ProductVariantPricing>), findsOneWidget);
+    expect(find.text('Manual price overrides the rule'), findsOneWidget);
+    expect(find.textContaining('Base cost:'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cost section shows cost columns without price columns', (tester) async {
+    useTranslations(const Locale('en'));
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final cubit = ProductPricingCubit(productId: 7, productPricing: _UnusedRepository());
+    addTearDown(cubit.close);
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: BlocProvider.value(
+        value: cubit,
+        child: Scaffold(
+          body: SizedBox(
+            width: 1100,
+            child: ProductPricingVariantsSection(
+              state: _state(), canManage: false, canViewCosts: true,
+              canManageCosts: false, modelPrice: null, showCostsOnly: true,
+            ),
+          ),
+        ),
+      ),
+    ));
+    expect(find.text(ProductPricingKeys.price.en), findsNothing);
+    expect(find.text(ProductPricingKeys.rulePrice.en), findsNothing);
+    expect(find.text(ProductPricingKeys.averageCost.en), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

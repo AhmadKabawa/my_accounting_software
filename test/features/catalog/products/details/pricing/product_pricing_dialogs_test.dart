@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_cost_dialog.dart';
@@ -31,7 +32,13 @@ void main() {
         child: Builder(builder: (context) => Scaffold(
           body: ElevatedButton(
             onPressed: () => ProductPricingDialogs.editPrice(
-              context, [1], const [], list, 2, 'HALF_UP', '0.01', null, true,
+              context, [1], const [
+                ProductVariantPricing(
+                  variantId: 1, sku: 'SKU-1', isActive: true,
+                  quantityOnHand: '0', hasFuturePrice: true,
+                  manualPrice: '10', effectivePrice: '10', priceSource: 'MANUAL',
+                ),
+              ], list, 2, 'HALF_UP', '0.01', null, true,
             ),
             child: const Text('Open'),
           ),
@@ -43,6 +50,7 @@ void main() {
     expect(find.byType(AppFormDialog), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(TextFormField), findsOneWidget);
+    expect(find.textContaining('1 variants will be updated'), findsOneWidget);
   });
 
   testWidgets('cost editor owns both form fields in the shared form shell', (tester) async {
@@ -71,5 +79,6 @@ void main() {
     expect(find.byType(AppFormDialog), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.textContaining('This replaces the variant'), findsOneWidget);
   });
 }

@@ -16,6 +16,7 @@ class _ProductPricingFake implements ProductPricingRepository {
     this.applicableRules = const [],
     this.failRulePricing = false,
     this.failApplicableRules = false,
+    this.failPriceListIds = const {},
   });
   final List<ProductVariantPricing> rows;
   final List<ProductPricingPriceList> priceLists;
@@ -25,8 +26,11 @@ class _ProductPricingFake implements ProductPricingRepository {
   final List<ProductApplicableRule> applicableRules;
   final bool failRulePricing;
   final bool failApplicableRules;
+  final Set<int> failPriceListIds;
+  final List<int> requestedPriceListIds = [];
   List<int>? lastSetIds;
   List<int>? lastClearIds;
+  final List<({List<int> ids, int listId, String amount})> setCalls = [];
   String? lastAmount;
   int? lastListId;
   int reloadCount = 0;
@@ -43,6 +47,8 @@ class _ProductPricingFake implements ProductPricingRepository {
   Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId) async {
     reloadCount++;
     lastListId = priceListId;
+    requestedPriceListIds.add(priceListId);
+    if (failPriceListIds.contains(priceListId)) return const Left(ServerFailure());
     return Right(rows);
   }
   @override
@@ -54,6 +60,7 @@ class _ProductPricingFake implements ProductPricingRepository {
   @override
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount) async {
     lastSetIds = ids; lastListId = priceListId; lastAmount = amount;
+    setCalls.add((ids: ids, listId: priceListId, amount: amount));
     return const Right(ProductPriceMutationResult(updatedCount: 2, deletedFutureCount: 0));
   }
   @override
@@ -97,6 +104,21 @@ void main() {
       expect(cubit.state.selectedPriceList?.id, 2);
       expect(cubit.state.variants.single.variantId, 10);
       expect(remote.lastListId, 2);
+      await cubit.close();
+    });
+
+    test('loads prices for every active list and isolates one list failure', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(1), _list(2, isDefault: true), _list(3)],
+        failPriceListIds: {1},
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(remote.requestedPriceListIds, [1, 2, 3]);
+      expect(cubit.state.pricesByPriceList.keys, {2, 3});
+      expect(cubit.state.priceListLoadFailures, {1});
+      expect(cubit.state.variants.single.variantId, 10);
       await cubit.close();
     });
 
@@ -234,6 +256,24 @@ void main() {
       await cubit.close();
     });
 
+    test('toggles the no-price filter and clears hidden selections', () async {
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: _ProductPricingFake(
+          [_variant(10), _variant(11)],
+          priceLists: [_list(2, isDefault: true)],
+        ),
+      );
+      await cubit.load();
+      cubit.setSelectedVariantIds({10, 11});
+      cubit.toggleMissingPriceFilter();
+      expect(cubit.state.showMissingPriceOnly, isTrue);
+      expect(cubit.state.selectedVariantIds, isEmpty);
+      cubit.toggleMissingPriceFilter();
+      expect(cubit.state.showMissingPriceOnly, isFalse);
+      await cubit.close();
+    });
+
     test('sets the selected variants price and reloads immediately', () async {
       final remote = _ProductPricingFake([_variant(10), _variant(11)], priceLists: [_list(2, isDefault: true)]);
       final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
@@ -256,6 +296,29 @@ void main() {
       expect(remote.lastListId, 2);
       expect(remote.reloadCount, 2);
       expect(cubit.state.successMessage, ProductPricingSuccess.automaticRestored);
+      await cubit.close();
+    });
+
+    test('saves matrix prices in grouped calls rather than per variant', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10), _variant(11), _variant(12), _variant(13)],
+        priceLists: [_list(2, isDefault: true)],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.saveMatrixPrices(
+        {'10': [10, 11], '20': [12]},
+        [13],
+      );
+      expect(remote.setCalls, hasLength(2));
+      expect(remote.setCalls[0].ids, [10, 11]);
+      expect(remote.setCalls[0].listId, 2);
+      expect(remote.setCalls[0].amount, '10');
+      expect(remote.setCalls[1].ids, [12]);
+      expect(remote.setCalls[1].listId, 2);
+      expect(remote.setCalls[1].amount, '20');
+      expect(remote.lastClearIds, [13]);
+      expect(cubit.state.successMessage, ProductPricingSuccess.pricesSaved);
       await cubit.close();
     });
 
