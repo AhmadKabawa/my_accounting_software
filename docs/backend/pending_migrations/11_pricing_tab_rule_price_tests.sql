@@ -32,7 +32,7 @@ begin
      and pg_get_functiondef('public.get_product_rule_pricing(bigint,bigint)'::regprocedure)
       ilike '%erp.resolve_rate%'
      and pg_get_functiondef('public.get_product_rule_pricing(bigint,bigint)'::regprocedure)
-      ilike '%rounding_increment%'
+      ilike '%erp.round_currency%'
     into v_has_price_rule;
   if not v_has_price_rule then
     raise exception 'Rule-price function must resolve cost, rate and currency rounding';
