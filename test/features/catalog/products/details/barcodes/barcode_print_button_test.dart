@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/use_cases/print_barcode_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
@@ -21,6 +22,10 @@ class _Repository implements ProductBarcodesRepository {
   @override
   Future<Either<Failure, ProductBarcodesData>> load(int productId) async =>
       Right(data);
+
+  @override
+  Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async =>
+      const Right(null);
 }
 
 void main() {
