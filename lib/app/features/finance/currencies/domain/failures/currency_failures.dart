@@ -7,3 +7,4 @@ class CurrencyCountryReferenceFailure extends CurrencyFieldFailure { const Curre
 class CurrencyInUseFailure extends Failure { const CurrencyInUseFailure():super(messageKey:CurrencyFailureKeys.activePriceListUse); }
 class CurrencyBaseCannotDeactivateFailure extends Failure { const CurrencyBaseCannotDeactivateFailure():super(messageKey:CurrencyFailureKeys.baseCannotDeactivate); }
 class CurrencyDeleteForbiddenFailure extends Failure { const CurrencyDeleteForbiddenFailure():super(messageKey:CurrencyFailureKeys.noDelete); }
+class CurrencySchemaOutdatedFailure extends Failure { const CurrencySchemaOutdatedFailure():super(messageKey:CurrencyFailureKeys.schemaOutdated); }

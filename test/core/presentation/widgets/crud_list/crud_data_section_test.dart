@@ -117,6 +117,7 @@ CrudDataSection<_Row, _Query, Object> _section({
   CrudLabels labels = _fullLabels,
   bool withStatus = true,
   bool withGridBuilder = true,
+  bool showRowActions = true,
   CrudFlowsConfig<_Row, Object>? flows,
 }) {
   final data = CrudDataContext<_Row, _Query, Object>(
@@ -145,6 +146,7 @@ CrudDataSection<_Row, _Query, Object> _section({
     rowId: (row) => row.id,
     itemLabel: (row) => row.id,
     flows: flows,
+    showRowActions: showRowActions,
   );
   return CrudDataSection<_Row, _Query, Object>(
     data: data,
@@ -279,6 +281,46 @@ void main() {
       rowActions.overflow.map((action) => action.labelKey),
       contains(_delete),
     );
+  });
+
+  testWidgets('extra row actions remain visible when standard actions are hidden', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _section(
+          showRowActions: false,
+          extraRowActions: (_, _) => [
+            AppRowAction(
+              icon: AppIcons.add,
+              labelKey: _extraAction,
+              onPressed: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppRowActions), findsOneWidget);
+    final actions = tester.widget<AppRowActions>(find.byType(AppRowActions));
+    expect(actions.primary, isEmpty);
+    expect(
+      actions.overflow.map((action) => action.labelKey),
+      contains(_extraAction),
+    );
+  });
+
+  testWidgets('no row actions are built when both action sources are disabled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_section(showRowActions: false)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppRowActions), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a status entity offers activation, duplicate and delete', (

@@ -5,3 +5,4 @@ class ExchangeRateFieldFailure extends Failure { const ExchangeRateFieldFailure(
 class ExchangeRateDuplicateFailure extends ExchangeRateFieldFailure { const ExchangeRateDuplicateFailure():super(ExchangeRateFailureKeys.duplicate,const {'rate_date':ExchangeRateFailureKeys.duplicate}); }
 class ExchangeRateCurrencyReferenceFailure extends ExchangeRateFieldFailure { const ExchangeRateCurrencyReferenceFailure():super(ExchangeRateFailureKeys.invalidCurrency,const {'from_currency_id':ExchangeRateFailureKeys.invalidCurrency,'to_currency_id':ExchangeRateFailureKeys.invalidCurrency}); }
 class ExchangeRateImmutableFailure extends Failure { const ExchangeRateImmutableFailure():super(messageKey:ExchangeRateFailureKeys.immutable); }
+class ExchangeRateSchemaOutdatedFailure extends Failure { const ExchangeRateSchemaOutdatedFailure():super(messageKey:ExchangeRateFailureKeys.schemaOutdated); }

@@ -35,6 +35,7 @@ class CurrenciesRepositoryImpl implements CurrenciesRepository {
  }
  Either<Failure,Currency> _mapCurrency(ApiResult<CurrencyModel> r)=>r.when(success:(m)=>Right(m.toEntity()),failure:(e)=>Left(_failure(e)));
  Failure _failure(AppException e){
+  if(e is ApiException&&const {'42703','42P01','PGRST200','PGRST204','PGRST205'}.contains(e.errorCode))return const CurrencySchemaOutdatedFailure();
   if(e is ApiException&&e.errorCode=='23505')return const CurrencyDuplicateFailure();
   if(e is ApiException&&e.errorCode=='23503')return const CurrencyCountryReferenceFailure();
   if(e is ApiException&&e.errorCode=='23514'){
