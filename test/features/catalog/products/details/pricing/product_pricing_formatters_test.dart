@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
+import '../../../../../helpers/localized_app.dart';
+
+void main() {
+  test('margin is one decimal place with a percent sign and LTR isolates', () {
+    expect(ProductPricingFormatters.formatMargin('12.3456'), '\u206612.3%\u2069');
+    expect(ProductPricingFormatters.formatMargin('0'), '\u20660.0%\u2069');
+    expect(ProductPricingFormatters.formatMargin(null), '—');
+  });
+
+  test('manual price comparison distinguishes higher, lower and equal', () {
+    expect(ProductPricingFormatters.compareManualToRule('120', '100'), RulePriceComparison.manualHigher);
+    expect(ProductPricingFormatters.compareManualToRule('80', '100'), RulePriceComparison.manualLower);
+    expect(ProductPricingFormatters.compareManualToRule('100.00', '100'), RulePriceComparison.matches);
+    expect(ProductPricingFormatters.compareManualToRule(null, '100'), RulePriceComparison.unavailable);
+  });
+
+  testWidgets('difference formatter includes absolute and relative difference', (tester) async {
+    useTranslations(const Locale('en'));
+    late String formatted;
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Builder(builder: (context) {
+        formatted = ProductPricingFormatters.formatRuleDifference(
+          context, '120', '100',
+          const ProductPricingPriceList(
+            id: 1, name: 'Retail', currencyId: 1, currencyCode: 'USD',
+            currencyName: 'US Dollar', priceType: 'retail',
+            isDefault: true, isActive: true,
+          ),
+          2, 'HALF_UP', '0.01',
+        );
+        return const SizedBox.shrink();
+      }),
+    ));
+    expect(formatted, contains('20.0%'));
+    expect(formatted, contains('+'));
+  });
+}
