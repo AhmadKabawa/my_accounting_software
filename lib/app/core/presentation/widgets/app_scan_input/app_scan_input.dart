@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/keys/scan_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 
@@ -27,8 +28,8 @@ class AppScanInput extends StatefulWidget {
 
 class _AppScanInputState extends State<AppScanInput> {
   late final TextEditingController _controller;
-  late final FocusNode _focusNode;
-  late final bool _ownsFocusNode;
+  late FocusNode _focusNode;
+  late bool _ownsFocusNode;
 
   @override
   void initState() {
@@ -55,7 +56,8 @@ class _AppScanInputState extends State<AppScanInput> {
     super.dispose();
   }
 
-  void _submitKeyboard(String raw) {
+  void _submitKeyboard() {
+    final raw = _controller.text;
     final value = ScanInputNormalizer.normalize(raw);
     _controller.clear();
     if (value.isNotEmpty && widget.enabled) {
@@ -105,7 +107,7 @@ class _AppScanInputState extends State<AppScanInput> {
         ),
       ),
       if (widget.scanService.capabilities.camera) ...[
-        SizedBox(width: 8),
+        SizedBox(width: context.ui.spacing.sm),
         AppButton(
           ScanKeys.scanWithCamera,
           icon: AppIcons.scan,
