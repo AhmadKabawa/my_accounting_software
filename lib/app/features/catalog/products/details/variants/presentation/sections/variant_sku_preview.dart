@@ -23,6 +23,8 @@ import 'variant_matrix_panel.dart';
 import 'variant_row_card.dart';
 import 'variant_row_labels.dart';
 import 'variant_sku_status_label.dart';
+
+part 'variant_sku_preview_editor.part.dart';
 class VariantsBlock extends StatelessWidget {
   const VariantsBlock({super.key, required this.scope});
   final ProductDetailsScope scope;
@@ -201,7 +203,7 @@ class _VariantsContentState extends State<_VariantsContent> {
               ],
             ),
             onRowActivated: (row) => unawaited(
-              _openRowEditor(context, row.key, canManage),
+              this._openRowEditor(context, row.key, canManage),
             ),
             emptyState: const AppEmptyState(
               icon: AppIcons.products,
@@ -214,42 +216,5 @@ class _VariantsContentState extends State<_VariantsContent> {
       );
     },
   );
-
-  Future<void> _openRowEditor(
-    BuildContext context,
-    String rowKey,
-    bool canManage,
-  ) async {
-    await showAppFormDialog<bool>(
-      context,
-      (dialogContext) => AppFormDialog(
-        titleKey: ProductVariantsKeys.editVariant,
-        saveLabelKey: ProductVariantsKeys.doneEditing,
-        cancelLabelKey: ProductVariantsKeys.closeEditor,
-        isEditing: false,
-        dirty: false,
-        onSave: () async => Navigator.of(dialogContext).pop(true),
-        child: BlocBuilder<VariantsSectionCubit, VariantsSectionState>(
-          bloc: widget.cubit,
-          builder: (context, latestState) {
-            final matches = latestState.rows.where(
-              (row) => row.key == rowKey,
-            );
-            if (matches.isEmpty) {
-              return const AppText(ProductVariantsKeys.variantNotFound);
-            }
-            final row = matches.first;
-            return VariantRowCard(
-              key: ValueKey('edit-' + row.key),
-              row: row,
-              state: latestState,
-              cubit: widget.cubit,
-              readOnly: !canManage,
-            );
-          },
-        ),
-      ),
-    );
-  }
 
 }
