@@ -96,9 +96,13 @@ final class BarcodeScanReady extends BarcodeScanState {
     this.outcome,
   });
 
+  @override
   final BarcodeScanMode mode;
+  @override
   final int? currentVariantId;
+  @override
   final bool busy;
+  @override
   final BarcodeScanOutcome? outcome;
 
   @override
