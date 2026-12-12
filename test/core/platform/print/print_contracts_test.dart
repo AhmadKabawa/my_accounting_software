@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/platform/print/adapters/unsupported_print_service.dart';
 
+import 'print_service_contract.dart';
+
 class _HtmlDocument implements PrintableDocument {
   @override
   String get title => 'test';
