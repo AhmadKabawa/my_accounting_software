@@ -126,6 +126,21 @@ void registerProductDetailBlocks() {
   );
   registry.register(
     ProductBlockSpec(
+      id: '01.9',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.attributes,
+      order: 56,
+      builder: (_, scope) => FabricTypesBlock(scope: scope),
+      titleKey: ProductDescriptiveKeys.fabricsTitle,
+      descriptionKey: ProductDescriptiveKeys.fabricsDescription,
+      anchorId: 'block-01-9',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.attributes,
+      sectionKeys: {ProductSectionKey.descriptive},
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
       id: '01.8',
       tab: ProductDetailsTab.details,
       section: ProductDetailsSection.descriptive,
