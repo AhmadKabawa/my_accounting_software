@@ -59,6 +59,7 @@ void main() {
     await tester.pumpWidget(host(const BarcodePrintDialog(variants: variants)));
 
     await tester.tap(find.text('SKU-11 · Navy · M'));
+    await tester.pump();
     await tester.tap(find.text('SKU-12 · Black · L'));
     await tester.pump();
 
