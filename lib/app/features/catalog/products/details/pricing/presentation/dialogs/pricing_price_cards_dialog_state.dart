@@ -91,8 +91,7 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
         reasons.add('${row.sku}: ${widget.priceMissingLabel}');
       } else if (baseReason == PriceCardExclusionReason.missingExchangeRate) {
         reasons.add('${row.sku}: ${widget.rateMissingLabel}');
-      }
-      if (_withSecondPrice) {
+      } else if (_withSecondPrice) {
         final second = secondRows[row.variantId];
         final secondReason = priceCardExclusionReason(
           hasPrice: second?.effectivePrice != null,
