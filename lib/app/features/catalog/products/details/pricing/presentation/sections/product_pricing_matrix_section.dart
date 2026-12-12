@@ -27,14 +27,12 @@ class _ProductPricingMatrixSectionState
     extends State<ProductPricingMatrixSection> {
   MatrixController? _controller;
   Map<MatrixCellKey, String> _originalValues = const {};
-  static const String _unavailableAxis = '—';
-
   MatrixController get _matrix => _controller ??= _createController();
 
   @override
-  void initState() {
-    super.initState();
-    _controller = _createController();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller ??= _createController();
   }
 
   @override
@@ -56,7 +54,7 @@ class _ProductPricingMatrixSectionState
 
   MatrixController _createController() {
     final variants = widget.state.variants;
-    const unavailable = _unavailableAxis;
+    final unavailable = ProductPricingKeys.notAvailable.tr(context: context);
     final colors = variants
         .map((row) => row.colorName?.trim().isNotEmpty == true
             ? row.colorName!.trim()
@@ -147,7 +145,7 @@ class _ProductPricingMatrixSectionState
       final matches = widget.state.variants.where((variant) =>
           (variant.colorName?.trim().isNotEmpty == true
                   ? variant.colorName!.trim()
-                  : _unavailableAxis) ==
+                  : ProductPricingKeys.notAvailable.tr(context: context)) ==
               key.rowId &&
           (variant.sizeName?.trim().isNotEmpty == true
                   ? variant.sizeName!.trim()
