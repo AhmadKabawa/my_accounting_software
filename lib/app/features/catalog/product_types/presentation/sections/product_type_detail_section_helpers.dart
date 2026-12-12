@@ -34,10 +34,16 @@ Future<void> confirmProductTypeLinkRemoval(
 }
 
 class ProductTypeSectionTitle extends StatelessWidget {
-  const ProductTypeSectionTitle(this.label, this.count, {super.key});
+  const ProductTypeSectionTitle(
+    this.label,
+    this.count, {
+    required this.countLabelKey,
+    super.key,
+  });
 
   final AppKey label;
   final int count;
+  final AppKey countLabelKey;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -46,13 +52,7 @@ class ProductTypeSectionTitle extends StatelessWidget {
       children: [
         Expanded(child: AppText(label, type: AppTextType.titleMedium)),
         AppBadge(
-          label: label == ProductTypesKeys.sizeGroups
-              ? ProductTypesKeys.sizeGroupsCount
-              : label == ProductTypesKeys.attributes
-              ? ProductTypesKeys.attributesCount
-              : label == ProductTypesKeys.optionSets
-              ? ProductTypesKeys.optionSetsCount
-              : ProductTypesKeys.careInstructionsCount,
+          label: countLabelKey,
           labelArgs: {'count': count.toString()},
           size: AppBadgeSize.small,
         ),

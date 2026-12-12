@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -116,6 +118,16 @@ class _ProductTypeLinkDataTableState<T>
           controller: _searchController,
           labelKey: ProductTypesKeys.searchLinks,
           prefixIcon: AppIcons.search,
+          suffix: _searchController.text.isEmpty
+              ? null
+              : AppIconButton(
+                  AppIcons.close,
+                  tooltipKey: ProductTypesKeys.clearSearch,
+                  onPressed: () => setState(() {
+                    _searchController.clear();
+                    _page = 0;
+                  }),
+                ),
           textInputAction: TextInputAction.search,
           onChanged: (_) => setState(() => _page = 0),
         ),
@@ -123,7 +135,14 @@ class _ProductTypeLinkDataTableState<T>
           context.ui.spacing.gap(AppSpacing.sm),
           Row(
             children: [
-              Expanded(child: AppText.raw(_selectedIds.length.toString())),
+              Expanded(
+                child: AppText.raw(
+                  ProductTypesKeys.selectedCount.tr(
+                    context: context,
+                    namedArgs: {'count': _selectedIds.length.toString()},
+                  ),
+                ),
+              ),
               AppButton(
                 ProductTypesKeys.deleteSelectedLinks,
                 onPressed: _removeSelected,
@@ -135,7 +154,14 @@ class _ProductTypeLinkDataTableState<T>
           ),
         ],
         context.ui.spacing.gap(AppSpacing.sm),
-        AppDataTable<T>(
+        if (_searchController.text.trim().isNotEmpty && filtered.isEmpty)
+          const AppEmptyState(
+            icon: AppIcons.search,
+            titleKey: ProductTypesKeys.noMatchingLinks,
+            compact: true,
+          )
+        else
+          AppDataTable<T>(
           columns: widget.columns,
           rows: pageRows,
           rowId: widget.rowId,
@@ -143,9 +169,9 @@ class _ProductTypeLinkDataTableState<T>
           onSelectionChanged: widget.onBulkRemove == null
               ? null
               : (ids) => setState(() {
-                  _selectedIds
-                    ..clear()
-                    ..addAll(ids);
+                  final visibleIds = pageRows.map(widget.rowId).toSet();
+                  _selectedIds.removeWhere(visibleIds.contains);
+                  _selectedIds.addAll(ids);
                 }),
           sortKey: _sortKey,
           sortAscending: _ascending,
@@ -160,8 +186,9 @@ class _ProductTypeLinkDataTableState<T>
           }),
           rowActionsBuilder: widget.rowActionsBuilder,
         ),
-        context.ui.spacing.gap(AppSpacing.sm),
-        Row(
+        if (pageCount > 1) ...[
+          context.ui.spacing.gap(AppSpacing.sm),
+          Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             AppIconButton(
@@ -169,7 +196,12 @@ class _ProductTypeLinkDataTableState<T>
               tooltipKey: ProductTypesKeys.previousPage,
               onPressed: safePage == 0 ? null : () => setState(() => _page--),
             ),
-            AppText.raw('${safePage + 1} / $pageCount'),
+            AppText.raw(
+              ProductTypesKeys.pageOf.tr(
+                context: context,
+                namedArgs: {'page': (safePage + 1).toString(), 'pages': pageCount.toString()},
+              ),
+            ),
             AppIconButton(
               AppIcons.chevronEnd,
               tooltipKey: ProductTypesKeys.nextPage,
@@ -178,7 +210,8 @@ class _ProductTypeLinkDataTableState<T>
                   : () => setState(() => _page++),
             ),
           ],
-        ),
+          ),
+        ],
       ],
     );
   }

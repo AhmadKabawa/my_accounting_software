@@ -13,13 +13,23 @@ class ProductTypeLinkOptionPicker extends StatelessWidget {
     required this.options,
     required this.label,
     required this.enabled,
-    required this.onSelected,
-  });
+    this.onSelected,
+    this.onSelectedMany,
+    this.selectionMode = AppEntitySelectionMode.single,
+    this.selected = const [],
+    this.clearable = false,
+    this.maxSelected,
+  }) : assert(onSelected != null || onSelectedMany != null);
 
   final List<ProductTypeLinkOption> options;
   final AppKey label;
   final bool enabled;
-  final ValueChanged<int> onSelected;
+  final ValueChanged<int>? onSelected;
+  final ValueChanged<List<int>>? onSelectedMany;
+  final AppEntitySelectionMode selectionMode;
+  final List<int> selected;
+  final bool clearable;
+  final int? maxSelected;
 
   @override
   Widget build(BuildContext context) => CatalogEntityPickerField<int>(
@@ -35,8 +45,10 @@ class ProductTypeLinkOptionPicker extends StatelessWidget {
         ),
     ],
     label: label.tr(context: context),
-    selected: const [],
-    clearable: false,
+    selected: selected,
+    clearable: clearable,
+    selectionMode: selectionMode,
+    maxSelected: maxSelected,
     enabled: enabled,
     sorts: [
       AppEntitySort<int>(
@@ -51,7 +63,11 @@ class ProductTypeLinkOptionPicker extends StatelessWidget {
       ),
     ],
     onChanged: (ids) {
-      if (ids.isNotEmpty) onSelected(ids.first);
+      if (selectionMode == AppEntitySelectionMode.multi) {
+        onSelectedMany?.call(ids);
+      } else if (ids.isNotEmpty) {
+        onSelected?.call(ids.first);
+      }
     },
   );
 }
