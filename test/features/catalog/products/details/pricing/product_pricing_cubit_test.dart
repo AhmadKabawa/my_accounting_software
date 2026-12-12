@@ -1,0 +1,167 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+
+class _ProductPricingFake implements ProductPricingRepository {
+  _ProductPricingFake(
+    this.rows, {
+    this.priceLists = const [],
+    this.currencies = const [],
+    this.rates = const [],
+  });
+  final List<ProductVariantPricing> rows;
+  final List<ProductPricingPriceList> priceLists;
+  final List<ProductPricingCurrency> currencies;
+  final List<ProductPricingExchangeRate> rates;
+  List<int>? lastSetIds;
+  List<int>? lastClearIds;
+  String? lastAmount;
+  int? lastListId;
+  int reloadCount = 0;
+  List<int>? lastPreviewIds;
+  String? lastPreviewCost;
+
+  @override
+  Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() async => Right(priceLists);
+  @override
+  Future<Either<Failure, List<ProductPricingCurrency>>> getCurrencies() async => Right(currencies);
+  @override
+  Future<Either<Failure, List<ProductPricingExchangeRate>>> getLatestApprovedExchangeRates() async => Right(rates);
+  @override
+  Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId) async {
+    reloadCount++;
+    lastListId = priceListId;
+    return Right(rows);
+  }
+  @override
+  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount) async {
+    lastSetIds = ids; lastListId = priceListId; lastAmount = amount;
+    return const Right(ProductPriceMutationResult(updatedCount: 2, deletedFutureCount: 0));
+  }
+  @override
+  Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int priceListId) async {
+    lastClearIds = ids; lastListId = priceListId;
+    return const Right(ProductPriceMutationResult(updatedCount: 2, deletedFutureCount: 1));
+  }
+  @override
+  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(List<int> ids, String cost) async {
+    lastPreviewIds = ids; lastPreviewCost = cost;
+    return Right([ProductCostPreview(variantId: ids.first, quantityOnHand: '3', oldAverageCost: '5', newAverageCost: cost, valuationDelta: '15')]);
+  }
+  @override
+  Future<Either<Failure, Unit>> setModelCost(int productId, String cost, int currencyId, String reason) async => const Right(unit);
+  @override
+  Future<Either<Failure, Unit>> setVariantCost(int variantId, String cost, int currencyId, String reason) async => const Right(unit);
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+ProductPricingPriceList _list(int id, {bool isDefault = false, int currencyId = 1, String currencyCode = 'USD'}) =>
+    ProductPricingPriceList(
+      id: id, name: 'List $id', currencyId: currencyId,
+      currencyCode: currencyCode, currencyName: currencyCode,
+      priceType: 'retail', isDefault: isDefault, isActive: true,
+    );
+
+ProductVariantPricing _variant(int id, {String source = 'MANUAL', String? price = '25', bool future = false}) =>
+    ProductVariantPricing(
+      variantId: id, sku: 'SKU$id', colorName: 'Black', sizeName: 'M',
+      isActive: true, quantityOnHand: '0', hasFuturePrice: future,
+      effectivePrice: price, priceSource: source,
+    );
+
+void main() {
+  group('ProductPricingCubit', () {
+    test('loads the default active list and pricing rows', () async {
+      final remote = _ProductPricingFake([_variant(10)], priceLists: [_list(1), _list(2, isDefault: true)]);
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(cubit.state.selectedPriceList?.id, 2);
+      expect(cubit.state.variants.single.variantId, 10);
+      expect(remote.lastListId, 2);
+      await cubit.close();
+    });
+
+    test('handles a product with no active price lists', () async {
+      final cubit = ProductPricingCubit(productId: 7, productPricing: _ProductPricingFake([]));
+      await cubit.load();
+      expect(cubit.state.priceLists, isEmpty);
+      expect(cubit.state.selectedPriceList, isNull);
+      expect(cubit.state.variants, isEmpty);
+      await cubit.close();
+    });
+
+    test('loads the approved rate from the price-list currency to the base currency', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(2, isDefault: true, currencyId: 2, currencyCode: 'SYP')],
+        currencies: const [
+          ProductPricingCurrency(id: 1, label: 'US Dollar', code: 'USD', isActive: true, decimalPlaces: 2, roundingMethod: 'HALF_UP', roundingIncrement: '0.01', isBase: true),
+          ProductPricingCurrency(id: 2, label: 'Syrian Pound', code: 'SYP', isActive: true, decimalPlaces: 0, roundingMethod: 'HALF_UP', roundingIncrement: '1'),
+        ],
+        rates: [
+          ProductPricingExchangeRate(fromCurrencyId: 2, toCurrencyId: 1, rate: '0.00008333', rateDate: DateTime.utc(2020, 1, 1)),
+        ],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(cubit.state.baseCurrency?.id, 1);
+      expect(cubit.state.exchangeRate, '0.00008333');
+      expect(cubit.state.exchangeRateIsPriceToBase, isTrue);
+      expect(cubit.state.currencyDecimalPlaces, 0);
+      await cubit.close();
+    });
+
+    test('sets the selected variants price and reloads immediately', () async {
+      final remote = _ProductPricingFake([_variant(10), _variant(11)], priceLists: [_list(2, isDefault: true)]);
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.setPrice([10, 11], '35.50');
+      expect(remote.lastSetIds, [10, 11]);
+      expect(remote.lastAmount, '35.50');
+      expect(remote.lastListId, 2);
+      expect(remote.reloadCount, 2);
+      expect(cubit.state.successMessage, 'saved');
+      await cubit.close();
+    });
+
+    test('returns selected variants to automatic pricing and reloads', () async {
+      final remote = _ProductPricingFake([_variant(10)], priceLists: [_list(2, isDefault: true)]);
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.clearAutomatic([10]);
+      expect(remote.lastClearIds, [10]);
+      expect(remote.lastListId, 2);
+      expect(remote.reloadCount, 2);
+      expect(cubit.state.successMessage, 'cleared');
+      await cubit.close();
+    });
+
+    test('previews cost changes before mutation with selected variant ids', () async {
+      final remote = _ProductPricingFake([_variant(10)], priceLists: [_list(2, isDefault: true)]);
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      final preview = await cubit.previewCostChange([10], '12.50');
+      expect(remote.lastPreviewIds, [10]);
+      expect(remote.lastPreviewCost, '12.50');
+      expect(preview?.single.quantityOnHand, '3');
+      expect(preview?.single.valuationDelta, '15');
+      await cubit.close();
+    });
+
+    test('keeps NO_RATE as a distinct source instead of treating it as no price', () async {
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: _ProductPricingFake([_variant(10, source: 'NO_RATE', price: null)], priceLists: [_list(2, isDefault: true)]),
+      );
+      await cubit.load();
+      expect(cubit.state.variants.single.priceSource, 'NO_RATE');
+      expect(cubit.state.variants.single.effectivePrice, isNull);
+      await cubit.close();
+    });
+  });
+}
