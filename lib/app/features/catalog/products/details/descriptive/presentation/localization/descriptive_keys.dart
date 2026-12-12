@@ -13,10 +13,10 @@ enum ProductDescriptiveKeys implements AppKey {
     ar: 'البيانات الوصفية للمنتج.',
     en: 'Descriptive product classifications.',
   ),
-  materialsTitle(ar: 'الخامات والتركيب', en: 'Materials and composition'),
+  materialsTitle(ar: 'الخامات', en: 'Materials'),
   materialsDescription(
-    ar: 'الخامات ونسب تركيب المنتج.',
-    en: 'Materials and product composition.',
+    ar: 'الخامات ونسبها في المنتج.',
+    en: 'Materials and their percentages in the product.',
   ),
   loadFailed(ar: 'تعذر تحميل بيانات التصنيف الوصفي.', en: 'Could not load descriptive data.'),
   materialCompositionTitle(ar: 'نسب تركيب الخامات', en: 'Material composition'),
