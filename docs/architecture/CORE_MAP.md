@@ -45,7 +45,10 @@
 - `FileDropTarget` (`platform/file_drop/file_drop_target.dart`) wraps `desktop_drop`; this is the only project file allowed to import that package. Its adapter seam allows Widget tests to simulate a drop without a platform plugin.
 - `test/core/platform/platform_capabilities_test.dart` covers the VM/native capabilities; `test/core/platform/file_drop/file_drop_target_test.dart` covers the test adapter. The Web stub is selected by conditional import; device/browser behavior still needs manual verification.
 
-### Scan service\n- `ScanService` (`platform/scan/scan_service.dart`) is the platform-independent scan port. v1 currently supports keyboard-wedge input; `KeyboardOnlyScanService` reports camera unavailable. Features depend on the port and `AppScanInput`, never adapter classes. Camera permission and capture UI belong to a future platform adapter.\n\n### Dependency Injection
+### Scan service
+- `ScanService` (`platform/scan/scan_service.dart`) is the platform-independent scan port. v1 currently supports keyboard-wedge input; `KeyboardOnlyScanService` reports camera unavailable. Features depend on the port and `AppScanInput`, never adapter classes. Camera permission and capture UI belong to a future platform adapter.
+
+### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).
 - `initCoreDI()` يسجل خدمات Core فقط (Storage وNetwork وTheme وLocale وAccess). `GoogleSignIn` ليس فيها: يُسجَّل في `initAuthDI()` (`features/auth/di/auth_di.dart`) بقيمة `AppConfig.googleClientId`.
 - `lib/app/app_di.dart` هو منسق التهيئة (Composition Root): يستدعي Core ثم DI كل Feature بالترتيب الموثق فيه. لا تضف نقطة Service Locator ثانية.
