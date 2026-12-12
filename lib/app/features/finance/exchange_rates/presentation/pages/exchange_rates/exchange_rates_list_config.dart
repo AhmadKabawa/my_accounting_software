@@ -10,7 +10,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/engine/app_enums.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_picker_field/app_date_picker_field.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_date_text/app_date_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -37,7 +36,7 @@ import 'package:accounting_software/app/features/finance/shared/currency_options
 
 const _labels=CrudLabels(edit:ExchangeRatesKeys.add);
 CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,ExchangeRatesListEffect> get exchangeRatesListConfig=>CrudListConfig(
- screenId:'finance.exchangeRates',titleKey:ExchangeRatesKeys.title,manageAccess:Permissions.fxRates.manage,searchHintKey:ExchangeRatesKeys.search,addLabelKey:ExchangeRatesKeys.add,createCubit:()=>sl<ExchangeRatesListCubit>(),rowId:(r)=>r.id,itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',
+ screenId:'finance.exchangeRates',titleKey:ExchangeRatesKeys.title,manageAccess:Permission.anyOf([Permissions.fxRates.manage,Permissions.fxRates.manual]),searchHintKey:ExchangeRatesKeys.search,addLabelKey:ExchangeRatesKeys.add,createCubit:()=>sl<ExchangeRatesListCubit>(),rowId:(r)=>r.id,itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',
  sort:CrudSortConfig<ExchangeRateListQuery,ExchangeRatesListCubit>(
   options:const [FilterBarSortOption(key:'rateDate',label:ExchangeRatesKeys.date),FilterBarSortOption(key:'rate',label:ExchangeRatesKeys.rate)],
   current:(q)=>[FilterBarSort(q.sortField.name,q.sortAscending)],tableKey:(q)=>q.sortField.name,tableAscending:(q)=>q.sortAscending,
@@ -65,7 +64,7 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
   if(slot.state.query.dateTo!=null)FilterBarFilter(id:'dateTo',label:ExchangeRatesKeys.dateTo,value:_dateLabel(slot.state.query.dateTo!),onRemove:()=>slot.cubit.setDateTo(null)),
  ],
  breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:ExchangeRatesKeys.title)]),
- capabilities:const CrudCapabilities(showAddAction:false,showRowActions:false,duplicate:false,bulkSelection:false),
+ capabilities:const CrudCapabilities(showAddAction:true,showRowActions:false,duplicate:false,bulkSelection:false),
  flows:CrudFlowsConfig<ExchangeRate,ExchangeRatesListCubit>(showEditor:(context,{item,duplicate=false})=>showExchangeRateEditor(context),onSaved:(c,{required isNew})=>c.onSaved(),itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',labels:_labels),
  extraToolbarActions:(slot){final access=slot.context.read<AccessCubit>();if(!access.can(Permissions.fxRates.manage)&&!access.can(Permissions.fxRates.manual))return const [];return [AppButton(ExchangeRatesKeys.add,icon:AppIcons.add,onPressed:()=>_openNewRate(slot.context))];},
  headerExtras:(slot)=>const [LatestRatesSummary()],
@@ -117,12 +116,6 @@ String? _dateRangeError(CrudSlotContext<ExchangeRate,ExchangeRateListQuery,Excha
 String _dateLabel(DateTime d)=>d.toIso8601String().substring(0,10);
 Widget _createdBy(BuildContext context,ExchangeRate r){final id=r.createdBy;if(id==null||id.isEmpty)return const AppText(CommonKeys.noValue);return AppText.raw(id.length>8?id.substring(0,8):id);}
 
-Future<void> _openNewRate(BuildContext context) async {
- final saved=await showExchangeRateEditor(context);
- if(!context.mounted||saved!=true)return;
- await context.read<ExchangeRatesListCubit>().onSaved();
- await context.read<LatestRatesCubit>().load();
-}
 Future<void> _openSimilarRate(BuildContext context,ExchangeRate rate) async {
  final saved=await showExchangeRateEditor(context,seed:rate);
  if(!context.mounted||saved!=true)return;
