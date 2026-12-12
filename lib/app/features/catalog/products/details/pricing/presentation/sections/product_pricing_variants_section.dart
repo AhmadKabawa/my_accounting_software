@@ -24,10 +24,11 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 class ProductPricingVariantsSection extends StatelessWidget {
   const ProductPricingVariantsSection({
     super.key, required this.state, required this.canManage,
-    required this.canViewCosts, required this.canManageCosts,
+    required this.canViewCosts, required this.canManageCosts, required this.modelPrice,
   });
   final ProductPricingState state;
   final bool canManage, canViewCosts, canManageCosts;
+  final String? modelPrice;
 
   @override
   Widget build(BuildContext context) {
@@ -233,11 +234,21 @@ class ProductPricingVariantsSection extends StatelessWidget {
         _effectivePrice(context, row, list),
         _rulePrice(context, rule, list),
         _difference(context, row, rule, list),
+        if (canViewCosts) _costSummary(context, row),
       ],
   );
 
   Widget _rowActions(BuildContext context, ProductVariantPricing row, List<ProductVariantPricing> rows, ProductRulePricing? rule) => AppRowActions(
     primary: [
+      if (canManage && modelPrice != null &&
+          (row.effectivePrice == null || row.priceSource.toUpperCase() == 'NONE'))
+        AppRowAction(
+          icon: AppIcons.copy,
+          labelKey: ProductPricingKeys.copyModelPrice,
+          onPressed: state.saving ? null : () => ProductPricingDialogs.copyModelPrice(
+            context, row, modelPrice!, state.exchangeRate, state.exchangeRateIsPriceToBase,
+          ),
+        ),
       if (canManage)
         AppRowAction(
           icon: AppIcons.edit,
