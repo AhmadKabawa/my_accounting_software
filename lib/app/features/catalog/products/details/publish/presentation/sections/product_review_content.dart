@@ -180,7 +180,7 @@ class ProductReviewContent extends StatelessWidget {
         ProductSectionKey.header ||
         ProductSectionKey.categories ||
         ProductSectionKey.genders => const ProductDetailsLocation(
-          tab: ProductDetailsTab.basic,
+          tab: ProductDetailsTab.classification,
         ),
         ProductSectionKey.sizeGroups ||
         ProductSectionKey.sizes => const ProductDetailsLocation(
