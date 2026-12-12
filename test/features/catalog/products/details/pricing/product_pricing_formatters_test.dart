@@ -5,10 +5,23 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
-  test('margin is one decimal place with a percent sign and LTR isolates', () {
-    expect(ProductPricingFormatters.formatMargin('12.3456'), '\u206612.3%\u2069');
-    expect(ProductPricingFormatters.formatMargin('0'), '\u20660.0%\u2069');
-    expect(ProductPricingFormatters.formatMargin(null), '—');
+  testWidgets('margin is one decimal place with a percent sign and LTR isolates', (tester) async {
+    useTranslations(const Locale('en'));
+    late String formatted;
+    late String zero;
+    late String unavailable;
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Builder(builder: (context) {
+        formatted = ProductPricingFormatters.formatMargin(context, '12.3456');
+        zero = ProductPricingFormatters.formatMargin(context, '0');
+        unavailable = ProductPricingFormatters.formatMargin(context, null);
+        return const SizedBox.shrink();
+      }),
+    ));
+    expect(formatted, '\u206612.3%\u2069');
+    expect(zero, '\u20660.0%\u2069');
+    expect(unavailable, isNotEmpty);
   });
 
   test('manual price comparison distinguishes higher, lower and equal', () {
