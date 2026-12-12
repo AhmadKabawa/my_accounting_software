@@ -62,7 +62,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
           _bulkActions(context, cubit, rows, list),
         AppDataView<ProductVariantPricing>(
           columns: ProductPricingVariantColumns.build(
-            context, state, cells, rules, list,
+            state, cells, rules, list,
             canViewCosts: canViewCosts,
             showCostsOnly: showCostsOnly,
           ),
