@@ -16,6 +16,9 @@ const _variantFontPt = 8;
 const _priceFontPt = 12;
 const _secondPriceFontPt = 9;
 const _priceGapMm = 3;
+const _zeroCss = 0;
+const _a4Columns = 2;
+const _gridFraction = 1;
 
 /// Immutable print data; deliberately independent of product presentation widgets.
 final class PricingPriceCard {
@@ -98,13 +101,13 @@ final class PricingPriceCardsDocument implements PrintableDocument {
         ? '<main class="card-grid">$cardHtml</main>'
         : cardHtml;
     final pageCss = batch.layout == PriceCardLayout.thermalPage
-        ? '@page{size:${_width}mm ${_height}mm;margin:0;} .price-card{width:${_width}mm;height:${_height}mm;break-after:page;page-break-after:always;} .price-card:last-child{break-after:auto;page-break-after:auto;}'
-        : '@page{size:A4 portrait;margin:${_a4MarginMm}mm;} .card-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,1fr);gap:${_a4GapMm}mm;} .price-card{width:auto;height:auto;min-height:${_height}mm;break-inside:avoid;}';
+        ? '@page{size:${_width}mm ${_height}mm;margin:${_zeroCss};} .price-card{width:${_width}mm;height:${_height}mm;break-after:page;page-break-after:always;} .price-card:last-child{break-after:auto;page-break-after:auto;}'
+        : '@page{size:A4 portrait;margin:${_a4MarginMm}mm;} .card-grid{display:grid;grid-template-columns:repeat(${_a4Columns},${_gridFraction}fr);grid-auto-rows:minmax(${_zeroCss},${_gridFraction}fr);gap:${_a4GapMm}mm;} .price-card{width:auto;height:auto;min-height:${_height}mm;break-inside:avoid;}';
     return HtmlPrintPayload('''<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>$title</title>
 <style>
 $pageCss
-*{box-sizing:border-box}html,body{margin:0;padding:0}
+*{box-sizing:border-box}html,body{margin:${_zeroCss};padding:${_zeroCss}}
 body{font-family:Tahoma,Arial,sans-serif}
 .card-grid{display:grid}
  .price-card{padding:${_cardPaddingMm}mm;border:${_cardBorderMm}mm solid #777;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-around}
