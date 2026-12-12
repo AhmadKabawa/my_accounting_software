@@ -26,16 +26,6 @@ class BarcodesBlock extends StatefulWidget {
 }
 
 class _BarcodesBlockState extends State<BarcodesBlock> {
-  static const _barcodeTypes = <String>[
-    'EAN13',
-    'EAN8',
-    'UPC',
-    'UPCE',
-    'CODE128',
-    'CODE39',
-    'ITF14',
-  ];
-
   ProductBarcodesSection? _section;
   final Map<int, TextEditingController> _factoryControllers = {};
   final Map<int, String> _manualBarcodeTypes = {};
@@ -211,7 +201,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             isSaving: saveState.status == SaveStatus.saving,
             onSave: scope.onSave,
             bulkRequestedCount: _bulkRequestedCount,
-            barcodeTypes: _barcodeTypes,
+            barcodeTypes: BarcodeFormat.supportedTypes,
             controllerFor: _controllerFor,
             barcodeTypeFor: _barcodeTypeFor,
             isManualType: (id) => _manualBarcodeTypes.containsKey(id),
