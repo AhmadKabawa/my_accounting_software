@@ -44,7 +44,11 @@ class ProductAttributesSection extends ChangeNotifier
   int? get productTypeIdForImpact => productTypeId;
 
   @override
-  Set<int> get currentAttributeIdsForImpact => values.keys.toSet();
+  Set<int> get currentAttributeIdsForImpact => {
+    for (final definition in definitions)
+      if (definition.isTypeLinked && values.containsKey(definition.id))
+        definition.id,
+  };
 
   @override
   Set<int> get currentOptionSetIdsForImpact => {
