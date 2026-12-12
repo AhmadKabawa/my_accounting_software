@@ -48,6 +48,26 @@ using (erp.has_permission('costs.view') or erp.has_permission('costs.manage'));
 revoke all on public.variant_market_costs from public, anon, authenticated;
 grant select on public.variant_market_costs to authenticated;
 
+create or replace function erp.market_cost_pricing_ready()
+returns boolean language plpgsql stable security definer set search_path to '' as $function$
+declare
+  v_cost_resolver regprocedure := to_regprocedure('erp.resolve_pricing_cost(bigint,timestamptz,text)');
+  v_price_resolver regprocedure := to_regprocedure('public.resolve_price(bigint,bigint,bigint,timestamptz)');
+  v_rule_pricing regprocedure := to_regprocedure('public.get_product_rule_pricing(bigint,bigint)');
+begin
+  if v_cost_resolver is null or v_price_resolver is null or v_rule_pricing is null then
+    return false;
+  end if;
+  if pg_get_functiondef(v_price_resolver) not ilike '%erp.resolve_pricing_cost%' then
+    return false;
+  end if;
+  if pg_get_functiondef(v_rule_pricing) not ilike '%erp.resolve_pricing_cost%' then
+    return false;
+  end if;
+  return true;
+end $function$;
+revoke all on function erp.market_cost_pricing_ready() from public,anon,authenticated;
+
 create or replace function public.set_variants_market_cost(
   p_variant_ids bigint[], p_amount numeric, p_currency bigint, p_reason text
 )
@@ -58,6 +78,7 @@ declare
   v_requested integer; v_found integer; v_inserted integer;
 begin
   perform erp.require_perm(array['costs.manage']);
+  if not erp.market_cost_pricing_ready() then perform erp.raise_err('ERP22','INVALID_STATE','تكلفة السوق غير متاحة حتى نشر دوال ربط قواعد التسعير'); end if;
   if p_variant_ids is null or cardinality(p_variant_ids)=0 or array_position(p_variant_ids,null) is not null then
     perform erp.raise_err('ERP22','INVALID_STATE','يجب تحديد متغير واحد صالح على الأقل');
   end if;
@@ -102,6 +123,7 @@ begin
   if not (erp.has_permission('costs.view') or erp.has_permission('costs.manage')) then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة تكلفة السوق');
   end if;
+  if not erp.market_cost_pricing_ready() then perform erp.raise_err('ERP22','INVALID_STATE','تكلفة السوق غير متاحة حتى نشر دوال ربط قواعد التسعير'); end if;
   if not exists(select 1 from public.products p where p.id=p_product_id) then
     perform erp.raise_err('ERP22','INVALID_STATE','المنتج غير موجود');
   end if;
