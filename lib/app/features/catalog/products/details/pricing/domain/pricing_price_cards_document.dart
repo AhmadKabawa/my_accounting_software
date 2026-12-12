@@ -4,9 +4,18 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 enum PriceCardSize { mm50x30, mm70x50 }
 enum PriceCardLayout { thermalPage, a4Grid }
 
-const _barcodeSvgWidth = 360;
-const _barcodeSvgHeight = 110;
+const _barcodeSvgWidth = 360.0;
+const _barcodeSvgHeight = 110.0;
 const _barcodeHeightMm = 11;
+const _a4MarginMm = 8;
+const _a4GapMm = 4;
+const _cardPaddingMm = 2;
+const _cardBorderMm = 0.2;
+const _productNameFontPt = 10;
+const _variantFontPt = 8;
+const _priceFontPt = 12;
+const _secondPriceFontPt = 9;
+const _priceGapMm = 3;
 
 /// Immutable print data; deliberately independent of product presentation widgets.
 final class PricingPriceCard {
@@ -64,8 +73,8 @@ final class PricingPriceCardsDocument implements PrintableDocument {
   @override
   String get title => 'Pricing cards';
 
-  double get _width => batch.size == PriceCardSize.mm50x30 ? 50 : 70;
-  double get _height => batch.size == PriceCardSize.mm50x30 ? 30 : 50;
+  double get _width => batch.size == PriceCardSize.mm50x30 ? 50.0 : 70.0;
+  double get _height => batch.size == PriceCardSize.mm50x30 ? 30.0 : 50.0;
 
   @override
   PaperSpec get paper => batch.layout == PriceCardLayout.thermalPage
@@ -90,7 +99,7 @@ final class PricingPriceCardsDocument implements PrintableDocument {
         : cardHtml;
     final pageCss = batch.layout == PriceCardLayout.thermalPage
         ? '@page{size:${_width}mm ${_height}mm;margin:0;} .price-card{width:${_width}mm;height:${_height}mm;break-after:page;page-break-after:always;} .price-card:last-child{break-after:auto;page-break-after:auto;}'
-        : '@page{size:A4 portrait;margin:8mm;} .card-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,1fr);gap:4mm;} .price-card{width:auto;height:auto;min-height:${_height}mm;break-inside:avoid;}';
+        : '@page{size:A4 portrait;margin:${_a4MarginMm}mm;} .card-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,1fr);gap:${_a4GapMm}mm;} .price-card{width:auto;height:auto;min-height:${_height}mm;break-inside:avoid;}';
     return HtmlPrintPayload('''<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>$title</title>
 <style>
@@ -98,14 +107,14 @@ $pageCss
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{font-family:Tahoma,Arial,sans-serif}
 .card-grid{display:grid}
-.price-card{padding:2mm;border:0.2mm solid #777;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-around}
-.product-name{font-size:10pt;font-weight:700;direction:rtl}
-.variant{font-size:8pt;direction:rtl}
+ .price-card{padding:${_cardPaddingMm}mm;border:${_cardBorderMm}mm solid #777;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-around}
+.product-name{font-size:${_productNameFontPt}pt;font-weight:700;direction:rtl}
+.variant{font-size:${_variantFontPt}pt;direction:rtl}
 .sku,.barcode-value,.price-value{direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif}
 .barcode{height:${_barcodeHeightMm}mm;display:flex;justify-content:center;align-items:center;direction:ltr}
 .barcode svg{max-width:100%;max-height:100%}
-.price-row{display:flex;justify-content:center;gap:3mm;font-weight:700;font-size:12pt}
-.second-price{font-size:9pt}
+.price-row{display:flex;justify-content:center;gap:${_priceGapMm}mm;font-weight:700;font-size:${_priceFontPt}pt}
+.second-price{font-size:${_secondPriceFontPt}pt}
 </style></head><body>
 $bodyMarkup
 </body></html>''');
