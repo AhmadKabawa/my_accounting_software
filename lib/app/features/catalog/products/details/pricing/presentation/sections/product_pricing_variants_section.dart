@@ -16,7 +16,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_cost_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
@@ -243,13 +242,22 @@ class ProductPricingVariantsSection extends StatelessWidget {
       ],
   );
 
+  Widget _labelledCost(BuildContext context, ProductPricingKeys label, String value) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AppText.raw(label.tr(context: context)),
+      const SizedBox(width: 4),
+      _ltr(value),
+    ],
+  );
+
   Widget _costSummary(BuildContext context, ProductVariantPricing row) => Wrap(
     spacing: 10,
     runSpacing: 4,
     children: [
-      _ltr(ProductPricingFormatters.formatLookupMoney(context, row.averageCost, state.baseCurrency)),
-      _ltr(ProductPricingFormatters.formatLookupMoney(context, row.lastPurchaseCost, state.baseCurrency)),
-      _ltr(ProductPricingFormatters.formatMargin(row.profitMargin)),
+      _labelledCost(context, ProductPricingKeys.averageCost, ProductPricingFormatters.formatLookupMoney(context, row.averageCost, state.baseCurrency)),
+      _labelledCost(context, ProductPricingKeys.lastPurchaseCost, ProductPricingFormatters.formatLookupMoney(context, row.lastPurchaseCost, state.baseCurrency)),
+      _labelledCost(context, ProductPricingKeys.margin, ProductPricingFormatters.formatMargin(row.profitMargin)),
     ],
   );
 
