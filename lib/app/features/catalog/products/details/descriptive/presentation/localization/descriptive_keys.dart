@@ -3,6 +3,10 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 enum ProductDescriptiveKeys implements AppKey {
   descriptionTitle(ar: 'الوصف', en: 'Description'),
   descriptionLabel(ar: 'وصف المنتج', en: 'Product description'),
+  descriptionContentDescription(
+    ar: 'اكتب وصفاً موجزاً يوضح تفاصيل المنتج.',
+    en: 'Write a concise description of the product.',
+  ),
   characterCount(ar: '{count}/2000 حرف', en: '{count}/2000 characters'),
   classificationTitle(ar: 'التصنيف الوصفي', en: 'Descriptive classification'),
   classificationDescription(
