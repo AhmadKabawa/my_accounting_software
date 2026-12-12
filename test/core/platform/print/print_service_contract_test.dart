@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
-import 'package:accounting_software/test/support/fakes/fake_print_service.dart';
+import '../../../support/fakes/fake_print_service.dart';
 
 import 'print_service_contract.dart';
 
