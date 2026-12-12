@@ -8,18 +8,12 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 
-class ProductPricingRepositoryImpl
-    with RepositoryExecutor
-    implements ProductPricingRepository {
+class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPricingRepository {
   const ProductPricingRepositoryImpl(this._remote);
-
   final ProductPricingRemoteDataSource _remote;
 
   @override
-  Future<List<String>> getReviewAdvisoryGaps(
-    int productId, {
-    required bool includeCosts,
-  }) async {
+  Future<List<String>> getReviewAdvisoryGaps(int productId, {required bool includeCosts}) async {
     try {
       final listsResult = await getActivePriceLists();
       final lists = listsResult.fold((_) => <ProductPricingPriceList>[], (items) => items);
@@ -28,92 +22,79 @@ class ProductPricingRepositoryImpl
       final rowsResult = await getProductPricing(productId, list.id);
       return rowsResult.fold((_) => const <String>[], (rows) {
         final advisories = <String>[];
-        if (rows.any((row) => row.effectivePrice == null)) {
-          advisories.add('variants_without_price');
-        }
-        if (includeCosts &&
-            rows.any((row) => row.averageCost == null && row.lastPurchaseCost == null)) {
+        if (rows.any((row) => row.effectivePrice == null)) advisories.add('variants_without_price');
+        if (includeCosts && rows.any((row) => row.averageCost == null && row.lastPurchaseCost == null)) {
           advisories.add('variants_without_cost');
         }
         return List.unmodifiable(advisories);
       });
     } catch (_) {
-      // Pricing advisories must never block product review or publishing.
       return const [];
     }
   }
 
   @override
-  Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() =>
-      execute(() async {
-        final result = await _remote.getActivePriceLists();
-        return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
-      });
-
-  @override
-  Future<Either<Failure, List<ProductPricingCurrency>>> getCurrencies() =>
-      execute(() async {
-        final result = await _remote.getCurrencies();
-        return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
-      });
-
-  @override
-  Future<Either<Failure, List<ProductPricingExchangeRate>>> getLatestApprovedExchangeRates() =>
-      execute(() async {
-        final result = await _remote.getLatestApprovedExchangeRates();
-        return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
-      });
-
-  @override
-  Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(
-    int productId,
-    int priceListId,
-  ) => execute(() async {
-    final result = await _remote.getProductPricing(productId, priceListId);
-    return result.toEither().map(
-      (models) => models.map((model) => model.toEntity()).toList(),
-    );
+  Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() => execute(() async {
+    final result = await _remote.getActivePriceLists();
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
   });
 
   @override
-  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(
-    List<int> ids,
-    int listId,
-    String amount,
-  ) => _mutation(() => _remote.setVariantsPrice(ids, listId, amount));
+  Future<Either<Failure, List<ProductPricingCurrency>>> getCurrencies() => execute(() async {
+    final result = await _remote.getCurrencies();
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
 
   @override
-  Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(
-    List<int> ids,
-    int listId,
-  ) => _mutation(() => _remote.clearVariantsPrice(ids, listId));
+  Future<Either<Failure, List<ProductPricingExchangeRate>>> getLatestApprovedExchangeRates() => execute(() async {
+    final result = await _remote.getLatestApprovedExchangeRates();
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
+
+  @override
+  Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId) => execute(() async {
+    final result = await _remote.getProductPricing(productId, priceListId);
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
+
+  @override
+  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) => execute(() async {
+    final result = await _remote.getProductRulePricing(productId, priceListId);
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
+
+  @override
+  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId) => execute(() async {
+    final result = await _remote.getProductApplicableRules(productId, priceListId);
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
+
+  @override
+  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int listId, String amount) =>
+    _mutation(() => _remote.setVariantsPrice(ids, listId, amount));
+
+  @override
+  Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int listId) =>
+    _mutation(() => _remote.clearVariantsPrice(ids, listId));
 
   @override
   Future<Either<Failure, Unit>> setModelCost(int productId, String cost, int currencyId, String reason) =>
-      _ignoreResult(() => _remote.setModelCost(productId, cost, currencyId, reason));
+    _ignoreResult(() => _remote.setModelCost(productId, cost, currencyId, reason));
 
   @override
   Future<Either<Failure, Unit>> setVariantCost(int variantId, String cost, int currencyId, String reason) =>
-      _ignoreResult(() => _remote.setVariantCost(variantId, cost, currencyId, reason));
+    _ignoreResult(() => _remote.setVariantCost(variantId, cost, currencyId, reason));
 
   Future<Either<Failure, Unit>> _ignoreResult<T>(Future<ApiResult<T>> Function() action) =>
-      execute(() async => (await action()).toEither().map((_) => unit));
+    execute(() async => (await action()).toEither().map((_) => unit));
 
   @override
-  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(
-    List<int> ids,
-    String cost,
-  ) => execute(() async {
+  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(List<int> ids, String cost) => execute(() async {
     final result = await _remote.previewCostChange(ids, cost);
-    return result.toEither().map(
-      (models) => models.map((model) => model.toEntity()).toList(),
-    );
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
   });
 
   Future<Either<Failure, ProductPriceMutationResult>> _mutation(
     Future<ApiResult<ProductPriceMutationModel>> Function() action,
-  ) => execute(() async {
-    final result = await action();
-    return result.toEither().map((model) => model.toEntity());
-  });
+  ) => execute(() async => (await action()).toEither().map((model) => model.toEntity()));
 }
