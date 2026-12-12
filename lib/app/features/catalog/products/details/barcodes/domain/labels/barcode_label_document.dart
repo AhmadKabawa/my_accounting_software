@@ -20,6 +20,7 @@ final class BarcodeLabelDocument implements PrintableDocument {
   PaperSpec get paper => const PaperSpec.custom(
     widthMm: BarcodeLabelLimits.defaultWidthMm,
     heightMm: BarcodeLabelLimits.defaultHeightMm,
+    marginMm: 1,
   );
 
   @override
