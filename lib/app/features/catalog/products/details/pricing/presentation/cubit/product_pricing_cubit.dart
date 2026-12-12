@@ -4,8 +4,10 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_model.dart';
 
-enum ProductPricingSuccess { pricesSaved, automaticRestored, costSaved }
+enum ProductPricingSuccess { pricesSaved, automaticRestored, costSaved, marketCostSaved }
 enum ProductRuleOutcomeKind { won, overridden }
 class ProductRuleOutcome extends Equatable {
   const ProductRuleOutcome(this.kind, {this.winningRuleName});
@@ -64,7 +66,7 @@ class ProductPricingState extends Equatable {
   final ProductPricingCurrency? baseCurrency;
   final String? exchangeRate;
   final bool exchangeRateIsPriceToBase;
-  final ProductRuleOutcome? ruleOutcome;
+  final ProductRuleOutcome? ruleOutcome;\n  final List<ProductMarketCost> marketCosts;\n  final bool marketCostAvailable;\n  final List<ProductMarketCost> marketCostHistory;\n  final int? marketCostHistoryVariantId;
 
   ProductPricingState copyWith({
     bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
@@ -114,7 +116,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome];
+  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -230,6 +232,10 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     );
     final rulePricesResult = await _productPricing.getProductRulePricing(_productId, priceListId);
     final applicableRulesResult = await _productPricing.getProductApplicableRules(_productId, priceListId);
+    final marketRepository = _productPricing;
+    final marketCostsResult = marketRepository is ProductMarketCostRepository
+        ? await marketRepository.getProductMarketCosts(_productId)
+        : null;
     if (isClosed) return;
 
     final pricesByList = <int, List<ProductVariantPricing>>{};
@@ -245,6 +251,11 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       );
     }
     final selectedRows = pricesByList[priceListId];
+    final marketCosts = marketCostsResult?.fold(
+      (_) => <ProductMarketCost>[],
+      (rows) => rows,
+    ) ?? const <ProductMarketCost>[];
+    final marketCostAvailable = marketCostsResult?.isRight() ?? false;
 
     if (selectedRows == null) {
       emit(state.copyWith(
@@ -330,6 +341,35 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
       (_) async {
         emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.costSaved));
+        final list = state.selectedPriceList;
+        if (list != null) await _loadVariants(list.id);
+      },
+    );
+  }
+
+  Future<void> loadVariantMarketCostHistory(int variantId) async {
+    final repository = _productPricing;
+    if (repository is! ProductMarketCostRepository) return;
+    emit(state.copyWith(clearMarketCostHistory: true));
+    final result = await repository.getVariantMarketCostHistory(variantId);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(state.copyWith(failure: failure, clearMarketCostHistory: true)),
+      (rows) => emit(state.copyWith(marketCostHistory: rows, marketCostHistoryVariantId: variantId)),
+    );
+  }
+
+  Future<void> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) async {
+    final repository = _productPricing;
+    if (repository is! ProductMarketCostRepository || ids.isEmpty || state.saving) return;
+    emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
+    final result = await repository.setVariantsMarketCost(ids, amount, currencyId, reason);
+    if (isClosed) return;
+    await result.fold<Future<void>>(
+      (failure) async => emit(state.copyWith(saving: false, failure: failure)),
+      (_) async {
+        emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.marketCostSaved,
+          selectedVariantIds: const {}, clearMarketCostHistory: true));
         final list = state.selectedPriceList;
         if (list != null) await _loadVariants(list.id);
       },

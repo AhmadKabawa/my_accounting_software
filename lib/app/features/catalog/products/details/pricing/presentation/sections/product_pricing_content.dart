@@ -18,6 +18,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_all_lists_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_matrix_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_market_cost_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 class ProductPricingContent extends StatefulWidget {
@@ -209,6 +210,10 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
     ),
     ProductPricingSuccess.automaticRestored => const InlineBanner(
       messageKey: ProductPricingKeys.clearSuccess,
+      variant: InlineBannerVariant.success,
+    ),
+    ProductPricingSuccess.marketCostSaved => const InlineBanner(
+      messageKey: ProductPricingKeys.marketCostSaved,
       variant: InlineBannerVariant.success,
     ),
     ProductPricingSuccess.costSaved => const InlineBanner(

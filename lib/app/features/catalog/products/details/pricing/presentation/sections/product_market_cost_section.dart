@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+
+class ProductMarketCostSection extends StatelessWidget {
+  const ProductMarketCostSection({super.key, required this.state, required this.canManage});
+  final ProductPricingState state;
+  final bool canManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ProductPricingCubit>();
+    if (!state.marketCostAvailable) {
+      return const InlineBanner(messageKey: ProductPricingKeys.marketCostUnavailable, variant: InlineBannerVariant.info);
+    }
+    final currencies = state.currenciesById.values.toList()..sort((a,b) => a.code.compareTo(b.code));
+    final costs = {for (final item in state.marketCosts) item.variantId: item};
+    final colors = state.variants.map((row) => row.colorName).whereType<String>().toSet().toList()..sort();
+    final sizes = state.variants.map((row) => row.sizeName).whereType<String>().toSet().toList()..sort();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const AppText(ProductPricingKeys.marketCost, type: AppTextType.titleMedium),
+        const AppText(ProductPricingKeys.marketCostDescription),
+        if (canManage && currencies.isNotEmpty)
+          Wrap(
+            spacing: AppSpacing.sm.of(context),
+            runSpacing: AppSpacing.xs.of(context),
+            children: [
+              AppButton(ProductPricingKeys.addMarketCost,
+                onPressed: state.saving ? null : () => ProductMarketCostDialog.add(
+                  context, state.variants.map((row) => row.variantId).toList(), currencies),
+                variant: AppButtonVariant.secondary),
+              if (state.selectedVariantIds.isNotEmpty)
+                AppButton(ProductPricingKeys.marketCostSelected.tr(context: context,
+                  namedArgs: {'count': state.selectedVariantIds.length.toString()}),
+                  onPressed: state.saving ? null : () => ProductMarketCostDialog.add(
+                    context, state.selectedVariantIds.toList(), currencies),
+                  variant: AppButtonVariant.secondary),
+              for (final color in colors)
+                AppButton(ProductPricingKeys.marketCostColor.tr(context: context,namedArgs: {'name': color}),
+                  onPressed: state.saving ? null : () => ProductMarketCostDialog.add(context,
+                    state.variants.where((row)=>row.colorName==color).map((row)=>row.variantId).toList(),currencies),
+                  variant: AppButtonVariant.outlined),
+              for (final size in sizes)
+                AppButton(ProductPricingKeys.marketCostSize.tr(context: context,namedArgs: {'name': size}),
+                  onPressed: state.saving ? null : () => ProductMarketCostDialog.add(context,
+                    state.variants.where((row)=>row.sizeName==size).map((row)=>row.variantId).toList(),currencies),
+                  variant: AppButtonVariant.outlined),
+            ],
+          ),
+        for (final row in state.variants) ...[
+          AppText.raw('${row.colorName ?? ''} · ${row.sizeName ?? ''} · ${row.sku}'),
+          if (costs[row.variantId]?.inputAmount != null)
+            AppText.raw(ProductPricingKeys.marketCostCurrent.tr(context: context,namedArgs: {
+              'amount': '${costs[row.variantId]!.inputAmount} (${state.currenciesById[costs[row.variantId]!.inputCurrencyId]?.code ?? ''})',
+              'date': costs[row.variantId]!.createdAt ?? '',
+            }))
+          else
+            const AppText(ProductPricingKeys.notAvailable),
+          if (canManage)
+            AppButton(ProductPricingKeys.marketCostHistory, variant: AppButtonVariant.text,
+              onPressed: () => cubit.loadVariantMarketCostHistory(row.variantId)),
+          if (state.marketCostHistoryVariantId == row.variantId)
+            for (final entry in state.marketCostHistory)
+              AppText.raw('${entry.createdAt ?? ''} · ${entry.inputAmount ?? ''} · ${state.currenciesById[entry.inputCurrencyId]?.code ?? ''} · ${entry.reason ?? ''}'),
+        ],
+      ],
+    );
+  }
+}
