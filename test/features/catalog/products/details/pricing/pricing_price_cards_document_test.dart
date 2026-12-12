@@ -32,13 +32,20 @@ void main() {
     }
   });
 
-  test('A4 layout expands copies and renders RTL card grid', () {
-    final batch = PriceCardBatch(cards: [card], copies: 3, size: PriceCardSize.mm70x50, layout: PriceCardLayout.a4Grid);
-    final html = PricingPriceCardsDocument(batch: batch).renderHtml();
-    expect(batch.expandedCards, hasLength(3));
-    expect(html, contains('A4 portrait'));
-    expect(html, contains('card-grid'));
-    expect(html, contains('dir="rtl"'));
+  test('A4 layout expands copies for both card sizes and renders RTL grid', () {
+    for (final size in PriceCardSize.values) {
+      final batch = PriceCardBatch(
+        cards: [card],
+        copies: 3,
+        size: size,
+        layout: PriceCardLayout.a4Grid,
+      );
+      final html = PricingPriceCardsDocument(batch: batch).renderHtml();
+      expect(batch.expandedCards, hasLength(3));
+      expect(html, contains('A4 portrait'));
+      expect(html, contains('card-grid'));
+      expect(html, contains('dir="rtl"'));
+    }
   });
 
   test('missing barcode does not prevent rendering the price card', () {
