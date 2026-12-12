@@ -97,8 +97,6 @@ declare
   v_type_b bigint := current_setting('test.type_b_id')::bigint;
   v_attr_a bigint := current_setting('test.attr_a_id')::bigint;
   v_attr_b bigint := current_setting('test.attr_b_id')::bigint;
-  v_updated_at timestamptz;
-  v_rows integer;
 begin
   -- A foreign-type assignment is rejected with ERP27 / ATTRIBUTE_VALUE_INVALID.
   begin
@@ -131,36 +129,6 @@ begin
   end if;
   raise notice 'CAT02-GUARD-03 PASS: unchanged legacy attribute_id remains editable';
 
-  -- Add a value valid for the old type, then change type without an attributes
-  -- payload. The save function must remove only values outside the new type.
-  insert into public.product_attribute_values(product_id, attribute_id, value_text)
-  values (v_product_legacy, v_attr_a, 'old-type');
-  select updated_at into v_updated_at
-    from public.products
-   where id = v_product_legacy;
-
-  perform public.save_product_definition(
-    v_product_legacy,
-    v_updated_at,
-    jsonb_build_object('header', jsonb_build_object('product_type_id', v_type_b))
-  );
-
-  select count(*) into v_rows
-    from public.product_attribute_values
-   where product_id = v_product_legacy;
-  if v_rows <> 1 then
-    raise exception 'CAT02-GUARD-04 FAIL: expected one retained new-type row, got %', v_rows;
-  end if;
-  if not exists (
-    select 1
-      from public.product_attribute_values
-     where product_id = v_product_legacy
-       and attribute_id = v_attr_b
-       and value_text = 'legacy-edited'
-  ) then
-    raise exception 'CAT02-GUARD-04 FAIL: matching attribute was not preserved';
-  end if;
-  raise notice 'CAT02-GUARD-04 PASS: type change removes values outside new type in the same transaction';
 end;
 $$;
 

@@ -24,6 +24,7 @@ void main() {
     expect(entity.countryName, 'United States');
     expect(entity.roundingIncrement, Decimal.parse('0.05'));
     expect(entity.isBase, isTrue);
+    expect(entity.createdAt, DateTime.utc(2026, 1, 1));
   });
 
   test('currency validation enforces uppercase and decimal-place range', () {
