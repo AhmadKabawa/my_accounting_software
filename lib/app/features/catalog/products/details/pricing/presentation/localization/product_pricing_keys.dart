@@ -18,7 +18,7 @@ enum ProductPricingKeys implements AppKey {
   noPermission(ar: 'لا تملك صلاحية إدارة الأسعار؛ يمكنك الاطلاع فقط.', en: 'You can view prices but cannot manage them.'),
   noCostPermission(ar: 'لا تملك صلاحية عرض التكلفة.', en: 'You do not have permission to view costs.'),
   missingPrice(ar: 'بلا سعر', en: 'No price'),
-  notAvailable(ar: '—', en: '—'),
+  notAvailable(ar: 'غير متاح', en: 'Not available'),
   missingRate(ar: 'بلا سعر صرف', en: 'No exchange rate'),
   manual(ar: 'يدوي', en: 'Manual'),
   rule(ar: 'قاعدة', en: 'Rule'),
