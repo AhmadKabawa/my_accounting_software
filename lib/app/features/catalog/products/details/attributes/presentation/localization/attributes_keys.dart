@@ -11,7 +11,15 @@ enum ProductAttributesKeys implements AppKey {
   invalidDate(ar: 'أدخل تاريخاً صالحاً بصيغة سنة-شهر-يوم.', en: 'Enter a valid date in YYYY-MM-DD format.'),
   invalidJson(ar: 'أدخل قيمة JSON صحيحة.', en: 'Enter valid JSON. '),
   attributeCountFailed(ar: 'تعذر تحديد عدد قيم الخصائص التي ستتأثر. لم يتم تغيير النوع؛ أعد المحاولة.', en: 'Could not determine how many attribute values would be affected. The type was not changed; retry.'),
-  loadFailed(ar: 'تعذر تحميل الخصائص.', en: 'Could not load attributes.');
+  loadFailed(ar: 'تعذر تحميل الخصائص.', en: 'Could not load attributes.'),
+  chooseProductTypeFirst(
+    ar: 'اختر نوع المنتج أولاً لعرض خصائصه.',
+    en: 'Choose a product type first to view its attributes.',
+  ),
+  typeAttributesGroup(ar: 'خصائص النوع', en: 'Type attributes'),
+  extraAttributesGroup(ar: 'خصائص إضافية', en: 'Additional attributes'),
+  addAttribute(ar: 'إضافة خاصية', en: 'Add attribute'),
+  removeAttribute(ar: 'إزالة', en: 'Remove');
 
   const ProductAttributesKeys({required this.ar, required this.en});
   @override
