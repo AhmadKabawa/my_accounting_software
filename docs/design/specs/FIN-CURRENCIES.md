@@ -40,5 +40,5 @@
 
 ## غير متحقق
 - جسم `currencies_guard()` غير موثق في DATA_MODEL؛ لم يتم تغييره أو افتراض سلوكه.
-- لم تُطبّق Migration 08؛ يلزم تطبيقها والتحقق منها قبل الدمج.
+- Migration 08 `20261212213308` وMigration 12 (إضافة `currencies.created_at`) مطبّقتان على مشروع الاختبار `mgtkjmkaydqrugvhplci`. الإنتاج لم يُمس؛ REST/JWT وسلوك التطبيق لم يُتحقق منها.
 - لم تتم مطابقة `MoneyRounding` مع `round_currency` في قاعدة البيانات.

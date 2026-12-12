@@ -36,7 +36,7 @@
 | DEV-03 | 2026-11-30 | CAT-02: حفظ تعريف المنتج وإضافة ERP30 وبيانات seed T43 | `dev03_01_cat02_save_product_definition`, `dev03_02_cat02_seed_t43` | `public.save_product_definition`, `erp.sync_product_links`, `erp.jsonb_ids`, `error_codes.ERP30` | مطبَّق + مختبَر SQL — غير متحقَّق (لا REST/JWT) | §16 |
 | DEV-04 | 2026-12-02 | CAT-02/Backend: مصدر الباركود، usage views، مسارات الصور، ERP01، قرار Views التكلفة، وإنشاء مسودة W2 | `cat02_barcode_source_factory_internal`, `backend_requests_b35_b39_b51_b54_decisions`, `cat02_barcode_type_more_symbologies`, `b49_create_product_draft` | `barcodes.source`, `assign_internal_barcode`, `v_tag_usage`, `v_sport_usage`, `attach_product_image`, `attach_color_image`, `create_product_draft` | مطبَّق بنيوياً؛ اختبارات SQL لـcreate_product_draft؛ REST/JWT غير متحقق | §17 |
 | DEV-05 | 2026-12-02 | CAT-02: B-57 للحفظ الذري الكامل وB-60 لمنع ربط لون غير فعال | `b60_guard_new_inactive_color_component_links`, `b57_atomic_product_definition_full_save`, `b57_preserve_variant_option_identity_and_default`, `b57_report_applied_sections_and_safe_storage_cleanup`, `b57_include_all_sections_in_applied_response`, `b57_generate_internal_barcode_inside_atomic_save`, `b57_return_generated_internal_barcode_values` | `save_product_definition_full`, `guard_active_color_component`, `trg_guard_active_color_component` | مطبق + مختبر SQL؛ REST/JWT غير متحقق | §19 |
-| DEV-06 | 2026-12-12 | تبويب تسعير المنتج: قراءة الأسعار، تعميم/مسح السعر، ومعاينة التكلفة | `10_pricing_product_tab.sql` (pending) | `get_product_pricing`, `set_variants_price`, `clear_variants_price`, `preview_cost_change` | مكتوب كـ pending؛ لم يطبق ولم يختبر على قاعدة | §20 |
+| DEV-06 | 2026-12-12 | العملات والتسعير: country_id/created_at وأسعار الصرف والقوائم وتبويب التسعير والقواعد | migrations 08–12 | `currencies.country_id`, `currencies.created_at`, `finance_currency_update_guard`, `v_latest_approved_exchange_rates`, pricing RPCs | مطبّق على مشروع الاختبار فقط؛ REST/JWT والتطبيق غير متحققين | §21 |
 
 ---
 
@@ -415,13 +415,13 @@ tg: set_updated_at@Bu
 rls: on | read: true | write: perm[masterdata.manage]
 
 #### currencies
-cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8 [pending migration 08], decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
-fk: country_id→countries [pending migration 08]
+cols: id:i8*=ID, code:v(10)!, name:v(100)!, symbol:v(10), country_id:i8, created_at:ts!=now, decimal_places:i4!=2, is_base:b!=false, is_active:b!=true, rounding_increment:n(20,6)!=0, rounding_method:v(10)!='HALF_UP' +std
+fk: country_id→countries
 uq (code)
 ux: ux_currencies_single_base (is_base) WHERE is_base
-ix: ix_currencies_country_id (country_id) [pending migration 08]
+ix: ix_currencies_country_id (country_id)
 ck: currencies_decimal_places_check: (decimal_places >= 0) AND (decimal_places <= 8); currencies_rounding_increment_check: rounding_increment >= 0
-tg: audit=audit_row()@Aiud, finance_currency_update_guard()@Biu(code,is_base,is_active) [pending migration 08], set_updated_at@Bu
+tg: audit=audit_row()@Aiud, finance_currency_update_guard()@Biu(code,is_base,is_active), set_updated_at@Bu
 rls: on | read: true | write: perm[finance.manage]
 
 #### customer_addresses
@@ -1181,7 +1181,7 @@ from: gl_accounts, journal_entries, journal_entry_lines
 cols: financial_account_id:i8, name:v(150), type:v(10), branch_id:i8, currency_id:i8, currency_code:v(10), balance:n, total_in:n, total_out:n, last_transaction_date:ts, is_active:b
 from: currencies, financial_accounts, financial_transactions
 
-#### v_latest_approved_exchange_rates  [invoker, SELECT] [pending migration 08]
+#### v_latest_approved_exchange_rates  [invoker, SELECT]
 cols: id:i8, from_currency_id:i8, to_currency_id:i8, rate:n(20,8), rate_date:ts, source:v(50), note:t, is_approved:b, created_by:u, created_at:ts
 from: exchange_rates
 note: DISTINCT ON (from_currency_id,to_currency_id), latest rate_date/id among approved rows only.
@@ -1359,7 +1359,7 @@ from: currencies, price_lists, product_variants, variant_prices
 
 ---
 
-> **Pending migration 08:** `finance_currency_update_guard()` → trigger (blocks currency code/base-flag mutation, base deactivation, and deactivation while an active price list uses the currency).
+> **Migration 08 applied to the test project:** `finance_currency_update_guard()` is attached through its currency update trigger and protects immutable currency identity/base status and active price-list references. Production and REST/JWT verification are outside this record.
 
 ## 11) Storage وEdge Functions
 
@@ -1728,25 +1728,21 @@ Applied migrations: `20261210213950`, `20261210214022`, `20261210214047`, `20261
 - SQL rollback tests passed through `save_product_definition_full`, including create/save collision retry, blank-to-NULL, and privilege assertions; two parallel authenticated sessions allocated distinct sequence values. Test rows were deleted; the five pre-existing product rows were not modified.
 
 
-### S06 — عرض أسعار الصرف المعتمدة حسب الزوج (pending 2026-12-10)
+### S06 — عرض أسعار الصرف المعتمدة حسب الزوج (مطبّق على مشروع الاختبار 2026-12-12)
 
 - `public.v_latest_approved_exchange_rates` يعيد أحدث سجل معتمد لكل زوج مرتب `(from_currency_id, to_currency_id)` باستخدام `DISTINCT ON` وترتيب `rate_date DESC, id DESC`.
 - العرض `security_invoker=true` ويقرأ من `exchange_rates`؛ مُنح SELECT إلى authenticated.
-- Migration: `docs/backend/pending_migrations/08_finance_currency_country_and_latest_rates_view.sql`.
-- `currencies.country_id` مرجع اختياري إلى `countries(id)` مع فهرس عادي غير فريد؛ NULL صالح للعملات فوق الوطنية مثل EUR.
-- هذا التغيير موثق فقط ولم يُطبّق على أي قاعدة بيانات. يجب تطبيق Migration والتحقق من PostgREST schema cache قبل دمج PR.
-
-- `currencies` has a pending `finance_currency_update_guard()` trigger: code and is_base are immutable after insert; the base currency cannot be deactivated; deactivation is rejected while any active price list references it (SQLSTATE 23514). Existing `currencies_guard()` body remains unverified and is not modified.
-
-- **Pending migration 08 (not applied):** adds nullable non-unique `currencies.country_id`, its index and FK; adds `finance_currency_update_guard()`; creates `v_latest_approved_exchange_rates`. The current catalog extract does not verify these objects as deployed. Apply this migration before merging the finance UI branch; do not apply it to production as part of this coding task.
-
+- Migration 08 `20261212213308` مطبّقة على مشروع الاختبار؛ `currencies.country_id` مرجع اختياري إلى `countries(id)` مع فهرس عادي غير فريد `ix_currencies_country_id`.
+- `public.finance_currency_update_guard()` مربوط بمشغّل BEFORE UPDATE OF `code`, `is_base`, `is_active`، ويمنع تغيير هوية العملة/الأساسية، وإيقاف العملة الأساسية أو عملة تستخدمها قائمة أسعار فعالة (SQLSTATE 23514).
+- Migration 12 تضيف `currencies.created_at timestamptz NOT NULL DEFAULT now()`؛ أضيفت `NOTIFY pgrst, 'reload schema'` في ملفها المرجعي. العمود يُستخدم في فرز قائمة العملات.
+- الإنتاج لم يُمس؛ لم يُتحقق من REST/PostgREST أو JWT أو سلوك التطبيق.
 
 ## 20) PRICING — قوائم الأسعار الافتراضية وقواعد التسعير (2026-12-10)
 
 ### 20.1 القوائم الافتراضية
-- `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. لا يوجد فهرس فريد جزئي موثق في هذا النموذج حتى هذا التحديث.
+- `price_lists` أعمدتها الحالية: `id, name(100), code(50), currency_id, price_type, is_default, is_active`؛ `code` فريد؛ `currency_id` FK إلى `currencies`. Migration 09 أضافت الفهرس الفريد الجزئي `ux_price_lists_one_default` على `is_default WHERE is_default IS TRUE`.
 - الملف `pending_migrations/09_pricing_default_price_list.sql` يضيف `ux_price_lists_one_default` وRPC `public.set_default_price_list(bigint)` مع `SECURITY INVOKER` و`pricing.manage`. يفحص بيانات القوائم قبل إنشاء الفهرس ويتوقف إذا وجد أكثر من افتراضية. كما يضيف `erp.guard_price_list_update()` لمنع تغيير العملة بعد وجود `variant_prices` أو `price_rules`، ومنع تعيين قائمة غير فعّالة كافتراضية أو إيقاف الافتراضية؛ قيد العملة يرفع 23503.
-- **Migration معلّق:** يجب تطبيقه والتحقق من بيانات البيئة المستهدفة قبل الدمج؛ لم يُطبّق على الإنتاج أو أي قاعدة في هذه المهمة.
+- Migration `20261211230933` مطبّقة على مشروع الاختبار `mgtkjmkaydqrugvhplci`؛ الإنتاج لم يُمس.
 
 ### 20.2 قواعد التسعير
 - `price_rules` يحمل معرّفات نطاق nullable مستقلة: `product_type_id, category_id, brand_id, product_id`. لا يوجد عمود `scope_type` في المخطط الموثق؛ إذا احتوت قاعدة قديمة أكثر من FK نطاق، يجب عرضها كما هي وعدم إسقاط أي قيمة ضمن تعديل غير متعلق بالنطاق.
@@ -1770,9 +1766,9 @@ The following behavior was confirmed from the deployed function definitions and 
 This section records the confirmed function behavior supplied after direct Supabase verification; it does not claim that a migration or production write was performed by this change.
 
 
-## 20) DEV-06 — تبويب تسعير المنتج (2026-12-12، pending)
+## 20) DEV-06 — تبويب تسعير المنتج (2026-12-12؛ مطبّق على مشروع الاختبار)
 
-الملفات المعلقة: `pending_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. تُطبق بعد Migration 09 فقط؛ لم تُطبق على قاعدة البيانات.
+الملفات المرجعية: `pending_migrations/10_pricing_product_tab.sql` وملف الاختبارات المقابل. طُبّقت Migration 10 بعد 09 على مشروع الاختبار بالإصدار `20261211231811`.
 
 العقود الجديدة:
 - `public.get_product_pricing(p_product_id bigint, p_price_list_id bigint)` — صف لكل متغير؛ السعر اليدوي الحالي والمستقبلي، السعر الفعلي عبر `resolve_price`، والقاعدة الفائزة. يحول ERP15 إلى `NO_RATE` لكل متغير. أعمدة التكلفة والهامش NULL لمن لا يملك `costs.view`. كما أن `winning_rule_id/name` لا يظهران إلا لمن يملك `pricing.manage` أو `costs.view`؛ تبقى قيمة المصدر `RULE` متاحة دون كشف تفاصيل القاعدة.
@@ -1782,4 +1778,37 @@ This section records the confirmed function behavior supplied after direct Supab
 
 تبقى `set_model_price` و`set_model_cost` و`set_variant_cost` دون تعديل، لكنها ليست API التي تستخدمها طبقة تبويب المنتج الجديدة. إنشاء قاعدة بنطاق منتج واحد يتم عبر مسار CRUD الحالي مباشرةً على `price_rules.product_id`؛ لا حاجة إلى RPC جديدة.
 
-الحالة: كود SQL واختباراته ملفات pending فقط؛ لا دليل تطبيق أو اختبار JWT/REST فعلي حتى الآن.
+الحالة: Migration 10 و11 مطبّقتان على مشروع الاختبار بالإصدارات `20261211231811`, `20261212213351`, `20261212213411`. Migration 12 مطبّقة لإضافة `currencies.created_at`. لم يُتحقق من REST/JWT أو التطبيق، واختبارات SQL لم تُشغّل ضمن مهمة المزامنة.
+## 21) مزامنة migrations المالية وCAT-02 — 2026-12-12
+
+**النطاق:** حالة النشر المعروفة على مشروع الاختبار Supabase `mgtkjmkaydqrugvhplci` كما زوّد بها مالك المشروع. لا يدّعي هذا التحديث قراءة جديدة من `pg_catalog`. جميع التغييرات المذكورة تخص مشروع الاختبار؛ الإنتاج لم يُمس. لم يُتحقق من REST/PostgREST أو JWT أو سلوك التطبيق. اختبارات SQL لم تُشغّل ضمن مهمة المزامنة.
+
+### 21.1 currencies وexchange rates
+
+- `public.currencies.country_id bigint NULL` مرجع اختياري إلى `public.countries(id)`، مع الفهرس غير الفريد `ix_currencies_country_id`.
+- `public.currencies.created_at timestamptz NOT NULL DEFAULT now()` أضيفت عبر Migration 12؛ ملفها المرجعي يرسل `NOTIFY pgrst, 'reload schema'`.
+- `public.finance_currency_update_guard()` مربوط بمشغّل `BEFORE UPDATE OF code, is_base, is_active` على `public.currencies`. يمنع تغيير `code` و`is_base` بعد الإنشاء، وإيقاف العملة الأساسية، وإيقاف عملة تستخدمها قائمة أسعار فعالة؛ حالات المنع ترفع SQLSTATE `23514`.
+- `public.v_latest_approved_exchange_rates` عرض `security_invoker=true` يعيد أحدث سجل معتمد لكل زوج مرتب `(from_currency_id, to_currency_id)` بترتيب `rate_date DESC, id DESC`، مع صلاحية SELECT لـ`authenticated`.
+- Migration 08 `20261212213308` وMigration 12 (إضافة `created_at`) مطبّقتان على مشروع الاختبار.
+
+### 21.2 حماية نوع خاصية المنتج — Migration 04
+
+- Migration `20261212213318` طبّقت `erp.product_attribute_value_guard()` فقط لحماية إسناد الخاصية حسب نوع المنتج عند INSERT أو تغيير `attribute_id` أو `product_id`.
+- ملف 04 المرجعي لا يعيد تعريف `public.save_product_definition` ولا يتضمن DROP/GRANT/REVOKE لها؛ نسخة B-57 المطبّقة أحدث.
+- **تنظيف قيم الخصائص عند تغيير `products.product_type_id` غير مطبّق.**
+
+### 21.3 القوائم الافتراضية — Migration 09
+
+- `ux_price_lists_one_default` فهرس فريد جزئي يضمن قائمة افتراضية واحدة.
+- `erp.guard_price_list_update()` مع مشغّلي INSERT/UPDATE يمنع جعل قائمة غير فعالة افتراضية، وإيقاف الافتراضية، وتغيير العملة عند وجود أسعار/قواعد مرتبطة.
+- `public.set_default_price_list(bigint)` يتطلب `pricing.manage` ويبدّل القائمة الافتراضية ذرياً.
+- Migration `20261211230933` مطبّقة على مشروع الاختبار.
+
+### 21.4 دوال التسعير — Migrations 10 و11
+
+- `public.get_product_pricing(bigint,bigint)` يتطلب `catalog.manage` أو `pricing.manage` أو `costs.view`؛ تفاصيل التكلفة محجوبة دون `costs.view`، تفاصيل القاعدة متاحة مع `pricing.manage` أو `costs.view`، والكمية محجوبة دون `inventory.view`.
+- `public.set_variants_price(bigint[],bigint,numeric)` و`public.clear_variants_price(bigint[],bigint)` يتطلبان `pricing.manage`.
+- `public.preview_cost_change(bigint[],numeric)` يتطلب `costs.manage`، للمعاينة دون كتابة، و`p_new_cost` بالعملة الأساسية.
+- `public.get_product_rule_pricing(bigint,bigint)` يتطلب `catalog.manage` أو `pricing.manage` أو `costs.view` ويعرض السعر الناتج وحالات `NO_RULE` و`NO_COST` و`NO_RATE`.
+- `public.get_product_applicable_rules(bigint,bigint)` يتطلب `pricing.manage` أو `costs.view` ويعرض القواعد المنطبقة وترتيبها. صلاحية EXECUTE للدالتين مخصصة لـ`authenticated` و`service_role`، ومحجوبة عن `anon` و`public`.
+- Migration 10 `20261211231811`، وMigration 11 `20261212213351` مع إصلاح الإرجاع `20261212213411` مطبّقتان على مشروع الاختبار.
