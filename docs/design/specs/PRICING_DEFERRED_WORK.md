@@ -121,7 +121,7 @@ Market cost is a separate append-only observation retaining input amount/currenc
 
 **Critical application gate:** The repository does not contain the deployed source body of `public.resolve_price`, `erp.apply_purchase_cost`, or `public.set_variant_cost`. Migration 14 patches the live `resolve_price` definition by a guarded source substitution and aborts if the expected resolver call is absent; compare live `pg_get_functiondef` before applying. The timestamp trigger covers purchase posting and accounting correction without redefining those functions. The latest repository definition of `get_product_rule_pricing` is copied from Migration 11 with only the resolver call changed. `get_product_applicable_rules` remains metadata-only.
 
-**Not verified:** SQL rollback scripts have not been run; no live schema/JWT/REST test has been performed; no numeric market-cost price-preview RPC is included in this SQL proposal. The Flutter screen must show the market-cost area as unavailable until the new RPCs are deployed.
+**Not verified:** SQL rollback scripts have not been run; no live schema/JWT/REST test has been performed; no server-side numeric market-cost preview RPC is included. The Flutter confirmation shows an estimate calculated from the loaded rule/FX metadata and must not be treated as the final rounded price. The market-cost area remains unavailable until the read/write RPCs are deployed.
 
 ## Merge readiness checklist
 
