@@ -133,7 +133,31 @@ enum ProductPricingKeys implements AppKey {
   noMissingPriceVariants(ar: 'لا توجد متغيرات بلا سعر.', en: 'No variants without a price.'),
   missingCostTitle(ar: 'بلا تكلفة', en: 'No cost'),
   belowCostTitle(ar: 'أقل من التكلفة', en: 'Below cost'),
-  ruleDetails(ar: 'تفاصيل القاعدة', en: 'Rule details');
+  ruleDetails(ar: 'تفاصيل القاعدة', en: 'Rule details'),
+  priceCards(ar: 'طباعة كروت التسعير', en: 'Print price cards'),
+  priceCardsTitle(ar: 'إعداد كروت التسعير', en: 'Price card settings'),
+  priceCardsSelection(ar: 'المتغيرات', en: 'Variants'),
+  priceCardsAll(ar: 'الكل', en: 'All'),
+  priceCardsColor(ar: 'حسب اللون', en: 'By color'),
+  priceCardsSize(ar: 'حسب المقاس', en: 'By size'),
+  priceCardsManual(ar: 'تحديد يدوي', en: 'Manual selection'),
+  priceCardsScan(ar: 'بالمسح', en: 'Scan'),
+  priceCardsCopies(ar: 'عدد النسخ لكل متغير', en: 'Copies per variant'),
+  priceCardsSecondPrice(ar: 'إظهار سعر من قائمة ثانية', en: 'Include a second price list'),
+  priceCardsLayout(ar: 'تخطيط الطباعة', en: 'Print layout'),
+  priceCardsThermal(ar: 'كرت لكل صفحة حرارية', en: 'One card per thermal page'),
+  priceCardsA4(ar: 'شبكة ورقة A4', en: 'A4 grid'),
+  priceCardsPreview(ar: 'إجمالي الكروت', en: 'Total cards'),
+  priceCardsExcluded(ar: 'متغيرات مستبعدة', en: 'Excluded variants'),
+  priceCardsMissingBarcode(ar: 'بعض المتغيرات بلا باركود أساسي؛ ستطبع دون باركود.', en: 'Some variants have no primary barcode; they will print without one.'),
+  priceCardsMissingPrice(ar: 'لا يوجد سعر فعلي في القائمة المحددة.', en: 'No effective price in the selected list.'),
+  priceCardsMissingRate(ar: 'لا يوجد سعر صرف معتمد أو سعر فعلي لهذه القائمة.', en: 'No approved exchange rate or effective price for this list.'),
+  priceCardsDispatched(ar: 'تم إرسال الكروت إلى نافذة الطباعة.', en: 'Price cards were sent to the print dialog.'),
+  priceCardsFailed(ar: 'تعذرت طباعة كروت التسعير.', en: 'Could not print price cards.'),
+  priceCardsUnsupported(ar: 'الطباعة غير مدعومة بعد على هذه المنصة.', en: 'Printing is not supported on this platform yet.'),
+  priceCardsCardSize(ar: 'مقاس الكرت', en: 'Card size'),
+  priceCardsInvalidCopies(ar: 'أدخل اسم المنتج وعدد نسخ بين 1 و50.', en: 'Enter a product name and copies from 1 to 50.'),
+  priceCardsNoEligibleVariants(ar: 'اختر متغيراً واحداً على الأقل له سعر فعلي؛ الحد الإجمالي 500 كرت.', en: 'Select at least one priced variant; total cards cannot exceed 500.');
 
   const ProductPricingKeys({required this.ar, required this.en});
   @override final String ar;

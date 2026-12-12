@@ -6,6 +6,7 @@ import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -119,6 +120,14 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
           state: state,
           onPriceListChanged: context.read<ProductPricingCubit>().selectPriceList,
           onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
+          onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
+              ? () => PricingPriceCardsPrintAction.show(
+                    context,
+                    scope: widget.scope,
+                    state: state,
+                  )
+              : null,
+          priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         AppChipSelect<String>(
           multiple: false,
@@ -201,6 +210,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
       ],
     );
   }
+
 
   Widget _successBanner(ProductPricingState state) => switch (state.successMessage) {
     ProductPricingSuccess.pricesSaved => const InlineBanner(
