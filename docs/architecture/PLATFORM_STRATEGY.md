@@ -28,7 +28,7 @@
 | اختيار صورة | `ImagePickerPort` يعيد `PickedImage{name, mime, bytes}` | منتقي الصور | معرض الصور عند بناء الموبايل | حوار الملفات |
 | إفلات صورة | `FileDropTarget` داخل `core/platform/file_drop/` | مدعوم على Web | معطّل على الهاتف | مدعوم على Windows/macOS |
 | تنزيل أو مشاركة ملف | `FileSaver` | تنزيل المتصفح | ورقة المشاركة | حوار حفظ |
-| طباعة | `PrintService` | حوار المتصفح وPDF | مشاركة وPDF | طابعة النظام والحرارية |
+| طباعة | `PrintService` | HTML إلى حوار طباعة المتصفح (تنفيذ مكتوب، غير متحقق بصرياً) | لم ينفذ بعد | لم ينفذ بعد |
 | مسح باركود | `ScanService` | حقل نصي (ماسح USB يحاكي لوحة المفاتيح) | كاميرا | حقل نصي |
 | الاتصال بالشبكة | `NetworkInfo` (موجود) | موجود | موجود | موجود |
 | مهلة إرسال طلب HTTP | `RequestSendTimeoutCapability` (محقونة في `DioService`) | غير مدعومة | مدعومة | مدعومة |
@@ -53,10 +53,10 @@
 مسارات `go_router` بأسماء ثابتة، والحالة المهمة في المسار أو المعاملات لا في الذاكرة فقط، فيعمل: رابط مباشر على الويب، وإعادة فتح الشاشة على الموبايل، وسطح المكتب. لا تعتمد على `Navigator.pop` المباشر؛ استعمل `context.pop`/`go`.
 
 ### P7. الاعتماديات
-كل حزمة جديدة تُسجَّل **بالمنصات التي تدعمها** (R11 في خطة المكوّنات، AGENTS §2). حزمة لا تدعم الويب أو لا تدعم إحدى المنصات المستهدفة تُغلَّف بواجهة من P2 قبل استعمالها، ولا تُستورد مباشرة من ميزة. حزمتا `file_picker` و`desktop_drop` لا تُستوردان إلا من `core/platform/`؛ يفرض `platform_isolation_test` ذلك. يستخدم المشروع `desktop_drop: ^0.8.4` المتوافق مع Dart `^3.10.0` وإصدار Flutter في CI (`3.38.1`)؛ لا حاجة إلى إصدار 0.9.x الذي يتطلب SDK أحدث. الحالية: `connectivity_plus` و`flutter_secure_storage` و`hive_flutter` و`shared_preferences` و`dio` و`go_router` و`cached_network_image` (تُراجع منصاتها عند أول بناء، فلم تُتحقق هنا)، و`google_sign_in` (معطَّل في v1، قرار-65).
+كل حزمة جديدة تُسجَّل **بالمنصات التي تدعمها** (R11 في خطة المكوّنات، AGENTS §2). حزمة لا تدعم الويب أو لا تدعم إحدى المنصات المستهدفة تُغلَّف بواجهة من P2 قبل استعمالها، ولا تُستورد مباشرة من ميزة. حزمتا `file_picker` و`desktop_drop` لا تُستوردان إلا من `core/platform/`؛ يفرض `platform_isolation_test` ذلك. يستخدم المشروع `desktop_drop: ^0.8.4` المتوافق مع Dart `^3.10.0` وإصدار Flutter في CI (`3.38.1`)؛ لا حاجة إلى إصدار 0.9.x الذي يتطلب SDK أحدث. الحالية: `connectivity_plus` و`flutter_secure_storage` و`hive_flutter` و`shared_preferences` و`dio` و`go_router` و`cached_network_image` (تُراجع منصاتها عند أول بناء، فلم تُتحقق هنا)، و`google_sign_in` (معطَّل في v1، قرار-65). أضيفت `barcode: ^2.2.9` (Dart خالص؛ يدعم Android/iOS/Linux/macOS/Web/Windows) لتوليد SVG، وتُستعمل من Domain الخاص بالباركود فقط. أضيفت `web: ^1.1.0` (Web فقط) ولا يستوردها إلا `core/platform/print/adapters/web_print_service.dart`؛ اختيارها عبر conditional import، والافتراضي غير المدعوم على VM. لم تُختبر طابعة فعلية أو متصفحات غير Chrome/Edge أو مقاسات الملصقات؛ خط IBM Plex Sans Arabic غير مضمّن في مستند HTML.
 
 ### P8. الاختبارات لا تعتمد على متصفح
-اختبارات الوحدة وWidget تعمل على VM (`flutter test`). ما يحتاج منصة يُختبر بتنفيذ وهمي للواجهة. اختبار المنصة الفعلية (متصفح، جهاز) **يوسم صراحةً بما شُغّل وما لم يُشغَّل** (ARCHITECTURE_RULES §9).
+اختبارات الوحدة وWidget تعمل على VM (`flutter test`). ما يحتاج منصة يُختبر بتنفيذ وهمي للواجهة. اختبار المنصة الفعلية (متصفح، جهاز) **يوسم صراحةً بما شُغّل وما لم يُشغَّل** (ARCHITECTURE_RULES §9). طباعة v1 ترسل HTML إلى حوار المتصفح عبر iframe/Blob؛ لا يوجد محول PDF أو Android أو Windows أو حراري بعد. إضافة Android/Windows لاحقاً تحتاج اختياراً وقت التشغيل داخل `core/platform/print/adapters/` حسب القدرة، لا conditional import وحده.
 
 ## 3. ما يصعب تغييره لاحقاً (أُسِّس له الآن) وما يُؤجَّل
 
