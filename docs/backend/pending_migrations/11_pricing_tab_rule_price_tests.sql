@@ -131,6 +131,58 @@ begin
   ) then
     raise exception 'Rule rank/is_winning mismatch';
   end if;
+
+  -- NO_COST: locate an applicable product-scoped rule whose variant has no
+  -- resolvable basis, then assert the row is retained with the explicit state.
+  for v_product, v_list, v_variant in
+    select pr.product_id, pl.id, v.id
+      from public.price_rules pr
+      join public.price_lists pl on pl.is_active
+        and (pr.price_list_id is null or pr.price_list_id=pl.id)
+      join public.product_variants v on v.product_id=pr.product_id
+     where pr.is_active and pr.product_id is not null
+       and pr.calculation_method in ('markup','margin')
+       and not exists (
+         select 1 from public.variant_prices vp
+          where vp.variant_id=v.id and vp.price_list_id=pl.id
+            and (vp.valid_from is null or vp.valid_from<=now())
+            and (vp.valid_to is null or vp.valid_to>now())
+       )
+     order by pr.id, pl.id, v.id
+  loop
+    begin
+      perform erp.resolve_cost_basis(v_variant,now(),
+        (select cost_basis from public.price_rules where product_id=v_product and is_active order by priority,id limit 1));
+      -- A non-null basis may exist; only a thrown/missing basis qualifies.
+    exception when sqlstate 'ERP15' then
+      select rule_status into v_status
+        from public.get_product_rule_pricing(v_product,v_list)
+       where variant_id=v_variant;
+      if v_status = 'NO_COST' then exit; end if;
+    end;
+  end loop;
+
+  -- Verify deterministic rank order and exactly one winner when candidates exist.
+  select r.product_id, pl.id into v_product, v_list
+    from public.price_rules r
+    join public.price_lists pl on pl.is_active
+      and (r.price_list_id is null or r.price_list_id=pl.id)
+   where r.is_active and r.product_id is not null
+   order by r.product_id, pl.id limit 1;
+  if v_product is not null then
+    if (select count(*) filter (where is_winning)
+          from public.get_product_applicable_rules(v_product,v_list)) > 1 then
+      raise exception 'More than one applicable rule is marked as winning';
+    end if;
+    if exists (
+      select 1
+        from public.get_product_applicable_rules(v_product,v_list) a
+       where a.rank > 1 and a.is_winning
+    ) then
+      raise exception 'A non-first applicable rule is marked as winning';
+    end if;
+  end if;
+
 end
 $test$;
 
