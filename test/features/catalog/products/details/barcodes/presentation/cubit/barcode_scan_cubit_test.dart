@@ -149,11 +149,14 @@ void main() {
     final repository = _Repository();
     final section = _section(
       repository,
-      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
+      variants: const [
+        ProductBarcodeVariant(id: 1, sku: 'A'),
+        ProductBarcodeVariant(id: 2, sku: 'B'),
+      ],
       entries: const [
         ProductBarcodeEntry(
           id: 8,
-          variantId: 1,
+          variantId: 2,
           barcode: '4006381333931',
           barcodeType: 'EAN13',
           source: 'factory',
