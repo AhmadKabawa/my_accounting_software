@@ -18,7 +18,7 @@ final class WebPrintService implements PrintService {
   Future<PrintResult> print(PrintJob job) async {
     final format = negotiateFormat(job.document, capabilities);
     if (format == null) {
-      return PrintUnsupported(
+      return const PrintUnsupported(
         'The document has no format supported by the browser adapter.',
       );
     }
@@ -30,9 +30,9 @@ final class WebPrintService implements PrintService {
           'The selected format did not produce HTML content.',
         );
       }
-
+      final html = _repeatHtmlBody(payload.html, job.copies);
       final blob = web.Blob(
-        [payload.html.toJS].toJS,
+        [html.toJS].toJS,
         web.BlobPropertyBag(type: 'text/html;charset=utf-8'),
       );
       final objectUrl = web.URL.createObjectURL(blob);
@@ -53,24 +53,47 @@ final class WebPrintService implements PrintService {
         web.URL.revokeObjectURL(objectUrl);
       }
 
-      Timer(const Duration(minutes: 2), cleanup);
-      frame.onLoad.listen((_) {
-        try {
-          frame.contentWindow?.print();
-          if (!completer.isCompleted) {
-            completer.complete(const PrintDispatched());
-          }
-        } catch (error) {
-          cleanup();
-          if (!completer.isCompleted) {
-            completer.complete(PrintFailed(error));
-          }
+      Timer(const Duration(minutes: 2), () {
+        cleanup();
+        if (!completer.isCompleted) {
+          completer.complete(
+            PrintFailed(TimeoutException('Browser print frame did not load.')),
+          );
         }
       });
+      frame.addEventListener(
+        'load',
+        ((web.Event event) {
+          try {
+            frame.contentWindow?.print();
+            if (!completer.isCompleted) {
+              completer.complete(const PrintDispatched());
+            }
+          } catch (error) {
+            cleanup();
+            if (!completer.isCompleted) {
+              completer.complete(PrintFailed(error));
+            }
+          }
+        }).toJS,
+      );
       web.document.body?.append(frame);
       return completer.future;
     } catch (error) {
       return PrintFailed(error);
     }
+  }
+
+  String _repeatHtmlBody(String html, int copies) {
+    if (copies == 1) return html;
+    final bodyOpen = RegExp(r'<body[^>]*>', caseSensitive: false).firstMatch(html);
+    final bodyClose = RegExp(r'</body>', caseSensitive: false).firstMatch(html);
+    if (bodyOpen == null || bodyClose == null) return html;
+    final body = html.substring(bodyOpen.end, bodyClose.start);
+    return html.replaceRange(
+      bodyClose.start,
+      bodyClose.start,
+      List<String>.filled(copies - 1, body).join(),
+    );
   }
 }
