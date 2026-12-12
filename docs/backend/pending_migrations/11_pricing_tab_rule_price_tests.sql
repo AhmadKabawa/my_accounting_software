@@ -249,6 +249,28 @@ begin
   if not v_denied then
     raise exception 'Unauthorised user was allowed to read rule pricing';
   end if;
+
+  v_denied := false;
+  begin
+    perform * from public.get_product_applicable_rules(v_product,v_list);
+  exception
+    when sqlstate 'ERP16' then v_denied := true;
+    when insufficient_privilege then v_denied := true;
+  end;
+  if not v_denied then
+    raise exception 'Unauthorised user was allowed to read applicable rules';
+  end if;
+
+  v_denied := false;
+  begin
+    perform * from public.get_product_pricing(v_product,v_list);
+  exception
+    when sqlstate 'ERP16' then v_denied := true;
+    when insufficient_privilege then v_denied := true;
+  end;
+  if not v_denied then
+    raise exception 'Unauthorised user was allowed to read product pricing';
+  end if;
 end
 $permission_test$;
 reset role;
