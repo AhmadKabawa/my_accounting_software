@@ -596,6 +596,12 @@ class ProductDetailsScope {
   final ProductDraftRegistry registry;
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
+
+  /// Read-only replay access for lazily opened sections.
+  T? Function<T extends ProductPreviewSlice>()? latestPreview;
+
+  T? latestPreviewSlice<T extends ProductPreviewSlice>() =>
+      latestPreview?.call<T>();
   ValueChanged<ProductDetailsLocation>? onNavigate;
   Future<void> Function()? onSave;
   VoidCallback? onDraftChanged;
