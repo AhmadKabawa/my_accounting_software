@@ -152,10 +152,22 @@ class ProductPricingVariantCells {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       identity(context, row),
-      effectivePrice(context, row, list),
-      rulePrice(context, rule, list),
-      difference(context, row, rule, list),
+      labelledValue(context, ProductPricingKeys.price, effectivePrice(context, row, list)),
+      labelledValue(context, ProductPricingKeys.rulePrice, rulePrice(context, rule, list)),
+      labelledValue(context, ProductPricingKeys.ruleDifference, difference(context, row, rule, list)),
       if (canViewCosts) costSummary(context, row),
+    ],
+  );
+
+  Widget labelledValue(
+    BuildContext context,
+    ProductPricingKeys label,
+    Widget value,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppText(label, type: AppTextType.labelSmall),
+      value,
     ],
   );
 
