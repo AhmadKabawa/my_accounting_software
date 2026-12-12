@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_print_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_section_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
 
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
@@ -94,9 +90,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
       for (final entry in widget.section.entries)
         if (entry.variantId == variant.id) entry.barcode,
     ];
-    return searchParts.any(
-      (part) => part.toLowerCase().contains(query),
-    );
+    return searchParts.any((part) => part.toLowerCase().contains(query));
   }
 
   @override
@@ -115,58 +109,18 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.scanBarBuilder != null)
-          widget.scanBarBuilder!(_showFoundBarcode),
-        if (widget.hasUnsavedVariants) ...[
-          const InlineBanner(
-            messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
-            variant: InlineBannerVariant.warning,
-          ),
-          SizedBox(height: context.ui.spacing.xs),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppButton(
-              ProductPublishKeys.saveNow,
-              isLoading: widget.isSaving,
-              onPressed: widget.isSaving || widget.onSave == null
-                  ? null
-                  : () => widget.onSave!(),
-            ),
-          ),
-        ],
-        BarcodePrintButton(
+        BarcodeSectionActions(
           section: section,
           productName: widget.productName,
+          scanBarBuilder: widget.scanBarBuilder,
+          onFoundBarcode: _showFoundBarcode,
           hasUnsavedVariants: widget.hasUnsavedVariants,
+          isSaving: widget.isSaving,
+          onSave: widget.onSave,
+          readOnly: widget.readOnly,
+          bulkRequestedCount: widget.bulkRequestedCount,
+          onGenerateInternalForEmpty: widget.onGenerateInternalForEmpty,
         ),
-        if (!widget.readOnly) ...[
-          SizedBox(height: context.ui.spacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppButton(
-              ProductBarcodesKeys.generateInternalForEmptyVariants,
-              variant: AppButtonVariant.secondary,
-              onPressed: activeVariants.isEmpty
-                  ? null
-                  : widget.onGenerateInternalForEmpty,
-            ),
-          ),
-        ],
-        if (widget.bulkRequestedCount != null)
-          Padding(
-            padding: EdgeInsets.only(top: context.ui.spacing.xs),
-            child: AppText.raw(
-              widget.bulkRequestedCount == 0
-                  ? ProductBarcodesKeys.bulkNoEmptyVariants.tr(context: context)
-                  : ProductBarcodesKeys.bulkInternalRequested.tr(
-                      context: context,
-                      namedArgs: {
-                        'count': widget.bulkRequestedCount.toString(),
-                      },
-                    ),
-              type: AppTextType.bodySmall,
-            ),
-          ),
         if (matrixAvailable) ...[
           SizedBox(height: context.ui.spacing.sm),
           AppChipSelect<bool>(
@@ -197,34 +151,34 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           ),
           SizedBox(height: context.ui.spacing.md),
           BarcodeAdvancedPanel(
-          section: section,
-          advancedVariantId: widget.advancedVariantId,
-          readOnly: widget.readOnly,
-          barcodeTypes: widget.barcodeTypes,
-          controllerFor: widget.controllerFor,
-          barcodeTypeFor: widget.barcodeTypeFor,
-          isManualType: widget.isManualType,
-          onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
-          onBarcodeChanged: widget.onBarcodeChanged,
-          onAddFactory: widget.onAddFactory,
-          onGenerateInternal: widget.onGenerateInternal,
-          errorsByVariant: widget.errorsByVariant,
-          onAdvancedVariantChanged: widget.onAdvancedVariantChanged,
-        ),
+            section: section,
+            advancedVariantId: widget.advancedVariantId,
+            readOnly: widget.readOnly,
+            barcodeTypes: widget.barcodeTypes,
+            controllerFor: widget.controllerFor,
+            barcodeTypeFor: widget.barcodeTypeFor,
+            isManualType: widget.isManualType,
+            onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+            onBarcodeChanged: widget.onBarcodeChanged,
+            onAddFactory: widget.onAddFactory,
+            onGenerateInternal: widget.onGenerateInternal,
+            errorsByVariant: widget.errorsByVariant,
+            onAdvancedVariantChanged: widget.onAdvancedVariantChanged,
+          ),
           BarcodeVariantCards(
-          section: section,
-          variants: inactiveVariants,
-          readOnly: true,
-          barcodeTypes: widget.barcodeTypes,
-          controllerFor: widget.controllerFor,
-          barcodeTypeFor: widget.barcodeTypeFor,
-          isManualType: widget.isManualType,
-          onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
-          onBarcodeChanged: widget.onBarcodeChanged,
-          onAddFactory: widget.onAddFactory,
-          onGenerateInternal: widget.onGenerateInternal,
-          errorsByVariant: widget.errorsByVariant,
-        ),
+            section: section,
+            variants: inactiveVariants,
+            readOnly: true,
+            barcodeTypes: widget.barcodeTypes,
+            controllerFor: widget.controllerFor,
+            barcodeTypeFor: widget.barcodeTypeFor,
+            isManualType: widget.isManualType,
+            onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+            onBarcodeChanged: widget.onBarcodeChanged,
+            onAddFactory: widget.onAddFactory,
+            onGenerateInternal: widget.onGenerateInternal,
+            errorsByVariant: widget.errorsByVariant,
+          ),
         ] else ...[
           SizedBox(height: context.ui.spacing.sm),
           AppTextField(
@@ -236,22 +190,21 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             const AppText(ProductBarcodesKeys.noSearchResults)
           else
             BarcodeVariantCards(
-            section: section,
-            variants: listVariants,
-            readOnly: widget.readOnly,
-            barcodeTypes: widget.barcodeTypes,
-            controllerFor: widget.controllerFor,
-            barcodeTypeFor: widget.barcodeTypeFor,
-            isManualType: widget.isManualType,
-            onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
-            onBarcodeChanged: widget.onBarcodeChanged,
-            onAddFactory: widget.onAddFactory,
-            onGenerateInternal: widget.onGenerateInternal,
-            errorsByVariant: widget.errorsByVariant,
-          ),
+              section: section,
+              variants: listVariants,
+              readOnly: widget.readOnly,
+              barcodeTypes: widget.barcodeTypes,
+              controllerFor: widget.controllerFor,
+              barcodeTypeFor: widget.barcodeTypeFor,
+              isManualType: widget.isManualType,
+              onBarcodeTypeChanged: widget.onBarcodeTypeChanged,
+              onBarcodeChanged: widget.onBarcodeChanged,
+              onAddFactory: widget.onAddFactory,
+              onGenerateInternal: widget.onGenerateInternal,
+              errorsByVariant: widget.errorsByVariant,
+            ),
         ],
       ],
     );
   }
-
 }
