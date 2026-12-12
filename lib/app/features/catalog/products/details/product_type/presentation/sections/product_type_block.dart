@@ -80,13 +80,6 @@ class _ProductTypeBlockState extends State<ProductTypeBlock> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const AppText(
-        ProductBasicKeys.productTypeLabel,
-        type: AppTextType.titleSmall,
-      ),
-      SizedBox(height: context.ui.spacing.xs),
-      const AppText(ProductBasicKeys.productTypeDescription),
-      SizedBox(height: context.ui.spacing.md),
       LookupSinglePickerField(
         spec: LookupFieldSpecs.productType,
         cubit: _types,
