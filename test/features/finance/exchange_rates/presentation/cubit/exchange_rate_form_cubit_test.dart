@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/entity/exchange_rate_draft.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/domain/failures/exchange_rate_failure_keys.dart';
