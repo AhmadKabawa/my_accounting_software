@@ -36,7 +36,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     'CODE39',
     'ITF14',
   ];
-  ProductBarcodesSection? _section;\n  BarcodeScanCubit? _scanCubit;
+  ProductBarcodesSection? _section;
+  BarcodeScanCubit? _scanCubit;
   final Map<int, TextEditingController> _factoryControllers = {};
   final Map<int, String> _manualBarcodeTypes = {};
   final Map<int, AppKey> _errorsByVariant = {};
@@ -61,7 +62,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           ),
         )
         as ProductBarcodesSection;
-    _scanCubit = sl<BarcodeScanCubit>(param1: _section!, param2: scope.canManage && !scope.readOnly);\n    _section!.addListener(_onBarcodeSectionChanged);
+    _scanCubit = sl<BarcodeScanCubit>(param1: _section!, param2: scope.canManage && !scope.readOnly);
+    _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
     unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
@@ -200,7 +202,9 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         final scope = widget.scope!;
         return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
-            section: section,\n            scanCubit: _scanCubit,\n            scanService: sl(),
+            section: section,
+            scanCubit: _scanCubit,
+            scanService: sl(),
             readOnly: scope.readOnly || !scope.canManage,
             hasUnsavedVariants: _hasUnsavedVariantChanges ||
                 _variantsAreDirty(scope),
@@ -237,7 +241,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
   @override
   void dispose() {
-    _scanCubit?.close();\n    _section?.markInvalidFactoryDraft(false);
+    _scanCubit?.close();
+    _section?.markInvalidFactoryDraft(false);
     _errorsByVariant.clear();
     _section?.removeListener(_onBarcodeSectionChanged);
     _eventsSubscription?.cancel();
