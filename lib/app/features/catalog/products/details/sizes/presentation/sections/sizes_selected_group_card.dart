@@ -88,6 +88,7 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
                   type: AppTextType.bodySmall,
                 ),
               ),
+              SizedBox(height: context.ui.spacing.xs),
             CheckboxListTile(
               value: widget.state.selectedGroupIds.contains(widget.group.id),
               onChanged:
@@ -104,7 +105,8 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
               subtitle: AppText.raw(widget.group.code, type: AppTextType.codeMono),
               controlAffinity: ListTileControlAffinity.leading,
             ),
-            if (widget.state.selectedGroupIds.contains(widget.group.id))
+            if (widget.state.selectedGroupIds.contains(widget.group.id)) ...[
+              SizedBox(height: context.ui.spacing.sm),
               LookupPickerField(
                 spec: LookupFieldSpecs.size,
                 cubit: _lookup,
@@ -124,6 +126,7 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
                   }
                 },
               ),
+            ],
           ],
         ),
       ),
