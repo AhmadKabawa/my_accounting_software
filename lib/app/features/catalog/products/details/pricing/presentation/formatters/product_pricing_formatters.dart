@@ -9,6 +9,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
+enum RulePriceComparison { manualHigher, manualLower, matches, unavailable }
+
 class ProductPricingFormatters {
   static const int minimumModelPriceSamples = 2;
   static final Decimal percentageBase = Decimal.fromInt(100);
@@ -72,6 +74,52 @@ class ProductPricingFormatters {
     } catch (_) {
       return amount;
     }
+  }
+
+  /// Formats percentage values consistently for RTL layouts and keeps the
+  /// numeric run isolated in LTR with one decimal place.
+  static String formatMargin(String? value) {
+    final parsed = value == null ? null : tryDecimal(value);
+    if (parsed == null) return '—';
+    return '\u2066${parsed.toStringAsFixed(1)}%\u2069';
+  }
+
+  static RulePriceComparison compareManualToRule(String? manual, String? rule) {
+    final manualValue = manual == null ? null : tryDecimal(manual);
+    final ruleValue = rule == null ? null : tryDecimal(rule);
+    if (manualValue == null || ruleValue == null) return RulePriceComparison.unavailable;
+    final comparison = manualValue.compareTo(ruleValue);
+    if (comparison > 0) return RulePriceComparison.manualHigher;
+    if (comparison < 0) return RulePriceComparison.manualLower;
+    return RulePriceComparison.matches;
+  }
+
+  static String formatRuleDifference(
+    BuildContext context,
+    String? manual,
+    String? rule,
+    ProductPricingPriceList list,
+    int? decimalPlaces,
+    String? roundingMethodCode,
+    String? roundingIncrement,
+  ) {
+    final manualValue = manual == null ? null : tryDecimal(manual);
+    final ruleValue = rule == null ? null : tryDecimal(rule);
+    if (manualValue == null || ruleValue == null || ruleValue == Decimal.zero) {
+      return ProductPricingKeys.notAvailable.tr(context: context);
+    }
+    final difference = manualValue - ruleValue;
+    final percentage = difference * percentageBase / ruleValue;
+    final amount = formatPrice(
+      context,
+      difference.abs().toString(),
+      list,
+      decimalPlaces,
+      roundingMethodCode,
+      roundingIncrement,
+    );
+    final sign = difference > Decimal.zero ? '+' : difference < Decimal.zero ? '−' : '';
+    return '\u2066$sign$amount (${percentage.toStringAsFixed(1)}%)\u2069';
   }
 
   static bool wouldBeBelowCost(
