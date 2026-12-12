@@ -27,6 +27,7 @@ void main() {
               ),
             ],
             label: ProductTypesKeys.gender,
+            enabled: true,
             selected: const [7],
             clearable: true,
             onSelectionChanged: (_) {},

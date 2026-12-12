@@ -51,7 +51,6 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
     );
 
     Widget requiredControl(ProductTypeCareInstructionLink item) {
-      final id = item.careInstruction.id;
       final busy = section.processingKeys.isNotEmpty;
       if (!canManage) {
         return item.isRequired

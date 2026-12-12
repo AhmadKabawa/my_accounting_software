@@ -291,7 +291,7 @@ void main() {
   });
 
   test('bulk care-instruction removal sends one repository mutation', () async {
-    links.careInstructionLinks = [
+    links.careInstructionLinks.addAll([
       ProductTypeCareInstructionLink(
         careInstruction: _careInstruction(21),
         isRequired: false,
@@ -302,7 +302,7 @@ void main() {
         isRequired: false,
         sortOrder: 2,
       ),
-    ];
+    ]);
     await cubit.load(9);
 
     await cubit.removeCareInstructions({21, 22});
