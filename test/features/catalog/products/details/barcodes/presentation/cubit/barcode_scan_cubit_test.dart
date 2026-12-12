@@ -11,7 +11,8 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 
 class _Repository implements ProductBarcodesRepository {
-  Either<Failure, BarcodeOwner?> ownerResult = const Right(null);\n  ProductBarcodesData loadData = const ProductBarcodesData(variants: [], entries: []);
+  Either<Failure, BarcodeOwner?> ownerResult = const Right(null);
+  ProductBarcodesData loadData = const ProductBarcodesData(variants: [], entries: []);
   Completer<Either<Failure, BarcodeOwner?>>? completer;
   int lookups = 0;
 
