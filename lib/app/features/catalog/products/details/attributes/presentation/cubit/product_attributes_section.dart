@@ -149,6 +149,7 @@ class ProductAttributesSection extends ChangeNotifier
     if (typeId <= 0) {
       _manualExtraIds.clear();
       _removedAttributeIds.clear();
+      _baselineDefinitions = const [];
       loading = false;
       definitions = const [];
       availableAttributes = const [];
