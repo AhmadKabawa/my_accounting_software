@@ -20,6 +20,12 @@ class _FailingProductPricingRemoteDataSource
   ) async => ApiFailure(exception);
 
   @override
+  Future<ApiResult<List<ProductRulePricingModel>>> getProductRulePricing(int productId, int priceListId) async => ApiFailure(exception);
+
+  @override
+  Future<ApiResult<List<ProductApplicableRuleModel>>> getProductApplicableRules(int productId, int priceListId) async => ApiFailure(exception);
+
+  @override
   Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(
     List<int> ids,
     int priceListId,
