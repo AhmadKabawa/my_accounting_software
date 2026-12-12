@@ -15,9 +15,8 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 part 'pricing_price_cards_dialog_state.dart';
 
 class PriceCardsRequest {
-  const PriceCardsRequest({required this.batch, required this.productName});
+  const PriceCardsRequest({required this.batch});
   final PriceCardBatch batch;
-  final String productName;
 }
 
 class PricingPriceCardsDialog extends StatefulWidget {
@@ -39,12 +38,12 @@ class PricingPriceCardsDialog extends StatefulWidget {
     required this.thermalLabel,
     required this.a4Label,
     required this.previewLabel,
-    required this.confirmLabel,
-    required this.cancelLabel,
     required this.excludedLabel,
     required this.missingBarcodeLabel,
     required this.priceMissingLabel,
     required this.rateMissingLabel,
+    required this.invalidCopiesLabel,
+    required this.noEligibleVariantsLabel,
   });
 
   final ProductPricingState state;
@@ -53,8 +52,9 @@ class PricingPriceCardsDialog extends StatefulWidget {
   final AppKey titleKey;
   final String selectionLabel, colorLabel, sizeLabel, manualLabel, scanLabel;
   final String copiesLabel, secondPriceLabel, sizeLabelText, layoutLabel;
-  final String thermalLabel, a4Label, previewLabel, confirmLabel, cancelLabel;
+  final String thermalLabel, a4Label, previewLabel;
   final String excludedLabel, missingBarcodeLabel, priceMissingLabel, rateMissingLabel;
+  final String invalidCopiesLabel, noEligibleVariantsLabel;
 
   @override
   State<PricingPriceCardsDialog> createState() => _PricingPriceCardsDialogState();
@@ -107,7 +107,6 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
       return;
     }
     Navigator.of(context).pop(PriceCardsRequest(
-      productName: _productName,
       batch: PriceCardBatch(cards: cards, copies: copies, size: _cardSize, layout: _layout)..validate(),
     ));
   }
@@ -175,6 +174,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
               ],
               onChanged: (value) => setState(() => _secondList = value),
             ),
+          AppText.raw(widget.sizeLabelText),
           DropdownButton<PriceCardSize>(
             isExpanded: true,
             value: _cardSize,
@@ -184,6 +184,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
             ],
             onChanged: (value) => setState(() => _cardSize = value ?? _cardSize),
           ),
+          AppText.raw(widget.layoutLabel),
           DropdownButton<PriceCardLayout>(
             isExpanded: true,
             value: _layout,
