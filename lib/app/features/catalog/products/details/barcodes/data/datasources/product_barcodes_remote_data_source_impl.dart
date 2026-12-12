@@ -112,4 +112,81 @@ class ProductBarcodesRemoteDataSourceImpl
       ),
     );
   }
+  @override
+  Future<ApiResult<BarcodeOwner?>> findOwner(String barcode) async {
+    final normalized = barcode.trim();
+    if (normalized.isEmpty) return const ApiSuccess(null);
+
+    final barcodeResult = await _rows(
+      ProductBarcodeEndpoints.barcodes,
+      {
+        'select': 'id,variant_id,is_active,source',
+        'barcode': 'eq.$normalized',
+        'limit': '1',
+      },
+    );
+    final barcodeFailure =
+        _failure<BarcodeOwner?, List<Map<String, dynamic>>>(barcodeResult);
+    if (barcodeFailure != null) return barcodeFailure;
+
+    final barcodeRows =
+        (barcodeResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+    if (barcodeRows.isEmpty) return const ApiSuccess(null);
+
+    final barcodeRow = barcodeRows.first;
+    final barcodeId = _asInt(barcodeRow['id']);
+    final variantId = _asInt(barcodeRow['variant_id']);
+    if (barcodeId == null || variantId == null) {
+      return const ApiSuccess(null);
+    }
+
+    final viewResult = await _rows(
+      ProductBarcodeEndpoints.variants,
+      {
+        'select': 'variant_id,product_id,sku',
+        'variant_id': 'eq.$variantId',
+        'limit': '1',
+      },
+    );
+    Map<String, dynamic>? variantRow;
+    if (viewResult case ApiSuccess<List<Map<String, dynamic>>>(
+      :final data,
+    )) {
+      if (data.isNotEmpty && _asInt(data.first['product_id']) != null) {
+        variantRow = data.first;
+      }
+    }
+
+    // Some deployments expose variant_id and sku but omit product_id in view.
+    if (variantRow == null) {
+      final baseResult = await _rows(
+        ProductBarcodeEndpoints.productVariants,
+        {
+          'select': 'id,product_id,sku',
+          'id': 'eq.$variantId',
+          'limit': '1',
+        },
+      );
+      final baseFailure =
+          _failure<BarcodeOwner?, List<Map<String, dynamic>>>(baseResult);
+      if (baseFailure != null) return baseFailure;
+      final rows =
+          (baseResult as ApiSuccess<List<Map<String, dynamic>>>).data;
+      if (rows.isEmpty) return const ApiSuccess(null);
+      variantRow = rows.first;
+    }
+
+    final productId = _asInt(variantRow['product_id']);
+    if (productId == null) return const ApiSuccess(null);
+    return ApiSuccess(
+      BarcodeOwner(
+        barcodeId: barcodeId,
+        variantId: variantId,
+        productId: productId,
+        sku: '${variantRow['sku'] ?? ''}',
+        isActive: barcodeRow['is_active'] == true,
+      ),
+    );
+  }
+
 }
