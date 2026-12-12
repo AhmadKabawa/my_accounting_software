@@ -24,11 +24,11 @@ void main() {
       body: ProductTypeLinkSection(
         titleKey: ProductTypesKeys.attributes,
         countLabelKey: ProductTypesKeys.attributesCount,
-        count: hasLinks ? 1 : 0,
+        rows: hasLinks ? const ['linked'] : const <String>[],
+        listBuilder: (_) => const AppText.raw('linked rows'),
         sectionState: section,
         optionState: options,
         canManage: canManage,
-        hasLinks: hasLinks,
         hasAvailableOptions: hasOptions,
         noOptionsTitleKey: ProductTypesKeys.noAttributesDefined,
         noOptionsDescriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
@@ -36,7 +36,6 @@ void main() {
         noLinksDescriptionKey: ProductTypesKeys.noAttributesDescription,
         picker: const AppText.raw('picker slot'),
         manageAction: const AppText.raw('manage slot'),
-        links: const AppText.raw('linked rows'),
       ),
     ),
   );

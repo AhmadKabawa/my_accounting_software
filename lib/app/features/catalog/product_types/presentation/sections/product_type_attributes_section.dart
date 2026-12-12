@@ -180,11 +180,9 @@ class ProductTypeAttributesSection extends StatelessWidget {
     return ProductTypeLinkSection(
       titleKey: ProductTypesKeys.attributes,
       countLabelKey: ProductTypesKeys.attributesCount,
-      count: links.length,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
-      hasLinks: links.isNotEmpty,
       hasAvailableOptions: options.isNotEmpty,
       noOptionsTitleKey: ProductTypesKeys.noAttributesDefined,
       noOptionsDescriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
@@ -207,7 +205,8 @@ class ProductTypeAttributesSection extends StatelessWidget {
           }
         },
       ),
-      links: context.ui.grid.widget(
+      rows: links,
+      listBuilder: (_) => context.ui.grid.widget(
         mobile: (_) => cards,
         tablet: (_) => table,
         desktop: (_) => table,

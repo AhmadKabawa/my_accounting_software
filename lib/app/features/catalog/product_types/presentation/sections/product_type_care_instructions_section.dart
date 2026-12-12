@@ -182,11 +182,9 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
     return ProductTypeLinkSection(
       titleKey: ProductTypesKeys.careInstructions,
       countLabelKey: ProductTypesKeys.careInstructionsCount,
-      count: links.length,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
-      hasLinks: links.isNotEmpty,
       hasAvailableOptions: options.isNotEmpty,
       noOptionsTitleKey: ProductTypesKeys.noCareInstructionOptions,
       noOptionsDescriptionKey: ProductTypesKeys.noCareInstructionOptionsDescription,
@@ -200,7 +198,8 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         onSelectedMany: cubit.addCareInstructions,
       ),
       manageAction: ProductTypeCareInstructionsManageButton(cubit: cubit),
-      links: context.ui.grid.widget(
+      rows: links,
+      listBuilder: (_) => context.ui.grid.widget(
         mobile: (_) => cards,
         tablet: (_) => table,
         desktop: (_) => table,

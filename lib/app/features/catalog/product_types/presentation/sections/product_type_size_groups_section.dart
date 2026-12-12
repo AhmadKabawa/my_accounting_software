@@ -111,11 +111,9 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
     return ProductTypeLinkSection(
       titleKey: ProductTypesKeys.sizeGroups,
       countLabelKey: ProductTypesKeys.sizeGroupsCount,
-      count: links.length,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
-      hasLinks: links.isNotEmpty,
       hasAvailableOptions: options.isNotEmpty,
       noOptionsTitleKey: ProductTypesKeys.noSizeGroupOptions,
       noOptionsDescriptionKey: ProductTypesKeys.noSizeGroupOptionsDescription,
@@ -127,7 +125,8 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
         options: options,
       ),
       manageAction: manage,
-      links: context.ui.grid.widget(
+      rows: links,
+      listBuilder: (_) => context.ui.grid.widget(
         mobile: (_) => cards,
         tablet: (_) => table,
         desktop: (_) => table,

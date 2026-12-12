@@ -200,11 +200,9 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
     return ProductTypeLinkSection(
       titleKey: ProductTypesKeys.optionSets,
       countLabelKey: ProductTypesKeys.optionSetsCount,
-      count: links.length,
       sectionState: section,
       optionState: optionState,
       canManage: canManage,
-      hasLinks: links.isNotEmpty,
       hasAvailableOptions: options.isNotEmpty,
       noOptionsTitleKey: ProductTypesKeys.noOptionSetOptions,
       noOptionsDescriptionKey: ProductTypesKeys.noOptionSetOptionsDescription,
@@ -228,7 +226,8 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
           }
         },
       ),
-      links: context.ui.grid.widget(
+      rows: links,
+      listBuilder: (_) => context.ui.grid.widget(
         mobile: (_) => cards,
         tablet: (_) => table,
         desktop: (_) => table,

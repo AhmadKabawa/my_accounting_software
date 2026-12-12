@@ -9,39 +9,37 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
 
 /// Shared layout and state presentation for product-type relationship managers.
-class ProductTypeLinkSection extends StatelessWidget {
+class ProductTypeLinkSection<T> extends StatelessWidget {
   const ProductTypeLinkSection({
     super.key,
     required this.titleKey,
     required this.countLabelKey,
-    required this.count,
+    required this.rows,
+    required this.listBuilder,
     required this.sectionState,
     required this.optionState,
     required this.canManage,
-    required this.hasLinks,
     required this.hasAvailableOptions,
     required this.noOptionsTitleKey,
     required this.noOptionsDescriptionKey,
     required this.noLinksTitleKey,
     required this.noLinksDescriptionKey,
-    required this.links,
     this.picker,
     this.manageAction,
   });
 
   final AppKey titleKey;
   final AppKey countLabelKey;
-  final int count;
+  final List<T> rows;
+  final Widget Function(BuildContext context) listBuilder;
   final ProductTypeSectionSnapshot sectionState;
   final ProductTypeSectionSnapshot optionState;
   final bool canManage;
-  final bool hasLinks;
   final bool hasAvailableOptions;
   final AppKey noOptionsTitleKey;
   final AppKey noOptionsDescriptionKey;
   final AppKey noLinksTitleKey;
   final AppKey noLinksDescriptionKey;
-  final Widget links;
   final Widget? picker;
   final Widget? manageAction;
 
@@ -56,7 +54,7 @@ class ProductTypeLinkSection extends StatelessWidget {
             children: [
               ProductTypeSectionTitle(
                 titleKey,
-                count,
+                rows.length,
                 countLabelKey: countLabelKey,
               ),
               if (canManage && manageAction != null)
@@ -116,7 +114,7 @@ class ProductTypeLinkSection extends StatelessWidget {
             optionState.status == ProductTypeSectionStatus.loaded &&
             picker != null)
           picker!,
-        if (!hasLinks &&
+        if (rows.isEmpty &&
             sectionState.status == ProductTypeSectionStatus.loaded &&
             optionState.status == ProductTypeSectionStatus.loaded)
           AppEmptyState(
@@ -127,7 +125,7 @@ class ProductTypeLinkSection extends StatelessWidget {
                 : noOptionsDescriptionKey,
             compact: true,
           ),
-        if (hasLinks) links,
+        if (rows.isNotEmpty) listBuilder(context),
       ],
     ),
   );
