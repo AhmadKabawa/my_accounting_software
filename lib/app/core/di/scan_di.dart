@@ -1,9 +1,10 @@
-import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:get_it/get_it.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/platform/scan/scan_service_factory.dart';
 
 void registerScanCore() {
-  if (!sl.isRegistered<ScanService>()) {
-    sl.registerLazySingleton<ScanService>(ScanServiceFactory.create);
+  final locator = GetIt.instance;
+  if (!locator.isRegistered<ScanService>()) {
+    locator.registerLazySingleton<ScanService>(ScanServiceFactory.create);
   }
 }
