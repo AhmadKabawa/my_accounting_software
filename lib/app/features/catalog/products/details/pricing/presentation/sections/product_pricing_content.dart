@@ -121,11 +121,15 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
           state: state,
           onPriceListChanged: context.read<ProductPricingCubit>().selectPriceList,
           onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
-          onPrintPriceCards: () => PricingPriceCardsPrintAction.show(
-            context,
-            scope: widget.scope,
-            state: state,
-          ),
+          onPrintPriceCards:
+              sl.isRegistered<PrintService>() &&
+                      sl<PrintService>().capabilities.isSupported
+                  ? () => PricingPriceCardsPrintAction.show(
+                      context,
+                      scope: widget.scope,
+                      state: state,
+                    )
+                  : null,
           priceCardsUnsupported: !sl.isRegistered<PrintService>() ||
               !sl<PrintService>().capabilities.isSupported,
         ),
