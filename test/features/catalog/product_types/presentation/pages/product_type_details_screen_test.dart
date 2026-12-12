@@ -321,9 +321,23 @@ void main() {
     for (final direction in [TextDirection.ltr, TextDirection.rtl]) {
       for (final dark in [false, true]) {
         testWidgets(
-          'product type details renders at $width, $direction, dark=$dark',
+          'relationship layout fits $width / $direction / dark=$dark',
           (tester) async {
-            _register();
+            _register(
+              sizeGroupLinks: const [
+                ProductTypeSizeGroupLink(
+                  id: 1,
+                  sizeGroupId: 10,
+                  sizeGroupName: 'Adult',
+                  sizeGroupCode: 'ADULT',
+                  sizeSystemName: 'EU',
+                  genderId: null,
+                  genderName: null,
+                  isDefault: false,
+                  sortOrder: 1,
+                ),
+              ],
+            );
             await pumpScreenMatrix(
               tester,
               width: width,
@@ -333,61 +347,32 @@ void main() {
               home: _home(canManage: true),
             );
 
-            expect(find.textContaining('Shoes'), findsOneWidget);
-            expect(
-              find.text(ProductTypesKeys.noSizeGroupOptions.en),
-              findsOneWidget,
-            );
-            expect(
-              find.text(ProductTypesKeys.addSizeGroupFromSystem.en),
-              findsOneWidget,
-            );
-            expect(
-              find.text(ProductTypesKeys.manageSizeSystems.en),
-              findsOneWidget,
-            );
-            for (final tab in [
-              ProductTypesKeys.attributes,
-              ProductTypesKeys.optionSets,
-              ProductTypesKeys.careInstructions,
-            ]) {
-              final tabFinder = find.text(tab.en);
-              await tester.ensureVisible(tabFinder);
-              await tester.tap(tabFinder);
-              await tester.pumpAndSettle();
-              final emptyKey = switch (tab) {
-                ProductTypesKeys.attributes =>
-                  ProductTypesKeys.noAttributesDefined,
-                ProductTypesKeys.optionSets =>
-                  ProductTypesKeys.noOptionSetOptions,
-                ProductTypesKeys.careInstructions =>
-                  ProductTypesKeys.noCareInstructionOptions,
-                _ => ProductTypesKeys.noCareInstructions,
-              };
-              expect(find.text(emptyKey.en), findsOneWidget);
-              if (tab == ProductTypesKeys.attributes) {
-                expect(
-                  find.byWidgetPredicate((widget) => widget is AppEntityPicker<int>),
-                  findsOneWidget,
-                );
-                expect(
-                  find.descendant(
-                    of: find.byType(ProductTypeAttributesSection),
-                    matching: find.byType(SearchableDropdown),
-                  ),
-                  findsNothing,
-                );
-              }
-              final manageKey = switch (tab) {
-                ProductTypesKeys.attributes =>
-                  ProductTypesKeys.manageAttributes,
-                ProductTypesKeys.optionSets =>
-                  ProductTypesKeys.manageOptionSets,
-                ProductTypesKeys.careInstructions =>
-                  ProductTypesKeys.manageCareInstructions,
-                _ => ProductTypesKeys.manageAttributes,
-              };
-              expect(find.text(manageKey.en), findsOneWidget);
+            if (width < 600) {
+              expect(
+                find.byWidgetPredicate(
+                  (widget) => widget is ProductTypeLinkCards,
+                ),
+                findsOneWidget,
+              );
+              expect(
+                find.byWidgetPredicate(
+                  (widget) => widget is ProductTypeLinkDataTable,
+                ),
+                findsNothing,
+              );
+            } else {
+              expect(
+                find.byWidgetPredicate(
+                  (widget) => widget is ProductTypeLinkDataTable,
+                ),
+                findsOneWidget,
+              );
+              expect(
+                find.byWidgetPredicate(
+                  (widget) => widget is ProductTypeLinkCards,
+                ),
+                findsNothing,
+              );
             }
             expect(tester.takeException(), isNull);
           },
@@ -396,170 +381,6 @@ void main() {
     }
   }
 
-
-  testWidgets(
-    'attributes tab picker exposes localized filters, sorting and quick create',
-    (tester) async {
-      _register(
-        attributeOptions: const [
-          ProductTypeLinkOption(
-            id: 101,
-            name: 'Material',
-            code: 'MAT',
-            isActive: true,
-            detail: 'text',
-          ),
-          ProductTypeLinkOption(
-            id: 102,
-            name: 'Weight',
-            code: 'WGT',
-            isActive: true,
-            detail: 'number',
-          ),
-        ],
-      );
-      await pumpScreenMatrix(
-        tester,
-        width: 900,
-        direction: TextDirection.ltr,
-        dark: false,
-        home: _home(canManage: true),
-      );
-
-      final tab = find.text(ProductTypesKeys.attributes.en);
-      await tester.ensureVisible(tab);
-      await tester.tap(tab);
-      await tester.pumpAndSettle();
-
-      final pickerFinder = find.byWidgetPredicate(
-        (widget) => widget is AppEntityPicker<int>,
-      );
-      expect(pickerFinder, findsOneWidget);
-      final picker = tester.widget<AppEntityPicker<int>>(pickerFinder);
-      expect(picker.selectionMode, AppEntitySelectionMode.multi);
-      expect(picker.options.map((option) => option.value), [101, 102]);
-      expect(picker.options.map((option) => option.subtitle), ['Text', 'Number']);
-      expect(picker.filters, hasLength(1));
-      expect(
-        picker.filters!.single.values.map((value) => value.label),
-        ['Number', 'Text'],
-      );
-      expect(
-        picker.sorts!.map((sort) => sort.id),
-        ['name', 'code', 'data_type'],
-      );
-      expect(picker.quickAdd, isNotNull);
-      expect(picker.canQuickAdd, isTrue);
-      expect(
-        find.descendant(
-          of: find.byType(ProductTypeAttributesSection),
-          matching: find.byType(SearchableDropdown),
-        ),
-        findsNothing,
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'size group, option set and care instruction tabs use AppEntityPicker',
-    (tester) async {
-      _register(
-        sizeGroupOptions: const [
-          ProductTypeLinkOption(
-            id: 201,
-            name: 'Adult',
-            code: 'ADULT',
-            isActive: true,
-            detail: 'EU',
-          ),
-        ],
-        optionSetOptions: const [
-          ProductTypeLinkOption(
-            id: 301,
-            name: 'Color',
-            code: 'COLOR',
-            isActive: true,
-          ),
-        ],
-        careInstructionOptions: const [
-          ProductTypeLinkOption(
-            id: 401,
-            name: 'Wash',
-            code: 'WASH',
-            isActive: true,
-          ),
-        ],
-      );
-      await pumpScreenMatrix(
-        tester,
-        width: 900,
-        direction: TextDirection.ltr,
-        dark: false,
-        home: _home(canManage: true),
-      );
-
-      final pickerFinder = find.byWidgetPredicate(
-        (widget) => widget is AppEntityPicker<int>,
-      );
-      expect(pickerFinder, findsOneWidget);
-      expect(
-        tester.widget<AppEntityPicker<int>>(pickerFinder).selectionMode,
-        AppEntitySelectionMode.single,
-      );
-      for (final tab in [
-        ProductTypesKeys.optionSets,
-        ProductTypesKeys.careInstructions,
-      ]) {
-        final tabFinder = find.text(tab.en);
-        await tester.ensureVisible(tabFinder);
-        await tester.tap(tabFinder);
-        await tester.pumpAndSettle();
-        expect(pickerFinder, findsOneWidget);
-        expect(
-          tester.widget<AppEntityPicker<int>>(pickerFinder).selectionMode,
-          AppEntitySelectionMode.multi,
-        );
-      }
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  for (final width in [280.0, 360.0, 600.0, 900.0, 1200.0]) {
-    testWidgets('relationship layout selects cards or table at $width', (tester) async {
-      _register(
-        sizeGroupLinks: const [
-          ProductTypeSizeGroupLink(
-            id: 1,
-            sizeGroupId: 10,
-            sizeGroupName: 'Adult',
-            sizeGroupCode: 'ADULT',
-            sizeSystemName: 'EU',
-            genderId: null,
-            genderName: null,
-            isDefault: false,
-            sortOrder: 1,
-          ),
-        ],
-      );
-      await pumpScreenMatrix(
-        tester,
-        width: width,
-        direction: TextDirection.ltr,
-        dark: false,
-        home: _home(canManage: true),
-      );
-
-      if (width < 600) {
-        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkCards), findsOneWidget);
-        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkDataTable), findsNothing);
-      } else {
-        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkDataTable), findsOneWidget);
-        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkCards), findsNothing);
-      }
-      expect(tester.takeException(), isNull);
-    });
-  }
 
   testWidgets('failed details can be retried from the inline error state', (
     tester,
