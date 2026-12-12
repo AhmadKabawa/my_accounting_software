@@ -36,9 +36,9 @@ PriceCardExclusionReason? priceCardExclusionReason({
   required bool hasPrice,
   required bool hasApprovedExchangeRate,
 }) {
-  if (!hasPrice) return PriceCardExclusionReason.missingPrice;
   if (!hasApprovedExchangeRate) {
     return PriceCardExclusionReason.missingExchangeRate;
   }
+  if (!hasPrice) return PriceCardExclusionReason.missingPrice;
   return null;
 }
