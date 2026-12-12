@@ -74,7 +74,7 @@ class ProductPricingState extends Equatable {
   final List<ProductMarketCost> marketCosts;
   final bool marketCostAvailable;
   final List<ProductMarketCost> marketCostHistory;
-  final int? marketCostHistoryVariantId;
+  final int? marketCostHistoryVariantId;\n  final List<ProductPricingExchangeRate> approvedExchangeRates;
 
   ProductPricingState copyWith({
     bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
@@ -133,7 +133,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId];
+  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -210,24 +210,23 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final base = baseRows.isEmpty ? null : baseRows.first;
     String? rate;
     var rateIsPriceToBase = true;
+    final ratesResult = await _productPricing.getLatestApprovedExchangeRates();
+    if (isClosed) return;
+    final approvedRates = ratesResult.fold((_) => <ProductPricingExchangeRate>[], (rates) => rates);
     if (base != null && base.id == currencyId) {
       rate = '1';
     } else if (base != null) {
-      final ratesResult = await _productPricing.getLatestApprovedExchangeRates();
-      if (isClosed) return;
-      ratesResult.fold((_) {}, (rates) {
-        final now = DateTime.now().toUtc();
-        final matching = rates.where((item) =>
-          !item.rateDate.toUtc().isAfter(now) &&
-          ((item.fromCurrencyId == currencyId && item.toCurrencyId == base.id) ||
-           (item.fromCurrencyId == base.id && item.toCurrencyId == currencyId))
-        ).toList()..sort((a, b) => b.rateDate.compareTo(a.rateDate));
-        if (matching.isNotEmpty) {
-          final latest = matching.first;
-          rate = latest.rate;
-          rateIsPriceToBase = latest.fromCurrencyId == currencyId;
-        }
-      });
+      final now = DateTime.now().toUtc();
+      final matching = approvedRates.where((item) =>
+        !item.rateDate.toUtc().isAfter(now) &&
+        ((item.fromCurrencyId == currencyId && item.toCurrencyId == base.id) ||
+         (item.fromCurrencyId == base.id && item.toCurrencyId == currencyId))
+      ).toList()..sort((a, b) => b.rateDate.compareTo(a.rateDate));
+      if (matching.isNotEmpty) {
+        final latest = matching.first;
+        rate = latest.rate;
+        rateIsPriceToBase = latest.fromCurrencyId == currencyId;
+      }
     }
     emit(state.copyWith(
       currenciesById: currenciesById,
