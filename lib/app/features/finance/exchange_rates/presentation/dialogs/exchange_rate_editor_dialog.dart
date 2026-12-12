@@ -21,8 +21,9 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
 
 class ExchangeRateEditorDialog extends StatefulWidget {
- const ExchangeRateEditorDialog({super.key,this.seed});
+ const ExchangeRateEditorDialog({super.key,this.seed,this.duplicate=false});
  final ExchangeRate? seed;
+ final bool duplicate;
  @override State<ExchangeRateEditorDialog> createState()=>_ExchangeRateEditorDialogState();
 }
 class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
@@ -126,11 +127,11 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
 
  @override Widget build(BuildContext context)=>BlocBuilder<CurrencyOptionsCubit,CurrencyOptionsState>(
   builder:(context,options)=>CrudEditorDialog<ExchangeRateFormCubit,ExchangeRateFormStatus,ExchangeRateFormEffect>(
-   cubit:context.read<ExchangeRateFormCubit>(),fields:_fields,mode:CrudEditorMode.add,
-   labels:const CrudEditorLabels(addTitle:ExchangeRatesKeys.addTitle,editTitle:ExchangeRatesKeys.addTitle,duplicateTitle:ExchangeRatesKeys.addTitle,subtitle:ExchangeRatesKeys.title,save:ExchangeRatesKeys.add,cancel:CommonKeys.cancel),
+   cubit:context.read<ExchangeRateFormCubit>(),fields:_fields,mode:widget.duplicate?CrudEditorMode.duplicate:CrudEditorMode.add,
+   labels:const CrudEditorLabels(addTitle:ExchangeRatesKeys.addTitle,editTitle:ExchangeRatesKeys.addTitle,duplicateTitle:ExchangeRatesKeys.similarTitle,subtitle:ExchangeRatesKeys.title,save:ExchangeRatesKeys.add,cancel:CommonKeys.cancel),
    isSaving:(s)=>s==ExchangeRateFormStatus.saving,
    outcome:(e)=>switch(e){
-    ExchangeRateSavedEffect()=>const CrudEditorSuccess(),
+    ExchangeRateSavedEffect(:final id)=>CrudEditorSuccess(id),
     ExchangeRateSaveFailedEffect(:final messageKey,:final fieldErrors)=>CrudEditorFailure(messageKey,fieldErrors:fieldErrors),
    },
    onSave:_save,extraDirty:_extraDirty,onReset:_resetFeature,onClearAll:_clearFeature,
