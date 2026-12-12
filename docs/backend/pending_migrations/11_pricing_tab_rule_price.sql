@@ -23,7 +23,7 @@ security definer
 set search_path to ''
 as $function$
 begin
-  if not (erp.has_permission('catalog.manage') or erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
+  if not (erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة قواعد التسعير');
   end if;
   if not exists (select 1 from public.products p where p.id = p_product_id) then
