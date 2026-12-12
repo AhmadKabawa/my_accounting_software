@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -34,9 +35,7 @@ class ProductPricingRulesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.applicableRules, type: AppTextType.titleMedium),
-        if (state.applicableRulesUnavailable)
-          const AppText(ProductPricingKeys.ruleDataUnavailable),
-        if (state.applicableRules.isEmpty)
+        if (state.applicableRules.isEmpty && !state.applicableRulesUnavailable)
           const AppText(ProductPricingKeys.emptyRules, type: AppTextType.bodySmall),
         for (final rule in state.applicableRules)
           AppCard(
@@ -46,7 +45,7 @@ class ProductPricingRulesSection extends StatelessWidget {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                AppText.raw(rule.ruleName, type: AppTextType.labelLarge),
+                AppText.raw(rule.ruleName, type: AppTextType.titleSmall),
                 if (rule.isWinning)
                   const AppBadge(label: ProductPricingKeys.ruleWinnerBadge, tone: AppBadgeTone.success),
                 AppText.raw(ProductPricingKeys.ruleScope.tr(
