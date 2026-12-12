@@ -38,6 +38,8 @@ void main() {
 
   test('all and color selection include only active variants', () {
     expect(select(PriceCardSelectionMode.all), [1, 2, 3]);
+    expect(select(PriceCardSelectionMode.color), isEmpty);
+    expect(select(PriceCardSelectionMode.size), isEmpty);
     expect(select(PriceCardSelectionMode.color, color: 'Red'), [1, 3]);
   });
 
