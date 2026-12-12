@@ -54,9 +54,9 @@ final class BarcodeLabelDocument implements PrintableDocument {
   }
 
   PrintableLabel? _renderLabel(BarcodeLabel label) {
-    final barcode = _barcodeFor(label.barcodeType);
-    if (barcode == null || !barcode.isValid(label.barcode)) return null;
     try {
+      final barcode = _barcodeFor(label.barcodeType);
+      if (barcode == null || !barcode.isValid(label.barcode)) return null;
       final svg = barcode.toSvg(
         label.barcode,
         width: BarcodeLabelLimits.svgWidth,
