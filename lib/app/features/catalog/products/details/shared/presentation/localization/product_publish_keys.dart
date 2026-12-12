@@ -38,6 +38,8 @@ enum ProductPublishKeys implements AppKey {
   reviewLoadFailed(ar: 'تعذر تحميل مراجعة المنتج.', en: 'Could not load product review.'),
   noReviewGaps(ar: 'لا توجد نواقص إلزامية.', en: 'There are no required gaps.'),
   pricesManagedElsewhere(ar: 'تُدار الأسعار والتكاليف في مساحاتها وليست جزءاً من هذه الشاشة.', en: 'Prices and costs are managed in their own areas, not on this screen.'),
+  pricingReminder(ar: 'توجد متغيرات بلا سعر أو تكلفة؛ راجع تبويب التسعير. هذه ملاحظة لا تمنع النشر.', en: 'Some variants have no price or cost. Review the pricing tab. This reminder does not block publishing.'),
+  goPricing(ar: 'فتح التسعير', en: 'Open pricing'),
   archivedNotice(ar: 'هذا المنتج مؤرشف. يمكنك استعادته كمسودة.', en: 'This product is archived. You can restore it as a draft.'),
   confirmArchive(ar: 'يُؤرشف المنتج ويمكن استعادته كمسودة.', en: 'The product will be archived and can be restored as a draft.'),
   confirmRestore(ar: 'سيعود المنتج إلى مسودة ويحتاج إلى إعادة نشر.', en: 'The product returns to draft and must be published again.'),
