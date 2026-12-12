@@ -53,7 +53,7 @@ void main() {
       registry: ProductDraftRegistry(),
       previewHub: hub,
     )..latestPreview = snapshots.latest;
-    hub.publish(const IdentityPreviewSlice({'name': 'Sample product'}));
+    hub.publish(IdentityPreviewSlice({'name': 'Sample product'}));
     await pumpEventQueue();
 
     expect(
