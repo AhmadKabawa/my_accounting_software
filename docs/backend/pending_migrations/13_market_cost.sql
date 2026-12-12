@@ -144,6 +144,7 @@ begin
   if not (erp.has_permission('costs.view') or erp.has_permission('costs.manage')) then
     perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة سجل تكلفة السوق');
   end if;
+  if not erp.market_cost_pricing_ready() then perform erp.raise_err('ERP22','INVALID_STATE','تكلفة السوق غير متاحة حتى نشر دوال ربط قواعد التسعير'); end if;
   if not exists(select 1 from public.product_variants v where v.id=p_variant_id) then
     perform erp.raise_err('ERP22','INVALID_STATE','المتغير غير موجود');
   end if;

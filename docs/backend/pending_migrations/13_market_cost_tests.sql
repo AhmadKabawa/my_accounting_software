@@ -10,6 +10,7 @@ begin
  if v_policies<>0 then raise exception 'Market cost history must not expose direct write policies'; end if;
  if not exists(select 1 from pg_policies where schemaname='public' and tablename='variant_market_costs' and cmd='SELECT' and qual ilike '%costs.view%' and qual ilike '%costs.manage%') then raise exception 'Expected costs.view/costs.manage read policy'; end if;
  select pg_get_functiondef('public.set_variants_market_cost(bigint[],numeric,bigint,text)'::regprocedure) into v_body;
+ if v_body not ilike '%market_cost_pricing_ready%' then raise exception 'Writer must fail closed until resolver integration is ready'; end if;
  if v_body not ilike '%erp.require_perm%' or v_body not ilike '%costs.manage%' or v_body not ilike '%erp.resolve_rate%' or v_body not ilike '%auth.uid()%' then raise exception 'Writer is missing permission, FX or actor capture'; end if;
  if v_body ilike '%public.variant_costs%' or v_body ilike '%public.cost_adjustments%' or v_body ilike '%journal_entries%' then raise exception 'Market cost writer must not mutate accounting valuation or ledger'; end if;
  if to_regprocedure('public.get_product_market_costs(bigint)') is null or to_regprocedure('public.get_variant_market_cost_history(bigint)') is null then raise exception 'Market cost read RPCs are missing'; end if;
