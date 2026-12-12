@@ -3,8 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
@@ -65,37 +64,21 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
   Future<ProductReviewSnapshot> _withPricingAdvisories(ProductReviewSnapshot snapshot) async {
     final productPricing = _productPricing;
     if (productPricing == null) return snapshot;
+    final canViewCosts = (_accessCubit?.can(const Permission('costs.view')) ?? false) ||
+        (_accessCubit?.can(const Permission('costs.manage')) ?? false);
     try {
-      final listsResult = await productPricing.getActivePriceLists();
-      if (isClosed) return snapshot;
-      final lists = listsResult.fold((_) => <ProductPricingPriceList>[], (items) => items);
-      if (lists.isEmpty) return snapshot;
-      final list = lists.firstWhere(
-        (item) => item.isDefault,
-        orElse: () => lists.first,
+      final pricingGaps = await productPricing.getReviewAdvisoryGaps(
+        _productId,
+        includeCosts: canViewCosts,
       );
-      final rowsResult = await productPricing.getProductPricing(_productId, list.id);
-      if (isClosed) return snapshot;
-      return rowsResult.fold((_) => snapshot, (rows) {
-        final advisories = List<String>.of(snapshot.advisoryGaps);
-        if (rows.any((row) => row.effectivePrice == null) &&
-            !advisories.contains('variants_without_price')) {
-          advisories.add('variants_without_price');
-        }
-        final canViewCosts = (_accessCubit?.can(const Permission('costs.view')) ?? false) || (_accessCubit?.can(const Permission('costs.manage')) ?? false);
-        if (canViewCosts &&
-            rows.any((row) => row.averageCost == null && row.lastPurchaseCost == null) &&
-            !advisories.contains('variants_without_cost')) {
-          advisories.add('variants_without_cost');
-        }
-        return ProductReviewSnapshot(
-          status: snapshot.status,
-          updatedAt: snapshot.updatedAt,
-          steps: snapshot.steps,
-          missingRequired: snapshot.missingRequired,
-          advisoryGaps: List.unmodifiable(advisories),
-        );
-      });
+      if (isClosed || pricingGaps.isEmpty) return snapshot;
+      return ProductReviewSnapshot(
+        status: snapshot.status,
+        updatedAt: snapshot.updatedAt,
+        steps: snapshot.steps,
+        missingRequired: snapshot.missingRequired,
+        advisoryGaps: List.unmodifiable({...snapshot.advisoryGaps, ...pricingGaps}),
+      );
     } catch (_) {
       // Pricing advisories are intentionally non-blocking and must never fail review.
       return snapshot;
