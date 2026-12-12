@@ -6,7 +6,12 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 
 List<ProductBlockSpec> _blocks() => [
   _block('block-01-1', ProductStageGroup.identity, order: 10),
-  _block('block-01-2', ProductStageGroup.classification, order: 20),
+  _block(
+    'block-01-2',
+    ProductStageGroup.classification,
+    order: 20,
+    tab: ProductDetailsTab.classification,
+  ),
   _block(
     'block-01-3',
     ProductStageGroup.description,
@@ -65,6 +70,7 @@ void main() {
     test('tab order and sales-unit routes expose barcode navigation', () {
       expect(ProductDetailsTab.values, [
         ProductDetailsTab.basic,
+        ProductDetailsTab.classification,
         ProductDetailsTab.colors,
         ProductDetailsTab.sizes,
         ProductDetailsTab.variants,
@@ -152,13 +158,13 @@ void main() {
       );
     });
 
-    test('category validation issues navigate to the category block', () {
+    test('category validation issues navigate to the classification tab', () {
       final blocks = _blocks();
       final location = ProductDetailsNavigationMapper.locationForIssue(
         ProductSectionKey.categories,
       );
-      expect(location.tab, ProductDetailsTab.basic);
-      expect(location.anchor, 'block-01-2');
+      expect(location.tab, ProductDetailsTab.classification);
+      expect(location.anchor, isNull);
       expect(
         ProductDetailsNavigationMapper.groupFor(location, blocks),
         ProductStageGroup.classification,
