@@ -22,7 +22,7 @@ class ExchangeRatesRepositoryImpl implements ExchangeRatesRepository {
  }
  @override Future<Either<Failure,ExchangeRate>> create(ExchangeRateDraft d) async=>_map(await _remote.create(d));
  @override Future<Either<Failure,Unit>> setApproved(int id,bool approved) async {
-  final r=await _remote.setApproved(id,approved);return r.when(success:(_)=>Right(unit),failure:(e)=>Left(ExceptionMapper.map(e)));
+  final r=await _remote.setApproved(id,approved);return r.when(success:(_)=>Right(unit),failure:(e)=>Left(_failure(e)));
  }
  Either<Failure,ExchangeRate> _map(ApiResult<ExchangeRateModel> r)=>r.when(success:(m)=>Right(m.toEntity()),failure:(e)=>Left(_failure(e)));
  Failure _failure(AppException e){
