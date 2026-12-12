@@ -689,7 +689,10 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     required bool moveUp,
   }) async {
     final current = _loaded;
-    if (current == null) return;
+    if (current == null ||
+        current.section(ProductTypeDetailsSection.attributes).processingKeys.isNotEmpty) {
+      return;
+    }
     final ordered = [...current.attributes]
       ..sort((a, b) {
         final order = a.sortOrder.compareTo(b.sortOrder);
@@ -728,14 +731,27 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         final firstResult = await _repository.patchAttributeLink(
           current.productTypeId, first.attributeId, {'sort_order': adjacent + 1},
         );
-        if (firstResult.isLeft()) return firstResult;
+        if (firstResult.isLeft()) {
+          for (final item in ordered.reversed) {
+            await _repository.patchAttributeLink(
+              current.productTypeId,
+              item.attributeId,
+              {'sort_order': originals[item.attributeId]},
+            );
+          }
+          return firstResult;
+        }
         final secondResult = await _repository.patchAttributeLink(
           current.productTypeId, second.attributeId, {'sort_order': index + 1},
         );
         if (secondResult.isLeft()) {
-          await _repository.patchAttributeLink(
-            current.productTypeId, first.attributeId, {'sort_order': index + 1},
-          );
+          for (final item in ordered.reversed) {
+            await _repository.patchAttributeLink(
+              current.productTypeId,
+              item.attributeId,
+              {'sort_order': originals[item.attributeId]},
+            );
+          }
           return secondResult;
         }
         return const Right(unit);
@@ -748,7 +764,10 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
     required bool moveUp,
   }) async {
     final current = _loaded;
-    if (current == null) return;
+    if (current == null ||
+        current.section(ProductTypeDetailsSection.optionSets).processingKeys.isNotEmpty) {
+      return;
+    }
     final ordered = [...current.optionSets]
       ..sort((a, b) {
         final order = a.sortOrder.compareTo(b.sortOrder);
@@ -787,14 +806,27 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
         final firstResult = await _repository.patchOptionSetLink(
           current.productTypeId, first.optionSetId, {'sort_order': adjacent + 1},
         );
-        if (firstResult.isLeft()) return firstResult;
+        if (firstResult.isLeft()) {
+          for (final item in ordered.reversed) {
+            await _repository.patchOptionSetLink(
+              current.productTypeId,
+              item.optionSetId,
+              {'sort_order': originals[item.optionSetId]},
+            );
+          }
+          return firstResult;
+        }
         final secondResult = await _repository.patchOptionSetLink(
           current.productTypeId, second.optionSetId, {'sort_order': index + 1},
         );
         if (secondResult.isLeft()) {
-          await _repository.patchOptionSetLink(
-            current.productTypeId, first.optionSetId, {'sort_order': index + 1},
-          );
+          for (final item in ordered.reversed) {
+            await _repository.patchOptionSetLink(
+              current.productTypeId,
+              item.optionSetId,
+              {'sort_order': originals[item.optionSetId]},
+            );
+          }
           return secondResult;
         }
         return const Right(unit);

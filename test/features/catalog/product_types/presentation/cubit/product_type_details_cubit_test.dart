@@ -217,6 +217,52 @@ void main() {
     expect(orders, {1: 2, 2: 1});
   });
 
+  test('moveAttribute blocks a second concurrent move and sends two patches', () async {
+    links.attributeLinks = [
+      const ProductTypeAttributeLink(
+        attributeId: 1, name: 'A', code: 'A', dataType: 'text',
+        isRequired: false, sortOrder: 1,
+      ),
+      const ProductTypeAttributeLink(
+        attributeId: 2, name: 'B', code: 'B', dataType: 'text',
+        isRequired: false, sortOrder: 2,
+      ),
+    ];
+    links.attributePatchGate = Completer<void>();
+    await cubit.load(9);
+
+    final firstMove = cubit.moveAttribute(links.attributeLinks.last, moveUp: true);
+    await Future<void>.delayed(Duration.zero);
+    await cubit.moveAttribute(links.attributeLinks.first, moveUp: false);
+    expect(links.attributePatchCalls, 1);
+
+    links.attributePatchGate!.complete();
+    await firstMove;
+    expect(links.attributePatchCalls, 2);
+  });
+
+  test('moveAttribute reloads and restores order after a patch failure', () async {
+    links.attributeLinks = [
+      const ProductTypeAttributeLink(
+        attributeId: 1, name: 'A', code: 'A', dataType: 'text',
+        isRequired: false, sortOrder: 1,
+      ),
+      const ProductTypeAttributeLink(
+        attributeId: 2, name: 'B', code: 'B', dataType: 'text',
+        isRequired: false, sortOrder: 2,
+      ),
+    ];
+    links.failAttributePatchCall = 1;
+    await cubit.load(9);
+
+    await cubit.moveAttribute(links.attributeLinks.last, moveUp: true);
+
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(links.attributeLinks.map((item) => item.sortOrder), [1, 2]);
+    expect(state.updateFailure, isA<ValidationFailure>());
+    expect(links.calls.where((call) => call == 'get-attributes').length, greaterThan(1));
+  });
+
   test('moveOptionSet swaps adjacent sort orders', () async {
     links.optionSetLinks = [
       const ProductTypeOptionSetLink(
@@ -516,6 +562,11 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   final List<Completer<Either<Failure, List<ProductTypeSizeGroupLink>>>>
   sizeGroupRequests = [];
   int createSizeGroupCalls = 0;
+  Completer<void>? attributePatchGate;
+  int attributePatchCalls = 0;
+  int? failAttributePatchCall;
+  int optionSetPatchCalls = 0;
+  int? failOptionSetPatchCall;
 
   @override
   Future<Either<Failure, List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(
@@ -642,6 +693,11 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int attributeId,
     Map<String, dynamic> body,
   ) async {
+    attributePatchCalls++;
+    await attributePatchGate?.future;
+    if (attributePatchCalls == failAttributePatchCall) {
+      return const Left(ValidationFailure());
+    }
     final index = attributeLinks.indexWhere((item) => item.attributeId == attributeId);
     if (index >= 0) {
       final item = attributeLinks[index];
@@ -792,6 +848,10 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
     int optionSetId,
     Map<String, dynamic> body,
   ) async {
+    optionSetPatchCalls++;
+    if (optionSetPatchCalls == failOptionSetPatchCall) {
+      return const Left(ValidationFailure());
+    }
     final index = optionSetLinks.indexWhere((item) => item.optionSetId == optionSetId);
     if (index >= 0) {
       final item = optionSetLinks[index];
