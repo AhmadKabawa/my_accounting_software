@@ -47,8 +47,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
     final optionState = state.optionState(ProductTypeDetailsSection.optionSets);
 
     Widget requiredControl(ProductTypeOptionSetLink item) {
-      final busy = state.processing.contains('option-set-${item.optionSetId}') ||
-          section.processingKeys.any((key) => key.startsWith('option-set-order-'));
+      final busy = section.processingKeys.isNotEmpty;
       if (!canManage) {
         return item.isRequired
             ? const AppBadge(
@@ -101,7 +100,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
         'order' => a.sortOrder.compareTo(b.sortOrder),
         _ => 0,
       },
-      onBulkRemove: canManage
+      onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeOptionSets(ids.cast<int>().toSet())
           : null,
       rowId: (item) => item.optionSetId,
@@ -211,7 +210,7 @@ class ProductTypeOptionSetsSection extends StatelessWidget {
       picker: ProductTypeLinkOptionPicker(
         options: options,
         label: ProductTypesKeys.addOptionSet,
-        enabled: !state.processing.contains('option-set-add'),
+        enabled: section.processingKeys.isEmpty,
         selectionMode: AppEntitySelectionMode.multi,
         onSelectedMany: cubit.addOptionSets,
       ),

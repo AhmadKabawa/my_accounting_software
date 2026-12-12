@@ -47,8 +47,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
     final optionState = state.optionState(ProductTypeDetailsSection.attributes);
 
     Widget requiredControl(ProductTypeAttributeLink item) {
-      final busy = state.processing.contains('attribute-${item.attributeId}') ||
-          section.processingKeys.any((key) => key.startsWith('attribute-order-'));
+      final busy = section.processingKeys.isNotEmpty;
       if (!canManage) {
         return item.isRequired
             ? const AppBadge(
@@ -107,7 +106,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
         'order' => a.sortOrder.compareTo(b.sortOrder),
         _ => 0,
       },
-      onBulkRemove: canManage
+      onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeAttributes(ids.cast<int>().toSet())
           : null,
       rowId: (item) => item.attributeId,
@@ -150,7 +149,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
     final cards = ProductTypeLinkCards(
       rows: links,
       rowId: (item) => item.attributeId,
-      onBulkRemove: canManage
+      onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeAttributes(ids.cast<int>().toSet())
           : null,
       itemBuilder: (context, item) {
@@ -191,7 +190,7 @@ class ProductTypeAttributesSection extends StatelessWidget {
       picker: ProductTypeAttributePicker(
         options: options,
         cubit: cubit,
-        enabled: !state.processing.contains('attribute-add'),
+        enabled: section.processingKeys.isEmpty,
         onSelectedMany: cubit.addAttributes,
       ),
       manageAction: AppButton(

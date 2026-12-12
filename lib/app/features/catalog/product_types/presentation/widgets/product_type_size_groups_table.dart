@@ -30,6 +30,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final busy = processing.isNotEmpty;
     return ProductTypeLinkDataTable<ProductTypeSizeGroupLink>(
       columns: [
         DataTableColumn(
@@ -71,7 +72,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
               ? AppSwitch(
                   value: item.isDefault,
                   labelKey: ProductTypesKeys.isDefault,
-                  onChanged: processing.contains('size-group-${item.id}')
+                  onChanged: busy
                       ? null
                       : (value) => onDefaultChanged(item, value),
                   loading: processing.contains('size-group-${item.id}'),
@@ -100,7 +101,7 @@ class ProductTypeSizeGroupsTable extends StatelessWidget {
         'order' => a.sortOrder.compareTo(b.sortOrder),
         _ => 0,
       },
-      onBulkRemove: canManage && onBulkRemove != null
+      onBulkRemove: canManage && !busy && onBulkRemove != null
           ? (ids) => onBulkRemove!(ids.cast<int>().toSet())
           : null,
       rowId: (item) => item.id,

@@ -52,7 +52,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
 
     Widget requiredControl(ProductTypeCareInstructionLink item) {
       final id = item.careInstruction.id;
-      final busy = section.processingKeys.contains('care-instruction-$id');
+      final busy = section.processingKeys.isNotEmpty;
       if (!canManage) {
         return item.isRequired
             ? const AppBadge(
@@ -115,7 +115,7 @@ class ProductTypeCareInstructionsSection extends StatelessWidget {
         'order' => a.sortOrder.compareTo(b.sortOrder),
         _ => 0,
       },
-      onBulkRemove: canManage
+      onBulkRemove: canManage && section.processingKeys.isEmpty
           ? (ids) => cubit.removeCareInstructions(ids.cast<int>().toSet())
           : null,
       rowActionsBuilder: canManage

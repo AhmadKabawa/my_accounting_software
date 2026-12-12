@@ -50,7 +50,9 @@ class _ProductTypeSizeGroupAddControlsState
 
   @override
   Widget build(BuildContext context) {
-    final enabled = !widget.state.processing.contains('size-group-add');
+    final section = widget.state.section(ProductTypeDetailsSection.sizeGroups);
+    final enabled = section.status == ProductTypeSectionStatus.loaded &&
+        section.processingKeys.isEmpty;
     final genderPicker = widget.state.genderOptions.isEmpty
         ? null
         : ProductTypeLinkOptionPicker(

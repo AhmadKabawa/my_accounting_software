@@ -49,7 +49,6 @@ class _ProductTypeLinkCardsState<T> extends State<ProductTypeLinkCards<T>> {
     );
     if (!confirmed || !mounted) return;
     await remove(ids);
-    if (mounted) setState(_selectedIds.clear);
   }
 
   @override
