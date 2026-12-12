@@ -31,7 +31,7 @@ void main() {
           .listSync(recursive: true)
           .whereType<File>()
           .where((file) => file.path.endsWith('.dart')))
-        file.path.replaceAll(r'\\', '/'): file.readAsStringSync(),
+        file.path.replaceAll(String.fromCharCode(92), '/'): file.readAsStringSync(),
     };
 
     expect(
