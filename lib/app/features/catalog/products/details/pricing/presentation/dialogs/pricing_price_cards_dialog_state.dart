@@ -80,7 +80,9 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
         reasons.add('${row.sku}: ${widget.rateMissingLabel}');
       } else if (_withSecondPrice) {
         final second = secondRows[row.variantId];
-        if (second == null || second.effectivePrice == null || second.priceSource.toUpperCase() == 'NO_RATE') {
+        if (second == null || second.effectivePrice == null) {
+          reasons.add('${row.sku}: ${widget.priceMissingLabel}');
+        } else if (second.priceSource.toUpperCase() == 'NO_RATE') {
           reasons.add('${row.sku}: ${widget.rateMissingLabel}');
         }
       }
