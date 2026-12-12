@@ -27,7 +27,11 @@ enum ProductDescriptiveKeys implements AppKey {
   materialPercentageSum(ar: 'مجموع النسب الحالي: {total}%', en: 'Current percentage total: {total}%'),
   primaryMaterialLabel(ar: 'الخامة الأساسية', en: 'Primary material'),
   primaryFabricLabel(ar: 'نوع القماش الأساسي', en: 'Primary fabric type'),
-  fabricsTitle(ar: 'الأقمشة', en: 'Fabrics');
+  fabricsTitle(ar: 'أنواع الأقمشة', en: 'Fabric types'),
+  fabricsDescription(
+    ar: 'أنواع الأقمشة المرتبطة بالمنتج.',
+    en: 'Fabric types associated with the product.',
+  );
 
   const ProductDescriptiveKeys({required this.ar, required this.en});
   @override
