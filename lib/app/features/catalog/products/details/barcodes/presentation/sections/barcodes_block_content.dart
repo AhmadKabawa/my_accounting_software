@@ -15,7 +15,6 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
-
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
@@ -40,7 +39,6 @@ class BarcodesBlockContent extends StatefulWidget {
     required this.advancedVariantId,
     required this.onAdvancedVariantChanged,
   });
-
   final ProductBarcodesSection section;
   final BarcodeScanCubit? scanCubit;
   final ScanService? scanService;
@@ -109,6 +107,14 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.scanCubit != null && widget.scanService != null)
+          BarcodeScanBar(
+            cubit: widget.scanCubit!,
+            scanService: widget.scanService!,
+            readOnly: widget.readOnly,
+            productId: section.productId,
+            onFoundHere: _showFoundBarcode,
+          ),
         if (widget.hasUnsavedVariants) ...[
           const InlineBanner(
             messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
