@@ -6,7 +6,8 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcode_scan_di.dart';
 
-void registerBarcodesDi() {\n  registerBarcodeScanDi();
+void registerBarcodesDi() {
+  registerBarcodeScanDi();
   if (!sl.isRegistered<ProductBarcodesRemoteDataSource>()) {
     sl.registerLazySingleton<ProductBarcodesRemoteDataSource>(
       () => ProductBarcodesRemoteDataSourceImpl(sl<IApiClient>()),
