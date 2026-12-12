@@ -53,7 +53,7 @@ void main() {
     );
     expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
     expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
-    expect(find.text('picker slot'), findsOneWidget);
+    expect(find.text('picker slot'), findsNothing);
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
@@ -99,6 +99,24 @@ void main() {
     );
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsOneWidget);
     expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
+    expect(find.text('picker slot'), findsOneWidget);
+  });
+
+  testWidgets('does not show an empty state while a section mutation is running', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        section: const ProductTypeSectionSnapshot(
+          processingKeys: {'attribute-add'},
+        ),
+        options: const ProductTypeSectionSnapshot(),
+        hasOptions: true,
+      ),
+    );
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
+    expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
   testWidgets('shows the no-links empty state when options are available', (
