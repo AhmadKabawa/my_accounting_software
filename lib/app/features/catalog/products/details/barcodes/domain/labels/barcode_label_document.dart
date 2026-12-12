@@ -58,8 +58,8 @@ final class BarcodeLabelDocument implements PrintableDocument {
     try {
       final svg = barcode.toSvg(
         label.barcode,
-        width: 360,
-        height: 110,
+        width: BarcodeLabelLimits.svgWidth,
+        height: BarcodeLabelLimits.svgHeight,
         drawText: false,
         fullSvg: true,
       );
