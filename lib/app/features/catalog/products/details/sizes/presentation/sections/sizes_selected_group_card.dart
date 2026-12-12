@@ -80,7 +80,7 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (hasUsedSize)
+            if (hasUsedSize) ...[
               Padding(
                 padding: context.ui.padding.horizontal(AppSpacing.sm),
                 child: AppText(
@@ -89,6 +89,7 @@ class _SizesSelectedGroupCardState extends State<SizesSelectedGroupCard> {
                 ),
               ),
               SizedBox(height: context.ui.spacing.xs),
+            ],
             CheckboxListTile(
               value: widget.state.selectedGroupIds.contains(widget.group.id),
               onChanged:
