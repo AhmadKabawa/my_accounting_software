@@ -1,0 +1,44 @@
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+
+enum BarcodePrintKeys implements AppKey {
+  title(ar: 'طباعة ملصقات الباركود', en: 'Print barcode labels'),
+  selectVariants(ar: 'اختر المتغيرات', en: 'Select variants'),
+  copies(ar: 'عدد النسخ لكل ملصق', en: 'Copies per label'),
+  copiesRequired(ar: 'أدخل عدد النسخ.', en: 'Enter the number of copies.'),
+  totalLabels(ar: 'إجمالي الملصقات: {count}', en: 'Total labels: {count}'),
+  overLimit(
+    ar: 'تجاوزت حدود الطباعة. الحد الأقصى 50 نسخة لكل ملصق و500 ملصق إجمالاً.',
+    en: 'Print limit exceeded. Maximum 50 copies per label and 500 labels total.',
+  ),
+  print(ar: 'طباعة', en: 'Print'),
+  printLabels(ar: 'طباعة الملصقات', en: 'Print labels'),
+  saveFirst(ar: 'احفظ التغييرات أولاً قبل الطباعة.', en: 'Save changes before printing.'),
+  unsupported(ar: 'الطباعة غير مدعومة على هذه المنصة.', en: 'Printing is not supported on this platform.'),
+  noEligibleVariants(ar: 'لا توجد متغيرات بباركود أساسي محفوظ صالح للطباعة.', en: 'No variants have a saved primary barcode eligible for printing.'),
+  noSelection(ar: 'اختر متغيراً واحداً على الأقل.', en: 'Select at least one variant.'),
+  dispatched(ar: 'تم إرسال الملصقات إلى نافذة الطباعة.', en: 'Labels were sent to the print dialog.'),
+  dispatchedWithSkipped(
+    ar: 'تم إرسال الملصقات، واستُبعد {count} باركود غير صالح.',
+    en: 'Labels were sent; {count} invalid barcodes were skipped.',
+  ),
+  allSkipped(
+    ar: 'لم يُطبع أي ملصق؛ استُبعدت {count} باركودات غير صالحة.',
+    en: 'No labels were printed; {count} invalid barcodes were skipped.',
+  ),
+  failedWithSkipped(
+    ar: 'تعذرت الطباعة، واستُبعد {count} باركود غير صالح.',
+    en: 'Printing failed; {count} invalid barcodes were skipped.',
+  ),
+  failed(ar: 'تعذرت طباعة الملصقات.', en: 'Could not print the labels.');
+
+  const BarcodePrintKeys({required this.ar, required this.en});
+
+  @override
+  final String ar;
+
+  @override
+  final String en;
+
+  @override
+  String get key => 'cat02.barcode_print.$name';
+}

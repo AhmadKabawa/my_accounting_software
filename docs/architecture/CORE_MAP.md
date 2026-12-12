@@ -20,11 +20,11 @@
 | `foundation/` | أنواع ونتائج مشتركة، إعدادات، Logger، UseCases، التحقق، سياسة ورفع الصور، وعقود Quick Create المستقلة عن الميزات | `foundation/types/api_result.dart` و`foundation/image/` و`foundation/quick_create/` |
 | `localization/` | اللغة الحالية، مفاتيح الترجمة، تحميل الترجمات واتجاه النص | `localization/cubit/locale_cubit.dart` |
 | `network/` | Dio وواجهته، Interceptors، الاتصال، الإلغاء، عقد Realtime ورفع Storage | `network/api_client_interface.dart` و`network/storage/storage_image_uploader.dart` |
-| `platform/` | قدرات المنصة، اختيار الصور والسحب والإفلات وتنفيذاتها المعزولة | `platform/platform_capabilities.dart` و`platform/file_drop/` |
+| `platform/` | قدرات المنصة، اختيار الصور والسحب والإفلات والمسح وتنفيذاتها المعزولة | `platform/platform_capabilities.dart` و`platform/file_drop/` و`platform/scan/` |
 | `presentation/design_system/responsive/` | القياس والـ Tokens وواجهات Responsive | `presentation/design_system/responsive/extension/ui_extension.dart` |
 | `presentation/design_system/theme/` | Light/Dark Theme والألوان والطباعة وThemeCubit | `presentation/design_system/theme/app_theme.dart` |
 | `presentation/state_management/` | BaseCubit وEffects وBlocObserver | `presentation/state_management/base_cubit.dart` |
-| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*`؛ يتضمن `core_entity_picker_field/core_entity_picker_field.dart` كواجهة Core لاستخدام منتقي الكيانات في الميزات خارج catalog، ويظل `AppEntityPicker` الأساسي مكوّن التنفيذ المشترك.
+| `presentation/widgets/` | Widgets موحدة مشتركة | `presentation/widgets/app_*`؛ يتضمن `AppScanInput` (`app_scan_input/app_scan_input.dart`) لإدخال قارئ HID/لوحة المفاتيح عبر `ScanService`، و`core_entity_picker_field/core_entity_picker_field.dart` كواجهة Core لاستخدام منتقي الكيانات خارج catalog.
 | `routing/` | `RouteItem`، transitions، observer ومساعدات GoRouter (المسارات نفسها في الميزات) | `routing/route_item.dart` |
 | `storage/` | عقد التخزين وتطبيقات SharedPreferences وSecure وHive | `storage/storage_service.dart` |
 
@@ -44,6 +44,13 @@
 - `PlatformCapabilities` (`platform/platform_capabilities.dart`) exposes platform-independent capabilities selected through conditional imports. `supportsFileDrop` is true on Web/desktop and false on Android/iOS; request send-timeout support remains false on Web and true on `dart:io` platforms.
 - `FileDropTarget` (`platform/file_drop/file_drop_target.dart`) wraps `desktop_drop`; this is the only project file allowed to import that package. Its adapter seam allows Widget tests to simulate a drop without a platform plugin.
 - `test/core/platform/platform_capabilities_test.dart` covers the VM/native capabilities; `test/core/platform/file_drop/file_drop_target_test.dart` covers the test adapter. The Web stub is selected by conditional import; device/browser behavior still needs manual verification.
+
+### Scan service
+- `ScanService` (`platform/scan/scan_service.dart`) is the platform-independent scan port. It is justified by the shared capability named in PLATFORM_STRATEGY P2 and the first actual consumer in CAT-02 under P7; sales/purchase invoices are the planned second consumer. v1 currently supports keyboard-wedge input; `KeyboardOnlyScanService` reports camera unavailable. Features depend on the port and `AppScanInput`, never adapter classes. Camera permission and capture UI belong to a future platform adapter.
+
+### Print service
+- `PrintService` (`platform/print/print.dart`) is the platform-neutral print contract: `PrintableDocument`, `PrintJob`, `PrintCapabilities`, `PrintResult`, and format negotiation. `renderers/label_sheet_html.dart` is a generic escaped HTML label-sheet renderer; it knows no catalogue concepts. `adapters/web_print_service.dart` dispatches HTML to the browser print dialog; `unsupported_print_service.dart` is the fallback. `print_di.dart` registers the service from `initCoreDI()`. No PDF, Android, Windows, thermal-printer, or physical-printer adapter is implemented.
+- `test/core/platform/print/` covers format negotiation, print jobs, HTML escaping/page layout, and the shared service contract; `test/architecture/print_boundaries_test.dart` prevents Features from importing concrete adapters. These tests are written; runtime status depends on the latest CI run. The browser iframe/print dialog has not been manually verified.
 
 ### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).

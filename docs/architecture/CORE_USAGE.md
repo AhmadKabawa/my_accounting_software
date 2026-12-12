@@ -713,3 +713,53 @@ AppMatrixEditor(
 ## AppCollapsible
 
 استخدم `AppCollapsible(header: ..., child: ..., initiallyExpanded: false)` عندما يحتاج قسم مشترك إلى الطي. المكوّن يملك حالة التوسيع واللمس وSemantics والفاصل، بينما تملك الميزة محتوى الرأس والطفل. لا تلفه داخل `ExpansionTile` أو تعِد بناء سلوكه محلياً. المكوّن لا يضيف Card؛ ضعه داخل `AppCard` أو الإطار المناسب.
+
+
+## AppScanInput (keyboard-wedge barcode input)
+
+Inject `ScanService` from Core DI and pass it to `AppScanInput`; do not import a platform adapter from a feature. The field submits on Enter, normalizes scanner input and emits a `ScanEvent`. A future camera adapter can enable the camera action by advertising `capabilities.camera`; it owns its permission and capture lifecycle. The current v1 adapter is keyboard-only.
+
+```dart
+AppScanInput(
+  scanService: sl<ScanService>(),
+  onScan: barcodeScanCubit.submit,
+)
+```
+
+A future sales or purchase invoice can use the same widget and port without depending on the CAT-02 feature.
+
+## 15. الطباعة
+
+كل مستند يطبعه التطبيق يطبّق عقد Core فقط؛ لا تستورد الميزة محولاً ملموساً. يسجل `initCoreDI()` خدمة `PrintService`، وتختار نقطة التركيب المحول. مثال لمستند فاتورة مستقبلي (المثال يوضح العقد ولا يعني أن ميزة الفواتير أو محول PDF موجودان):
+
+```dart
+import 'package:accounting_software/app/core/platform/print/print.dart';
+
+class InvoiceDocument implements PrintableDocument {
+  @override
+  String get title => 'Invoice';
+
+  @override
+  PaperSpec get paper => const PaperSpec.a4();
+
+  @override
+  List<PrintFormat> get supportedFormats => const [PrintFormat.html];
+
+  @override
+  PrintPayload render(PrintFormat format) {
+    if (format != PrintFormat.html) {
+      throw UnsupportedError('Unsupported invoice format.');
+    }
+    return HtmlPrintPayload(renderInvoiceHtml());
+  }
+}
+
+final result = await sl<PrintService>().print(
+  PrintJob(document: invoiceDocument, copies: 1),
+);
+```
+
+- `PrintJob.copies` عدد نسخ المستند؛ على المحول تطبيقه. `PrintCapabilities` يعلن الصيغ المتاحة، و`negotiateFormat` يختار أول صيغة مشتركة حسب تفضيل المستند.
+- ملصقات الباركود في CAT-02 مستند Feature (`BarcodeLabelDocument`) يستخدم `buildLabelSheetHtml` العام. لا يخرج اسم/مفهوم كتالوج إلى Core.
+- نقاط الامتداد: إضافة PDF لمحول Android، وصيغة حرارية/بروتوكول طابعة داخل adapter مستقل، ومستند فاتورة مستقل في Feature المستهلكة. لا تضف `PrintTarget` أو صيغاً غير مستعملة قبل وجود تنفيذ ومستهلك.
+- الوضع الحالي: محول HTML للويب مكتوب لكنه لم يُختبر يدوياً على متصفح/طابعة؛ محولات Android وWindows والطابعة الحرارية وPDF غير موجودة. مقاس 50×30 مم افتراض أولي غير متحقق. خط IBM Plex Sans Arabic غير مضمّن في HTML، ولا توجد موارد خارجية.

@@ -7,6 +7,15 @@ abstract final class BarcodeFormat {
   static const itf14 = 'ITF14';
   static const code128 = 'CODE128';
   static const code39 = 'CODE39';
+  static const supportedTypes = <String>[
+    ean13,
+    ean8,
+    upc,
+    upce,
+    code128,
+    code39,
+    itf14,
+  ];
 
   static final _digits = RegExp(r'^\d+$');
   static final _code39 = RegExp(r'^[0-9A-Z\-.$/+% ]+$');
