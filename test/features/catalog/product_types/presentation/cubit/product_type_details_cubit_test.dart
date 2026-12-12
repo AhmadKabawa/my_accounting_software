@@ -154,6 +154,89 @@ void main() {
     expect(emitted.whereType<ProductTypeDetailsLoading>(), isEmpty);
   });
 
+  test('adds multiple attributes in one batch and skips existing ids', () async {
+    links.attributeLinks = [
+      const ProductTypeAttributeLink(
+        attributeId: 1, name: 'Existing', code: 'EX', dataType: 'text',
+        isRequired: false, sortOrder: 5,
+      ),
+    ];
+    await cubit.load(9);
+
+    await cubit.addAttributes([1, 2, 2, 3]);
+
+    expect(links.calls.where((call) => call == 'create-attributes-bulk'), hasLength(1));
+    expect(links.batchBodies.map((body) => body['attribute_id']), [2, 3]);
+    expect(links.batchBodies.map((body) => body['sort_order']), [6, 7]);
+    expect((cubit.state as ProductTypeDetailsLoaded).attributes.map((item) => item.attributeId), [1, 2, 3]);
+  });
+
+  test('batch attribute failure leaves the relationship list unchanged', () async {
+    links.batchFailure = const ProductTypeDefaultSizeGroupConflictFailure();
+    await cubit.load(9);
+
+    await cubit.addAttributes([5, 6]);
+
+    final state = cubit.state as ProductTypeDetailsLoaded;
+    expect(state.attributes, isEmpty);
+    expect(state.updateFailure, isA<ProductTypeDefaultSizeGroupConflictFailure>());
+  });
+
+  test('adds option sets and care instructions using one request each', () async {
+    await cubit.load(9);
+
+    await cubit.addOptionSets([11, 12]);
+    await cubit.addCareInstructions([21, 22]);
+
+    expect(links.calls, contains('create-option-sets-bulk'));
+    expect(links.calls, contains('create-care-instructions-bulk'));
+    expect((cubit.state as ProductTypeDetailsLoaded).careInstructions, hasLength(2));
+    expect(links.batchBodies.where((body) => body.containsKey('option_set_id')).map((body) => body['sort_order']), [1, 2]);
+    expect(links.batchBodies.where((body) => body.containsKey('care_instruction_id')).map((body) => body['sort_order']), [1, 2]);
+  });
+
+  test('moveAttribute swaps adjacent sort orders', () async {
+    links.attributeLinks = [
+      const ProductTypeAttributeLink(
+        attributeId: 1, name: 'A', code: 'A', dataType: 'text',
+        isRequired: false, sortOrder: 1,
+      ),
+      const ProductTypeAttributeLink(
+        attributeId: 2, name: 'B', code: 'B', dataType: 'text',
+        isRequired: false, sortOrder: 2,
+      ),
+    ];
+    await cubit.load(9);
+
+    await cubit.moveAttribute(links.attributeLinks.last, moveUp: true);
+
+    final orders = {
+      for (final item in (cubit.state as ProductTypeDetailsLoaded).attributes)
+        item.attributeId: item.sortOrder,
+    };
+    expect(orders, {1: 2, 2: 1});
+  });
+
+  test('moveOptionSet swaps adjacent sort orders', () async {
+    links.optionSetLinks = [
+      const ProductTypeOptionSetLink(
+        optionSetId: 1, name: 'A', code: 'A', isRequired: false, sortOrder: 1,
+      ),
+      const ProductTypeOptionSetLink(
+        optionSetId: 2, name: 'B', code: 'B', isRequired: false, sortOrder: 2,
+      ),
+    ];
+    await cubit.load(9);
+
+    await cubit.moveOptionSet(links.optionSetLinks.last, moveUp: true);
+
+    final orders = {
+      for (final item in (cubit.state as ProductTypeDetailsLoaded).optionSets)
+        item.optionSetId: item.sortOrder,
+    };
+    expect(orders, {1: 2, 2: 1});
+  });
+
   test(
     'initial header and four link requests are started in parallel',
     () async {
