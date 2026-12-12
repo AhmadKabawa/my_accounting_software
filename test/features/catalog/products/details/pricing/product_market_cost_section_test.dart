@@ -52,7 +52,7 @@ void main() {
     addTearDown(cubit.close);
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
-      home: BlocProvider.value(
+      home: BlocProvider<ProductPricingCubit>.value(
         value: cubit,
         child: const Scaffold(
           body: ProductMarketCostSection(
@@ -92,7 +92,7 @@ void main() {
     addTearDown(cubit.close);
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
-      home: BlocProvider.value(
+      home: BlocProvider<ProductPricingCubit>.value(
         value: cubit,
         child: Scaffold(
           body: ProductMarketCostSection(state: cubit.state, canManage: false),
@@ -108,7 +108,7 @@ void main() {
     addTearDown(cubit.close);
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
-      home: BlocProvider.value(
+      home: BlocProvider<ProductPricingCubit>.value(
         value: cubit,
         child: Scaffold(
           body: ProductMarketCostSection(state: cubit.state, canManage: true),
@@ -127,7 +127,7 @@ void main() {
     addTearDown(cubit.close);
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
-      home: BlocProvider.value(
+      home: BlocProvider<ProductPricingCubit>.value(
         value: cubit,
         child: Scaffold(
           body: ProductMarketCostSection(state: cubit.state, canManage: true),
