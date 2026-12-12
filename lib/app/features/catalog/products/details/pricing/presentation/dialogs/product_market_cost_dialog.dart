@@ -52,9 +52,11 @@ class ProductMarketCostDialog {
     if (inputCurrencyId == base.id) {
       inputToBase = Decimal.one;
     } else {
+      final now = DateTime.now().toUtc();
       final rates = state.approvedExchangeRates.where((rate) =>
-        (rate.fromCurrencyId == inputCurrencyId && rate.toCurrencyId == base.id) ||
-        (rate.fromCurrencyId == base.id && rate.toCurrencyId == inputCurrencyId)
+        !rate.rateDate.toUtc().isAfter(now) &&
+        ((rate.fromCurrencyId == inputCurrencyId && rate.toCurrencyId == base.id) ||
+         (rate.fromCurrencyId == base.id && rate.toCurrencyId == inputCurrencyId))
       ).toList()..sort((a, b) => b.rateDate.compareTo(a.rateDate));
       if (rates.isNotEmpty) {
         final rate = Decimal.parse(rates.first.rate);
@@ -89,7 +91,7 @@ class ProductMarketCostDialog {
         continue;
       }
       final rule = ruleRows.first;
-      if (rule.status != ProductRulePriceStatus.ok || rule.rulePercentage == null || listCurrency == null) {
+      if (state.rulePricingUnavailable || rule.rulePercentage == null || listCurrency == null) {
         lines.add('$label: ${ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context)}');
         continue;
       }

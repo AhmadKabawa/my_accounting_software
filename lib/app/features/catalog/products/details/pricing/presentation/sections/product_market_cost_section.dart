@@ -80,6 +80,11 @@ class ProductMarketCostSection extends StatelessWidget {
               'amount': '${costs[row.variantId]!.inputAmount} (${state.currenciesById[costs[row.variantId]!.inputCurrencyId]?.code ?? ''})',
               'date': costs[row.variantId]!.createdAt ?? '',
             }))
+            ...[
+              AppText.raw(ProductPricingKeys.marketCostBase.tr(context: context, namedArgs: {
+                'amount': costs[row.variantId]!.baseCost ?? '',
+              })),
+            ]
           else
             const AppText(ProductPricingKeys.notAvailable),
           if (rules[row.variantId]?.ruleCostBasis != null)
