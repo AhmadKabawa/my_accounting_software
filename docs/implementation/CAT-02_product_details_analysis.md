@@ -191,3 +191,14 @@ Do not duplicate full explanations across these files. Link to the owning source
 ## P1 foundation hand-off
 
 The P1 implementation branch is `merge/cat02-ui-1-foundation`. Its shared hand-off contract is documented in [CAT-02_UI_CONTRACTS.md](CAT-02_UI_CONTRACTS.md). The implementation status, unverified items, and CI evidence are tracked in [CAT-02_P1_STATUS.md](CAT-02_P1_STATUS.md). P2 remains blocked until P1 is reviewed and merged into the base branch.
+
+
+## UI cleanup implementation delta — 2026-12-11
+
+- أزيل تكرار عنوان ووصف نوع المنتج من جسم البطاقة.
+- نُقلت واجهة الأصالة من Advanced Settings إلى ProductDescriptionBlock، وأضيفت `header` إلى مفاتيح تتبع المسودة للبلوك 01.3 مع وصف مستقل للبطاقة.
+- أضيف تبويب `classification` ونُقلت إليه بطاقة CatalogPlacementBlock. روابط أخطاء categories/genders توجه إليه، ومجموعات التنقل تستخدم تبويب أول بلوك دون anchor.
+- فُصلت بطاقة الخامات 01.4 عن بطاقة أنواع الأقمشة 01.9. أصبح DescriptiveLookupEditor يعرض أنواع lookup المطلوبة فقط، ومعاملات منتقي الخامات/الأقمشة اختيارية.
+- ProductDescriptiveSection.load كان محمياً مسبقاً عبر Future مشترك؛ الاستدعاءات المتزامنة من البطاقتين تستخدم التحميل نفسه ولا تعيد تهيئة المسودة بعد اكتماله.
+- أضيف isTypeLinked وavailableAttributes إلى نموذج بيانات الخصائص، وحُصر تحميل definitions على المرتبط بالنوع أو ذي القيمة المحفوظة. أضيفت عمليات addExtra/removeAttribute وتجميع بصري أولي للخصائص المرتبطة والإضافية.
+- لم يكتمل بعد فحص التباعد الشامل، تبديل عرض الباركود، وتغطية الاختبارات المطلوبة. لا تعتبر هذه المراجعة إثباتاً لنجاح البناء؛ ينتظر التحقق نتائج CI.
