@@ -117,6 +117,7 @@ class ProductImageQueueCard extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.end,
             spacing: AppSpacing.sm.of(context),
+            runSpacing: AppSpacing.sm.of(context),
             children: [
               AppButton(
                 ProductImagesKeys.removeImage,
