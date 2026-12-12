@@ -73,6 +73,12 @@ void main() {
         repository.getProductPricing(1, 1).then(
           (result) => result.fold((failure) => failure, (_) => null),
         ),
+        repository.getProductRulePricing(1, 1).then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
+        repository.getProductApplicableRules(1, 1).then(
+          (result) => result.fold((failure) => failure, (_) => null),
+        ),
         repository.setVariantsPrice([1], 1, '10').then(
           (result) => result.fold((failure) => failure, (_) => null),
         ),
