@@ -22,6 +22,7 @@ class ProductAttributesSection extends ChangeNotifier
   int? productTypeId;
   List<AttributeDefinition> definitions = const [];
   List<AttributeDefinition> availableAttributes = const [];
+  List<AttributeDefinition> _baselineDefinitions = const [];
   Map<int, Object?> values = const {};
   final Set<int> _manualExtraIds = {};
   final Set<int> _removedAttributeIds = {};
@@ -178,6 +179,7 @@ class ProductAttributesSection extends ChangeNotifier
       (_) => failed = true,
       (data) {
         availableAttributes = data.availableAttributes;
+        _baselineDefinitions = List.unmodifiable(data.definitions);
         final nextDefinitions = <int, AttributeDefinition>{
           for (final definition in data.definitions)
             if (!_removedAttributeIds.contains(definition.id))
@@ -527,6 +529,7 @@ class ProductAttributesSection extends ChangeNotifier
     required Map<String, Object?> submittedPayload,
   }) {
     _baseline = Map<int, Object?>.from(_submittedValues ?? values);
+    _baselineDefinitions = List.unmodifiable(definitions);
     _baselineOptionValues = List.unmodifiable(_submittedOptionValues ?? optionValues);
     _baselineProductTypeId = productTypeId;
     _typeChanged = false;
@@ -540,6 +543,16 @@ class ProductAttributesSection extends ChangeNotifier
   void discard() {
     _submittedValues = null;
     _submittedOptionValues = null;
+    final currentDefinitions = definitions;
+    definitions = List.unmodifiable(_baselineDefinitions);
+    final baselineIds = definitions.map((item) => item.id).toSet();
+    availableAttributes = [
+      ...availableAttributes.where((item) => !baselineIds.contains(item.id)),
+      for (final definition in currentDefinitions)
+        if (!baselineIds.contains(definition.id) &&
+            !availableAttributes.any((item) => item.id == definition.id))
+          definition,
+    ]..sort((a, b) => a.name.compareTo(b.name));
     values = Map<int, Object?>.from(_baseline);
     optionValues = List.unmodifiable(_baselineOptionValues);
     _typeChanged = false;
