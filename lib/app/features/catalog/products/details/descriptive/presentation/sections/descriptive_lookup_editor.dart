@@ -158,27 +158,19 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _picker(context, CatalogLookupKind.materials),
-          SizedBox(height: context.ui.spacing.sm),
-          DescriptiveMaterialCompositionFields(
-            section: _section,
-            materialPicker: _pickers[CatalogLookupKind.materials]!,
-            fabricPicker: _pickers[CatalogLookupKind.fabricTypes]!,
-            readOnly: widget.scope.readOnly,
-            showMaterials: true,
-            showFabrics: false,
-          ),
-          SizedBox(height: context.ui.spacing.md),
-          _picker(context, CatalogLookupKind.fabricTypes),
-          SizedBox(height: context.ui.spacing.sm),
-          DescriptiveMaterialCompositionFields(
-            section: _section,
-            materialPicker: _pickers[CatalogLookupKind.materials]!,
-            fabricPicker: _pickers[CatalogLookupKind.fabricTypes]!,
-            readOnly: widget.scope.readOnly,
-            showMaterials: false,
-            showFabrics: true,
-          ),
+          for (final kind in widget.kinds) ...[
+            _picker(context, kind),
+            SizedBox(height: context.ui.spacing.sm),
+            DescriptiveMaterialCompositionFields(
+              section: _section,
+              materialPicker: _pickers[CatalogLookupKind.materials],
+              fabricPicker: _pickers[CatalogLookupKind.fabricTypes],
+              readOnly: widget.scope.readOnly,
+              showMaterials: kind == CatalogLookupKind.materials,
+              showFabrics: kind == CatalogLookupKind.fabricTypes,
+            ),
+            SizedBox(height: context.ui.spacing.md),
+          ],
         ],
       );
     }
