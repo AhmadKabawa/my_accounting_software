@@ -42,10 +42,24 @@ class BarcodeVariantCards extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final variant in variants)
-        _card(section, variant, readOnly || !variant.isActive, barcodeTypes,
-            controllerFor, barcodeTypeFor, isManualType, onBarcodeTypeChanged,
-            onBarcodeChanged, onAddFactory, onGenerateInternal, errorsByVariant),
+      for (var index = 0; index < variants.length; index++) ...[
+        _card(
+          section,
+          variants[index],
+          readOnly || !variants[index].isActive,
+          barcodeTypes,
+          controllerFor,
+          barcodeTypeFor,
+          isManualType,
+          onBarcodeTypeChanged,
+          onBarcodeChanged,
+          onAddFactory,
+          onGenerateInternal,
+          errorsByVariant,
+        ),
+        if (index < variants.length - 1)
+          SizedBox(height: context.ui.spacing.md),
+      ],
     ],
   );
 }
