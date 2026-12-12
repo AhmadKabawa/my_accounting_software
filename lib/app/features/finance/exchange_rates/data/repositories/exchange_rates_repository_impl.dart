@@ -18,7 +18,7 @@ class ExchangeRatesRepositoryImpl implements ExchangeRatesRepository {
   final r=await _remote.getRates(q);return r.when(success:(p)=>Right(PaginatedResult(items:p.items.map((e)=>e.toEntity()).toList(),totalCount:p.totalCount,currentPage:p.currentPage,totalPages:p.totalPages,isFromCache:p.isFromCache)),failure:(e)=>Left(_failure(e)));
  }
  @override Future<Either<Failure,List<ExchangeRate>>> getLatestApproved() async {
-  final r=await _remote.getLatestApproved();return r.when(success:(items)=>Right(items.map((e)=>e.toEntity()).toList()),failure:(e)=>Left(ExceptionMapper.map(e)));
+  final r=await _remote.getLatestApproved();return r.when(success:(items)=>Right(items.map((e)=>e.toEntity()).toList()),failure:(e)=>Left(_failure(e)));
  }
  @override Future<Either<Failure,ExchangeRate>> create(ExchangeRateDraft d) async=>_map(await _remote.create(d));
  @override Future<Either<Failure,Unit>> setApproved(int id,bool approved) async {
