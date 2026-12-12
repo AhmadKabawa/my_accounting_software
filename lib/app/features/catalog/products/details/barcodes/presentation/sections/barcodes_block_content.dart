@@ -19,7 +19,9 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
-    required this.section,\n    this.scanCubit,\n    this.scanService,
+    required this.section,
+    this.scanCubit,
+    this.scanService,
     required this.readOnly,
     required this.hasUnsavedVariants,
     required this.errorsByVariant,
@@ -39,7 +41,9 @@ class BarcodesBlockContent extends StatefulWidget {
     required this.onAdvancedVariantChanged,
   });
 
-  final ProductBarcodesSection section;\n  final BarcodeScanCubit? scanCubit;\n  final ScanService? scanService;
+  final ProductBarcodesSection section;
+  final BarcodeScanCubit? scanCubit;
+  final ScanService? scanService;
   final bool readOnly;
   final bool hasUnsavedVariants;
   final Map<int, AppKey> errorsByVariant;
@@ -64,7 +68,12 @@ class BarcodesBlockContent extends StatefulWidget {
 
 class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   late final TextEditingController _searchController;
-  bool _showMatrix = true;\n\n  void _showFoundBarcode(String barcode) {\n    _searchController.text = barcode;\n    setState(() => _showMatrix = false);\n  }
+  bool _showMatrix = true;
+
+  void _showFoundBarcode(String barcode) {
+    _searchController.text = barcode;
+    setState(() => _showMatrix = false);
+  }
 
   @override
   void initState() {
