@@ -1,6 +1,54 @@
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 
+enum ProductRulePriceStatus { ok, noRule, noCost, noRate }
+
+class ProductRulePricing {
+  const ProductRulePricing({
+    required this.variantId,
+    this.ruleId,
+    this.ruleName,
+    this.ruleMethod,
+    this.rulePercentage,
+    this.ruleCostBasis,
+    this.baseCost,
+    this.rulePrice,
+    required this.status,
+  });
+  final int variantId;
+  final int? ruleId;
+  final String? ruleName;
+  final String? ruleMethod;
+  final String? rulePercentage;
+  final String? ruleCostBasis;
+  final String? baseCost;
+  final String? rulePrice;
+  final ProductRulePriceStatus status;
+}
+
+class ProductApplicableRule {
+  const ProductApplicableRule({
+    required this.ruleId,
+    required this.ruleName,
+    required this.method,
+    required this.percentage,
+    required this.priority,
+    required this.rank,
+    required this.isWinning,
+    required this.scopeType,
+    this.costBasis,
+  });
+  final int ruleId;
+  final String ruleName;
+  final String method;
+  final String percentage;
+  final int priority;
+  final int rank;
+  final bool isWinning;
+  final String scopeType;
+  final String? costBasis;
+}
+
 class ProductVariantPricing {
   const ProductVariantPricing({
     required this.variantId,
@@ -26,7 +74,8 @@ class ProductVariantPricing {
   final String sku;
   final String? colorName, sizeName;
   final bool isActive, hasFuturePrice;
-  final String quantityOnHand, priceSource;
+  final String? quantityOnHand;
+  final String priceSource;
   final String? manualPrice, manualValidFrom, effectivePrice;
   final int? manualPriceId, effectiveCurrencyId, winningRuleId;
   final String? winningRuleName, lastPurchaseCost, averageCost, profitMargin;
@@ -113,6 +162,8 @@ class ProductPricingExchangeRate {
 abstract interface class ProductPricingRepository {
   Future<List<String>> getReviewAdvisoryGaps(int productId, {required bool includeCosts});
   Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId);
+  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId);
+  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId);
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount);
   Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int priceListId);
   Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(List<int> ids, String newCost);
