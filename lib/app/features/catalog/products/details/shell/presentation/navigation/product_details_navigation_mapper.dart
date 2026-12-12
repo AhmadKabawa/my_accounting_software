@@ -36,7 +36,8 @@ class ProductDetailsNavigationMapper {
       };
     }
     return switch (location.tab) {
-      ProductDetailsTab.basic => ProductStage.identity,
+      ProductDetailsTab.basic ||
+      ProductDetailsTab.classification => ProductStage.identity,
       ProductDetailsTab.colors ||
       ProductDetailsTab.sizes => ProductStage.configuration,
       ProductDetailsTab.variants => ProductStage.salesUnits,
@@ -110,7 +111,7 @@ class ProductDetailsNavigationMapper {
       switch (key) {
         ProductSectionKey.header => const ProductDetailsLocation(),
         ProductSectionKey.categories || ProductSectionKey.genders =>
-          const ProductDetailsLocation(anchor: 'block-01-2'),
+          const ProductDetailsLocation(tab: ProductDetailsTab.classification),
         ProductSectionKey.sizeGroups || ProductSectionKey.sizes =>
           const ProductDetailsLocation(tab: ProductDetailsTab.sizes),
         ProductSectionKey.colors => const ProductDetailsLocation(
