@@ -28,6 +28,7 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
           {
             'variant_id': entry.variantId,
             'barcode': entry.barcode,
+            'barcode_type': entry.barcodeType,
             'source': entry.source,
             'is_primary': entry.isPrimary,
             'is_active': entry.isActive,

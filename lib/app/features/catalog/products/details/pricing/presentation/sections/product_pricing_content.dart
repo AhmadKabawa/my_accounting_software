@@ -10,6 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_header.dart';
@@ -120,6 +121,14 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
           state: state,
           onPriceListChanged: context.read<ProductPricingCubit>().selectPriceList,
           onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
+          onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
+              ? () => PricingPriceCardsPrintAction.show(
+                    context,
+                    scope: widget.scope,
+                    state: state,
+                  )
+              : null,
+          priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
         AppChipSelect<String>(
           multiple: false,
