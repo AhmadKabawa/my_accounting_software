@@ -64,7 +64,7 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
         sizeName: selected.sizeName,
         barcode: barcode?['barcode']?.toString(),
         barcodeType: barcode?['barcode_type']?.toString(),
-        price: priced.effectivePrice!,
+        price: priced!.effectivePrice!,
         currencyCode: base.currencyCode,
         secondPrice: _withSecondPrice ? second!.effectivePrice : null,
         secondCurrencyCode: _withSecondPrice ? _secondList!.currencyCode : null,
