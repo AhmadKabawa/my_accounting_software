@@ -322,6 +322,11 @@ $test$;
 -- Unprivileged callers must be rejected at the RPC boundary.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select set_config(
+  'request.jwt.claims',
+  json_build_object('sub', '00000000-0000-0000-0000-000000000001', 'role', 'authenticated')::text,
+  true
+);
 do $permission_test$
 declare
   v_product bigint;
