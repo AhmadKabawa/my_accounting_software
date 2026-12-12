@@ -12,11 +12,19 @@ class _ProductPricingFake implements ProductPricingRepository {
     this.priceLists = const [],
     this.currencies = const [],
     this.rates = const [],
+    this.rulePrices = const [],
+    this.applicableRules = const [],
+    this.failRulePricing = false,
+    this.failApplicableRules = false,
   });
   final List<ProductVariantPricing> rows;
   final List<ProductPricingPriceList> priceLists;
   final List<ProductPricingCurrency> currencies;
   final List<ProductPricingExchangeRate> rates;
+  final List<ProductRulePricing> rulePrices;
+  final List<ProductApplicableRule> applicableRules;
+  final bool failRulePricing;
+  final bool failApplicableRules;
   List<int>? lastSetIds;
   List<int>? lastClearIds;
   String? lastAmount;
@@ -38,9 +46,11 @@ class _ProductPricingFake implements ProductPricingRepository {
     return Right(rows);
   }
   @override
-  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) async => const Right([]);
+  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) async =>
+      failRulePricing ? const Left(ServerFailure()) : Right(rulePrices);
   @override
-  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId) async => const Right([]);
+  Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId) async =>
+      failApplicableRules ? const Left(ServerFailure()) : Right(applicableRules);
   @override
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount) async {
     lastSetIds = ids; lastListId = priceListId; lastAmount = amount;
@@ -117,6 +127,64 @@ void main() {
       expect(cubit.state.exchangeRate, '0.00008333');
       expect(cubit.state.exchangeRateIsPriceToBase, isTrue);
       expect(cubit.state.currencyDecimalPlaces, 0);
+      await cubit.close();
+    });
+
+
+    test('loads rule price beside an existing manual price', () async {
+      final manual = ProductVariantPricing(
+        variantId: 10, sku: 'SKU10', isActive: true, quantityOnHand: '0',
+        hasFuturePrice: false, manualPrice: '70', effectivePrice: '70',
+        priceSource: 'MANUAL',
+      );
+      final rulePrice = ProductRulePricing(
+        variantId: 10, ruleId: 4, ruleName: 'Markup 20',
+        ruleMethod: 'markup', rulePercentage: '20', ruleCostBasis: 'average',
+        baseCost: '50', rulePrice: '60', status: ProductRulePriceStatus.ok,
+      );
+      final remote = _ProductPricingFake(
+        [manual], priceLists: [_list(2, isDefault: true)],
+        rulePrices: [rulePrice],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(cubit.state.variants.single.manualPrice, '70');
+      expect(cubit.state.rulePrices.single.rulePrice, '60');
+      expect(cubit.state.rulePricingUnavailable, isFalse);
+      await cubit.close();
+    });
+
+    test('rule RPC failures do not discard successfully loaded variant data', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)], priceLists: [_list(2, isDefault: true)],
+        failRulePricing: true, failApplicableRules: true,
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(cubit.state.variants.single.variantId, 10);
+      expect(cubit.state.rulePricingUnavailable, isTrue);
+      expect(cubit.state.applicableRulesUnavailable, isTrue);
+      expect(cubit.state.failure, isNull);
+      await cubit.close();
+    });
+
+    test('preserves all three rule price failure statuses', () async {
+      final statuses = [
+        ProductRulePriceStatus.noRule,
+        ProductRulePriceStatus.noCost,
+        ProductRulePriceStatus.noRate,
+      ];
+      final remote = _ProductPricingFake(
+        [_variant(10), _variant(11), _variant(12)],
+        priceLists: [_list(2, isDefault: true)],
+        rulePrices: [
+          for (var i = 0; i < statuses.length; i++)
+            ProductRulePricing(variantId: 10 + i, status: statuses[i]),
+        ],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(cubit.state.rulePrices.map((row) => row.status).toList(), statuses);
       await cubit.close();
     });
 
