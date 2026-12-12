@@ -146,9 +146,44 @@ begin
     perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة أو غير فعالة');
   end if;
 
-  select * into v_rule
-    from public.get_product_applicable_rules(p_product_id, p_price_list_id)
-   where is_winning
+  -- Resolve the winning rule inline: this RPC is readable by every
+  -- catalog reader, while the detailed applicable-rule list remains limited
+  -- to pricing.manage / costs.view.
+  select
+    pr.id as rule_id,
+    pr.name as rule_name,
+    pr.calculation_method as rule_method,
+    pr.percentage as rule_percentage,
+    pr.cost_basis as rule_cost_basis
+    into v_rule
+    from public.price_rules pr
+    join public.products p on p.id = p_product_id
+   where pr.is_active
+     and pr.calculation_method in ('markup','margin')
+     and (pr.price_list_id is null or pr.price_list_id = p_price_list_id)
+     and (
+       pr.product_id = p.id
+       or (pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ))
+       or (pr.brand_id is not null and pr.brand_id = p.brand_id)
+       or (pr.product_type_id is not null and pr.product_type_id = p.product_type_id)
+       or (pr.product_id is null and pr.category_id is null
+           and pr.brand_id is null and pr.product_type_id is null)
+     )
+   order by pr.priority asc,
+     case
+       when pr.product_id = p.id then 1
+       when pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ) then 2
+       when pr.brand_id is not null and pr.brand_id = p.brand_id then 3
+       when pr.product_type_id is not null and pr.product_type_id = p.product_type_id then 4
+       else 5
+     end asc,
+     pr.id asc
    limit 1;
 
   for r in
