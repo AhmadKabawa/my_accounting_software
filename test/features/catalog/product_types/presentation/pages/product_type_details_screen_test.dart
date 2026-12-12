@@ -185,6 +185,11 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> createAttributeLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async => const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> patchAttributeLink(
     int productTypeId,
     int attributeId,
@@ -209,6 +214,11 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> createCareInstructionLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async => const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> patchCareInstructionLink(
     int productTypeId,
     int careInstructionId,
@@ -222,6 +232,12 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   ) async => const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLinks(
+    int productTypeId,
+    List<int> careInstructionIds,
+  ) async => const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(
     int productTypeId,
   ) async => const Right(unit);
@@ -229,6 +245,11 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, Unit>> createOptionSetLink(
     Map<String, dynamic> body,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> createOptionSetLinks(
+    List<Map<String, dynamic>> bodies,
   ) async => const Right(unit);
 
   @override
