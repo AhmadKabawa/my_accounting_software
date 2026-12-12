@@ -373,7 +373,12 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
 
   Future<void> addAttributes(List<int> ids) async {
     final current = _loaded;
-    if (current == null || ids.isEmpty) return;
+    if (current == null ||
+        ids.isEmpty ||
+        current.section(ProductTypeDetailsSection.attributes).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.attributes).processingKeys.isNotEmpty) {
+      return;
+    }
     final linked = current.attributes.map((item) => item.attributeId).toSet();
     final additions = ids.toSet().where((id) => !linked.contains(id)).toList();
     if (additions.isEmpty) return;
@@ -463,7 +468,12 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
 
   Future<void> addOptionSets(List<int> ids) async {
     final current = _loaded;
-    if (current == null || ids.isEmpty) return;
+    if (current == null ||
+        ids.isEmpty ||
+        current.section(ProductTypeDetailsSection.optionSets).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.optionSets).processingKeys.isNotEmpty) {
+      return;
+    }
     final linked = current.optionSets.map((item) => item.optionSetId).toSet();
     final additions = ids.toSet().where((id) => !linked.contains(id)).toList();
     if (additions.isEmpty) return;
@@ -622,7 +632,12 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
 
   Future<void> addCareInstructions(List<int> ids) async {
     final current = _loaded;
-    if (current == null || ids.isEmpty) return;
+    if (current == null ||
+        ids.isEmpty ||
+        current.section(ProductTypeDetailsSection.careInstructions).status != ProductTypeSectionStatus.loaded ||
+        current.section(ProductTypeDetailsSection.careInstructions).processingKeys.isNotEmpty) {
+      return;
+    }
     final linked = current.careInstructions
         .map((item) => item.careInstruction.id)
         .toSet();
@@ -690,6 +705,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   }) async {
     final current = _loaded;
     if (current == null ||
+        current.section(ProductTypeDetailsSection.attributes).status != ProductTypeSectionStatus.loaded ||
         current.section(ProductTypeDetailsSection.attributes).processingKeys.isNotEmpty) {
       return;
     }
@@ -765,6 +781,7 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
   }) async {
     final current = _loaded;
     if (current == null ||
+        current.section(ProductTypeDetailsSection.optionSets).status != ProductTypeSectionStatus.loaded ||
         current.section(ProductTypeDetailsSection.optionSets).processingKeys.isNotEmpty) {
       return;
     }
@@ -836,7 +853,11 @@ class ProductTypeDetailsCubit extends BaseCubit<ProductTypeDetailsState, void> {
 
   Future<void> removeCareInstructions(Set<int> careInstructionIds) async {
     final current = _loaded;
-    if (current == null || careInstructionIds.isEmpty) return;
+    if (current == null ||
+        careInstructionIds.isEmpty ||
+        current.section(ProductTypeDetailsSection.careInstructions).processingKeys.isNotEmpty) {
+      return;
+    }
     await _mutate(
       'care-instruction-bulk-delete',
       section: ProductTypeDetailsSection.careInstructions,
