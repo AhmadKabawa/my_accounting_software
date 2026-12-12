@@ -69,7 +69,7 @@ class ProductTypeLinkSection<T> extends StatelessWidget {
             children: [
               ProductTypeSectionTitle(
                 titleKey,
-                count,
+                rows.length,
                 countLabelKey: countLabelKey,
               ),
               if (canManage && manageAction != null)
@@ -111,6 +111,7 @@ class ProductTypeLinkSection<T> extends StatelessWidget {
             variant: InlineBannerVariant.error,
           ),
         if (canManage &&
+            sectionState.status == ProductTypeSectionStatus.loaded &&
             optionState.status == ProductTypeSectionStatus.loaded &&
             picker != null)
           picker!,
