@@ -50,7 +50,7 @@ class ProductMarketCostDialog {
     final amount = Decimal.parse(values['amount']!);
     Decimal? inputToBase;
     if (inputCurrencyId == base.id) {
-      inputToBase = Decimal.one;
+      inputToBase = Decimal.fromInt(1);
     } else {
       final now = DateTime.now().toUtc();
       final rates = state.approvedExchangeRates.where((rate) =>
@@ -60,15 +60,15 @@ class ProductMarketCostDialog {
       ).toList()..sort((a, b) => b.rateDate.compareTo(a.rateDate));
       if (rates.isNotEmpty) {
         final rate = Decimal.parse(rates.first.rate);
-        inputToBase = rates.first.fromCurrencyId == inputCurrencyId ? rate : Decimal.one / rate;
+        inputToBase = rates.first.fromCurrencyId == inputCurrencyId ? rate : Decimal.fromInt(1) / rate;
       }
     }
     Decimal? basePerList;
     if (list.currencyId == base.id) {
-      basePerList = Decimal.one;
+      basePerList = Decimal.fromInt(1);
     } else if (state.exchangeRate != null) {
       final rate = Decimal.parse(state.exchangeRate!);
-      basePerList = state.exchangeRateIsPriceToBase ? rate : Decimal.one / rate;
+      basePerList = state.exchangeRateIsPriceToBase ? rate : Decimal.fromInt(1) / rate;
     }
     if (inputToBase == null || basePerList == null || inputToBase <= Decimal.zero || basePerList <= Decimal.zero) {
       return ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context);
@@ -105,8 +105,8 @@ class ProductMarketCostDialog {
       }
       final percentage = Decimal.parse(rule.rulePercentage!) / Decimal.fromInt(100);
       final baseSellingPrice = switch (rule.ruleMethod) {
-        'markup' => baseCost * (Decimal.one + percentage),
-        'margin' when percentage < Decimal.one => baseCost / (Decimal.one - percentage),
+        'markup' => baseCost * (Decimal.fromInt(1) + percentage),
+        'margin' when percentage < Decimal.fromInt(1) => baseCost / (Decimal.fromInt(1) - percentage),
         _ => null,
       };
       if (baseSellingPrice == null) {

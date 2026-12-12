@@ -14,7 +14,7 @@ begin
  select mc.cost_base,mc.created_at into v_market,v_market_at
    from public.variant_market_costs mc where mc.variant_id=p_variant and mc.created_at<=v_at
    order by mc.created_at desc,mc.id desc limit 1;
- if v_market is not null and (v_purchase is null or v_purchase_at is null or v_market_at>v_purchase_at) then return v_market; end if;
+ if v_market is not null and (v_purchase is null or v_purchase_at is null or v_market_at>=v_purchase_at) then return v_market; end if;
  return erp.resolve_cost_basis(p_variant,v_at,'last_purchase');
 end $function$;
 
