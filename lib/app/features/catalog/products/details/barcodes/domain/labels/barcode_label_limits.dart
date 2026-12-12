@@ -6,4 +6,6 @@ abstract final class BarcodeLabelLimits {
   /// Default assumption; validate physical dimensions on the target printer.
   static const double defaultWidthMm = 50;
   static const double defaultHeightMm = 30;
+  static const double svgWidth = 360;
+  static const double svgHeight = 110;
 }
