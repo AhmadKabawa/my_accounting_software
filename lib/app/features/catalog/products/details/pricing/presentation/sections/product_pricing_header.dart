@@ -10,15 +10,21 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
 class ProductPricingHeader extends StatelessWidget {
-  const ProductPricingHeader({super.key, required this.state, required this.onPriceListChanged, required this.onToggleBaseCurrency});
+  const ProductPricingHeader({super.key, required this.state, required this.onPriceListChanged, required this.onToggleBaseCurrency, this.onPrintPriceCards, this.priceCardsUnsupported = false});
   final ProductPricingState state;
   final ValueChanged<ProductPricingPriceList> onPriceListChanged;
   final VoidCallback onToggleBaseCurrency;
+  final VoidCallback? onPrintPriceCards;
+  final bool priceCardsUnsupported;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (onPrintPriceCards != null)
+        AppButton(ProductPricingKeys.priceCards, onPressed: onPrintPriceCards),
+      if (priceCardsUnsupported)
+        AppText(ProductPricingKeys.priceCardsUnsupported),
       SearchableDropdown<ProductPricingPriceList>(
         options: state.priceLists,
         labelKey: ProductPricingKeys.priceList,
