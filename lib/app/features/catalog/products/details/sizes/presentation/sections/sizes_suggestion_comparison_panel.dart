@@ -47,6 +47,7 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
               ProductSizesKeys.suggestionChangesTitle,
               type: AppTextType.titleSmall,
             ),
+            SizedBox(height: context.ui.spacing.xs),
             AppText(
               ProductSizesKeys.suggestionChangesDescription,
               type: AppTextType.bodySmall,
@@ -56,6 +57,7 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
               ProductSizesKeys.currentSelection,
               type: AppTextType.labelLarge,
             ),
+            SizedBox(height: context.ui.spacing.xs),
             if (currentGroups.isEmpty && currentSizes.isEmpty)
               AppText(
                 ProductSizesKeys.noCurrentSelection,
@@ -70,11 +72,12 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
                   child: AppText.raw(currentSizes.join(' · ')),
                 ),
             ],
-            context.ui.spacing.gap(AppSpacing.sm),
+            context.ui.spacing.gap(AppSpacing.md),
             AppText(
               ProductSizesKeys.proposedSelection,
               type: AppTextType.labelLarge,
             ),
+            SizedBox(height: context.ui.spacing.xs),
             for (final group in state.groups)
               if (state.proposedGroupIds.contains(group.id))
                 CheckboxListTile(
@@ -112,6 +115,7 @@ class SizesSuggestionComparisonPanel extends StatelessWidget {
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                 ),
+            SizedBox(height: context.ui.spacing.md),
             Wrap(
               spacing: context.ui.spacing.sm,
               runSpacing: context.ui.spacing.sm,
