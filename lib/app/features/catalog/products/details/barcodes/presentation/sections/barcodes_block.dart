@@ -81,7 +81,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     });
   }
 
-  void _onBarcodeSectionChanged() {
+  void _onBarcodeSectionChanged() {\n    _scanCubit?.refreshInitialVariant();
     widget.scope?.events?.publish(const BarcodesChanged());
   }
 
