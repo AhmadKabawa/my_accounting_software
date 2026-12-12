@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/keys/common_keys.dart';
 import 'package:accounting_software/app/core/foundation/validation/app_validator.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
@@ -38,7 +39,7 @@ class _CurrencyEditorDialogState extends State<CurrencyEditorDialog>{
  Future<void> _save()=>context.read<CurrencyFormCubit>().save(id:widget.currency?.id,draft:CurrencyDraft(code:_code.text.trim().toUpperCase(),name:_name.text.trim(),symbol:_symbol.text.trim().isEmpty?null:_symbol.text.trim(),countryId:_countryId,decimalPlaces:int.parse(_places.text),roundingIncrement:Decimal.parse(_increment.text).toString(),roundingMethod:_method.code,isActive:_active));
  @override Widget build(BuildContext context)=>CrudEditorDialog<CurrencyFormCubit,CurrencyFormStatus,CurrencyFormEffect>(
   cubit:context.read<CurrencyFormCubit>(),fields:_fields,mode:widget.currency==null?CrudEditorMode.add:CrudEditorMode.edit,
-  labels:const CrudEditorLabels(addTitle:CurrenciesKeys.addTitle,editTitle:CurrenciesKeys.edit,duplicateTitle:CurrenciesKeys.addTitle,subtitle:CurrenciesKeys.title,save:CurrenciesKeys.save,cancel:CurrenciesKeys.cancel),
+  labels:const CrudEditorLabels(addTitle:CurrenciesKeys.addTitle,editTitle:CurrenciesKeys.edit,duplicateTitle:CurrenciesKeys.addTitle,subtitle:CurrenciesKeys.title,save:CommonKeys.save,cancel:CommonKeys.cancel),
   isSaving:(s)=>s==CurrencyFormStatus.saving,outcome:(e)=>switch(e){CurrencySavedEffect(:final id)=>CrudEditorSuccess(id),CurrencySaveFailedEffect(:final messageKey,:final fieldErrors)=>CrudEditorFailure(messageKey,fieldErrors:fieldErrors)},
   onSave:_save,extraDirty:_extraDirty,onReset:(){setState((){_countryId=_initialCountry;_active=_initialActive;_method=_initialMethod;});if(_initialCountry!=null)context.read<CountryPickerCubit>().loadById(_initialCountry!);},onClearAll:(){setState((){_countryId=null;_active=true;_method=MoneyRoundingMethod.halfUp;});return null;},
   builder:(context,scope)=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
