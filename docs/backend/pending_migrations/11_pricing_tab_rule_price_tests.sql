@@ -68,7 +68,7 @@ begin
   end if;
 
   -- Find a real active rule/cost/list fixture with no manual override.
-  select r.product_id, r.price_list_id, v.id, pl.currency_id
+  select r.product_id, pl.id, v.id, pl.currency_id
     into v_product, v_list, v_variant, v_currency
     from public.price_rules r
     join public.price_lists pl on pl.is_active
