@@ -50,7 +50,7 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
    DataTableColumn(labelKey:CurrenciesKeys.decimalPlaces,cellBuilder:(ctx,c)=>AppText.raw(c.decimalPlaces.toString())),
    DataTableColumn(labelKey:CurrenciesKeys.base,cellBuilder:(ctx,c)=>c.isBase?const AppBadge(label:CurrenciesKeys.base,tone:AppBadgeTone.info):const SizedBox.shrink()),
   ],
-  statusColumn:CrudStatusColumnConfig<Currency>(labelKey:CurrenciesKeys.status,isActive:(c)=>c.isActive,badgeBuilder:(ctx,c)=>CurrencyStatusBadge(c)),
+  statusColumn:CrudStatusColumnConfig<Currency>(labelKey:CurrenciesKeys.status,isActive:(c)=>c.isActive,canToggleStatus:(c)=>!c.isBase,badgeBuilder:(ctx,c)=>CurrencyStatusBadge(c)),
   cardBuilder:(ctx,c)=>CurrencyCard(c),
  ),
 );
