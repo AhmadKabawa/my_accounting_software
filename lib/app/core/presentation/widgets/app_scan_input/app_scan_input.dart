@@ -70,7 +70,7 @@ class _AppScanInputState extends State<AppScanInput> {
         ),
       );
     }
-    if (widget.enabled) _focusNode.requestFocus();
+    if (mounted && widget.enabled) _focusNode.requestFocus();
   }
 
   Future<void> _scanCamera() async {
@@ -89,7 +89,7 @@ class _AppScanInputState extends State<AppScanInput> {
         );
       }
     }
-    _focusNode.requestFocus();
+    if (mounted) _focusNode.requestFocus();
   }
 
   @override
