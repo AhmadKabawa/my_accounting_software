@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_snapshot_sections.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -43,9 +43,9 @@ void main() {
       ),
     );
 
-    expect(find.text(ProductPricingKeys.reviewPricingReminder.en), findsOneWidget);
+    expect(find.text(ProductPublishKeys.pricingReminder.en), findsOneWidget);
     final action = find.byWidgetPredicate(
-      (widget) => widget is AppButton && widget.labelKey == ProductPricingKeys.title,
+      (widget) => widget is AppButton && widget.labelKey == ProductPublishKeys.goPricing,
     );
     expect(action, findsOneWidget);
     await tester.tap(action);
