@@ -24,17 +24,17 @@ class ProductPricingSummary extends StatelessWidget {
       children: [
         SizedBox(width: 170, child: AppStatCard(
           titleKey: ProductPricingKeys.missingPriceTitle,
-          value: '$missingPrice',
+          value: '\u2066$missingPrice\u2069',
         )),
         if (canViewCosts)
           SizedBox(width: 170, child: AppStatCard(
             titleKey: ProductPricingKeys.missingCostTitle,
-            value: '$missingCost',
+            value: '\u2066$missingCost\u2069',
           )),
         if (canViewCosts)
           SizedBox(width: 170, child: AppStatCard(
             titleKey: ProductPricingKeys.belowCostTitle,
-            value: '$belowCost',
+            value: '\u2066$belowCost\u2069',
           )),
       ],
     );
