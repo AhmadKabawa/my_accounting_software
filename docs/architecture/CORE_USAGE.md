@@ -713,4 +713,17 @@ AppMatrixEditor(
 ## AppCollapsible
 
 استخدم `AppCollapsible(header: ..., child: ..., initiallyExpanded: false)` عندما يحتاج قسم مشترك إلى الطي. المكوّن يملك حالة التوسيع واللمس وSemantics والفاصل، بينما تملك الميزة محتوى الرأس والطفل. لا تلفه داخل `ExpansionTile` أو تعِد بناء سلوكه محلياً. المكوّن لا يضيف Card؛ ضعه داخل `AppCard` أو الإطار المناسب.
-\n\n## AppScanInput (keyboard-wedge barcode input)\n\nInject `ScanService` from Core DI and pass it to `AppScanInput`; do not import a platform adapter from a feature. The field submits on Enter, normalizes scanner input and emits a `ScanEvent`. A future camera adapter can enable the camera action by advertising `capabilities.camera`; it owns its permission and capture lifecycle. The current v1 adapter is keyboard-only.\n\n```dart\nAppScanInput(\n  scanService: sl<ScanService>(),\n  onScan: barcodeScanCubit.submit,\n)\n```\n\nA future sales or purchase invoice can use the same widget and port without depending on the CAT-02 feature.\n
+
+
+## AppScanInput (keyboard-wedge barcode input)
+
+Inject `ScanService` from Core DI and pass it to `AppScanInput`; do not import a platform adapter from a feature. The field submits on Enter, normalizes scanner input and emits a `ScanEvent`. A future camera adapter can enable the camera action by advertising `capabilities.camera`; it owns its permission and capture lifecycle. The current v1 adapter is keyboard-only.
+
+```dart
+AppScanInput(
+  scanService: sl<ScanService>(),
+  onScan: barcodeScanCubit.submit,
+)
+```
+
+A future sales or purchase invoice can use the same widget and port without depending on the CAT-02 feature.
