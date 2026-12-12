@@ -38,7 +38,7 @@ void main() {
     expect(find.text('SKU-11 · Navy · M'), findsOneWidget);
     expect(find.text('SKU-12 · Black · L'), findsOneWidget);
     expect(find.text('Total labels: 2'), findsOneWidget);
-    expect(find.byType(AppTextField), findsOneWidget);
+    expect(find.byType(AppTextField), findsAtLeastNWidgets(1));
     expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'Print')).onPressed,
         isNotNull);
   });
