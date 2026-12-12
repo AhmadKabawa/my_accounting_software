@@ -3,5 +3,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
 
 abstract interface class ProductBarcodesRemoteDataSource {
-  Future<ApiResult<ProductBarcodesData>> load(int productId);\n\n  Future<ApiResult<BarcodeOwner?>> findOwner(String barcode);
+  Future<ApiResult<ProductBarcodesData>> load(int productId);
+
+  Future<ApiResult<BarcodeOwner?>> findOwner(String barcode);
 }
