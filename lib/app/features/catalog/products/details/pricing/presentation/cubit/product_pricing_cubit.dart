@@ -5,13 +5,22 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 
+enum ProductPricingSuccess { pricesSaved, automaticRestored, costSaved }
+enum ProductRuleOutcomeKind { won, overridden }
+class ProductRuleOutcome extends Equatable {
+  const ProductRuleOutcome(this.kind, {this.winningRuleName});
+  final ProductRuleOutcomeKind kind;
+  final String? winningRuleName;
+  @override List<Object?> get props => [kind, winningRuleName];
+}
+
 class ProductPricingState extends Equatable {
   const ProductPricingState({
     this.loading = false,
     this.saving = false,
     this.priceLists = const [],
     this.selectedPriceList,
-    this.variants = const [],
+    this.variants = const [],\n    this.rulePrices = const [],\n    this.applicableRules = const [],\n    this.rulePricingUnavailable = false,\n    this.applicableRulesUnavailable = false,
     this.selectedVariantIds = const {},
     this.failure,
     this.successMessage,
@@ -27,25 +36,25 @@ class ProductPricingState extends Equatable {
   final bool saving;
   final List<ProductPricingPriceList> priceLists;
   final ProductPricingPriceList? selectedPriceList;
-  final List<ProductVariantPricing> variants;
+  final List<ProductVariantPricing> variants;\n  final List<ProductRulePricing> rulePrices;\n  final List<ProductApplicableRule> applicableRules;\n  final bool rulePricingUnavailable;\n  final bool applicableRulesUnavailable;
   final Set<int> selectedVariantIds;
   final Failure? failure;
-  final String? successMessage;
+  final ProductPricingSuccess? successMessage;
   final int? currencyDecimalPlaces;
   final String? currencyRoundingMethod;
   final String? currencyRoundingIncrement;
   final ProductPricingCurrency? baseCurrency;
   final String? exchangeRate;
   final bool exchangeRateIsPriceToBase;
-  final String? ruleOutcome;
+  final ProductRuleOutcome? ruleOutcome;
 
   ProductPricingState copyWith({
     bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
     ProductPricingPriceList? selectedPriceList, bool clearPriceList = false,
-    List<ProductVariantPricing>? variants, Set<int>? selectedVariantIds,
+    List<ProductVariantPricing>? variants,\n    List<ProductRulePricing>? rulePrices,\n    List<ProductApplicableRule>? applicableRules,\n    bool? rulePricingUnavailable, bool? applicableRulesUnavailable,\n    Set<int>? selectedVariantIds,
     Failure? failure, bool clearFailure = false,
-    String? successMessage, bool clearSuccess = false, int? currencyDecimalPlaces,
-    String? ruleOutcome, bool clearRuleOutcome = false,
+    ProductPricingSuccess? successMessage, bool clearSuccess = false, int? currencyDecimalPlaces,
+    ProductRuleOutcome? ruleOutcome, bool clearRuleOutcome = false,
     String? currencyRoundingMethod, String? currencyRoundingIncrement,
     ProductPricingCurrency? baseCurrency, bool clearBaseCurrency = false,
     bool clearCurrencyMetadata = false, String? exchangeRate, bool clearExchangeRate = false,
@@ -55,7 +64,7 @@ class ProductPricingState extends Equatable {
     saving: saving ?? this.saving,
     priceLists: priceLists ?? this.priceLists,
     selectedPriceList: clearPriceList ? null : selectedPriceList ?? this.selectedPriceList,
-    variants: variants ?? this.variants,
+    variants: variants ?? this.variants,\n    rulePrices: rulePrices ?? this.rulePrices,\n    applicableRules: applicableRules ?? this.applicableRules,\n    rulePricingUnavailable: rulePricingUnavailable ?? this.rulePricingUnavailable,\n    applicableRulesUnavailable: applicableRulesUnavailable ?? this.applicableRulesUnavailable,
     selectedVariantIds: selectedVariantIds ?? this.selectedVariantIds,
     failure: clearFailure ? null : failure ?? this.failure,
     successMessage: clearSuccess ? null : successMessage ?? this.successMessage,
@@ -69,7 +78,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome];
+  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -108,16 +117,18 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   Future<void> reloadAndCheckRule(int ruleId) async {
     final selected = state.selectedPriceList;
     if (selected == null) return;
+    final previousWinner = state.applicableRules.where((rule) => rule.isWinning).firstOrNull?.ruleId;
     emit(state.copyWith(loading: true, clearFailure: true, clearRuleOutcome: true));
     await _loadVariants(selected.id);
     if (isClosed) return;
-    final winners = state.variants.where((item) => item.winningRuleId == ruleId).toList();
-    if (winners.isNotEmpty) {
-      emit(state.copyWith(ruleOutcome: 'winner'));
-      return;
-    }
-    final overridden = state.variants.where((item) => item.winningRuleName != null).toList();
-    emit(state.copyWith(ruleOutcome: overridden.isEmpty ? 'not_winner' : 'overridden:${overridden.first.winningRuleName}'));
+    final winner = state.applicableRules.where((rule) => rule.isWinning).firstOrNull;
+    final nextWinner = winner?.ruleId;
+    final didWin = nextWinner == ruleId && previousWinner != ruleId ||
+        nextWinner == ruleId;
+    emit(state.copyWith(ruleOutcome: ProductRuleOutcome(
+      didWin ? ProductRuleOutcomeKind.won : ProductRuleOutcomeKind.overridden,
+      winningRuleName: winner?.ruleName,
+    )));
   }
 
   Future<void> selectPriceList(ProductPricingPriceList list) async {
@@ -174,11 +185,28 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> _loadVariants(int priceListId) async {
-    final result = await _productPricing.getProductPricing(_productId, priceListId);
+    final variantsFuture = _productPricing.getProductPricing(_productId, priceListId);
+    final rulePricesFuture = _productPricing.getProductRulePricing(_productId, priceListId);
+    final applicableRulesFuture = _productPricing.getProductApplicableRules(_productId, priceListId);
+    final result = await variantsFuture;
+    final rulePricesResult = await rulePricesFuture;
+    final applicableRulesResult = await applicableRulesFuture;
     if (isClosed) return;
     result.fold(
       (failure) => emit(state.copyWith(loading: false, failure: failure)),
-      (variants) => emit(state.copyWith(loading: false, variants: variants, clearFailure: true)),
+      (variants) {
+        final rulePrices = rulePricesResult.fold((_) => <ProductRulePricing>[], (rows) => rows);
+        final applicableRules = applicableRulesResult.fold((_) => <ProductApplicableRule>[], (rows) => rows);
+        emit(state.copyWith(
+          loading: false,
+          variants: variants,
+          rulePrices: rulePrices,
+          applicableRules: applicableRules,
+          rulePricingUnavailable: rulePricesResult.isLeft(),
+          applicableRulesUnavailable: applicableRulesResult.isLeft(),
+          clearFailure: true,
+        ));
+      },
     );
   }
 
@@ -210,7 +238,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
       (_) async {
-        emit(state.copyWith(saving: false, successMessage: 'cost'));
+        emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.costSaved));
         final list = state.selectedPriceList;
         if (list != null) await _loadVariants(list.id);
       },
@@ -241,7 +269,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
       (_) async {
-        emit(state.copyWith(saving: false, successMessage: 'saved', selectedVariantIds: const {}));
+        emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.pricesSaved, selectedVariantIds: const {}));
         await _loadVariants(list.id);
       },
     );
@@ -256,7 +284,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
       (_) async {
-        emit(state.copyWith(saving: false, successMessage: 'cleared', selectedVariantIds: const {}));
+        emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.automaticRestored, selectedVariantIds: const {}));
         await _loadVariants(list.id);
       },
     );
