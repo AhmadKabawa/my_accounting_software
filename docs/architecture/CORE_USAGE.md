@@ -720,6 +720,8 @@ AppMatrixEditor(
 كل مستند يطبعه التطبيق يطبّق عقد Core فقط؛ لا تستورد الميزة محولاً ملموساً. يسجل `initCoreDI()` خدمة `PrintService`، وتختار نقطة التركيب المحول. مثال لمستند فاتورة مستقبلي (المثال يوضح العقد ولا يعني أن ميزة الفواتير أو محول PDF موجودان):
 
 ```dart
+import 'package:accounting_software/app/core/platform/print/print.dart';
+
 class InvoiceDocument implements PrintableDocument {
   @override
   String get title => 'Invoice';
