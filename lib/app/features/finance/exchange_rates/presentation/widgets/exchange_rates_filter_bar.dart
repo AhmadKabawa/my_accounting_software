@@ -77,7 +77,6 @@ class ExchangeRatesFilterBar {
         value: query.dateFrom,
         onChanged: onDateFromChanged,
         clearable: true,
-        errorText: dateError,
       ),
       AppDatePickerField(
         label: ExchangeRatesKeys.dateTo,
