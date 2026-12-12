@@ -12,8 +12,9 @@
 | DI | `di_singletons_test` | أن `TokenManager` Singleton، وأن `StorageImageUploader` مسجّل في Core DI |
 | Quick Create contract | `test/core/foundation/quick_create/quick_create_launcher_test.dart` | العقد يعيد معرّف الإنشاء ويمرر نوع المرجع دون اعتماد على Feature |
 | Error | `failure_translator_test` | ترجمة `Failure` مرة واحدة فقط |
-| Architecture (Platform) | `platform_isolation_test` | يمنع APIs الخاصة بالمنصة خارج `core/platform/`، ويمنع استيراد `file_picker` و`desktop_drop` خارجها |
+| Architecture (Platform) | `platform_isolation_test` و`print_boundaries_test` | يمنع APIs الخاصة بالمنصة خارج `core/platform/`، ويمنع استيراد `file_picker` و`desktop_drop` خارجها؛ ويمنع استيراد محولات الطباعة الملموسة من خارج `core/platform/print/` وCore DI، مع فحص ذاتي للقاعدة |
 | Error (ERP) | `erp_error_test` | الرموز الـ 29 مقابل DATA_MODEL، ومسار الاستجابة ← الاستثناء ← Failure ← النص العربي/الإنجليزي |
+| Print | `test/core/platform/print/print_contracts_test.dart` و`label_sheet_html_test.dart` و`print_service_contract_test.dart` | تفاوض الصيغ، PaperSpec ونسخ PrintJob، محول Unsupported، عقد PrintService القابل لإعادة الاستخدام، تهريب HTML، اتجاه النص، وعدد صفحات الملصقات. أضيفت الاختبارات ولم تُثبت نتيجتها بعد؛ CI هو المرجع. لا اختبار متصفح/طابعة فعلية. |
 | Foundation | `env_config_test` و`app_config_test` و`api_result_either_test` و`app_validator_test` و`image_validation_test` و`image_upload_cubit_test` | إعداد البيئة والنتائج والتحقق العام، وسياسة الصور (فارغ/حجم/نوع/توقيع JPEG/PNG/WebP) وحالات Cubit والإلغاء والفشل وتجاهل الاختيار المكرر |
 | Network | `api_client_test` و`app_endpoints_test` و`language_interceptor_test` و`logger_redaction_test` و`network_info_test` و`refresh_token_interceptor_test` و`retry_interceptor_test` و`storage_image_uploader_test` | تحليل الاستجابات، ترميز المسارات، Accept-Language، إخفاء الحقول الحساسة، `NetworkInfo`، تجديد الجلسة، Retry، ومسار Storage واسم الملف والرابط العام |
 | Responsive | `adaptive_layout_test` و`rh_builder_test` و`responsive_helper_equivalence_test` و`ui_text_of_test` و`design_tokens_test` | اختيار التخطيط، `Rh.builder`، تكافؤ padding/radius، و`context.ui.text.of`، وقيم Tokens (radius/spacing/component/border) و`AppGrid` و`AppDensity` |
@@ -212,3 +213,10 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 
 - `app_matrix_editor` (`test/core/presentation/widgets/app_matrix_editor/`): `matrix_controller_test.dart` (الخلية الواحدة، التطبيق الجماعي والنطاقات وسياسات الاستبدال، الحساب العشري، التفرد، التوليد، حالات الخلية، التراجع، المسح، اللصق، التحديد) و`app_matrix_editor_test.dart` (العرض، الكتابة، التزامن مع الـ controller، تبديل الطبقة، البطاقات). فجوات معروفة: لا اختبار لقائمة رأس الصف ولوحة التطبيق ولا لتنقل لوحة المفاتيح.
 
+
+
+## تغطية طباعة ملصقات CAT-02 (R8)
+
+- `barcode_label_document_test.dart`: صيغ EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14، القيم غير الصالحة/غير المدعومة، حذف الحقول الاختيارية، وتهريب نصوص الملصق.
+- `print_barcode_labels_test.dart`: إرسال المستند إلى FakePrintService، نسخ الطباعة، Unsupported عند غياب باركود صالح أو تجاوز الحدود، وتمرير PrintFailed.
+- اختبارات واجهة الزر والحوار (حالات التعطيل، الحدود، RTL/LTR، عروض الهاتف/المكتب) لم تُضف بعد. تشغيل الاختبارات المكتوبة لم يُتحقق منه حتى صدور CI أخضر للكوميت النهائي.
