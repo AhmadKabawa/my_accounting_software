@@ -5,7 +5,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
@@ -20,6 +19,7 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_section.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_attribute_link_card.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
 
 class ProductTypeAttributesSection extends StatelessWidget {
@@ -157,63 +157,21 @@ class ProductTypeAttributesSection extends StatelessWidget {
         final index = links.indexOf(item);
         final typeKey = attributeDataTypeKey(item.dataType);
         final busy = section.processingKeys.isNotEmpty;
-        return AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText.raw(item.name, type: AppTextType.titleSmall),
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: AppText.raw(item.code, type: AppTextType.labelSmall),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (typeKey != null)
-                    AppBadge(label: typeKey, size: AppBadgeSize.small)
-                  else
-                    AppText.raw(attributeDataTypeLabel(context, item.dataType)),
-                ],
-              ),
-              context.ui.spacing.gap(AppSpacing.sm),
-              requiredControl(item),
-              if (canManage)
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: context.ui.spacing.xs,
-                  children: [
-                    AppIconButton(
-                      AppIcons.moveSortUp,
-                      tooltipKey: ProductTypesKeys.moveAttributeUp,
-                      onPressed: busy || index <= 0
-                          ? null
-                          : () => cubit.moveAttribute(item, moveUp: true),
-                    ),
-                    AppIconButton(
-                      AppIcons.sortDescending,
-                      tooltipKey: ProductTypesKeys.moveAttributeDown,
-                      onPressed: busy || index == links.length - 1
-                          ? null
-                          : () => cubit.moveAttribute(item, moveUp: false),
-                    ),
-                    AppIconButton(
-                      AppIcons.close,
-                      tooltipKey: ProductTypesKeys.removeLink,
-                      onPressed: busy
-                          ? null
-                          : () => confirmProductTypeLinkRemoval(
-                              context, () => cubit.removeAttribute(item),
-                            ),
-                    ),
-                  ],
-                ),
-            ],
+        return ProductTypeAttributeLinkCard(
+          link: item,
+          dataTypeBadge: typeKey == null
+              ? AppText.raw(attributeDataTypeLabel(context, item.dataType))
+              : AppBadge(label: typeKey, size: AppBadgeSize.small),
+          requiredControl: requiredControl(item),
+          canManage: canManage,
+          busy: busy,
+          canMoveUp: index > 0,
+          canMoveDown: index < links.length - 1,
+          onMoveUp: () => cubit.moveAttribute(item, moveUp: true),
+          onMoveDown: () => cubit.moveAttribute(item, moveUp: false),
+          onRemove: () => confirmProductTypeLinkRemoval(
+            context,
+            () => cubit.removeAttribute(item),
           ),
         );
       },
