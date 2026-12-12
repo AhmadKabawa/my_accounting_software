@@ -37,7 +37,10 @@ class ProductPricingHeader extends StatelessWidget {
           spacing: 8,
           children: [
             const AppBadge(label: ProductPricingKeys.currency),
-            AppText.raw(state.selectedPriceList!.currencyCode),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: AppText.raw(state.selectedPriceList!.currencyCode),
+            ),
             if (state.selectedPriceList!.isDefault)
               const AppBadge(label: ProductPricingKeys.defaultList),
           ],
