@@ -21,6 +21,14 @@ enum BarcodePrintKeys implements AppKey {
     ar: 'تم إرسال الملصقات، واستُبعد {count} باركود غير صالح.',
     en: 'Labels were sent; {count} invalid barcodes were skipped.',
   ),
+  allSkipped(
+    ar: 'لم يُطبع أي ملصق؛ استُبعدت {count} باركودات غير صالحة.',
+    en: 'No labels were printed; {count} invalid barcodes were skipped.',
+  ),
+  failedWithSkipped(
+    ar: 'تعذرت الطباعة، واستُبعد {count} باركود غير صالح.',
+    en: 'Printing failed; {count} invalid barcodes were skipped.',
+  ),
   failed(ar: 'تعذرت طباعة الملصقات.', en: 'Could not print the labels.');
 
   const BarcodePrintKeys({required this.ar, required this.en});
