@@ -66,7 +66,7 @@ void registerProductDetailBlocks() {
   registry.register(
     ProductBlockSpec(
       id: '01.2',
-      tab: ProductDetailsTab.basic,
+      tab: ProductDetailsTab.classification,
       section: null,
       order: 20,
       builder: (_, scope) => CatalogPlacementBlock(scope: scope),
