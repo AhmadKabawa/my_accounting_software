@@ -38,6 +38,7 @@ class BulkActionBar extends StatefulWidget {
     required this.onClear,
     this.pageSelectionState = PageSelectionState.none,
     this.onSelectPage,
+    this.clearLabelKey,
   });
 
   final int selectedCount;
@@ -45,6 +46,7 @@ class BulkActionBar extends StatefulWidget {
   final VoidCallback onClear;
   final PageSelectionState pageSelectionState;
   final ValueChanged<bool>? onSelectPage;
+  final AppKey? clearLabelKey;
 
   @override
   State<BulkActionBar> createState() => _BulkActionBarState();
@@ -75,6 +77,7 @@ class _BulkActionBarState extends State<BulkActionBar> {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final compact = width < ScreenEngine.compactContentBreakpoint;
+        final clearLabel = widget.clearLabelKey ?? CatalogUiKeys.finishSelection;
         return Container(
           padding: context.ui.padding.all(AppSpacing.sm),
           decoration: BoxDecoration(
@@ -141,13 +144,13 @@ class _BulkActionBarState extends State<BulkActionBar> {
               if (compact)
                 AppIconButton(
                   AppIcons.close,
-                  tooltipKey: CatalogUiKeys.finishSelection,
+                  tooltipKey: clearLabel,
                   size: AppButtonSize.small,
                   onPressed: _running ? null : widget.onClear,
                 )
               else
                 AppButton(
-                  CatalogUiKeys.finishSelection,
+                  clearLabel,
                   size: AppButtonSize.small,
                   variant: AppButtonVariant.text,
                   onPressed: _running ? null : widget.onClear,
