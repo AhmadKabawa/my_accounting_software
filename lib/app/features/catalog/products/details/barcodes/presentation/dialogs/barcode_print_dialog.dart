@@ -68,7 +68,7 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_valid) return;
     Navigator.of(context).pop(
       BarcodePrintRequest(
