@@ -66,17 +66,19 @@ class ProductTypeLinkSection extends StatelessWidget {
                 ),
             ],
           ),
-          tablet: (_) => Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          tablet: (_) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: ProductTypeSectionTitle(
-                  titleKey,
-                  count,
-                  countLabelKey: countLabelKey,
-                ),
+              ProductTypeSectionTitle(
+                titleKey,
+                count,
+                countLabelKey: countLabelKey,
               ),
-              if (canManage && manageAction != null) manageAction!,
+              if (canManage && manageAction != null)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: manageAction!,
+                ),
             ],
           ),
           desktop: (_) => Row(
@@ -112,7 +114,6 @@ class ProductTypeLinkSection extends StatelessWidget {
           ),
         if (canManage &&
             optionState.status == ProductTypeSectionStatus.loaded &&
-            hasAvailableOptions &&
             picker != null)
           picker!,
         if (!hasLinks &&

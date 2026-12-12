@@ -88,10 +88,10 @@ class _ProductTypeSizeGroupAddControlsState
               defaultSwitch,
             ],
           ),
-          tablet: (_) => Row(
+          tablet: (_) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (genderPicker != null) Expanded(child: genderPicker),
-              if (genderPicker != null) context.ui.spacing.gap(AppSpacing.sm),
+              if (genderPicker != null) genderPicker,
               defaultSwitch,
             ],
           ),

@@ -551,11 +551,11 @@ void main() {
       );
 
       if (width < 600) {
-        expect(find.byType(ProductTypeLinkCards), findsOneWidget);
-        expect(find.byType(ProductTypeLinkDataTable), findsNothing);
+        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkCards), findsOneWidget);
+        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkDataTable), findsNothing);
       } else {
-        expect(find.byType(ProductTypeLinkDataTable), findsOneWidget);
-        expect(find.byType(ProductTypeLinkCards), findsNothing);
+        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkDataTable), findsOneWidget);
+        expect(find.byWidgetPredicate((widget) => widget is ProductTypeLinkCards), findsNothing);
       }
       expect(tester.takeException(), isNull);
     });

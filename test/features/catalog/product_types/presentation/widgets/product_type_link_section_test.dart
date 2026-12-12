@@ -54,7 +54,7 @@ void main() {
     );
     expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
     expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
-    expect(find.text('picker slot'), findsNothing);
+    expect(find.text('picker slot'), findsOneWidget);
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
