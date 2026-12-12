@@ -13,7 +13,10 @@ begin
  if v_body ilike '%variant_costs%' or v_body ilike '%cost_adjustments%' or v_body ilike '%journal%' then raise exception 'Market cost writer must not mutate accounting valuation or ledger'; end if;
  if to_regprocedure('public.get_product_market_costs(bigint)') is null or to_regprocedure('public.get_variant_market_cost_history(bigint)') is null then raise exception 'Market cost read RPCs are missing'; end if;
  if not exists(select 1 from pg_trigger where tgrelid='public.variant_costs'::regclass and tgname='trg_variant_costs_last_purchase_cost_at' and not tgisinternal) then raise exception 'Last purchase timestamp trigger is missing'; end if;
- if not exists(select 1 from pg_trigger where tgrelid='public.variant_market_costs'::regclass and tgname='trg_variant_market_costs_append_only' and not tgisinternal) then raise exception 'Append-only history trigger is missing'; end if;
+ if not exists(
+   select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid
+    where t.tgrelid='public.variant_market_costs'::regclass and p.proname='forbid_change' and not t.tgisinternal
+ ) then raise exception 'Core make_append_only trigger is missing'; end if;
  if position('erp.resolve_rate' in v_body)=0 or position('insert into public.variant_market_costs' in v_body)<position('erp.resolve_rate' in v_body) then raise exception 'FX must be resolved before the first insert'; end if;
 end $test$;
 rollback;

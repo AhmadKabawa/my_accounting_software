@@ -35,7 +35,10 @@ create table if not exists public.variant_market_costs (
   created_by uuid not null default auth.uid(),
   created_at timestamptz not null default now()
 );
+select erp.standard_table('public.variant_market_costs'::regclass);
 select erp.add_sync_columns('public.variant_market_costs'::regclass);
+select erp.attach_audit('public.variant_market_costs'::regclass);
+select erp.make_append_only('public.variant_market_costs'::regclass);
 create index if not exists ix_variant_market_costs_variant_created
   on public.variant_market_costs(variant_id, created_at desc, id desc);
 alter table public.variant_market_costs enable row level security;
@@ -44,17 +47,6 @@ create policy variant_market_costs_read on public.variant_market_costs for selec
 using (erp.has_permission('costs.view') or erp.has_permission('costs.manage'));
 revoke all on public.variant_market_costs from public, anon, authenticated;
 grant select on public.variant_market_costs to authenticated;
-
-create or replace function erp.forbid_variant_market_cost_mutation()
-returns trigger language plpgsql security invoker set search_path to '' as $function$
-begin
-  perform erp.raise_err('ERP22','INVALID_STATE','سجل تكلفة السوق إضافة وعرض فقط ولا يقبل التعديل أو الحذف');
-  return null;
-end $function$;
-drop trigger if exists trg_variant_market_costs_append_only on public.variant_market_costs;
-create trigger trg_variant_market_costs_append_only
-before update or delete on public.variant_market_costs
-for each row execute function erp.forbid_variant_market_cost_mutation();
 
 create or replace function public.set_variants_market_cost(
   p_variant_ids bigint[], p_amount numeric, p_currency bigint, p_reason text
@@ -139,7 +131,6 @@ begin
 end $function$;
 
 revoke all on function erp.track_last_purchase_cost_timestamp() from public,anon;
-revoke all on function erp.forbid_variant_market_cost_mutation() from public,anon;
 revoke all on function public.set_variants_market_cost(bigint[],numeric,bigint,text) from public,anon;
 revoke all on function public.get_product_market_costs(bigint) from public,anon;
 revoke all on function public.get_variant_market_cost_history(bigint) from public,anon;
