@@ -77,7 +77,9 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
         updatedAt: snapshot.updatedAt,
         steps: snapshot.steps,
         missingRequired: snapshot.missingRequired,
-        advisoryGaps: List.unmodifiable({...snapshot.advisoryGaps, ...pricingGaps}),
+        advisoryGaps: List<String>.unmodifiable(
+          {...snapshot.advisoryGaps, ...pricingGaps}.toList(),
+        ),
       );
     } catch (_) {
       // Pricing advisories are intentionally non-blocking and must never fail review.
