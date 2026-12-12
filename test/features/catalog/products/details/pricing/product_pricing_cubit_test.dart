@@ -197,7 +197,7 @@ void main() {
       expect(remote.lastAmount, '35.50');
       expect(remote.lastListId, 2);
       expect(remote.reloadCount, 2);
-      expect(cubit.state.successMessage, 'saved');
+      expect(cubit.state.successMessage, ProductPricingSuccess.pricesSaved);
       await cubit.close();
     });
 
@@ -209,7 +209,7 @@ void main() {
       expect(remote.lastClearIds, [10]);
       expect(remote.lastListId, 2);
       expect(remote.reloadCount, 2);
-      expect(cubit.state.successMessage, 'cleared');
+      expect(cubit.state.successMessage, ProductPricingSuccess.automaticRestored);
       await cubit.close();
     });
 
