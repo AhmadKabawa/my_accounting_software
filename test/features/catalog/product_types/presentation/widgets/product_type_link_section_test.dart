@@ -53,6 +53,8 @@ void main() {
       ),
     );
     expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+    expect(find.text(ProductTypesKeys.noAttributes.en), findsNothing);
+    expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
   testWidgets('shows section and option failures', (tester) async {

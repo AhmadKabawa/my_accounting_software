@@ -114,7 +114,9 @@ class ProductTypeLinkSection extends StatelessWidget {
             optionState.status == ProductTypeSectionStatus.loaded &&
             picker != null)
           picker!,
-        if (!hasLinks && optionState.status == ProductTypeSectionStatus.loaded)
+        if (!hasLinks &&
+            sectionState.status == ProductTypeSectionStatus.loaded &&
+            optionState.status == ProductTypeSectionStatus.loaded)
           AppEmptyState(
             icon: hasAvailableOptions ? AppIcons.catalog : AppIcons.info,
             titleKey: hasAvailableOptions ? noLinksTitleKey : noOptionsTitleKey,
