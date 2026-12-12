@@ -34,6 +34,18 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
 
   int get _total => _selectedIds.length * (_copies ?? 0);
 
+  AppKey? get _validationMessage {
+    if (_selectedIds.isEmpty) return BarcodePrintKeys.noSelection;
+    final copies = _copies;
+    if (copies == null) return BarcodePrintKeys.copiesRequired;
+    if (copies < 1 ||
+        copies > BarcodeLabelLimits.maxCopiesPerLabel ||
+        _total > BarcodeLabelLimits.maxTotalLabels) {
+      return BarcodePrintKeys.overLimit;
+    }
+    return null;
+  }
+
   bool get _valid {
     final copies = _copies;
     return _selectedIds.isNotEmpty &&
@@ -113,10 +125,10 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
               namedArgs: {'count': _total.toString()},
             ),
           ),
-          if (!_valid && _copiesController.text.isNotEmpty)
+          if (_validationMessage != null)
             Padding(
               padding: EdgeInsets.only(top: context.ui.spacing.xs),
-              child: AppText(BarcodePrintKeys.overLimit),
+              child: AppText(_validationMessage!),
             ),
         ],
       ),
