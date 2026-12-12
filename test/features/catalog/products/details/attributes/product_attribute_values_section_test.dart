@@ -238,6 +238,74 @@ void main() {
     },
   );
 
+  test('loads only type-linked and persisted-value attributes', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/attributes': [
+        {'id': 11, 'name': 'Fit', 'code': 'fit', 'data_type': 'text', 'is_required': false, 'is_active': true},
+        {'id': 12, 'name': 'Fabric', 'code': 'fabric', 'data_type': 'text', 'is_required': false, 'is_active': true},
+        {'id': 13, 'name': 'Season', 'code': 'season', 'data_type': 'text', 'is_required': false, 'is_active': true},
+      ],
+      '/rest/v1/v_product_type_attribute_defs': [
+        {'item_id': 11, 'kind': 'attribute', 'is_required': true},
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 12, 'display_value': 'Cotton'},
+      ],
+    });
+    final section = ProductAttributesSection(
+      productId: 91,
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(api),
+      ),
+    );
+
+    await section.load(4);
+
+    expect(section.definitions.map((item) => item.id).toSet(), {11, 12});
+    expect(section.definitions.singleWhere((item) => item.id == 11).isTypeLinked, isTrue);
+    expect(section.definitions.singleWhere((item) => item.id == 12).isTypeLinked, isFalse);
+    expect(section.availableAttributes.map((item) => item.id), [13]);
+    expect(section.values, {12: 'Cotton'});
+  });
+
+  test('required linked attributes cannot be removed and optional removals clear values', () async {
+    final api = _OptionSetApiClient({
+      '/rest/v1/attributes': [
+        {'id': 11, 'name': 'Fit', 'code': 'fit', 'data_type': 'text', 'is_required': true, 'is_active': true},
+        {'id': 12, 'name': 'Fabric', 'code': 'fabric', 'data_type': 'text', 'is_required': false, 'is_active': true},
+        {'id': 13, 'name': 'Season', 'code': 'season', 'data_type': 'text', 'is_required': false, 'is_active': true},
+      ],
+      '/rest/v1/v_product_type_attribute_defs': [
+        {'item_id': 11, 'kind': 'attribute', 'is_required': true},
+        {'item_id': 12, 'kind': 'attribute', 'is_required': false},
+      ],
+      '/rest/v1/v_product_attributes': [
+        {'kind': 'attribute', 'item_id': 11, 'display_value': 'Regular'},
+        {'kind': 'attribute', 'item_id': 12, 'display_value': 'Cotton'},
+        {'kind': 'attribute', 'item_id': 13, 'display_value': 'Summer'},
+      ],
+    });
+    final section = ProductAttributesSection(
+      productId: 91,
+      repository: ProductAttributesRepositoryImpl(
+        ProductAttributesRemoteDataSourceImpl(api),
+      ),
+    );
+    await section.load(4);
+
+    section.removeAttribute(11);
+    expect(section.values[11], 'Regular');
+    expect(section.definitions.any((item) => item.id == 11), isTrue);
+
+    section.removeAttribute(12);
+    section.removeAttribute(13);
+    expect(section.values, {11: 'Regular'});
+    expect(section.buildPayload()['attributes'], [
+      {'attribute_id': 11, 'value_text': 'Regular'},
+    ]);
+    expect(section.isDirty, isTrue);
+  });
+
   test(
     'loads all attribute option sets in one request',
     () async {
