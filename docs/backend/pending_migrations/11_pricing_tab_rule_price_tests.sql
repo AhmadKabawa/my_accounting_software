@@ -155,7 +155,7 @@ begin
   loop
     begin
       v_cost := erp.resolve_cost_basis(v_variant,now(),
-        (select cost_basis from public.price_rules where product_id=v_product and is_active order by priority,id limit 1));
+        (select rule_cost_basis from public.get_product_applicable_rules(v_product,v_list) where is_winning limit 1));
     exception when sqlstate 'ERP15' then
       v_cost := null;
     end;
