@@ -629,7 +629,7 @@ class ProductDetailsScope {
   Iterable<ProductSection> get loadedSections => _sections.values;
 }
 
-enum ProductDetailsTab { basic, colors, sizes, variants, details, review }
+enum ProductDetailsTab { basic, classification, colors, sizes, variants, details, review }
 
 enum ProductDetailsSection { barcodes, images, descriptive, attributes }
 
