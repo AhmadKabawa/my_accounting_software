@@ -18,10 +18,12 @@ class BarcodePrintButton extends StatelessWidget {
   const BarcodePrintButton({
     super.key,
     required this.section,
+    this.productName,
     required this.hasUnsavedVariants,
   });
 
   final ProductBarcodesSection section;
+  final String? productName;
   final bool hasUnsavedVariants;
 
   List<ProductBarcodeVariant> get _eligibleVariants => [
@@ -66,6 +68,7 @@ class BarcodePrintButton extends StatelessWidget {
     final outcome = await sl<PrintBarcodeLabels>()(
       labels: labels,
       copies: request.copies,
+      productName: productName,
     );
     if (!context.mounted) return;
 
