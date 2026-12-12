@@ -7,7 +7,6 @@ enum BrandStatusFilter { all, active, inactive }
 enum BrandSortField {
   name('name'),
   status('is_active'),
-  newest('created_at'),
   updated('updated_at');
 
   const BrandSortField(this.column);

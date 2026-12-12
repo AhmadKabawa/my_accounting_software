@@ -75,15 +75,7 @@ void main() {
       api.lastQueryParameters['order'],
       'updated_at.desc.nullslast,name.asc.nullslast,id.asc.nullslast',
     );
-    await repository.getBrands(
-      const BrandListQuery().withSorts([
-        BrandSort(BrandSortField.newest, false),
-      ]),
-    );
-    expect(
-      api.lastQueryParameters['order'],
-      'created_at.desc.nullslast,id.asc.nullslast',
-    );
+
   });
 
   test('gets brand aggregates through the database RPC', () async {
