@@ -30,8 +30,8 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_block.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_block.dart';
 
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
@@ -68,7 +68,7 @@ void registerProductDetailBlocks() {
   registry.register(
     ProductBlockSpec(
       id: '01.2',
-      tab: ProductDetailsTab.basic,
+      tab: ProductDetailsTab.classification,
       section: null,
       order: 20,
       builder: (_, scope) => CatalogPlacementBlock(scope: scope),
@@ -104,11 +104,11 @@ void registerProductDetailBlocks() {
       order: 30,
       builder: (_, scope) => ProductDescriptionBlock(scope: scope),
       titleKey: ProductDescriptiveKeys.descriptionTitle,
-      descriptionKey: ProductDescriptiveKeys.classificationDescription,
+      descriptionKey: ProductDescriptiveKeys.descriptionContentDescription,
       anchorId: 'block-01-3',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.description,
-      sectionKeys: {ProductSectionKey.descriptive},
+      sectionKeys: {ProductSectionKey.descriptive, ProductSectionKey.header},
     ),
   );
   registry.register(
@@ -121,6 +121,21 @@ void registerProductDetailBlocks() {
       titleKey: ProductDescriptiveKeys.materialsTitle,
       descriptionKey: ProductDescriptiveKeys.materialsDescription,
       anchorId: 'block-01-4',
+      stage: ProductStage.identity,
+      stageGroup: ProductStageGroup.attributes,
+      sectionKeys: {ProductSectionKey.descriptive},
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '01.9',
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.attributes,
+      order: 56,
+      builder: (_, scope) => FabricTypesBlock(scope: scope),
+      titleKey: ProductDescriptiveKeys.fabricsTitle,
+      descriptionKey: ProductDescriptiveKeys.fabricsDescription,
+      anchorId: 'block-01-9',
       stage: ProductStage.identity,
       stageGroup: ProductStageGroup.attributes,
       sectionKeys: {ProductSectionKey.descriptive},
