@@ -1,9 +1,17 @@
 /// A generic printable label; it contains no catalogue-specific concepts.
 final class PrintableLabel {
-  const PrintableLabel({required this.barcodeSvg, required this.lines});
+  const PrintableLabel({
+    required this.barcodeSvg,
+    required this.lines,
+    this.ltrLineIndexes = const {},
+  });
 
   final String barcodeSvg;
   final List<String> lines;
+
+  /// Optional direction overrides for codes embedded among natural-language
+  /// lines (for example an SKU). All other text uses automatic direction.
+  final Set<int> ltrLineIndexes;
 }
 
 final class LabelSheetSpec {
@@ -12,14 +20,16 @@ final class LabelSheetSpec {
     required this.heightMm,
     this.marginMm = 1,
     this.barcodeHeightMm = 14,
-    this.lineFontSizePt = 7,
+    this.primaryLineFontSizePt = 8,
+    this.secondaryLineFontSizePt = 7,
   });
 
   final double widthMm;
   final double heightMm;
   final double marginMm;
   final double barcodeHeightMm;
-  final double lineFontSizePt;
+  final double primaryLineFontSizePt;
+  final double secondaryLineFontSizePt;
 }
 
 String buildLabelSheetHtml(
@@ -28,9 +38,13 @@ String buildLabelSheetHtml(
   String title = 'Labels',
 }) {
   final pages = labels.map((label) {
-    final lines = label.lines.map((line) =>
-      '<div dir="auto">${_escapeHtml(line)}</div>',
-    ).join();
+    final lines = label.lines.indexed.map((entry) {
+      final index = entry.$1;
+      final line = entry.$2;
+      final direction = label.ltrLineIndexes.contains(index) ? 'ltr' : 'auto';
+      final role = index == 0 ? 'primary-line' : 'secondary-line';
+      return '<div class="$role" dir="$direction">${_escapeHtml(line)}</div>';
+    }).join();
     return '<section class="label"><div class="barcode" dir="ltr">'
         '${label.barcodeSvg}</div>$lines</section>';
   }).join();
@@ -48,7 +62,8 @@ body { font-family: "IBM Plex Sans Arabic", Tahoma, "Segoe UI", Arial, sans-seri
 .label:last-child { page-break-after: auto; break-after: auto; }
 .barcode { height: ${spec.barcodeHeightMm}mm; display: flex; justify-content: center; align-items: center; }
 .barcode svg { max-width: 100%; max-height: 100%; }
-.label div[dir="auto"] { font-size: ${spec.lineFontSizePt}pt; overflow-wrap: anywhere; }
+.primary-line { font-size: ${spec.primaryLineFontSizePt}pt; overflow-wrap: anywhere; }
+.secondary-line { font-size: ${spec.secondaryLineFontSizePt}pt; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>$pages</body>
