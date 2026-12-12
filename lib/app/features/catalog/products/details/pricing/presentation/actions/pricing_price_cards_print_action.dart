@@ -14,13 +14,16 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 final class PricingPriceCardsPrintAction {
   const PricingPriceCardsPrintAction._();
 
+  static bool get isSupported =>
+      sl.isRegistered<PrintService>() && sl<PrintService>().capabilities.isSupported;
+
   static Future<void> show(
     BuildContext context, {
     required ProductDetailsScope scope,
     required ProductPricingState state,
   }) async {
 
-    if (!sl.isRegistered<PrintService>() || !sl<PrintService>().capabilities.isSupported) {
+    if (!isSupported) {
       MessageViewWidgets.showMessage(
         context,
         messageKey: ProductPricingKeys.priceCardsUnsupported,
