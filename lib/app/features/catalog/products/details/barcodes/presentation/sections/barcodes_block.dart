@@ -36,7 +36,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     'CODE39',
     'ITF14',
   ];
-
   ProductBarcodesSection? _section;\n  BarcodeScanCubit? _scanCubit;
   final Map<int, TextEditingController> _factoryControllers = {};
   final Map<int, String> _manualBarcodeTypes = {};
