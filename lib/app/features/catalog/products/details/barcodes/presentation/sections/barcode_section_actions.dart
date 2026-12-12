@@ -14,6 +14,7 @@ class BarcodeSectionActions extends StatelessWidget {
     required this.section,
     required this.productName,
     required this.scanBarBuilder,
+    required this.onFoundBarcode,
     required this.hasUnsavedVariants,
     required this.isSaving,
     required this.onSave,
@@ -25,6 +26,7 @@ class BarcodeSectionActions extends StatelessWidget {
   final ProductBarcodesSection section;
   final String? productName;
   final Widget Function(ValueChanged<String> onFoundHere)? scanBarBuilder;
+  final ValueChanged<String> onFoundBarcode;
   final bool hasUnsavedVariants;
   final bool isSaving;
   final Future<void> Function()? onSave;
@@ -38,7 +40,7 @@ class BarcodeSectionActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (scanBarBuilder != null) scanBarBuilder!( _ignoreFoundBarcode),
+        if (scanBarBuilder != null) scanBarBuilder!(onFoundBarcode),
         if (hasUnsavedVariants) ...[
           const InlineBanner(
             messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
@@ -89,5 +91,3 @@ class BarcodeSectionActions extends StatelessWidget {
     );
   }
 }
-
-void _ignoreFoundBarcode(String _) {}
