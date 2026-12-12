@@ -5,6 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 const _featureRoot = 'lib/app/features/';
 const _forbidden = 'core/platform/scan/adapters/';
 
+bool _isForbiddenImport(String line) {
+  final trimmed = line.trimLeft();
+  return (trimmed.startsWith('import ') || trimmed.startsWith('export ')) &&
+      line.contains(_forbidden);
+}
+
 void main() {
   test('features never import concrete scan adapters', () {
     final violations = <String>[];
@@ -16,7 +22,7 @@ void main() {
       for (var index = 0; index < lines.length; index++) {
         final line = lines[index];
         if (line.trimLeft().startsWith('//')) continue;
-        if (line.contains(_forbidden)) {
+        if (_isForbiddenImport(line)) {
           violations.add('${file.path}:${index + 1}: ${line.trim()}');
         }
       }
@@ -27,6 +33,6 @@ void main() {
   test('boundary detector catches a representative forbidden import', () {
     const source =
         "import 'package:accounting_software/app/core/platform/scan/adapters/keyboard_only_scan_service.dart';";
-    expect(source.contains(_forbidden), isTrue);
+    expect(_isForbiddenImport(source), isTrue);
   });
 }
