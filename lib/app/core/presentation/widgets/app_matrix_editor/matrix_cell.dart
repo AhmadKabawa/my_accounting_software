@@ -22,11 +22,13 @@ class MatrixCell extends StatefulWidget {
     required this.controller,
     required this.layer,
     required this.cellKey,
+    this.allowEnableDisabled = true,
   });
 
   final MatrixController controller;
   final MatrixLayer layer;
   final MatrixCellKey cellKey;
+  final bool allowEnableDisabled;
 
   @override
   State<MatrixCell> createState() => _MatrixCellState();
@@ -120,14 +122,16 @@ class _MatrixCellState extends State<MatrixCell> {
           child: DecoratedBox(
             decoration: style.disabledFrame,
             child: Center(
-              child: AppIconButton(
-                AppIcons.add,
-                tooltipKey: MatrixKeys.enableCell,
-                size: AppButtonSize.small,
-                onPressed: controller.selectionMode
-                    ? null
-                    : () => controller.setDisabled([key], disabled: false),
-              ),
+              child: widget.allowEnableDisabled
+                  ? AppIconButton(
+                      AppIcons.add,
+                      tooltipKey: MatrixKeys.enableCell,
+                      size: AppButtonSize.small,
+                      onPressed: controller.selectionMode
+                          ? null
+                          : () => controller.setDisabled([key], disabled: false),
+                    )
+                  : const SizedBox.shrink(),
             ),
           ),
         ),

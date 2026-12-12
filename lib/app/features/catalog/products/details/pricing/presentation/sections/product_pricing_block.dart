@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
@@ -16,6 +18,16 @@ class ProductPricingBlock extends StatelessWidget {
     final productId = scope.productId;
     if (productId == null) {
       return const InlineBanner(messageKey: ProductPricingKeys.unsavedProduct, variant: InlineBannerVariant.info);
+    }
+    final access = sl<AccessCubit>();
+    final canAccess = access.can(const Permission('pricing.manage')) ||
+        access.can(const Permission('costs.view')) ||
+        access.can(const Permission('costs.manage'));
+    if (!canAccess) {
+      return const InlineBanner(
+        messageKey: ProductPricingKeys.noPermission,
+        variant: InlineBannerVariant.warning,
+      );
     }
     return BlocProvider(
       create: (_) => sl<ProductPricingCubit>(param1: productId)..load(),

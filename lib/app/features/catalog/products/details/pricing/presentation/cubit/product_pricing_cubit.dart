@@ -21,6 +21,11 @@ class ProductPricingState extends Equatable {
     this.priceLists = const [],
     this.selectedPriceList,
     this.variants = const [],
+    this.pricesByPriceList = const {},
+    this.priceListLoadFailures = const {},
+    this.currenciesById = const {},
+    this.showMissingPriceOnly = false,
+    this.showBaseCurrencyPrices = false,
     this.rulePrices = const [],
     this.applicableRules = const [],
     this.rulePricingUnavailable = false,
@@ -41,6 +46,11 @@ class ProductPricingState extends Equatable {
   final List<ProductPricingPriceList> priceLists;
   final ProductPricingPriceList? selectedPriceList;
   final List<ProductVariantPricing> variants;
+  final Map<int, List<ProductVariantPricing>> pricesByPriceList;
+  final Set<int> priceListLoadFailures;
+  final Map<int, ProductPricingCurrency> currenciesById;
+  final bool showMissingPriceOnly;
+  final bool showBaseCurrencyPrices;
   final List<ProductRulePricing> rulePrices;
   final List<ProductApplicableRule> applicableRules;
   final bool rulePricingUnavailable;
@@ -60,6 +70,11 @@ class ProductPricingState extends Equatable {
     bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
     ProductPricingPriceList? selectedPriceList, bool clearPriceList = false,
     List<ProductVariantPricing>? variants,
+    Map<int, List<ProductVariantPricing>>? pricesByPriceList,
+    Set<int>? priceListLoadFailures,
+    Map<int, ProductPricingCurrency>? currenciesById,
+    bool? showMissingPriceOnly,
+    bool? showBaseCurrencyPrices,
     List<ProductRulePricing>? rulePrices,
     List<ProductApplicableRule>? applicableRules,
     bool? rulePricingUnavailable, bool? applicableRulesUnavailable,
@@ -77,6 +92,11 @@ class ProductPricingState extends Equatable {
     priceLists: priceLists ?? this.priceLists,
     selectedPriceList: clearPriceList ? null : selectedPriceList ?? this.selectedPriceList,
     variants: variants ?? this.variants,
+    pricesByPriceList: pricesByPriceList ?? this.pricesByPriceList,
+    priceListLoadFailures: priceListLoadFailures ?? this.priceListLoadFailures,
+    currenciesById: currenciesById ?? this.currenciesById,
+    showMissingPriceOnly: showMissingPriceOnly ?? this.showMissingPriceOnly,
+    showBaseCurrencyPrices: showBaseCurrencyPrices ?? this.showBaseCurrencyPrices,
     rulePrices: rulePrices ?? this.rulePrices,
     applicableRules: applicableRules ?? this.applicableRules,
     rulePricingUnavailable: rulePricingUnavailable ?? this.rulePricingUnavailable,
@@ -94,7 +114,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome];
+  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -116,7 +136,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       (items) async {
         final active = items.where((item) => item.isActive).toList();
         if (active.isEmpty) {
-          emit(state.copyWith(loading: false, priceLists: active, clearPriceList: true, variants: const []));
+          emit(state.copyWith(loading: false, priceLists: active, clearPriceList: true, variants: const [], pricesByPriceList: const {}, priceListLoadFailures: const {}));
           return;
         }
         final selected = active.firstWhere(
@@ -150,7 +170,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
 
   Future<void> selectPriceList(ProductPricingPriceList list) async {
     if (state.saving || !state.priceLists.any((item) => item.id == list.id)) return;
-    emit(state.copyWith(selectedPriceList: list, loading: true, selectedVariantIds: const {}, clearRuleOutcome: true, clearSuccess: true));
+    emit(state.copyWith(selectedPriceList: list, loading: true, variants: const [], rulePrices: const [], applicableRules: const [], pricesByPriceList: const {}, priceListLoadFailures: const {}, selectedVariantIds: const {}, showBaseCurrencyPrices: false, clearRuleOutcome: true, clearSuccess: true));
     await _loadCurrencyMetadata(list.currencyId);
     await _loadVariants(list.id);
   }
@@ -164,6 +184,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final result = await _productPricing.getCurrencies();
     if (isClosed) return;
     final items = result.fold((_) => <ProductPricingCurrency>[], (rows) => rows);
+    final currenciesById = {for (final item in items) item.id: item};
     final selectedRows = items.where((item) => item.id == currencyId).toList();
     final baseRows = items.where((item) => item.isBase).toList();
     final selected = selectedRows.isEmpty ? null : selectedRows.first;
@@ -190,6 +211,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       });
     }
     emit(state.copyWith(
+      currenciesById: currenciesById,
       currencyDecimalPlaces: selected?.decimalPlaces,
       currencyRoundingMethod: selected?.roundingMethod,
       currencyRoundingIncrement: selected?.roundingIncrement,
@@ -202,30 +224,63 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> _loadVariants(int priceListId) async {
-    final variantsFuture = _productPricing.getProductPricing(_productId, priceListId);
-    final rulePricesFuture = _productPricing.getProductRulePricing(_productId, priceListId);
-    final applicableRulesFuture = _productPricing.getProductApplicableRules(_productId, priceListId);
-    final result = await variantsFuture;
-    final rulePricesResult = await rulePricesFuture;
-    final applicableRulesResult = await applicableRulesFuture;
-    if (isClosed) return;
-    result.fold(
-      (failure) => emit(state.copyWith(loading: false, failure: failure)),
-      (variants) {
-        final rulePrices = rulePricesResult.fold((_) => <ProductRulePricing>[], (rows) => rows);
-        final applicableRules = applicableRulesResult.fold((_) => <ProductApplicableRule>[], (rows) => rows);
-        emit(state.copyWith(
-          loading: false,
-          variants: variants,
-          rulePrices: rulePrices,
-          applicableRules: applicableRules,
-          rulePricingUnavailable: rulePricesResult.isLeft(),
-          applicableRulesUnavailable: applicableRulesResult.isLeft(),
-          clearFailure: true,
-        ));
-      },
+    final activeLists = state.priceLists;
+    final pricingResults = await Future.wait(
+      activeLists.map((list) => _productPricing.getProductPricing(_productId, list.id)),
     );
+    final rulePricesResult = await _productPricing.getProductRulePricing(_productId, priceListId);
+    final applicableRulesResult = await _productPricing.getProductApplicableRules(_productId, priceListId);
+    if (isClosed) return;
+
+    final pricesByList = <int, List<ProductVariantPricing>>{};
+    final failedLists = <int>{};
+    Failure? selectedFailure;
+    for (var index = 0; index < activeLists.length; index++) {
+      pricingResults[index].fold(
+        (failure) {
+          failedLists.add(activeLists[index].id);
+          if (activeLists[index].id == priceListId) selectedFailure = failure;
+        },
+        (rows) => pricesByList[activeLists[index].id] = rows,
+      );
+    }
+    final selectedRows = pricesByList[priceListId];
+
+    if (selectedRows == null) {
+      emit(state.copyWith(
+        loading: false,
+        variants: const [],
+        pricesByPriceList: pricesByList,
+        priceListLoadFailures: failedLists,
+        failure: selectedFailure,
+        rulePricingUnavailable: rulePricesResult.isLeft(),
+        applicableRulesUnavailable: applicableRulesResult.isLeft(),
+      ));
+      return;
+    }
+    final rulePrices = rulePricesResult.fold((_) => <ProductRulePricing>[], (rows) => rows);
+    final applicableRules = applicableRulesResult.fold((_) => <ProductApplicableRule>[], (rows) => rows);
+    emit(state.copyWith(
+      loading: false,
+      variants: selectedRows,
+      pricesByPriceList: pricesByList,
+      priceListLoadFailures: failedLists,
+      rulePrices: rulePrices,
+      applicableRules: applicableRules,
+      rulePricingUnavailable: rulePricesResult.isLeft(),
+      applicableRulesUnavailable: applicableRulesResult.isLeft(),
+      clearFailure: true,
+    ));
   }
+
+  void toggleBaseCurrencyPrices() => emit(state.copyWith(
+    showBaseCurrencyPrices: !state.showBaseCurrencyPrices,
+  ));
+
+  void toggleMissingPriceFilter() => emit(state.copyWith(
+    showMissingPriceOnly: !state.showMissingPriceOnly,
+    selectedVariantIds: const {},
+  ));
 
   void setSelectedVariantIds(Set<int> ids) => emit(state.copyWith(selectedVariantIds: ids));
 
@@ -294,6 +349,43 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         await _loadVariants(list.id);
       },
     );
+  }
+
+  Future<void> saveMatrixPrices(
+    Map<String, List<int>> priceGroups,
+    List<int> clearIds,
+  ) async {
+    final list = state.selectedPriceList;
+    if (list == null || state.saving) return;
+    final actions = [
+      for (final entry in priceGroups.entries)
+        if (entry.value.isNotEmpty)
+          _productPricing.setVariantsPrice(entry.value, list.id, entry.key),
+      if (clearIds.isNotEmpty)
+        _productPricing.clearVariantsPrice(clearIds, list.id),
+    ];
+    if (actions.isEmpty) return;
+    emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
+    final results = await Future.wait(actions);
+    if (isClosed) return;
+    Failure? firstFailure;
+    for (final result in results) {
+      result.fold(
+        (failure) => firstFailure ??= failure,
+        (_) {},
+      );
+    }
+    await _loadVariants(list.id);
+    if (isClosed) return;
+    final reloadFailure = state.failure;
+    final failure = firstFailure ?? reloadFailure;
+    emit(state.copyWith(
+      saving: false,
+      failure: failure,
+      clearFailure: failure == null,
+      successMessage: failure == null ? ProductPricingSuccess.pricesSaved : null,
+      clearSuccess: failure != null,
+    ));
   }
 
   Future<void> clearAutomatic(List<int> ids) async {

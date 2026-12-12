@@ -80,6 +80,37 @@ by the resolver; and rounding uses `rounding_increment` or
 These are documented behavior constraints, not unfinished UI tasks. Any change
 to them requires a separate backend contract change and corresponding tests.
 
+## 6. Product pricing tab rule-preview RPCs (Migration 11)
+
+**Status:** Implemented and applied to the project test environment on 2026-12-12, as confirmed by the project owner. This is not deferred work for PRICE-1.
+
+**Artifact:** `docs/backend/pending_migrations/11_pricing_tab_rule_price.sql` and its rollback-only checks. The repository retains the migration artifact for traceability; its historical filename/location does not mean the database change is still pending.
+
+**Available RPCs:** `get_product_rule_pricing(bigint,bigint)` and `get_product_applicable_rules(bigint,bigint)`. Migration 11 also replaces the read implementation of `get_product_pricing(bigint,bigint)`; it does not replace the manual-price write RPCs.
+
+**Implementation boundary:** Manual variant pricing remains usable independently of rule-preview results. Rule RPC failures must be isolated and surfaced as a rules-data warning; they must not hide successfully loaded manual/effective pricing.
+
+**Verification note:** This status is based on the project owner's confirmation that Migration 11 has been applied. Do not claim that its rollback-only SQL test suite was executed unless a separate test result is recorded.
+
+## 7. PRICE-1 manual product pricing foundation
+
+**Status:** Implemented on `feat/pricing-manual-foundation`; not merged into `vscode`.
+
+**Included in this branch:** Active price-list pricing is loaded independently and concurrently; a failed list does not discard other successful list results. The product tab includes a color × size price matrix built on Core `AppMatrixEditor`, grouped bulk writes through `set_variants_price`, automatic-price restoration through `clear_variants_price`, a no-price filter, a pre-save impact summary, and an optional read-only approximate display in the base currency when an approved exchange rate is available. The cost edit label and warning identify this action as an accounting cost correction.
+
+**Verification boundary:** GitHub Actions must be green on the final branch head before this work is treated as verified. No local Flutter test/analyze result is claimed for this remote-only execution. Migration 11 is treated as applied based on the project owner's confirmation (see §6); no migration or Supabase write is run as part of PRICE-1.
+
+## 8. Explicitly deferred / experimental pricing and cost behavior
+
+The following capabilities are not delivered by PRICE-1 and must not be inferred from the current product pricing tab:
+
+- **Market cost:** No market-price feed, market-cost estimate, or market-cost history is implemented. A manually entered accounting cost correction is not a market cost.
+- **Invoice-derived cost history:** No product-tab timeline of purchase invoice cost changes is implemented. Existing purchase posting remains the source of accounting cost updates; invoice history presentation is a separate follow-up.
+- **Weighted-average cost and revaluation:** The tab may display the stored average and last-purchase cost and allows a guarded accounting correction. It does not calculate weighted-average cost, reconstruct its history, or expose a complete revaluation journal/history workflow. The correction warning notes that the server may create a revaluation entry; ledger behavior and end-to-end reconciliation still require separate verification.
+- **Currency rounding parity:** Display formatting uses the shared `Money` / `MoneyRounding` path. Exact parity of `rounding_increment` and `rounding_method` with the database `erp.round_currency` implementation is not certified by PRICE-1. Treat cross-layer rounding parity as experimental until contract-level fixtures and SQL parity checks prove it.
+
+These are follow-up items, not reasons to substitute zeros or synthetic values in the current UI. When data or an approved exchange rate is unavailable, the UI must preserve an explicit unavailable state.
+
 ## Merge readiness checklist
 
 - [ ] P-1 exact reference supplied and prerequisite confirmed in `vscode`.

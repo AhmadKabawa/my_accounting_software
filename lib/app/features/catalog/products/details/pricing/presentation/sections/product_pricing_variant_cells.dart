@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rule_cell.dart';
 
 class ProductPricingVariantCells {
   const ProductPricingVariantCells(this.state);
@@ -31,10 +32,26 @@ class ProductPricingVariantCells {
     children: [
       Directionality(
         textDirection: TextDirection.ltr,
-        child: AppText.raw(ProductPricingFormatters.formatPrice(
-          context, row.effectivePrice, list, state.currencyDecimalPlaces,
-          state.currencyRoundingMethod, state.currencyRoundingIncrement,
-        )),
+        child: AppText.raw(
+          row.priceSource.toUpperCase() == 'NO_RATE'
+              ? ProductPricingKeys.missingRate.tr(context: context)
+              : row.effectivePrice == null
+                  ? ProductPricingKeys.missingPrice.tr(context: context)
+                  : state.showBaseCurrencyPrices
+                      ? ProductPricingFormatters.formatBaseCurrencyApproximation(
+                          context,
+                          row.effectivePrice,
+                          state.baseCurrency,
+                          state.exchangeRate,
+                          state.exchangeRateIsPriceToBase,
+                        )
+                      : ProductPricingFormatters.formatPrice(
+                          context, row.effectivePrice, list,
+                          state.currencyDecimalPlaces,
+                          state.currencyRoundingMethod,
+                          state.currencyRoundingIncrement,
+                        ),
+        ),
       ),
       AppBadge(
         label: sourceKey(row.priceSource),
@@ -49,55 +66,11 @@ class ProductPricingVariantCells {
   Widget rulePrice(
     BuildContext context,
     ProductRulePricing? rule,
-    ProductPricingPriceList list,
-  ) {
-    if (state.rulePricingUnavailable) {
-      return const AppText(ProductPricingKeys.ruleDataUnavailable);
-    }
-    if (rule == null || rule.status == ProductRulePriceStatus.noRule) {
-      return const AppText(ProductPricingKeys.rulePriceNoRule);
-    }
-    if (rule.status == ProductRulePriceStatus.noCost) {
-      return const AppText(ProductPricingKeys.rulePriceNoCost);
-    }
-    if (rule.status == ProductRulePriceStatus.noRate) {
-      return const AppText(ProductPricingKeys.rulePriceNoRate);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: AppText.raw(ProductPricingFormatters.formatPrice(
-            context, rule.rulePrice, list, state.currencyDecimalPlaces,
-            state.currencyRoundingMethod, state.currencyRoundingIncrement,
-          )),
-        ),
-        if (rule.ruleName != null)
-          AppText.raw(rule.ruleName!, type: AppTextType.bodySmall),
-        if (rule.rulePercentage != null) ...[
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: AppText.raw(ProductPricingFormatters.formatRuleEquation(
-              context, rule.ruleMethod, rule.rulePercentage,
-            ) ?? ''),
-          ),
-          AppText.raw(ProductPricingKeys.ruleCostBasisValue.tr(
-            context: context,
-            namedArgs: {'basis': costBasisLabel(context, rule.ruleCostBasis)},
-          )),
-          AppText.raw(ProductPricingKeys.baseCostValue.tr(
-            context: context,
-            namedArgs: {
-              'amount': '\u2066${ProductPricingFormatters.formatLookupMoney(
-                context, rule.baseCost, state.baseCurrency,
-              )}\u2069',
-            },
-          )),
-        ],
-      ],
-    );
-  }
+    ProductPricingPriceList list, {
+    bool canViewCosts = false,
+  }) => ProductPricingRuleCell(state).build(
+    context, rule, list, canViewCosts: canViewCosts,
+  );
 
   Widget difference(
     BuildContext context,
@@ -120,6 +93,11 @@ class ProductPricingVariantCells {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const AppBadge(
+          label: ProductPricingKeys.manualOverridesRule,
+          tone: AppBadgeTone.info,
+          size: AppBadgeSize.small,
+        ),
         AppBadge(
           label: badge,
           tone: comparison == RulePriceComparison.matches
@@ -145,13 +123,18 @@ class ProductPricingVariantCells {
     ProductRulePricing? rule,
     ProductPricingPriceList list, {
     required bool canViewCosts,
+    bool showCostsOnly = false,
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       identity(context, row),
-      labelledValue(context, ProductPricingKeys.price, effectivePrice(context, row, list)),
-      labelledValue(context, ProductPricingKeys.rulePrice, rulePrice(context, rule, list)),
-      labelledValue(context, ProductPricingKeys.ruleDifference, difference(context, row, rule, list)),
+      if (!showCostsOnly) ...[
+        labelledValue(context, ProductPricingKeys.price, effectivePrice(context, row, list)),
+        labelledValue(context, ProductPricingKeys.rulePrice, rulePrice(
+          context, rule, list, canViewCosts: canViewCosts,
+        )),
+        labelledValue(context, ProductPricingKeys.ruleDifference, difference(context, row, rule, list)),
+      ],
       if (canViewCosts) costSummary(context, row),
     ],
   );
@@ -206,7 +189,6 @@ class ProductPricingVariantCells {
       ltr(value),
     ],
   );
-
   Widget ltr(String value) => Directionality(
     textDirection: TextDirection.ltr,
     child: AppText.raw(value),
@@ -219,8 +201,4 @@ class ProductPricingVariantCells {
     _ => ProductPricingKeys.missingPrice,
   };
 
-  String costBasisLabel(BuildContext context, String? basis) =>
-      basis == 'average'
-          ? ProductPricingKeys.costBasisAverage.tr(context: context)
-          : ProductPricingKeys.costBasisLastPurchase.tr(context: context);
 }

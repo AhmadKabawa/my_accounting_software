@@ -152,6 +152,16 @@ class _ProductPriceFormState extends State<_ProductPriceForm> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        AppText.raw(
+          ProductPricingKeys.priceEditImpact.tr(
+            context: context,
+            namedArgs: {
+              'count': widget.variants.length.toString(),
+              'manual': widget.variants.where((row) => row.manualPrice != null).length.toString(),
+              'scheduled': widget.scheduledCount.toString(),
+            },
+          ),
+        ),
         AppTextField(
           controller: _amount,
           labelKey: ProductPricingKeys.amount,

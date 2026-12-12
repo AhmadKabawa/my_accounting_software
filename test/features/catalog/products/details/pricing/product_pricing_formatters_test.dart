@@ -24,6 +24,38 @@ void main() {
     expect(unavailable, isNotEmpty);
   });
 
+  testWidgets('base currency display is approximate and unavailable without a rate', (tester) async {
+    useTranslations(const Locale('en'));
+    late String converted;
+    late String unavailable;
+    await tester.pumpWidget(buildTestApp(
+      direction: TextDirection.ltr,
+      home: Builder(builder: (context) {
+        const base = ProductPricingCurrency(
+          id: 1,
+          label: 'US Dollar',
+          code: 'USD',
+          isActive: true,
+          symbol: r'$',
+          decimalPlaces: 2,
+          roundingIncrement: '0.01',
+          roundingMethod: 'HALF_UP',
+          isBase: true,
+        );
+        converted = ProductPricingFormatters.formatBaseCurrencyApproximation(
+          context, '100', base, '0.5', true,
+        );
+        unavailable = ProductPricingFormatters.formatBaseCurrencyApproximation(
+          context, '100', base, null, true,
+        );
+        return const SizedBox.shrink();
+      }),
+    ));
+    expect(converted, contains('≈'));
+    expect(converted, contains('50.00'));
+    expect(unavailable, 'No exchange rate');
+  });
+
   test('manual price comparison distinguishes higher, lower and equal', () {
     expect(ProductPricingFormatters.compareManualToRule('120', '100'), RulePriceComparison.manualHigher);
     expect(ProductPricingFormatters.compareManualToRule('80', '100'), RulePriceComparison.manualLower);

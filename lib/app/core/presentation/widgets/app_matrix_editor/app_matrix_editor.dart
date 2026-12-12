@@ -38,12 +38,14 @@ class AppMatrixEditor extends StatefulWidget {
     super.key,
     required this.controller,
     this.layout = AppMatrixLayout.auto,
+    this.allowEnableDisabledCells = true,
     this.rowHeaderBuilder,
     this.columnHeaderBuilder,
   });
 
   final MatrixController controller;
   final AppMatrixLayout layout;
+  final bool allowEnableDisabledCells;
 
   /// Custom header content (for example a color swatch); the default is the
   /// item's label.
@@ -346,6 +348,7 @@ class _AppMatrixEditorState extends State<AppMatrixEditor> {
                             controller: _controller,
                             layer: layer,
                             cellKey: MatrixCellKey(row.id, column.id),
+                            allowEnableDisabled: widget.allowEnableDisabledCells,
                           ),
                       ],
                     ),
@@ -405,6 +408,7 @@ class _AppMatrixEditorState extends State<AppMatrixEditor> {
                               controller: _controller,
                               layer: layer,
                               cellKey: MatrixCellKey(row.id, column.id),
+                              allowEnableDisabled: widget.allowEnableDisabledCells,
                             ),
                           ],
                         ),

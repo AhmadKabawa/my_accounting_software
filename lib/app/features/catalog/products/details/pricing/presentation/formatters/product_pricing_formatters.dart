@@ -43,6 +43,31 @@ class ProductPricingFormatters {
     }
   }
 
+  static String formatBaseCurrencyApproximation(
+    BuildContext context,
+    String? amount,
+    ProductPricingCurrency? baseCurrency,
+    String? exchangeRate,
+    bool rateIsPriceToBase,
+  ) {
+    final value = amount == null ? null : tryDecimal(amount);
+    final rate = exchangeRate == null ? null : tryDecimal(exchangeRate);
+    if (value == null || rate == null || rate <= Decimal.zero ||
+        baseCurrency == null) {
+      return ProductPricingKeys.missingRate.tr(context: context);
+    }
+    final converted = rateIsPriceToBase ? value * rate : value / rate;
+    final formatted = formatLookupMoney(
+      context,
+      converted.toString(),
+      baseCurrency,
+    );
+    return ProductPricingKeys.approximatePrice.tr(
+      context: context,
+      namedArgs: {'amount': formatted},
+    );
+  }
+
   static String formatPrice(
     BuildContext context,
     String? amount,
