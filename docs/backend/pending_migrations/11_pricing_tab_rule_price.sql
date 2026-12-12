@@ -119,8 +119,6 @@ as $function$
 declare
   v_now timestamptz := now();
   v_currency_id bigint;
-  v_decimals integer;
-  v_increment numeric;
   v_can_view_details boolean :=
     erp.has_permission('pricing.manage') or erp.has_permission('costs.view');
   v_rule record;
@@ -137,10 +135,9 @@ begin
     perform erp.raise_err('ERP22','INVALID_STATE','المنتج غير موجود');
   end if;
 
-  select pl.currency_id, c.decimal_places, c.rounding_increment
-    into v_currency_id, v_decimals, v_increment
+  select pl.currency_id
+    into v_currency_id
     from public.price_lists pl
-    join public.currencies c on c.id = pl.currency_id
    where pl.id = p_price_list_id and pl.is_active;
   if v_currency_id is null then
     perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة أو غير فعالة');
@@ -248,10 +245,7 @@ begin
       v_raw_price := (v_cost / v_rate) / (1 - (v_rule.rule_percentage / 100));
     end if;
 
-    if coalesce(v_increment, 0) > 0 then
-      v_raw_price := round(v_raw_price / v_increment) * v_increment;
-    end if;
-    v_rounded_price := round(v_raw_price, coalesce(v_decimals, 2));
+    v_rounded_price := erp.round_currency(v_raw_price, v_currency_id);
     rule_price := v_rounded_price;
     rule_status := 'OK';
     return next;
