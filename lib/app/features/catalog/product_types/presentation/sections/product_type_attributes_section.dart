@@ -2,22 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_button/app_icon_button.dart';
 import 'package:accounting_software/app/features/catalog/product_types/domain/entity/product_type_attribute_link.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_cubit.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/cubit/product_type_details/product_type_details_state.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
-import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attribute_picker.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attribute_labels.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_detail_section_helpers.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_section.dart';
 import 'package:accounting_software/app/features/catalog/attributes/presentation/routing/attributes_routes.dart';
 
 class ProductTypeAttributesSection extends StatelessWidget {
@@ -26,20 +28,45 @@ class ProductTypeAttributesSection extends StatelessWidget {
     required this.state,
     required this.canManage,
   });
-
   final ProductTypeDetailsLoaded state;
   final bool canManage;
 
   @override
   Widget build(BuildContext context) {
-    final linkedIds = state.attributes.map((item) => item.attributeId).toSet();
+    final cubit = context.read<ProductTypeDetailsCubit>();
+    final links = [...state.attributes]
+      ..sort((a, b) {
+        final order = a.sortOrder.compareTo(b.sortOrder);
+        return order != 0 ? order : a.name.compareTo(b.name);
+      });
+    final linkedIds = links.map((item) => item.attributeId).toSet();
     final options = state.attributeOptions
         .where((item) => !linkedIds.contains(item.id))
         .toList(growable: false);
-    final cubit = context.read<ProductTypeDetailsCubit>();
+    final section = state.section(ProductTypeDetailsSection.attributes);
     final optionState = state.optionState(ProductTypeDetailsSection.attributes);
-    final sectionState = state.section(ProductTypeDetailsSection.attributes);
-    final tableWidget = ProductTypeLinkDataTable<ProductTypeAttributeLink>(
+
+    Widget requiredControl(ProductTypeAttributeLink item) {
+      final busy = state.processing.contains('attribute-${item.attributeId}') ||
+          section.processingKeys.any((key) => key.startsWith('attribute-order-'));
+      if (!canManage) {
+        return item.isRequired
+            ? const AppBadge(
+                label: ProductTypesKeys.isRequired,
+                tone: AppBadgeTone.warning,
+                size: AppBadgeSize.small,
+              )
+            : const AppText(ProductTypesKeys.optional);
+      }
+      return AppSwitch(
+        value: item.isRequired,
+        labelKey: ProductTypesKeys.isRequired,
+        onChanged: busy ? null : (value) => cubit.updateAttribute(item, isRequired: value),
+        loading: busy,
+      );
+    }
+
+    final table = ProductTypeLinkDataTable<ProductTypeAttributeLink>(
       columns: [
         DataTableColumn(
           labelKey: ProductTypesKeys.attributes,
@@ -60,30 +87,11 @@ class ProductTypeAttributesSection extends StatelessWidget {
         DataTableColumn(
           labelKey: ProductTypesKeys.dataType,
           sortKey: 'type',
-          cellBuilder: (_, item) => AppText.raw(item.dataType),
+          cellBuilder: (_, item) => AppText.raw(attributeDataTypeLabel(context, item.dataType)),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.isRequired,
-          cellBuilder: (_, item) => canManage
-              ? AppSwitch(
-                  value: item.isRequired,
-                  labelKey: ProductTypesKeys.isRequired,
-                  onChanged:
-                      state.processing.contains('attribute-${item.attributeId}')
-                      ? null
-                      : (value) =>
-                            cubit.updateAttribute(item, isRequired: value),
-                  loading: state.processing.contains(
-                    'attribute-${item.attributeId}',
-                  ),
-                )
-              : item.isRequired
-              ? const AppBadge(
-                  label: ProductTypesKeys.isRequired,
-                  tone: AppBadgeTone.warning,
-                  size: AppBadgeSize.small,
-                )
-              : const AppText(ProductTypesKeys.optional),
+          cellBuilder: (_, item) => requiredControl(item),
         ),
         DataTableColumn(
           labelKey: ProductTypesKeys.sortOrder,
@@ -91,11 +99,11 @@ class ProductTypeAttributesSection extends StatelessWidget {
           cellBuilder: (_, item) => AppText.raw(item.sortOrder.toString()),
         ),
       ],
-      rows: state.attributes,
-      searchText: (item) => '${item.name} ${item.code} ${item.dataType}',
+      rows: links,
+      searchText: (item) => '${item.name} ${item.code} ${attributeDataTypeLabel(context, item.dataType)}',
       compare: (a, b, key) => switch (key) {
         'name' => a.name.compareTo(b.name),
-        'type' => a.dataType.compareTo(b.dataType),
+        'type' => attributeDataTypeLabel(context, a.dataType).compareTo(attributeDataTypeLabel(context, b.dataType)),
         'order' => a.sortOrder.compareTo(b.sortOrder),
         _ => 0,
       },
@@ -104,93 +112,147 @@ class ProductTypeAttributesSection extends StatelessWidget {
           : null,
       rowId: (item) => item.attributeId,
       rowActionsBuilder: canManage
-          ? (context, item) => AppIconButton(
-              AppIcons.close,
-              tooltipKey: ProductTypesKeys.removeLink,
-              onPressed:
-                  state.processing.contains('attribute-${item.attributeId}')
-                  ? null
-                  : () => confirmProductTypeLinkRemoval(
-                      context,
-                      () => cubit.removeAttribute(item),
-                    ),
-            )
+          ? (rowContext, item) {
+              final index = links.indexOf(item);
+              final busy = section.processingKeys.isNotEmpty;
+              return Wrap(
+                spacing: context.ui.spacing.xs,
+                children: [
+                  AppIconButton(
+                    AppIcons.moveSortUp,
+                    tooltipKey: ProductTypesKeys.moveAttributeUp,
+                    onPressed: busy || index <= 0
+                        ? null
+                        : () => cubit.moveAttribute(item, moveUp: true),
+                  ),
+                  AppIconButton(
+                    AppIcons.sortDescending,
+                    tooltipKey: ProductTypesKeys.moveAttributeDown,
+                    onPressed: busy || index == links.length - 1
+                        ? null
+                        : () => cubit.moveAttribute(item, moveUp: false),
+                  ),
+                  AppIconButton(
+                    AppIcons.close,
+                    tooltipKey: ProductTypesKeys.removeLink,
+                    onPressed: busy
+                        ? null
+                        : () => confirmProductTypeLinkRemoval(
+                            rowContext, () => cubit.removeAttribute(item),
+                          ),
+                  ),
+                ],
+              );
+            }
           : null,
     );
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProductTypeSectionTitle(
-            ProductTypesKeys.attributes,
-            state.attributes.length,
+
+    final cards = ProductTypeLinkCards(
+      rows: links,
+      rowId: (item) => item.attributeId,
+      onBulkRemove: canManage
+          ? (ids) => cubit.removeAttributes(ids.cast<int>().toSet())
+          : null,
+      itemBuilder: (context, item) {
+        final index = links.indexOf(item);
+        final typeKey = attributeDataTypeKey(item.dataType);
+        final busy = section.processingKeys.isNotEmpty;
+        return AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText.raw(item.name, type: AppTextType.titleSmall),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: AppText.raw(item.code, type: AppTextType.labelSmall),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (typeKey != null)
+                    AppBadge(label: typeKey, size: AppBadgeSize.small)
+                  else
+                    AppText.raw(attributeDataTypeLabel(context, item.dataType)),
+                ],
+              ),
+              context.ui.spacing.gap(AppSpacing.sm),
+              requiredControl(item),
+              if (canManage)
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: context.ui.spacing.xs,
+                  children: [
+                    AppIconButton(
+                      AppIcons.moveSortUp,
+                      tooltipKey: ProductTypesKeys.moveAttributeUp,
+                      onPressed: busy || index <= 0
+                          ? null
+                          : () => cubit.moveAttribute(item, moveUp: true),
+                    ),
+                    AppIconButton(
+                      AppIcons.sortDescending,
+                      tooltipKey: ProductTypesKeys.moveAttributeDown,
+                      onPressed: busy || index == links.length - 1
+                          ? null
+                          : () => cubit.moveAttribute(item, moveUp: false),
+                    ),
+                    AppIconButton(
+                      AppIcons.close,
+                      tooltipKey: ProductTypesKeys.removeLink,
+                      onPressed: busy
+                          ? null
+                          : () => confirmProductTypeLinkRemoval(
+                              context, () => cubit.removeAttribute(item),
+                            ),
+                    ),
+                  ],
+                ),
+            ],
           ),
-          if (sectionState.status == ProductTypeSectionStatus.loading ||
-              sectionState.processingKeys.isNotEmpty)
-            const LinearProgressIndicator(),
-          if (sectionState.status == ProductTypeSectionStatus.failed &&
-              sectionState.failure != null)
-            InlineBanner(
-              messageKey: sectionState.failure!.messageKey,
-              variant: InlineBannerVariant.error,
-            ),
-          if (canManage &&
-              optionState.status == ProductTypeSectionStatus.loaded)
-            ProductTypeAttributePicker(
-              options: options,
-              cubit: cubit,
-              enabled: !state.processing.contains('attribute-add'),
-              onSelected: (id) => cubit.addAttribute(attributeId: id),
-            ),
-          if (optionState.status == ProductTypeSectionStatus.loaded &&
-              options.isEmpty &&
-              state.attributes.isEmpty)
-            const AppEmptyState(
-              icon: AppIcons.info,
-              titleKey: ProductTypesKeys.noAttributesDefined,
-              descriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
-              compact: true,
-            ),
-          if (canManage)
-            AppButton(
-              ProductTypesKeys.manageAttributes,
-              size: AppButtonSize.small,
-              variant: AppButtonVariant.secondary,
-              onPressed: () async {
-                await context.push<void>(AttributesRoutes.attributes.path);
-                if (context.mounted) {
-                  await cubit.loadOptions(
-                    ProductTypeDetailsSection.attributes,
-                    force: true,
-                  );
-                }
-              },
-            ),
-          if (optionState.status == ProductTypeSectionStatus.loading)
-            const LinearProgressIndicator(),
-          if (optionState.status == ProductTypeSectionStatus.failed &&
-              optionState.failure != null)
-            InlineBanner(
-              messageKey: optionState.failure!.messageKey,
-              variant: InlineBannerVariant.error,
-            ),
-          context.ui.spacing.gap(AppSpacing.sm),
-          if (state.attributes.isEmpty &&
-              optionState.status == ProductTypeSectionStatus.loaded &&
-              state.attributeOptions.isNotEmpty)
-            const AppEmptyState(
-              icon: AppIcons.catalog,
-              titleKey: ProductTypesKeys.noAttributes,
-              descriptionKey: ProductTypesKeys.noAttributesDescription,
-              compact: true,
-            )
-          else
-            context.ui.grid.widget(
-              mobile: (_) => tableWidget,
-              tablet: (_) => tableWidget,
-              desktop: (_) => tableWidget,
-            ),
-        ],
+        );
+      },
+    );
+
+    return ProductTypeLinkSection(
+      titleKey: ProductTypesKeys.attributes,
+      countLabelKey: ProductTypesKeys.attributesCount,
+      count: links.length,
+      sectionState: section,
+      optionState: optionState,
+      canManage: canManage,
+      hasLinks: links.isNotEmpty,
+      hasAvailableOptions: options.isNotEmpty,
+      noOptionsTitleKey: ProductTypesKeys.noAttributesDefined,
+      noOptionsDescriptionKey: ProductTypesKeys.noAttributesDefinedDescription,
+      noLinksTitleKey: ProductTypesKeys.noAttributes,
+      noLinksDescriptionKey: ProductTypesKeys.noAttributesDescription,
+      picker: ProductTypeAttributePicker(
+        options: options,
+        cubit: cubit,
+        enabled: !state.processing.contains('attribute-add'),
+        onSelectedMany: cubit.addAttributes,
+      ),
+      manageAction: AppButton(
+        ProductTypesKeys.manageAttributes,
+        size: AppButtonSize.small,
+        variant: AppButtonVariant.secondary,
+        onPressed: () async {
+          await context.push<void>(AttributesRoutes.attributes.path);
+          if (context.mounted) {
+            await cubit.loadOptions(ProductTypeDetailsSection.attributes, force: true);
+          }
+        },
+      ),
+      links: context.ui.grid.widget(
+        mobile: (_) => cards,
+        tablet: (_) => table,
+        desktop: (_) => table,
       ),
     );
   }

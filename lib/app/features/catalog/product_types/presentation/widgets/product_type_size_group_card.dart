@@ -31,7 +31,10 @@ class ProductTypeSizeGroupCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppText.raw(link.sizeGroupName, type: AppTextType.titleSmall),
-        AppText.raw(link.sizeGroupCode, type: AppTextType.labelSmall),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: AppText.raw(link.sizeGroupCode, type: AppTextType.labelSmall),
+        ),
         if (link.sizeSystemName != null)
           AppText.raw(link.sizeSystemName!)
         else

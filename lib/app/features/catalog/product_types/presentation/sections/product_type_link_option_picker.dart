@@ -15,6 +15,7 @@ class ProductTypeLinkOptionPicker extends StatelessWidget {
     required this.enabled,
     this.onSelected,
     this.onSelectedMany,
+    this.onSelectionChanged,
     this.selectionMode = AppEntitySelectionMode.single,
     this.selected = const [],
     this.clearable = false,
@@ -26,6 +27,7 @@ class ProductTypeLinkOptionPicker extends StatelessWidget {
   final bool enabled;
   final ValueChanged<int>? onSelected;
   final ValueChanged<List<int>>? onSelectedMany;
+  final ValueChanged<List<int>>? onSelectionChanged;
   final AppEntitySelectionMode selectionMode;
   final List<int> selected;
   final bool clearable;
@@ -63,6 +65,7 @@ class ProductTypeLinkOptionPicker extends StatelessWidget {
       ),
     ],
     onChanged: (ids) {
+      onSelectionChanged?.call(ids);
       if (selectionMode == AppEntitySelectionMode.multi) {
         onSelectedMany?.call(ids);
       } else if (ids.isNotEmpty) {
