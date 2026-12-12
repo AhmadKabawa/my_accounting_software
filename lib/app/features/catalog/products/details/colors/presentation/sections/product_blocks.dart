@@ -176,6 +176,7 @@ class _ColorPaletteContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _header(context, state, cubit, showAction: false),
+              SizedBox(height: context.ui.spacing.md),
               AppEmptyState(
                 icon: AppIcons.colors,
                 titleKey: ProductColorsKeys.noColors,
