@@ -112,6 +112,7 @@ class ProductTypeLinkSection extends StatelessWidget {
           ),
         if (canManage &&
             optionState.status == ProductTypeSectionStatus.loaded &&
+            hasAvailableOptions &&
             picker != null)
           picker!,
         if (!hasLinks &&
