@@ -140,7 +140,7 @@ class ProductPricingFormatters {
       roundingIncrement,
     );
     final sign = difference > Decimal.zero ? '+' : difference < Decimal.zero ? '−' : '';
-    return '\u2066$sign$amount (${percentage.toStringAsFixed(1)}%)\u2069';
+    return '\u2066$sign$amount (${percentage.toDouble().toStringAsFixed(1)}%)\u2069';
   }
 
   static bool wouldBeBelowCost(
