@@ -51,3 +51,10 @@ File: `08_finance_currency_country_and_latest_rates_view.sql`.
 - معاينة تكلفة تعتمد معادلة إعادة التقييم في `set_variant_cost`، وتعيد فرق التقييم مجمّعاً بعد التقريب لكل فرع. `p_new_cost` مقوم بالعملة الأساسية لعدم وجود معامل عملة في عقد المعاينة.
 
 لا تُعدّل هذه الدفعة `set_model_price` أو `set_model_cost` أو `set_variant_cost` أو دوال الحل الحالية. لا تُطبق migration ضمن مهمة تطوير Flutter.
+
+
+## Product pricing tab — ترتيب الهجرات
+
+- 10_pricing_product_tab.sql ثم 11_pricing_tab_rule_price.sql.
+- ملف الاختبارات 11_pricing_tab_rule_price_tests.sql يُشغّل في قاعدة اختبار معزولة بعد تطبيق الهجرتين 10 و11، ويجري ROLLBACK.
+- Migration 11 ملف pending فقط في هذا التغيير؛ لم تُطبّق على قاعدة البيانات ولا تُنفّذ تلقائياً من التطبيق أو CI.
