@@ -219,4 +219,4 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 
 - `barcode_label_document_test.dart`: صيغ EAN13/EAN8/UPC/UPCE/CODE128/CODE39/ITF14، القيم غير الصالحة/غير المدعومة، حذف الحقول الاختيارية، وتهريب نصوص الملصق.
 - `print_barcode_labels_test.dart`: إرسال المستند إلى FakePrintService، نسخ الطباعة، Unsupported عند غياب باركود صالح أو تجاوز الحدود، وتمرير PrintFailed.
-- اختبارات واجهة الزر والحوار (حالات التعطيل، الحدود، RTL/LTR، عروض الهاتف/المكتب) لم تُضف بعد. تشغيل الاختبارات المكتوبة لم يُتحقق منه حتى صدور CI أخضر للكوميت النهائي.
+- `barcode_print_button_test.dart` و`barcode_print_dialog_test.dart`: أهلية الباركود المحفوظ، حالات تعطيل الدعم/dirty/غياب الأهلية، اختيار المتغيرات، حدود النسخ، وRTL/LTR بعرضي 360 و900. الاختبارات مكتوبة؛ لم يُتحقق من تشغيلها حتى صدور CI أخضر للكوميت النهائي.
