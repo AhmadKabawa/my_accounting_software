@@ -26,6 +26,8 @@ import 'package:accounting_software/app/features/catalog/product_types/presentat
 import 'package:accounting_software/app/features/catalog/product_types/presentation/localization/product_types_keys.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/pages/product_type_details_screen.dart';
 import 'package:accounting_software/app/features/catalog/product_types/presentation/sections/product_type_attributes_section.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_cards.dart';
+import 'package:accounting_software/app/features/catalog/product_types/presentation/widgets/product_type_link_data_table.dart';
 import '../../../../../helpers/localized_app.dart';
 import '../../../../../helpers/screen_matrix.dart';
 
@@ -108,6 +110,7 @@ class _FakeTypesRepository implements ProductTypesRepository {
 class _FakeLinksRepository implements ProductTypeLinksRepository {
   _FakeLinksRepository({
     this.publishedCount = 0,
+    this.sizeGroupLinks = const [],
     this.attributeOptions = const [],
     this.sizeGroupOptions = const [],
     this.optionSetOptions = const [],
@@ -115,6 +118,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   });
 
   final int publishedCount;
+  final List<ProductTypeSizeGroupLink> sizeGroupLinks;
   final List<ProductTypeLinkOption> attributeOptions;
   final List<ProductTypeLinkOption> sizeGroupOptions;
   final List<ProductTypeLinkOption> optionSetOptions;
@@ -122,7 +126,7 @@ class _FakeLinksRepository implements ProductTypeLinksRepository {
   @override
   Future<Either<Failure, List<ProductTypeSizeGroupLink>>> getSizeGroupLinks(
     int id,
-  ) async => const Right([]);
+  ) async => Right(sizeGroupLinks);
 
   @override
   Future<Either<Failure, List<ProductTypeAttributeLink>>> getAttributeLinks(
@@ -284,12 +288,14 @@ void _register({
   List<ProductTypeLinkOption> sizeGroupOptions = const [],
   List<ProductTypeLinkOption> optionSetOptions = const [],
   List<ProductTypeLinkOption> careInstructionOptions = const [],
+  List<ProductTypeSizeGroupLink> sizeGroupLinks = const [],
 }) {
   final types = _FakeTypesRepository()..loadFailure = loadFailure;
   sl.registerFactory<ProductTypeDetailsCubit>(
     () => ProductTypeDetailsCubit(
       repository: _FakeLinksRepository(
         publishedCount: publishedCount,
+        sizeGroupLinks: sizeGroupLinks,
         attributeOptions: attributeOptions,
         sizeGroupOptions: sizeGroupOptions,
         optionSetOptions: optionSetOptions,
@@ -430,7 +436,9 @@ void main() {
       );
       expect(pickerFinder, findsOneWidget);
       final picker = tester.widget<AppEntityPicker<int>>(pickerFinder);
+      expect(picker.selectionMode, AppEntitySelectionMode.multi);
       expect(picker.options.map((option) => option.value), [101, 102]);
+      expect(picker.options.map((option) => option.subtitle), ['Text', 'Number']);
       expect(picker.filters, hasLength(1));
       expect(
         picker.filters!.single.values.map((value) => value.label),
@@ -495,6 +503,10 @@ void main() {
         (widget) => widget is AppEntityPicker<int>,
       );
       expect(pickerFinder, findsOneWidget);
+      expect(
+        tester.widget<AppEntityPicker<int>>(pickerFinder).selectionMode,
+        AppEntitySelectionMode.single,
+      );
       for (final tab in [
         ProductTypesKeys.optionSets,
         ProductTypesKeys.careInstructions,
@@ -504,10 +516,50 @@ void main() {
         await tester.tap(tabFinder);
         await tester.pumpAndSettle();
         expect(pickerFinder, findsOneWidget);
+        expect(
+          tester.widget<AppEntityPicker<int>>(pickerFinder).selectionMode,
+          AppEntitySelectionMode.multi,
+        );
       }
       expect(tester.takeException(), isNull);
     },
   );
+
+  for (final width in [280.0, 360.0, 600.0, 900.0, 1200.0]) {
+    testWidgets('relationship layout selects cards or table at $width', (tester) async {
+      _register(
+        sizeGroupLinks: const [
+          ProductTypeSizeGroupLink(
+            id: 1,
+            sizeGroupId: 10,
+            sizeGroupName: 'Adult',
+            sizeGroupCode: 'ADULT',
+            sizeSystemName: 'EU',
+            genderId: null,
+            genderName: null,
+            isDefault: false,
+            sortOrder: 1,
+          ),
+        ],
+      );
+      await pumpScreenMatrix(
+        tester,
+        width: width,
+        direction: TextDirection.ltr,
+        dark: false,
+        home: _home(canManage: true),
+      );
+
+      if (width < 600) {
+        expect(find.byType(ProductTypeLinkCards), findsOneWidget);
+        expect(find.byType(ProductTypeLinkDataTable), findsNothing);
+      } else {
+        expect(find.byType(ProductTypeLinkDataTable), findsOneWidget);
+        expect(find.byType(ProductTypeLinkCards), findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('failed details can be retried from the inline error state', (
     tester,
@@ -566,6 +618,9 @@ void main() {
     expect(find.byTooltip(ProductTypesKeys.removeLink.en), findsNothing);
     expect(find.text(ProductTypesKeys.addSizeGroupFromSystem.en), findsNothing);
     expect(find.text(ProductTypesKeys.manageSizeSystems.en), findsNothing);
+    expect(find.byTooltip(ProductTypesKeys.moveAttributeUp.en), findsNothing);
+    expect(find.byTooltip(ProductTypesKeys.moveOptionSetUp.en), findsNothing);
+    expect(find.byTooltip(ProductTypesKeys.moveCareInstructionUp.en), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
