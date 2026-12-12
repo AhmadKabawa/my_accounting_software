@@ -6,14 +6,13 @@ import 'package:accounting_software/app/core/presentation/widgets/app_form_dialo
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_document.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_selection.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 part 'pricing_price_cards_dialog_state.dart';
-
-enum _PriceCardSelectionMode { all, color, size, manual, scan }
 
 class PriceCardsRequest {
   const PriceCardsRequest({required this.batch, required this.productName});
@@ -62,7 +61,7 @@ class PricingPriceCardsDialog extends StatefulWidget {
 }
 
 class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
-  _PriceCardSelectionMode _mode = _PriceCardSelectionMode.all;
+  PriceCardSelectionMode _mode = PriceCardSelectionMode.all;
   String? _color;
   String? _size;
   final Set<int> _manualIds = {};
@@ -91,7 +90,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     ).toList();
     if (match.isEmpty) return;
     setState(() {
-      _mode = _PriceCardSelectionMode.scan;
+      _mode = PriceCardSelectionMode.scan;
       _scannedIds.add(match.first.variantId);
     });
   }
@@ -119,11 +118,11 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     final cards = _cards;
     final barcodes = _primaryBarcodes;
     final modes = [
-      AppChipOption(value: _PriceCardSelectionMode.all, label: widget.selectionLabel),
-      AppChipOption(value: _PriceCardSelectionMode.color, label: widget.colorLabel),
-      AppChipOption(value: _PriceCardSelectionMode.size, label: widget.sizeLabel),
-      AppChipOption(value: _PriceCardSelectionMode.manual, label: widget.manualLabel),
-      AppChipOption(value: _PriceCardSelectionMode.scan, label: widget.scanLabel),
+      AppChipOption(value: PriceCardSelectionMode.all, label: widget.selectionLabel),
+      AppChipOption(value: PriceCardSelectionMode.color, label: widget.colorLabel),
+      AppChipOption(value: PriceCardSelectionMode.size, label: widget.sizeLabel),
+      AppChipOption(value: PriceCardSelectionMode.manual, label: widget.manualLabel),
+      AppChipOption(value: PriceCardSelectionMode.scan, label: widget.scanLabel),
     ];
     return AppFormDialog(
       titleKey: widget.titleKey,
@@ -138,17 +137,17 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppText.raw(widget.selectionLabel),
-          AppChipSelect<_PriceCardSelectionMode>(
+          AppChipSelect<PriceCardSelectionMode>(
             options: modes,
             selected: {_mode},
             multiple: false,
             onChanged: (value) { if (value.isNotEmpty) setState(() => _mode = value.first); },
           ),
-          if (_mode == _PriceCardSelectionMode.color && _colors.isNotEmpty)
+          if (_mode == PriceCardSelectionMode.color && _colors.isNotEmpty)
             DropdownButton<String>(isExpanded: true, value: _colors.contains(_color) ? _color : null, hint: Text(widget.colorLabel), items: [for (final value in _colors) DropdownMenuItem(value: value, child: Text(value))], onChanged: (value) => setState(() => _color = value)),
-          if (_mode == _PriceCardSelectionMode.size && _sizes.isNotEmpty)
+          if (_mode == PriceCardSelectionMode.size && _sizes.isNotEmpty)
             DropdownButton<String>(isExpanded: true, value: _sizes.contains(_size) ? _size : null, hint: Text(widget.sizeLabel), items: [for (final value in _sizes) DropdownMenuItem(value: value, child: Text(value))], onChanged: (value) => setState(() => _size = value)),
-          if (_mode == _PriceCardSelectionMode.manual)
+          if (_mode == PriceCardSelectionMode.manual)
             for (final row in widget.state.variants.where((row) => row.isActive))
               CheckboxListTile(
                 dense: true,
@@ -156,7 +155,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
                 title: Text('${row.colorName ?? ''} ${row.sizeName ?? ''} · ${row.sku}'),
                 onChanged: (checked) => setState(() { if (checked == true) { _manualIds.add(row.variantId); } else { _manualIds.remove(row.variantId); } }),
               ),
-          if (_mode == _PriceCardSelectionMode.scan)
+          if (_mode == PriceCardSelectionMode.scan)
             AppScanInput(onScan: _scan, scanService: widget.scanService),
           TextField(controller: _copies, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: widget.copiesLabel), onChanged: (_) => setState(() {})),
           CheckboxListTile(
