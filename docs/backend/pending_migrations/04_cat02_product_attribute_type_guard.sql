@@ -1,6 +1,5 @@
--- CAT-02 attribute ownership and product-type change cleanup.
--- Based on the current live save_product_definition RPC (including Model Code support).
--- Apply through the approved migration path after review.
+-- CAT-02 attribute ownership guard only; product-type cleanup is not implemented.
+-- Reference copy of the deployed guard definition. Do not redefine save_product_definition.
 begin;
 
 create or replace function erp.product_attribute_value_guard()

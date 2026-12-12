@@ -126,6 +126,10 @@ begin
   if v_variant_stock is null then
     raise exception 'Preview test requires a stocked variant with an existing average cost';
   end if;
+  if v_variant_empty is null then
+    raise exception 'Preview test requires a variant with no inventory balance rows';
+  end if;
+
   select count(*),
          count(*) filter (
            where (variant_id = v_variant_stock

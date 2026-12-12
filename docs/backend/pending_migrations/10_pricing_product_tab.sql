@@ -1,6 +1,6 @@
 -- Product details pricing tab data contract.
--- PENDING ONLY: review and apply through the normal migration process.
--- Apply after 09_pricing_default_price_list.sql. Never apply from this task.
+-- Applied to test project mgtkjmkaydqrugvhplci as migration 20261211231811.
+-- Reference SQL only; do not reapply as part of documentation sync. Runs after migration 09.
 begin;
 
 create or replace function public.get_product_pricing(
