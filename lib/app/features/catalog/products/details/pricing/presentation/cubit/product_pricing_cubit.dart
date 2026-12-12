@@ -227,6 +227,10 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     );
   }
 
+  void setSelectedVariantIds(Set<int> ids) => emit(state.copyWith(selectedVariantIds: ids));
+
+  void clearSelection() => emit(state.copyWith(selectedVariantIds: const {}));
+
   void toggleVariant(int id) {
     final next = Set<int>.of(state.selectedVariantIds);
     if (!next.add(id)) next.remove(id);
@@ -270,7 +274,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),
       (_) async {
-        emit(state.copyWith(saving: false, successMessage: 'cost'));
+        emit(state.copyWith(saving: false, successMessage: ProductPricingSuccess.costSaved));
         final list = state.selectedPriceList;
         if (list != null) await _loadVariants(list.id);
       },
