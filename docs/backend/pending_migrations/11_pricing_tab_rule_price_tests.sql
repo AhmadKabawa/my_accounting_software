@@ -65,7 +65,7 @@ begin
       ilike '%rule_name := v_rule.rule_name%'
     into v_has_rule_mask;
   select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
-      ilike '%case when v_can_view_cost%'
+      ilike '%if v_can_view_cost then%'
     into v_has_cost_mask;
   if not v_has_permission_guard or not v_has_stock_mask or not v_has_rule_mask or not v_has_cost_mask then
     raise exception 'Product pricing read permission, rule/cost detail mask, or inventory quantity mask is missing';
