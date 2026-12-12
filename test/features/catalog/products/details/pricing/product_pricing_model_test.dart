@@ -42,6 +42,47 @@ void main() {
     });
   });
 
+  test('maps rule price status and masks optional pricing details when absent', () {
+    final ok = ProductRulePricingModel({
+      'variant_id': 41, 'rule_id': 9, 'rule_name': 'Markup 20',
+      'rule_method': 'markup', 'rule_percentage': '20.0000',
+      'rule_cost_basis': 'average', 'base_cost': '50.00',
+      'rule_price': '60.00', 'rule_status': 'OK',
+    }).toEntity();
+    expect(ok.variantId, 41);
+    expect(ok.ruleName, 'Markup 20');
+    expect(ok.status, ProductRulePriceStatus.ok);
+    expect(ok.rulePrice, '60.00');
+    final noCost = ProductRulePricingModel({
+      'variant_id': 42, 'rule_id': 9, 'rule_name': 'Markup 20',
+      'rule_status': 'NO_COST',
+    }).toEntity();
+    expect(noCost.status, ProductRulePriceStatus.noCost);
+    expect(noCost.rulePercentage, isNull);
+    expect(noCost.baseCost, isNull);
+    final noRate = ProductRulePricingModel({
+      'variant_id': 43, 'rule_id': 9, 'rule_name': 'Markup 20',
+      'rule_status': 'NO_RATE',
+    }).toEntity();
+    expect(noRate.status, ProductRulePriceStatus.noRate);
+    final noRule = ProductRulePricingModel({
+      'variant_id': 44, 'rule_status': 'NO_RULE',
+    }).toEntity();
+    expect(noRule.status, ProductRulePriceStatus.noRule);
+  });
+
+  test('maps applicable rule ranking and scope', () {
+    final rule = ProductApplicableRuleModel({
+      'rule_id': 8, 'rule_name': 'Product markup', 'rule_method': 'markup',
+      'rule_percentage': '15', 'priority': 2, 'rank': 1,
+      'is_winning': true, 'scope_type': 'product', 'rule_cost_basis': 'last_purchase',
+    }).toEntity();
+    expect(rule.rank, 1);
+    expect(rule.isWinning, isTrue);
+    expect(rule.scopeType, 'product');
+    expect(rule.priority, 2);
+  });
+
   test('maps bulk mutation result and clear result shape', () {
     final set = ProductPriceMutationModel({
       'updated_count': 4, 'deleted_future_count': 2,
