@@ -52,10 +52,20 @@ class MaterialsCompositionBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DescriptiveLookupEditor(
     scope: scope,
-    kinds: const [
-      CatalogLookupKind.materials,
-      CatalogLookupKind.fabricTypes,
-    ],
+    kinds: const [CatalogLookupKind.materials],
+    materialComposition: true,
+  );
+}
+
+class FabricTypesBlock extends StatelessWidget {
+  const FabricTypesBlock({super.key, required this.scope});
+
+  final ProductDetailsScope scope;
+
+  @override
+  Widget build(BuildContext context) => DescriptiveLookupEditor(
+    scope: scope,
+    kinds: const [CatalogLookupKind.fabricTypes],
     materialComposition: true,
   );
 }
