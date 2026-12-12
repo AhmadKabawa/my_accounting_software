@@ -180,20 +180,24 @@ class _VariantsContentState extends State<_VariantsContent> {
                     row.variantName,
                     type: AppTextType.titleSmall,
                   ),
+                SizedBox(height: context.ui.spacing.xs),
                 Directionality(
                   textDirection: TextDirection.ltr,
                   child: AppText.raw(row.sku, type: AppTextType.bodyMedium),
                 ),
+                SizedBox(height: context.ui.spacing.xs),
                 AppText.raw(
                   '${row.colorName(state) ?? ''} · ${row.sizeName(state) ?? ''} · ${row.unitLabel(state) ?? ''}',
                   type: AppTextType.bodySmall,
                 ),
+                SizedBox(height: context.ui.spacing.xs),
                 AppText(
                   row.isActive
                       ? ProductVariantsKeys.activeVariant
                       : ProductVariantsKeys.inactiveVariant,
                   type: AppTextType.bodySmall,
                 ),
+                SizedBox(height: context.ui.spacing.xs),
                 AppText(
                   row.isDefault
                       ? ProductVariantsKeys.defaultVariant
