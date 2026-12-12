@@ -190,6 +190,23 @@ begin
     ) then
       raise exception 'A non-first applicable rule is marked as winning';
     end if;
+    if exists (
+      select 1 from (
+        select a.rank,
+          row_number() over (
+            order by a.priority asc,
+              case a.scope_type
+                when 'product' then 1 when 'category' then 2
+                when 'brand' then 3 when 'product_type' then 4 else 5
+              end asc,
+              a.rule_id asc
+          ) as expected_rank
+        from public.get_product_applicable_rules(v_product,v_list) a
+      ) ranked
+      where ranked.rank <> ranked.expected_rank
+    ) then
+      raise exception 'Applicable rules are not ordered by priority, specificity and id';
+    end if;
   end if;
 
 
