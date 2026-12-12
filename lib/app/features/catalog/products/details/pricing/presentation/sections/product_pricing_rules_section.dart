@@ -58,7 +58,7 @@ class ProductPricingRulesSection extends StatelessWidget {
                 )),
                 AppText.raw(ProductPricingKeys.rulePercentage.tr(
                   context: context,
-                  namedArgs: {'percentage': ProductPricingFormatters.formatMargin(rule.percentage)},
+                  namedArgs: {'percentage': ProductPricingFormatters.formatMargin(context, rule.percentage)},
                 )),
                 AppText.raw(ProductPricingKeys.rulePriority.tr(
                   context: context,
