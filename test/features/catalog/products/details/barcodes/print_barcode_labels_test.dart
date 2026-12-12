@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/labels/barcode_label.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/use_cases/print_barcode_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/labels/barcode_label_limits.dart';
-import 'package:accounting_software/test/support/fakes/fake_print_service.dart';
+import '../../../../../support/fakes/fake_print_service.dart';
 
 void main() {
   const validLabel = BarcodeLabel(
