@@ -43,7 +43,7 @@ class ProductTypeSizeGroupsSection extends StatelessWidget {
     final table = ProductTypeSizeGroupsTable(
       rows: links,
       canManage: canManage,
-      processing: state.processing,
+      processing: section.processingKeys,
       onDefaultChanged: (item, value) =>
           cubit.updateSizeGroup(link: item, isDefault: value),
       onRemove: (item) =>

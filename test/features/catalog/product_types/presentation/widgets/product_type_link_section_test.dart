@@ -57,6 +57,21 @@ void main() {
     expect(find.text(ProductTypesKeys.noAttributesDefined.en), findsNothing);
   });
 
+  testWidgets('does not show the picker before the relationship section loads', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        section: const ProductTypeSectionSnapshot(
+          status: ProductTypeSectionStatus.loading,
+        ),
+        options: const ProductTypeSectionSnapshot(),
+        hasOptions: true,
+      ),
+    );
+    expect(find.text('picker slot'), findsNothing);
+  });
+
   testWidgets('shows section and option failures', (tester) async {
     await tester.pumpWidget(
       host(

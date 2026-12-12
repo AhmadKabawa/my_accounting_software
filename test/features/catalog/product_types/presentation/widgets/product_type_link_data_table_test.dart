@@ -75,6 +75,12 @@ void main() {
 
     expect(find.byTooltip('Previous page'), findsNothing);
     expect(find.byTooltip('Next page'), findsNothing);
+    await tester.enterText(find.byType(TextFormField), 'Only');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(ProductTypesKeys.clearSearch.en), findsOneWidget);
+    await tester.tap(find.byTooltip(ProductTypesKeys.clearSearch.en));
+    await tester.pumpAndSettle();
+    expect(find.text('Only link'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'not found');
     await tester.pumpAndSettle();
     expect(find.text(ProductTypesKeys.noMatchingLinks.en), findsOneWidget);
