@@ -16,6 +16,34 @@ class ProductPricingRepositoryImpl
   final ProductPricingRemoteDataSource _remote;
 
   @override
+  Future<List<String>> getReviewAdvisoryGaps(
+    int productId, {
+    required bool includeCosts,
+  }) async {
+    try {
+      final listsResult = await getActivePriceLists();
+      final lists = listsResult.fold((_) => <ProductPricingPriceList>[], (items) => items);
+      if (lists.isEmpty) return const [];
+      final list = lists.firstWhere((item) => item.isDefault, orElse: () => lists.first);
+      final rowsResult = await getProductPricing(productId, list.id);
+      return rowsResult.fold((_) => const <String>[], (rows) {
+        final advisories = <String>[];
+        if (rows.any((row) => row.effectivePrice == null)) {
+          advisories.add('variants_without_price');
+        }
+        if (includeCosts &&
+            rows.any((row) => row.averageCost == null && row.lastPurchaseCost == null)) {
+          advisories.add('variants_without_cost');
+        }
+        return List.unmodifiable(advisories);
+      });
+    } catch (_) {
+      // Pricing advisories must never block product review or publishing.
+      return const [];
+    }
+  }
+
+  @override
   Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() =>
       execute(() async {
         final result = await _remote.getActivePriceLists();
