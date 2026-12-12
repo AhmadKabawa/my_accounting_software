@@ -84,6 +84,27 @@ class ProductPricingFormatters {
     return '\u2066${parsed.toStringAsFixed(1)}%\u2069';
   }
 
+  static String? formatRuleEquation(
+    BuildContext context,
+    String? method,
+    String? percentage,
+  ) {
+    final parsed = percentage == null ? null : tryDecimal(percentage);
+    if (parsed == null) return null;
+    final formatted = '${parsed.toStringAsFixed(1)}%';
+    return switch (method?.toLowerCase()) {
+      'markup' => ProductPricingKeys.equationMarkup.tr(
+          context: context,
+          namedArgs: {'percentage': formatted},
+        ),
+      'margin' => ProductPricingKeys.equationMargin.tr(
+          context: context,
+          namedArgs: {'percentage': formatted},
+        ),
+      _ => null,
+    };
+  }
+
   static RulePriceComparison compareManualToRule(String? manual, String? rule) {
     final manualValue = manual == null ? null : tryDecimal(manual);
     final ruleValue = rule == null ? null : tryDecimal(rule);
