@@ -22,7 +22,7 @@ void main() {
     );
 
     await tester.enterText(find.byType(TextField), ' ١٢٣\u200E٤ ');
-    tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
     expect(events, hasLength(1));
@@ -91,7 +91,7 @@ void main() {
     );
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
     await tester.enterText(find.byType(TextField), '123');
-    tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(events, isEmpty);
   });
