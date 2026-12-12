@@ -191,6 +191,14 @@ class _LinksRepository implements ProductTypeLinksRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> createAttributeLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
+    attributeWrites.addAll(bodies);
+    return const Right(unit);
+  }
+
+  @override
   Future<Either<Failure, Unit>> patchAttributeLink(
     int productTypeId,
     int attributeId,
@@ -216,6 +224,16 @@ class _LinksRepository implements ProductTypeLinksRepository {
     optionSetWrites.add(body);
     return failOptionSetWrite
         ? const Left(ValidationFailure(messageKey: ErrorKeys.conflict))
+        : const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> createOptionSetLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
+    optionSetWrites.addAll(bodies);
+    return failOptionSetWrite
+        ? const Left(ValidationFailure())
         : const Right(unit);
   }
 
@@ -247,6 +265,14 @@ class _LinksRepository implements ProductTypeLinksRepository {
   }
 
   @override
+  Future<Either<Failure, Unit>> createCareInstructionLinks(
+    List<Map<String, dynamic>> bodies,
+  ) async {
+    careWrites.addAll(bodies);
+    return const Right(unit);
+  }
+
+  @override
   Future<Either<Failure, Unit>> patchCareInstructionLink(
     int productTypeId,
     int careInstructionId,
@@ -257,6 +283,12 @@ class _LinksRepository implements ProductTypeLinksRepository {
   Future<Either<Failure, Unit>> deleteCareInstructionLink(
     int productTypeId,
     int careInstructionId,
+  ) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLinks(
+    int productTypeId,
+    List<int> careInstructionIds,
   ) async => const Right(unit);
 
   @override

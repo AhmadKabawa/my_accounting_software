@@ -158,6 +158,7 @@ class _ProductTypeLinkDataTableState<T>
           const AppEmptyState(
             icon: AppIcons.search,
             titleKey: ProductTypesKeys.noMatchingLinks,
+            descriptionKey: ProductTypesKeys.noResultsDescription,
             compact: true,
           )
         else
