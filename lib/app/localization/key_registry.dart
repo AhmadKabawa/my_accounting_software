@@ -79,6 +79,7 @@ import 'package:accounting_software/app/features/catalog/products/details/colors
 import 'package:accounting_software/app/features/catalog/products/details/sizes/presentation/localization/sizes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_scan_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/descriptive/presentation/localization/descriptive_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/localization/images_keys.dart';
@@ -168,6 +169,7 @@ final List<AppKey> allKeys = <AppKey>[
   ...ProductSizesKeys.values,
   ...ProductVariantsKeys.values,
   ...ProductBarcodesKeys.values,
+  ...BarcodeScanKeys.values,
   ...ProductDescriptiveKeys.values,
   ...ProductAttributesKeys.values,
   ...ProductImagesKeys.values,
