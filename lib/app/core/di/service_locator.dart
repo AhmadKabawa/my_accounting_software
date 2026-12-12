@@ -18,6 +18,7 @@ import 'package:accounting_software/app/core/network/network_info/network_info.d
 import 'package:accounting_software/app/core/network/network_info/network_info_impl.dart';
 import 'package:accounting_software/app/core/network/storage/storage_image_uploader.dart';
 import 'package:accounting_software/app/core/platform/platform_capabilities.dart';
+import 'package:accounting_software/app/core/platform/print/print_di.dart';
 import 'package:accounting_software/app/core/storage/secure/secure_storage_service.dart';
 import 'package:accounting_software/app/core/presentation/design_system/theme/cubit/theme_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/flash_messages.dart';
@@ -28,6 +29,7 @@ final sl = GetIt.instance;
 /// Registers shared infrastructure. Feature/core access dependencies are
 /// registered by their own DI entry points from the composition root.
 Future<void> initCoreDI({required AppEndpoint refreshEndpoint}) async {
+  registerPrintCore(sl);
   sl.registerLazySingleton<QuickCreateResolver>(QuickCreateResolver.new);
   sl.registerLazySingleton<Connectivity>(() => Connectivity());
   sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
