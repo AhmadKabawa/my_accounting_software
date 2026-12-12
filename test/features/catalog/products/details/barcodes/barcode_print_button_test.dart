@@ -11,7 +11,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_print_button.dart';
 import '../../../../../support/fakes/fake_print_service.dart';
-import '../../../../../../helpers/localized_app.dart';
+import '../../../../../helpers/localized_app.dart';
 
 class _Repository implements ProductBarcodesRepository {
   _Repository(this.data);
