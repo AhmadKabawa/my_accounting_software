@@ -85,7 +85,7 @@ class ProductTypeLinkSection<T> extends StatelessWidget {
               Expanded(
                 child: ProductTypeSectionTitle(
                   titleKey,
-                  count,
+                  rows.length,
                   countLabelKey: countLabelKey,
                 ),
               ),
