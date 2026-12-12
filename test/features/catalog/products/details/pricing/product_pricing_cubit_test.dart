@@ -179,6 +179,27 @@ void main() {
       await cubit.close();
     });
 
+
+    test('loads applicable rule rank and winning flag with product pricing', () async {
+      final winner = ProductApplicableRule(
+        ruleId: 7, ruleName: 'Product markup', method: 'markup',
+        percentage: '20', priority: 1, rank: 1, isWinning: true,
+        scopeType: 'product', costBasis: 'average',
+      );
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: _ProductPricingFake(
+          [_variant(10)],
+          priceLists: [_list(2, isDefault: true)],
+          applicableRules: [winner],
+        ),
+      );
+      await cubit.load();
+      expect(cubit.state.applicableRules.single.ruleId, 7);
+      expect(cubit.state.applicableRules.single.isWinning, isTrue);
+      await cubit.close();
+    });
+
     test('rule RPC failures do not discard successfully loaded variant data', () async {
       final remote = _ProductPricingFake(
         [_variant(10)], priceLists: [_list(2, isDefault: true)],
