@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_stat_card/app_stat_card.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
@@ -19,23 +20,26 @@ class ProductPricingSummary extends StatelessWidget {
       row.profitMargin != null &&
       (num.tryParse(row.profitMargin!) ?? 0) < 0).length;
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpacing.sm.of(context),
+      runSpacing: AppSpacing.sm.of(context),
       children: [
-        SizedBox(width: 170, child: AppStatCard(
+        AppStatCard(
           titleKey: ProductPricingKeys.missingPriceTitle,
           value: '\u2066$missingPrice\u2069',
-        )),
+          compact: true,
+        ),
         if (canViewCosts)
-          SizedBox(width: 170, child: AppStatCard(
+          AppStatCard(
             titleKey: ProductPricingKeys.missingCostTitle,
             value: '\u2066$missingCost\u2069',
-          )),
+            compact: true,
+          ),
         if (canViewCosts)
-          SizedBox(width: 170, child: AppStatCard(
+          AppStatCard(
             titleKey: ProductPricingKeys.belowCostTitle,
             value: '\u2066$belowCost\u2069',
-          )),
+            compact: true,
+          ),
       ],
     );
   }
