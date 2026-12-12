@@ -208,6 +208,10 @@ class ProductAttributesSection extends ChangeNotifier
         }
         definitions = nextDefinitions.values.toList(growable: false)
           ..sort((a, b) => a.name.compareTo(b.name));
+        final displayedIds = definitions.map((item) => item.id).toSet();
+        availableAttributes = List.unmodifiable(
+          availableAttributes.where((item) => !displayedIds.contains(item.id)),
+        );
         options = data.attributeOptions;
         optionSets = data.optionSets;
         optionValues = data.optionValues;
@@ -525,6 +529,7 @@ class ProductAttributesSection extends ChangeNotifier
     _baselineOptionValues = List.unmodifiable(_submittedOptionValues ?? optionValues);
     _baselineProductTypeId = productTypeId;
     _typeChanged = false;
+    _removedAttributeIds.clear();
     _submittedValues = null;
     _submittedOptionValues = null;
     notifyListeners();
@@ -537,6 +542,8 @@ class ProductAttributesSection extends ChangeNotifier
     values = Map<int, Object?>.from(_baseline);
     optionValues = List.unmodifiable(_baselineOptionValues);
     _typeChanged = false;
+    _removedAttributeIds.clear();
+    _manualExtraIds.clear();
     notifyListeners();
   }
 }
