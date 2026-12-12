@@ -133,7 +133,26 @@ enum ProductPricingKeys implements AppKey {
   noMissingPriceVariants(ar: 'لا توجد متغيرات بلا سعر.', en: 'No variants without a price.'),
   missingCostTitle(ar: 'بلا تكلفة', en: 'No cost'),
   belowCostTitle(ar: 'أقل من التكلفة', en: 'Below cost'),
-  ruleDetails(ar: 'تفاصيل القاعدة', en: 'Rule details');
+  ruleDetails(ar: 'تفاصيل القاعدة', en: 'Rule details'),
+  marketCost(ar: 'تكلفة السوق', en: 'Market cost'),
+  marketCostUnavailable(ar: 'تكلفة السوق غير متاحة بعد؛ بقية بيانات التسعير تعمل بشكل طبيعي.', en: 'Market cost is not available yet; the rest of pricing remains available.'),
+  marketCostDescription(ar: 'تكلفة مستقلة لا تغيّر التكلفة المحاسبية ولا تنشئ قيداً.', en: 'A separate observation that does not change accounting cost or create a journal entry.'),
+  addMarketCost(ar: 'إضافة تكلفة سوق', en: 'Add market cost'),
+  marketCostAll(ar: 'كل المتغيرات', en: 'All variants'),
+  marketCostSelected(ar: 'المتغيرات المحددة', en: 'Selected variants'),
+  marketCostColor(ar: 'اللون: {name}', en: 'Color: {name}'),
+  marketCostSize(ar: 'المقاس: {name}', en: 'Size: {name}'),
+  marketCostAmount(ar: 'مبلغ تكلفة السوق', en: 'Market cost amount'),
+  marketCostCurrency(ar: 'عملة الإدخال', en: 'Input currency'),
+  marketCostReason(ar: 'سبب تكلفة السوق', en: 'Market cost reason'),
+  marketCostPreview(ar: 'سيُضاف سجل لـ {count} متغيراً. الأسعار اليدوية لن تتغير، وقواعد المتوسط لا تتأثر؛ قواعد آخر شراء ستعيد التقييم بعد الحفظ.', en: 'A market-cost record will be added for {count} variants. Manual prices remain unchanged and average rules are unaffected; last-purchase rules will recalculate after saving.'),
+  marketCostSaved(ar: 'تمت إضافة تكلفة السوق دون تعديل التكلفة المحاسبية.', en: 'Market cost was added without changing accounting cost.'),
+  marketCostHistory(ar: 'سجل تكلفة السوق', en: 'Market cost history'),
+  marketCostNoHistory(ar: 'لا يوجد سجل تكلفة سوق لهذا المتغير.', en: 'No market-cost history for this variant.'),
+  marketCostCurrent(ar: 'تكلفة السوق الحالية: {amount} · {date}', en: 'Current market cost: {amount} · {date}'),
+  marketCostBase(ar: 'بالعملة الأساسية: {amount}', en: 'Base currency: {amount}'),
+  marketCostBasis(ar: 'أساس القاعدة: {basis}. تُستخدم تكلفة السوق فقط إذا كانت أحدث من آخر شراء.', en: 'Rule basis: {basis}. Market cost is used only when newer than the last purchase.'),
+  marketCostNoRate(ar: 'لا يوجد سعر صرف معتمد لهذه العملة؛ لم تُحفظ تكلفة السوق.', en: 'No approved exchange rate for this currency; market cost was not saved.');
 
   const ProductPricingKeys({required this.ar, required this.en});
   @override final String ar;
