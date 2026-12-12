@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/core/localization/keys/erp_error_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
@@ -35,11 +38,15 @@ class ProductReviewProcessing extends ProductReviewState {
 }
 
 class ProductReviewCubit extends Cubit<ProductReviewState> {
-  ProductReviewCubit({required int productId, required GetProductReviewUseCase getReview, required ChangeProductStatusUseCase changeStatus})
-      : _productId = productId, _getReview = getReview, _changeStatus = changeStatus, super(const ProductReviewLoading());
+  ProductReviewCubit({required int productId, required GetProductReviewUseCase getReview, required ChangeProductStatusUseCase changeStatus, ProductPricingRepository? productPricing, AccessCubit? accessCubit})
+      : _productId = productId, _getReview = getReview, _changeStatus = changeStatus,
+        _productPricing = productPricing, _accessCubit = accessCubit,
+        super(const ProductReviewLoading());
   final int _productId;
   final GetProductReviewUseCase _getReview;
   final ChangeProductStatusUseCase _changeStatus;
+  final ProductPricingRepository? _productPricing;
+  final AccessCubit? _accessCubit;
   bool _processing = false;
 
   Future<void> load() async {
@@ -47,9 +54,38 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
     emit(const ProductReviewLoading());
     final result = await _getReview(_productId);
     if (isClosed) return;
-    result.fold((failure) => emit(ProductReviewError(failure)), (snapshot) => emit(ProductReviewLoaded(snapshot)));
+    await result.fold<Future<void>>(
+      (failure) async => emit(ProductReviewError(failure)),
+      (snapshot) async => emit(ProductReviewLoaded(await _withPricingAdvisories(snapshot))),
+    );
   }
   Future<void> retry() => load();
+
+  Future<ProductReviewSnapshot> _withPricingAdvisories(ProductReviewSnapshot snapshot) async {
+    final productPricing = _productPricing;
+    if (productPricing == null) return snapshot;
+    final canViewCosts = (_accessCubit?.can(const Permission('costs.view')) ?? false) ||
+        (_accessCubit?.can(const Permission('costs.manage')) ?? false);
+    try {
+      final pricingGaps = await productPricing.getReviewAdvisoryGaps(
+        _productId,
+        includeCosts: canViewCosts,
+      );
+      if (isClosed || pricingGaps.isEmpty) return snapshot;
+      return ProductReviewSnapshot(
+        status: snapshot.status,
+        updatedAt: snapshot.updatedAt,
+        steps: snapshot.steps,
+        missingRequired: snapshot.missingRequired,
+        advisoryGaps: List<String>.unmodifiable(
+          {...snapshot.advisoryGaps, ...pricingGaps}.toList(),
+        ),
+      );
+    } catch (_) {
+      // Pricing advisories are intentionally non-blocking and must never fail review.
+      return snapshot;
+    }
+  }
 
   Future<void> change(ProductLifecycleAction action) async {
     if (_processing || state is! ProductReviewLoaded) return;
@@ -64,15 +100,15 @@ class ProductReviewCubit extends Cubit<ProductReviewState> {
           if (failure.messageKey == ErpErrorKeys.requiredAttributesMissing) {
             final refreshed = await _getReview(_productId);
             if (isClosed) return;
-            refreshed.fold(
-              (_) => emit(ProductReviewError(failure)),
-              (next) => emit(ProductReviewLoaded(next, notice: failure)),
+            await refreshed.fold<Future<void>>(
+              (_) async => emit(ProductReviewError(failure)),
+              (next) async => emit(ProductReviewLoaded(await _withPricingAdvisories(next), notice: failure)),
             );
             return;
           }
           emit(ProductReviewError(failure));
         },
-        (next) async => emit(ProductReviewLoaded(next)),
+        (next) async => emit(ProductReviewLoaded(await _withPricingAdvisories(next))),
       );
     } finally {
       _processing = false;
