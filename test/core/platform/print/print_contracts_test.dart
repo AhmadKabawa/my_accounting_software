@@ -21,6 +21,12 @@ class _HtmlDocument implements PrintableDocument {
 }
 
 void main() {
+  definePrintServiceContract(
+    name: 'UnsupportedPrintService',
+    createService: UnsupportedPrintService.new,
+    document: _HtmlDocument(),
+  );
+
   test('negotiateFormat picks the first preferred supported format', () {
     final document = _HtmlDocument();
     expect(
