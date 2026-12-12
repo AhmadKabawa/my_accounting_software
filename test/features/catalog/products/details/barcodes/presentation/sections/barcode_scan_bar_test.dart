@@ -27,6 +27,7 @@ void main() {
 
   for (final width in [360.0, 900.0]) {
     testWidgets('scan bar lays out at width $width', (tester) async {
+      setScreenSize(tester, Size(width, 900));
       final repository = _Repository();
       final section = ProductBarcodesSection(
         productId: 7,
