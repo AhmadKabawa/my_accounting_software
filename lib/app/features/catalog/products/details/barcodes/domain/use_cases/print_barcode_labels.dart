@@ -21,50 +21,33 @@ final class PrintBarcodeLabels {
     required int copies,
     String? productName,
   }) async {
-    if (copies < 1 || copies > BarcodeLabelLimits.maxCopiesPerLabel ||
+    if (copies < 1 ||
+        copies > BarcodeLabelLimits.maxCopiesPerLabel ||
         labels.length * copies > BarcodeLabelLimits.maxTotalLabels) {
       return const PrintLabelsOutcome(
-        result: PrintUnsupported('Requested label count is outside the allowed limits.'),
+        result: PrintUnsupported(
+          'Requested label count is outside the allowed limits.',
+        ),
         skipped: [],
       );
     }
-    final valid = <BarcodeLabel>[];
-    final skipped = <BarcodeLabel>[];
     final document = BarcodeLabelDocument(
       labels: labels,
       productName: productName,
     );
-    final payload = document.render(PrintFormat.html) as HtmlPrintPayload;
-    // Keep the mapper's validity decision aligned with the document renderer.
-    for (final label in labels) {
-      if (_isValid(label)) {
-        valid.add(label);
-      } else {
-        skipped.add(label);
-      }
-    }
-    if (valid.isEmpty) {
+    final skipped = document.skippedLabels;
+    if (document.printableLabels.isEmpty) {
       return PrintLabelsOutcome(
         result: const PrintUnsupported('No selected barcode can be encoded.'),
         skipped: List.unmodifiable(skipped),
       );
     }
-    final filteredDocument = BarcodeLabelDocument(
-      labels: valid,
-      productName: productName,
-    );
     final result = await _printService.print(
-      PrintJob(document: filteredDocument, copies: copies),
+      PrintJob(document: document, copies: copies),
     );
     return PrintLabelsOutcome(
       result: result,
       skipped: List.unmodifiable(skipped),
     );
-  }
-
-  bool _isValid(BarcodeLabel label) {
-    final doc = BarcodeLabelDocument(labels: [label]);
-    final payload = doc.render(PrintFormat.html) as HtmlPrintPayload;
-    return !payload.html.contains('<body></body>');
   }
 }
