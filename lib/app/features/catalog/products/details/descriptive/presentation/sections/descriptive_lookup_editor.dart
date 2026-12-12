@@ -167,13 +167,6 @@ class _DescriptiveLookupEditorState extends State<DescriptiveLookupEditor> {
                 children: [
                   AppText(
                     kind == CatalogLookupKind.materials
-                        ? ProductDescriptiveKeys.materialsTitle
-                        : ProductDescriptiveKeys.fabricsTitle,
-                    type: AppTextType.titleSmall,
-                  ),
-                  SizedBox(height: context.ui.spacing.xs),
-                  AppText(
-                    kind == CatalogLookupKind.materials
                         ? ProductDescriptiveKeys.materialsDescription
                         : ProductDescriptiveKeys.fabricsDescription,
                     type: AppTextType.bodySmall,
