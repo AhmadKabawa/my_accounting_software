@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_scan_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_type_options.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
 class BarcodesBlock extends StatefulWidget {
@@ -23,15 +24,6 @@ class BarcodesBlock extends StatefulWidget {
   State<BarcodesBlock> createState() => _BarcodesBlockState();
 }
 class _BarcodesBlockState extends State<BarcodesBlock> {
-  static const _barcodeTypes = <String>[
-    'EAN13',
-    'EAN8',
-    'UPC',
-    'UPCE',
-    'CODE128',
-    'CODE39',
-    'ITF14',
-  ];
   ProductBarcodesSection? _section;
   BarcodeScanCubit? _scanCubit;
   final Map<int, TextEditingController> _factoryControllers = {};
@@ -209,7 +201,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
             isSaving: saveState.status == SaveStatus.saving,
             onSave: scope.onSave,
             bulkRequestedCount: _bulkRequestedCount,
-            barcodeTypes: _barcodeTypes,
+            barcodeTypes: productBarcodeTypeOptions,
             controllerFor: _controllerFor,
             barcodeTypeFor: _barcodeTypeFor,
             isManualType: (id) => _manualBarcodeTypes.containsKey(id),
