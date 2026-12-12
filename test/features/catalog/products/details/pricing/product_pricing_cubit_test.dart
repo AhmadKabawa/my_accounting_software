@@ -154,6 +154,31 @@ void main() {
       await cubit.close();
     });
 
+
+    test('loads a rule price when there is no manual price', () async {
+      final automatic = ProductVariantPricing(
+        variantId: 11, sku: 'SKU11', isActive: true, quantityOnHand: null,
+        hasFuturePrice: false, effectivePrice: '60', priceSource: 'RULE',
+      );
+      final rulePrice = ProductRulePricing(
+        variantId: 11, ruleId: 5, ruleName: 'Margin 20',
+        ruleMethod: 'margin', rulePercentage: '20', ruleCostBasis: 'average',
+        baseCost: '48', rulePrice: '60', status: ProductRulePriceStatus.ok,
+      );
+      final cubit = ProductPricingCubit(
+        productId: 7,
+        productPricing: _ProductPricingFake(
+          [automatic], priceLists: [_list(2, isDefault: true)],
+          rulePrices: [rulePrice],
+        ),
+      );
+      await cubit.load();
+      expect(cubit.state.variants.single.manualPrice, isNull);
+      expect(cubit.state.variants.single.priceSource, 'RULE');
+      expect(cubit.state.rulePrices.single.rulePrice, '60');
+      await cubit.close();
+    });
+
     test('rule RPC failures do not discard successfully loaded variant data', () async {
       final remote = _ProductPricingFake(
         [_variant(10)], priceLists: [_list(2, isDefault: true)],
