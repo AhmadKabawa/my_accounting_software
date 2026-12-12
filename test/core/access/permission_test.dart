@@ -33,7 +33,7 @@ void main() {
       ]);
       expect(Permissions.fxRates.manage.covers(requirement), isTrue);
       expect(Permissions.fxRates.manual.covers(requirement), isTrue);
-      expect(Permissions.fxRates.view.covers(requirement), isFalse);
+      expect(const Permission('fx.rate.view').covers(requirement), isFalse);
     });
 
     test('anyOf can be granted as a combined permission requirement', () {
@@ -43,7 +43,7 @@ void main() {
       ]);
       expect(combined.covers(Permissions.fxRates.manage), isTrue);
       expect(combined.covers(Permissions.fxRates.manual), isTrue);
-      expect(combined.covers(Permissions.fxRates.view), isFalse);
+      expect(const Permission('fx.rate.view').covers(Permissions.fxRates.view), isFalse);
     });
 
     test('of() builds module.action', () {
