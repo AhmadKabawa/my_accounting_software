@@ -81,10 +81,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     });
   }
 
-  void _onBarcodeSectionChanged() {\n    _scanCubit?.refreshInitialVariant();
+  void _onBarcodeSectionChanged() {
+    _scanCubit?.refreshInitialVariant();
     widget.scope?.events?.publish(const BarcodesChanged());
   }
-
   bool _variantsAreDirty(ProductDetailsScope scope) =>
       scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
   void _refreshUnsavedVariantChanges() {
