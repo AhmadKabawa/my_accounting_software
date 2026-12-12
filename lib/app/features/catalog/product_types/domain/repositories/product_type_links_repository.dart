@@ -64,6 +64,10 @@ abstract interface class ProductTypeLinksRepository {
     int productTypeId,
     int careInstructionId,
   );
+  Future<Either<Failure, Unit>> deleteCareInstructionLinks(
+    int productTypeId,
+    List<int> careInstructionIds,
+  );
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId);
   Future<Either<Failure, Unit>> createOptionSetLink(Map<String, dynamic> body);
   Future<Either<Failure, Unit>> createOptionSetLinks(List<Map<String, dynamic>> bodies);

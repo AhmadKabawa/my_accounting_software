@@ -201,6 +201,15 @@ class ProductTypeLinksRepositoryImpl
   );
 
   @override
+  Future<Either<Failure, Unit>> deleteCareInstructionLinks(
+    int productTypeId,
+    List<int> careInstructionIds,
+  ) => execute(() async => (await _remote.deleteCareInstructionLinks(
+    productTypeId,
+    careInstructionIds,
+  )).toEither());
+
+  @override
   Future<Either<Failure, Unit>> deleteAllProductTypeLinks(int productTypeId) =>
       execute(
         () async =>
