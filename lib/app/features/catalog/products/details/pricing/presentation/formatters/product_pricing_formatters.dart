@@ -1,0 +1,152 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter/widgets.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/foundation/money/amount_formatter.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding.dart';
+import 'package:accounting_software/app/core/foundation/money/money_rounding_method.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+
+class ProductPricingFormatters {
+  static const int minimumModelPriceSamples = 2;
+  static final Decimal percentageBase = Decimal.fromInt(100);
+
+  static String formatLookupMoney(BuildContext context, String? amount, ProductPricingCurrency? currency) {
+    if (amount == null) return ProductPricingKeys.notAvailable.tr(context: context);
+    if (currency == null || currency.decimalPlaces == null) {
+      return amount;
+    }
+    try {
+      final method = roundingMethod(currency.roundingMethod);
+      final rounding = MoneyRounding(
+        decimalPlaces: currency.decimalPlaces!,
+        roundingIncrement: tryDecimal(currency.roundingIncrement ?? '0') ?? Decimal.zero,
+        method: method,
+      );
+      final raw = Money.fromRaw(amount, currency.id);
+      final rounded = Money(rounding.apply(raw.amount), currency.id);
+      return AmountFormatter.format(
+        rounded,
+        currency: CurrencyDisplay(
+          currencyId: currency.id,
+          decimalPlaces: currency.decimalPlaces!,
+          roundingMethod: method,
+          label: currency.symbol ?? currency.code,
+        ),
+      );
+    } catch (_) {
+      return amount;
+    }
+  }
+
+  static String formatPrice(
+    BuildContext context,
+    String? amount,
+    ProductPricingPriceList list,
+    int? decimalPlaces,
+    String? roundingMethodCode,
+    String? roundingIncrement,
+  ) {
+    if (amount == null) return ProductPricingKeys.missingPrice.tr(context: context);
+    if (decimalPlaces == null) return amount;
+    try {
+      final method = roundingMethod(roundingMethodCode);
+      final rounding = MoneyRounding(
+        decimalPlaces: decimalPlaces,
+        roundingIncrement: tryDecimal(roundingIncrement ?? '0') ?? Decimal.zero,
+        method: method,
+      );
+      final rawMoney = Money.fromRaw(amount, list.currencyId);
+      final roundedMoney = Money(rounding.apply(rawMoney.amount), list.currencyId);
+      return AmountFormatter.format(
+        roundedMoney,
+        currency: CurrencyDisplay(
+          currencyId: list.currencyId,
+          decimalPlaces: decimalPlaces,
+          roundingMethod: method,
+          label: list.currencyCode,
+        ),
+      );
+    } catch (_) {
+      return amount;
+    }
+  }
+
+  static bool wouldBeBelowCost(
+    String amount,
+    Iterable<ProductVariantPricing> rows,
+    String? exchangeRate,
+    bool rateIsPriceToBase,
+  ) {
+    final newPrice = tryDecimal(amount);
+    if (newPrice == null) return false;
+    for (final row in rows) {
+      final currentPrice = tryDecimal(row.effectivePrice ?? '');
+      final margin = tryDecimal(row.profitMargin ?? '');
+      if (currentPrice != null && margin != null) {
+        final adjustedPrice = newPrice * percentageBase;
+        final adjustedCost = currentPrice * (percentageBase - margin);
+        if (adjustedPrice.compareTo(adjustedCost) < 0) return true;
+        continue;
+      }
+      final baseCost = tryDecimal(row.averageCost ?? row.lastPurchaseCost ?? '');
+      final rate = tryDecimal(exchangeRate ?? '');
+      if (baseCost != null && rate != null && rate.compareTo(Decimal.zero) > 0) {
+        final below = rateIsPriceToBase
+            ? (newPrice * rate).compareTo(baseCost) < 0
+            : newPrice.compareTo(baseCost * rate) < 0;
+        if (below) return true;
+      }
+    }
+    return false;
+  }
+
+  static MoneyRoundingMethod roundingMethod(String? value) {
+    try {
+      return MoneyRoundingMethod.fromCode(value ?? 'HALF_UP');
+    } catch (_) {
+      return MoneyRoundingMethod.halfUp;
+    }
+  }
+
+  static Decimal? tryDecimal(String value) {
+    try {
+      return Decimal.parse(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String? inferModelPrice(List<ProductVariantPricing> variants) {
+    final counts = <String, int>{};
+    for (final row in variants) {
+      final price = row.manualPrice;
+      if (price != null && price.trim().isNotEmpty) {
+        counts.update(price, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    if (counts.isEmpty) return null;
+    final sorted = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    if (sorted.first.value < minimumModelPriceSamples ||
+        (sorted.length > 1 && sorted.first.value == sorted[1].value)) {
+      return null;
+    }
+    return sorted.first.key;
+  }
+
+  static bool isNegative(String value) {
+    final parsed = num.tryParse(value);
+    return parsed != null && parsed < 0;
+  }
+
+  static String source(BuildContext context, String value) => switch (value.toUpperCase()) {
+    'MANUAL' => ProductPricingKeys.manual.tr(context: context),
+    'RULE' || 'AUTOMATIC' => ProductPricingKeys.rule.tr(context: context),
+    'NO_RATE' => ProductPricingKeys.missingRate.tr(context: context),
+    'NONE' || 'NO_PRICE' => ProductPricingKeys.missingPrice.tr(context: context),
+    _ => value,
+  };
+}

@@ -69,6 +69,7 @@ void main() {
         ProductDetailsTab.sizes,
         ProductDetailsTab.variants,
         ProductDetailsTab.details,
+        ProductDetailsTab.pricing,
         ProductDetailsTab.review,
       ]);
       const barcodeLocation = ProductDetailsLocation(
@@ -77,6 +78,12 @@ void main() {
       );
       expect(
         ProductDetailsNavigationMapper.stageFor(barcodeLocation),
+        ProductStage.salesUnits,
+      );
+      expect(
+        ProductDetailsNavigationMapper.stageFor(
+          const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+        ),
         ProductStage.salesUnits,
       );
       expect(

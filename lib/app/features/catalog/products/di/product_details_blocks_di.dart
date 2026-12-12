@@ -30,6 +30,8 @@ import 'package:accounting_software/app/features/catalog/products/details/images
 import 'package:accounting_software/app/features/catalog/products/details/images/presentation/sections/product_blocks.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_blocks.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_block.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
@@ -253,6 +255,19 @@ void registerProductDetailBlocks() {
       anchorId: 'block-04-1',
       stage: ProductStage.visualContent,
       sectionKeys: {ProductSectionKey.productImages, ProductSectionKey.colorImages},
+    ),
+  );
+  registry.register(
+    ProductBlockSpec(
+      id: '04.9',
+      tab: ProductDetailsTab.pricing,
+      section: null,
+      order: 10,
+      builder: (_, scope) => ProductPricingBlock(scope: scope),
+      titleKey: ProductPricingKeys.title,
+      descriptionKey: ProductPricingKeys.description,
+      anchorId: 'block-04-9',
+      stage: ProductStage.salesUnits,
     ),
   );
   registry.register(

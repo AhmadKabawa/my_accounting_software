@@ -132,6 +132,19 @@ class ProductReviewSnapshotSections extends StatelessWidget {
                   ),
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
                 ],
+                if (snapshot.advisoryGaps.contains('variants_without_price') ||
+                    snapshot.advisoryGaps.contains('variants_without_cost')) ...[
+                  const AppText(ProductPublishKeys.pricingReminder),
+                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
+                  AppButton(
+                    ProductPublishKeys.goPricing,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: scope.onNavigate == null
+                        ? null
+                        : () => scope.navigateTo(const ProductDetailsLocation(tab: ProductDetailsTab.pricing)),
+                  ),
+                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+                ],
                 if (snapshot.advisoryGaps.isNotEmpty) ...[
                   AppText.raw(
                     '${snapshot.advisoryGaps.length} · ${ProductPublishKeys.advisoryGaps.tr(context: context)}',

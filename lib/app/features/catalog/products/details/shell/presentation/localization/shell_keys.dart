@@ -29,6 +29,7 @@ enum ProductDetailsShellKeys implements AppKey {
   backToProducts(ar: 'العودة إلى المنتجات', en: 'Back to products'),
   brandLabel(ar: 'الماركة', en: 'Brand'),
   variantsLabel(ar: 'المتغيرات', en: 'Variants'),
+  pricingTab(ar: 'التسعير', en: 'Pricing'),
   noBrand(ar: 'بدون ماركة', en: 'No brand'),
   variantsCount(ar: 'المتغيرات: {count}', en: 'Variants: {count}'),
   previewTitle(ar: 'المعاينة', en: 'Preview'),
