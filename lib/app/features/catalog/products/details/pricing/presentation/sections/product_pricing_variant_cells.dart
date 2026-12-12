@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
@@ -159,8 +160,8 @@ class ProductPricingVariantCells {
   );
 
   Widget costSummary(BuildContext context, ProductVariantPricing row) => Wrap(
-    spacing: 10,
-    runSpacing: 4,
+    spacing: AppSpacing.sm.of(context),
+    runSpacing: AppSpacing.xs.of(context),
     children: [
       labelledCost(
         context,
@@ -192,7 +193,7 @@ class ProductPricingVariantCells {
     mainAxisSize: MainAxisSize.min,
     children: [
       AppText.raw(label.tr(context: context)),
-      const SizedBox(width: 4),
+      SizedBox(width: AppSpacing.xs.of(context)),
       ltr(value),
     ],
   );
