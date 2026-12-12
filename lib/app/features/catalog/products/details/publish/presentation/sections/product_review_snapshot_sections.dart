@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_lifecycle_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/entities/product_review_snapshot.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/localization/publish_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/presentation/sections/product_review_lifecycle_actions.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -129,6 +130,19 @@ class ProductReviewSnapshotSections extends StatelessWidget {
                           ),
                       ],
                     ),
+                  ),
+                  context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
+                ],
+                if (snapshot.advisoryGaps.contains('variants_without_price') ||
+                    snapshot.advisoryGaps.contains('variants_without_cost')) ...[
+                  const AppText(ProductPricingKeys.reviewPricingReminder),
+                  context.ui.spacing.gap(AppSpacing.xs, axis: Axis.vertical),
+                  AppButton(
+                    ProductPricingKeys.title,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: scope.onNavigate == null
+                        ? null
+                        : () => scope.navigateTo(const ProductDetailsLocation(tab: ProductDetailsTab.pricing)),
                   ),
                   context.ui.spacing.gap(AppSpacing.sm, axis: Axis.vertical),
                 ],

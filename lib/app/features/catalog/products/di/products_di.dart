@@ -27,6 +27,7 @@ import 'package:accounting_software/app/features/catalog/products/presentation/c
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_catalog_stats_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/cubit/product_filter_lookups_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/di/shell_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/preview/di/preview_di.dart';
 import 'package:accounting_software/app/features/catalog/products/details/wizard/di/wizard_di.dart';
@@ -50,6 +51,12 @@ void initProductsDI() {
     () => ProductPricingRepositoryImpl(sl<ProductPricingRemoteDataSource>()),
   );
   sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
+  sl.registerFactoryParam<ProductPricingCubit, int, void>(
+    (productId, _) => ProductPricingCubit(
+      productId: productId,
+      productPricing: sl<ProductPricingRepository>(),
+    ),
+  );
   sl.registerLazySingleton<ProductStorageCleanup>(
     () => ProductStorageCleanupImpl(sl<IApiClient>()),
   );
