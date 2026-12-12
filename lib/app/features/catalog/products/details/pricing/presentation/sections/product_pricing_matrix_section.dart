@@ -149,7 +149,7 @@ class _ProductPricingMatrixSectionState
               key.rowId &&
           (variant.sizeName?.trim().isNotEmpty == true
                   ? variant.sizeName!.trim()
-                  : _unavailableAxis) ==
+                  : ProductPricingKeys.notAvailable.tr(context: context)) ==
               key.columnId);
       for (final variant in matches) {
         affected++;
