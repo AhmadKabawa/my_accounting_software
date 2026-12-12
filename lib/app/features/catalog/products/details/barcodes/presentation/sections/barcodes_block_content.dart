@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_inline_ban
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_print_button.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
@@ -122,6 +123,10 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
             ),
           ),
         ],
+        BarcodePrintButton(
+          section: section,
+          hasUnsavedVariants: widget.hasUnsavedVariants,
+        ),
         if (!widget.readOnly) ...[
           SizedBox(height: context.ui.spacing.sm),
           Align(
