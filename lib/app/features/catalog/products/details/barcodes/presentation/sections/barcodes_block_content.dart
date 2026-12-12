@@ -18,6 +18,7 @@ class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
     required this.section,
+    this.productName,
     required this.readOnly,
     required this.hasUnsavedVariants,
     required this.errorsByVariant,
@@ -38,6 +39,7 @@ class BarcodesBlockContent extends StatefulWidget {
   });
 
   final ProductBarcodesSection section;
+  final String? productName;
   final bool readOnly;
   final bool hasUnsavedVariants;
   final Map<int, AppKey> errorsByVariant;
@@ -125,6 +127,7 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         ],
         BarcodePrintButton(
           section: section,
+          productName: widget.productName,
           hasUnsavedVariants: widget.hasUnsavedVariants,
         ),
         if (!widget.readOnly) ...[
