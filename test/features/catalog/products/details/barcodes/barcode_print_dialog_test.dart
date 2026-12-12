@@ -52,6 +52,21 @@ void main() {
     expect(find.text('Total labels: 1'), findsOneWidget);
   });
 
+
+  testWidgets('empty selection disables printing with a clear message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const BarcodePrintDialog(variants: variants)));
+
+    await tester.tap(find.text('SKU-11 · Navy · M'));
+    await tester.tap(find.text('SKU-12 · Black · L'));
+    await tester.pump();
+
+    expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'Print')).onPressed,
+        isNull);
+    expect(find.text('Select at least one variant.'), findsOneWidget);
+  });
+
   testWidgets('copy limit disables submission and explains the limit', (
     tester,
   ) async {
