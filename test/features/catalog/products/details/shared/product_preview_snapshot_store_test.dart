@@ -43,6 +43,28 @@ void main() {
     },
   );
 
+  test('ProductDetailsScope exposes the latest typed identity snapshot', () async {
+    final hub = ProductPreviewHub();
+    final snapshots = ProductPreviewSnapshotStore(hub);
+    final scope = ProductDetailsScope(
+      productId: 7,
+      readOnly: false,
+      canManage: true,
+      registry: ProductDraftRegistry(),
+      previewHub: hub,
+    )..latestPreview = snapshots.latest;
+    hub.publish(const IdentityPreviewSlice({'name': 'Sample product'}));
+    await pumpEventQueue();
+
+    expect(
+      scope.latestPreviewSlice<IdentityPreviewSlice>()?.values['name'],
+      'Sample product',
+    );
+
+    await snapshots.close();
+    await hub.close();
+  });
+
   test('forwards new preview slices after a consumer subscribes', () async {
     final hub = ProductPreviewHub();
     final snapshots = ProductPreviewSnapshotStore(hub);
