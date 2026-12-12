@@ -136,7 +136,8 @@ begin
     where mc.variant_id=p_variant_id order by mc.created_at desc,mc.id desc;
 end $function$;
 
-revoke all on function erp.track_last_purchase_cost_timestamp() from public,anon;\nrevoke all on function erp.forbid_variant_market_cost_mutation() from public,anon;
+revoke all on function erp.track_last_purchase_cost_timestamp() from public,anon;
+revoke all on function erp.forbid_variant_market_cost_mutation() from public,anon;
 revoke all on function public.set_variants_market_cost(bigint[],numeric,bigint,text) from public,anon;
 revoke all on function public.get_product_market_costs(bigint) from public,anon;
 revoke all on function public.get_variant_market_cost_history(bigint) from public,anon;
