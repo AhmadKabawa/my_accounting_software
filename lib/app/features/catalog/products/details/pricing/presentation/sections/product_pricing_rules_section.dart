@@ -62,7 +62,7 @@ class ProductPricingRulesSection extends StatelessWidget {
                 )),
                 AppText.raw(ProductPricingKeys.rulePriority.tr(
                   context: context,
-                  namedArgs: {'priority': rule.priority.toString()},
+                  namedArgs: {'priority': '\u2066${rule.priority}\u2069'},
                 )),
               ],
             ),
