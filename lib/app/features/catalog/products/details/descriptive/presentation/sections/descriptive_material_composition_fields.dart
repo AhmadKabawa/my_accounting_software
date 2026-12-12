@@ -15,16 +15,16 @@ class DescriptiveMaterialCompositionFields extends StatefulWidget {
   const DescriptiveMaterialCompositionFields({
     super.key,
     required this.section,
-    required this.materialPicker,
-    required this.fabricPicker,
+    this.materialPicker,
+    this.fabricPicker,
     required this.readOnly,
     this.showMaterials = true,
     this.showFabrics = true,
   });
 
   final ProductDescriptiveSection section;
-  final LookupPickerCubit materialPicker;
-  final LookupPickerCubit fabricPicker;
+  final LookupPickerCubit? materialPicker;
+  final LookupPickerCubit? fabricPicker;
   final bool readOnly;
   final bool showMaterials;
   final bool showFabrics;
@@ -110,7 +110,7 @@ class _DescriptiveMaterialCompositionFieldsState
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppText.raw(
-                      widget.materialPicker.resolve(id)?.name ??
+                      widget.materialPicker?.resolve(id)?.name ??
                           CommonKeys.noValue.tr(context: context),
                       type: AppTextType.labelMedium,
                     ),
@@ -167,7 +167,7 @@ class _DescriptiveMaterialCompositionFieldsState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText.raw(
-                      widget.fabricPicker.resolve(id)?.name ??
+                      widget.fabricPicker?.resolve(id)?.name ??
                           CommonKeys.noValue.tr(context: context),
                       type: AppTextType.labelMedium,
                     ),
