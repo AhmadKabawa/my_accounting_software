@@ -1,4 +1,4 @@
-class ProductMarketCostModel {
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost.dart';\n\nclass ProductMarketCostModel {
   const ProductMarketCostModel(this.json);
   final Map<String, dynamic> json;
 

@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/repository_executor.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_model.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_model.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';

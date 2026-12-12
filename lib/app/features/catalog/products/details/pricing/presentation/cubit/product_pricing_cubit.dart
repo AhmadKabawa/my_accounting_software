@@ -42,6 +42,10 @@ class ProductPricingState extends Equatable {
     this.exchangeRate,
     this.exchangeRateIsPriceToBase = true,
     this.ruleOutcome,
+    this.marketCosts = const [],
+    this.marketCostAvailable = false,
+    this.marketCostHistory = const [],
+    this.marketCostHistoryVariantId,
   });
   final bool loading;
   final bool saving;
@@ -92,6 +96,11 @@ class ProductPricingState extends Equatable {
     ProductPricingCurrency? baseCurrency, bool clearBaseCurrency = false,
     bool clearCurrencyMetadata = false, String? exchangeRate, bool clearExchangeRate = false,
     bool? exchangeRateIsPriceToBase,
+    List<ProductMarketCost>? marketCosts,
+    bool? marketCostAvailable,
+    List<ProductMarketCost>? marketCostHistory,
+    int? marketCostHistoryVariantId,
+    bool clearMarketCostHistory = false,
   }) => ProductPricingState(
     loading: loading ?? this.loading,
     saving: saving ?? this.saving,
@@ -117,6 +126,10 @@ class ProductPricingState extends Equatable {
     exchangeRate: clearExchangeRate ? null : exchangeRate ?? this.exchangeRate,
     exchangeRateIsPriceToBase: exchangeRateIsPriceToBase ?? this.exchangeRateIsPriceToBase,
     ruleOutcome: clearRuleOutcome ? null : ruleOutcome ?? this.ruleOutcome,
+    marketCosts: marketCosts ?? this.marketCosts,
+    marketCostAvailable: marketCostAvailable ?? this.marketCostAvailable,
+    marketCostHistory: clearMarketCostHistory ? const [] : marketCostHistory ?? this.marketCostHistory,
+    marketCostHistoryVariantId: clearMarketCostHistory ? null : marketCostHistoryVariantId ?? this.marketCostHistoryVariantId,
   );
 
   @override
@@ -270,6 +283,8 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         failure: selectedFailure,
         rulePricingUnavailable: rulePricesResult.isLeft(),
         applicableRulesUnavailable: applicableRulesResult.isLeft(),
+        marketCosts: marketCosts,
+        marketCostAvailable: marketCostAvailable,
       ));
       return;
     }
@@ -284,6 +299,8 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       applicableRules: applicableRules,
       rulePricingUnavailable: rulePricesResult.isLeft(),
       applicableRulesUnavailable: applicableRulesResult.isLeft(),
+      marketCosts: marketCosts,
+      marketCostAvailable: marketCostAvailable,
       clearFailure: true,
     ));
   }
