@@ -43,11 +43,12 @@
 ### Platform capabilities
 - `PlatformCapabilities` (`platform/platform_capabilities.dart`) exposes platform-independent capabilities selected through conditional imports. `supportsFileDrop` is true on Web/desktop and false on Android/iOS; request send-timeout support remains false on Web and true on `dart:io` platforms.
 - `FileDropTarget` (`platform/file_drop/file_drop_target.dart`) wraps `desktop_drop`; this is the only project file allowed to import that package. Its adapter seam allows Widget tests to simulate a drop without a platform plugin.
-- `test/core/platform/platform_capabilities_test.dart` covers the VM/native capabilities; `test/core/platform/file_drop/file_drop_target_test.dart` covers the test adapter. The Web stub is selected by conditional import; device/browser behavior still needs manual verification.
+- `PrintService` (`platform/print/print.dart`) is the platform-neutral print contract: `PrintableDocument`, `PrintJob`, `PrintCapabilities`, `PrintResult`, and format negotiation. `renderers/label_sheet_html.dart` is a generic escaped HTML label-sheet renderer; it knows no catalogue concepts. `adapters/web_print_service.dart` dispatches HTML to the browser print dialog; `unsupported_print_service.dart` is the fallback. `print_di.dart` registers the service from `initCoreDI()`. No PDF, Android, Windows, thermal-printer, or physical-printer adapter is implemented.
+- `test/core/platform/print/` covers format negotiation, print jobs, HTML escaping/page layout, and the shared service contract; `test/architecture/print_boundaries_test.dart` prevents Features from importing concrete adapters. These tests are written; runtime status depends on the latest CI run. The browser iframe/print dialog has not been manually verified.
 
 ### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).
-- `initCoreDI()` يسجل خدمات Core فقط (Storage وNetwork وTheme وLocale وAccess). `GoogleSignIn` ليس فيها: يُسجَّل في `initAuthDI()` (`features/auth/di/auth_di.dart`) بقيمة `AppConfig.googleClientId`.
+- `initCoreDI()` يسجل خدمات Core فقط (Storage وNetwork وTheme وLocale وAccess و`PrintService`). `GoogleSignIn` ليس فيها: يُسجَّل في `initAuthDI()` (`features/auth/di/auth_di.dart`) بقيمة `AppConfig.googleClientId`.
 - `lib/app/app_di.dart` هو منسق التهيئة (Composition Root): يستدعي Core ثم DI كل Feature بالترتيب الموثق فيه. لا تضف نقطة Service Locator ثانية.
 - DI الخاص بكل Feature داخل `features/<feature>/di/`. افحص عمر كل Cubit/Service وطريقة تسجيله قبل اختيار Singleton أو Factory.
 
