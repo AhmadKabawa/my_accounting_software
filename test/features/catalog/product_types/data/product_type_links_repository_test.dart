@@ -102,6 +102,19 @@ void main() {
     expect(remote.batchCreateCalls, 3);
   });
 
+  test('propagates batch-write errors without remapping unique violations', () async {
+    remote.writeFailure = ApiException.conflict(
+      errorCode: '23505',
+      serverMessage: 'duplicate relationship link',
+      details: 'composite primary key already exists',
+    );
+
+    expect((await repository.createAttributeLinks([{'attribute_id': 1}])).isLeft(), isTrue);
+    expect((await repository.createOptionSetLinks([{'option_set_id': 2}])).isLeft(), isTrue);
+    expect((await repository.createCareInstructionLinks([{'care_instruction_id': 3}])).isLeft(), isTrue);
+    expect(remote.batchCreateCalls, 3);
+  });
+
   test('maps the default size-group unique index conflict', () async {
     remote.writeFailure = ApiException.conflict(
       errorCode: '23505',
