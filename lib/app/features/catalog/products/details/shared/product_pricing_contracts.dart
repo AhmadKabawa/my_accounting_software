@@ -1,0 +1,124 @@
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
+
+class ProductVariantPricing {
+  const ProductVariantPricing({
+    required this.variantId,
+    required this.sku,
+    this.colorName,
+    this.sizeName,
+    required this.isActive,
+    required this.quantityOnHand,
+    this.manualPrice,
+    this.manualPriceId,
+    this.manualValidFrom,
+    required this.hasFuturePrice,
+    this.effectivePrice,
+    this.effectiveCurrencyId,
+    required this.priceSource,
+    this.winningRuleId,
+    this.winningRuleName,
+    this.lastPurchaseCost,
+    this.averageCost,
+    this.profitMargin,
+  });
+  final int variantId;
+  final String sku;
+  final String? colorName, sizeName;
+  final bool isActive, hasFuturePrice;
+  final String quantityOnHand, priceSource;
+  final String? manualPrice, manualValidFrom, effectivePrice;
+  final int? manualPriceId, effectiveCurrencyId, winningRuleId;
+  final String? winningRuleName, lastPurchaseCost, averageCost, profitMargin;
+}
+
+class ProductPriceMutationResult {
+  const ProductPriceMutationResult({
+    required this.updatedCount,
+    required this.deletedFutureCount,
+  });
+  final int updatedCount, deletedFutureCount;
+}
+
+class ProductCostPreview {
+  const ProductCostPreview({
+    required this.variantId,
+    required this.quantityOnHand,
+    this.oldAverageCost,
+    required this.newAverageCost,
+    this.valuationDelta,
+  });
+  final int variantId;
+  final String quantityOnHand, newAverageCost;
+  final String? oldAverageCost, valuationDelta;
+}
+
+class ProductPricingPriceList {
+  const ProductPricingPriceList({
+    required this.id,
+    required this.name,
+    required this.currencyId,
+    required this.currencyCode,
+    required this.currencyName,
+    required this.priceType,
+    required this.isDefault,
+    required this.isActive,
+  });
+  final int id;
+  final String name;
+  final int currencyId;
+  final String currencyCode;
+  final String currencyName;
+  final String priceType;
+  final bool isDefault;
+  final bool isActive;
+}
+
+class ProductPricingCurrency {
+  const ProductPricingCurrency({
+    required this.id,
+    required this.label,
+    required this.code,
+    required this.isActive,
+    this.symbol,
+    this.decimalPlaces,
+    this.roundingIncrement,
+    this.roundingMethod,
+    this.isBase = false,
+  });
+  final int id;
+  final String label;
+  final String code;
+  final bool isActive;
+  final String? symbol;
+  final int? decimalPlaces;
+  final String? roundingIncrement;
+  final String? roundingMethod;
+  final bool isBase;
+}
+
+class ProductPricingExchangeRate {
+  const ProductPricingExchangeRate({
+    required this.fromCurrencyId,
+    required this.toCurrencyId,
+    required this.rate,
+    required this.rateDate,
+  });
+  final int fromCurrencyId;
+  final int toCurrencyId;
+  final String rate;
+  final DateTime rateDate;
+}
+
+abstract interface class ProductPricingRepository {
+  Future<List<String>> getReviewAdvisoryGaps(int productId, {required bool includeCosts});
+  Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId);
+  Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount);
+  Future<Either<Failure, ProductPriceMutationResult>> clearVariantsPrice(List<int> ids, int priceListId);
+  Future<Either<Failure, List<ProductCostPreview>>> previewCostChange(List<int> ids, String newCost);
+  Future<Either<Failure, Unit>> setModelCost(int productId, String cost, int currencyId, String reason);
+  Future<Either<Failure, Unit>> setVariantCost(int variantId, String cost, int currencyId, String reason);
+  Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists();
+  Future<Either<Failure, List<ProductPricingCurrency>>> getCurrencies();
+  Future<Either<Failure, List<ProductPricingExchangeRate>>> getLatestApprovedExchangeRates();
+}

@@ -26,8 +26,8 @@ void main() {
         ),
       );
 
-      expect(find.byType(ChoiceChip), findsNWidgets(2));
-      await tester.tap(find.byType(ChoiceChip).last);
+      expect(find.byType(ChoiceChip), findsNWidgets(3));
+      await tester.tap(find.byType(ChoiceChip).at(1));
       await tester.pump();
 
       expect(
@@ -37,6 +37,28 @@ void main() {
           section: ProductDetailsSection.barcodes,
         ),
       );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sales navigation opens pricing tab ($locale)', (
+      tester,
+    ) async {
+      useTranslations(locale);
+      ProductDetailsLocation? selected;
+      await tester.pumpWidget(
+        buildTestApp(
+          locale: locale,
+          home: Scaffold(
+            body: ProductDetailsSalesNavigation(
+              selected: const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+              onSelected: (location) => selected = location,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(ChoiceChip).last);
+      await tester.pump();
+      expect(selected, const ProductDetailsLocation(tab: ProductDetailsTab.pricing));
       expect(tester.takeException(), isNull);
     });
   }

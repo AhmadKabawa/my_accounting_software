@@ -37,6 +37,10 @@ class ProductDetailsSalesNavigation extends StatelessWidget {
         ),
         label: ProductDetailsShellKeys.barcodesTab,
       ),
+      (
+        location: const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+        label: ProductDetailsShellKeys.pricingTab,
+      ),
     ];
 
     return SingleChildScrollView(

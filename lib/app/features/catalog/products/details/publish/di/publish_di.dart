@@ -1,4 +1,6 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/data/repositories/product_review_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/publish/domain/repositories/product_review_repository.dart';
@@ -24,6 +26,8 @@ void registerPublishDi() {
       productId: productId,
       getReview: sl<GetProductReviewUseCase>(),
       changeStatus: sl<ChangeProductStatusUseCase>(),
+      productPricing: sl<ProductPricingRepository>(),
+      accessCubit: sl<AccessCubit>(),
     ),
   );
 }

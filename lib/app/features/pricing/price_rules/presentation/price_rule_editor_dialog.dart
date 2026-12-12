@@ -17,12 +17,15 @@ import 'package:accounting_software/app/features/pricing/price_rules/presentatio
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 class PriceRuleEditorDialog extends StatefulWidget {
-  const PriceRuleEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.lookups, required this.repository});
+  const PriceRuleEditorDialog({super.key, this.item, this.seed, required this.duplicate, required this.lookups, required this.repository, this.productId, this.priceListId, this.suggestedPriority});
   final PriceRule? item;
   final PriceRule? seed;
   final bool duplicate;
   final Map<String, List<PricingLookupOption>> lookups;
   final PricingRepository repository;
+  final int? productId;
+  final int? priceListId;
+  final int? suggestedPriority;
   @override
   State<PriceRuleEditorDialog> createState() => _PriceRuleEditorDialogState();
 }
@@ -58,12 +61,12 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     final source = _source;
     _fields = CrudEditorFields(initialValues: {
       'name': source?.name ?? '', 'code': widget.duplicate ? '' : source?.code ?? '',
-      'percentage': source?.percentage ?? '0', 'priority': source?.priority.toString() ?? '0',
+      'percentage': source?.percentage ?? '0', 'priority': (widget.suggestedPriority ?? source?.priority ?? 0).toString(),
     });
-    _scope = source?.scopeType ?? PricingScopeType.all;
+    _scope = widget.productId != null ? PricingScopeType.product : source?.scopeType ?? PricingScopeType.all;
     _productTypeId = source?.productTypeId; _categoryId = source?.categoryId;
-    _brandId = source?.brandId; _productId = source?.productId;
-    _priceListId = source?.priceListId;
+    _brandId = source?.brandId; _productId = widget.productId ?? source?.productId;
+    _priceListId = widget.priceListId ?? source?.priceListId;
     _method = source?.calculationMethod ?? 'markup';
     _costBasis = source?.costBasis ?? 'last_purchase';
     _active = source?.isActive ?? true;
@@ -74,12 +77,13 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     final s = _source;
     return _scope != (s?.scopeType ?? PricingScopeType.all) ||
       _productTypeId != s?.productTypeId || _categoryId != s?.categoryId ||
-      _brandId != s?.brandId || _productId != s?.productId ||
-      _priceListId != s?.priceListId ||
+      _brandId != s?.brandId || _productId != (widget.productId ?? s?.productId) ||
+      _priceListId != (widget.priceListId ?? s?.priceListId) ||
       _method != (s?.calculationMethod ?? 'markup') ||
       _costBasis != (s?.costBasis ?? 'last_purchase') || _active != (s?.isActive ?? true);
   }
   void _changeScope(PricingScopeType value) {
+    if (widget.productId != null) return;
     setState(() {
       _scope = value; _productTypeId = null; _categoryId = null;
       _brandId = null; _productId = null; _errors.remove('scope');
@@ -91,7 +95,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _productTypeId = _scope == PricingScopeType.productType ? id : null;
       _categoryId = _scope == PricingScopeType.category ? id : null;
       _brandId = _scope == PricingScopeType.brand ? id : null;
-      _productId = _scope == PricingScopeType.product ? id : null;
+      _productId = _scope == PricingScopeType.product ? (widget.productId ?? id) : null;
       _errors.remove('scope'); _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
@@ -111,12 +115,12 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     final conflictAcknowledged = _conflictAcknowledged;
     setState(() {
       _step = 0;
-      _scope = PricingScopeType.all;
+      _scope = widget.productId == null ? PricingScopeType.all : PricingScopeType.product;
       _productTypeId = null;
       _categoryId = null;
       _brandId = null;
-      _productId = null;
-      _priceListId = null;
+      _productId = widget.productId;
+      _priceListId = widget.priceListId;
       _method = 'markup';
       _costBasis = 'last_purchase';
       _active = true;
@@ -145,10 +149,10 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   void _resetExtra() {
     final s = _source;
     setState(() {
-      _step = 0; _scope = s?.scopeType ?? PricingScopeType.all;
+      _step = 0; _scope = widget.productId != null ? PricingScopeType.product : s?.scopeType ?? PricingScopeType.all;
       _productTypeId = s?.productTypeId; _categoryId = s?.categoryId;
-      _brandId = s?.brandId; _productId = s?.productId;
-      _priceListId = s?.priceListId;
+      _brandId = s?.brandId; _productId = widget.productId ?? s?.productId;
+      _priceListId = widget.priceListId ?? s?.priceListId;
       _method = s?.calculationMethod ?? 'markup';
       _costBasis = s?.costBasis ?? 'last_purchase'; _active = s?.isActive ?? true;
       _errors.clear(); _conflictWarning = false; _conflictAcknowledged = false;
@@ -171,8 +175,8 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       name: _fields['name'].text, code: _fields['code'].text,
       calculationMethod: _method, percentage: _fields['percentage'].text,
       costBasis: _costBasis, priority: priority, isActive: _active,
-      productTypeId: _productTypeId, categoryId: _categoryId, brandId: _brandId, productId: _productId,
-      priceListId: _priceListId, targetCurrencyId: null,
+      productTypeId: _productTypeId, categoryId: _categoryId, brandId: _brandId, productId: widget.productId ?? _productId,
+      priceListId: widget.priceListId ?? _priceListId, targetCurrencyId: null,
     );
     if (draft.isActive && !_conflictAcknowledged) {
       final conflict = await widget.repository.hasActiveRuleConflict(excludingId: widget.item?.id, draft: draft);
@@ -243,24 +247,30 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
           value: _costBasis, optionLabel: (v) => (v == 'average' ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: context),
           onChanged: (v) { if (v != null) setState(() { _costBasis = v; _conflictWarning = false; _conflictAcknowledged = false; }); }),
       ] else ...[
-        SearchableDropdown<PricingScopeType>(
-          options: const [PricingScopeType.all, PricingScopeType.productType, PricingScopeType.category, PricingScopeType.brand, PricingScopeType.product],
-          labelKey: PricingKeys.scope, value: _scope == PricingScopeType.multiple ? null : _scope,
-          optionLabel: (v) => _scopeKey(v).tr(context: context),
-          onChanged: (v) { if (v != null) _changeScope(v); }),
+        if (widget.productId == null)
+          SearchableDropdown<PricingScopeType>(
+            options: const [PricingScopeType.all, PricingScopeType.productType, PricingScopeType.category, PricingScopeType.brand, PricingScopeType.product],
+            labelKey: PricingKeys.scope, value: _scope == PricingScopeType.multiple ? null : _scope,
+            optionLabel: (v) => _scopeKey(v).tr(context: context),
+            onChanged: (v) { if (v != null) _changeScope(v); })
+        else
+          AppText(PricingKeys.product),
         if (_scope == PricingScopeType.multiple) ...[
           const AppText(PricingKeys.multipleScope),
           AppText.raw((_source?.scopeLabels ?? []).join(' · ')),
-        ] else if (_scope != PricingScopeType.all) ...[
+        ] else if (_scope != PricingScopeType.all && widget.productId == null) ...[
           AppEntityPickerAdapter<int>(label: _scopeKey(_scope).tr(context: context),
             options: _options(_tableForScope(_scope)),
             selected: _targetId == null ? const [] : [_targetId!],
             errorText: _errors['scope'],
             onChanged: (values) => _setTarget(values.isEmpty ? null : values.first)),
         ],
-        AppEntityPickerAdapter<int>(label: PricingKeys.priceList.tr(context: context),
-          options: _options('price_lists'), selected: _priceListId == null ? const [] : [_priceListId!], errorText: _errors['priceList'],
-          onChanged: (values) => setState(() { _priceListId = values.isEmpty ? null : values.first; _errors.remove('priceList'); _conflictWarning = false; _conflictAcknowledged = false; })),
+        if (widget.priceListId == null)
+          AppEntityPickerAdapter<int>(label: PricingKeys.priceList.tr(context: context),
+            options: _options('price_lists'), selected: _priceListId == null ? const [] : [_priceListId!], errorText: _errors['priceList'],
+            onChanged: (values) => setState(() { _priceListId = values.isEmpty ? null : values.first; _errors.remove('priceList'); _conflictWarning = false; _conflictAcknowledged = false; }))
+        else
+          AppText.raw(_selectedList?.label ?? PricingKeys.priceList.tr(context: context)),
         AppTextField(controller: _fields['priority'], labelKey: PricingKeys.priority,
           keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (_) => setState(() { _errors.remove('priority'); _conflictAcknowledged = false; _conflictWarning = false; }),

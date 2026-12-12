@@ -75,6 +75,7 @@ void main() {
         ProductDetailsTab.sizes,
         ProductDetailsTab.variants,
         ProductDetailsTab.details,
+        ProductDetailsTab.pricing,
         ProductDetailsTab.review,
       ]);
       const barcodeLocation = ProductDetailsLocation(
