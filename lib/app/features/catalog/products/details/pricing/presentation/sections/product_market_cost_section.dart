@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';\nimport 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_market_cost_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
@@ -42,7 +43,9 @@ class ProductMarketCostSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.marketCost, type: AppTextType.titleMedium),
-        const AppText(ProductPricingKeys.marketCostDescription),\n        if (canManage && hasCurrenciesWithoutRate)\n          const InlineBanner(messageKey: ProductPricingKeys.marketCostNoRate, variant: InlineBannerVariant.warning),
+        const AppText(ProductPricingKeys.marketCostDescription),
+        if (canManage && hasCurrenciesWithoutRate)
+          const InlineBanner(messageKey: ProductPricingKeys.marketCostNoRate, variant: InlineBannerVariant.warning),
         if (canManage && currencies.isNotEmpty)
           Wrap(
             spacing: AppSpacing.sm.of(context),
