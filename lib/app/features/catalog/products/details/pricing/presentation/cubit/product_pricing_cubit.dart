@@ -20,7 +20,11 @@ class ProductPricingState extends Equatable {
     this.saving = false,
     this.priceLists = const [],
     this.selectedPriceList,
-    this.variants = const [],\n    this.rulePrices = const [],\n    this.applicableRules = const [],\n    this.rulePricingUnavailable = false,\n    this.applicableRulesUnavailable = false,
+    this.variants = const [],
+    this.rulePrices = const [],
+    this.applicableRules = const [],
+    this.rulePricingUnavailable = false,
+    this.applicableRulesUnavailable = false,
     this.selectedVariantIds = const {},
     this.failure,
     this.successMessage,
@@ -36,7 +40,11 @@ class ProductPricingState extends Equatable {
   final bool saving;
   final List<ProductPricingPriceList> priceLists;
   final ProductPricingPriceList? selectedPriceList;
-  final List<ProductVariantPricing> variants;\n  final List<ProductRulePricing> rulePrices;\n  final List<ProductApplicableRule> applicableRules;\n  final bool rulePricingUnavailable;\n  final bool applicableRulesUnavailable;
+  final List<ProductVariantPricing> variants;
+  final List<ProductRulePricing> rulePrices;
+  final List<ProductApplicableRule> applicableRules;
+  final bool rulePricingUnavailable;
+  final bool applicableRulesUnavailable;
   final Set<int> selectedVariantIds;
   final Failure? failure;
   final ProductPricingSuccess? successMessage;
@@ -51,7 +59,11 @@ class ProductPricingState extends Equatable {
   ProductPricingState copyWith({
     bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
     ProductPricingPriceList? selectedPriceList, bool clearPriceList = false,
-    List<ProductVariantPricing>? variants,\n    List<ProductRulePricing>? rulePrices,\n    List<ProductApplicableRule>? applicableRules,\n    bool? rulePricingUnavailable, bool? applicableRulesUnavailable,\n    Set<int>? selectedVariantIds,
+    List<ProductVariantPricing>? variants,
+    List<ProductRulePricing>? rulePrices,
+    List<ProductApplicableRule>? applicableRules,
+    bool? rulePricingUnavailable, bool? applicableRulesUnavailable,
+    Set<int>? selectedVariantIds,
     Failure? failure, bool clearFailure = false,
     ProductPricingSuccess? successMessage, bool clearSuccess = false, int? currencyDecimalPlaces,
     ProductRuleOutcome? ruleOutcome, bool clearRuleOutcome = false,
@@ -64,7 +76,11 @@ class ProductPricingState extends Equatable {
     saving: saving ?? this.saving,
     priceLists: priceLists ?? this.priceLists,
     selectedPriceList: clearPriceList ? null : selectedPriceList ?? this.selectedPriceList,
-    variants: variants ?? this.variants,\n    rulePrices: rulePrices ?? this.rulePrices,\n    applicableRules: applicableRules ?? this.applicableRules,\n    rulePricingUnavailable: rulePricingUnavailable ?? this.rulePricingUnavailable,\n    applicableRulesUnavailable: applicableRulesUnavailable ?? this.applicableRulesUnavailable,
+    variants: variants ?? this.variants,
+    rulePrices: rulePrices ?? this.rulePrices,
+    applicableRules: applicableRules ?? this.applicableRules,
+    rulePricingUnavailable: rulePricingUnavailable ?? this.rulePricingUnavailable,
+    applicableRulesUnavailable: applicableRulesUnavailable ?? this.applicableRulesUnavailable,
     selectedVariantIds: selectedVariantIds ?? this.selectedVariantIds,
     failure: clearFailure ? null : failure ?? this.failure,
     successMessage: clearSuccess ? null : successMessage ?? this.successMessage,
