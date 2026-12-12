@@ -28,7 +28,8 @@
 | تخزيناً | `PrefsStorageService` / `SecureStorageService` / Hive | `storage/` |
 | تنقلاً | `<Feature>Routes` + GoRouter | `features/<f>/presentation/routing/` |
 | إنشاء قيمة مرجعية سريعاً من ميزة أخرى | `QuickCreateLauncher` بعقد Core | `core/foundation/quick_create/`؛ التنفيذ في Composition Root، ولا تستورد شاشة/ Cubit ميزة أخرى |
-| صلاحية | `AccessCubit` (لقطة الخادم) + `PermissionGate` / `context.can` | `access/` |
+| صلاحية مفردة | `AccessCubit` (لقطة الخادم) + `PermissionGate` / `context.can` | `access/` |
+| صلاحية مركّبة (أي واحدة من عدة صلاحيات) | `Permission.anyOf([permissionA, permissionB])` في عقد الوصول؛ لا تجمع الفحص يدوياً داخل الواجهة | `access/permission.dart` |
 
 افتراضياً الاستيراد الأساسي للواجهات:
 
