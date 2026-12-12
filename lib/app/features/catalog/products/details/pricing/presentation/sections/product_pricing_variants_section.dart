@@ -77,7 +77,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
               ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
               : null,
           rowActionsBuilder: canManage || canManageCosts
-              ? (context, row) => _rowActions(context, row, rows, rules[row.variantId])
+              ? (context, row) => _rowActions(context, row, rows)
               : null,
           cardBuilder: (context, row) => _compactCard(context, row, rules[row.variantId], list),
           emptyState: AppEmptyState(
@@ -181,17 +181,23 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ),
         if (rule.ruleName != null) AppText.raw(rule.ruleName!, type: AppTextType.bodySmall),
         if (rule.rulePercentage != null) ...[
-          AppText.raw(ProductPricingFormatters.formatRuleEquation(
-            context, rule.ruleMethod, rule.rulePercentage,
-          ) ?? ''),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: AppText.raw(ProductPricingFormatters.formatRuleEquation(
+              context, rule.ruleMethod, rule.rulePercentage,
+            ) ?? ''),
+          ),
           AppText.raw(ProductPricingKeys.ruleCostBasisValue.tr(context: context, namedArgs: {
             'basis': rule.ruleCostBasis == 'average'
                 ? ProductPricingKeys.costBasisAverage.tr(context: context)
                 : ProductPricingKeys.costBasisLastPurchase.tr(context: context),
           })),
-          AppText.raw(ProductPricingKeys.baseCostValue.tr(context: context, namedArgs: {
-            'amount': ProductPricingFormatters.formatLookupMoney(context, rule.baseCost, state.baseCurrency),
-          })),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: AppText.raw(ProductPricingKeys.baseCostValue.tr(context: context, namedArgs: {
+              'amount': ProductPricingFormatters.formatLookupMoney(context, rule.baseCost, state.baseCurrency),
+            })),
+          ),
         ],
       ],
     );
