@@ -81,6 +81,9 @@ final class PricingPriceCardsDocument implements PrintableDocument {
         ? batch.expandedCards
         : batch.cards;
     final cardHtml = cards.map(_renderCard).join();
+    final bodyMarkup = batch.layout == PriceCardLayout.a4Grid
+        ? '<main class="card-grid">$cardHtml</main>'
+        : cardHtml;
     final pageCss = batch.layout == PriceCardLayout.thermalPage
         ? '@page{size:${_width}mm ${_height}mm;margin:0;} .price-card{width:${_width}mm;height:${_height}mm;break-after:page;page-break-after:always;} .price-card:last-child{break-after:auto;page-break-after:auto;}'
         : '@page{size:A4 portrait;margin:8mm;} .card-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,1fr);gap:4mm;} .price-card{width:auto;height:auto;min-height:${_height}mm;break-inside:avoid;}';
@@ -100,7 +103,7 @@ body{font-family:Tahoma,Arial,sans-serif}
 .price-row{display:flex;justify-content:center;gap:3mm;font-weight:700;font-size:12pt}
 .second-price{font-size:9pt}
 </style></head><body>
-${batch.layout == PriceCardLayout.a4Grid ? '<main class="card-grid">$cardHtml</main>' : cardHtml}
+$bodyMarkup
 </body></html>''');
   }
 
