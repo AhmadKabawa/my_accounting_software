@@ -138,8 +138,6 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
    onSave:_save,extraDirty:_extraDirty,onReset:_resetFeature,onClearAll:_clearFeature,
    builder:(context,scope){
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-     if(options.loading)const LinearProgressIndicator(),
-     if(options.error!=null)AppText(ExchangeRatesKeys.currenciesLoadError),
      CurrencyPickerField(labelKey:ExchangeRatesKeys.from,value:_from,errorText:_fromError??scope.fieldErrorFor('from_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_from=v);_changed(scope);}),
      CurrencyPickerField(labelKey:ExchangeRatesKeys.to,value:_to,errorText:_toError??scope.fieldErrorFor('to_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_to=v);_changed(scope);}),
      AppTextField(controller:_rate,labelKey:ExchangeRatesKeys.rate,keyboardType:const TextInputType.numberWithOptions(decimal:true),textDirection:TextDirection.ltr,validator:(v)=>scope.fieldErrorFor('rate')?.tr(context:context)??_rateError(v),onChanged:(_)=>_changed(scope)),
