@@ -212,4 +212,13 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 
 - `app_matrix_editor` (`test/core/presentation/widgets/app_matrix_editor/`): `matrix_controller_test.dart` (الخلية الواحدة، التطبيق الجماعي والنطاقات وسياسات الاستبدال، الحساب العشري، التفرد، التوليد، حالات الخلية، التراجع، المسح، اللصق، التحديد) و`app_matrix_editor_test.dart` (العرض، الكتابة، التزامن مع الـ controller، تبديل الطبقة، البطاقات). فجوات معروفة: لا اختبار لقائمة رأس الصف ولوحة التطبيق ولا لتنقل لوحة المفاتيح.
 
-\n\n## Core scan foundation (R8)\n\n- `scan_input_normalizer_test`: control/directional characters, Arabic-Indic and Persian digits, AIM prefix and empty input.\n- `keyboard_only_scan_service_test`: keyboard capability and unavailable camera result.\n- `scan_service_contract_test`: shared contract checks reusable by future adapters.\n- `app_scan_input_test`: Enter submission, normalization, clear/refocus, camera capability visibility and fake camera results, disabled state, RTL/LTR.\n- `scan_boundaries_test`: feature adapter-import boundary and its self-check.\n- No physical HID scanner, Arabic keyboard layout, Android virtual keyboard/Bluetooth scanner, camera, or native platform adapter was tested.\n
+
+
+## Core scan foundation (R8)
+
+- `scan_input_normalizer_test`: control/directional characters, Arabic-Indic and Persian digits, AIM prefix and empty input.
+- `keyboard_only_scan_service_test`: keyboard capability and unavailable camera result.
+- `scan_service_contract_test`: shared contract checks reusable by future adapters.
+- `app_scan_input_test`: Enter submission, normalization, clear/refocus, camera capability visibility and fake camera results, disabled state, RTL/LTR.
+- `scan_boundaries_test`: feature adapter-import boundary and its self-check.
+- No physical HID scanner, Arabic keyboard layout, Android virtual keyboard/Bluetooth scanner, camera, or native platform adapter was tested.
