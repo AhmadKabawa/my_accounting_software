@@ -19,6 +19,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/domain/v
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/cubit/exchange_rate_form_cubit.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
 
 class ExchangeRateEditorDialog extends StatefulWidget {
  const ExchangeRateEditorDialog({super.key,this.seed,this.duplicate=false});
@@ -126,7 +127,7 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
  }
 
  @override Widget build(BuildContext context)=>BlocBuilder<CurrencyOptionsCubit,CurrencyOptionsState>(
-  builder:(context,options)=>CrudEditorDialog<ExchangeRateFormCubit,ExchangeRateFormStatus,ExchangeRateFormEffect>(
+  builder:(context,_)=>CrudEditorDialog<ExchangeRateFormCubit,ExchangeRateFormStatus,ExchangeRateFormEffect>(
    cubit:context.read<ExchangeRateFormCubit>(),fields:_fields,mode:widget.duplicate?CrudEditorMode.duplicate:CrudEditorMode.add,
    labels:const CrudEditorLabels(addTitle:ExchangeRatesKeys.addTitle,editTitle:ExchangeRatesKeys.addTitle,duplicateTitle:ExchangeRatesKeys.similarTitle,subtitle:ExchangeRatesKeys.title,save:ExchangeRatesKeys.add,cancel:CommonKeys.cancel),
    isSaving:(s)=>s==ExchangeRateFormStatus.saving,
@@ -136,12 +137,11 @@ class _ExchangeRateEditorDialogState extends State<ExchangeRateEditorDialog> {
    },
    onSave:_save,extraDirty:_extraDirty,onReset:_resetFeature,onClearAll:_clearFeature,
    builder:(context,scope){
-    final currencies=[for(final c in options.options.where((c)=>c.isActive))AppEntityOption(value:c.id,label:'${c.code} — ${c.name}')];
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      if(options.loading)const LinearProgressIndicator(),
      if(options.error!=null)AppText(ExchangeRatesKeys.currenciesLoadError),
-     CoreEntityPickerField<int>(label:ExchangeRatesKeys.from.tr(context:context),options:currencies,selected:_from==null?const []:[_from!],isLoading:options.loading,loadError:options.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),errorText:_fromError??scope.fieldErrorFor('from_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_from=v.isEmpty?null:v.first);_changed(scope);}),
-     CoreEntityPickerField<int>(label:ExchangeRatesKeys.to.tr(context:context),options:currencies,selected:_to==null?const []:[_to!],isLoading:options.loading,loadError:options.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),errorText:_toError??scope.fieldErrorFor('to_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_to=v.isEmpty?null:v.first);_changed(scope);}),
+     CurrencyPickerField(labelKey:ExchangeRatesKeys.from,value:_from,errorText:_fromError??scope.fieldErrorFor('from_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_from=v);_changed(scope);}),
+     CurrencyPickerField(labelKey:ExchangeRatesKeys.to,value:_to,errorText:_toError??scope.fieldErrorFor('to_currency_id')?.tr(context:context),onChanged:(v){setState(()=>_to=v);_changed(scope);}),
      AppTextField(controller:_rate,labelKey:ExchangeRatesKeys.rate,keyboardType:const TextInputType.numberWithOptions(decimal:true),textDirection:TextDirection.ltr,validator:(v)=>scope.fieldErrorFor('rate')?.tr(context:context)??_rateError(v),onChanged:(_)=>_changed(scope)),
      AppDatePickerField(label:ExchangeRatesKeys.date,value:_date,onChanged:(v){setState(()=>_date=v);_changed(scope);},errorText:_dateError??scope.fieldErrorFor('rate_date')?.tr(context:context),validator:(v)=>v==null?ExchangeRatesKeys.dateInvalid.tr(context:context):null),
      CoreEntityPickerField<ExchangeRateSource>(label:ExchangeRatesKeys.source.tr(context:context),options:_sources(context),selected:[_source],onChanged:(v){if(v.isNotEmpty){setState(()=>_source=v.first);_changed(scope);}}),
