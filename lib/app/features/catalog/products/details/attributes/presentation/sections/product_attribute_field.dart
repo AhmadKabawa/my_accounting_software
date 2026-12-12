@@ -58,6 +58,7 @@ class ProductAttributeField extends StatelessWidget {
           ],
         );
       case 'option':
+      case 'option_set_id':
         final options =
             section.options[definition.optionSetId] ??
             const <AttributeOption>[];
@@ -120,11 +121,10 @@ class ProductAttributeField extends StatelessWidget {
               inputFormatters: definition.dataType == 'number'
                   ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,-]'))]
                   : null,
-              maxLines: definition.dataType == 'json'
-                  ? 8
-                  : definition.dataType == 'text'
-                  ? 3
-                  : 1,
+              maxLines: definition.dataType == 'json' ? 8 : 1,
+              textDirection: definition.dataType == 'json'
+                  ? TextDirection.ltr
+                  : null,
               onChanged: (value) {
                 if (value.isEmpty) {
                   section.update(definition.id, null);
