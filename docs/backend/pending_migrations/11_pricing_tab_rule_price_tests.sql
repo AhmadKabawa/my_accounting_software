@@ -248,6 +248,23 @@ begin
     end if;
   end if;
 
+
+  -- Deterministic NO_RULE case: temporarily deactivate every rule in this
+  -- transaction so even global rules cannot match the selected product.
+  select v.product_id, pl.id, v.id
+    into v_product, v_list, v_variant
+    from public.product_variants v
+    join public.price_lists pl on pl.is_active
+   order by v.product_id, pl.id, v.id limit 1;
+  if v_variant is not null then
+    update public.price_rules set is_active=false where is_active;
+    select rule_status into v_status
+      from public.get_product_rule_pricing(v_product,v_list)
+     where variant_id=v_variant;
+    if v_status <> 'NO_RULE' then
+      raise exception 'Product without active rules did not return NO_RULE (got %)',v_status;
+    end if;
+  end if;
 end
 $test$;
 
