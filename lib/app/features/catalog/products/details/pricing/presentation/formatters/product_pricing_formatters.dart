@@ -78,9 +78,11 @@ class ProductPricingFormatters {
 
   /// Formats percentage values consistently for RTL layouts and keeps the
   /// numeric run isolated in LTR with one decimal place.
-  static String formatMargin(String? value) {
+  static String formatMargin(BuildContext context, String? value) {
     final parsed = value == null ? null : tryDecimal(value);
-    if (parsed == null) return null;
+    if (parsed == null) {
+      return ProductPricingKeys.notAvailable.tr(context: context);
+    }
     return '\u2066${parsed.toStringAsFixed(1)}%\u2069';
   }
 
