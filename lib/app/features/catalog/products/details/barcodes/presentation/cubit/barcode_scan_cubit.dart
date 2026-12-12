@@ -122,7 +122,16 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   final ProductBarcodesRepository _repository;
   final bool _canManage;
 
-  String? get currentVariantSku {\n    final id = state.currentVariantId;\n    if (id == null) return null;\n    for (final variant in _section.variants) {\n      if (variant.id == id) return variant.sku;\n    }\n    return null;\n  }\n\n  static int? _firstWithoutPrimary(ProductBarcodesSection section) {
+  String? get currentVariantSku {
+    final id = state.currentVariantId;
+    if (id == null) return null;
+    for (final variant in _section.variants) {
+      if (variant.id == id) return variant.sku;
+    }
+    return null;
+  }
+
+  static int? _firstWithoutPrimary(ProductBarcodesSection section) {
     for (final variant in section.activeVariants) {
       if (section.primaryOf(variant.id) == null) return variant.id;
     }
@@ -213,20 +222,21 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   int? _nextWithoutPrimary({int? excluding}) {
     for (final variant in _section.activeVariants) {
-      if (variant.id != excluding && _section.primaryOf(variant.id) == null) {\n        return variant.id;\n      }
+      if (variant.id != excluding && _section.primaryOf(variant.id) == null) {
+        return variant.id;
+      }
     }
     return null;
   }
 
   void skip() {
     if (state.mode != BarcodeScanMode.add || state.busy) return;
-    final next = _nextWithoutPrimary();
+    final next = _nextWithoutPrimary(excluding: state.currentVariantId);
     emit(state.copyWith(
       currentVariantId: next,
       clearCurrentVariant: next == null,
-      outcome: next == null
-          ? const BarcodeScanSessionDone()
-          : const BarcodeScanSessionDone(),
+      outcome: next == null ? const BarcodeScanSessionDone() : null,
+      clearOutcome: next != null,
     ));
   }
 }
