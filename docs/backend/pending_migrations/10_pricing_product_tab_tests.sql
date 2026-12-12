@@ -22,6 +22,7 @@ declare
   v_new numeric;
   v_delta numeric;
   v_preview_rows integer;
+  v_preview_distinct integer;
   v_preview_mismatches integer;
   v_has_cost_guard boolean;
   v_has_no_rate_handler boolean;
@@ -126,7 +127,7 @@ begin
   if v_variant_stock is null then
     raise exception 'Preview test requires a stocked variant with an existing average cost';
   end if;
-  select count(*),
+  select count(*), count(distinct variant_id),
          count(*) filter (
            where (variant_id = v_variant_stock
                   and (quantity_on_hand <= 0 or old_average_cost is null
@@ -137,15 +138,16 @@ begin
                           where b.variant_id = v_variant_stock
                        ), 0)))
               or (variant_id = v_variant_empty and quantity_on_hand <> 0)
-              or new_average_cost <> round(321.12345, 4)
+              or variant_id not in (v_variant_stock, v_variant_empty)
+              or new_average_cost is distinct from round(321.12345, 4)
          )
-    into v_preview_rows, v_preview_mismatches
+    into v_preview_rows, v_preview_distinct, v_preview_mismatches
     from public.preview_cost_change(
       array[v_variant_stock, v_variant_empty], 321.12345
     );
-  if v_preview_rows <> 2 or v_preview_mismatches <> 0 then
-    raise exception 'Two-variant preview must return one row per variant with correct quantities (rows %, mismatches %)',
-      v_preview_rows, v_preview_mismatches;
+  if v_preview_rows <> 2 or v_preview_distinct <> 2 or v_preview_mismatches <> 0 then
+    raise exception 'Two-variant preview must return one row per variant with correct quantities (rows %, distinct %, mismatches %)',
+      v_preview_rows, v_preview_distinct, v_preview_mismatches;
   end if;
   if (select count(*) from public.variant_costs) <> v_cost_rows_before
      or (select count(*) from public.cost_adjustments) <> v_adjustments_before then
