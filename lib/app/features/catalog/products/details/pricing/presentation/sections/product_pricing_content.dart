@@ -152,13 +152,11 @@ class ProductPricingContent extends StatelessWidget {
         variant: InlineBannerVariant.success,
       );
     }
-    return InlineBanner(
-      messageKey: ProductPricingKeys.ruleWasOverridden,
-      messageArgs: {
-        'rule': outcome.winningRuleName ??
-            ProductPricingKeys.notAvailable.tr(context: context),
-      },
-      variant: InlineBannerVariant.warning,
+    return AppText.raw(
+      ProductPricingKeys.ruleWasOverridden.tr(
+        context: context,
+        namedArgs: {'rule': outcome.winningRuleName ?? ProductPricingKeys.notAvailable.tr(context: context)},
+      ),
     );
   }
 }
