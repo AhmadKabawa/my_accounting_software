@@ -20,7 +20,7 @@
 | `foundation/` | أنواع ونتائج مشتركة، إعدادات، Logger، UseCases، التحقق، سياسة ورفع الصور، وعقود Quick Create المستقلة عن الميزات | `foundation/types/api_result.dart` و`foundation/image/` و`foundation/quick_create/` |
 | `localization/` | اللغة الحالية، مفاتيح الترجمة، تحميل الترجمات واتجاه النص | `localization/cubit/locale_cubit.dart` |
 | `network/` | Dio وواجهته، Interceptors، الاتصال، الإلغاء، عقد Realtime ورفع Storage | `network/api_client_interface.dart` و`network/storage/storage_image_uploader.dart` |
-| `platform/` | قدرات المنصة، اختيار الصور والسحب والإفلات وتنفيذاتها المعزولة | `platform/platform_capabilities.dart` و`platform/file_drop/` |
+| `platform/` | قدرات المنصة، اختيار الصور والسحب والإفلات والمسح وتنفيذاتها المعزولة | `platform/platform_capabilities.dart` و`platform/file_drop/` و`platform/scan/` |
 | `presentation/design_system/responsive/` | القياس والـ Tokens وواجهات Responsive | `presentation/design_system/responsive/extension/ui_extension.dart` |
 | `presentation/design_system/theme/` | Light/Dark Theme والألوان والطباعة وThemeCubit | `presentation/design_system/theme/app_theme.dart` |
 | `presentation/state_management/` | BaseCubit وEffects وBlocObserver | `presentation/state_management/base_cubit.dart` |
@@ -45,7 +45,7 @@
 - `FileDropTarget` (`platform/file_drop/file_drop_target.dart`) wraps `desktop_drop`; this is the only project file allowed to import that package. Its adapter seam allows Widget tests to simulate a drop without a platform plugin.
 - `test/core/platform/platform_capabilities_test.dart` covers the VM/native capabilities; `test/core/platform/file_drop/file_drop_target_test.dart` covers the test adapter. The Web stub is selected by conditional import; device/browser behavior still needs manual verification.
 
-### Dependency Injection
+### Scan service\n- `ScanService` (`platform/scan/scan_service.dart`) is the platform-independent scan port. v1 currently supports keyboard-wedge input; `KeyboardOnlyScanService` reports camera unavailable. Features depend on the port and `AppScanInput`, never adapter classes. Camera permission and capture UI belong to a future platform adapter.\n\n### Dependency Injection
 - `sl` هو `GetIt.instance` (`di/service_locator.dart`).
 - `initCoreDI()` يسجل خدمات Core فقط (Storage وNetwork وTheme وLocale وAccess). `GoogleSignIn` ليس فيها: يُسجَّل في `initAuthDI()` (`features/auth/di/auth_di.dart`) بقيمة `AppConfig.googleClientId`.
 - `lib/app/app_di.dart` هو منسق التهيئة (Composition Root): يستدعي Core ثم DI كل Feature بالترتيب الموثق فيه. لا تضف نقطة Service Locator ثانية.
