@@ -42,6 +42,7 @@ class ProductDetailsNavigationMapper {
       ProductDetailsTab.sizes => ProductStage.configuration,
       ProductDetailsTab.variants => ProductStage.salesUnits,
       ProductDetailsTab.details => ProductStage.identity,
+      ProductDetailsTab.pricing => ProductStage.salesUnits,
       ProductDetailsTab.review => ProductStage.review,
     };
   }
