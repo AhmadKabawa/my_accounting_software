@@ -1,0 +1,148 @@
+import 'package:barcode/barcode.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+
+enum PriceCardSize { mm50x30, mm70x50 }
+enum PriceCardLayout { thermalPage, a4Grid }
+
+/// Immutable print data; deliberately independent of product presentation widgets.
+final class PricingPriceCard {
+  const PricingPriceCard({
+    required this.productName,
+    required this.sku,
+    required this.price,
+    required this.currencyCode,
+    this.colorName,
+    this.sizeName,
+    this.barcode,
+    this.barcodeType,
+    this.secondPrice,
+    this.secondCurrencyCode,
+  });
+  final String productName, sku, price, currencyCode;
+  final String? colorName, sizeName, barcode, barcodeType;
+  final String? secondPrice, secondCurrencyCode;
+  bool get hasBarcode => (barcode?.trim().isNotEmpty ?? false) &&
+      (barcodeType?.trim().isNotEmpty ?? false);
+}
+
+final class PriceCardBatch {
+  const PriceCardBatch({
+    required this.cards,
+    required this.copies,
+    required this.size,
+    required this.layout,
+  });
+  final List<PricingPriceCard> cards;
+  final int copies;
+  final PriceCardSize size;
+  final PriceCardLayout layout;
+
+  int get totalCards => cards.length * copies;
+  List<PricingPriceCard> get expandedCards => [
+    for (final card in cards)
+      for (var copy = 0; copy < copies; copy++) card,
+  ];
+
+  void validate() {
+    if (copies < 1 || copies > 50) {
+      throw ArgumentError.value(copies, 'copies', 'Copies must be between 1 and 50.');
+    }
+    if (cards.isEmpty || totalCards > 500) {
+      throw ArgumentError.value(totalCards, 'totalCards', 'A batch must contain 1..500 cards.');
+    }
+  }
+}
+
+final class PricingPriceCardsDocument implements PrintableDocument {
+  const PricingPriceCardsDocument({required this.batch});
+  final PriceCardBatch batch;
+
+  @override
+  String get title => 'Pricing cards';
+
+  double get _width => batch.size == PriceCardSize.mm50x30 ? 50 : 70;
+  double get _height => batch.size == PriceCardSize.mm50x30 ? 30 : 50;
+
+  @override
+  PaperSpec get paper => batch.layout == PriceCardLayout.thermalPage
+      ? PaperSpec.custom(widthMm: _width, heightMm: _height)
+      : const PaperSpec.a4();
+
+  @override
+  List<PrintFormat> get supportedFormats => const [PrintFormat.html];
+
+  @override
+  PrintPayload render(PrintFormat format) {
+    if (format != PrintFormat.html) {
+      throw UnsupportedError('Pricing cards only render as HTML.');
+    }
+    batch.validate();
+    final cards = batch.layout == PriceCardLayout.a4Grid
+        ? batch.expandedCards
+        : batch.cards;
+    final cardHtml = cards.map(_renderCard).join();
+    final pageCss = batch.layout == PriceCardLayout.thermalPage
+        ? '@page{size:${_width}mm ${_height}mm;margin:0;} .price-card{width:${_width}mm;height:${_height}mm;break-after:page;page-break-after:always;} .price-card:last-child{break-after:auto;page-break-after:auto;}'
+        : '@page{size:A4 portrait;margin:8mm;} .card-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,1fr);gap:4mm;} .price-card{width:auto;height:auto;min-height:${_height}mm;break-inside:avoid;}';
+    return HtmlPrintPayload('''<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>$title</title>
+<style>
+$pageCss
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:Tahoma,Arial,sans-serif}
+.card-grid{display:grid}
+.price-card{padding:2mm;border:0.2mm solid #777;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-around}
+.product-name{font-size:10pt;font-weight:700;direction:rtl}
+.variant{font-size:8pt;direction:rtl}
+.sku,.barcode-value,.price-value{direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif}
+.barcode{height:11mm;display:flex;justify-content:center;align-items:center;direction:ltr}
+.barcode svg{max-width:100%;max-height:100%}
+.price-row{display:flex;justify-content:center;gap:3mm;font-weight:700;font-size:12pt}
+.second-price{font-size:9pt}
+</style></head><body>
+${batch.layout == PriceCardLayout.a4Grid ? '<main class="card-grid">$cardHtml</main>' : cardHtml}
+</body></html>''');
+  }
+
+  String _renderCard(PricingPriceCard card) {
+    final barcodeSvg = _barcodeSvg(card);
+    final variant = [card.colorName, card.sizeName]
+        .where((value) => value != null && value.trim().isNotEmpty)
+        .join(' / ');
+    return '<article class="price-card">'
+        '<div class="product-name" dir="rtl">${_escape(card.productName)}</div>'
+        '${variant.isEmpty ? '' : '<div class="variant" dir="rtl">${_escape(variant)}</div>'}'
+        '<div class="sku" dir="ltr">${_escape(card.sku)}</div>'
+        '${barcodeSvg == null ? '' : '<div class="barcode">$barcodeSvg</div><div class="barcode-value" dir="ltr">${_escape(card.barcode!)}</div>'}'
+        '<div class="price-row"><span class="price-value" dir="ltr">${_escape(card.price)} ${_escape(card.currencyCode)}</span></div>'
+        '${card.secondPrice == null || card.secondCurrencyCode == null ? '' : '<div class="price-row second-price"><span class="price-value" dir="ltr">${_escape(card.secondPrice!)} ${_escape(card.secondCurrencyCode!)}</span></div>'}'
+        '</article>';
+  }
+
+  String? _barcodeSvg(PricingPriceCard card) {
+    if (!card.hasBarcode) return null;
+    try {
+      final barcode = switch (card.barcodeType!.toUpperCase()) {
+        'EAN13' => Barcode.ean13(),
+        'EAN8' => Barcode.ean8(),
+        'UPC' || 'UPCA' => Barcode.upcA(),
+        'UPCE' => Barcode.upcE(),
+        'CODE128' => Barcode.code128(),
+        'CODE39' => Barcode.code39(),
+        'ITF14' => Barcode.itf14(),
+        _ => null,
+      };
+      if (barcode == null || !barcode.isValid(card.barcode!)) return null;
+      return barcode.toSvg(card.barcode!, width: 360, height: 110, drawText: false, fullSvg: true);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+String _escape(String value) => value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');

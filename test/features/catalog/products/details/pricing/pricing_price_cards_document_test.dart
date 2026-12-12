@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/platform/print/print.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_document.dart';
+
+void main() {
+  const card = PricingPriceCard(
+    productName: 'قميص عربي',
+    sku: 'SKU-123',
+    price: '125.50',
+    currencyCode: 'SAR',
+    colorName: 'أزرق',
+    sizeName: 'L',
+    barcode: '5901234123457',
+    barcodeType: 'EAN13',
+    secondPrice: '34.00',
+    secondCurrencyCode: 'USD',
+  );
+
+  test('batch enforces copy and total card limits', () {
+    expect(() => PriceCardBatch(cards: [card], copies: 51, size: PriceCardSize.mm50x30, layout: PriceCardLayout.thermalPage).validate(), throwsArgumentError);
+    expect(() => PriceCardBatch(cards: List.filled(11, card), copies: 50, size: PriceCardSize.mm50x30, layout: PriceCardLayout.a4Grid).validate(), throwsArgumentError);
+    expect(PriceCardBatch(cards: [card], copies: 50, size: PriceCardSize.mm50x30, layout: PriceCardLayout.thermalPage).totalCards, 50);
+  });
+
+  test('thermal HTML renders both physical sizes and keeps SKU LTR', () {
+    for (final size in PriceCardSize.values) {
+      final html = PricingPriceCardsDocument(batch: PriceCardBatch(cards: [card], copies: 1, size: size, layout: PriceCardLayout.thermalPage)).renderHtml();
+      expect(html, contains('SKU-123'));
+      expect(html, contains('dir="ltr"'));
+      expect(html, contains('125.50 SAR'));
+      expect(html, contains('34.00 USD'));
+    }
+  });
+
+  test('A4 layout expands copies and renders RTL card grid', () {
+    final batch = PriceCardBatch(cards: [card], copies: 3, size: PriceCardSize.mm70x50, layout: PriceCardLayout.a4Grid);
+    final html = PricingPriceCardsDocument(batch: batch).renderHtml();
+    expect(batch.expandedCards, hasLength(3));
+    expect(html, contains('A4 portrait'));
+    expect(html, contains('card-grid'));
+    expect(html, contains('dir="rtl"'));
+  });
+
+  test('missing barcode does not prevent rendering the price card', () {
+    const noBarcode = PricingPriceCard(productName: 'منتج', sku: 'A-1', price: '10', currencyCode: 'SAR');
+    final html = PricingPriceCardsDocument(batch: PriceCardBatch(cards: [noBarcode], copies: 1, size: PriceCardSize.mm50x30, layout: PriceCardLayout.thermalPage)).renderHtml();
+    expect(html, contains('10 SAR'));
+    expect(html, isNot(contains('barcode-value')));
+  });
+}
+
+extension on PricingPriceCardsDocument {
+  String renderHtml() => (render(PrintFormat.html) as HtmlPrintPayload).html;
+}
