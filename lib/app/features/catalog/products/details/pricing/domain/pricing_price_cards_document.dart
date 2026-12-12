@@ -19,6 +19,7 @@ const _priceGapMm = 3;
 const _zeroCss = 0;
 const _a4Columns = 2;
 const _gridFraction = 1;
+const _percent100 = 100;
 
 /// Immutable print data; deliberately independent of product presentation widgets.
 final class PricingPriceCard {
@@ -115,7 +116,7 @@ body{font-family:Tahoma,Arial,sans-serif}
 .variant{font-size:${_variantFontPt}pt;direction:rtl}
 .sku,.barcode-value,.price-value{direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif}
 .barcode{height:${_barcodeHeightMm}mm;display:flex;justify-content:center;align-items:center;direction:ltr}
-.barcode svg{max-width:100%;max-height:100%}
+.barcode svg{max-width:${_percent100}%;max-height:${_percent100}%}
 .price-row{display:flex;justify-content:center;gap:${_priceGapMm}mm;font-weight:700;font-size:${_priceFontPt}pt}
 .second-price{font-size:${_secondPriceFontPt}pt}
 </style></head><body>
