@@ -316,7 +316,7 @@ class ProductAttributesRemoteDataSourceImpl
           isRequired: false,
           optionSetId: int.tryParse('${row['option_set_id']}'),
           unitId: int.tryParse('${row['unit_id']}'),
-          unitLabel: unitLabels[int.tryParse('${row['unit_id']}')],
+          unitLabel: unitLabels[int.tryParse('${row['unit_id']}') ?? -1],
           isTypeLinked: false,
         ),
     ];
