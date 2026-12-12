@@ -11,13 +11,13 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 
 class _Repository implements ProductBarcodesRepository {
-  Either<Failure, BarcodeOwner?> ownerResult = const Right(null);
+  Either<Failure, BarcodeOwner?> ownerResult = const Right(null);\n  ProductBarcodesData loadData = const ProductBarcodesData(variants: [], entries: []);
   Completer<Either<Failure, BarcodeOwner?>>? completer;
   int lookups = 0;
 
   @override
   Future<Either<Failure, ProductBarcodesData>> load(int productId) async =>
-      const Right(ProductBarcodesData(variants: [], entries: []));
+      Right(loadData);
 
   @override
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async {
@@ -46,10 +46,9 @@ ProductBarcodesSection _section(_Repository repository, {
 void main() {
   test('search finds local unsaved and inactive entries without dirtying section', () async {
     final repository = _Repository();
-    final section = _section(
-      repository,
-      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
-      entries: const [
+    repository.loadData = const ProductBarcodesData(
+      variants: [ProductBarcodeVariant(id: 1, sku: 'A')],
+      entries: [
         ProductBarcodeEntry(
           tempId: 'draft',
           variantId: 1,
@@ -61,6 +60,8 @@ void main() {
         ),
       ],
     );
+    final section = _section(repository);
+    await section.load();
     final cubit = BarcodeScanCubit(
       section: section,
       repository: repository,
