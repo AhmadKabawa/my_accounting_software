@@ -172,6 +172,17 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   void setMode(BarcodeScanMode mode) {
     if (mode == BarcodeScanMode.add && !_canManage) return;
+    if (mode == BarcodeScanMode.add && state.mode != BarcodeScanMode.add) {
+      _skippedVariantIds.clear();
+      final first = _firstWithoutPrimary(_section);
+      emit(state.copyWith(
+        mode: mode,
+        currentVariantId: first,
+        clearCurrentVariant: first == null,
+        clearOutcome: true,
+      ));
+      return;
+    }
     emit(state.copyWith(mode: mode, clearOutcome: true));
   }
 
