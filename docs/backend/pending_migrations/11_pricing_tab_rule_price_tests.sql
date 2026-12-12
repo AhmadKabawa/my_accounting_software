@@ -9,6 +9,8 @@ declare
   v_variant bigint;
   v_rule_price numeric;
   v_resolved numeric;
+  v_cost numeric;
+  v_base bigint := erp.base_currency_id();
   v_status text;
   v_manual_id bigint;
   v_currency bigint;
@@ -151,15 +153,17 @@ begin
      order by pr.id, pl.id, v.id
   loop
     begin
-      perform erp.resolve_cost_basis(v_variant,now(),
+      v_cost := erp.resolve_cost_basis(v_variant,now(),
         (select cost_basis from public.price_rules where product_id=v_product and is_active order by priority,id limit 1));
-      -- A non-null basis may exist; only a thrown/missing basis qualifies.
     exception when sqlstate 'ERP15' then
+      v_cost := null;
+    end;
+    if v_cost is null then
       select rule_status into v_status
         from public.get_product_rule_pricing(v_product,v_list)
        where variant_id=v_variant;
       if v_status = 'NO_COST' then exit; end if;
-    end;
+    end if;
   end loop;
 
   -- Verify deterministic rank order and exactly one winner when candidates exist.
