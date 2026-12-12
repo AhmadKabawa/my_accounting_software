@@ -5,7 +5,6 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
@@ -229,9 +228,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     );
   }
 
-  Widget _compactCard(BuildContext context, ProductVariantPricing row, ProductRulePricing? rule, ProductPricingPriceList list) => AppCard(
-    padding: AppSpacing.sm,
-    child: Column(
+  Widget _compactCard(BuildContext context, ProductVariantPricing row, ProductRulePricing? rule, ProductPricingPriceList list) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _identity(context, row),
@@ -239,7 +236,6 @@ class ProductPricingVariantsSection extends StatelessWidget {
         _rulePrice(context, rule, list),
         _difference(context, row, rule, list),
       ],
-    ),
   );
 
   Widget _rowActions(BuildContext context, ProductVariantPricing row, List<ProductVariantPricing> rows, ProductRulePricing? rule) => AppRowActions(
