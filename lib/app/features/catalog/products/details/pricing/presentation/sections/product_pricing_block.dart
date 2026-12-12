@@ -15,6 +15,10 @@ class ProductPricingBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final productId = scope.productId;
+    if (productId == null) {
+      return const InlineBanner(messageKey: ProductPricingKeys.unsavedProduct, variant: InlineBannerVariant.info);
+    }
     final access = sl<AccessCubit>();
     final canAccess = access.can(const Permission('pricing.manage')) ||
         access.can(const Permission('costs.view')) ||
@@ -24,10 +28,6 @@ class ProductPricingBlock extends StatelessWidget {
         messageKey: ProductPricingKeys.noPermission,
         variant: InlineBannerVariant.warning,
       );
-    }
-    final productId = scope.productId;
-    if (productId == null) {
-      return const InlineBanner(messageKey: ProductPricingKeys.unsavedProduct, variant: InlineBannerVariant.info);
     }
     return BlocProvider(
       create: (_) => sl<ProductPricingCubit>(param1: productId)..load(),
