@@ -211,9 +211,9 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     ));
   }
 
-  int? _nextWithoutPrimary() {
+  int? _nextWithoutPrimary({int? excluding}) {
     for (final variant in _section.activeVariants) {
-      if (_section.primaryOf(variant.id) == null) return variant.id;
+      if (variant.id != excluding && _section.primaryOf(variant.id) == null) {\n        return variant.id;\n      }
     }
     return null;
   }
