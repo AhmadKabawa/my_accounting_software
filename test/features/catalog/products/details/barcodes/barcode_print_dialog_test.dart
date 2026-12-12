@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/dialogs/barcode_print_dialog.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
 import '../../../../../helpers/localized_app.dart';
 
 void main() {
@@ -73,7 +74,14 @@ void main() {
   ) async {
     await tester.pumpWidget(host(const BarcodePrintDialog(variants: variants)));
 
-    await tester.enterText(find.byType(TextFormField), '51');
+    final copiesField = find.byWidgetPredicate(
+      (widget) =>
+          widget is AppTextField && widget.labelKey == BarcodePrintKeys.copies,
+    );
+    await tester.enterText(
+      find.descendant(of: copiesField, matching: find.byType(TextFormField)),
+      '51',
+    );
     await tester.pump();
 
     final button = tester.widget<AppButton>(
