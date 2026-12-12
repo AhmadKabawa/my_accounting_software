@@ -19,16 +19,19 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
     return result;
   }
 
-  List<ProductVariantPricing> get _selectedRows {
-    final rows = widget.state.variants.where((row) => row.isActive);
-    return switch (_mode) {
-      _PriceCardSelectionMode.all => rows.toList(),
-      _PriceCardSelectionMode.color => rows.where((row) => row.colorName == _color).toList(),
-      _PriceCardSelectionMode.size => rows.where((row) => row.sizeName == _size).toList(),
-      _PriceCardSelectionMode.manual => rows.where((row) => _manualIds.contains(row.variantId)).toList(),
-      _PriceCardSelectionMode.scan => rows.where((row) => _scannedIds.contains(row.variantId)).toList(),
-    };
-  }
+  List<ProductVariantPricing> get _selectedRows =>
+      PriceCardSelection.filter(
+        variants: widget.state.variants,
+        mode: _mode,
+        isActive: (row) => row.isActive,
+        idOf: (row) => row.variantId,
+        colorOf: (row) => row.colorName,
+        sizeOf: (row) => row.sizeName,
+        color: _color,
+        size: _size,
+        manualIds: _manualIds,
+        scannedIds: _scannedIds,
+      );
 
   List<String> get _colors => widget.state.variants.map((row) => row.colorName).whereType<String>().where((v) => v.trim().isNotEmpty).toSet().toList()..sort();
   List<String> get _sizes => widget.state.variants.map((row) => row.sizeName).whereType<String>().where((v) => v.trim().isNotEmpty).toSet().toList()..sort();
@@ -44,9 +47,15 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
     final cards = <PricingPriceCard>[];
     for (final selected in _selectedRows) {
       final priced = baseRows[selected.variantId];
-      if (priced == null || priced.effectivePrice == null || priced.priceSource.toUpperCase() == 'NO_RATE') continue;
+      if (priceCardExclusionReason(
+        hasPrice: priced?.effectivePrice != null,
+        hasApprovedExchangeRate: priced?.priceSource.toUpperCase() != 'NO_RATE',
+      ) != null) continue;
       final second = secondRows[selected.variantId];
-      if (_withSecondPrice && (second == null || second.effectivePrice == null || second.priceSource.toUpperCase() == 'NO_RATE')) continue;
+      if (_withSecondPrice && priceCardExclusionReason(
+        hasPrice: second?.effectivePrice != null,
+        hasApprovedExchangeRate: second?.priceSource.toUpperCase() != 'NO_RATE',
+      ) != null) continue;
       final barcode = barcodes[selected.variantId];
       cards.add(PricingPriceCard(
         productName: _productName,
@@ -74,15 +83,24 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
     final reasons = <String>[];
     for (final row in _selectedRows) {
       final price = baseRows[row.variantId];
-      if (price == null || price.effectivePrice == null) {
+      final baseReason = priceCardExclusionReason(
+        hasPrice: price?.effectivePrice != null,
+        hasApprovedExchangeRate: price?.priceSource.toUpperCase() != 'NO_RATE',
+      );
+      if (baseReason == PriceCardExclusionReason.missingPrice) {
         reasons.add('${row.sku}: ${widget.priceMissingLabel}');
-      } else if (price.priceSource.toUpperCase() == 'NO_RATE') {
+      } else if (baseReason == PriceCardExclusionReason.missingExchangeRate) {
         reasons.add('${row.sku}: ${widget.rateMissingLabel}');
-      } else if (_withSecondPrice) {
+      }
+      if (_withSecondPrice) {
         final second = secondRows[row.variantId];
-        if (second == null || second.effectivePrice == null) {
+        final secondReason = priceCardExclusionReason(
+          hasPrice: second?.effectivePrice != null,
+          hasApprovedExchangeRate: second?.priceSource.toUpperCase() != 'NO_RATE',
+        );
+        if (secondReason == PriceCardExclusionReason.missingPrice) {
           reasons.add('${row.sku}: ${widget.priceMissingLabel}');
-        } else if (second.priceSource.toUpperCase() == 'NO_RATE') {
+        } else if (secondReason == PriceCardExclusionReason.missingExchangeRate) {
           reasons.add('${row.sku}: ${widget.rateMissingLabel}');
         }
       }
