@@ -86,17 +86,14 @@ class ProductPricingVariantCells {
             context: context,
             namedArgs: {'basis': costBasisLabel(context, rule.ruleCostBasis)},
           )),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: AppText.raw(ProductPricingKeys.baseCostValue.tr(
-              context: context,
-              namedArgs: {
-                'amount': ProductPricingFormatters.formatLookupMoney(
-                  context, rule.baseCost, state.baseCurrency,
-                ),
-              },
-            )),
-          ),
+          AppText.raw(ProductPricingKeys.baseCostValue.tr(
+            context: context,
+            namedArgs: {
+              'amount': '\u2066${ProductPricingFormatters.formatLookupMoney(
+                context, rule.baseCost, state.baseCurrency,
+              )}\u2069',
+            },
+          )),
         ],
       ],
     );
