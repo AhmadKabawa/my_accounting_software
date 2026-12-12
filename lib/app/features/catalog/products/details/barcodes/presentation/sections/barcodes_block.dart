@@ -62,7 +62,9 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       }
     });
     _previewSubscription = scope.previewHub?.stream.listen((_) {
-      _refreshUnsavedVariantChanges();
+      if (!mounted) return;
+      final dirty = _variantsAreDirty(scope);
+      setState(() => _hasUnsavedVariantChanges = dirty);
     });
   }
 
