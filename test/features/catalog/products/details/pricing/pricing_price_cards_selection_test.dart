@@ -70,6 +70,13 @@ void main() {
     );
     expect(
       priceCardExclusionReason(
+        hasPrice: false,
+        hasApprovedExchangeRate: false,
+      ),
+      PriceCardExclusionReason.missingExchangeRate,
+    );
+    expect(
+      priceCardExclusionReason(
         hasPrice: true,
         hasApprovedExchangeRate: true,
       ),
