@@ -1,0 +1,162 @@
+-- Rollback-only checks for 11_pricing_tab_rule_price.sql.
+-- Run after migration 10 then 11 on an isolated database. Never apply this file.
+begin;
+
+do $test$
+declare
+  v_product bigint;
+  v_list bigint;
+  v_variant bigint;
+  v_rule_price numeric;
+  v_resolved numeric;
+  v_status text;
+  v_manual_id bigint;
+  v_currency bigint;
+  v_has_price_rule boolean;
+  v_has_scope_order boolean;
+  v_has_permission_guard boolean;
+  v_has_stock_mask boolean;
+begin
+  if to_regprocedure('public.get_product_rule_pricing(bigint,bigint)') is null
+     or to_regprocedure('public.get_product_applicable_rules(bigint,bigint)') is null then
+    raise exception 'Migration 11 RPCs are missing';
+  end if;
+
+  select pg_get_functiondef('public.get_product_rule_pricing(bigint,bigint)'::regprocedure)
+      ilike '%erp.resolve_cost_basis%'
+     and pg_get_functiondef('public.get_product_rule_pricing(bigint,bigint)'::regprocedure)
+      ilike '%erp.resolve_rate%'
+     and pg_get_functiondef('public.get_product_rule_pricing(bigint,bigint)'::regprocedure)
+      ilike '%rounding_increment%'
+    into v_has_price_rule;
+  if not v_has_price_rule then
+    raise exception 'Rule-price function must resolve cost, rate and currency rounding';
+  end if;
+
+  select pg_get_functiondef('public.get_product_applicable_rules(bigint,bigint)'::regprocedure)
+      ilike '%priority asc%'
+     and pg_get_functiondef('public.get_product_applicable_rules(bigint,bigint)'::regprocedure)
+      ilike '%specificity asc%'
+     and pg_get_functiondef('public.get_product_applicable_rules(bigint,bigint)'::regprocedure)
+      ilike '%row_number%'
+    into v_has_scope_order;
+  if not v_has_scope_order then
+    raise exception 'Applicable rules must rank priority, specificity and id deterministically';
+  end if;
+
+  select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
+      ilike '%pricing.manage%'
+     and pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
+      ilike '%costs.view%'
+    into v_has_permission_guard;
+  select pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
+      ilike '%inventory.view%'
+     and pg_get_functiondef('public.get_product_pricing(bigint,bigint)'::regprocedure)
+      ilike '%case when v_can_view_stock%'
+    into v_has_stock_mask;
+  if not v_has_permission_guard or not v_has_stock_mask then
+    raise exception 'Product pricing read permission or inventory quantity mask is missing';
+  end if;
+
+  -- Find a real active rule/cost/list fixture with no manual override.
+  select r.product_id, r.price_list_id, v.id, pl.currency_id
+    into v_product, v_list, v_variant, v_currency
+    from public.price_rules r
+    join public.price_lists pl on pl.is_active
+      and (r.price_list_id is null or r.price_list_id=pl.id)
+    join public.product_variants v on v.product_id=r.product_id
+    join public.variant_costs vc on vc.variant_id=v.id
+   where r.is_active and r.product_id is not null
+     and r.calculation_method in ('markup','margin')
+     and (case when r.cost_basis='average' then vc.average_cost else vc.last_purchase_cost end) is not null
+     and not exists (
+       select 1 from public.variant_prices vp
+        where vp.variant_id=v.id and vp.price_list_id=pl.id
+          and (vp.valid_from is null or vp.valid_from<=now())
+          and (vp.valid_to is null or vp.valid_to>now())
+     )
+   order by r.priority, r.id, pl.id, v.id limit 1;
+
+  if v_variant is not null then
+    select rule_price, rule_status into v_rule_price, v_status
+      from public.get_product_rule_pricing(v_product,v_list)
+     where variant_id=v_variant;
+    select rp.amount into v_resolved
+      from public.resolve_price(v_variant,v_list,null,now()) rp;
+    if v_status <> 'OK' or v_rule_price is distinct from v_resolved then
+      raise exception 'Rule price does not match resolve_price: %, %, %',v_status,v_rule_price,v_resolved;
+    end if;
+
+    -- A manual price must not suppress the independently calculated rule price.
+    insert into public.variant_prices(variant_id,price_list_id,currency_id,amount,valid_from)
+    values(v_variant,v_list,v_currency,987654.321,now())
+    returning id into v_manual_id;
+    if not exists (
+      select 1 from public.get_product_rule_pricing(v_product,v_list)
+       where variant_id=v_variant and rule_price is not null and rule_status='OK'
+    ) then
+      raise exception 'Manual price suppressed the rule-price preview';
+    end if;
+    delete from public.variant_prices where id=v_manual_id;
+  end if;
+
+  -- The function must preserve an explicit no-rule result for a product whose
+  -- variants are not covered by an active rule for the selected list.
+  select v.product_id, pl.id
+    into v_product, v_list
+    from public.product_variants v
+    cross join public.price_lists pl
+   where pl.is_active
+     and not exists (
+       select 1 from public.get_product_applicable_rules(v.product_id,pl.id)
+     )
+   order by v.product_id, pl.id limit 1;
+  if v_product is not null and exists (
+    select 1 from public.get_product_rule_pricing(v_product,v_list)
+     where rule_status <> 'NO_RULE'
+  ) then
+    raise exception 'Product without applicable rules did not return NO_RULE';
+  end if;
+
+  -- The winner must be rank 1 and the only row marked winning.
+  select r.product_id, pl.id into v_product, v_list
+    from public.price_rules r
+    join public.price_lists pl on pl.is_active
+      and (r.price_list_id is null or r.price_list_id=pl.id)
+   where r.is_active
+   order by r.product_id, pl.id limit 1;
+  if v_product is not null and exists (
+    select 1 from public.get_product_applicable_rules(v_product,v_list)
+     where (rank=1) is distinct from is_winning
+  ) then
+    raise exception 'Rule rank/is_winning mismatch';
+  end if;
+end
+$test$;
+
+-- Unprivileged callers must be rejected at the RPC boundary.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $permission_test$
+declare
+  v_product bigint;
+  v_list bigint;
+  v_denied boolean := false;
+begin
+  select p.id, pl.id into v_product, v_list
+    from public.products p cross join public.price_lists pl
+   where pl.is_active limit 1;
+  begin
+    perform * from public.get_product_rule_pricing(v_product,v_list);
+  exception
+    when sqlstate 'ERP16' then v_denied := true;
+    when insufficient_privilege then v_denied := true;
+  end;
+  if not v_denied then
+    raise exception 'Unauthorised user was allowed to read rule pricing';
+  end if;
+end
+$permission_test$;
+reset role;
+
+rollback;
