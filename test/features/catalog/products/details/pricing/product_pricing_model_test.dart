@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_model.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 
 void main() {
   group('ProductVariantPricingModel', () {
