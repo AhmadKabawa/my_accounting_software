@@ -39,6 +39,17 @@ void main() {
         sizeName: 'M',
       ),
     ];
+    section.entries = const [
+      ProductBarcodeEntry(
+        id: 71,
+        variantId: 5,
+        barcode: '1234567890128',
+        barcodeType: 'EAN13',
+        source: 'factory',
+        isPrimary: true,
+        isActive: true,
+      ),
+    ];
     final controllers = <int, TextEditingController>{};
     TextEditingController controllerFor(int id) =>
         controllers.putIfAbsent(id, TextEditingController.new);
@@ -82,6 +93,7 @@ void main() {
 
     expect(find.byType(BarcodeMatrixPanel), findsNothing);
     expect(find.byType(BarcodeVariantCard), findsNWidgets(2));
+    expect(find.text('1234567890128'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
