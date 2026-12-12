@@ -98,12 +98,12 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
   Future<void> _submit() async {
     final copies = int.tryParse(_copies.text.trim());
     if (_productName.isEmpty || copies == null || copies < 1 || copies > 50) {
-      setState(() => _error = 'Enter a product name and copies from 1 to 50.');
+      setState(() => _error = widget.invalidCopiesLabel);
       return;
     }
     final cards = _cards;
     if (cards.isEmpty || cards.length * copies > 500) {
-      setState(() => _error = 'Select at least one priced variant; total cards cannot exceed 500.');
+      setState(() => _error = widget.noEligibleVariantsLabel);
       return;
     }
     Navigator.of(context).pop(PriceCardsRequest(
