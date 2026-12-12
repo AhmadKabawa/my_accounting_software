@@ -129,7 +129,9 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
         icon: AppIcons.info,
         titleKey: ProductAttributesKeys.attributesTitle,
         descriptionKey: ProductAttributesKeys.attributesDescription,
-        action: _availableAttributePicker(context),
+        action: _section.availableAttributes.isEmpty
+            ? null
+            : _availableAttributePicker(context),
         compact: true,
       );
     }
