@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -90,6 +91,9 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
 
   @override
   Widget build(BuildContext context) {
+    if (_header.state.loading) {
+      return const AppSkeleton.tableRow(columns: 2);
+    }
     if (_header.state.productTypeId <= 0) {
       return const AppEmptyState(
         icon: AppIcons.info,
