@@ -122,7 +122,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   final ProductBarcodesRepository _repository;
   final bool _canManage;
 
-  static int? _firstWithoutPrimary(ProductBarcodesSection section) {
+  String? get currentVariantSku {\n    final id = state.currentVariantId;\n    if (id == null) return null;\n    for (final variant in _section.variants) {\n      if (variant.id == id) return variant.sku;\n    }\n    return null;\n  }\n\n  static int? _firstWithoutPrimary(ProductBarcodesSection section) {
     for (final variant in section.activeVariants) {
       if (section.primaryOf(variant.id) == null) return variant.id;
     }
