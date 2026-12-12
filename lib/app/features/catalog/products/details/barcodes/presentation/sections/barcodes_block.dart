@@ -62,7 +62,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           ),
         )
         as ProductBarcodesSection;
-    _scanCubit = sl<BarcodeScanCubit>(\n      param1: _section!,\n      param2: scope.canManage && !scope.readOnly,\n    );
+    _scanCubit = sl<BarcodeScanCubit>(
+      param1: _section!,
+      param2: scope.canManage && !scope.readOnly,
+    );
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
     unawaited(_section!.load());
