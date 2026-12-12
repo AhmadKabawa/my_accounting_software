@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
@@ -82,6 +83,15 @@ class ProductPricingVariantsSection extends StatelessWidget {
   ) => BulkActionBar(
     selectedCount: state.selectedVariantIds.length,
     onClear: cubit.clearSelection,
+    clearLabelKey: ProductPricingKeys.deselect,
+    pageSelectionState: state.selectedVariantIds.isEmpty
+        ? PageSelectionState.none
+        : state.selectedVariantIds.length >= rows.length
+            ? PageSelectionState.all
+            : PageSelectionState.partial,
+    onSelectPage: (select) => cubit.setSelectedVariantIds(
+      select ? rows.map((row) => row.variantId).toSet() : <int>{},
+    ),
     actions: [
       BulkAction(
         labelKey: ProductPricingKeys.setSelectedPrice,
