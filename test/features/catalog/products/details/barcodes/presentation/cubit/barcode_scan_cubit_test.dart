@@ -224,8 +224,13 @@ void main() {
     cubit.setMode(BarcodeScanMode.add);
     cubit.skip();
 
-    expect(cubit.state.currentVariantId, 1);
+    expect(cubit.state.currentVariantId, 2);
     expect(section.isDirty, isFalse);
+    await cubit.submit(_event('4006381333931'));
+    expect(section.primaryOf(2)?.barcode, '4006381333931');
+    expect(section.primaryOf(1), isNull);
+    expect(cubit.state.currentVariantId, isNull);
+    expect(cubit.state.outcome, isA<BarcodeScanSessionDone>());
     await cubit.close();
     section.dispose();
   });
