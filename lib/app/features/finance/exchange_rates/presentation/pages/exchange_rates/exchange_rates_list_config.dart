@@ -35,10 +35,11 @@ import 'package:accounting_software/app/features/finance/exchange_rates/presenta
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/widgets/latest_rates_summary.dart';
 import 'package:accounting_software/app/features/finance/shared/currency_options_cubit.dart';
+import 'package:accounting_software/app/features/finance/shared/presentation/currency_picker_field.dart';
 
 const _labels=CrudLabels(edit:ExchangeRatesKeys.add);
 CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,ExchangeRatesListEffect> get exchangeRatesListConfig=>CrudListConfig(
- screenId:'finance.exchangeRates',titleKey:ExchangeRatesKeys.title,manageAccess:Permission.anyOf([Permissions.fxRates.manage,Permissions.fxRates.manual]),searchHintKey:ExchangeRatesKeys.search,addLabelKey:ExchangeRatesKeys.add,createCubit:()=>sl<ExchangeRatesListCubit>(),rowId:(r)=>r.id,itemLabel:(r)=>'${r.fromCurrencyId}→${r.toCurrencyId}',
+ screenId:'finance.exchangeRates',titleKey:ExchangeRatesKeys.title,manageAccess:Permission.anyOf([Permissions.fxRates.manage,Permissions.fxRates.manual]),searchHintKey:ExchangeRatesKeys.search,addLabelKey:ExchangeRatesKeys.add,createCubit:()=>sl<ExchangeRatesListCubit>(),rowId:(r)=>r.id,itemLabel:(r)=>'${sl<CurrencyOptionsCubit>().state.byId(r.fromCurrencyId)?.code??r.fromCurrencyId}→${sl<CurrencyOptionsCubit>().state.byId(r.toCurrencyId)?.code??r.toCurrencyId}',
  sort:CrudSortConfig<ExchangeRateListQuery,ExchangeRatesListCubit>(
   options:const [FilterBarSortOption(key:'rateDate',label:ExchangeRatesKeys.date),FilterBarSortOption(key:'rate',label:ExchangeRatesKeys.rate)],
   current:(q)=>[FilterBarSort(q.sortField.name,q.sortAscending)],tableKey:(q)=>q.sortField.name,tableAscending:(q)=>q.sortAscending,
@@ -46,15 +47,12 @@ CrudListConfig<ExchangeRate,ExchangeRateListQuery,ExchangeRatesListCubit,Exchang
   applyTable:(c,s)=>c.setSort(_sortField(s.key),s.ascending),
  ),
  filterControls:(slot)=>[
-  BlocBuilder<CurrencyOptionsCubit,CurrencyOptionsState>(builder:(context,state)=>Column(children:[
-   CoreEntityPickerField<int>(label:ExchangeRatesKeys.from.tr(context:context),options:[for(final c in state.options)AppEntityOption(value:c.id,label:'${c.code} — ${c.name}')],selected:slot.state.query.fromCurrencyId==null?const []:[slot.state.query.fromCurrencyId!],isLoading:state.loading,loadError:state.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),onChanged:(v)=>slot.cubit.setFrom(v.isEmpty?null:v.first)),
-   CoreEntityPickerField<int>(label:ExchangeRatesKeys.to.tr(context:context),options:[for(final c in state.options)AppEntityOption(value:c.id,label:'${c.code} — ${c.name}')],selected:slot.state.query.toCurrencyId==null?const []:[slot.state.query.toCurrencyId!],isLoading:state.loading,loadError:state.error==null?null:ExchangeRatesKeys.currenciesLoadError.tr(context:context),onRetry:()=>context.read<CurrencyOptionsCubit>().load(),onChanged:(v)=>slot.cubit.setTo(v.isEmpty?null:v.first)),
-  ])),
+  CurrencyPickerField(labelKey:ExchangeRatesKeys.from,value:slot.state.query.fromCurrencyId,onChanged:slot.cubit.setFrom),
+  CurrencyPickerField(labelKey:ExchangeRatesKeys.to,value:slot.state.query.toCurrencyId,onChanged:slot.cubit.setTo),
   SearchableDropdown<ExchangeRateSourceFilter>(options:const [ExchangeRateSourceFilter.manual,ExchangeRateSourceFilter.system,ExchangeRateSourceFilter.bank,ExchangeRateSourceFilter.market],labelKey:ExchangeRatesKeys.source,optionLabel:(v)=>_sourceLabel(v).tr(context:slot.context),value:slot.state.query.source==ExchangeRateSourceFilter.all?null:slot.state.query.source,allOptionLabel:ExchangeRatesKeys.allSources,mode:SearchableDropdownMode.panel,onChanged:(v)=>slot.cubit.setSource(v??ExchangeRateSourceFilter.all)),
   SearchableDropdown<ExchangeRateApprovalFilter>(options:const [ExchangeRateApprovalFilter.approved,ExchangeRateApprovalFilter.pending],labelKey:ExchangeRatesKeys.approved,optionLabel:(v)=>(v==ExchangeRateApprovalFilter.approved?ExchangeRatesKeys.approved:ExchangeRatesKeys.pending).tr(context:slot.context),value:slot.state.query.approval==ExchangeRateApprovalFilter.all?null:slot.state.query.approval,allOptionLabel:ExchangeRatesKeys.allApproval,mode:SearchableDropdownMode.panel,onChanged:(v)=>slot.cubit.setApproval(v??ExchangeRateApprovalFilter.all)),
   AppDatePickerField(label:ExchangeRatesKeys.dateFrom,value:slot.state.query.dateFrom,onChanged:slot.cubit.setDateFrom,clearable:true),
-  AppDatePickerField(label:ExchangeRatesKeys.dateTo,value:slot.state.query.dateTo,onChanged:slot.cubit.setDateTo,clearable:true),
-  if(_dateRangeError(slot)!=null)AppText.raw(_dateRangeError(slot)!),
+  AppDatePickerField(label:ExchangeRatesKeys.dateTo,value:slot.state.query.dateTo,onChanged:slot.cubit.setDateTo,clearable:true,errorText:_dateRangeError(slot)),
  ],
  activeFilters:(slot)=>[
   if(slot.state.query.search.isNotEmpty)FilterBarFilter(id:FilterBar.searchFilterId,label:ExchangeRatesKeys.search,value:slot.state.query.search,onRemove:()=>slot.cubit.searchChanged('')),
