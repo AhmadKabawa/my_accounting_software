@@ -8,7 +8,7 @@
 
 | المجال | الاختبارات الموجودة | ما تغطيه |
 |---|---|---|
-| Access | `access_snapshot_test` و`access_remote_data_source_test` و`access_cubit_test` و`permission_gate_test` و`permission_test` | طلب RPC المصادق عليه وتحليل عقد `get_my_access`، تجاهل الأكواد غير المعروفة، البريد null، رفض الحقول المشوهة، حالات التحميل/الفشل/النجاح، retry، clear، تبديل الفرع، حجب Shell، fail-closed و`Permission.covers` |
+| Access | `access_snapshot_test` و`access_remote_data_source_test` و`access_cubit_test` و`permission_gate_test` و`permission_test` | طلب RPC المصادق عليه وتحليل عقد `get_my_access`، تجاهل الأكواد غير المعروفة، البريد null، رفض الحقول المشوهة، حالات التحميل/الفشل/النجاح، retry، clear، تبديل الفرع، حجب Shell، fail-closed و`Permission.covers` بما فيها `Permission.anyOf` |
 | DI | `di_singletons_test` | أن `TokenManager` Singleton، وأن `StorageImageUploader` مسجّل في Core DI |
 | Quick Create contract | `test/core/foundation/quick_create/quick_create_launcher_test.dart` | العقد يعيد معرّف الإنشاء ويمرر نوع المرجع دون اعتماد على Feature |
 | Error | `failure_translator_test` | ترجمة `Failure` مرة واحدة فقط |

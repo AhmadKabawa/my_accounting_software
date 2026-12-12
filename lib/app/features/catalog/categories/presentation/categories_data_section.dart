@@ -190,13 +190,14 @@ Widget buildCategoriesDataSection(
               ),
             ],
             labels: categoriesCrudLabels,
-            extraRowActions: (actionContext, node) =>
-                buildCategoryExtraRowActions(
+            extraRowActions: (actionContext, node) => !canManage
+                ? const []
+                : buildCategoryExtraRowActions(
                   context: actionContext,
                   node: node,
                   tree: data.cubit.tree,
                   onSaved: () {
-                    flows?.onSaved(data.cubit, isNew: true);
+                    flows.onSaved(data.cubit, isNew: true);
                   },
                   onToggleStatus: () {
                     if (node.category.isActive) {
@@ -207,7 +208,7 @@ Widget buildCategoriesDataSection(
                         cubit: data.cubit,
                       );
                     } else {
-                      flows?.toggleStatus(actionContext, node);
+                      flows.toggleStatus(actionContext, node);
                     }
                   },
                   onReorder: () {

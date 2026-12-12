@@ -30,9 +30,23 @@ extension type const Permission(String value) {
   /// كل إجراءات وحدة معينة: `module.*`
   Permission.module(String module) : this('$module.*');
 
+  /// Builds a requirement satisfied by any one of [permissions].
+  static Permission anyOf(Iterable<Permission> permissions) =>
+      Permission(permissions.map((permission) => permission.value).join('|'));
+
   /// هل هذه الصلاحية الممنوحة تغطي الصلاحية المطلوبة [required]؟
   bool covers(Permission required) {
     if (value == '*' || value == required.value) return true;
+    if (required.value.contains('|')) {
+      return required.value
+          .split('|')
+          .any((candidate) => covers(Permission(candidate)));
+    }
+    if (value.contains('|')) {
+      return value
+          .split('|')
+          .any((candidate) => Permission(candidate).covers(required));
+    }
     if (!value.endsWith('.*')) return false;
     // `sales.*` → البادئة `sales.`
     return required.value.startsWith(value.substring(0, value.length - 1));

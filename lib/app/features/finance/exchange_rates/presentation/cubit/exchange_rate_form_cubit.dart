@@ -8,7 +8,7 @@ import 'package:accounting_software/app/features/finance/exchange_rates/domain/u
 import 'package:accounting_software/app/features/finance/exchange_rates/presentation/localization/exchange_rates_keys.dart';
 enum ExchangeRateFormStatus { idle,saving }
 sealed class ExchangeRateFormEffect { const ExchangeRateFormEffect(); }
-class ExchangeRateSavedEffect extends ExchangeRateFormEffect { const ExchangeRateSavedEffect(); }
+class ExchangeRateSavedEffect extends ExchangeRateFormEffect { const ExchangeRateSavedEffect(this.id); final int id; }
 class ExchangeRateSaveFailedEffect extends ExchangeRateFormEffect { const ExchangeRateSaveFailedEffect(this.messageKey,{this.fieldErrors=const {}});final AppKey messageKey;final Map<String,AppKey> fieldErrors; }
 class ExchangeRateFormCubit extends BaseCubit<ExchangeRateFormStatus,ExchangeRateFormEffect> {
  ExchangeRateFormCubit({required CreateExchangeRateUseCase createRate,required FlashMessages flashMessages}):_create=createRate,_flash=flashMessages,super(ExchangeRateFormStatus.idle);
@@ -16,7 +16,7 @@ class ExchangeRateFormCubit extends BaseCubit<ExchangeRateFormStatus,ExchangeRat
  Future<void> save(ExchangeRateDraft draft) async {
   if(state==ExchangeRateFormStatus.saving||isClosed)return;emit(ExchangeRateFormStatus.saving);
   final r=await _create(draft);if(isClosed)return;
-  r.fold((f){final fields=f is ExchangeRateFieldFailure?f.fieldErrors:<String,AppKey>{};emitEffect(ExchangeRateSaveFailedEffect(f.messageKey,fieldErrors:fields));},(_){emitEffect(const ExchangeRateSavedEffect());_flash.post(ExchangeRatesKeys.saved,MessageType.success);});
+  r.fold((f){final fields=f is ExchangeRateFieldFailure?f.fieldErrors:<String,AppKey>{};emitEffect(ExchangeRateSaveFailedEffect(f.messageKey,fieldErrors:fields));},(rate){emitEffect(ExchangeRateSavedEffect(rate.id));_flash.post(ExchangeRatesKeys.saved,MessageType.success);});
   if(!isClosed)emit(ExchangeRateFormStatus.idle);
  }
 }

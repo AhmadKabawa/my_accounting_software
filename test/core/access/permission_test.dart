@@ -26,6 +26,26 @@ void main() {
       expect(Permission.all.covers(Permissions.journal.post), isTrue);
     });
 
+    test('anyOf is covered by either matching permission', () {
+      final requirement = Permission.anyOf([
+        Permissions.fxRates.manage,
+        Permissions.fxRates.manual,
+      ]);
+      expect(Permissions.fxRates.manage.covers(requirement), isTrue);
+      expect(Permissions.fxRates.manual.covers(requirement), isTrue);
+      expect(const Permission('fx.rate.view').covers(requirement), isFalse);
+    });
+
+    test('anyOf can be granted as a combined permission requirement', () {
+      final combined = Permission.anyOf([
+        Permissions.fxRates.manage,
+        Permissions.fxRates.manual,
+      ]);
+      expect(combined.covers(Permissions.fxRates.manage), isTrue);
+      expect(combined.covers(Permissions.fxRates.manual), isTrue);
+      expect(combined.covers(const Permission('fx.rate.view')), isFalse);
+    });
+
     test('of() builds module.action', () {
       expect(Permission.of('sales', PermissionAction.post).value, 'sales.post');
     });
