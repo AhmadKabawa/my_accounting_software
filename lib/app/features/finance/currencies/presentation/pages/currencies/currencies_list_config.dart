@@ -46,7 +46,7 @@ CrudListConfig<Currency,CurrencyListQuery,CurrenciesListCubit,CurrenciesListEffe
  ],
  breadcrumb:(context)=>AppBreadcrumb(items:[AppBreadcrumbItem(label:FinanceKeys.title,onTap:()=>context.go('/finance/currencies')),const AppBreadcrumbItem(label:CurrenciesKeys.title)]),
  capabilities:const CrudCapabilities(duplicate:false,bulkSelection:false),viewModes:const [AppViewMode.table,AppViewMode.cards],
- flows:CrudFlowsConfig<Currency,CurrenciesListCubit>(showEditor:(context,{item,duplicate=false})=>showCurrencyEditor(context,currency:item),onSaved:(c,{required isNew})=>c.onSaved(isNew:isNew),itemLabel:(c)=>c.name,labels:_labels,activate:(c,item)=>c.activate(item),deactivate:(c,item)=>c.deactivate(item),isActive:(c)=>c.isActive),
+ flows:CrudFlowsConfig<Currency,CurrenciesListCubit>(showEditor:(context,{item,duplicate=false}) async {final id=await showCurrencyEditor(context,currency:item);return id!=null;},onSaved:(c,{required isNew})=>c.onSaved(isNew:isNew),itemLabel:(c)=>c.name,labels:_labels,activate:(c,item)=>c.activate(item),deactivate:(c,item)=>c.deactivate(item),isActive:(c)=>c.isActive),
  dataSection:(data)=>CrudDataSection<Currency,CurrencyListQuery,CurrenciesListCubit>(
   data:data,labels:_labels,icon:AppIcons.cash,emptyTitleKey:CurrenciesKeys.empty,emptyDescriptionKey:CurrenciesKeys.emptyDescription,noResultsTitleKey:CurrenciesKeys.noResults,noResultsDescriptionKey:CurrenciesKeys.noResultsDescription,
   columns:[
