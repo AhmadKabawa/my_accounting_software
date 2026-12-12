@@ -8,6 +8,7 @@ class AttributeDefinition {
     required this.optionSetId,
     this.unitId,
     this.unitLabel,
+    this.isTypeLinked = true,
   });
 
   final int id;
@@ -18,6 +19,7 @@ class AttributeDefinition {
   final int? optionSetId;
   final int? unitId;
   final String? unitLabel;
+  final bool isTypeLinked;
 }
 
 class AttributeOption {
@@ -81,6 +83,7 @@ class ProductAttributesData {
     required this.attributeOptions,
     required this.optionSets,
     required this.optionValues,
+    this.availableAttributes = const [],
   });
 
   final List<AttributeDefinition> definitions;
@@ -88,4 +91,5 @@ class ProductAttributesData {
   final Map<int, List<AttributeOption>> attributeOptions;
   final List<ProductOptionSetDefinition> optionSets;
   final List<ProductOptionValue> optionValues;
+  final List<AttributeDefinition> availableAttributes;
 }
