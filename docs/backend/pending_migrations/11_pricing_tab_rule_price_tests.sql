@@ -18,6 +18,7 @@ declare
   v_has_scope_order boolean;
   v_has_permission_guard boolean;
   v_has_stock_mask boolean;
+  v_no_cost_tested boolean := false;
 begin
   if to_regprocedure('public.get_product_rule_pricing(bigint,bigint)') is null
      or to_regprocedure('public.get_product_applicable_rules(bigint,bigint)') is null then
@@ -162,9 +163,13 @@ begin
       select rule_status into v_status
         from public.get_product_rule_pricing(v_product,v_list)
        where variant_id=v_variant;
-      if v_status = 'NO_COST' then exit; end if;
+      if v_status = 'NO_COST' then v_no_cost_tested := true; exit; end if;
     end if;
   end loop;
+
+  if not v_no_cost_tested then
+    raise exception 'NO_COST fixture was not found for the rule-price status test';
+  end if;
 
   -- Verify deterministic rank order and exactly one winner when candidates exist.
   select r.product_id, pl.id into v_product, v_list
@@ -184,6 +189,39 @@ begin
        where a.rank > 1 and a.is_winning
     ) then
       raise exception 'A non-first applicable rule is marked as winning';
+    end if;
+  end if;
+
+
+  -- NO_RATE: revoke the approved rate for a costed non-base currency fixture.
+  select pr.product_id, pl.id, pl.currency_id, v.id
+    into v_product, v_list, v_currency, v_variant
+    from public.price_rules pr
+    join public.price_lists pl on pl.is_active and pl.currency_id <> v_base
+      and (pr.price_list_id is null or pr.price_list_id=pl.id)
+    join public.product_variants v on v.product_id=pr.product_id
+    join public.variant_costs vc on vc.variant_id=v.id
+   where pr.is_active and pr.product_id is not null
+     and pr.calculation_method in ('markup','margin')
+     and (case when pr.cost_basis='average' then vc.average_cost else vc.last_purchase_cost end) is not null
+     and not exists (
+       select 1 from public.variant_prices vp
+        where vp.variant_id=v.id and vp.price_list_id=pl.id
+          and (vp.valid_from is null or vp.valid_from<=now())
+          and (vp.valid_to is null or vp.valid_to>now())
+     )
+   order by pr.id, pl.id, v.id limit 1;
+  if v_variant is not null then
+    update public.exchange_rates
+       set is_approved=false
+     where is_approved
+       and ((from_currency_id=v_currency and to_currency_id=v_base)
+         or (from_currency_id=v_base and to_currency_id=v_currency));
+    select rule_status into v_status
+      from public.get_product_rule_pricing(v_product,v_list)
+     where variant_id=v_variant;
+    if v_status <> 'NO_RATE' then
+      raise exception 'Missing exchange rate did not return NO_RATE (got %)',v_status;
     end if;
   end if;
 
