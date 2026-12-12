@@ -148,7 +148,7 @@ enum ProductPricingKeys implements AppKey {
   marketCostPreviewTitle(ar: 'معاينة أثر تكلفة السوق', en: 'Preview market cost impact'),
   marketCostPreviewImpact(ar: 'سيُضاف سجل لـ {count} متغيراً. الأسعار اليدوية لا تتغير، وقواعد المتوسط لا تتأثر. المعاينة التقديرية لأسعار القواعد:\n{impact}', en: 'A market-cost record will be added for {count} variants. Manual prices remain unchanged and average rules are unaffected. Estimated rule-price impact:\n{impact}'),
   marketCostPreviewUnavailable(ar: 'لا يمكن حساب معاينة رقمية لهذا المتغير بسبب نقص بيانات القاعدة أو سعر الصرف.', en: 'A numeric preview is unavailable for this variant because rule or exchange-rate data is missing.'),
-  marketCostManualUnchanged(ar: 'السعر اليدوي — لن يتغير', en: 'Manual price — unchanged'),
+  marketCostNoRule(ar: 'لا توجد قاعدة تسعير منطبقة على هذا المتغير.', en: 'No pricing rule applies to this variant.'),\n  marketCostManualUnchanged(ar: 'السعر اليدوي — لن يتغير', en: 'Manual price — unchanged'),
   marketCostAverageUnchanged(ar: 'قاعدة المتوسط — لن تتغير', en: 'Average-cost rule — unchanged'),
   marketCostPreview(ar: 'سيُضاف سجل لـ {count} متغيراً. الأسعار اليدوية لن تتغير، وقواعد المتوسط لا تتأثر؛ قواعد آخر شراء ستعيد التقييم بعد الحفظ.', en: 'A market-cost record will be added for {count} variants. Manual prices remain unchanged and average rules are unaffected; last-purchase rules will recalculate after saving.'),
   marketCostSaved(ar: 'تمت إضافة تكلفة السوق دون تعديل التكلفة المحاسبية.', en: 'Market cost was added without changing accounting cost.'),

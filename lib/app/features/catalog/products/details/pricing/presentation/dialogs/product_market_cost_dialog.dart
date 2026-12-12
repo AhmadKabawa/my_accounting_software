@@ -85,8 +85,16 @@ class ProductMarketCostDialog {
         lines.add('$label: ${ProductPricingKeys.marketCostManualUnchanged.tr(context: context)}');
         continue;
       }
+      if (state.rulePricingUnavailable) {
+        lines.add('$label: ${ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context)}');
+        continue;
+      }
       final ruleRows = state.rulePrices.where((row) => row.variantId == id);
-      if (ruleRows.isEmpty || ruleRows.first.ruleCostBasis == 'average') {
+      if (ruleRows.isEmpty) {
+        lines.add('$label: ${ProductPricingKeys.marketCostNoRule.tr(context: context)}');
+        continue;
+      }
+      if (ruleRows.first.ruleCostBasis == 'average') {
         lines.add('$label: ${ProductPricingKeys.marketCostAverageUnchanged.tr(context: context)}');
         continue;
       }

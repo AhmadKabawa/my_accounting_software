@@ -75,17 +75,15 @@ class ProductMarketCostSection extends StatelessWidget {
           ),
         for (final row in state.variants) ...[
           AppText.raw('${row.colorName ?? ''} · ${row.sizeName ?? ''} · ${row.sku}'),
-          if (costs[row.variantId]?.inputAmount != null)
+          if (costs[row.variantId]?.inputAmount != null) ...[
             AppText.raw(ProductPricingKeys.marketCostCurrent.tr(context: context,namedArgs: {
               'amount': '${costs[row.variantId]!.inputAmount} (${state.currenciesById[costs[row.variantId]!.inputCurrencyId]?.code ?? ''})',
               'date': costs[row.variantId]!.createdAt ?? '',
-            }))
-            ...[
-              AppText.raw(ProductPricingKeys.marketCostBase.tr(context: context, namedArgs: {
-                'amount': costs[row.variantId]!.baseCost ?? '',
-              })),
-            ]
-          else
+            })),
+            AppText.raw(ProductPricingKeys.marketCostBase.tr(context: context, namedArgs: {
+              'amount': costs[row.variantId]!.baseCost ?? '',
+            })),
+          ] else
             const AppText(ProductPricingKeys.notAvailable),
           if (rules[row.variantId]?.ruleCostBasis != null)
             AppText.raw(ProductPricingKeys.marketCostBasis.tr(context: context, namedArgs: {
