@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -16,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/products/details/attrib
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_option_set_editor.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/sections/product_attribute_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/shared/presentation/widgets/catalog_entity_picker_field.dart';
 import 'package:accounting_software/app/features/catalog/products/presentation/product_details_header_access.dart';
 
 class TypeAttributesBlock extends StatefulWidget {
@@ -87,6 +89,14 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
 
   @override
   Widget build(BuildContext context) {
+    if (_header.state.productTypeId <= 0) {
+      return const AppEmptyState(
+        icon: AppIcons.info,
+        titleKey: ProductAttributesKeys.attributesTitle,
+        descriptionKey: ProductAttributesKeys.chooseProductTypeFirst,
+        compact: true,
+      );
+    }
     if (_section.loading) return const AppSkeleton.tableRow(columns: 2);
     if (_section.failed) {
       return Column(
@@ -109,7 +119,9 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
         ],
       );
     }
-    if (_section.definitions.isEmpty && _section.optionSets.isEmpty) {
+    if (_section.definitions.isEmpty &&
+        _section.optionSets.isEmpty &&
+        _section.availableAttributes.isEmpty) {
       return const AppEmptyState(
         icon: AppIcons.info,
         titleKey: ProductAttributesKeys.attributesTitle,
@@ -117,18 +129,107 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
         compact: true,
       );
     }
+    final typeAttributes = _section.definitions
+        .where((definition) => definition.isTypeLinked)
+        .toList(growable: false);
+    final extraAttributes = _section.definitions
+        .where((definition) => !definition.isTypeLinked)
+        .toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final definition in _section.definitions) ...[
+        if (_section.availableAttributes.isNotEmpty)
+          CatalogEntityPickerField<int>(
+            options: [
+              for (final definition in _section.availableAttributes)
+                AppEntityOption<int>(
+                  value: definition.id,
+                  label: definition.name,
+                  code: definition.code,
+                ),
+            ],
+            selected: const [],
+            label: ProductAttributesKeys.addAttribute.tr(context: context),
+            enabled: !widget.scope.readOnly,
+            readOnly: widget.scope.readOnly,
+            onChanged: (ids) {
+              if (ids.isEmpty) return;
+              final id = ids.first;
+              _section.addExtra(id);
+              _controllers.putIfAbsent(id, TextEditingController.new);
+              _focusNodes.putIfAbsent(id, FocusNode.new);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _focusNodes[id]?.requestFocus();
+              });
+            },
+          ),
+        if (typeAttributes.isNotEmpty) ...[
+          AppText(
+            ProductAttributesKeys.typeAttributesGroup,
+            type: AppTextType.titleSmall,
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
+        for (final definition in typeAttributes) ...[
           KeyedSubtree(
             key: widget.scope.navigationTargetKey('attribute:${definition.id}'),
-            child: ProductAttributeField(
-              section: _section,
-              definition: definition,
-              controller: _controller(definition),
-              focusNode: _focusNodes[definition.id],
-              readOnly: widget.scope.readOnly,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (definition.isRequired)
+                  const AppIcon(AppIcons.lock),
+                Expanded(
+                  child: ProductAttributeField(
+                    section: _section,
+                    definition: definition,
+                    controller: _controller(definition),
+                    focusNode: _focusNodes[definition.id],
+                    readOnly: widget.scope.readOnly,
+                  ),
+                ),
+                if (!definition.isRequired)
+                  AppButton(
+                    ProductAttributesKeys.removeAttribute,
+                    variant: AppButtonVariant.text,
+                    onPressed: widget.scope.readOnly
+                        ? null
+                        : () => _section.removeAttribute(definition.id),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(height: context.ui.spacing.md),
+        ],
+        if (extraAttributes.isNotEmpty) ...[
+          AppText(
+            ProductAttributesKeys.extraAttributesGroup,
+            type: AppTextType.titleSmall,
+          ),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
+        for (final definition in extraAttributes) ...[
+          KeyedSubtree(
+            key: widget.scope.navigationTargetKey('attribute:${definition.id}'),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: ProductAttributeField(
+                    section: _section,
+                    definition: definition,
+                    controller: _controller(definition),
+                    focusNode: _focusNodes[definition.id],
+                    readOnly: widget.scope.readOnly,
+                  ),
+                ),
+                AppButton(
+                  ProductAttributesKeys.removeAttribute,
+                  variant: AppButtonVariant.text,
+                  onPressed: widget.scope.readOnly
+                      ? null
+                      : () => _section.removeAttribute(definition.id),
+                ),
+              ],
             ),
           ),
           SizedBox(height: context.ui.spacing.md),
