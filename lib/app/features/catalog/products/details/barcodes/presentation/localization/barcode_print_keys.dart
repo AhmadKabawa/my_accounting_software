@@ -4,6 +4,7 @@ enum BarcodePrintKeys implements AppKey {
   title(ar: 'طباعة ملصقات الباركود', en: 'Print barcode labels'),
   selectVariants(ar: 'اختر المتغيرات', en: 'Select variants'),
   copies(ar: 'عدد النسخ لكل ملصق', en: 'Copies per label'),
+  copiesRequired(ar: 'أدخل عدد النسخ.', en: 'Enter the number of copies.'),
   totalLabels(ar: 'إجمالي الملصقات: {count}', en: 'Total labels: {count}'),
   overLimit(
     ar: 'تجاوزت حدود الطباعة. الحد الأقصى 50 نسخة لكل ملصق و500 ملصق إجمالاً.',
