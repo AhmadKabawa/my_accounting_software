@@ -11,6 +11,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_scan_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -36,7 +37,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     'ITF14',
   ];
 
-  ProductBarcodesSection? _section;
+  ProductBarcodesSection? _section;\n  BarcodeScanCubit? _scanCubit;
   final Map<int, TextEditingController> _factoryControllers = {};
   final Map<int, String> _manualBarcodeTypes = {};
   final Map<int, AppKey> _errorsByVariant = {};
@@ -61,7 +62,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           ),
         )
         as ProductBarcodesSection;
-    _section!.addListener(_onBarcodeSectionChanged);
+    _scanCubit = sl<BarcodeScanCubit>(param1: _section!, param2: scope.canManage && !scope.readOnly);\n    _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
     unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
@@ -200,7 +201,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         final scope = widget.scope!;
         return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
-            section: section,
+            section: section,\n            scanCubit: _scanCubit,\n            scanService: sl(),
             readOnly: scope.readOnly || !scope.canManage,
             hasUnsavedVariants: _hasUnsavedVariantChanges ||
                 _variantsAreDirty(scope),
@@ -237,7 +238,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
   @override
   void dispose() {
-    _section?.markInvalidFactoryDraft(false);
+    _scanCubit?.close();\n    _section?.markInvalidFactoryDraft(false);
     _errorsByVariant.clear();
     _section?.removeListener(_onBarcodeSectionChanged);
     _eventsSubscription?.cancel();
