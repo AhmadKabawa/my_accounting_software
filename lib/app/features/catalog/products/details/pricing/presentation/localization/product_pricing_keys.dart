@@ -101,7 +101,17 @@ enum ProductPricingKeys implements AppKey {
   manualMatches(ar: 'يدوي مطابق', en: 'Manual matches'),
   ruleDifference(ar: 'الفرق: {difference}', en: 'Difference: {difference}'),
   costPreviewTitle(ar: 'تأكيد أثر تعديل التكلفة', en: 'Confirm cost change impact'),
-  noVariantsDescription(ar: 'أضف الألوان والمقاسات من تبويب المتغيرات أولاً.', en: 'Add colors and sizes from the Variants tab first.');
+  noVariantsDescription(ar: 'أضف الألوان والمقاسات من تبويب المتغيرات أولاً.', en: 'Add colors and sizes from the Variants tab first.'),
+  ruleCostBasisValue(ar: 'أساس التكلفة: {basis}', en: 'Cost basis: {basis}'),
+  baseCostValue(ar: 'التكلفة الأساسية: {amount}', en: 'Base cost: {amount}'),
+  costBasisLastPurchase(ar: 'آخر شراء', en: 'Last purchase'),
+  costBasisAverage(ar: 'المتوسط', en: 'Average'),
+  equationMarkup(ar: 'التكلفة × (1 + {percentage})', en: 'Cost × (1 + {percentage})'),
+  equationMargin(ar: 'التكلفة ÷ (1 − {percentage})', en: 'Cost ÷ (1 − {percentage})'),
+  missingPriceTitle(ar: 'بلا سعر', en: 'No price'),
+  missingCostTitle(ar: 'بلا تكلفة', en: 'No cost'),
+  belowCostTitle(ar: 'أقل من التكلفة', en: 'Below cost'),
+  ruleDetails(ar: 'تفاصيل القاعدة', en: 'Rule details');
 
   const ProductPricingKeys({required this.ar, required this.en});
   @override final String ar;
