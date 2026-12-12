@@ -125,7 +125,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
       );
     }
     if (_section.definitions.isEmpty && _section.optionSets.isEmpty) {
-      return const AppEmptyState(
+      return AppEmptyState(
         icon: AppIcons.info,
         titleKey: ProductAttributesKeys.attributesTitle,
         descriptionKey: ProductAttributesKeys.attributesDescription,
