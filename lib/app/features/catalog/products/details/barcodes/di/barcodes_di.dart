@@ -4,8 +4,10 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/datasources/product_barcodes_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/data/repositories/product_barcodes_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/di/barcode_scan_di.dart';
 
 void registerBarcodesDi() {
+  registerBarcodeScanDi();
   if (!sl.isRegistered<ProductBarcodesRemoteDataSource>()) {
     sl.registerLazySingleton<ProductBarcodesRemoteDataSource>(
       () => ProductBarcodesRemoteDataSourceImpl(sl<IApiClient>()),

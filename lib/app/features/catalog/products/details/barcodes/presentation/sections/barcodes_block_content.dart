@@ -12,11 +12,11 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_matrix_panel.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/localization/product_publish_keys.dart';
-
 class BarcodesBlockContent extends StatefulWidget {
   const BarcodesBlockContent({
     super.key,
     required this.section,
+    this.scanBarBuilder,
     required this.readOnly,
     required this.hasUnsavedVariants,
     required this.errorsByVariant,
@@ -35,8 +35,8 @@ class BarcodesBlockContent extends StatefulWidget {
     required this.advancedVariantId,
     required this.onAdvancedVariantChanged,
   });
-
   final ProductBarcodesSection section;
+  final Widget Function(ValueChanged<String> onFoundHere)? scanBarBuilder;
   final bool readOnly;
   final bool hasUnsavedVariants;
   final Map<int, AppKey> errorsByVariant;
@@ -54,27 +54,26 @@ class BarcodesBlockContent extends StatefulWidget {
   final VoidCallback onGenerateInternalForEmpty;
   final int? advancedVariantId;
   final ValueChanged<int> onAdvancedVariantChanged;
-
   @override
   State<BarcodesBlockContent> createState() => _BarcodesBlockContentState();
 }
-
 class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
   late final TextEditingController _searchController;
   bool _showMatrix = true;
-
+  void _showFoundBarcode(String barcode) {
+    _searchController.text = barcode;
+    setState(() => _showMatrix = false);
+  }
   @override
   void initState() {
     super.initState();
     _searchController = TextEditingController();
   }
-
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
-
   bool _matches(ProductBarcodeVariant variant, String query) {
     if (query.isEmpty) return true;
     final searchParts = <String>[
@@ -88,7 +87,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
       (part) => part.toLowerCase().contains(query),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final section = widget.section;
@@ -101,10 +99,11 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     final listVariants = section.variants
         .where((variant) => _matches(variant, query))
         .toList(growable: false);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.scanBarBuilder != null)
+          widget.scanBarBuilder!(_showFoundBarcode),
         if (widget.hasUnsavedVariants) ...[
           const InlineBanner(
             messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
@@ -236,5 +235,4 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
       ],
     );
   }
-
 }

@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
@@ -11,20 +10,18 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text/app_t
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/barcode_format.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_scan_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_scan_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcodes_block_content.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/widgets/product_details_placeholder.dart';
-
 class BarcodesBlock extends StatefulWidget {
   const BarcodesBlock({super.key, this.scope});
-
   final ProductDetailsScope? scope;
-
   @override
   State<BarcodesBlock> createState() => _BarcodesBlockState();
 }
-
 class _BarcodesBlockState extends State<BarcodesBlock> {
   static const _barcodeTypes = <String>[
     'EAN13',
@@ -35,8 +32,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     'CODE39',
     'ITF14',
   ];
-
   ProductBarcodesSection? _section;
+  BarcodeScanCubit? _scanCubit;
   final Map<int, TextEditingController> _factoryControllers = {};
   final Map<int, String> _manualBarcodeTypes = {};
   final Map<int, AppKey> _errorsByVariant = {};
@@ -45,7 +42,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   int? _advancedVariantId;
   StreamSubscription<ProductDetailsEvent>? _eventsSubscription;
   StreamSubscription<ProductPreviewSlice>? _previewSubscription;
-
   @override
   void initState() {
     super.initState();
@@ -61,6 +57,10 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
           ),
         )
         as ProductBarcodesSection;
+    _scanCubit = sl<BarcodeScanCubit>(
+      param1: _section!,
+      param2: scope.canManage && !scope.readOnly,
+    );
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
     unawaited(_section!.load());
@@ -75,14 +75,12 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _refreshUnsavedVariantChanges();
     });
   }
-
   void _onBarcodeSectionChanged() {
+    _scanCubit?.refreshInitialVariant();
     widget.scope?.events?.publish(const BarcodesChanged());
   }
-
   bool _variantsAreDirty(ProductDetailsScope scope) =>
       scope.registry.dirtyKeys.contains(ProductSectionKey.variants);
-
   void _refreshUnsavedVariantChanges() {
     final scope = widget.scope;
     if (scope == null || !mounted) return;
@@ -91,17 +89,14 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       setState(() => _hasUnsavedVariantChanges = dirty);
     }
   }
-
   TextEditingController _controllerFor(int variantId) =>
       _factoryControllers.putIfAbsent(variantId, TextEditingController.new);
-
   String _barcodeTypeFor(int variantId) {
     final manual = _manualBarcodeTypes[variantId];
     if (manual != null) return manual;
     final value = _controllerFor(variantId).text.trim();
     return value.isEmpty ? BarcodeFormat.ean13 : BarcodeFormat.detectType(value);
   }
-
   void _setVariantError(int variantId, AppKey? error) {
     if (error == null) {
       _errorsByVariant.remove(variantId);
@@ -112,7 +107,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _errorsByVariant.values.contains(ProductBarcodesKeys.invalidCheckDigit),
     );
   }
-
   void _onFactoryBarcodeChanged(int variantId, String value) {
     final normalized = value.trim();
     final type = _barcodeTypeFor(variantId);
@@ -124,7 +118,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       _setVariantError(variantId, error);
     });
   }
-
   void _addFactoryBarcode(int variantId) {
     final section = _section;
     if (section == null) return;
@@ -149,7 +142,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     ));
     if (added) _controllerFor(variantId).clear();
   }
-
   void _generateInternalBarcode(int variantId) {
     final added = _section?.requestInternalBarcode(variantId: variantId) ?? false;
     setState(() => _setVariantError(
@@ -157,7 +149,6 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
       added ? null : ProductBarcodesKeys.duplicateInternalBarcode,
     ));
   }
-
   void _generateInternalForEmptyVariants() {
     final count = _section?.requestInternalForEmptyVariants() ?? 0;
     setState(() => _bulkRequestedCount = count);
@@ -201,6 +192,13 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
             section: section,
+            scanBarBuilder: (onFoundHere) => BarcodeScanBar(
+              cubit: _scanCubit!,
+              scanService: sl(),
+              readOnly: scope.readOnly || !scope.canManage,
+              productId: section.productId,
+              onFoundHere: onFoundHere,
+            ),
             readOnly: scope.readOnly || !scope.canManage,
             hasUnsavedVariants: _hasUnsavedVariantChanges ||
                 _variantsAreDirty(scope),
@@ -237,6 +235,7 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
   }
   @override
   void dispose() {
+    _scanCubit?.close();
     _section?.markInvalidFactoryDraft(false);
     _errorsByVariant.clear();
     _section?.removeListener(_onBarcodeSectionChanged);
