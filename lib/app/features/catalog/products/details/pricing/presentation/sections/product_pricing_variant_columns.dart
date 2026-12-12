@@ -9,7 +9,6 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 
 class ProductPricingVariantColumns {
   static List<DataTableColumn<ProductVariantPricing>> build(
-    BuildContext context,
     ProductPricingState state,
     ProductPricingVariantCells cells,
     Map<int, ProductRulePricing> rules,
