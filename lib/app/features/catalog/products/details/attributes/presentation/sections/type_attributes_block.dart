@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/localization/keys/template_keys.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/presentation/localization/attributes_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/attributes/domain/repositories/product_attributes_repository.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
@@ -119,19 +120,24 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
         ],
       );
     }
-    if (_section.definitions.isEmpty &&
-        _section.optionSets.isEmpty &&
-        _section.availableAttributes.isEmpty) {
+    if (_section.definitions.isEmpty && _section.optionSets.isEmpty) {
       return const AppEmptyState(
         icon: AppIcons.info,
         titleKey: ProductAttributesKeys.attributesTitle,
         descriptionKey: ProductAttributesKeys.attributesDescription,
+        action: _availableAttributePicker(context),
         compact: true,
       );
     }
     final typeAttributes = _section.definitions
         .where((definition) => definition.isTypeLinked)
-        .toList(growable: false);
+        .toList()
+      ..sort((left, right) {
+        if (left.isRequired != right.isRequired) {
+          return left.isRequired ? -1 : 1;
+        }
+        return left.name.compareTo(right.name);
+      });
     final extraAttributes = _section.definitions
         .where((definition) => !definition.isTypeLinked)
         .toList(growable: false);
@@ -139,30 +145,7 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_section.availableAttributes.isNotEmpty)
-          CatalogEntityPickerField<int>(
-            options: [
-              for (final definition in _section.availableAttributes)
-                AppEntityOption<int>(
-                  value: definition.id,
-                  label: definition.name,
-                  code: definition.code,
-                ),
-            ],
-            selected: const [],
-            label: ProductAttributesKeys.addAttribute.tr(context: context),
-            enabled: !widget.scope.readOnly,
-            readOnly: widget.scope.readOnly,
-            onChanged: (ids) {
-              if (ids.isEmpty) return;
-              final id = ids.first;
-              _section.addExtra(id);
-              _controllers.putIfAbsent(id, TextEditingController.new);
-              _focusNodes.putIfAbsent(id, FocusNode.new);
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _focusNodes[id]?.requestFocus();
-              });
-            },
-          ),
+          _availableAttributePicker(context),
         if (typeAttributes.isNotEmpty) ...[
           AppText(
             ProductAttributesKeys.typeAttributesGroup,
@@ -250,6 +233,32 @@ class _TypeAttributesBlockState extends State<TypeAttributesBlock> {
     );
   }
 
+
+  Widget _availableAttributePicker(BuildContext context) =>
+      CatalogEntityPickerField<int>(
+        options: [
+          for (final definition in _section.availableAttributes)
+            AppEntityOption<int>(
+              value: definition.id,
+              label: definition.name,
+              code: definition.code,
+            ),
+        ],
+        selected: const [],
+        label: ProductAttributesKeys.addAttribute.tr(context: context),
+        enabled: !widget.scope.readOnly,
+        readOnly: widget.scope.readOnly,
+        onChanged: (ids) {
+          if (ids.isEmpty) return;
+          final id = ids.first;
+          _section.addExtra(id);
+          _controllers.putIfAbsent(id, TextEditingController.new);
+          _focusNodes.putIfAbsent(id, FocusNode.new);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _focusNodes[id]?.requestFocus();
+          });
+        },
+      );
 
   @override
   void dispose() {
