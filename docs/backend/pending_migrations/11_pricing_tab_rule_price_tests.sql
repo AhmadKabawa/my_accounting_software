@@ -237,6 +237,10 @@ begin
           and (vp.valid_from is null or vp.valid_from<=now())
           and (vp.valid_to is null or vp.valid_to>now())
      )
+     and exists (
+       select 1 from public.get_product_rule_pricing(pr.product_id,pl.id) rp
+        where rp.variant_id=v.id and rp.rule_status='OK'
+     )
    order by pr.id, pl.id, v.id limit 1;
   if v_variant is not null then
     update public.exchange_rates
