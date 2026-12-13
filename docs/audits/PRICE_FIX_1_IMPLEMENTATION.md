@@ -2,7 +2,7 @@
 
 Base: `vscode` at `21e7b8de983004585241c51de4e529a640b72a20`
 Working branch: `fix/pricing-cards-market-cost`
-Status: partial implementation; do not merge until the remaining items below are completed and verified.
+Status: implementation expanded; do not merge until CI, SQL rollback tests, and branch synchronization are verified.
 
 ## Implemented
 
@@ -14,15 +14,21 @@ Status: partial implementation; do not merge until the remaining items below are
 - Migration 14's guarded `resolve_price` source patch now routes rule selection through the shared selector and replaces its inline rounding-increment arithmetic with `erp.round_currency`.
 - Migration 14 rollback tests now cover market-only last-purchase fallback, average-cost independence, manual-price invariance, and rule-preview parity with `resolve_price` under temporary UP rounding. The test restores all fixture changes with `ROLLBACK`.
 
-## Not yet implemented
+## Implemented in the UI follow-up
 
-- Price-card dialog still reads product name and barcodes from lazily published preview slices. It has not yet been changed to load barcodes directly through `ProductBarcodesRepository` or to use an independent product-name data source.
-- Barcode scan misses still need a user-visible warning and a removable scanned-variant list.
-- The price-card dialog still contains raw Flutter dropdown, text-field, checkbox-list and text widgets; the requested Core component conversion and visual single-card preview remain outstanding.
-- The market-cost section still has per-color/per-size add actions and per-variant text rows. The single range selector, structured scrollable table, Core money/date formatting and estimated-impact summary/table remain outstanding.
-- These SQL behavior scripts are authored but have not been executed against an isolated database after the pending migrations; the test project was inspected read-only only.
+- Price-card product name is now loaded independently from the `products` endpoint by `ProductPricingRepository`; the pricing cubit tracks loading/failure and exposes retry without blocking pricing data.
+- The price-card dialog loads barcode records directly through `ProductBarcodesRepository`, not from a tab-published preview slice. Load failures have a dedicated retry state and cannot be reported as invalid copy counts.
+- Unknown scanned codes show a warning. Scanned variants are shown as removable selection chips.
+- Price-card controls now use Core `AppChipSelect`, `AppTextField`, `AppSwitch`, `SearchableDropdown`, `AppButton`, `AppCard`, `AppText`, and `InlineBanner` components. A single-card visual preview is shown for the selected size.
+- Market-cost entry now uses one add button and a scope selector (all, selected, color, size), replacing per-color/per-size add buttons.
+- Market costs and history are shown in scrollable Core data tables. Money is formatted through `ProductPricingFormatters`; timestamps use `AppDateText`.
+- The impact confirmation is now an estimated summary plus a horizontally scrollable table, rather than one message line per variant. The preview is explicitly labeled estimated because it is calculated in the client.
+
+## Remaining verification
+
+- SQL rollback scripts are authored but have not been executed against an isolated database after the pending migrations; the test project was inspected read-only only.
 - The live `resolve_price` definition was inspected read-only in the test project. The migration patch is guarded against source drift, but the pending migration itself has not been applied or executed.
 
 ## Verification limitations
 
-No local Flutter or PostgreSQL test environment was used. The Dart tests and SQL rollback scripts have not been executed in this work session. CI must be checked on the pull request; passing CI would not execute the pending SQL scripts against a database. No Supabase write, migration application, or live database mutation was performed.
+No local Flutter or PostgreSQL test environment was used. The Dart tests are being checked through GitHub Actions. SQL rollback scripts have not been executed in this work session. CI must be checked on the pull request; passing CI would not execute the pending SQL scripts against a database. No Supabase write, migration application, or live database mutation was performed.
