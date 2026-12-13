@@ -26,20 +26,17 @@ class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, Price
   @override
   PriceRuleMutatedEffect buildMutationEffect(PagedMutationKind kind) => PriceRuleMutatedEffect.fromPaged(kind);
 
-  Future<void> setMethod(PriceRuleMethodFilter value) => applyQueryAndLoad(state.query.copyWith(method: value, page: 1));
-  Future<void> setCostBasis(PriceRuleCostBasisFilter value) => applyQueryAndLoad(state.query.copyWith(costBasis: value, page: 1));
-  Future<void> setScope(PriceRuleScopeFilter value) => applyQueryAndLoad(state.query.copyWith(scope: value, page: 1));
-  Future<void> setStatus(PriceRuleStatusFilter value) => applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
+  Future<void> setStatus(PriceRuleStatusFilter value) =>
+      applyQueryAndLoad(state.query.copyWith(status: value, page: 1));
+
   Future<void> setPriceList(int? id, String? name) => applyQueryAndLoad(
-    state.query.copyWith(priceListId: id, priceListName: name,
-      clearPriceList: id == null, clearTargetCurrency: id != null, page: 1),
+    state.query.copyWith(
+      priceListId: id,
+      priceListName: name,
+      clearPriceList: id == null,
+      page: 1,
+    ),
   );
-  Future<void> setTargetCurrency(int? id, String? code) => applyQueryAndLoad(
-    state.query.copyWith(targetCurrencyId: id, targetCurrencyCode: code,
-      clearTargetCurrency: id == null, clearPriceList: id != null, page: 1),
-  );
-  Future<void> setSort(String field, bool ascending) =>
-      applyQueryAndLoad(state.query.copyWith(sort: field, ascending: ascending, page: 1));
 
   Future<Either<Failure, Unit>> setActive(PriceRule item, bool active) =>
       runMutation(
