@@ -180,6 +180,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       priceListId: widget.priceListId ?? _priceListId,
       targetCurrencyId: null,
       isSystem: _source?.isSystem ?? false,
+      status: _active ? 'active' : (_source?.status ?? 'disabled'),
     );
     if ((_source?.targetsCount ?? 0) > 1 || (_source?.linesCount ?? 0) > 1) {
       setState(() => _errors['scope'] = PricingKeys.multipleScope.tr(context: context));
