@@ -181,6 +181,8 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       targetCurrencyId: null,
       isSystem: _source?.isSystem ?? false,
       status: _active ? 'active' : (_source?.status ?? 'disabled'),
+      roundingIncrement: _priceListId == _source?.priceListId ? _source?.roundingIncrement : null,
+      lineIsActive: _active ? true : (_source?.lineIsActive ?? true),
     );
     if ((_source?.targetsCount ?? 0) > 1 || (_source?.linesCount ?? 0) > 1) {
       setState(() => _errors['scope'] = PricingKeys.multipleScope.tr(context: context));
@@ -272,7 +274,11 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
           validator: (v) => _errors['priority'] ?? (int.tryParse(v?.trim() ?? '') == null ? PricingKeys.invalidPriority.tr(context: context) : null)),
         if (_errors['scope'] != null) AppText.raw(_errors['scope']!),
         PriceRulePreview(method: _method, percentage: _fields['percentage'].text,
-          roundingIncrement: double.tryParse(_selectedList?.roundingIncrement ?? ''),
+          roundingIncrement: double.tryParse(
+            _priceListId == _source?.priceListId
+                ? (_source?.roundingIncrement ?? _selectedList?.roundingIncrement ?? '')
+                : (_selectedList?.roundingIncrement ?? ''),
+          ),
           decimalPlaces: _selectedList?.decimalPlaces),
         const AppText(PricingKeys.scopePriorityWarning),
         const AppText(PricingKeys.missingCostBehavior),
