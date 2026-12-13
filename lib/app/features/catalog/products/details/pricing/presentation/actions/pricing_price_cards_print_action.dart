@@ -49,8 +49,6 @@ final class PricingPriceCardsPrintAction {
         sizeLabel: ProductPricingKeys.priceCardsSize.tr(context: context),
         manualLabel: ProductPricingKeys.priceCardsManual.tr(context: context),
         scanLabel: ProductPricingKeys.priceCardsScan.tr(context: context),
-        copiesLabel: ProductPricingKeys.priceCardsCopies.tr(context: context),
-        secondPriceLabel: ProductPricingKeys.priceCardsSecondPrice.tr(context: context),
         sizeLabelText: ProductPricingKeys.priceCardsCardSize.tr(context: context),
         layoutLabel: ProductPricingKeys.priceCardsLayout.tr(context: context),
         thermalLabel: ProductPricingKeys.priceCardsThermal.tr(context: context),
