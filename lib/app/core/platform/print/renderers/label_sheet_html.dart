@@ -21,8 +21,9 @@ final class LabelSheetSpec {
     required this.widthMm,
     required this.heightMm,
     this.marginMm = 1,
-    // Assumed vertical budget: 12 + 2.96 + 9.31 + 2 = 26.27 mm.
-    // This leaves room within 30 mm; verify on the target printer.
+    // Assumed budget: barcode 12 + caption 7pt (2.96) + three lines
+    // (8+7+7pt = 9.31) + 2mm margins = 26.27mm within 30mm.
+    // This is a layout estimate; verify on the target printer.
     this.barcodeHeightMm = 12,
     this.captionFontSizePt = 7,
     this.primaryLineFontSizePt = 8,
