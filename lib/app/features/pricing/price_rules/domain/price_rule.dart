@@ -41,6 +41,7 @@ class PriceRule {
   final String status;
 
   PricingScopeType get scopeType {
+    if (targetsCount > 1) return PricingScopeType.multiple;
     final ids = [productTypeId, categoryId, brandId, productId].whereType<int>();
     if (ids.length > 1) return PricingScopeType.multiple;
     if (ids.isEmpty) return PricingScopeType.all;
