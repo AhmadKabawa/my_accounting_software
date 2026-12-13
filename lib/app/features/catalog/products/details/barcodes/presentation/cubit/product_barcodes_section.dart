@@ -8,7 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 
 export 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart' show ProductBarcodeVariant, ProductBarcodeEntry;
 
-class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
+class ProductBarcodesSection extends ChangeNotifier implements ProductSection, ProductDetailsBarcodeManager {
   ProductBarcodesSection({
     required this.productId,
     required ProductBarcodesRepository repository,
@@ -54,6 +54,22 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection {
   List<ProductBarcodeEntry> _baseline = const [];
   List<ProductBarcodeEntry>? _submittedEntries;
   int _nextTempId = 0;
+
+
+  @override
+  List<ProductDetailsBarcode> get activeBarcodes => [
+    for (final entry in entries.where((item) => item.isActive))
+      ProductDetailsBarcode(
+        variantId: entry.variantId,
+        barcode: entry.barcode,
+        barcodeType: entry.barcodeType,
+        isPrimary: entry.isPrimary,
+        isActive: entry.isActive,
+      ),
+  ];
+
+  @override
+  bool hasActivePrimary(int variantId) => primaryOf(variantId) != null;
 
   @override
   ProductSectionKey get sectionKey => ProductSectionKey.barcodes;
