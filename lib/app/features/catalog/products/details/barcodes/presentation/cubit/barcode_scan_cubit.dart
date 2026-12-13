@@ -19,12 +19,13 @@ sealed class BarcodeScanOutcome extends Equatable {
 }
 
 final class BarcodeFoundHere extends BarcodeScanOutcome {
-  const BarcodeFoundHere(this.variantId, this.barcode);
+  const BarcodeFoundHere(this.variantId, this.barcode, this.sku);
   final int variantId;
   final String barcode;
+  final String sku;
 
   @override
-  List<Object?> get props => [variantId, barcode];
+  List<Object?> get props => [variantId, barcode, sku];
 }
 
 final class BarcodeFoundElsewhere extends BarcodeScanOutcome {
@@ -224,9 +225,11 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
       final local = _section.entries
           .where((entry) => entry.barcode == value);
       if (local.isNotEmpty) {
+        final variantId = local.first.variantId;
         emit(state.copyWith(outcome: BarcodeFoundHere(
-          local.first.variantId,
+          variantId,
           value,
+          _skuForVariant(variantId),
         )));
         continue;
       }
@@ -247,6 +250,13 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
         )),
       );
     }
+  }
+
+  String _skuForVariant(int variantId) {
+    for (final variant in _section.variants) {
+      if (variant.id == variantId) return variant.sku;
+    }
+    return '';
   }
 
   void _assign(String value) {
