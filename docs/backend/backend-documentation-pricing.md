@@ -276,3 +276,17 @@ The retired `cost_basis` column had a default of `last_purchase`, which made the
 - `pr10b_legacy_columns_guard` installs the legacy write guard.
 - `pr10b_fix_legacy_cost_basis_default` removes the retired column default that otherwise blocked the supported insert path.
 - No columns, price lists, prices, exchange rates, or existing rule records were deleted or rewritten by these changes.
+
+## Applied migration export and PRICE-3 review
+
+The exact SQL statement text for each applied migration was exported from `supabase_migrations.schema_migrations.statements` (the database's stored migration statements), not reconstructed from current schema. Files are under `docs/backend/pricing_migrations/`, one file per registered PR migration:
+`pr01_rules_schema`, `pr02_rules_data_migration`, `pr03_pick_rule_engine`, `pr04_rule_rpcs`, `pr05_discounts_tag_priority`, `pr06_variant_price_source`, `pr06b_fix_resolve_price_core_unassigned_record`, `pr07b_price_lists_merge`, `pr08_price_alerts`, `pr09_drop_pricing_baseline`, `pr09_fk_indexes`, `pr10b_legacy_columns_guard`, `pr10a_fix_forced_rule_order`, and `pr10b_fix_legacy_cost_basis_default`. The rollback-only test script is kept separately at `docs/backend/pending_migrations/pr10a_multi_target_tests.sql`; it is not registered as a schema migration.
+
+### Review of pending files 13 and 14 (read only; neither was applied)
+
+- **13_market_cost.sql is not wholly obsolete.** The append-only `variant_market_costs` history, `last_purchase_cost_at` event timestamp, and market-cost-over-last-purchase resolver concept remain useful independently of accounting valuation. The timestamp backfill from `updated_at` is explicitly approximate and should remain labelled as such. Its `erp.resolve_pricing_cost` concept can be adapted, but it must be integrated *inside* the current shared resolver path.
+- **14_pricing_rules_market_cost.sql is obsolete as written and must not be applied.** It creates `erp.resolve_product_pricing_rule` and rewrites `public.get_product_applicable_rules` using the retired `price_rules` header columns (`is_active`, `price_list_id`, `calculation_method`, `percentage`, `product_id`, `category_id`, `brand_id`, `product_type_id`). Its target predicates combine populated scopes with AND, unlike the live `price_rule_targets` OR model. It does not implement the current forced/system, valid-period, or specificity ordering. It therefore creates a second winner selector that disagrees with `erp.price_rule_candidates`.
+- The live `public.resolve_price` is now a wrapper around `erp.resolve_price_core`, which selects a rule through `erp.pick_price_rule`; the live `public.get_product_rule_pricing` also calls `erp.pick_price_rule`. Migration 14's guarded text replacement expects the former legacy SQL blocks to exist in those functions, so it will abort on the current source rather than safely patch it. Removing that guard or forcing the replacement would reintroduce split-brain rule selection.
+- **Safe extraction path:** preserve the data model and append-only semantics from 13 if market cost is resumed; adapt `erp.resolve_pricing_cost` to current columns/timestamps; then change only the cost-basis lookup inside `erp.resolve_price_core` and `public.get_product_rule_pricing`, leaving winner selection delegated to `erp.pick_price_rule`. Do not apply 14 in its present form.
+
+Neither pending file 13 nor 14 was applied by PR10. No price lists, prices, exchange rates, or accounting valuation records were modified.
