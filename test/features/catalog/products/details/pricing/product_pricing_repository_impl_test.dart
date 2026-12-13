@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/error/exceptions/api_exception.dart
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_model.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_product_name_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_lookup_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_repository_impl.dart';
@@ -14,7 +15,7 @@ class _FailingProductPricingRemoteDataSource
   final ApiException exception;
 
   @override
-  Future<ApiResult<List<Map<String, dynamic>>>> getProductName(int productId) async => ApiFailure(exception);
+  Future<ApiResult<List<ProductPricingProductNameModel>>> getProductName(int productId) async => ApiFailure(exception);
 
   @override
   Future<ApiResult<List<ProductVariantPricingModel>>> getProductPricing(
