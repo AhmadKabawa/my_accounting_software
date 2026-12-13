@@ -14,8 +14,13 @@ begin
     elsif new.last_purchase_cost_at is null then
       new.last_purchase_cost_at := coalesce(new.updated_at, now());
     end if;
-  elsif new.last_purchase_cost is distinct from old.last_purchase_cost then
-    new.last_purchase_cost_at := case when new.last_purchase_cost is null then null else now() end;
+  elsif tg_op = 'UPDATE' then
+    -- The trigger is UPDATE OF last_purchase_cost: a same-value purchase is
+    -- still a new purchase event and must supersede older market observations.
+    new.last_purchase_cost_at := case
+      when new.last_purchase_cost is null then null
+      else clock_timestamp()
+    end;
   end if;
   return new;
 end $function$;

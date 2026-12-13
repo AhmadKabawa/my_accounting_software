@@ -2,6 +2,7 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_endpoints.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_model.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_product_name_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_lookup_model.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_model.dart';
@@ -69,6 +70,12 @@ class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSour
     _api.post(ProductMarketCostEndpoints.setVariantsMarketCost,
       data: {'p_variant_ids': variantIds, 'p_amount': amount, 'p_currency': currencyId, 'p_reason': reason},
       fromJsonList: (rows) => int.parse((Map<String, dynamic>.from(rows.first as Map)['inserted_count'] ?? 0).toString()));
+
+  @override
+  Future<ApiResult<List<ProductPricingProductNameModel>>> getProductName(int productId) =>
+    _api.get(ProductPricingEndpoints.products,
+      queryParameters: {'select': 'name', 'id': 'eq.$productId', 'limit': '1'},
+      fromJsonList: (rows) => rows.map((row) => ProductPricingProductNameModel.fromJson(Map<String, Object?>.from(row as Map))).toList());
 
   @override
   Future<ApiResult<List<ProductPricingPriceListModel>>> getActivePriceLists() =>

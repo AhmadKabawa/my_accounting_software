@@ -32,6 +32,38 @@ void main() {
     }
   });
 
+  test('compact worst-case card reserves space for both prices and barcode', () {
+    const worstCase = PricingPriceCard(
+      productName: 'قميص قطني فاخر طويل الاسم بتفاصيل تطريز متعددة',
+      sku: 'SKU-LONG-2026-001',
+      colorName: 'أزرق داكن / رمادي فضي / أبيض عاجي',
+      sizeName: 'XXXL',
+      barcode: '5901234123457',
+      barcodeType: 'EAN13',
+      price: '125,999.99',
+      currencyCode: 'SAR',
+      secondPrice: '34,999.50',
+      secondCurrencyCode: 'USD',
+    );
+    final html = PricingPriceCardsDocument(
+      batch: PriceCardBatch(
+        cards: [worstCase],
+        copies: 1,
+        size: PriceCardSize.mm50x30,
+        layout: PriceCardLayout.thermalPage,
+      ),
+    ).renderHtml();
+    expect(html, contains('125,999.99 SAR'));
+    expect(html, contains('34,999.50 USD'));
+    expect(html, contains('5901234123457'));
+    expect(html, contains('font-size:7pt'));
+    expect(html, contains('height:4.5mm'));
+    expect(html, contains('white-space:nowrap'));
+    expect(html, contains('flex-shrink:0'));
+    expect(html, contains('flex:1 1 4.5mm'));
+    expect(html, contains('.price-row{'));
+  });
+
   test('A4 layout expands copies for both card sizes and renders RTL grid', () {
     for (final size in PriceCardSize.values) {
       final batch = PriceCardBatch(

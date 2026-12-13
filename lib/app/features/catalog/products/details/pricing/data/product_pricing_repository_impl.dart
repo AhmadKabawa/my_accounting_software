@@ -42,6 +42,17 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
   }
 
   @override
+  Future<Either<Failure, String>> getProductName(int productId) => execute(() async {
+    final result = await _remote.getProductName(productId);
+    return result.toEither().map((rows) {
+      if (rows.isEmpty) throw StateError('Product name was not returned');
+      final name = rows.first.name.trim();
+      if (name.isEmpty) throw StateError('Product name is empty');
+      return name;
+    });
+  });
+
+  @override
   Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() => execute(() async {
     final result = await _remote.getActivePriceLists();
     return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());

@@ -160,6 +160,7 @@ class ProductPricingExchangeRate {
 }
 
 abstract interface class ProductPricingRepository {
+  Future<Either<Failure, String>> getProductName(int productId);
   Future<List<String>> getReviewAdvisoryGaps(int productId, {required bool includeCosts});
   Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId);
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId);

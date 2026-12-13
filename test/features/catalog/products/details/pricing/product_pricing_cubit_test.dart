@@ -18,6 +18,7 @@ class _ProductPricingFake implements ProductPricingRepository {
     this.failRulePricing = false,
     this.failApplicableRules = false,
     this.failPriceListIds = const {},
+    this.failProductName = false,
   });
   final List<ProductVariantPricing> rows;
   final Map<int, List<ProductVariantPricing>> rowsByPriceList = {};
@@ -29,6 +30,7 @@ class _ProductPricingFake implements ProductPricingRepository {
   final bool failRulePricing;
   final bool failApplicableRules;
   final Set<int> failPriceListIds;
+  bool failProductName;
   int rulePricingCalls = 0;
   Completer<Either<Failure, List<ProductRulePricing>>>? firstRulePricingCompleter;
   Completer<void>? firstRulePricingStarted;
@@ -42,6 +44,9 @@ class _ProductPricingFake implements ProductPricingRepository {
   List<int>? lastPreviewIds;
   String? lastPreviewCost;
 
+  @override
+  Future<Either<Failure, String>> getProductName(int productId) async =>
+      failProductName ? const Left(ServerFailure()) : const Right('Test product');
   @override
   Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() async => Right(priceLists);
   @override
@@ -116,9 +121,30 @@ void main() {
       final remote = _ProductPricingFake([_variant(10)], priceLists: [_list(1), _list(2, isDefault: true)]);
       final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
       await cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.productName, 'Test product');
       expect(cubit.state.selectedPriceList?.id, 2);
       expect(cubit.state.variants.single.variantId, 10);
       expect(remote.lastListId, 2);
+      await cubit.close();
+    });
+
+    test('retries product-name loading without blocking pricing when the first request fails', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(2, isDefault: true)],
+        failProductName: true,
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.productName, isNull);
+      expect(cubit.state.productNameFailure, isA<ServerFailure>());
+      expect(cubit.state.variants.single.variantId, 10);
+      remote.failProductName = false;
+      await cubit.retryProductName();
+      expect(cubit.state.productName, 'Test product');
+      expect(cubit.state.productNameFailure, isNull);
       await cubit.close();
     });
 

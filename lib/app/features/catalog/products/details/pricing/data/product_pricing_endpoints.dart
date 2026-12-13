@@ -8,6 +8,7 @@ abstract final class ProductPricingEndpoints {
   static const previewCostChange = AppEndpoint('/rest/v1/rpc/preview_cost_change');
   static const setModelCost = AppEndpoint('/rest/v1/rpc/set_model_cost');
   static const setVariantCost = AppEndpoint('/rest/v1/rpc/set_variant_cost');
+  static const products = AppEndpoint('/rest/v1/products');
   static const priceLists = AppEndpoint('/rest/v1/price_lists');
   static const currencies = AppEndpoint('/rest/v1/currencies');
   static const exchangeRates = AppEndpoint('/rest/v1/exchange_rates');

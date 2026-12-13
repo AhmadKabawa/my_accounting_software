@@ -1,23 +1,15 @@
 part of 'pricing_price_cards_dialog.dart';
 
 extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
-  String get _productName {
-    final identity = widget.scope.latestPreviewSlice<IdentityPreviewSlice>();
-    return (identity?.values['name'] as String?)?.trim().isNotEmpty == true
-        ? (identity!.values['name'] as String).trim()
-        : '';
-  }
+  String get _productName => widget.cubit.state.productName?.trim() ?? '';
 
-  Map<int, Map<String, Object?>> get _primaryBarcodes {
-    final slice = widget.scope.latestPreviewSlice<BarcodesPreviewSlice>();
-    final result = <int, Map<String, Object?>>{};
-    for (final entry in slice?.values ?? const <Map<String, Object?>>[]) {
-      final id = int.tryParse(entry['variant_id']?.toString() ?? '');
-      if (id == null || entry['is_primary'] != true || entry['is_active'] != true) continue;
-      result[id] = entry;
-    }
-    return result;
-  }
+  List<ProductDetailsBarcode> get _activeBarcodes =>
+      _barcodeEntries.where((entry) => entry.isActive).toList();
+
+  Map<int, ProductDetailsBarcode> get _primaryBarcodes => {
+    for (final entry in _barcodeEntries)
+      if (entry.isActive && entry.isPrimary) entry.variantId: entry,
+  };
 
   List<ProductVariantPricing> get _selectedRows =>
       PriceCardSelection.filter(
@@ -33,37 +25,63 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
         scannedIds: _scannedIds,
       );
 
-  List<String> get _colors => widget.state.variants.map((row) => row.colorName).whereType<String>().where((v) => v.trim().isNotEmpty).toSet().toList()..sort();
-  List<String> get _sizes => widget.state.variants.map((row) => row.sizeName).whereType<String>().where((v) => v.trim().isNotEmpty).toSet().toList()..sort();
+  List<String> get _colors => widget.state.variants
+      .map((row) => row.colorName)
+      .whereType<String>()
+      .where((value) => value.trim().isNotEmpty)
+      .toSet()
+      .toList()
+    ..sort();
+
+  List<String> get _sizes => widget.state.variants
+      .map((row) => row.sizeName)
+      .whereType<String>()
+      .where((value) => value.trim().isNotEmpty)
+      .toSet()
+      .toList()
+    ..sort();
 
   List<PricingPriceCard> get _cards {
     final base = widget.state.selectedPriceList;
-    if (base == null) return const [];
-    final baseRows = {for (final row in widget.state.pricesByPriceList[base.id] ?? const <ProductVariantPricing>[]) row.variantId: row};
-    final secondRows = _secondList == null ? const <int, ProductVariantPricing>{} : {
-      for (final row in widget.state.pricesByPriceList[_secondList!.id] ?? const <ProductVariantPricing>[]) row.variantId: row,
+    if (base == null || _productName.isEmpty) return const [];
+    final baseRows = {
+      for (final row in widget.state.pricesByPriceList[base.id] ?? const <ProductVariantPricing>[])
+        row.variantId: row,
     };
+    final secondRows = _secondList == null
+        ? const <int, ProductVariantPricing>{}
+        : {
+            for (final row in widget.state.pricesByPriceList[_secondList!.id] ?? const <ProductVariantPricing>[])
+              row.variantId: row,
+          };
     final barcodes = _primaryBarcodes;
     final cards = <PricingPriceCard>[];
     for (final selected in _selectedRows) {
       final priced = baseRows[selected.variantId];
       if (priceCardExclusionReason(
-        hasPrice: priced?.effectivePrice != null,
-        hasApprovedExchangeRate: priced?.priceSource.toUpperCase() != 'NO_RATE',
-      ) != null) continue;
+            hasPrice: priced?.effectivePrice != null,
+            hasApprovedExchangeRate: priced?.priceSource.toUpperCase() != 'NO_RATE',
+          ) !=
+          null) {
+        continue;
+      }
       final second = secondRows[selected.variantId];
-      if (_withSecondPrice && priceCardExclusionReason(
-        hasPrice: second?.effectivePrice != null,
-        hasApprovedExchangeRate: second?.priceSource.toUpperCase() != 'NO_RATE',
-      ) != null) continue;
+      if (_withSecondPrice &&
+          priceCardExclusionReason(
+                hasPrice: second?.effectivePrice != null,
+                hasApprovedExchangeRate: second?.priceSource.toUpperCase() != 'NO_RATE',
+              ) !=
+              null) {
+        continue;
+      }
       final barcode = barcodes[selected.variantId];
       cards.add(PricingPriceCard(
         productName: _productName,
         sku: selected.sku,
         colorName: selected.colorName,
         sizeName: selected.sizeName,
-        barcode: barcode?['barcode']?.toString(),
-        barcodeType: barcode?['barcode_type']?.toString(),
+        barcode: barcode?.barcode,
+        barcodeType: barcode?.barcodeType,
         price: priced!.effectivePrice!,
         currencyCode: base.currencyCode,
         secondPrice: _withSecondPrice ? second!.effectivePrice : null,
@@ -76,10 +94,16 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
   List<String> get _exclusions {
     final base = widget.state.selectedPriceList;
     if (base == null) return const [];
-    final baseRows = {for (final row in widget.state.pricesByPriceList[base.id] ?? const <ProductVariantPricing>[]) row.variantId: row};
-    final secondRows = _secondList == null ? const <int, ProductVariantPricing>{} : {
-      for (final row in widget.state.pricesByPriceList[_secondList!.id] ?? const <ProductVariantPricing>[]) row.variantId: row,
+    final baseRows = {
+      for (final row in widget.state.pricesByPriceList[base.id] ?? const <ProductVariantPricing>[])
+        row.variantId: row,
     };
+    final secondRows = _secondList == null
+        ? const <int, ProductVariantPricing>{}
+        : {
+            for (final row in widget.state.pricesByPriceList[_secondList!.id] ?? const <ProductVariantPricing>[])
+              row.variantId: row,
+          };
     final reasons = <String>[];
     for (final row in _selectedRows) {
       final price = baseRows[row.variantId];
@@ -106,7 +130,4 @@ extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
     }
     return reasons;
   }
-
-
-
 }

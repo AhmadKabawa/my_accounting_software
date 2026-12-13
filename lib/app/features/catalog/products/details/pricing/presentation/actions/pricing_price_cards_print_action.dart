@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/platform/print/print.dart';
@@ -31,10 +32,14 @@ final class PricingPriceCardsPrintAction {
       );
       return;
     }
+    final pricingCubit = context.read<ProductPricingCubit>();
+    final barcodeRepository = sl<ProductDetailsBarcodeSource>();
     final request = await showAppFormDialog<PriceCardsRequest>(
       context,
       (_) => PricingPriceCardsDialog(
         state: state,
+        cubit: pricingCubit,
+        barcodeRepository: barcodeRepository,
         scope: scope,
         scanService: sl<ScanService>(),
         titleKey: ProductPricingKeys.priceCardsTitle,
@@ -43,8 +48,6 @@ final class PricingPriceCardsPrintAction {
         sizeLabel: ProductPricingKeys.priceCardsSize.tr(context: context),
         manualLabel: ProductPricingKeys.priceCardsManual.tr(context: context),
         scanLabel: ProductPricingKeys.priceCardsScan.tr(context: context),
-        copiesLabel: ProductPricingKeys.priceCardsCopies.tr(context: context),
-        secondPriceLabel: ProductPricingKeys.priceCardsSecondPrice.tr(context: context),
         sizeLabelText: ProductPricingKeys.priceCardsCardSize.tr(context: context),
         layoutLabel: ProductPricingKeys.priceCardsLayout.tr(context: context),
         thermalLabel: ProductPricingKeys.priceCardsThermal.tr(context: context),

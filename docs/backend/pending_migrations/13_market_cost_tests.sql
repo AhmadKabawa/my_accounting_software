@@ -1,7 +1,7 @@
 -- PRICE-3 migration 13 structural/rollback checks. Run only on isolated test DB.
 begin;
 do $test$
-declare v_policies integer; v_body text;
+declare v_policies integer; v_body text; v_variant_id bigint; v_after timestamptz; v_market_at timestamptz; v_cost numeric; v_uid uuid; v_base bigint;
 begin
  if to_regclass('public.variant_market_costs') is null then raise exception 'variant_market_costs is missing'; end if;
  if to_regprocedure('erp.market_cost_pricing_ready()') is null then raise exception 'Market cost deployment gate is missing'; end if;
@@ -22,5 +22,47 @@ begin
     where t.tgrelid='public.variant_market_costs'::regclass and p.proname='forbid_change' and not t.tgisinternal
  ) then raise exception 'Core make_append_only trigger is missing'; end if;
  if position('erp.resolve_rate' in v_body)=0 or position('insert into public.variant_market_costs' in v_body)<position('erp.resolve_rate' in v_body) then raise exception 'FX must be resolved before the first insert'; end if;
+ -- Exercise purchase -> market -> purchase at the same amount. clock_timestamp()
+ -- makes separate events distinguishable even inside this rollback transaction.
+ select ur.user_id into v_uid
+   from public.user_roles ur join public.roles r on r.id = ur.role_id
+  where r.code = 'SUPER_ADMIN' order by ur.id limit 1;
+ if v_uid is null then raise exception 'Timestamp behavior test requires a SUPER_ADMIN fixture'; end if;
+ perform set_config('request.jwt.claim.sub', v_uid::text, true);
+ perform set_config('request.jwt.claims',
+   json_build_object('sub', v_uid, 'role', 'authenticated')::text, true);
+ select vc.variant_id, vc.last_purchase_cost
+   into v_variant_id, v_cost
+   from public.variant_costs vc
+  where vc.last_purchase_cost is not null
+  order by vc.variant_id
+  limit 1;
+ if v_variant_id is null then
+   raise exception 'Behavioral timestamp test requires a variant_costs fixture with last_purchase_cost';
+ end if;
+ v_base := erp.base_currency_id();
+ update public.variant_costs
+    set last_purchase_cost = v_cost
+  where variant_id = v_variant_id;
+ insert into public.variant_market_costs
+   (variant_id,input_amount,input_currency_id,cost_base,exchange_rate,reason,created_by,created_at)
+ values
+   (v_variant_id,v_cost,v_base,v_cost,1,'PRICE-FIX-1 rollback test',v_uid,clock_timestamp())
+ returning created_at into v_market_at;
+ update public.variant_costs
+    set last_purchase_cost = v_cost
+  where variant_id = v_variant_id;
+ select vc.last_purchase_cost_at into v_after
+   from public.variant_costs vc where vc.variant_id = v_variant_id;
+ if v_after is null or v_after <= v_market_at then
+   raise exception 'Same-value purchase after market observation must become newer (market %, purchase %)', v_market_at, v_after;
+ end if;
+ update public.variant_costs
+    set last_purchase_cost = null
+  where variant_id = v_variant_id;
+ if (select vc.last_purchase_cost_at from public.variant_costs vc where vc.variant_id = v_variant_id) is not null then
+   raise exception 'Null last_purchase_cost must clear its timestamp';
+ end if;
+
 end $test$;
 rollback;

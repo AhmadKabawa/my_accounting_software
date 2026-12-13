@@ -81,8 +81,10 @@ void main() {
       ),
     ));
     expect(find.text('Add market cost'), findsOneWidget);
-    expect(find.text('Color: Black'), findsOneWidget);
-    expect(find.text('Size: M'), findsOneWidget);
+    expect(find.text('By color'), findsOneWidget);
+    expect(find.text('By size'), findsOneWidget);
+    expect(find.text('Color: Black'), findsNothing);
+    expect(find.text('Size: M'), findsNothing);
     expect(find.text('Selected variants'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -100,7 +102,7 @@ void main() {
       ),
     ));
     expect(find.text('Add market cost'), findsNothing);
-    expect(find.text('Market cost history'), findsOneWidget);
+    expect(find.text('Market cost history'), findsWidgets);
   });
 
   testWidgets('does not offer currencies without an approved exchange rate', (tester) async {

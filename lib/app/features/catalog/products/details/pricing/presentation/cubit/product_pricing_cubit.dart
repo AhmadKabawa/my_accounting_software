@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -20,6 +22,9 @@ class ProductPricingState extends Equatable {
   const ProductPricingState({
     this.loading = false,
     this.saving = false,
+    this.productName,
+    this.productNameLoading = false,
+    this.productNameFailure,
     this.priceLists = const [],
     this.selectedPriceList,
     this.variants = const [],
@@ -50,6 +55,9 @@ class ProductPricingState extends Equatable {
   });
   final bool loading;
   final bool saving;
+  final String? productName;
+  final bool productNameLoading;
+  final Failure? productNameFailure;
   final List<ProductPricingPriceList> priceLists;
   final ProductPricingPriceList? selectedPriceList;
   final List<ProductVariantPricing> variants;
@@ -79,7 +87,9 @@ class ProductPricingState extends Equatable {
   final List<ProductPricingExchangeRate> approvedExchangeRates;
 
   ProductPricingState copyWith({
-    bool? loading, bool? saving, List<ProductPricingPriceList>? priceLists,
+    bool? loading, bool? saving, String? productName, bool? productNameLoading,
+    Failure? productNameFailure, bool clearProductNameFailure = false,
+    List<ProductPricingPriceList>? priceLists,
     ProductPricingPriceList? selectedPriceList, bool clearPriceList = false,
     List<ProductVariantPricing>? variants,
     Map<int, List<ProductVariantPricing>>? pricesByPriceList,
@@ -107,6 +117,9 @@ class ProductPricingState extends Equatable {
   }) => ProductPricingState(
     loading: loading ?? this.loading,
     saving: saving ?? this.saving,
+    productName: productName ?? this.productName,
+    productNameLoading: productNameLoading ?? this.productNameLoading,
+    productNameFailure: clearProductNameFailure ? null : productNameFailure ?? this.productNameFailure,
     priceLists: priceLists ?? this.priceLists,
     selectedPriceList: clearPriceList ? null : selectedPriceList ?? this.selectedPriceList,
     variants: variants ?? this.variants,
@@ -137,7 +150,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
+  List<Object?> get props => [loading, saving, productName, productNameLoading, productNameFailure, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -155,11 +168,21 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   final ProductMarketCostRepository? _marketCostPricing;
   int _loadGeneration = 0;
   int _marketCostHistoryGeneration = 0;
+  int _productNameGeneration = 0;
 
   Future<void> load() async {
     if (isClosed) return;
     final generation = ++_loadGeneration;
-    emit(state.copyWith(loading: true, clearFailure: true, clearSuccess: true, clearRuleOutcome: true));
+    final nameGeneration = ++_productNameGeneration;
+    emit(state.copyWith(
+      loading: true,
+      productNameLoading: true,
+      clearProductNameFailure: true,
+      clearFailure: true,
+      clearSuccess: true,
+      clearRuleOutcome: true,
+    ));
+    unawaited(_loadProductName(nameGeneration));
     final lists = await _productPricing.getActivePriceLists();
     if (isClosed || generation != _loadGeneration) return;
     await lists.fold<Future<void>>(
@@ -167,12 +190,22 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       (items) async {
         final active = items.where((item) => item.isActive).toList();
         if (active.isEmpty) {
-          emit(state.copyWith(loading: false, priceLists: active, clearPriceList: true, variants: const [], pricesByPriceList: const {}, priceListLoadFailures: const {}));
+          emit(state.copyWith(
+            loading: false,
+            priceLists: active,
+            clearPriceList: true,
+            variants: const [],
+            pricesByPriceList: const {},
+            priceListLoadFailures: const {},
+          ));
           return;
         }
         final selected = active.firstWhere(
           (item) => item.id == state.selectedPriceList?.id,
-          orElse: () => active.firstWhere((item) => item.isDefault, orElse: () => active.first),
+          orElse: () => active.firstWhere(
+            (item) => item.isDefault,
+            orElse: () => active.first,
+          ),
         );
         emit(state.copyWith(priceLists: active, selectedPriceList: selected));
         await _loadCurrencyMetadata(selected.currencyId, generation: generation);
@@ -180,6 +213,32 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         await _loadVariants(selected.id, generation: generation);
       },
     );
+  }
+
+  Future<void> _loadProductName(int generation) async {
+    final result = await _productPricing.getProductName(_productId);
+    if (isClosed || generation != _productNameGeneration) return;
+    result.fold(
+      (failure) => emit(state.copyWith(
+        productNameLoading: false,
+        productNameFailure: failure,
+      )),
+      (name) => emit(state.copyWith(
+        productName: name,
+        productNameLoading: false,
+        clearProductNameFailure: true,
+      )),
+    );
+  }
+
+  Future<void> retryProductName() async {
+    if (state.productNameLoading || isClosed) return;
+    final generation = ++_productNameGeneration;
+    emit(state.copyWith(
+      productNameLoading: true,
+      clearProductNameFailure: true,
+    ));
+    await _loadProductName(generation);
   }
 
   Future<void> reloadAndCheckRule(int ruleId) async {

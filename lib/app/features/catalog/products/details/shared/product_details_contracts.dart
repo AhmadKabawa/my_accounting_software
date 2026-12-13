@@ -13,6 +13,29 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 
+class ProductDetailsBarcode {
+  const ProductDetailsBarcode({
+    required this.variantId,
+    required this.barcode,
+    required this.barcodeType,
+    required this.isPrimary,
+    required this.isActive,
+  });
+
+  final int variantId;
+  final String barcode;
+  final String barcodeType;
+  final bool isPrimary;
+  final bool isActive;
+}
+
+/// Shared read-only barcode contract for independent product-detail owners.
+abstract interface class ProductDetailsBarcodeSource {
+  Future<Either<Failure, List<ProductDetailsBarcode>>> loadActiveBarcodes(
+    int productId,
+  );
+}
+
 /// Stable section identifiers shared by every CAT-02 block.
 enum ProductSectionKey {
   header('header'),
