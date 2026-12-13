@@ -45,7 +45,7 @@ class BarcodeScanBar extends StatelessWidget {
           children: [
             AppChipSelect<BarcodeScanMode>(
               multiple: false,
-              enabled: !state.busy,
+              enabled: true,
               selected: {state.mode},
               options: [
                 AppChipOption(
