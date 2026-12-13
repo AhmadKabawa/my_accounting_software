@@ -27,35 +27,15 @@ get priceRulesListConfig => CrudListConfig(
   itemLabel: (row) => row.name,
   filterControls: (slot) => [
     PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
-    SearchableDropdown<PriceRuleMethodFilter>(
-      options: const [PriceRuleMethodFilter.markup, PriceRuleMethodFilter.margin],
-      labelKey: PricingKeys.calculationMethod,
-      value: slot.state.query.method == PriceRuleMethodFilter.all ? null : slot.state.query.method,
-      allOptionLabel: PricingKeys.allMethods, mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => (v == PriceRuleMethodFilter.markup ? PricingKeys.markup : PricingKeys.margin).tr(context: slot.context),
-      onChanged: (v) => slot.cubit.setMethod(v ?? PriceRuleMethodFilter.all)),
-    SearchableDropdown<PriceRuleCostBasisFilter>(
-      options: const [PriceRuleCostBasisFilter.lastPurchase, PriceRuleCostBasisFilter.average],
-      labelKey: PricingKeys.costBasis,
-      value: slot.state.query.costBasis == PriceRuleCostBasisFilter.all ? null : slot.state.query.costBasis,
-      allOptionLabel: PricingKeys.allCostBases, mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => (v == PriceRuleCostBasisFilter.average ? PricingKeys.average : PricingKeys.lastPurchase).tr(context: slot.context),
-      onChanged: (v) => slot.cubit.setCostBasis(v ?? PriceRuleCostBasisFilter.all)),
-    SearchableDropdown<PriceRuleScopeFilter>(
-      options: const [PriceRuleScopeFilter.all, PriceRuleScopeFilter.productType, PriceRuleScopeFilter.category, PriceRuleScopeFilter.brand, PriceRuleScopeFilter.product],
-      labelKey: PricingKeys.scope,
-      value: slot.state.query.scope == PriceRuleScopeFilter.any ? null : slot.state.query.scope,
-      allOptionLabel: PricingKeys.all,
-      mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => _scopeFilterLabel(v).tr(context: slot.context),
-      onChanged: (v) => slot.cubit.setScope(v ?? PriceRuleScopeFilter.any)),
     SearchableDropdown<PriceRuleStatusFilter>(
-      options: const [PriceRuleStatusFilter.active, PriceRuleStatusFilter.inactive],
+      options: const [PriceRuleStatusFilter.active],
       labelKey: PricingKeys.status,
       value: slot.state.query.status == PriceRuleStatusFilter.all ? null : slot.state.query.status,
-      allOptionLabel: PricingKeys.allStatuses, mode: SearchableDropdownMode.panel,
-      optionLabel: (v) => (v == PriceRuleStatusFilter.active ? PricingKeys.active : PricingKeys.inactive).tr(context: slot.context),
-      onChanged: (v) => slot.cubit.setStatus(v ?? PriceRuleStatusFilter.all)),
+      allOptionLabel: PricingKeys.allStatuses,
+      mode: SearchableDropdownMode.panel,
+      optionLabel: (_) => PricingKeys.active.tr(context: slot.context),
+      onChanged: (v) => slot.cubit.setStatus(v ?? PriceRuleStatusFilter.all),
+    ),
   ],
   activeFilters: (slot) => [
     if (slot.state.query.search.trim().isNotEmpty)
