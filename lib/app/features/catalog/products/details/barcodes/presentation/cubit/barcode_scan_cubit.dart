@@ -199,17 +199,23 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
     if (isClosed || event.value.trim().isEmpty) return;
     if (_pendingScans.length >= maxQueuedScans) return;
     _pendingScans.addLast(event);
-    final activeDrain = _drainFuture;
-    if (activeDrain != null) {
-      await activeDrain;
-      return;
-    }
-    final drain = _drainScans();
-    _drainFuture = drain;
-    try {
-      await drain;
-    } finally {
-      if (identical(_drainFuture, drain)) _drainFuture = null;
+    await _ensureScansDraining();
+  }
+
+  Future<void> _ensureScansDraining() async {
+    while (!isClosed && _pendingScans.isNotEmpty) {
+      final activeDrain = _drainFuture;
+      if (activeDrain != null) {
+        await activeDrain;
+        continue;
+      }
+      final drain = _drainScans();
+      _drainFuture = drain;
+      try {
+        await drain;
+      } finally {
+        if (identical(_drainFuture, drain)) _drainFuture = null;
+      }
     }
   }
 
