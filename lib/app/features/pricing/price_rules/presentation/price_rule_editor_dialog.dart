@@ -179,7 +179,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       productId: widget.productId ?? _productId,
       priceListId: widget.priceListId ?? _priceListId,
       targetCurrencyId: null,
-      isSystem: _source?.isSystem ?? false,
+      isSystem: widget.duplicate ? false : (_source?.isSystem ?? false),
       status: _active ? 'active' : (_source?.status ?? 'disabled'),
       roundingIncrement: _priceListId == _source?.priceListId ? _source?.roundingIncrement : null,
       lineIsActive: _active ? true : (_source?.lineIsActive ?? true),
