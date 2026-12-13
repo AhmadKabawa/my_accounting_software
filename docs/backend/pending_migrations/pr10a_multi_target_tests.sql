@@ -311,4 +311,40 @@ begin
 end
 $priority_validity_and_legacy_guard$;
 
+
+do $target_precedence$
+declare
+  v_category bigint; v_tag bigint; v_rule jsonb; v_category_rule bigint;
+  v_winner bigint;
+begin
+  update public.price_rules set status='disabled',is_active=false where id=3;
+  insert into public.categories(name,slug) values('PR10 precedence category','pr10-precedence-category') returning id into v_category;
+  insert into public.tags(name,slug) values('PR10 precedence tag','pr10-precedence-tag') returning id into v_tag;
+  insert into public.product_categories(product_id,category_id,is_primary) values(11,v_category,false);
+  insert into public.product_tags(product_id,tag_id) values(11,v_tag);
+
+  v_rule:=public.save_pricing_rule(jsonb_build_object('code','PR10-CATEGORY-WINS','name','PR10 category wins','status','active','priority',100,
+    'lines',jsonb_build_array(jsonb_build_object('price_list_id',2,'calculation_method','markup','percentage',1,'cost_basis','last_purchase','is_active',true)),
+    'targets',jsonb_build_array(jsonb_build_object('target_type','category','target_id',v_category))));
+  v_category_rule:=(v_rule->'rule'->>'id')::bigint;
+  perform public.save_pricing_rule(jsonb_build_object('code','PR10-TAG-LOSES-CATEGORY','name','PR10 tag loses category','status','active','priority',-100,
+    'lines',jsonb_build_array(jsonb_build_object('price_list_id',2,'calculation_method','markup','percentage',2,'cost_basis','last_purchase','is_active',true)),
+    'targets',jsonb_build_array(jsonb_build_object('target_type','tag','target_id',v_tag))));
+  select rule_id into v_winner from erp.price_rule_candidates(11,2,now()) where is_winning;
+  if v_winner<>v_category_rule then raise exception 'category must rank ahead of tag'; end if;
+  update public.price_rules set status='disabled',is_active=false where code in ('PR10-CATEGORY-WINS','PR10-TAG-LOSES-CATEGORY');
+
+  v_rule:=public.save_pricing_rule(jsonb_build_object('code','PR10-BRAND-LOWER','name','PR10 brand lower','status','active','priority',100,
+    'lines',jsonb_build_array(jsonb_build_object('price_list_id',2,'calculation_method','markup','percentage',1,'cost_basis','last_purchase','is_active',true)),
+    'targets',jsonb_build_array(jsonb_build_object('target_type','brand','target_id',2))));
+  perform public.save_pricing_rule(jsonb_build_object('code','PR10-TAG-AHEAD-BRAND','name','PR10 tag ahead brand','status','active','priority',-100,
+    'lines',jsonb_build_array(jsonb_build_object('price_list_id',2,'calculation_method','markup','percentage',2,'cost_basis','last_purchase','is_active',true)),
+    'targets',jsonb_build_array(jsonb_build_object('target_type','tag','target_id',v_tag))));
+  select rule_id into v_winner from erp.price_rule_candidates(11,2,now()) where is_winning;
+  if v_winner<>(select id from public.price_rules where code='PR10-TAG-AHEAD-BRAND') then
+    raise exception 'tag must rank ahead of brand';
+  end if;
+end
+$target_precedence$;
+
 rollback;
