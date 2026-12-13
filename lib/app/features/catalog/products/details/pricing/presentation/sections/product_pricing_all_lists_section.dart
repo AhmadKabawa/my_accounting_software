@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/helper/responsive_helper.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -28,6 +29,7 @@ class ProductPricingAllListsSection extends StatelessWidget {
           ProductPricingKeys.allPriceLists,
           type: AppTextType.titleMedium,
         ),
+        SizedBox(height: context.ui.spacing.sm),
         if (state.priceListLoadFailures.isNotEmpty)
           const AppText(ProductPricingKeys.priceListLoadPartial),
         for (final variant in sourceRows)
@@ -40,8 +42,11 @@ class ProductPricingAllListsSection extends StatelessWidget {
                   '${variant.colorName ?? ''} · ${variant.sizeName ?? ''} · ${variant.sku}',
                   type: AppTextType.labelMedium,
                 ),
-                for (final list in state.priceLists)
+                SizedBox(height: context.ui.spacing.sm),
+                for (final list in state.priceLists) ...[
                   _priceForList(context, variant.variantId, list, state),
+                  SizedBox(height: context.ui.spacing.xs),
+                ],
               ],
             ),
           ),
