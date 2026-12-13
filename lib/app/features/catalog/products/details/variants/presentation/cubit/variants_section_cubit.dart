@@ -12,7 +12,7 @@ import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
 import 'variants_section_state.dart';
 
-class VariantsSectionCubit extends Cubit<VariantsSectionState> implements ProductSection {
+class VariantsSectionCubit extends Cubit<VariantsSectionState> implements ProductSection, ProductDetailsVariantActions {
   VariantsSectionCubit({
     required int productId,
     required VariantsRepository repository,
@@ -371,6 +371,18 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     } else {
       _replace(rowKey, row.copyWith(isDefault: false));
     }
+  }
+
+  @override
+  bool setActiveVariants(Set<int> variantIds, bool active) {
+    var changed = false;
+    for (final row in [...state.rows]) {
+      if (variantIds.contains(row.id) && row.isActive != active) {
+        toggleActive(row.key);
+        changed = true;
+      }
+    }
+    return changed;
   }
 
   void toggleActive(String rowKey) {
