@@ -97,7 +97,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
         final result = await _remote.savePriceRule(id: id, body: {
           'name': draft.name.trim(),
           'code': draft.code.trim(),
-          'status': draft.isActive ? 'active' : 'disabled',
+          'status': draft.isActive ? 'active' : draft.status,
           'priority': draft.priority,
           'lines': draft.priceListId == null ? <Map<String, dynamic>>[] : [
             {
