@@ -16,9 +16,9 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
   CrudDataSection<PriceRule, PriceRuleQuery, PriceRuleListCubit>(
     data: data,
     columns: [
-      DataTableColumn(labelKey: PricingKeys.priority, sortKey: 'priority', numeric: true,
+      DataTableColumn(labelKey: PricingKeys.priority, numeric: true,
         priority: DataTableColumnPriority.primary, cellBuilder: (_, row) => AppText.raw(row.priority.toString())),
-      DataTableColumn(labelKey: PricingKeys.entityName, sortKey: 'name', priority: DataTableColumnPriority.primary,
+      DataTableColumn(labelKey: PricingKeys.entityName, priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => AppText.raw(row.name)),
       DataTableColumn(labelKey: PricingKeys.scope, priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText.raw(row.targetsCount == 0
