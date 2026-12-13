@@ -162,11 +162,12 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
 
   Future<void> _submit() async {
     final copies = int.tryParse(_copies.text.trim());
-    if (_productName.isEmpty || copies == null || copies < 1 || copies > 50) {
+    if (copies == null || copies < 1 || copies > 50) {
       setState(() => _error = widget.invalidCopiesLabel);
       return;
     }
-    if (_barcodeLoading || _barcodeError != null || widget.cubit.state.productNameFailure != null) {
+    if (_productName.isEmpty || _barcodeLoading || _barcodeError != null ||
+        widget.cubit.state.productNameLoading || widget.cubit.state.productNameFailure != null) {
       setState(() => _error = ProductPricingKeys.priceCardsDataRequired.tr(context: context));
       return;
     }
@@ -295,7 +296,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
             onChanged: (value) { if (value.isNotEmpty) setState(() => _layout = value.first); },
           ),
           AppText.raw('${widget.previewLabel}: ${cards.length * (int.tryParse(_copies.text) ?? 0)}'),
-          if (_barcodeLoading)
+          if (_barcodeLoading || widget.cubit.state.productNameLoading)
             const InlineBanner(messageKey: ProductPricingKeys.priceCardsBarcodeLoading, variant: InlineBannerVariant.info),
           if (_barcodeError != null) ...[
             const InlineBanner(messageKey: ProductPricingKeys.priceCardsBarcodeLoadFailed, variant: InlineBannerVariant.error),
