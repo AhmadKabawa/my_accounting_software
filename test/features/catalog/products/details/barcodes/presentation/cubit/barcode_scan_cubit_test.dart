@@ -76,6 +76,7 @@ void main() {
     await cubit.submit(_event('LOCAL-1'));
 
     expect(cubit.state.outcome, isA<BarcodeFoundHere>());
+    expect((cubit.state.outcome as BarcodeFoundHere).sku, 'A');
     expect(section.isDirty, isFalse);
     expect(repository.lookups, 0);
     await cubit.close();
@@ -103,6 +104,10 @@ void main() {
     await cubit.submit(_event('REMOTE'));
 
     expect(cubit.state.outcome, isA<BarcodeFoundElsewhere>());
+    expect(
+      (cubit.state.outcome as BarcodeFoundElsewhere).owner.sku,
+      'OTHER',
+    );
     expect(repository.lookups, 1);
     await cubit.close();
     section.dispose();
