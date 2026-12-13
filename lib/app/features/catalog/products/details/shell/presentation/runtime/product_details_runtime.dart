@@ -1,9 +1,7 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_details_barcode_manager_factory.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 
 class ProductDetailsRuntime {
@@ -22,13 +20,10 @@ class ProductDetailsRuntime {
       previewHub: previewHub,
       events: events,
     );
-    scope.createBarcodeManager = sl.isRegistered<ProductBarcodesRepository>()
-        ? () => ProductBarcodesSection(
-            productId: productId,
-            repository: sl<ProductBarcodesRepository>(),
-            previewHub: previewHub,
-          )
-        : null;
+    scope.createBarcodeManager = () => createProductDetailsBarcodeManager(
+      productId: productId,
+      previewHub: previewHub,
+    );
     coordinator = ProductDraftCoordinatorCubit(
       productId: productId,
       saveProductDefinition: saveProductDefinition,
