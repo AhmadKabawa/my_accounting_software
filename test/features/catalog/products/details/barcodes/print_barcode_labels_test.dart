@@ -58,17 +58,17 @@ void main() {
   test(
     'returns Unsupported and skipped entries when all barcodes are invalid',
     () async {
-    final service = FakePrintService();
-    final outcome = await PrintBarcodeLabels(service)(
-      labels: const [
-        BarcodeLabel(
-          barcode: 'invalid',
-          barcodeType: 'EAN13',
-          sku: 'SKU-02',
-        ),
-      ],
-      copies: 1,
-    );
+      final service = FakePrintService();
+      final outcome = await PrintBarcodeLabels(service)(
+        labels: const [
+          BarcodeLabel(
+            barcode: 'invalid',
+            barcodeType: 'EAN13',
+            sku: 'SKU-02',
+          ),
+        ],
+        copies: 1,
+      );
 
       expect(outcome.result, isA<PrintUnsupported>());
       expect(outcome.status, PrintLabelsStatus.nothingPrintable);
