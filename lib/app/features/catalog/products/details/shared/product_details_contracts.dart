@@ -36,6 +36,19 @@ abstract interface class ProductDetailsBarcodeSource {
   );
 }
 
+/// Shared capabilities used by the pricing board without importing sibling owners.
+abstract interface class ProductDetailsBarcodeManager {
+  bool get isDirty;
+  Future<void> load();
+  List<ProductDetailsBarcode> get activeBarcodes;
+  bool hasActivePrimary(int variantId);
+  bool useInternalAsPrimary(int variantId);
+}
+
+abstract interface class ProductDetailsVariantActions {
+  bool setActiveVariants(Set<int> variantIds, bool active);
+}
+
 /// Stable section identifiers shared by every CAT-02 block.
 enum ProductSectionKey {
   header('header'),
@@ -622,6 +635,12 @@ class ProductDetailsScope {
 
   /// Read-only replay access for lazily opened sections.
   T? Function<T extends ProductPreviewSlice>()? latestPreview;
+
+  ProductDetailsBarcodeManager Function()? createBarcodeManager;
+  ProductDetailsBarcodeManager? _barcodeManager;
+
+  ProductDetailsBarcodeManager? get barcodeManager =>
+      _barcodeManager ??= createBarcodeManager?.call();
 
   T? latestPreviewSlice<T extends ProductPreviewSlice>() =>
       latestPreview?.call<T>();
