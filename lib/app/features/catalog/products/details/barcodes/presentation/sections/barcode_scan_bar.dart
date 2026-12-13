@@ -102,15 +102,22 @@ class BarcodeScanBar extends StatelessWidget {
 
   Widget _outcome(BuildContext context, BarcodeScanOutcome outcome) {
     if (outcome is BarcodeFoundHere) {
-      return const InlineBanner(messageKey: BarcodeScanKeys.foundHere);
+      return AppText.raw(
+        BarcodeScanKeys.foundHere.tr(
+          context: context,
+          namedArgs: {'sku': outcome.sku},
+        ),
+      );
     }
     if (outcome is BarcodeFoundElsewhere) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const InlineBanner(
-            messageKey: BarcodeScanKeys.foundElsewhere,
-            variant: InlineBannerVariant.warning,
+          AppText.raw(
+            BarcodeScanKeys.foundElsewhere.tr(
+              context: context,
+              namedArgs: {'sku': outcome.owner.sku},
+            ),
           ),
           if (outcome.owner.productId != productId) ...[
             SizedBox(height: context.ui.spacing.xs),
