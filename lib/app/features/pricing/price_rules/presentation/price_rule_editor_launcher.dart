@@ -16,6 +16,13 @@ Future<int?> showPriceRuleEditor(
   int? suggestedPriority,
 }) async {
   final repository = sl<PricingRepository>();
+  if (item != null) {
+    final detail = await repository.getPriceRuleDetail(item.id);
+    if (!context.mounted) return null;
+    final loaded = detail.fold((_) => null, (value) => value);
+    if (loaded == null) return null;
+    item = loaded;
+  }
   final names = ['price_lists', 'product_types', 'categories', 'brands', 'products'];
   final results = await Future.wait(names.map((name) => repository.getLookup(name)));
   final lookups = <String, List<PricingLookupOption>>{};
