@@ -155,7 +155,7 @@ void main() {
 
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    final scanField = find.byType(TextFormField).last;
+    final scanField = find.byType(TextFormField).first;
     await tester.enterText(scanField, '5901234123457');
     tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
