@@ -5,7 +5,7 @@ declare v_resolver text; v_price text; v_rule text; v_applicable text; v_guard t
   v_uid uuid; v_product bigint; v_variant bigint; v_list bigint; v_currency bigint;
   v_rule_price numeric; v_resolved numeric; v_market numeric; v_average numeric;
   v_manual_variant bigint; v_manual_list bigint; v_manual_amount numeric; v_manual_resolved numeric;
-  v_base bigint;
+  v_base bigint; v_multi_scope_rule bigint; v_wrong_brand bigint;
 begin
  select ur.user_id into v_uid
    from public.user_roles ur join public.roles r on r.id = ur.role_id
@@ -39,7 +39,7 @@ begin
  -- average basis must continue to resolve from accounting cost data.
  select vc.variant_id, vc.average_cost into v_variant, v_average
    from public.variant_costs vc
-  where vc.average_cost is not null
+  where vc.average_cost is not null and vc.average_cost > 0
   order by vc.variant_id limit 1;
  if v_variant is null then raise exception 'Market/average behavior test requires an average-cost fixture'; end if;
  update public.variant_costs set last_purchase_cost = null, last_purchase_cost_at = null
@@ -94,6 +94,31 @@ begin
          and (vp.valid_to is null or vp.valid_to>now()))
   order by p.id,v.id,pl.id limit 1;
  if v_variant is null then raise exception 'Rule parity test requires an active rule/list/variant without a manual price'; end if;
+
+ -- A product-scoped rule with a mismatching brand scope must not apply just
+ -- because the product_id matches. The deliberately highest-priority test
+ -- rule would win under the old OR-style matching behavior.
+ select b.id into v_wrong_brand
+   from public.brands b
+  where b.id <> (select p.brand_id from public.products p where p.id = v_product)
+  order by b.id limit 1;
+ if v_wrong_brand is null then raise exception 'Multi-scope behavior test requires a second brand fixture'; end if;
+ insert into public.price_rules
+   (name,code,calculation_method,percentage,brand_id,product_id,price_list_id,priority,is_active,cost_basis)
+ values
+   ('PRICE-FIX-1 multi-scope rollback test',
+    'PRICE_FIX1_MULTI_SCOPE_' || txid_current()::text,
+    'markup',1,v_wrong_brand,v_product,v_list,-99999,true,'last_purchase')
+ returning id into v_multi_scope_rule;
+ if erp.resolve_product_pricing_rule(v_product,v_list) = v_multi_scope_rule then
+   raise exception 'A rule with a mismatching brand scope must not match by product_id alone';
+ end if;
+ if exists (
+   select 1 from public.get_product_applicable_rules(v_product,v_list) ar
+    where ar.rule_id = v_multi_scope_rule
+ ) then
+   raise exception 'get_product_applicable_rules must exclude a multi-scope rule when any populated scope fails';
+ end if;
  update public.currencies set rounding_method='UP',rounding_increment=1 where id=v_currency;
  if erp.round_currency(1.01,v_currency) <> 2 then
    raise exception 'UP rounding must round 1.01 to 2 with increment 1';
