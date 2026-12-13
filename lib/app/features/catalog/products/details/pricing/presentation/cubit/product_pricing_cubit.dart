@@ -154,6 +154,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   final ProductPricingRepository _productPricing;
   final ProductMarketCostRepository? _marketCostPricing;
   int _loadGeneration = 0;
+  int _marketCostHistoryGeneration = 0;
 
   Future<void> load() async {
     if (isClosed) return;
@@ -402,9 +403,10 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   Future<void> loadVariantMarketCostHistory(int variantId) async {
     final repository = _marketCostPricing;
     if (repository == null) return;
+    final generation = ++_marketCostHistoryGeneration;
     emit(state.copyWith(clearMarketCostHistory: true));
     final result = await repository.getVariantMarketCostHistory(variantId);
-    if (isClosed) return;
+    if (isClosed || generation != _marketCostHistoryGeneration) return;
     result.fold(
       (failure) => emit(state.copyWith(failure: failure, clearMarketCostHistory: true)),
       (rows) => emit(state.copyWith(marketCostHistory: rows, marketCostHistoryVariantId: variantId)),
@@ -414,6 +416,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   Future<void> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) async {
     final repository = _marketCostPricing;
     if (repository == null || ids.isEmpty || state.saving) return;
+    _marketCostHistoryGeneration++;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
     final result = await repository.setVariantsMarketCost(ids, amount, currencyId, reason);
     if (isClosed) return;
