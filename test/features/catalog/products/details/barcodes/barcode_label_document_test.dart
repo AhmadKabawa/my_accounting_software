@@ -67,6 +67,27 @@ void main() {
     expect(printable.lines, ['SKU-01']);
   });
 
+  test('prints the barcode value as the human-readable caption', () {
+    final document = BarcodeLabelDocument(
+      labels: [label(barcode: 'CODE128-A', type: 'CODE128')],
+    );
+    final html = (document.render(PrintFormat.html) as HtmlPrintPayload).html;
+
+    expect(html, contains('class="caption" dir="ltr">CODE128-A</div>'));
+  });
+
+  test('escapes barcode caption content before rendering', () {
+    final document = BarcodeLabelDocument(
+      labels: [
+        label(barcode: '<script>&', type: 'CODE128'),
+      ],
+    );
+    final html = (document.render(PrintFormat.html) as HtmlPrintPayload).html;
+
+    expect(html, contains('&lt;script&gt;&amp;'));
+    expect(html, isNot(contains('<script>')));
+  });
+
   test('label text is escaped by the shared HTML renderer', () {
     final document = BarcodeLabelDocument(
       labels: [
