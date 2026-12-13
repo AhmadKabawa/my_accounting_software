@@ -28,7 +28,8 @@ class _Remote implements PricingRemoteDataSource {
           'calculation_method': 'markup',
           'percentage': 15,
           'cost_basis': 'average',
-          'is_active': true,
+          'rounding_increment': 0.05,
+          'is_active': false,
         },
       ],
       'targets': [
@@ -49,7 +50,7 @@ class _Remote implements PricingRemoteDataSource {
           'id': 42,
           'name': 'Category rule',
           'code': 'CAT-42',
-          'status': 'active',
+          'status': 'disabled',
           'priority': 7,
           'is_system': false,
         },
@@ -60,7 +61,7 @@ class _Remote implements PricingRemoteDataSource {
             'calculation_method': 'markup',
             'percentage': 15,
             'cost_basis': 'average',
-            'is_active': true,
+            'is_active': false,
           },
         ],
         'targets': [
@@ -108,6 +109,7 @@ void main() {
         'calculation_method': 'markup',
         'percentage': '15',
         'cost_basis': 'average',
+        'rounding_increment': null,
         'is_active': true,
       },
     ]);
@@ -134,5 +136,8 @@ void main() {
     expect(rule.categoryId, 12);
     expect(rule.scopeLabels, ['Clothing']);
     expect(rule.isSystem, isFalse);
+    expect(rule.isActive, isFalse);
+    expect(rule.roundingIncrement, '0.05');
+    expect(rule.lineIsActive, isFalse);
   });
 }
