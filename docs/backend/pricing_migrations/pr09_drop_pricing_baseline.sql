@@ -1,0 +1,1 @@
+drop table erp.pr_baseline_resolve;
