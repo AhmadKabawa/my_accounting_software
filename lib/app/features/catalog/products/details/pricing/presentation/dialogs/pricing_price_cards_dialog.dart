@@ -128,8 +128,8 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
         _barcodeLoading = false;
         _barcodeError = ProductPricingKeys.priceCardsBarcodeLoadFailed.tr(context: context);
       }),
-      (data) => setState(() {
-        _barcodeEntries = data.entries.where((entry) => entry.isActive && entry.isPrimary).toList();
+      (entries) => setState(() {
+        _barcodeEntries = entries.where((entry) => entry.isActive).toList();
         _barcodeLoading = false;
         _barcodeError = null;
       }),
