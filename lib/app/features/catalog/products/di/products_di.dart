@@ -1,9 +1,11 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_repository_impl.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/catalog_lookup_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/data/datasources/product_definition_remote_data_source_impl.dart';
@@ -44,17 +46,33 @@ import 'package:accounting_software/app/features/catalog/products/details/picker
 import 'package:accounting_software/app/features/catalog/products/di/product_details_blocks_di.dart';
 
 void initProductsDI() {
-  sl.registerLazySingleton<ProductPricingRemoteDataSource>(
+  sl.registerLazySingleton<ProductPricingRemoteDataSourceImpl>(
     () => ProductPricingRemoteDataSourceImpl(sl<IApiClient>()),
   );
+  sl.registerLazySingleton<ProductPricingRemoteDataSource>(
+    () => sl<ProductPricingRemoteDataSourceImpl>(),
+  );
+  sl.registerLazySingleton<ProductMarketCostRemoteDataSource>(
+    () => sl<ProductPricingRemoteDataSourceImpl>(),
+  );
+  sl.registerLazySingleton<ProductPricingRepositoryImpl>(
+    () => ProductPricingRepositoryImpl(
+      sl<ProductPricingRemoteDataSource>(),
+      marketCostRemote: sl<ProductMarketCostRemoteDataSource>(),
+    ),
+  );
   sl.registerLazySingleton<ProductPricingRepository>(
-    () => ProductPricingRepositoryImpl(sl<ProductPricingRemoteDataSource>()),
+    () => sl<ProductPricingRepositoryImpl>(),
+  );
+  sl.registerLazySingleton<ProductMarketCostRepository>(
+    () => sl<ProductPricingRepositoryImpl>(),
   );
   sl.registerLazySingleton<ProductBlockRegistry>(ProductBlockRegistry.new);
   sl.registerFactoryParam<ProductPricingCubit, int, void>(
     (productId, _) => ProductPricingCubit(
       productId: productId,
       productPricing: sl<ProductPricingRepository>(),
+      marketCostPricing: sl<ProductMarketCostRepository>(),
     ),
   );
   sl.registerLazySingleton<ProductStorageCleanup>(
