@@ -10,6 +10,7 @@ class PriceRule {
     required this.priceListId, required this.priceListName,
     required this.targetCurrencyId, required this.targetCurrencyCode,
     required this.scopeLabels, this.updatedAt,
+    this.tagId,
     this.linesCount = 1, this.targetsCount = 0, this.priceListIds = const [],
     this.isSystem = false, this.status = 'disabled',
     this.roundingIncrement, this.lineIsActive = true,
@@ -27,6 +28,7 @@ class PriceRule {
   final int? categoryId;
   final int? brandId;
   final int? productId;
+  final int? tagId;
   final int? priceListId;
   final String? priceListName;
   final int? targetCurrencyId;
@@ -45,12 +47,13 @@ class PriceRule {
 
   PricingScopeType get scopeType {
     if (targetsCount > 1) return PricingScopeType.multiple;
-    final ids = [productTypeId, categoryId, brandId, productId].whereType<int>();
+    final ids = [productTypeId, categoryId, brandId, productId, tagId].whereType<int>();
     if (ids.length > 1) return PricingScopeType.multiple;
     if (ids.isEmpty) return PricingScopeType.all;
     if (productTypeId != null) return PricingScopeType.productType;
     if (categoryId != null) return PricingScopeType.category;
     if (brandId != null) return PricingScopeType.brand;
+    if (tagId != null) return PricingScopeType.tag;
     return PricingScopeType.product;
   }
 
