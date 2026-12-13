@@ -771,3 +771,4 @@ final result = await sl<PrintService>().print(
 - Barcode label copies are expanded by `BarcodeLabelDocument.copiesPerLabel` in label order (A,A,B,B), and the print job is dispatched with `copies: 1`.
 - `PrintableLabel.caption` is an optional escaped, left-to-right human-readable caption rendered below the SVG barcode. Keep SVG barcode text disabled; the caption is the escaped text path.
 - The HTML browser adapter uses the pure `repeatHtmlBody` helper only for whole-document copies. Physical printer layout and barcode readability remain unverified until tested on the target printer.
+- Per-label counts are validated by `BarcodeLabelLimits`; the adapter must not multiply these counts again after the document has expanded them.
