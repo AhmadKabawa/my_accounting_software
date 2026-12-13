@@ -99,6 +99,8 @@ void main() {
   testWidgets('requests focus when the input is re-enabled', (tester) async {
     final focusNode = FocusNode();
     addTearDown(focusNode.dispose);
+    var enabled = false;
+
     await tester.pumpWidget(
       buildTestApp(
         home: StatefulBuilder(
@@ -107,13 +109,13 @@ void main() {
               children: [
                 AppScanInput(
                   scanService: FakeScanService(),
-                  enabled: false,
+                  enabled: enabled,
                   focusNode: focusNode,
                   onScan: (_) {},
                 ),
                 TextButton(
-                  onPressed: () => setState(() {}),
-                  child: const Text('Refresh'),
+                  onPressed: () => setState(() => enabled = true),
+                  child: const Text('Enable'),
                 ),
               ],
             ),
@@ -121,19 +123,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpWidget(
-      buildTestApp(
-        home: Scaffold(
-          body: AppScanInput(
-            scanService: FakeScanService(),
-            enabled: true,
-            focusNode: focusNode,
-            onScan: (_) {},
-          ),
-        ),
-      ),
-    );
+    expect(focusNode.hasFocus, isFalse);
+
+    await tester.tap(find.text('Enable'));
     await tester.pump();
+
     expect(focusNode.hasFocus, isTrue);
   });
 
