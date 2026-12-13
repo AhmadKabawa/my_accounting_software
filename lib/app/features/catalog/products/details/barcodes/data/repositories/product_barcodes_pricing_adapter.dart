@@ -1,3 +1,5 @@
+import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
@@ -8,7 +10,9 @@ final class ProductBarcodesPricingAdapter implements ProductDetailsBarcodeSource
   final ProductBarcodesRepository _repository;
 
   @override
-  Future loadActiveBarcodes(int productId) async {
+  Future<Either<Failure, List<ProductDetailsBarcode>>> loadActiveBarcodes(
+    int productId,
+  ) async {
     final result = await _repository.load(productId);
     return result.map(
       (data) => data.entries
