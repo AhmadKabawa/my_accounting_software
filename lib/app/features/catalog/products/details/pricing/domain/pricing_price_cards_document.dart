@@ -118,12 +118,12 @@ $pageCss
 body{font-family:Tahoma,Arial,sans-serif}
 .card-grid{display:grid}
  .price-card{padding:${compact ? 1 : _cardPaddingMm}mm;border:${_cardBorderMm}mm solid #777;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-between;gap:0;min-height:0}
-.product-name{font-size:${nameFontPt}pt;line-height:${_compactLineHeight};font-weight:700;direction:rtl;overflow-wrap:anywhere;max-height:${_compactVariantMaxLines}em;overflow:hidden}
-.variant{font-size:${variantFontPt}pt;line-height:${_compactLineHeight};direction:rtl;overflow-wrap:anywhere;max-height:${_compactVariantMaxLines}em;overflow:hidden}
-.sku,.barcode-value,.price-value{direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif}.sku{font-size:${skuFontPt}pt;line-height:${_compactLineHeight}}
-.barcode{height:${barcodeHeightMm}mm;max-height:${barcodeHeightMm}mm;flex:0 0 ${barcodeHeightMm}mm;display:flex;justify-content:center;align-items:center;direction:ltr}.barcode-value{font-size:${barcodeValueFontPt}pt;line-height:1}
+.product-name{flex:0 1 auto;min-height:0;font-size:${nameFontPt}pt;line-height:${_compactLineHeight};font-weight:700;direction:rtl;overflow-wrap:anywhere;max-height:${_compactVariantMaxLines}em;overflow:hidden}
+.variant{flex:0 1 auto;min-height:0;font-size:${variantFontPt}pt;line-height:${_compactLineHeight};direction:rtl;overflow-wrap:anywhere;max-height:${_compactVariantMaxLines}em;overflow:hidden}
+.sku,.barcode-value,.price-value{direction:ltr;unicode-bidi:isolate;font-family:Arial,sans-serif}.sku{flex:0 1 auto;min-height:0;font-size:${skuFontPt}pt;line-height:${_compactLineHeight}}
+.barcode{height:${barcodeHeightMm}mm;max-height:${barcodeHeightMm}mm;flex:1 1 ${barcodeHeightMm}mm;min-height:0;display:flex;justify-content:center;align-items:center;direction:ltr}.barcode-value{flex:0 1 auto;min-height:0;font-size:${barcodeValueFontPt}pt;line-height:1}
 .barcode svg{max-width:${_percent100}%;max-height:${_percent100}%}
-.price-row{display:flex;justify-content:center;gap:${compact ? 1 : _priceGapMm}mm;font-weight:700;font-size:${priceFontPt}pt;line-height:${_standardPriceLineHeight};flex:0 0 auto;white-space:nowrap}
+.price-row{display:flex;justify-content:center;gap:${compact ? 1 : _priceGapMm}mm;font-weight:700;font-size:${priceFontPt}pt;line-height:${_standardPriceLineHeight};flex:0 0 auto;flex-shrink:0;white-space:nowrap}
 .second-price{font-size:${secondPriceFontPt}pt}
 </style></head><body>
 $bodyMarkup
