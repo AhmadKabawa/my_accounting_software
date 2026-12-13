@@ -308,7 +308,9 @@ begin
   v_err:=false; begin update public.price_rules set percentage=percentage+1 where id=3;
     exception when sqlstate 'ERP22' then v_err:=true; end;
   if not v_err then raise exception 'legacy column update was not blocked'; end if;
-  v_err:=false; begin update public.price_rules set is_active=false where id=3;
+  -- id 3 is deliberately disabled above for resolver isolation; use active rule 4
+  -- so this UPDATE actually attempts to create a status/is_active mismatch.
+  v_err:=false; begin update public.price_rules set is_active=false where id=4;
     exception when sqlstate 'ERP22' then v_err:=true; end;
   if not v_err then raise exception 'status/is_active mismatch was not blocked'; end if;
   v_err:=false; begin insert into public.price_rules(code,name,calculation_method,percentage)
