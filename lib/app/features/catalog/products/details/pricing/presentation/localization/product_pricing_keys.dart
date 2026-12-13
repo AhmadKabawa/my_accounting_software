@@ -181,7 +181,7 @@ enum ProductPricingKeys implements AppKey {
   priceCardsFailed(ar: 'تعذرت طباعة كروت التسعير.', en: 'Could not print price cards.'),
   priceCardsUnsupported(ar: 'الطباعة غير مدعومة بعد على هذه المنصة.', en: 'Printing is not supported on this platform yet.'),
   priceCardsCardSize(ar: 'مقاس الكرت', en: 'Card size'),
-  priceCardsInvalidCopies(ar: 'أدخل عدد نسخ بين 1 و50.', en: 'Enter copies from 1 to 50.'),
+  priceCardsInvalidCopies(ar: 'أدخل اسم المنتج وعدد نسخ بين 1 و50.', en: 'Enter a product name and copies from 1 to 50.'),
   priceCardsBarcodeLoading(ar: 'جارٍ تحميل الباركود…', en: 'Loading barcodes…'),
   priceCardsBarcodeLoadFailed(ar: 'تعذر تحميل بيانات الباركود. أعد المحاولة قبل الطباعة.', en: 'Could not load barcode data. Retry before printing.'),
   priceCardsNameLoadFailed(ar: 'تعذر تحميل اسم المنتج. أعد المحاولة قبل الطباعة.', en: 'Could not load the product name. Retry before printing.'),
@@ -204,7 +204,6 @@ enum ProductPricingKeys implements AppKey {
   marketCostImpactSummary(ar: 'عدد المتغيرات: {count} · يدوي لا يتغير: {manual} · متوسط لا يتغير: {average} · إعادة تقييم تقديرية: {projected} · غير متاح: {unavailable}', en: 'Variants: {count} · Manual unchanged: {manual} · Average unchanged: {average} · Estimated repricing: {projected} · Unavailable: {unavailable}'),
   marketCostImpactRows(ar: 'تفاصيل المتغيرات المتأثرة', en: 'Affected variants'),
   marketCostNoRows(ar: 'لا توجد متغيرات ضمن النطاق المحدد.', en: 'No variants in the selected scope.'),
-  priceCardsInvalidCopies(ar: 'أدخل اسم المنتج وعدد نسخ بين 1 و50.', en: 'Enter a product name and copies from 1 to 50.'),
   priceCardsNoEligibleVariants(ar: 'اختر متغيراً واحداً على الأقل له سعر فعلي؛ الحد الإجمالي 500 كرت.', en: 'Select at least one priced variant; total cards cannot exceed 500.');
 
   const ProductPricingKeys({required this.ar, required this.en});
