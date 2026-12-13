@@ -21,9 +21,7 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
       DataTableColumn(labelKey: PricingKeys.entityName, priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => AppText.raw(row.name)),
       DataTableColumn(labelKey: PricingKeys.scope, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, row) => AppText.raw(row.targetsCount == 0
-          ? PricingKeys.allScope.tr(context: context)
-          : row.scopeLabels.join(' · '))),
+        cellBuilder: (context, row) => AppText.raw(_scopeSummary(context, row))),
       DataTableColumn(labelKey: PricingKeys.priceList, priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText.raw(row.priceListIds.isEmpty
           ? PricingKeys.notAvailable.tr(context: context)
@@ -56,9 +54,28 @@ Widget _card(BuildContext context, PriceRule row) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     AppText.raw('#${row.priority} · ${row.name}'),
-    AppText.raw('${row.targetsCount} targets · ${row.linesCount} price lines'),
-    AppText.raw(row.targetsCount == 0 ? PricingKeys.allScope.tr(context: context) : row.scopeLabel),
+    AppText.raw('${row.targetsCount} ${PricingKeys.targets.tr(context: context)} · ${row.linesCount} ${PricingKeys.priceLines.tr(context: context)}'),
+    AppText.raw(_scopeSummary(context, row)),
     AppText.raw(row.priceListIds.isEmpty ? PricingKeys.notAvailable.tr(context: context) : row.priceListIds.join(', ')),
     AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
   ],
 );
+
+String _scopeSummary(BuildContext context, PriceRule row) {
+  if (row.targetsCount == 0) return PricingKeys.allScope.tr(context: context);
+  return row.scopeLabels.map((label) {
+    final match = RegExp(r'^([a-z_]+) \\((\\d+)\\)$').firstMatch(label);
+    if (match == null) return label;
+    final key = switch (match.group(1)) {
+      'product' => PricingKeys.product,
+      'category' => PricingKeys.category,
+      'brand' => PricingKeys.brand,
+      'product_type' => PricingKeys.productType,
+      'tag' => PricingKeys.tag,
+      _ => null,
+    };
+    return key == null
+        ? label
+        : '${match.group(2)} ${key.tr(context: context)}';
+  }).join(' · ');
+}
