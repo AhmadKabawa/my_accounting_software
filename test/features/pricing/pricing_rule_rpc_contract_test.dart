@@ -131,7 +131,7 @@ void main() {
     expect(rule.percentage, '15');
     expect(rule.costBasis, 'average');
     expect(rule.priceListId, 2);
-    expect(rule.productListId, isNull);
+    expect(rule.productTypeId, isNull);
     expect(rule.categoryId, 12);
     expect(rule.scopeLabels, ['Clothing']);
     expect(rule.isSystem, isFalse);
