@@ -15,5 +15,6 @@ abstract final class PricingEndpoints {
   static const productTypes = AppEndpoint('/rest/v1/product_types');
   static const categories = AppEndpoint('/rest/v1/categories');
   static const brands = AppEndpoint('/rest/v1/brands');
+  static const tags = AppEndpoint('/rest/v1/tags');
   static const products = AppEndpoint('/rest/v1/products');
 }
