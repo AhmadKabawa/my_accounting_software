@@ -181,6 +181,16 @@ class VariantRowCardContent extends StatelessWidget {
               enabled: unitEnabled,
               onChanged: (value) => cubit.updateUnit(row.key, value?.id),
             ),
+          if (row.unitId != null && unitName == null) ...[
+            SizedBox(height: context.ui.spacing.xs),
+            AppText.raw(
+              ProductVariantsKeys.unresolvedUnitId.tr(
+                context: context,
+                namedArgs: {'id': row.unitId.toString()},
+              ),
+              type: AppTextType.bodySmall,
+            ),
+          ],
           SizedBox(height: context.ui.spacing.md),
           _sectionTitle(context, ProductVariantsKeys.identifiersSection),
           AppTextField(
