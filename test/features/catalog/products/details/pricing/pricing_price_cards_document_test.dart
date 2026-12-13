@@ -59,6 +59,9 @@ void main() {
     expect(html, contains('font-size:7pt'));
     expect(html, contains('height:4.5mm'));
     expect(html, contains('white-space:nowrap'));
+    expect(html, contains('flex-shrink:0'));
+    expect(html, contains('flex:1 1 4.5mm'));
+    expect(html, contains('.price-row{'));
   });
 
   test('A4 layout expands copies for both card sizes and renders RTL grid', () {
