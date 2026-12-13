@@ -185,7 +185,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       lineIsActive: _active ? true : (_source?.lineIsActive ?? true),
     );
     if ((_source?.targetsCount ?? 0) > 1 || (_source?.linesCount ?? 0) > 1) {
-      setState(() => _errors['scope'] = PricingKeys.multipleScope.tr(context: context));
+      setState(() => _errors['scope'] = PricingKeys.complexRuleReadOnly.tr(context: context));
       return;
     }
     await context.read<PriceRuleFormCubit>().save(id: widget.item?.id, draft: draft);
@@ -252,6 +252,8 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
             onChanged: (v) { if (v != null) _changeScope(v); })
         else
           AppText(PricingKeys.product),
+        if ((_source?.targetsCount ?? 0) > 1 || (_source?.linesCount ?? 0) > 1)
+          const AppText(PricingKeys.complexRuleReadOnly),
         if (_scope == PricingScopeType.multiple) ...[
           const AppText(PricingKeys.multipleScope),
           AppText.raw((_source?.scopeLabels ?? []).join(' · ')),
