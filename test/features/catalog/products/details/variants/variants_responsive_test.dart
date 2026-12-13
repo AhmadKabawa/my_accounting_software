@@ -97,6 +97,10 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.byType(VariantMatrixPanel), findsNothing);
             expect(find.text('TS01-C7-S'), findsWidgets);
+            await tester.tap(find.text('TS01-C7-S').last);
+            await tester.pumpAndSettle();
+            expect(find.text('Unit assigned to this variant'), findsOneWidget);
+            expect(find.text('This unit is assigned to this variant only. Changing the default for new variants does not change existing variants.'), findsOneWidget);
             expect(tester.takeException(), isNull);
 
             debugPrint('P7R before unmount $width $direction');
