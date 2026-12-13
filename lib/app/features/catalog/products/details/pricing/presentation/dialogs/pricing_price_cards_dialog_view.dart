@@ -67,7 +67,11 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
               searchable: true,
             ),
           if (_mode == PriceCardSelectionMode.scan) ...[
-            AppScanInput(onScan: _scan, scanService: widget.scanService),
+            AppScanInput(
+              onScan: _scan,
+              scanService: widget.scanService,
+              enabled: !_barcodeLoading && _barcodeError == null,
+            ),
             if (scannedOptions.isNotEmpty)
               AppChipSelect<int>(
                 options: scannedOptions,
