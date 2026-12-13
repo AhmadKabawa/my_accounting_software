@@ -41,7 +41,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
             options: modes,
             selected: {_mode},
             multiple: false,
-            onChanged: (value) { if (value.isNotEmpty) setState(() => _mode = value.first); },
+            onChanged: (value) { if (value.isNotEmpty) updateDialogState(() => _mode = value.first); },
           ),
           if (_mode == PriceCardSelectionMode.color && _colors.isNotEmpty)
             AppChipSelect<String>(
@@ -49,7 +49,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
               selected: _color == null ? const {} : {_color!},
               multiple: false,
               searchable: _colors.length > 8,
-              onChanged: (value) => setState(() => _color = value.isEmpty ? null : value.first),
+              onChanged: (value) => updateDialogState(() => _color = value.isEmpty ? null : value.first),
             ),
           if (_mode == PriceCardSelectionMode.size && _sizes.isNotEmpty)
             AppChipSelect<String>(
@@ -57,13 +57,13 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
               selected: _size == null ? const {} : {_size!},
               multiple: false,
               searchable: _sizes.length > 8,
-              onChanged: (value) => setState(() => _size = value.isEmpty ? null : value.first),
+              onChanged: (value) => updateDialogState(() => _size = value.isEmpty ? null : value.first),
             ),
           if (_mode == PriceCardSelectionMode.manual)
             AppChipSelect<int>(
               options: manualOptions,
               selected: _manualIds,
-              onChanged: (value) => setState(() { _manualIds..clear()..addAll(value); }),
+              onChanged: (value) => updateDialogState(() { _manualIds..clear()..addAll(value); }),
               searchable: true,
             ),
           if (_mode == PriceCardSelectionMode.scan) ...[
@@ -76,19 +76,19 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
               AppChipSelect<int>(
                 options: scannedOptions,
                 selected: _scannedIds,
-                onChanged: (value) => setState(() { _scannedIds..clear()..addAll(value); }),
+                onChanged: (value) => updateDialogState(() { _scannedIds..clear()..addAll(value); }),
               ),
           ],
           AppTextField(
             controller: _copies,
             labelKey: ProductPricingKeys.priceCardsCopies,
             keyboardType: TextInputType.number,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => updateDialogState(() {}),
           ),
           AppSwitch(
             value: _withSecondPrice,
             labelKey: ProductPricingKeys.priceCardsSecondPrice,
-            onChanged: (value) => setState(() { _withSecondPrice = value; if (!value) _secondList = null; }),
+            onChanged: (value) => updateDialogState(() { _withSecondPrice = value; if (!value) _secondList = null; }),
           ),
           if (_withSecondPrice)
             SearchableDropdown<ProductPricingPriceList>(
@@ -96,7 +96,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
               labelKey: ProductPricingKeys.priceCardsSecondPrice,
               optionLabel: (list) => '${list.name} · ${list.currencyCode}',
               value: _secondList,
-              onChanged: (value) => setState(() => _secondList = value),
+              onChanged: (value) => updateDialogState(() => _secondList = value),
               mode: SearchableDropdownMode.panel,
               showAllOption: false,
               clearable: false,
@@ -109,7 +109,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
             ],
             selected: {_cardSize},
             multiple: false,
-            onChanged: (value) { if (value.isNotEmpty) setState(() => _cardSize = value.first); },
+            onChanged: (value) { if (value.isNotEmpty) updateDialogState(() => _cardSize = value.first); },
           ),
           AppText.raw(widget.layoutLabel),
           AppChipSelect<PriceCardLayout>(
@@ -119,7 +119,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
             ],
             selected: {_layout},
             multiple: false,
-            onChanged: (value) { if (value.isNotEmpty) setState(() => _layout = value.first); },
+            onChanged: (value) { if (value.isNotEmpty) updateDialogState(() => _layout = value.first); },
           ),
           AppText.raw('${widget.previewLabel}: ${cards.length * (int.tryParse(_copies.text) ?? 0)}'),
           if (_barcodeLoading || widget.cubit.state.productNameLoading)
