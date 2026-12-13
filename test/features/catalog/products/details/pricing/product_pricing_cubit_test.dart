@@ -38,6 +38,8 @@ class _ProductPricingFake implements ProductPricingRepository {
   String? lastPreviewCost;
 
   @override
+  Future<Either<Failure, String>> getProductName(int productId) async => const Right('Test product');
+  @override
   Future<Either<Failure, List<ProductPricingPriceList>>> getActivePriceLists() async => Right(priceLists);
   @override
   Future<Either<Failure, List<ProductPricingCurrency>>> getCurrencies() async => Right(currencies);
@@ -101,6 +103,7 @@ void main() {
       final remote = _ProductPricingFake([_variant(10)], priceLists: [_list(1), _list(2, isDefault: true)]);
       final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
       await cubit.load();
+      expect(cubit.state.productName, 'Test product');
       expect(cubit.state.selectedPriceList?.id, 2);
       expect(cubit.state.variants.single.variantId, 10);
       expect(remote.lastListId, 2);
