@@ -200,6 +200,7 @@ enum ProductPricingKeys implements AppKey {
   marketCostFx(ar: 'سعر الصرف', en: 'Exchange rate'),
   marketCostHistoryLabel(ar: 'السجل', en: 'History'),
   marketCostEstimated(ar: 'تقديرية', en: 'Estimated'),
+  marketCostPreviewEstimated(ar: 'هذه معاينة تقديرية محسوبة في الواجهة؛ قد تختلف القيم النهائية بعد الحفظ.', en: 'This is an estimated client-side preview; final values may differ after saving.'),
   marketCostImpactSummary(ar: 'عدد المتغيرات: {count} · يدوي لا يتغير: {manual} · متوسط لا يتغير: {average} · إعادة تقييم تقديرية: {projected} · غير متاح: {unavailable}', en: 'Variants: {count} · Manual unchanged: {manual} · Average unchanged: {average} · Estimated repricing: {projected} · Unavailable: {unavailable}'),
   marketCostImpactRows(ar: 'تفاصيل المتغيرات المتأثرة', en: 'Affected variants'),
   marketCostNoRows(ar: 'لا توجد متغيرات ضمن النطاق المحدد.', en: 'No variants in the selected scope.'),
