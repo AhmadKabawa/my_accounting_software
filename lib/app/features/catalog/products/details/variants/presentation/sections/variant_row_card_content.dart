@@ -99,7 +99,7 @@ class VariantRowCardContent extends StatelessWidget {
               variant: InlineBannerVariant.warning,
             ),
           ],
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           AppText(
             ProductVariantsKeys.chooseColor,
             type: AppTextType.labelSmall,
@@ -134,7 +134,7 @@ class VariantRowCardContent extends StatelessWidget {
               values.isEmpty ? null : values.first,
             ),
           ),
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           if (state.units.isEmpty)
             AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
           else
@@ -147,14 +147,14 @@ class VariantRowCardContent extends StatelessWidget {
               enabled: unitEnabled,
               onChanged: (value) => cubit.updateUnit(row.key, value?.id),
             ),
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           AppTextField(
             controller: nameController,
             labelKey: ProductVariantsKeys.variantName,
             enabled: nameEnabled,
             onChanged: (value) => cubit.updateVariantName(row.key, value),
           ),
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           AppTextField(
             controller: skuController,
             labelKey: ProductVariantsKeys.manualSku,
@@ -184,7 +184,7 @@ class VariantRowCardContent extends StatelessWidget {
               ),
             ),
           ],
-          SizedBox(height: context.ui.spacing.xs),
+          SizedBox(height: context.ui.spacing.sm),
           AppText(
             variantSkuStatusLabel(row),
             type: AppTextType.bodySmall,
