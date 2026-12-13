@@ -14,10 +14,28 @@ void main() {
       productTypeId: null, categoryId: null, brandId: null, productId: null,
       priceListId: null, targetCurrencyId: null);
     const markup = PriceRuleDraft(name: 'Rule', code: 'R2', calculationMethod: 'markup',
-      percentage: '250', costBasis: 'average', priority: 1, isActive: true,
+      percentage: '250', costBasis: 'average', priority: 1, isActive: false,
       productTypeId: null, categoryId: null, brandId: null, productId: null,
       priceListId: null, targetCurrencyId: null);
     expect(PricingDraftValidator.priceRule(margin).containsKey('percentage'), isTrue);
     expect(PricingDraftValidator.priceRule(markup), isEmpty);
+  });
+
+  test('active non-system rules require a price list and one target', () {
+    const draft = PriceRuleDraft(name: 'Global', code: 'GLOBAL',
+      calculationMethod: 'markup', percentage: '10', costBasis: 'last_purchase',
+      priority: 1, isActive: true, productTypeId: null, categoryId: null,
+      brandId: null, productId: null, priceListId: null, targetCurrencyId: null);
+    expect(PricingDraftValidator.priceRule(draft).keys,
+      containsAll(['priceList', 'scope']));
+  });
+
+  test('fixed system rule may remain targetless', () {
+    const draft = PriceRuleDraft(name: 'System', code: 'SYSTEM',
+      calculationMethod: 'markup', percentage: '10', costBasis: 'last_purchase',
+      priority: 1, isActive: true, productTypeId: null, categoryId: null,
+      brandId: null, productId: null, priceListId: 2, targetCurrencyId: null,
+      isSystem: true);
+    expect(PricingDraftValidator.priceRule(draft), isEmpty);
   });
 }
