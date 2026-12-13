@@ -34,6 +34,7 @@ final class PrintBarcodeLabels {
     final document = BarcodeLabelDocument(
       labels: labels,
       productName: productName,
+      copiesPerLabel: copies,
     );
     final skipped = document.skippedLabels;
     if (document.printableLabels.isEmpty) {
@@ -43,7 +44,7 @@ final class PrintBarcodeLabels {
       );
     }
     final result = await _printService.print(
-      PrintJob(document: document, copies: copies),
+      PrintJob(document: document, copies: 1),
     );
     return PrintLabelsOutcome(
       result: result,
