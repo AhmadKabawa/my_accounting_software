@@ -10,15 +10,12 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 
 class _Repository implements PricingRepository {
   PriceRuleQuery? lastQuery;
-  bool conflict = false;
   bool activationCalled = false;
   @override
   Future<Either<Failure, PagedResult<PriceRule>>> getPriceRules(PriceRuleQuery query) async {
     lastQuery = query;
     return Right(PagedResult<PriceRule>(items: const [], totalCount: 0, currentPage: query.page, totalPages: 0));
   }
-  @override
-  Future<Either<Failure, bool>> hasActiveRuleConflict({int? excludingId, required PriceRuleDraft draft}) async => Right(conflict);
   @override
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active) async {
     activationCalled = true;
@@ -43,8 +40,8 @@ void main() {
     await cubit.close();
   });
 
-  test('activation is blocked when another active rule has the same scope and priority', () async {
-    final repository = _Repository()..conflict = true;
+  test('activation delegates status transition to the backend RPC', () async {
+    final repository = _Repository();
     final cubit = PriceRuleListCubit(repository: repository, flashMessages: FlashMessages());
     const item = PriceRule(id: 1, name: 'Rule', code: 'R1', calculationMethod: 'markup',
       percentage: '20', costBasis: 'last_purchase', priority: 3, isActive: false,
@@ -52,8 +49,8 @@ void main() {
       priceListId: 2, priceListName: 'Retail', targetCurrencyId: null,
       targetCurrencyCode: null, scopeLabels: ['Shirts']);
     final result = await cubit.setActive(item, true);
-    expect(result.isLeft(), isTrue);
-    expect(repository.activationCalled, isFalse);
+    expect(result.isRight(), isTrue);
+    expect(repository.activationCalled, isTrue);
     await cubit.close();
   });
 }
