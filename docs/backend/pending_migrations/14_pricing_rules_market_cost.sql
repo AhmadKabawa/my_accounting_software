@@ -35,6 +35,67 @@ as $function$
    limit 1
 $function$;
 
+create or replace function public.get_product_applicable_rules(
+  p_product_id bigint,
+  p_price_list_id bigint
+)
+returns table (
+  rule_id bigint, rule_name text, rule_method text, rule_percentage numeric,
+  priority integer, rank bigint, is_winning boolean, scope_type text,
+  rule_cost_basis text
+)
+language plpgsql stable security definer set search_path to '' as $function$
+begin
+  if not (erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة قواعد التسعير');
+  end if;
+  if not exists (select 1 from public.products p where p.id = p_product_id) then
+    perform erp.raise_err('ERP22','INVALID_STATE','المنتج غير موجود');
+  end if;
+  if not exists (select 1 from public.price_lists pl where pl.id = p_price_list_id and pl.is_active) then
+    perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة أو غير فعالة');
+  end if;
+  return query
+  with candidates as (
+    select pr.id, pr.name, pr.calculation_method, pr.percentage, pr.priority,
+      pr.cost_basis,
+      case
+        when pr.product_id is not null then 'product'
+        when pr.category_id is not null then 'category'
+        when pr.brand_id is not null then 'brand'
+        when pr.product_type_id is not null then 'product_type'
+        else 'global'
+      end as matched_scope,
+      (case when pr.product_id is not null then 1 else 0 end
+       + case when pr.category_id is not null then 1 else 0 end
+       + case when pr.brand_id is not null then 1 else 0 end
+       + case when pr.product_type_id is not null then 1 else 0 end) as specificity
+    from public.price_rules pr
+    join public.products p on p.id = p_product_id
+    where pr.is_active
+      and pr.calculation_method in ('markup','margin')
+      and (pr.price_list_id is null or pr.price_list_id = p_price_list_id)
+      and (pr.product_id is null or pr.product_id = p.id)
+      and (pr.category_id is null or exists (
+        select 1 from public.product_categories pc
+         where pc.product_id = p.id and pc.category_id = pr.category_id
+      ))
+      and (pr.brand_id is null or pr.brand_id = p.brand_id)
+      and (pr.product_type_id is null or pr.product_type_id = p.product_type_id)
+  ), ranked as (
+    select c.*, row_number() over (
+      order by c.priority asc, c.specificity desc, c.id asc
+    ) as rule_rank
+    from candidates c
+  )
+  select r.id::bigint, r.name::text, r.calculation_method::text,
+    r.percentage::numeric, r.priority::integer, r.rule_rank,
+    (r.id = erp.resolve_product_pricing_rule(p_product_id, p_price_list_id)),
+    r.matched_scope::text, r.cost_basis::text
+  from ranked r order by r.rule_rank;
+end
+$function$;
+
 create or replace function erp.resolve_pricing_cost(p_variant bigint,p_at timestamptz,p_basis text)
 returns numeric language plpgsql stable security definer set search_path to '' as $function$
 declare
@@ -188,7 +249,7 @@ end
 $function$;
 
 -- get_product_applicable_rules is metadata-only (cost_basis/rank), so no resolver call changes.
-revoke all on function erp.resolve_product_pricing_rule(bigint,bigint) from public,anon;\ngrant execute on function erp.resolve_product_pricing_rule(bigint,bigint) to service_role;\nrevoke all on function erp.resolve_pricing_cost(bigint,timestamptz,text) from public,anon;
+revoke all on function erp.resolve_product_pricing_rule(bigint,bigint) from public,anon;\nrevoke all on function public.get_product_applicable_rules(bigint,bigint) from public,anon;\ngrant execute on function public.get_product_applicable_rules(bigint,bigint) to authenticated,service_role;\ngrant execute on function erp.resolve_product_pricing_rule(bigint,bigint) to service_role;\nrevoke all on function erp.resolve_pricing_cost(bigint,timestamptz,text) from public,anon;
 grant execute on function erp.resolve_pricing_cost(bigint,timestamptz,text) to service_role;
 notify pgrst,'reload schema';
 commit;
