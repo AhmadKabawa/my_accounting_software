@@ -4,6 +4,7 @@ import 'dart:js_interop';
 import 'package:web/web.dart' as web;
 
 import '../print.dart';
+import '../html_copies.dart';
 
 PrintService createPrintService() => WebPrintService();
 
@@ -30,7 +31,7 @@ final class WebPrintService implements PrintService {
           'The selected format did not produce HTML content.',
         );
       }
-      final html = _repeatHtmlBody(payload.html, job.copies);
+      final html = repeatHtmlBody(payload.html, job.copies);
       final blob = web.Blob(
         [html.toJS].toJS,
         web.BlobPropertyBag(type: 'text/html;charset=utf-8'),
@@ -81,16 +82,4 @@ final class WebPrintService implements PrintService {
     }
   }
 
-  String _repeatHtmlBody(String html, int copies) {
-    if (copies == 1) return html;
-    final bodyOpen = RegExp(r'<body[^>]*>', caseSensitive: false).firstMatch(html);
-    final bodyClose = RegExp(r'</body>', caseSensitive: false).firstMatch(html);
-    if (bodyOpen == null || bodyClose == null) return html;
-    final body = html.substring(bodyOpen.end, bodyClose.start);
-    return html.replaceRange(
-      bodyClose.start,
-      bodyClose.start,
-      List<String>.filled(copies - 1, body).join(),
-    );
-  }
 }
