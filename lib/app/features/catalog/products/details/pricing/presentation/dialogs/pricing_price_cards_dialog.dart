@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_scan_input/app_scan_input.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_switch/app_switch.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_document.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_selection.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 part 'pricing_price_cards_dialog_state.dart';
@@ -23,6 +32,8 @@ class PricingPriceCardsDialog extends StatefulWidget {
   const PricingPriceCardsDialog({
     super.key,
     required this.state,
+    required this.cubit,
+    required this.barcodeRepository,
     required this.scope,
     required this.scanService,
     required this.titleKey,
@@ -47,6 +58,8 @@ class PricingPriceCardsDialog extends StatefulWidget {
   });
 
   final ProductPricingState state;
+  final ProductPricingCubit cubit;
+  final ProductBarcodesRepository barcodeRepository;
   final ProductDetailsScope scope;
   final ScanService scanService;
   final AppKey titleKey;
@@ -72,6 +85,16 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
   PriceCardSize _cardSize = PriceCardSize.mm50x30;
   PriceCardLayout _layout = PriceCardLayout.thermalPage;
   String? _error;
+  List<ProductBarcodeEntry> _barcodeEntries = const [];
+  bool _barcodeLoading = true;
+  String? _barcodeError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBarcodes();
+    if (widget.cubit.state.productName == null) widget.cubit.retryProductName();
+  }
 
   @override
   void dispose() {
@@ -79,19 +102,55 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     super.dispose();
   }
 
+  Future<void> _loadBarcodes() async {
+    final productId = widget.scope.productId;
+    if (productId == null) {
+      setState(() {
+        _barcodeLoading = false;
+        _barcodeError = ProductPricingKeys.priceCardsBarcodeLoadFailed.tr(context: context);
+      });
+      return;
+    }
+    setState(() {
+      _barcodeLoading = true;
+      _barcodeError = null;
+    });
+    final result = await widget.barcodeRepository.load(productId);
+    if (!mounted) return;
+    result.fold(
+      (_) => setState(() {
+        _barcodeLoading = false;
+        _barcodeError = ProductPricingKeys.priceCardsBarcodeLoadFailed.tr(context: context);
+      }),
+      (data) => setState(() {
+        _barcodeEntries = data.entries.where((entry) => entry.isActive && entry.isPrimary).toList();
+        _barcodeLoading = false;
+        _barcodeError = null;
+      }),
+    );
+  }
+
   void _scan(ScanEvent event) {
+    final value = event.value.trim().toLowerCase();
     final barcodeMatch = _primaryBarcodes.entries
-        .where((entry) => entry.value['barcode']?.toString().toLowerCase() == event.value.toLowerCase())
+        .where((entry) => entry.value.barcode.trim().toLowerCase() == value)
         .map((entry) => entry.key)
         .toSet();
     final match = widget.state.variants.where((row) =>
-      row.sku.toLowerCase() == event.value.toLowerCase() ||
-      barcodeMatch.contains(row.variantId),
+      row.sku.toLowerCase() == value || barcodeMatch.contains(row.variantId),
     ).toList();
-    if (match.isEmpty) return;
+    if (match.isEmpty) {
+      MessageViewWidgets.showMessage(
+        context,
+        messageKey: ProductPricingKeys.priceCardsUnknownBarcode,
+        type: MessageType.warning,
+      );
+      return;
+    }
     setState(() {
       _mode = PriceCardSelectionMode.scan;
       _scannedIds.add(match.first.variantId);
+      _error = null;
     });
   }
 
@@ -99,6 +158,10 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     final copies = int.tryParse(_copies.text.trim());
     if (_productName.isEmpty || copies == null || copies < 1 || copies > 50) {
       setState(() => _error = widget.invalidCopiesLabel);
+      return;
+    }
+    if (_barcodeLoading || _barcodeError != null || widget.cubit.state.productNameFailure != null) {
+      setState(() => _error = ProductPricingKeys.priceCardsDataRequired.tr(context: context));
       return;
     }
     final cards = _cards;
@@ -117,18 +180,27 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     final cards = _cards;
     final barcodes = _primaryBarcodes;
     final modes = [
-      AppChipOption(value: PriceCardSelectionMode.all, label: widget.selectionLabel),
+      AppChipOption(value: PriceCardSelectionMode.all, label: ProductPricingKeys.priceCardsAll.tr(context: context)),
       AppChipOption(value: PriceCardSelectionMode.color, label: widget.colorLabel),
       AppChipOption(value: PriceCardSelectionMode.size, label: widget.sizeLabel),
       AppChipOption(value: PriceCardSelectionMode.manual, label: widget.manualLabel),
       AppChipOption(value: PriceCardSelectionMode.scan, label: widget.scanLabel),
     ];
+    final manualOptions = [
+      for (final row in widget.state.variants.where((row) => row.isActive))
+        AppChipOption(value: row.variantId, label: '${row.colorName ?? ''} ${row.sizeName ?? ''} · ${row.sku}'),
+    ];
+    final scannedOptions = [
+      for (final row in widget.state.variants.where((row) => _scannedIds.contains(row.variantId)))
+        AppChipOption(value: row.variantId, label: row.sku),
+    ];
+    final productName = _productName;
     return AppFormDialog(
       titleKey: widget.titleKey,
       onSave: _submit,
       saveLabelKey: null,
       cancelLabelKey: null,
-      saveEnabled: selected.isNotEmpty && cards.isNotEmpty,
+      saveEnabled: selected.isNotEmpty && cards.isNotEmpty && !_barcodeLoading && _barcodeError == null,
       dirty: false,
       requireDirtyToSave: false,
       errorKey: null,
@@ -143,66 +215,111 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
             onChanged: (value) { if (value.isNotEmpty) setState(() => _mode = value.first); },
           ),
           if (_mode == PriceCardSelectionMode.color && _colors.isNotEmpty)
-            DropdownButton<String>(isExpanded: true, value: _colors.contains(_color) ? _color : null, hint: Text(widget.colorLabel), items: [for (final value in _colors) DropdownMenuItem(value: value, child: Text(value))], onChanged: (value) => setState(() => _color = value)),
+            AppChipSelect<String>(
+              options: [for (final value in _colors) AppChipOption(value: value, label: value)],
+              selected: _color == null ? const {} : {_color!},
+              multiple: false,
+              searchable: _colors.length > 8,
+              onChanged: (value) => setState(() => _color = value.firstOrNull),
+            ),
           if (_mode == PriceCardSelectionMode.size && _sizes.isNotEmpty)
-            DropdownButton<String>(isExpanded: true, value: _sizes.contains(_size) ? _size : null, hint: Text(widget.sizeLabel), items: [for (final value in _sizes) DropdownMenuItem(value: value, child: Text(value))], onChanged: (value) => setState(() => _size = value)),
+            AppChipSelect<String>(
+              options: [for (final value in _sizes) AppChipOption(value: value, label: value)],
+              selected: _size == null ? const {} : {_size!},
+              multiple: false,
+              searchable: _sizes.length > 8,
+              onChanged: (value) => setState(() => _size = value.firstOrNull),
+            ),
           if (_mode == PriceCardSelectionMode.manual)
-            for (final row in widget.state.variants.where((row) => row.isActive))
-              CheckboxListTile(
-                dense: true,
-                value: _manualIds.contains(row.variantId),
-                title: Text('${row.colorName ?? ''} ${row.sizeName ?? ''} · ${row.sku}'),
-                onChanged: (checked) => setState(() { if (checked == true) { _manualIds.add(row.variantId); } else { _manualIds.remove(row.variantId); } }),
-              ),
-          if (_mode == PriceCardSelectionMode.scan)
+            AppChipSelect<int>(
+              options: manualOptions,
+              selected: _manualIds,
+              onChanged: (value) => setState(() { _manualIds..clear()..addAll(value); }),
+              searchable: true,
+            ),
+          if (_mode == PriceCardSelectionMode.scan) ...[
             AppScanInput(onScan: _scan, scanService: widget.scanService),
-          TextField(controller: _copies, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: widget.copiesLabel), onChanged: (_) => setState(() {})),
-          CheckboxListTile(
-            dense: true,
+            if (scannedOptions.isNotEmpty)
+              AppChipSelect<int>(
+                options: scannedOptions,
+                selected: _scannedIds,
+                onChanged: (value) => setState(() { _scannedIds..clear()..addAll(value); }),
+              ),
+          ],
+          AppTextField(
+            controller: _copies,
+            labelKey: ProductPricingKeys.priceCardsCopies,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
+          ),
+          AppSwitch(
             value: _withSecondPrice,
-            title: Text(widget.secondPriceLabel),
-            onChanged: (value) => setState(() { _withSecondPrice = value ?? false; if (!_withSecondPrice) _secondList = null; }),
+            labelKey: ProductPricingKeys.priceCardsSecondPrice,
+            onChanged: (value) => setState(() { _withSecondPrice = value; if (!value) _secondList = null; }),
           ),
           if (_withSecondPrice)
-            DropdownButton<ProductPricingPriceList>(
-              isExpanded: true,
+            SearchableDropdown<ProductPricingPriceList>(
+              options: widget.state.priceLists.where((list) => list.id != widget.state.selectedPriceList?.id).toList(),
+              labelKey: ProductPricingKeys.priceCardsSecondPrice,
+              optionLabel: (list) => '${list.name} · ${list.currencyCode}',
               value: _secondList,
-              hint: Text(widget.secondPriceLabel),
-              items: [
-                for (final list in widget.state.priceLists.where((list) => list.id != widget.state.selectedPriceList?.id))
-                  DropdownMenuItem(value: list, child: Text('${list.name} · ${list.currencyCode}')),
-              ],
               onChanged: (value) => setState(() => _secondList = value),
+              mode: SearchableDropdownMode.panel,
+              showAllOption: false,
+              clearable: false,
             ),
           AppText.raw(widget.sizeLabelText),
-          DropdownButton<PriceCardSize>(
-            isExpanded: true,
-            value: _cardSize,
-            items: [
-              DropdownMenuItem(value: PriceCardSize.mm50x30, child: Text('50 × 30 mm')),
-              DropdownMenuItem(value: PriceCardSize.mm70x50, child: Text('70 × 50 mm')),
+          AppChipSelect<PriceCardSize>(
+            options: const [
+              AppChipOption(value: PriceCardSize.mm50x30, label: '50 × 30 mm'),
+              AppChipOption(value: PriceCardSize.mm70x50, label: '70 × 50 mm'),
             ],
-            onChanged: (value) => setState(() => _cardSize = value ?? _cardSize),
+            selected: {_cardSize},
+            multiple: false,
+            onChanged: (value) { if (value.isNotEmpty) setState(() => _cardSize = value.first); },
           ),
           AppText.raw(widget.layoutLabel),
-          DropdownButton<PriceCardLayout>(
-            isExpanded: true,
-            value: _layout,
-            items: [
-              DropdownMenuItem(value: PriceCardLayout.thermalPage, child: Text(widget.thermalLabel)),
-              DropdownMenuItem(value: PriceCardLayout.a4Grid, child: Text(widget.a4Label)),
+          AppChipSelect<PriceCardLayout>(
+            options: [
+              AppChipOption(value: PriceCardLayout.thermalPage, label: widget.thermalLabel),
+              AppChipOption(value: PriceCardLayout.a4Grid, label: widget.a4Label),
             ],
-            onChanged: (value) => setState(() => _layout = value ?? _layout),
+            selected: {_layout},
+            multiple: false,
+            onChanged: (value) { if (value.isNotEmpty) setState(() => _layout = value.first); },
           ),
           AppText.raw('${widget.previewLabel}: ${cards.length * (int.tryParse(_copies.text) ?? 0)}'),
+          if (_barcodeLoading)
+            const InlineBanner(messageKey: ProductPricingKeys.priceCardsBarcodeLoading, variant: InlineBannerVariant.info),
+          if (_barcodeError != null) ...[
+            InlineBanner.raw(message: _barcodeError!, variant: InlineBannerVariant.error),
+            AppButton(ProductPricingKeys.priceCardsRetry, variant: AppButtonVariant.secondary, onPressed: _loadBarcodes),
+          ],
+          if (widget.cubit.state.productNameFailure != null) ...[
+            const InlineBanner(messageKey: ProductPricingKeys.priceCardsNameLoadFailed, variant: InlineBannerVariant.error),
+            AppButton(ProductPricingKeys.priceCardsRetry, variant: AppButtonVariant.secondary, onPressed: widget.cubit.retryProductName),
+          ],
           if (selected.any((row) => !barcodes.containsKey(row.variantId)))
             AppText.raw(widget.missingBarcodeLabel),
           if (_exclusions.isNotEmpty) ...[
             AppText.raw(widget.excludedLabel),
             for (final reason in _exclusions) AppText.raw(reason),
           ],
-          for (final card in cards.take(5))
-            AppText.raw('${card.productName} · ${card.sku} · ${card.price} ${card.currencyCode}'),
+          if (cards.isNotEmpty)
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  AppText.raw(productName, type: AppTextType.titleSmall, maxLines: 2),
+                  AppText.raw('${cards.first.colorName ?? ''} · ${cards.first.sizeName ?? ''} · ${cards.first.sku}'),
+                  if (cards.first.barcode != null) AppText.raw(cards.first.barcode!, textDirection: TextDirection.ltr),
+                  AppText.raw('${cards.first.price} ${cards.first.currencyCode}', type: AppTextType.titleMedium),
+                  if (cards.first.secondPrice != null)
+                    AppText.raw('${cards.first.secondPrice} ${cards.first.secondCurrencyCode}', type: AppTextType.bodyMedium),
+                  AppText.raw('${_cardSize == PriceCardSize.mm50x30 ? '50 × 30 mm' : '70 × 50 mm'} · ${_layout == PriceCardLayout.a4Grid ? widget.a4Label : widget.thermalLabel}'),
+                ],
+              ),
+            ),
           if (_error != null) AppText.raw(_error!),
         ],
       ),
