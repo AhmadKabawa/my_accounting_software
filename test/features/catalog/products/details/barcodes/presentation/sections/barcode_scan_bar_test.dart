@@ -33,7 +33,6 @@ ScanEvent _event(String value) => ScanEvent(
 
 Future<void> _pumpBar(
   WidgetTester tester,
-  ProductBarcodesSection section,
   BarcodeScanCubit cubit,
 ) async {
   await tester.pumpWidget(
@@ -79,7 +78,7 @@ void main() {
       repository: repository,
       canManage: true,
     );
-    await _pumpBar(tester, section, cubit);
+    await _pumpBar(tester, cubit);
 
     await cubit.submit(_event('CODE128-A'));
     await tester.pumpAndSettle();
