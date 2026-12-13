@@ -636,14 +636,14 @@ class ProductDetailsScope {
   /// Read-only replay access for lazily opened sections.
   T? Function<T extends ProductPreviewSlice>()? latestPreview;
 
-  ProductDetailsBarcodeManager Function()? createBarcodeManager;
+  ProductDetailsBarcodeManager? Function()? createBarcodeManager;
 
   ProductDetailsBarcodeManager? get barcodeManager {
     final existing = _sections[ProductSectionKey.barcodes];
     if (existing is ProductDetailsBarcodeManager) return existing;
-    final factory = createBarcodeManager;
-    if (factory == null) return null;
-    return ensure(ProductSectionKey.barcodes, factory)
+    final manager = createBarcodeManager?.call();
+    if (manager == null) return null;
+    return ensure(ProductSectionKey.barcodes, () => manager)
         as ProductDetailsBarcodeManager;
   }
 
