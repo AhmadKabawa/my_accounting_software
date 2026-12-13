@@ -139,7 +139,11 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
             for (final reason in _exclusions) AppText.raw(reason),
           ],
           if (cards.isNotEmpty)
-            AspectRatio(
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                width: context.ui.size.width(AppComponentSize.tableColumnPrimaryMin),
+                child: AspectRatio(
               aspectRatio: _cardSize == PriceCardSize.mm50x30
                   ? _compactPriceCardAspectRatio
                   : _standardPriceCardAspectRatio,
@@ -155,6 +159,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
                     AppText.raw('${cards.first.secondPrice} ${cards.first.secondCurrencyCode}', type: AppTextType.bodyMedium),
                   AppText.raw('${_cardSize == PriceCardSize.mm50x30 ? '50 × 30 mm' : '70 × 50 mm'} · ${_layout == PriceCardLayout.a4Grid ? widget.a4Label : widget.thermalLabel}'),
                 ],
+                ),
                 ),
               ),
             ),
