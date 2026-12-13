@@ -84,7 +84,8 @@ class MarketCostImpactPreviewDialog extends StatelessWidget {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: context.ui.size.width(AppComponentSize.tableColumnMin) * _marketImpactColumnCount,
+                width: context.ui.size.width(AppComponentSize.tableColumnPrimaryMin) +
+                    context.ui.size.width(AppComponentSize.tableColumnMin) * _marketImpactSecondaryColumnCount,
                 child: AppDataTable<MarketCostImpactRow>(
                   columns: columns,
                   rows: rows,
@@ -98,4 +99,4 @@ class MarketCostImpactPreviewDialog extends StatelessWidget {
   }
 }
 
-const _marketImpactColumnCount = 4;
+const _marketImpactSecondaryColumnCount = 3;
