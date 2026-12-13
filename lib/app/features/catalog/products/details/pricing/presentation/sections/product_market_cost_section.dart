@@ -123,9 +123,9 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
       DataTableColumn(labelKey: ProductPricingKeys.marketCostBase, numeric: true,
         cellBuilder: (context, row) => AppText.raw(_formatCost(context, row.baseCost, baseCurrency))),
       DataTableColumn(labelKey: ProductPricingKeys.marketCostFx,
-        cellBuilder: (_, row) => AppText.raw(row.exchangeRate ?? '—')),
+        cellBuilder: (_, row) => AppText.raw(row.exchangeRate ?? ProductPricingKeys.notAvailable.tr(context: context))),
       DataTableColumn(labelKey: ProductPricingKeys.reason,
-        cellBuilder: (_, row) => AppText.raw(row.reason ?? '—')),
+        cellBuilder: (_, row) => AppText.raw(row.reason ?? ProductPricingKeys.notAvailable.tr(context: context))),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
