@@ -231,7 +231,12 @@ begin
     perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة أو غير فعالة');
   end if;
 
-  select pr.id, pr.name, pr.calculation_method, pr.percentage, pr.cost_basis
+  select
+      pr.id as rule_id,
+      pr.name as rule_name,
+      pr.calculation_method as rule_method,
+      pr.percentage as rule_percentage,
+      pr.cost_basis as rule_cost_basis
     into v_rule
     from public.price_rules pr
    where pr.id = erp.resolve_product_pricing_rule(p_product_id, p_price_list_id);
