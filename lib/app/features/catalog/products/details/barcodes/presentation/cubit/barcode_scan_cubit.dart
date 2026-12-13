@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
@@ -145,6 +147,9 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   final ProductBarcodesRepository _repository;
   final bool _canManage;
   final Set<int> _skippedVariantIds = {};
+  static const int maxQueuedScans = 20;
+  final Queue<ScanEvent> _pendingScans = Queue<ScanEvent>();
+  Future<void>? _drainFuture;
 
   String? get currentVariantSku {
     final id = state.currentVariantId;
@@ -172,6 +177,7 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
 
   void setMode(BarcodeScanMode mode) {
     if (mode == BarcodeScanMode.add && !_canManage) return;
+    _pendingScans.clear();
     if (mode == BarcodeScanMode.add && state.mode != BarcodeScanMode.add) {
       _skippedVariantIds.clear();
       final first = _firstWithoutPrimary(_section);
@@ -189,39 +195,58 @@ class BarcodeScanCubit extends Cubit<BarcodeScanState> {
   void clearOutcome() => emit(state.copyWith(clearOutcome: true));
 
   Future<void> submit(ScanEvent event) async {
-    if (state.busy) return;
-    final value = event.value.trim();
-    if (value.isEmpty) return;
-
-    if (state.mode == BarcodeScanMode.add) {
-      _assign(value);
+    if (isClosed || event.value.trim().isEmpty) return;
+    if (_pendingScans.length >= maxQueuedScans) return;
+    _pendingScans.addLast(event);
+    final activeDrain = _drainFuture;
+    if (activeDrain != null) {
+      await activeDrain;
       return;
     }
-
-    final local = _section.entries.where((entry) => entry.barcode == value);
-    if (local.isNotEmpty) {
-      emit(state.copyWith(outcome: BarcodeFoundHere(
-        local.first.variantId,
-        value,
-      )));
-      return;
+    final drain = _drainScans();
+    _drainFuture = drain;
+    try {
+      await drain;
+    } finally {
+      if (identical(_drainFuture, drain)) _drainFuture = null;
     }
+  }
 
-    emit(state.copyWith(busy: true, clearOutcome: true));
-    final result = await _repository.findOwner(value);
-    if (isClosed) return;
-    result.fold(
-      (failure) => emit(state.copyWith(
-        busy: false,
-        outcome: BarcodeScanFailed(failure.messageKey),
-      )),
-      (owner) => emit(state.copyWith(
-        busy: false,
-        outcome: owner == null
-            ? const BarcodeNotFound()
-            : BarcodeFoundElsewhere(owner),
-      )),
-    );
+  Future<void> _drainScans() async {
+    while (!isClosed && _pendingScans.isNotEmpty) {
+      final event = _pendingScans.removeFirst();
+      final value = event.value.trim();
+      if (state.mode == BarcodeScanMode.add) {
+        _assign(value);
+        continue;
+      }
+
+      final local = _section.entries
+          .where((entry) => entry.barcode == value);
+      if (local.isNotEmpty) {
+        emit(state.copyWith(outcome: BarcodeFoundHere(
+          local.first.variantId,
+          value,
+        )));
+        continue;
+      }
+
+      emit(state.copyWith(busy: true, clearOutcome: true));
+      final result = await _repository.findOwner(value);
+      if (isClosed) return;
+      result.fold(
+        (failure) => emit(state.copyWith(
+          busy: false,
+          outcome: BarcodeScanFailed(failure.messageKey),
+        )),
+        (owner) => emit(state.copyWith(
+          busy: false,
+          outcome: owner == null
+              ? const BarcodeNotFound()
+              : BarcodeFoundElsewhere(owner),
+        )),
+      );
+    }
   }
 
   void _assign(String value) {
