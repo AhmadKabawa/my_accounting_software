@@ -71,6 +71,12 @@ class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSour
       fromJsonList: (rows) => int.parse((Map<String, dynamic>.from(rows.first as Map)['inserted_count'] ?? 0).toString()));
 
   @override
+  Future<ApiResult<List<Map<String, dynamic>>>> getProductName(int productId) =>
+    _api.get(ProductPricingEndpoints.products,
+      queryParameters: {'select': 'name', 'id': 'eq.$productId', 'limit': '1'},
+      fromJsonList: (rows) => rows.map((row) => Map<String, dynamic>.from(row as Map)).toList());
+
+  @override
   Future<ApiResult<List<ProductPricingPriceListModel>>> getActivePriceLists() =>
     _api.get(ProductPricingEndpoints.priceLists,
       queryParameters: {
