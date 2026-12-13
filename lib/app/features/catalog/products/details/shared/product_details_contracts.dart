@@ -37,7 +37,7 @@ abstract interface class ProductDetailsBarcodeSource {
 }
 
 /// Shared capabilities used by the pricing board without importing sibling owners.
-abstract interface class ProductDetailsBarcodeManager {
+abstract interface class ProductDetailsBarcodeManager implements ProductSection {
   bool get isDirty;
   Future<void> load();
   List<ProductDetailsBarcode> get activeBarcodes;
@@ -45,7 +45,7 @@ abstract interface class ProductDetailsBarcodeManager {
   bool useInternalAsPrimary(int variantId);
 }
 
-abstract interface class ProductDetailsVariantActions {
+abstract interface class ProductDetailsVariantActions implements ProductSection {
   bool setActiveVariants(Set<int> variantIds, bool active);
 }
 
