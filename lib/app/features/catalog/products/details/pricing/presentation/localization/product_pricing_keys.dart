@@ -202,6 +202,7 @@ enum ProductPricingKeys implements AppKey {
   marketCostImpactSummary(ar: 'ملخص الأثر التقديري', en: 'Estimated impact summary'),
   marketCostImpactRows(ar: 'تفاصيل المتغيرات المتأثرة', en: 'Affected variants'),
   marketCostNoRows(ar: 'لا توجد متغيرات ضمن النطاق المحدد.', en: 'No variants in the selected scope.'),
+  priceCardsInvalidCopies(ar: 'أدخل اسم المنتج وعدد نسخ بين 1 و50.', en: 'Enter a product name and copies from 1 to 50.'),
   priceCardsNoEligibleVariants(ar: 'اختر متغيراً واحداً على الأقل له سعر فعلي؛ الحد الإجمالي 500 كرت.', en: 'Select at least one priced variant; total cards cannot exceed 500.');
 
   const ProductPricingKeys({required this.ar, required this.en});
