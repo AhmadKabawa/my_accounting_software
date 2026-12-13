@@ -14,6 +14,8 @@ class _Repository implements ProductBarcodesRepository {
   Either<Failure, BarcodeOwner?> ownerResult = const Right(null);
   ProductBarcodesData loadData = const ProductBarcodesData(variants: [], entries: []);
   Completer<Either<Failure, BarcodeOwner?>>? completer;
+  final List<Completer<Either<Failure, BarcodeOwner?>>> pending = [];
+  final List<String> searchedBarcodes = [];
   int lookups = 0;
 
   @override
@@ -23,6 +25,8 @@ class _Repository implements ProductBarcodesRepository {
   @override
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async {
     lookups++;
+    searchedBarcodes.add(barcode);
+    if (pending.isNotEmpty) return pending.removeAt(0).future;
     return completer?.future ?? ownerResult;
   }
 }
@@ -275,7 +279,36 @@ void main() {
     section.dispose();
   });
 
-  test('duplicate submissions while lookup is busy are ignored', () async {
+  test('queues scans submitted during a remote lookup in FIFO order', () async {
+    final repository = _Repository()
+      ..pending.addAll([
+        Completer<Either<Failure, BarcodeOwner?>>(),
+        Completer<Either<Failure, BarcodeOwner?>>(),
+      ]);
+    final section = _section(repository);
+    final cubit = BarcodeScanCubit(
+      section: section,
+      repository: repository,
+      canManage: true,
+    );
+
+    final first = cubit.submit(_event('FIRST'));
+    await Future<void>.delayed(Duration.zero);
+    final second = cubit.submit(_event('SECOND'));
+    expect(repository.searchedBarcodes, ['FIRST']);
+
+    repository.pending.first.complete(const Right(null));
+    await Future<void>.delayed(Duration.zero);
+    expect(repository.searchedBarcodes, ['FIRST', 'SECOND']);
+    repository.pending.first.complete(const Right(null));
+    await Future.wait([first, second]);
+
+    expect(cubit.state.outcome, isA<BarcodeNotFound>());
+    await cubit.close();
+    section.dispose();
+  });
+
+  test('drops scans beyond the fixed queue limit', () async {
     final repository = _Repository()
       ..completer = Completer<Either<Failure, BarcodeOwner?>>();
     final section = _section(repository);
@@ -285,12 +318,66 @@ void main() {
       canManage: true,
     );
 
-    final first = cubit.submit(_event('REMOTE'));
-    await cubit.submit(_event('REMOTE'));
+    final first = cubit.submit(_event('FIRST'));
+    await Future<void>.delayed(Duration.zero);
+    final queued = [
+      for (var index = 0; index < BarcodeScanCubit.maxQueuedScans + 1; index++)
+        cubit.submit(_event('QUEUED-$index')),
+    ];
     expect(repository.lookups, 1);
     repository.completer!.complete(const Right(null));
-    await first;
+    await Future.wait([first, ...queued]);
+
+    expect(repository.lookups, BarcodeScanCubit.maxQueuedScans + 1);
+    expect(repository.searchedBarcodes.last, 'QUEUED-19');
     await cubit.close();
+    section.dispose();
+  });
+
+  test('mode changes clear pending scans', () async {
+    final repository = _Repository()
+      ..completer = Completer<Either<Failure, BarcodeOwner?>>();
+    final section = _section(
+      repository,
+      variants: const [ProductBarcodeVariant(id: 1, sku: 'A')],
+    );
+    final cubit = BarcodeScanCubit(
+      section: section,
+      repository: repository,
+      canManage: true,
+    );
+
+    final first = cubit.submit(_event('FIRST'));
+    await Future<void>.delayed(Duration.zero);
+    final queued = cubit.submit(_event('SHOULD-CLEAR'));
+    cubit.setMode(BarcodeScanMode.add);
+    repository.completer!.complete(const Right(null));
+    await Future.wait([first, queued]);
+
+    expect(repository.searchedBarcodes, ['FIRST']);
+    expect(section.entries, isEmpty);
+    await cubit.close();
+    section.dispose();
+  });
+
+  test('closing during a remote lookup safely abandons queued scans', () async {
+    final repository = _Repository()
+      ..completer = Completer<Either<Failure, BarcodeOwner?>>();
+    final section = _section(repository);
+    final cubit = BarcodeScanCubit(
+      section: section,
+      repository: repository,
+      canManage: true,
+    );
+
+    final first = cubit.submit(_event('FIRST'));
+    await Future<void>.delayed(Duration.zero);
+    final queued = cubit.submit(_event('SECOND'));
+    await cubit.close();
+    repository.completer!.complete(const Right(null));
+    await Future.wait([first, queued]);
+
+    expect(repository.lookups, 1);
     section.dispose();
   });
 }
