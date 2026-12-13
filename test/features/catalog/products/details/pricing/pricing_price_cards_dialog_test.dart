@@ -146,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
     final scanField = find.byType(TextFormField).first;
     await tester.enterText(scanField, '5901234123457');
-    tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.textContaining('SKU-10'), findsNWidgets(2));
 
