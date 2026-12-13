@@ -31,12 +31,14 @@ class PriceRuleDraft {
     required this.brandId, required this.productId, required this.priceListId,
     required this.targetCurrencyId,
     this.isSystem = false,
+    this.status = 'disabled',
   });
   final String name, code, calculationMethod, percentage, costBasis;
   final int priority;
   final bool isActive;
   final int? productTypeId, categoryId, brandId, productId, priceListId, targetCurrencyId;
   final bool isSystem;
+  final String status;
 }
 
 abstract interface class PricingRepository {
