@@ -20,6 +20,7 @@ class _ProductPricingFake implements ProductPricingRepository {
     this.failPriceListIds = const {},
   });
   final List<ProductVariantPricing> rows;
+  final Map<int, List<ProductVariantPricing>> rowsByPriceList = {};
   final List<ProductPricingPriceList> priceLists;
   final List<ProductPricingCurrency> currencies;
   final List<ProductPricingExchangeRate> rates;
@@ -52,7 +53,7 @@ class _ProductPricingFake implements ProductPricingRepository {
     lastListId = priceListId;
     requestedPriceListIds.add(priceListId);
     if (failPriceListIds.contains(priceListId)) return const Left(ServerFailure());
-    return Right(rows);
+    return Right(rowsByPriceList[priceListId] ?? rows);
   }
   @override
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) {
@@ -121,8 +122,13 @@ void main() {
       final remote = _ProductPricingFake(
         [_variant(10)],
         priceLists: [_list(1), _list(2, isDefault: true)],
-      )..firstRulePricingCompleter =
-          Completer<Either<Failure, List<ProductRulePricing>>>();
+      )
+        ..firstRulePricingCompleter =
+            Completer<Either<Failure, List<ProductRulePricing>>>()
+        ..rowsByPriceList.addAll({
+          1: [_variant(11)],
+          2: [_variant(22)],
+        });
       final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
 
       final initialLoad = cubit.load();
@@ -131,13 +137,13 @@ void main() {
 
       await cubit.selectPriceList(_list(1));
       expect(cubit.state.selectedPriceList?.id, 1);
-      expect(cubit.state.variants.single.variantId, 10);
+      expect(cubit.state.variants.single.variantId, 11);
 
       remote.firstRulePricingCompleter!.complete(const Right([]));
       await initialLoad;
 
       expect(cubit.state.selectedPriceList?.id, 1);
-      expect(cubit.state.variants.single.variantId, 10);
+      expect(cubit.state.variants.single.variantId, 11);
       await cubit.close();
     });
 
