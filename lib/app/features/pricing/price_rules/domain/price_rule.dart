@@ -1,4 +1,4 @@
-enum PricingScopeType { all, productType, category, brand, product, multiple }
+enum PricingScopeType { all, productType, category, brand, tag, product, multiple }
 
 class PriceRule {
   const PriceRule({
