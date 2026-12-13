@@ -1,5 +1,8 @@
 part of 'pricing_price_cards_dialog.dart';
 
+const _compactPriceCardAspectRatio = 50 / 30;
+const _standardPriceCardAspectRatio = 70 / 50;
+
 extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
   Widget buildView(BuildContext context) {
     final selected = _selectedRows;
@@ -132,8 +135,12 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
             for (final reason in _exclusions) AppText.raw(reason),
           ],
           if (cards.isNotEmpty)
-            AppCard(
-              child: Column(
+            AspectRatio(
+              aspectRatio: _cardSize == PriceCardSize.mm50x30
+                  ? _compactPriceCardAspectRatio
+                  : _standardPriceCardAspectRatio,
+              child: AppCard(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   AppText.raw(productName, type: AppTextType.titleSmall, maxLines: 2),
@@ -144,6 +151,7 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
                     AppText.raw('${cards.first.secondPrice} ${cards.first.secondCurrencyCode}', type: AppTextType.bodyMedium),
                   AppText.raw('${_cardSize == PriceCardSize.mm50x30 ? '50 × 30 mm' : '70 × 50 mm'} · ${_layout == PriceCardLayout.a4Grid ? widget.a4Label : widget.thermalLabel}'),
                 ],
+                ),
               ),
             ),
           if (_error != null) AppText.raw(_error!),
