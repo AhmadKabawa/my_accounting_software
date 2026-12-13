@@ -134,7 +134,18 @@ class VariantRowCardContent extends StatelessWidget {
           ),
           SizedBox(height: context.ui.spacing.xs),
           AppText.raw(
-            colorName ?? ProductVariantsKeys.notSelected.tr(context: context),
+            colorName ??
+                (row.productColorId != null
+                    ? ProductVariantsKeys.unresolvedColorId.tr(
+                        context: context,
+                        namedArgs: {'id': row.productColorId.toString()},
+                      )
+                    : row.productColorTempId != null
+                        ? ProductVariantsKeys.unresolvedColorReference.tr(
+                            context: context,
+                            namedArgs: {'id': row.productColorTempId!},
+                          )
+                        : ProductVariantsKeys.notSelected.tr(context: context)),
             type: AppTextType.bodySmall,
           ),
           if (!identityLocked) ...[

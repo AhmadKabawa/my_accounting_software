@@ -71,6 +71,9 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.units.isEmpty) {
+      return const AppText(ProductVariantsKeys.noUnits);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -84,18 +87,15 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
           type: AppTextType.bodySmall,
         ),
         SizedBox(height: context.ui.spacing.xs),
-        if (widget.units.isEmpty)
-          const AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
-        else
-          LookupSinglePickerField(
-            spec: LookupFieldSpecs.unit,
-            cubit: _picker,
-            selectedId: widget.selectedUnitId,
-            selectedName: _selectedName(),
-            readOnly: !widget.enabled,
-            enabled: widget.enabled,
-            onChanged: (value) => widget.onChanged(value?.id),
-          ),
+        LookupSinglePickerField(
+          spec: LookupFieldSpecs.unit,
+          cubit: _picker,
+          selectedId: widget.selectedUnitId,
+          selectedName: _selectedName(),
+          readOnly: !widget.enabled,
+          enabled: widget.enabled,
+          onChanged: (value) => widget.onChanged(value?.id),
+        ),
       ],
     );
   }
