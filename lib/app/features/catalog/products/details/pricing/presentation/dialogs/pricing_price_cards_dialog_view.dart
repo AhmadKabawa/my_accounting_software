@@ -148,9 +148,12 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
                       ? _compactPriceCardAspectRatio
                       : _standardPriceCardAspectRatio,
                   child: AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
                         AppText.raw(productName, type: AppTextType.titleSmall, maxLines: 2),
                         AppText.raw('${cards.first.colorName ?? ''} · ${cards.first.sizeName ?? ''} · ${cards.first.sku}'),
                         if (cards.first.barcode != null) AppText.raw(cards.first.barcode!),
@@ -158,7 +161,8 @@ extension _PricingPriceCardsDialogView on _PricingPriceCardsDialogState {
                         if (cards.first.secondPrice != null)
                           AppText.raw('${cards.first.secondPrice} ${cards.first.secondCurrencyCode}', type: AppTextType.bodyMedium),
                         AppText.raw('${_cardSize == PriceCardSize.mm50x30 ? '50 × 30 mm' : '70 × 50 mm'} · ${_layout == PriceCardLayout.a4Grid ? widget.a4Label : widget.thermalLabel}'),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
