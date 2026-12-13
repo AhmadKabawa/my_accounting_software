@@ -86,6 +86,7 @@ final class BarcodeLabelDocument implements PrintableDocument {
       }
       return PrintableLabel(
         barcodeSvg: svg,
+        caption: label.barcode,
         lines: lines,
         ltrLineIndexes: ltrLineIndexes,
       );
