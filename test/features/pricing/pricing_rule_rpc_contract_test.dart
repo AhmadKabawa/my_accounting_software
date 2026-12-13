@@ -122,6 +122,33 @@ void main() {
     expect(remote.savedBody?.containsKey('is_active'), isFalse);
   });
 
+  test('tag target is encoded using the fifth backend target kind', () async {
+    final remote = _Remote();
+    final repository = PricingRepositoryImpl(remote);
+    const draft = PriceRuleDraft(
+      name: 'Tagged rule',
+      code: 'TAG-9',
+      calculationMethod: 'markup',
+      percentage: '10',
+      costBasis: 'last_purchase',
+      priority: 2,
+      isActive: true,
+      productTypeId: null,
+      categoryId: null,
+      brandId: null,
+      productId: null,
+      priceListId: 2,
+      targetCurrencyId: null,
+      tagId: 9,
+    );
+
+    await repository.savePriceRule(draft: draft);
+
+    expect(remote.savedBody?['targets'], [
+      {'target_type': 'tag', 'target_id': 9},
+    ]);
+  });
+
   test('rule detail RPC response maps line and target identifiers', () async {
     final repository = PricingRepositoryImpl(_Remote());
 
