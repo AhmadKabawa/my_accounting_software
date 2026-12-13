@@ -159,6 +159,11 @@ begin
     'targets',jsonb_build_array(jsonb_build_object('target_type','tag','target_id',v_inactive_tag))));
   exception when sqlstate 'ERP22' then v_err:=true; end;
   if not v_err then raise exception 'inactive target did not fail ERP22'; end if;
+  v_err:=false;
+  begin perform public.save_pricing_rule(jsonb_build_object('code','PR10-MISSING','name','PR10 missing target','status','draft',
+    'targets',jsonb_build_array(jsonb_build_object('target_type','tag','target_id',9223372036854770000))));
+  exception when sqlstate 'ERP22' then v_err:=true; end;
+  if not v_err then raise exception 'nonexistent target did not fail ERP22'; end if;
 
   v_rule:=public.save_pricing_rule(jsonb_build_object(
     'code','PR10-ADD-REMOVE','name','PR10 add/remove','status','active',
