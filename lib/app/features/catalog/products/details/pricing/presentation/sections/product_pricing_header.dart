@@ -21,8 +21,10 @@ class ProductPricingHeader extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (onPrintPriceCards != null)
+      if (onPrintPriceCards != null) ...[
         AppButton(ProductPricingKeys.priceCards, onPressed: onPrintPriceCards),
+        SizedBox(height: context.ui.spacing.sm),
+      ],
       if (priceCardsUnsupported) ...[
         AppText(ProductPricingKeys.priceCardsUnsupported),
         SizedBox(height: context.ui.spacing.sm),
