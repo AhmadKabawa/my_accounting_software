@@ -637,10 +637,15 @@ class ProductDetailsScope {
   T? Function<T extends ProductPreviewSlice>()? latestPreview;
 
   ProductDetailsBarcodeManager Function()? createBarcodeManager;
-  ProductDetailsBarcodeManager? _barcodeManager;
 
-  ProductDetailsBarcodeManager? get barcodeManager =>
-      _barcodeManager ??= createBarcodeManager?.call();
+  ProductDetailsBarcodeManager? get barcodeManager {
+    final existing = _sections[ProductSectionKey.barcodes];
+    if (existing is ProductDetailsBarcodeManager) return existing;
+    final factory = createBarcodeManager;
+    if (factory == null) return null;
+    return ensure(ProductSectionKey.barcodes, factory)
+        as ProductDetailsBarcodeManager;
+  }
 
   T? latestPreviewSlice<T extends ProductPreviewSlice>() =>
       latestPreview?.call<T>();
