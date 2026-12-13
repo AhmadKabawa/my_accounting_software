@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -19,6 +20,7 @@ class _ProductPricingFake implements ProductPricingRepository {
     this.failPriceListIds = const {},
   });
   final List<ProductVariantPricing> rows;
+  final Map<int, List<ProductVariantPricing>> rowsByPriceList = {};
   final List<ProductPricingPriceList> priceLists;
   final List<ProductPricingCurrency> currencies;
   final List<ProductPricingExchangeRate> rates;
@@ -27,6 +29,9 @@ class _ProductPricingFake implements ProductPricingRepository {
   final bool failRulePricing;
   final bool failApplicableRules;
   final Set<int> failPriceListIds;
+  int rulePricingCalls = 0;
+  Completer<Either<Failure, List<ProductRulePricing>>>? firstRulePricingCompleter;
+  Completer<void>? firstRulePricingStarted;
   final List<int> requestedPriceListIds = [];
   List<int>? lastSetIds;
   List<int>? lastClearIds;
@@ -49,11 +54,21 @@ class _ProductPricingFake implements ProductPricingRepository {
     lastListId = priceListId;
     requestedPriceListIds.add(priceListId);
     if (failPriceListIds.contains(priceListId)) return const Left(ServerFailure());
-    return Right(rows);
+    return Right(rowsByPriceList[priceListId] ?? rows);
   }
   @override
-  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) async =>
-      failRulePricing ? const Left(ServerFailure()) : Right(rulePrices);
+  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) {
+    rulePricingCalls++;
+    if (rulePricingCalls == 1 && firstRulePricingCompleter != null) {
+      if (firstRulePricingStarted?.isCompleted == false) {
+        firstRulePricingStarted!.complete();
+      }
+      return firstRulePricingCompleter!.future;
+    }
+    return Future.value(
+      failRulePricing ? const Left(ServerFailure()) : Right(rulePrices),
+    );
+  }
   @override
   Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId) async =>
       failApplicableRules ? const Left(ServerFailure()) : Right(applicableRules);
@@ -104,6 +119,36 @@ void main() {
       expect(cubit.state.selectedPriceList?.id, 2);
       expect(cubit.state.variants.single.variantId, 10);
       expect(remote.lastListId, 2);
+      await cubit.close();
+    });
+
+    test('ignores stale pricing results after switching price lists', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(1), _list(2, isDefault: true)],
+      )
+        ..firstRulePricingCompleter =
+            Completer<Either<Failure, List<ProductRulePricing>>>()
+        ..firstRulePricingStarted = Completer<void>()
+        ..rowsByPriceList.addAll({
+          1: [_variant(11)],
+          2: [_variant(22)],
+        });
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+
+      final initialLoad = cubit.load();
+      await remote.firstRulePricingStarted!.future;
+      expect(cubit.state.selectedPriceList?.id, 2);
+
+      await cubit.selectPriceList(_list(1));
+      expect(cubit.state.selectedPriceList?.id, 1);
+      expect(cubit.state.variants.single.variantId, 11);
+
+      remote.firstRulePricingCompleter!.complete(const Right([]));
+      await initialLoad;
+
+      expect(cubit.state.selectedPriceList?.id, 1);
+      expect(cubit.state.variants.single.variantId, 11);
       await cubit.close();
     });
 

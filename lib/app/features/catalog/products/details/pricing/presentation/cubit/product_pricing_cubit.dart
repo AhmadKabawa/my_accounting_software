@@ -144,16 +144,24 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   ProductPricingCubit({
     required int productId,
     required ProductPricingRepository productPricing,
-  }) : _productId = productId, _productPricing = productPricing, super(const ProductPricingState(loading: true));
+    ProductMarketCostRepository? marketCostPricing,
+  }) : _productId = productId,
+       _productPricing = productPricing,
+       _marketCostPricing = marketCostPricing,
+       super(const ProductPricingState(loading: true));
 
   final int _productId;
   final ProductPricingRepository _productPricing;
+  final ProductMarketCostRepository? _marketCostPricing;
+  int _loadGeneration = 0;
+  int _marketCostHistoryGeneration = 0;
 
   Future<void> load() async {
     if (isClosed) return;
+    final generation = ++_loadGeneration;
     emit(state.copyWith(loading: true, clearFailure: true, clearSuccess: true, clearRuleOutcome: true));
     final lists = await _productPricing.getActivePriceLists();
-    if (isClosed) return;
+    if (isClosed || generation != _loadGeneration) return;
     await lists.fold<Future<void>>(
       (failure) async => emit(state.copyWith(loading: false, failure: failure)),
       (items) async {
@@ -167,8 +175,9 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
           orElse: () => active.firstWhere((item) => item.isDefault, orElse: () => active.first),
         );
         emit(state.copyWith(priceLists: active, selectedPriceList: selected));
-        await _loadCurrencyMetadata(selected.currencyId);
-        await _loadVariants(selected.id);
+        await _loadCurrencyMetadata(selected.currencyId, generation: generation);
+        if (isClosed || generation != _loadGeneration) return;
+        await _loadVariants(selected.id, generation: generation);
       },
     );
   }
@@ -176,11 +185,12 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   Future<void> reloadAndCheckRule(int ruleId) async {
     final selected = state.selectedPriceList;
     if (selected == null) return;
+    final generation = ++_loadGeneration;
     final previousWinners = state.applicableRules.where((rule) => rule.isWinning).toList();
     final previousWinner = previousWinners.isEmpty ? null : previousWinners.first.ruleId;
     emit(state.copyWith(loading: true, clearFailure: true, clearRuleOutcome: true));
-    await _loadVariants(selected.id);
-    if (isClosed) return;
+    await _loadVariants(selected.id, generation: generation);
+    if (isClosed || generation != _loadGeneration) return;
     final winningRules = state.applicableRules.where((rule) => rule.isWinning).toList();
     final winner = winningRules.isEmpty ? null : winningRules.first;
     final nextWinner = winner?.ruleId;
@@ -193,19 +203,24 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
 
   Future<void> selectPriceList(ProductPricingPriceList list) async {
     if (state.saving || !state.priceLists.any((item) => item.id == list.id)) return;
+    final generation = ++_loadGeneration;
     emit(state.copyWith(selectedPriceList: list, loading: true, variants: const [], rulePrices: const [], applicableRules: const [], pricesByPriceList: const {}, priceListLoadFailures: const {}, selectedVariantIds: const {}, showBaseCurrencyPrices: false, clearRuleOutcome: true, clearSuccess: true));
-    await _loadCurrencyMetadata(list.currencyId);
-    await _loadVariants(list.id);
+    await _loadCurrencyMetadata(list.currencyId, generation: generation);
+    if (isClosed || generation != _loadGeneration) return;
+    await _loadVariants(list.id, generation: generation);
   }
 
-  Future<void> _loadCurrencyMetadata(int currencyId) async {
+  Future<void> _loadCurrencyMetadata(
+    int currencyId, {
+    required int generation,
+  }) async {
     emit(state.copyWith(
       clearCurrencyMetadata: true,
       clearBaseCurrency: true,
       clearExchangeRate: true,
     ));
     final result = await _productPricing.getCurrencies();
-    if (isClosed) return;
+    if (isClosed || generation != _loadGeneration) return;
     final items = result.fold((_) => <ProductPricingCurrency>[], (rows) => rows);
     final currenciesById = {for (final item in items) item.id: item};
     final selectedRows = items.where((item) => item.id == currencyId).toList();
@@ -215,7 +230,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     String? rate;
     var rateIsPriceToBase = true;
     final ratesResult = await _productPricing.getLatestApprovedExchangeRates();
-    if (isClosed) return;
+    if (isClosed || generation != _loadGeneration) return;
     final approvedRates = ratesResult.fold((_) => <ProductPricingExchangeRate>[], (rates) => rates);
     if (base != null && base.id == currencyId) {
       rate = '1';
@@ -246,18 +261,31 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     ));
   }
 
-  Future<void> _loadVariants(int priceListId) async {
+  Future<void> _loadVariants(int priceListId, {int? generation}) async {
+    final requestGeneration = generation ?? _loadGeneration;
+    if (isClosed ||
+        requestGeneration != _loadGeneration ||
+        state.selectedPriceList?.id != priceListId) {
+      return;
+    }
     final activeLists = state.priceLists;
     final pricingResults = await Future.wait(
       activeLists.map((list) => _productPricing.getProductPricing(_productId, list.id)),
     );
+    if (isClosed || requestGeneration != _loadGeneration ||
+        state.selectedPriceList?.id != priceListId) return;
     final rulePricesResult = await _productPricing.getProductRulePricing(_productId, priceListId);
+    if (isClosed || requestGeneration != _loadGeneration ||
+        state.selectedPriceList?.id != priceListId) return;
     final applicableRulesResult = await _productPricing.getProductApplicableRules(_productId, priceListId);
-    final marketRepository = _productPricing;
-    final marketCostsResult = marketRepository is ProductMarketCostRepository
-        ? await (marketRepository as ProductMarketCostRepository).getProductMarketCosts(_productId)
-        : null;
-    if (isClosed) return;
+    if (isClosed || requestGeneration != _loadGeneration ||
+        state.selectedPriceList?.id != priceListId) return;
+    final marketRepository = _marketCostPricing;
+    final marketCostsResult = marketRepository == null
+        ? null
+        : await marketRepository.getProductMarketCosts(_productId);
+    if (isClosed || requestGeneration != _loadGeneration ||
+        state.selectedPriceList?.id != priceListId) return;
 
     final pricesByList = <int, List<ProductVariantPricing>>{};
     final failedLists = <int>{};
@@ -373,11 +401,12 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> loadVariantMarketCostHistory(int variantId) async {
-    if (_productPricing is! ProductMarketCostRepository) return;
-    final repository = _productPricing as ProductMarketCostRepository;
+    final repository = _marketCostPricing;
+    if (repository == null) return;
+    final generation = ++_marketCostHistoryGeneration;
     emit(state.copyWith(clearMarketCostHistory: true));
     final result = await repository.getVariantMarketCostHistory(variantId);
-    if (isClosed) return;
+    if (isClosed || generation != _marketCostHistoryGeneration) return;
     result.fold(
       (failure) => emit(state.copyWith(failure: failure, clearMarketCostHistory: true)),
       (rows) => emit(state.copyWith(marketCostHistory: rows, marketCostHistoryVariantId: variantId)),
@@ -385,8 +414,9 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) async {
-    if (_productPricing is! ProductMarketCostRepository || ids.isEmpty || state.saving) return;
-    final repository = _productPricing as ProductMarketCostRepository;
+    final repository = _marketCostPricing;
+    if (repository == null || ids.isEmpty || state.saving) return;
+    _marketCostHistoryGeneration++;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
     final result = await repository.setVariantsMarketCost(ids, amount, currencyId, reason);
     if (isClosed) return;
