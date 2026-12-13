@@ -76,9 +76,11 @@ class ProductMarketCostDialog {
       basePerList = Decimal.fromInt(1);
     } else if (state.exchangeRate != null) {
       final rate = Decimal.parse(state.exchangeRate!);
-      basePerList = state.exchangeRateIsPriceToBase
-          ? rate
-          : (Decimal.fromInt(1) / rate).toDecimal(scaleOnInfinitePrecision: 18);
+      if (rate > Decimal.zero) {
+        basePerList = state.exchangeRateIsPriceToBase
+            ? rate
+            : (Decimal.fromInt(1) / rate).toDecimal(scaleOnInfinitePrecision: 18);
+      }
     }
     final listCurrency = state.currenciesById[list.currencyId];
     final baseCost = inputToBase == null ? null : amount * inputToBase;
@@ -92,7 +94,7 @@ class ProductMarketCostDialog {
           ? ProductPricingKeys.notAvailable.tr(context: context)
           : ProductPricingFormatters.formatLookupMoney(context, currentAmount, listCurrency);
       var projected = ProductPricingKeys.notAvailable.tr(context: context);
-      late final String status;
+      String status;
       if (variant.manualPrice != null) {
         status = ProductPricingKeys.marketCostManualUnchanged.tr(context: context);
       } else if (rule?.ruleCostBasis == 'average') {
