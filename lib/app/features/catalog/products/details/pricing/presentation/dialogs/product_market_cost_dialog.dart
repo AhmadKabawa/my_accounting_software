@@ -190,7 +190,7 @@ class _MarketCostImpactPreviewDialog extends StatelessWidget {
       titleKey: ProductPricingKeys.marketCostPreviewTitle,
       onSave: () => Navigator.of(context).pop(true),
       saveEnabled: true,
-      dirty: true,
+      dirty: false,
       requireDirtyToSave: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
