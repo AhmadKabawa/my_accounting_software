@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_card/app_card.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -292,12 +293,12 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
           if (_barcodeLoading)
             const InlineBanner(messageKey: ProductPricingKeys.priceCardsBarcodeLoading, variant: InlineBannerVariant.info),
           if (_barcodeError != null) ...[
-            InlineBanner.raw(message: _barcodeError!, variant: InlineBannerVariant.error),
+            const InlineBanner(messageKey: ProductPricingKeys.priceCardsBarcodeLoadFailed, variant: InlineBannerVariant.error),
             AppButton(ProductPricingKeys.priceCardsRetry, variant: AppButtonVariant.secondary, onPressed: _loadBarcodes),
           ],
           if (widget.cubit.state.productNameFailure != null) ...[
             const InlineBanner(messageKey: ProductPricingKeys.priceCardsNameLoadFailed, variant: InlineBannerVariant.error),
-            AppButton(ProductPricingKeys.priceCardsRetry, variant: AppButtonVariant.secondary, onPressed: widget.cubit.retryProductName),
+            AppButton(ProductPricingKeys.priceCardsRetry, variant: AppButtonVariant.secondary, onPressed: _retryProductName),
           ],
           if (selected.any((row) => !barcodes.containsKey(row.variantId)))
             AppText.raw(widget.missingBarcodeLabel),
@@ -312,7 +313,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
                 children: [
                   AppText.raw(productName, type: AppTextType.titleSmall, maxLines: 2),
                   AppText.raw('${cards.first.colorName ?? ''} · ${cards.first.sizeName ?? ''} · ${cards.first.sku}'),
-                  if (cards.first.barcode != null) AppText.raw(cards.first.barcode!, textDirection: TextDirection.ltr),
+                  if (cards.first.barcode != null) AppText.raw(cards.first.barcode!),
                   AppText.raw('${cards.first.price} ${cards.first.currencyCode}', type: AppTextType.titleMedium),
                   if (cards.first.secondPrice != null)
                     AppText.raw('${cards.first.secondPrice} ${cards.first.secondCurrencyCode}', type: AppTextType.bodyMedium),
