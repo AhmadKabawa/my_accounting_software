@@ -8,10 +8,12 @@ final class BarcodeLabelDocument implements PrintableDocument {
   const BarcodeLabelDocument({
     required this.labels,
     this.productName,
+    this.copiesPerLabel = 1,
   });
 
   final List<BarcodeLabel> labels;
   final String? productName;
+  final int copiesPerLabel;
 
   @override
   String get title => 'Barcode labels';
@@ -33,7 +35,8 @@ final class BarcodeLabelDocument implements PrintableDocument {
 
   List<PrintableLabel> get printableLabels => [
     for (final label in labels)
-      if (_renderLabel(label) case final printable?) printable,
+      if (_renderLabel(label) case final printable?)
+        for (var copy = 0; copy < copiesPerLabel; copy++) printable,
   ];
 
   @override
