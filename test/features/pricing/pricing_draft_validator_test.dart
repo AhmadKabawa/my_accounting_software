@@ -34,7 +34,7 @@ void main() {
     const draft = PriceRuleDraft(name: 'System', code: 'SYSTEM',
       calculationMethod: 'markup', percentage: '10', costBasis: 'last_purchase',
       priority: 1, isActive: true, productTypeId: null, categoryId: null,
-      brandId: null, productId: null, priceListId: 2, targetCurrencyId: null,
+      brandId: null, productId: null, priceListId: null, targetCurrencyId: null,
       isSystem: true);
     expect(PricingDraftValidator.priceRule(draft), isEmpty);
   });
