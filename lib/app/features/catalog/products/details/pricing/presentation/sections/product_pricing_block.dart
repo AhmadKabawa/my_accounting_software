@@ -21,8 +21,7 @@ class ProductPricingBlock extends StatelessWidget {
     }
     final access = sl<AccessCubit>();
     final canAccess = access.can(const Permission('pricing.manage')) ||
-        access.can(const Permission('costs.view')) ||
-        access.can(const Permission('costs.manage'));
+        access.can(const Permission('costs.view'));
     if (!canAccess) {
       return const InlineBanner(
         messageKey: ProductPricingKeys.noPermission,
