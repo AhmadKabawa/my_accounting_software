@@ -763,3 +763,11 @@ final result = await sl<PrintService>().print(
 - ملصقات الباركود في CAT-02 مستند Feature (`BarcodeLabelDocument`) يستخدم `buildLabelSheetHtml` العام. لا يخرج اسم/مفهوم كتالوج إلى Core.
 - نقاط الامتداد: إضافة PDF لمحول Android، وصيغة حرارية/بروتوكول طابعة داخل adapter مستقل، ومستند فاتورة مستقل في Feature المستهلكة. لا تضف `PrintTarget` أو صيغاً غير مستعملة قبل وجود تنفيذ ومستهلك.
 - الوضع الحالي: محول HTML للويب مكتوب لكنه لم يُختبر يدوياً على متصفح/طابعة؛ محولات Android وWindows والطابعة الحرارية وPDF غير موجودة. مقاس 50×30 مم افتراض أولي غير متحقق. خط IBM Plex Sans Arabic غير مضمّن في HTML، ولا توجد موارد خارجية.
+
+
+## CAT-02 barcode label printing follow-up
+
+- `PrintJob.copies` repeats the complete rendered document. It is not the per-label copy count.
+- Barcode label copies are expanded by `BarcodeLabelDocument.copiesPerLabel` in label order (A,A,B,B), and the print job is dispatched with `copies: 1`.
+- `PrintableLabel.caption` is an optional escaped, left-to-right human-readable caption rendered below the SVG barcode. Keep SVG barcode text disabled; the caption is the escaped text path.
+- The HTML browser adapter uses the pure `repeatHtmlBody` helper only for whole-document copies. Physical printer layout and barcode readability remain unverified until tested on the target printer.
