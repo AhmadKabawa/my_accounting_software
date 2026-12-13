@@ -23,8 +23,10 @@ class ProductPricingHeader extends StatelessWidget {
     children: [
       if (onPrintPriceCards != null)
         AppButton(ProductPricingKeys.priceCards, onPressed: onPrintPriceCards),
-      if (priceCardsUnsupported)
+      if (priceCardsUnsupported) ...[
         AppText(ProductPricingKeys.priceCardsUnsupported),
+        SizedBox(height: context.ui.spacing.sm),
+      ],
       SearchableDropdown<ProductPricingPriceList>(
         options: state.priceLists,
         labelKey: ProductPricingKeys.priceList,
@@ -42,6 +44,7 @@ class ProductPricingHeader extends StatelessWidget {
         mode: SearchableDropdownMode.panel,
       ),
       if (state.selectedPriceList != null) ...[
+        SizedBox(height: context.ui.spacing.sm),
         Wrap(
           spacing: AppSpacing.sm.of(context),
           children: [
@@ -65,7 +68,8 @@ class ProductPricingHeader extends StatelessWidget {
           ],
         ),
         if (state.baseCurrency != null &&
-            state.selectedPriceList!.currencyId != state.baseCurrency!.id)
+            state.selectedPriceList!.currencyId != state.baseCurrency!.id) ...[
+          SizedBox(height: context.ui.spacing.xs),
           Directionality(
             textDirection: TextDirection.ltr,
             child: AppText.raw(
@@ -84,6 +88,7 @@ class ProductPricingHeader extends StatelessWidget {
               ),
             ),
           ),
+        ],
       ],
     ],
   );
