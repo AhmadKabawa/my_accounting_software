@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_message/me
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/labels/barcode_label.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/labels/barcode_label_limits.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/use_cases/print_barcode_labels.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/dialogs/barcode_print_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcode_print_keys.dart';
@@ -106,6 +107,10 @@ class BarcodePrintButton extends StatelessWidget {
         MessageViewWidgets.showMessage(
           context,
           messageKey: BarcodePrintKeys.overLimit,
+          messageArgs: {
+            'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel.toString(),
+            'maxTotal': BarcodeLabelLimits.maxTotalLabels.toString(),
+          },
           type: MessageType.error,
         );
       case PrintLabelsStatus.nothingPrintable:
