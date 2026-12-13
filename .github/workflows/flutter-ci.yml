@@ -9,6 +9,7 @@ on:
       - 'feat/**'
       - 'codex/**'
       - 'fix/**'
+      - 'uiux/**'
   pull_request:
   schedule:
     - cron: '0 2 * * *'

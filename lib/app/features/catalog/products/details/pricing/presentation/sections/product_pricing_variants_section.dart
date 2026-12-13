@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -48,6 +49,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.variants, type: AppTextType.titleMedium),
+        SizedBox(height: context.ui.spacing.sm),
         if (!showCostsOnly)
           AppButton(
           state.showMissingPriceOnly
@@ -58,8 +60,11 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ),
         if (canManageCosts && canViewCosts && state.baseCurrency != null)
           ProductPricingCostDialogButton(state: state, rows: rows),
-        if (canManage && state.selectedVariantIds.isNotEmpty)
+        if (canManage && state.selectedVariantIds.isNotEmpty) ...[
+          SizedBox(height: context.ui.spacing.sm),
           _bulkActions(context, cubit, rows, list),
+        ],
+        SizedBox(height: context.ui.spacing.sm),
         AppDataView<ProductVariantPricing>(
           columns: ProductPricingVariantColumns.build(
             state, cells, rules, list,

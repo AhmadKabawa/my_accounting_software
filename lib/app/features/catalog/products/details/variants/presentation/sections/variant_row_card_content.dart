@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_status_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_row_actions/app_row_actions.dart';
@@ -84,11 +86,10 @@ class VariantRowCardContent extends StatelessWidget {
                   type: AppTextType.titleSmall,
                 ),
               ),
-              AppText(
-                row.isActive
-                    ? ProductVariantsKeys.activeVariant
-                    : ProductVariantsKeys.inactiveVariant,
-                type: AppTextType.bodySmall,
+              AppStatusBadge(
+                isActive: row.isActive,
+                activeLabel: ProductVariantsKeys.activeVariant,
+                inactiveLabel: ProductVariantsKeys.inactiveVariant,
               ),
             ],
           ),
@@ -99,7 +100,7 @@ class VariantRowCardContent extends StatelessWidget {
               variant: InlineBannerVariant.warning,
             ),
           ],
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           AppText(
             ProductVariantsKeys.chooseColor,
             type: AppTextType.labelSmall,
@@ -134,7 +135,7 @@ class VariantRowCardContent extends StatelessWidget {
               values.isEmpty ? null : values.first,
             ),
           ),
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           if (state.units.isEmpty)
             AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
           else
@@ -147,14 +148,14 @@ class VariantRowCardContent extends StatelessWidget {
               enabled: unitEnabled,
               onChanged: (value) => cubit.updateUnit(row.key, value?.id),
             ),
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           AppTextField(
             controller: nameController,
             labelKey: ProductVariantsKeys.variantName,
             enabled: nameEnabled,
             onChanged: (value) => cubit.updateVariantName(row.key, value),
           ),
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           AppTextField(
             controller: skuController,
             labelKey: ProductVariantsKeys.manualSku,
@@ -184,18 +185,24 @@ class VariantRowCardContent extends StatelessWidget {
               ),
             ),
           ],
-          SizedBox(height: context.ui.spacing.xs),
-          AppText(
-            variantSkuStatusLabel(row),
-            type: AppTextType.bodySmall,
+          SizedBox(height: context.ui.spacing.sm),
+          AppBadge(
+            label: variantSkuStatusLabel(row),
+            tone: row.isPersisted
+                ? AppBadgeTone.success
+                : row.isSkuManual
+                    ? AppBadgeTone.info
+                    : AppBadgeTone.neutral,
+            size: AppBadgeSize.small,
           ),
-          SizedBox(height: context.ui.spacing.xs),
-          AppText(
-            row.isDefault
-                ? ProductVariantsKeys.defaultVariant
-                : ProductVariantsKeys.notSelected,
-            type: AppTextType.bodySmall,
-          ),
+          if (row.isDefault) ...[
+            SizedBox(height: context.ui.spacing.xs),
+            const AppBadge(
+              label: ProductVariantsKeys.defaultVariant,
+              tone: AppBadgeTone.info,
+              size: AppBadgeSize.small,
+            ),
+          ],
           SizedBox(height: context.ui.spacing.sm),
           Align(
             alignment: AlignmentDirectional.centerEnd,
