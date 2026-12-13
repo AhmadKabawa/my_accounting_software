@@ -20,17 +20,17 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
         priority: DataTableColumnPriority.primary, cellBuilder: (_, row) => AppText.raw(row.priority.toString())),
       DataTableColumn(labelKey: PricingKeys.entityName, sortKey: 'name', priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => AppText.raw(row.name)),
-      DataTableColumn(labelKey: PricingKeys.calculationMethod, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, row) => AppText(row.calculationMethod == 'markup' ? PricingKeys.markup : PricingKeys.margin)),
-      DataTableColumn(labelKey: PricingKeys.percentage, sortKey: 'percentage', numeric: true,
-        priority: DataTableColumnPriority.secondary, cellBuilder: (_, row) => AppText.raw('${row.percentage}%')),
-      DataTableColumn(labelKey: PricingKeys.costBasis, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, row) => AppText(row.costBasis == 'average' ? PricingKeys.average : PricingKeys.lastPurchase)),
       DataTableColumn(labelKey: PricingKeys.scope, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, row) => AppText.raw(row.scopeType == PricingScopeType.all
-          ? PricingKeys.allScope.tr(context: context) : row.scopeLabel)),
+        cellBuilder: (context, row) => AppText.raw(row.targetsCount == 0
+          ? PricingKeys.allScope.tr(context: context)
+          : row.scopeLabels.join(' · '))),
       DataTableColumn(labelKey: PricingKeys.priceList, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, row) => AppText.raw(row.priceListName ?? PricingKeys.notAvailable.tr(context: context))),
+        cellBuilder: (context, row) => AppText.raw(row.priceListIds.isEmpty
+          ? PricingKeys.notAvailable.tr(context: context)
+          : row.priceListIds.join(', '))),
+      DataTableColumn(labelKey: PricingKeys.status, priority: DataTableColumnPriority.secondary,
+        cellBuilder: (context, row) => AppText.raw(row.status)),
+
     ],
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
@@ -59,10 +59,9 @@ Widget _card(BuildContext context, PriceRule row) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     AppText.raw('#${row.priority} · ${row.name}'),
-    AppText.raw('${(row.calculationMethod == 'markup' ? PricingKeys.markup : PricingKeys.margin).tr(context: context)} · ${row.percentage}%'),
-    AppText.raw(row.scopeType == PricingScopeType.all ? PricingKeys.allScope.tr(context: context) : row.scopeLabel),
-    AppText(row.costBasis == 'average' ? PricingKeys.average : PricingKeys.lastPurchase),
-    AppText.raw(row.priceListName ?? PricingKeys.notAvailable.tr(context: context)),
+    AppText.raw('${row.targetsCount} targets · ${row.linesCount} price lines'),
+    AppText.raw(row.targetsCount == 0 ? PricingKeys.allScope.tr(context: context) : row.scopeLabel),
+    AppText.raw(row.priceListIds.isEmpty ? PricingKeys.notAvailable.tr(context: context) : row.priceListIds.join(', ')),
     AppStatusBadge(isActive: row.isActive, activeLabel: PricingKeys.active, inactiveLabel: PricingKeys.inactive),
   ],
 );
