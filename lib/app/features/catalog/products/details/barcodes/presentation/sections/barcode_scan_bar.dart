@@ -45,7 +45,7 @@ class BarcodeScanBar extends StatelessWidget {
           children: [
             AppChipSelect<BarcodeScanMode>(
               multiple: false,
-              enabled: true,
+              enabled: !state.busy,
               selected: {state.mode},
               options: [
                 AppChipOption(
@@ -75,7 +75,7 @@ class BarcodeScanBar extends StatelessWidget {
             SizedBox(height: context.ui.spacing.sm),
             AppScanInput(
               scanService: scanService,
-              enabled: !state.busy,
+              enabled: true,
               onScan: cubit.submit,
             ),
             if (state.mode == BarcodeScanMode.add &&
