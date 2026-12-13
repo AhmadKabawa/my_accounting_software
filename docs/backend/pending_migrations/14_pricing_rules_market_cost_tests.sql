@@ -49,10 +49,10 @@ begin
  insert into public.variant_market_costs
    (variant_id,input_amount,input_currency_id,cost_base,exchange_rate,reason,created_by,created_at)
  values (v_variant,v_market,v_base,v_market,1,'PRICE-FIX-1 market-only rollback test',v_uid,clock_timestamp());
- if erp.resolve_pricing_cost(v_variant,now(),'last_purchase') is distinct from v_market then
+ if erp.resolve_pricing_cost(v_variant,clock_timestamp(),'last_purchase') is distinct from v_market then
    raise exception 'Market-only last_purchase basis did not select the market observation';
  end if;
- if erp.resolve_pricing_cost(v_variant,now(),'average') is distinct from v_average then
+ if erp.resolve_pricing_cost(v_variant,clock_timestamp(),'average') is distinct from v_average then
    raise exception 'Average basis must remain independent from market observations';
  end if;
 
