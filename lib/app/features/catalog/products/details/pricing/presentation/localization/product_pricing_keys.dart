@@ -181,7 +181,7 @@ enum ProductPricingKeys implements AppKey {
   priceCardsFailed(ar: 'تعذرت طباعة كروت التسعير.', en: 'Could not print price cards.'),
   priceCardsUnsupported(ar: 'الطباعة غير مدعومة بعد على هذه المنصة.', en: 'Printing is not supported on this platform yet.'),
   priceCardsCardSize(ar: 'مقاس الكرت', en: 'Card size'),
-  priceCardsInvalidCopies(ar: 'أدخل اسم المنتج وعدد نسخ بين 1 و50.', en: 'Enter a product name and copies from 1 to 50.'),
+  priceCardsInvalidCopies(ar: 'أدخل عدد نسخ بين 1 و50.', en: 'Enter copies from 1 to 50.'),
   priceCardsBarcodeLoading(ar: 'جارٍ تحميل الباركود…', en: 'Loading barcodes…'),
   priceCardsBarcodeLoadFailed(ar: 'تعذر تحميل بيانات الباركود. أعد المحاولة قبل الطباعة.', en: 'Could not load barcode data. Retry before printing.'),
   priceCardsNameLoadFailed(ar: 'تعذر تحميل اسم المنتج. أعد المحاولة قبل الطباعة.', en: 'Could not load the product name. Retry before printing.'),
