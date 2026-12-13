@@ -163,7 +163,7 @@ void main() {
 
     await tester.tap(find.text('SKU-10').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('SKU-10'), findsOneWidget);
+    expect(find.textContaining('SKU-10'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
