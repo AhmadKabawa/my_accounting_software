@@ -7,7 +7,7 @@
 | البند | الحالة |
 |---|---|
 | مجلدات المنصات `web` و`android` و`ios` و`windows` و`macos` و`linux` | موجودة في المستودع |
-| `dart:io` داخل `lib/` | محصور في `core/platform/`؛ لا استيراد لـ `dart:html` أو `package:web` |
+| واجهات المنصة داخل `lib/` | `dart:io` و`package:web` وواجهات المنصة محصورة في `core/platform/`؛ لا `dart:html` |
 | `kIsWeb` | في `core/foundation/config/env_config.dart` فقط (فحص بناء لـ Google على الويب) |
 | الشبكة والتخزين | خلف واجهات: `NetworkInfo` و`StorageService` (آمن، وHive، وSharedPreferences) |
 | البيانات | الميزات مقسمة إلى مصدر بعيد `remote_data_source` ومحلي `local_data_source` خلف Repository |
@@ -28,7 +28,7 @@
 | اختيار صورة | `ImagePickerPort` يعيد `PickedImage{name, mime, bytes}` | منتقي الصور | معرض الصور عند بناء الموبايل | حوار الملفات |
 | إفلات صورة | `FileDropTarget` داخل `core/platform/file_drop/` | مدعوم على Web | معطّل على الهاتف | مدعوم على Windows/macOS |
 | تنزيل أو مشاركة ملف | `FileSaver` | تنزيل المتصفح | ورقة المشاركة | حوار حفظ |
-| طباعة | `PrintService` | حوار المتصفح وPDF | مشاركة وPDF | طابعة النظام والحرارية |
+| طباعة | `PrintService` | حوار المتصفح عبر HTML | تنفيذ المنصة عند الحاجة | تنفيذ المنصة عند الحاجة |
 | مسح باركود | `ScanService` (أُنشئ عند أول مستهلك فعلي في CAT-02) | `AppScanInput` عبر قارئ HID/USB يحاكي لوحة المفاتيح ويرسل Enter | محول كاميرا داخل Core لاحقاً | إدخال لوحة مفاتيح؛ اختيار المحول لاحقاً داخل Core |
 | الاتصال بالشبكة | `NetworkInfo` (موجود) | موجود | موجود | موجود |
 | مهلة إرسال طلب HTTP | `RequestSendTimeoutCapability` (محقونة في `DioService`) | غير مدعومة | مدعومة | مدعومة |
@@ -53,7 +53,7 @@
 مسارات `go_router` بأسماء ثابتة، والحالة المهمة في المسار أو المعاملات لا في الذاكرة فقط، فيعمل: رابط مباشر على الويب، وإعادة فتح الشاشة على الموبايل، وسطح المكتب. لا تعتمد على `Navigator.pop` المباشر؛ استعمل `context.pop`/`go`.
 
 ### P7. الاعتماديات
-كل حزمة جديدة تُسجَّل **بالمنصات التي تدعمها** (R11 في خطة المكوّنات، AGENTS §2). حزمة لا تدعم الويب أو لا تدعم إحدى المنصات المستهدفة تُغلَّف بواجهة من P2 قبل استعمالها، ولا تُستورد مباشرة من ميزة. حزمتا `file_picker` و`desktop_drop` لا تُستوردان إلا من `core/platform/`؛ يفرض `platform_isolation_test` ذلك. يستخدم المشروع `desktop_drop: ^0.8.4` المتوافق مع Dart `^3.10.0` وإصدار Flutter في CI (`3.38.1`)؛ لا حاجة إلى إصدار 0.9.x الذي يتطلب SDK أحدث. الحالية: `connectivity_plus` و`flutter_secure_storage` و`hive_flutter` و`shared_preferences` و`dio` و`go_router` و`cached_network_image` (تُراجع منصاتها عند أول بناء، فلم تُتحقق هنا)، و`google_sign_in` (معطَّل في v1، قرار-65).
+كل حزمة جديدة تُسجَّل **بالمنصات التي تدعمها** (R11 في خطة المكوّنات، AGENTS §2). حزمة لا تدعم الويب أو لا تدعم إحدى المنصات المستهدفة تُغلَّف بواجهة من P2 قبل استعمالها، ولا تُستورد مباشرة من ميزة. حزم `file_picker` و`desktop_drop` و`web` لا تُستورد إلا من `core/platform/`؛ يفرض `platform_isolation_test` ذلك. حزمة `barcode` Dart خالصة وتُستخدم في توليد SVG على كل المنصات؛ `web` للويب فقط ويُستورد حصراً من `core/platform/print/adapters/web_print_service.dart`. يستخدم المشروع `desktop_drop: ^0.8.4` المتوافق مع Dart `^3.10.0` وإصدار Flutter في CI (`3.38.1`)؛ لا حاجة إلى إصدار 0.9.x الذي يتطلب SDK أحدث. الحالية: `connectivity_plus` و`flutter_secure_storage` و`hive_flutter` و`shared_preferences` و`dio` و`go_router` و`cached_network_image` (تُراجع منصاتها عند أول بناء، فلم تُتحقق هنا)، و`google_sign_in` (معطَّل في v1، قرار-65).
 
 ### P8. الاختبارات لا تعتمد على متصفح
 اختبارات الوحدة وWidget تعمل على VM (`flutter test`). ما يحتاج منصة يُختبر بتنفيذ وهمي للواجهة. اختبار المنصة الفعلية (متصفح، جهاز) **يوسم صراحةً بما شُغّل وما لم يُشغَّل** (ARCHITECTURE_RULES §9).
@@ -92,7 +92,7 @@
 6. أمان: راجع P5 للمنصة (مخزن الجلسة، النسخ الاحتياطي للجهاز، لقطات الشاشة في الشاشات الحساسة).
 
 ## 6. ما لم يُتحقق منه
-- الطباعة: عقد `PrintService` ومحول HTML للويب مع Unsupported fallback؛ لم يُتحقق بصرياً من نافذة الطباعة أو طابعة فعلية، ولا يوجد PDF أو محول Android/Windows/حراري.
+- الطباعة: v1 يرسل HTML إلى حوار طباعة المتصفح عبر `PrintService`؛ لا يوجد PDF أو محول Android/Windows/حراري. لم يُتحقق بصرياً من نافذة الطباعة أو طابعة فعلية.
 - المسح: نُفّذ عقد `ScanService` ومحول لوحة المفاتيح فقط؛ لم يُختبر قارئ HID فعلي أو تخطيط لوحة مفاتيح عربي أو لوحة أندرويد الافتراضية مع قارئ Bluetooth. لم يُنفّذ أو يُختبر محول كاميرا أو محول Android/Windows. يملك المحول الكاميري المستقبلي واجهة الإذن والالتقاط ويعيد `ScanResult`.
 - عدم وجود اعتماد على منصة في مجلدات `android` و`ios` و`windows` نفسها (إعدادات البناء والتوقيع).
 - لم تُختبر واجهة اختيار الصور أو السحب والإفلات على جهاز فعلي. أضيف في macOS Debug/Release entitlement `com.apple.security.files.user-selected.read-only` لمنتقي الملفات؛ لم تتغير `ios/Runner/Info.plist` أو Android Manifest لأن منتقي النظام لا يحتاج صلاحية كاميرا/تخزين عامة. هذا الإعداد **لم يُختبر على جهاز macOS**.

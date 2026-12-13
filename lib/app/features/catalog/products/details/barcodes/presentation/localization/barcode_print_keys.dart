@@ -7,8 +7,8 @@ enum BarcodePrintKeys implements AppKey {
   copiesRequired(ar: 'أدخل عدد النسخ.', en: 'Enter the number of copies.'),
   totalLabels(ar: 'إجمالي الملصقات: {count}', en: 'Total labels: {count}'),
   overLimit(
-    ar: 'تجاوزت حدود الطباعة. الحد الأقصى 50 نسخة لكل ملصق و500 ملصق إجمالاً.',
-    en: 'Print limit exceeded. Maximum 50 copies per label and 500 labels total.',
+    ar: 'تجاوزت حدود الطباعة. الحد الأقصى {maxCopies} نسخة لكل ملصق و{maxTotal} ملصق إجمالاً.',
+    en: 'Print limit exceeded. Maximum {maxCopies} copies per label and {maxTotal} labels total.',
   ),
   print(ar: 'طباعة', en: 'Print'),
   printLabels(ar: 'طباعة الملصقات', en: 'Print labels'),
@@ -28,6 +28,10 @@ enum BarcodePrintKeys implements AppKey {
   failedWithSkipped(
     ar: 'تعذرت الطباعة، واستُبعد {count} باركود غير صالح.',
     en: 'Printing failed; {count} invalid barcodes were skipped.',
+  ),
+  nothingPrintable(
+    ar: 'لا توجد ملصقات تحتوي على باركود قابل للترميز.',
+    en: 'No labels contain an encodable barcode.',
   ),
   failed(ar: 'تعذرت طباعة الملصقات.', en: 'Could not print the labels.');
 

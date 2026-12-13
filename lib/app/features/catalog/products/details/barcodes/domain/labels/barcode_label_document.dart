@@ -4,14 +4,26 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'barcode_label.dart';
 import 'barcode_label_limits.dart';
 
+final class _RenderedBarcodeLabels {
+  const _RenderedBarcodeLabels(this.printable, this.skipped);
+
+  final List<PrintableLabel> printable;
+  final List<BarcodeLabel> skipped;
+}
+
 final class BarcodeLabelDocument implements PrintableDocument {
-  const BarcodeLabelDocument({
+  BarcodeLabelDocument({
     required this.labels,
     this.productName,
+    this.copiesPerLabel = 1,
   });
 
   final List<BarcodeLabel> labels;
   final String? productName;
+  final int copiesPerLabel;
+
+  late final _RenderedBarcodeLabels _renderedLabels =
+      _buildRenderedLabels();
 
   @override
   String get title => 'Barcode labels';
@@ -26,15 +38,28 @@ final class BarcodeLabelDocument implements PrintableDocument {
   @override
   List<PrintFormat> get supportedFormats => const [PrintFormat.html];
 
-  List<BarcodeLabel> get skippedLabels => [
-    for (final label in labels)
-      if (_renderLabel(label) == null) label,
-  ];
+  List<BarcodeLabel> get skippedLabels => _renderedLabels.skipped;
 
-  List<PrintableLabel> get printableLabels => [
-    for (final label in labels)
-      if (_renderLabel(label) case final printable?) printable,
-  ];
+  List<PrintableLabel> get printableLabels => _renderedLabels.printable;
+
+  _RenderedBarcodeLabels _buildRenderedLabels() {
+    final printable = <PrintableLabel>[];
+    final skipped = <BarcodeLabel>[];
+    for (final label in labels) {
+      final rendered = _renderLabel(label);
+      if (rendered == null) {
+        skipped.add(label);
+      } else {
+        for (var copy = 0; copy < copiesPerLabel; copy++) {
+          printable.add(rendered);
+        }
+      }
+    }
+    return _RenderedBarcodeLabels(
+      List.unmodifiable(printable),
+      List.unmodifiable(skipped),
+    );
+  }
 
   @override
   PrintPayload render(PrintFormat format) {
@@ -83,10 +108,11 @@ final class BarcodeLabelDocument implements PrintableDocument {
       }
       return PrintableLabel(
         barcodeSvg: svg,
+        caption: label.barcode,
         lines: lines,
         ltrLineIndexes: ltrLineIndexes,
       );
-    } catch (_) {
+    } on BarcodeException {
       return null;
     }
   }
