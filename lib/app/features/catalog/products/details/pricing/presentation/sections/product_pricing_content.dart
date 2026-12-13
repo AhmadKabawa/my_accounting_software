@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_collapsible/app_collapsible.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_loading/app_loading_indicator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -19,7 +18,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_rules_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variants_section.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_all_lists_section.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_matrix_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_market_cost_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
@@ -34,8 +33,6 @@ class ProductPricingContent extends StatefulWidget {
 }
 
 class _ProductPricingContentState extends State<ProductPricingContent> {
-  String _section = 'prices';
-
   @override
   Widget build(BuildContext context) {
     final access = sl<AccessCubit>();
@@ -96,134 +93,120 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
     final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
     final noRate = state.exchangeRate == null ||
         state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
-    final options = <AppChipOption<String>>[
-      AppChipOption(
-        value: 'prices',
-        label: ProductPricingKeys.pricesTab.tr(context: context),
-      ),
-      if (canManage || canViewCosts)
-        AppChipOption(
-          value: 'rules',
-          label: ProductPricingKeys.rulesTab.tr(context: context),
-        ),
-      if (canViewCosts)
-        AppChipOption(
-          value: 'costs',
-          label: ProductPricingKeys.costsTab.tr(context: context),
-        ),
-    ];
-    if (!options.any((option) => option.value == _section)) {
-      _section = 'prices';
-    }
+    final gap = SizedBox(height: context.ui.spacing.md);
+    final rulesUnavailable =
+        state.rulePricingUnavailable || state.applicableRulesUnavailable;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProductPricingHeader(
-          state: state,
-          onPriceListChanged: context.read<ProductPricingCubit>().selectPriceList,
-          onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
-          onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
-              ? () => PricingPriceCardsPrintAction.show(
-                    context,
-                    scope: widget.scope,
-                    state: state,
-                  )
-              : null,
-          priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
-        ),
-        SizedBox(height: context.ui.spacing.md),
-        AppChipSelect<String>(
-          multiple: false,
-          options: options,
-          selected: {_section},
-          onChanged: (values) {
-            if (values.isNotEmpty) setState(() => _section = values.first);
-          },
-        ),
-        SizedBox(height: context.ui.spacing.md),
         if (state.failure != null) ...[
           InlineBanner(
             messageKey: state.failure!.messageKey,
             variant: InlineBannerVariant.error,
           ),
-          SizedBox(height: context.ui.spacing.sm),
+          gap,
         ],
         ProductPricingSuccessBanner(state: state),
-        SizedBox(height: context.ui.spacing.md),
-        if (_section == 'prices') ...[
-          if (!canManage)
-            const InlineBanner(
-              messageKey: ProductPricingKeys.noPermission,
-              variant: InlineBannerVariant.info,
-            ),
-          if (state.showBaseCurrencyPrices)
-            const InlineBanner(
-              messageKey: ProductPricingKeys.baseCurrencyReadOnly,
-              variant: InlineBannerVariant.info,
-            ),
-          if (state.rulePricingUnavailable || state.applicableRulesUnavailable)
-            const InlineBanner(
-              messageKey: ProductPricingKeys.ruleDataUnavailable,
-              variant: InlineBannerVariant.warning,
-            ),
-          ProductPricingSummary(state: state, canViewCosts: false),
-          SizedBox(height: context.ui.spacing.md),
-          if (noRate)
-            const InlineBanner(
-              messageKey: ProductPricingKeys.missingRateWarning,
-              variant: InlineBannerVariant.warning,
-            ),
-          ProductPricingMatrixSection(
-            state: state,
-            canManage: canManage && !state.showBaseCurrencyPrices,
+        if (!canManage)
+          const InlineBanner(
+            messageKey: ProductPricingKeys.noPermission,
+            variant: InlineBannerVariant.info,
           ),
-          SizedBox(height: context.ui.spacing.lg),
-          ProductPricingAllListsSection(state: state),
-          SizedBox(height: context.ui.spacing.lg),
-          ProductPricingVariantsSection(
-            state: state,
-            canManage: canManage && !state.showBaseCurrencyPrices,
-            canViewCosts: false,
-            canManageCosts: false,
-            modelPrice: modelPrice,
+        if (noRate)
+          const InlineBanner(
+            messageKey: ProductPricingKeys.missingRateWarning,
+            variant: InlineBannerVariant.warning,
           ),
-        ],
-        if (_section == 'rules') ...[
-          if (state.rulePricingUnavailable || state.applicableRulesUnavailable)
-            const InlineBanner(
-              messageKey: ProductPricingKeys.ruleDataUnavailable,
-              variant: InlineBannerVariant.warning,
+        ProductPricingSummary(state: state, canViewCosts: canViewCosts),
+        gap,
+        ProductPricingOverviewSection(
+          state: state,
+          canManage: canManage,
+          canViewCosts: canViewCosts,
+        ),
+        gap,
+        AppCollapsible(
+          header: const AppText(
+            ProductPricingKeys.listTools,
+            type: AppTextType.titleMedium,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProductPricingHeader(
+                state: state,
+                onPriceListChanged: context.read<ProductPricingCubit>().selectPriceList,
+                onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
+                onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
+                    ? () => PricingPriceCardsPrintAction.show(
+                          context,
+                          scope: widget.scope,
+                          state: state,
+                        )
+                    : null,
+                priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
+              ),
+              gap,
+              if (state.showBaseCurrencyPrices)
+                const InlineBanner(
+                  messageKey: ProductPricingKeys.baseCurrencyReadOnly,
+                  variant: InlineBannerVariant.info,
+                ),
+              ProductPricingMatrixSection(
+                state: state,
+                canManage: canManage && !state.showBaseCurrencyPrices,
+              ),
+              gap,
+              ProductPricingVariantsSection(
+                state: state,
+                canManage: canManage && !state.showBaseCurrencyPrices,
+                canViewCosts: false,
+                canManageCosts: false,
+                modelPrice: modelPrice,
+              ),
+              gap,
+              if (rulesUnavailable)
+                const InlineBanner(
+                  messageKey: ProductPricingKeys.ruleDataUnavailable,
+                  variant: InlineBannerVariant.warning,
+                ),
+              ProductPricingRuleOutcomeBanner(state: state),
+              ProductPricingRulesSection(
+                state: state,
+                productId: widget.scope.productId!,
+                canManage: canManage,
+              ),
+            ],
+          ),
+        ),
+        if (canViewCosts)
+          AppCollapsible(
+            header: const AppText(
+              ProductPricingKeys.costsTab,
+              type: AppTextType.titleMedium,
             ),
-          ProductPricingRuleOutcomeBanner(state: state),
-          SizedBox(height: context.ui.spacing.md),
-          ProductPricingRulesSection(
-            state: state,
-            productId: widget.scope.productId!,
-            canManage: canManage,
-          ),
-        ],
-        if (_section == 'costs' && canViewCosts) ...[
-          if (canManageCosts && state.baseCurrency == null)
-            const InlineBanner(
-              messageKey: ProductPricingKeys.noBaseCurrency,
-              variant: InlineBannerVariant.warning,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (canManageCosts && state.baseCurrency == null)
+                  const InlineBanner(
+                    messageKey: ProductPricingKeys.noBaseCurrency,
+                    variant: InlineBannerVariant.warning,
+                  ),
+                ProductMarketCostSection(state: state, canManage: canManageCosts),
+                gap,
+                ProductPricingVariantsSection(
+                  state: state,
+                  canManage: false,
+                  canViewCosts: true,
+                  canManageCosts: canManageCosts,
+                  modelPrice: null,
+                  showCostsOnly: true,
+                ),
+              ],
             ),
-          ProductPricingSummary(state: state, canViewCosts: true),
-          SizedBox(height: context.ui.spacing.md),
-          ProductMarketCostSection(state: state, canManage: canManageCosts),
-          SizedBox(height: context.ui.spacing.lg),
-          ProductPricingVariantsSection(
-            state: state,
-            canManage: false,
-            canViewCosts: true,
-            canManageCosts: canManageCosts,
-            modelPrice: null,
-            showCostsOnly: true,
           ),
-        ],
       ],
     );
   }
-
-
 }

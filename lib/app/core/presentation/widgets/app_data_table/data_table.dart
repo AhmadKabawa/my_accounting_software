@@ -22,9 +22,13 @@ class DataTableColumn<T> {
     this.priority = DataTableColumnPriority.secondary,
     this.flex = 1,
     this.numeric = false,
+    this.labelText,
   });
 
   final AppKey labelKey;
+
+  /// Runtime header (user data, e.g. a price list name); replaces [labelKey].
+  final String? labelText;
   final Widget Function(BuildContext context, T row) cellBuilder;
   final String? sortKey;
   final DataTableColumnPriority priority;
@@ -232,12 +236,9 @@ class AppDataTable<T> extends StatelessWidget {
         child: Row(
           children: [
             Flexible(
-              child: AppText(
-                column.labelKey,
-                type: AppTextType.tableHeader,
-                color: style.headerForeground,
-                maxLines: 2,
-              ),
+              child: column.labelText == null
+                  ? AppText(column.labelKey, type: AppTextType.tableHeader, color: style.headerForeground, maxLines: 2)
+                  : AppText.raw(column.labelText!, type: AppTextType.tableHeader, color: style.headerForeground, maxLines: 2),
             ),
             // Every sortable column shows an arrow: the active one points the
             // way it sorts, the others show the neutral "sortable" mark.

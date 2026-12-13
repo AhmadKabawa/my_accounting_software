@@ -490,11 +490,11 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     );
   }
 
-  Future<void> setPrice(List<int> ids, String amount) async {
+  Future<void> setPrice(List<int> ids, String amount, {int? priceListId}) async {
     final list = state.selectedPriceList;
     if (list == null || state.saving || ids.isEmpty) return;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
-    final result = await _productPricing.setVariantsPrice(ids, list.id, amount);
+    final result = await _productPricing.setVariantsPrice(ids, priceListId ?? list.id, amount);
     if (isClosed) return;
     await result.fold<Future<void>>(
       (failure) async => emit(state.copyWith(saving: false, failure: failure)),

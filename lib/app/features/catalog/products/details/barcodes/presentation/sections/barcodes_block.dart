@@ -55,7 +55,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
     );
     _section!.addListener(_onBarcodeSectionChanged);
     _hasUnsavedVariantChanges = _variantsAreDirty(scope);
-    unawaited(_section!.load());
+    // Keep drafts made from the sales-units board.
+    if (!_section!.isDirty) unawaited(_section!.load());
     _eventsSubscription = scope.events?.stream.listen((event) {
       final section = _section;
       if (event is SaveCompleted && section != null && !section.isDirty) {
