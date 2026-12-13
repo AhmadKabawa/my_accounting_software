@@ -73,8 +73,8 @@ class BarcodePrintButton extends StatelessWidget {
     if (!context.mounted) return;
 
     final skippedCount = outcome.skipped.length;
-    switch (outcome.result) {
-      case PrintDispatched():
+    switch (outcome.status) {
+      case PrintLabelsStatus.dispatched:
         MessageViewWidgets.showMessage(
           context,
           messageKey: skippedCount == 0
@@ -85,20 +85,13 @@ class BarcodePrintButton extends StatelessWidget {
               : {'count': skippedCount.toString()},
           type: skippedCount == 0 ? MessageType.success : MessageType.warning,
         );
-      case PrintUnsupported() when skippedCount > 0:
+      case PrintLabelsStatus.unsupported:
         MessageViewWidgets.showMessage(
           context,
-          messageKey: BarcodePrintKeys.allSkipped,
-          messageArgs: {'count': skippedCount.toString()},
+          messageKey: BarcodePrintKeys.unsupported,
           type: MessageType.warning,
         );
-      case PrintUnsupported():
-        MessageViewWidgets.showMessage(
-          context,
-          messageKey: BarcodePrintKeys.failed,
-          type: MessageType.error,
-        );
-      case PrintFailed():
+      case PrintLabelsStatus.failed:
         MessageViewWidgets.showMessage(
           context,
           messageKey: skippedCount == 0
@@ -108,6 +101,23 @@ class BarcodePrintButton extends StatelessWidget {
               ? null
               : {'count': skippedCount.toString()},
           type: MessageType.error,
+        );
+      case PrintLabelsStatus.outOfLimits:
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: BarcodePrintKeys.overLimit,
+          type: MessageType.error,
+        );
+      case PrintLabelsStatus.nothingPrintable:
+        MessageViewWidgets.showMessage(
+          context,
+          messageKey: skippedCount == 0
+              ? BarcodePrintKeys.nothingPrintable
+              : BarcodePrintKeys.allSkipped,
+          messageArgs: skippedCount == 0
+              ? null
+              : {'count': skippedCount.toString()},
+          type: MessageType.warning,
         );
     }
   }
