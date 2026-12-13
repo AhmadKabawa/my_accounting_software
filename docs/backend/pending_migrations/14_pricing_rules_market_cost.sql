@@ -1,6 +1,40 @@
 -- PRICE-3: market cost participates only in last_purchase-based pricing.
 -- PENDING ONLY. Compare live pg_get_functiondef() for resolve_price before applying.
 begin;
+-- One authoritative winner resolver shared by the sale path and the pricing preview.
+-- Every populated scope field is a constraint; a multi-scope rule must match ALL of them.
+create or replace function erp.resolve_product_pricing_rule(
+  p_product_id bigint,
+  p_price_list_id bigint
+)
+returns bigint
+language sql
+stable
+security definer
+set search_path to ''
+as $function$
+  select pr.id
+    from public.price_rules pr
+    join public.products p on p.id = p_product_id
+   where pr.is_active
+     and pr.calculation_method in ('markup','margin')
+     and (pr.price_list_id is null or pr.price_list_id = p_price_list_id)
+     and (pr.product_id is null or pr.product_id = p.id)
+     and (pr.category_id is null or exists (
+       select 1 from public.product_categories pc
+        where pc.product_id = p.id and pc.category_id = pr.category_id
+     ))
+     and (pr.brand_id is null or pr.brand_id = p.brand_id)
+     and (pr.product_type_id is null or pr.product_type_id = p.product_type_id)
+   order by pr.priority asc,
+     (case when pr.product_id is not null then 1 else 0 end
+      + case when pr.category_id is not null then 1 else 0 end
+      + case when pr.brand_id is not null then 1 else 0 end
+      + case when pr.product_type_id is not null then 1 else 0 end) desc,
+     pr.id asc
+   limit 1
+$function$;
+
 create or replace function erp.resolve_pricing_cost(p_variant bigint,p_at timestamptz,p_basis text)
 returns numeric language plpgsql stable security definer set search_path to '' as $function$
 declare
@@ -78,45 +112,10 @@ begin
     perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة أو غير فعالة');
   end if;
 
-  -- Resolve the winning rule inline: this RPC is readable by every
-  -- catalog reader, while the detailed applicable-rule list remains limited
-  -- to pricing.manage / costs.view.
-  select
-    pr.id as rule_id,
-    pr.name as rule_name,
-    pr.calculation_method as rule_method,
-    pr.percentage as rule_percentage,
-    pr.cost_basis as rule_cost_basis
+  select pr.id, pr.name, pr.calculation_method, pr.percentage, pr.cost_basis
     into v_rule
     from public.price_rules pr
-    join public.products p on p.id = p_product_id
-   where pr.is_active
-     and pr.calculation_method in ('markup','margin')
-     and (pr.price_list_id is null or pr.price_list_id = p_price_list_id)
-     and (
-       pr.product_id = p.id
-       or (pr.category_id is not null and exists (
-         select 1 from public.product_categories pc
-          where pc.product_id = p.id and pc.category_id = pr.category_id
-       ))
-       or (pr.brand_id is not null and pr.brand_id = p.brand_id)
-       or (pr.product_type_id is not null and pr.product_type_id = p.product_type_id)
-       or (pr.product_id is null and pr.category_id is null
-           and pr.brand_id is null and pr.product_type_id is null)
-     )
-   order by pr.priority asc,
-     case
-       when pr.product_id = p.id then 1
-       when pr.category_id is not null and exists (
-         select 1 from public.product_categories pc
-          where pc.product_id = p.id and pc.category_id = pr.category_id
-       ) then 2
-       when pr.brand_id is not null and pr.brand_id = p.brand_id then 3
-       when pr.product_type_id is not null and pr.product_type_id = p.product_type_id then 4
-       else 5
-     end asc,
-     pr.id asc
-   limit 1;
+   where pr.id = erp.resolve_product_pricing_rule(p_product_id, p_price_list_id);
 
   for r in
     select v.id as id
@@ -189,7 +188,7 @@ end
 $function$;
 
 -- get_product_applicable_rules is metadata-only (cost_basis/rank), so no resolver call changes.
-revoke all on function erp.resolve_pricing_cost(bigint,timestamptz,text) from public,anon;
+revoke all on function erp.resolve_product_pricing_rule(bigint,bigint) from public,anon;\ngrant execute on function erp.resolve_product_pricing_rule(bigint,bigint) to service_role;\nrevoke all on function erp.resolve_pricing_cost(bigint,timestamptz,text) from public,anon;
 grant execute on function erp.resolve_pricing_cost(bigint,timestamptz,text) to service_role;
 notify pgrst,'reload schema';
 commit;
