@@ -109,6 +109,7 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
       DataTableColumn(labelKey: ProductPricingKeys.marketCostDate,
         cellBuilder: (_, row) => AppDateText(value: DateTime.tryParse(row.marketCost?.createdAt ?? ''))),
       DataTableColumn(labelKey: ProductPricingKeys.marketCostHistory,
+        priority: DataTableColumnPriority.primary,
         cellBuilder: (_, row) => AppButton(
           ProductPricingKeys.marketCostHistory,
           variant: AppButtonVariant.text,
