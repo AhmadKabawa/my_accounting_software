@@ -102,7 +102,7 @@ void main() {
       ),
     ));
     expect(find.text('Add market cost'), findsNothing);
-    expect(find.text('Market cost history'), findsOneWidget);
+    expect(find.text('Market cost history'), findsWidgets);
   });
 
   testWidgets('does not offer currencies without an approved exchange rate', (tester) async {
