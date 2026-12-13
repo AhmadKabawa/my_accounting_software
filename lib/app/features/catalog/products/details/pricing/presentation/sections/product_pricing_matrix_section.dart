@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/foundation/money/money.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -192,6 +193,7 @@ class _ProductPricingMatrixSectionState
           ProductPricingKeys.priceMatrix,
           type: AppTextType.titleMedium,
         ),
+        SizedBox(height: context.ui.spacing.md),
         AppMatrixEditor(
           controller: _matrix,
           allowEnableDisabledCells: false,
@@ -205,6 +207,7 @@ class _ProductPricingMatrixSectionState
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                SizedBox(height: context.ui.spacing.md),
                 AppText.raw(
                   ProductPricingKeys.matrixImpact.tr(
                     context: context,
@@ -215,6 +218,7 @@ class _ProductPricingMatrixSectionState
                     },
                   ),
                 ),
+                SizedBox(height: context.ui.spacing.sm),
                 AppButton(
                   ProductPricingKeys.saveMatrixPrices,
                   onPressed: widget.state.saving || hasErrors ? null : _save,
