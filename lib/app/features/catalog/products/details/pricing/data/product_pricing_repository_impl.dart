@@ -148,6 +148,10 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
     return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
   });
 
+  Future<Either<Failure, Unit>> _ignoreResult<T>(
+    Future<ApiResult<T>> Function() action,
+  ) => execute(() async => (await action()).toEither().map((_) => unit));
+
   Future<Either<Failure, ProductPriceMutationResult>> _mutation(
     Future<ApiResult<ProductPriceMutationModel>> Function() action,
   ) => execute(() async => (await action()).toEither().map((model) => model.toEntity()));
