@@ -31,8 +31,8 @@ enum ProductVariantsKeys implements AppKey {
   attributesSection(ar: 'خصائص المتغير', en: 'Variant attributes'),
   unitSection(ar: 'وحدة هذا المتغير', en: 'Unit assigned to this variant'),
   rowUnitDescription(
-    ar: 'هذه الوحدة محفوظة لهذا المتغير وحده. تغيير وحدة الإضافة الافتراضية لا يغيّر وحدات المتغيرات الموجودة.',
-    en: 'This unit is assigned to this variant only. Changing the default for new variants does not change existing variants.',
+    ar: 'هذه الوحدة تخص هذا المتغير وحده. إضافة وحدة في إدارة الوحدات تجعلها خياراً متاحاً فقط ولا تعيّنها تلقائياً؛ كما أن تغيير وحدة المتغيرات الجديدة لا يغيّر المتغيرات الموجودة.',
+    en: 'This unit belongs to this variant only. Adding a unit in Unit Management only makes it available as an option; it does not assign it automatically. Changing the new-variant unit does not affect existing variants.',
   ),
   unresolvedUnitId(
     ar: 'معرّف الوحدة المحفوظ: {id} (تعذر تحميل اسم الوحدة).',
@@ -52,8 +52,8 @@ enum ProductVariantsKeys implements AppKey {
   ),
   newVariantsUnit(ar: 'وحدة المتغيرات الجديدة', en: 'Unit for new variants'),
   newVariantsUnitDescription(
-    ar: 'تُطبّق على المتغيرات التي تنشئها لاحقاً فقط. يمكنك تعيين وحدة مختلفة لكل متغير من بطاقته.',
-    en: 'Applied only to variants you create next. You can assign a different unit to each variant in its card.',
+    ar: 'الوحدات التي تضيفها في إدارة الوحدات تظهر هنا كخيارات فقط. اختيار وحدة هنا يطبقها على المتغيرات التي تنشئها لاحقاً؛ ويمكن تعيين وحدة مختلفة لكل متغير من بطاقته.',
+    en: 'Units added in Unit Management appear here as options only. The selection applies to variants you create next; each variant can have a different unit assigned in its card.',
   ),
   identifiersSection(ar: 'الاسم ورمز التعريف', en: 'Name and identifier'),
   savedVariant(ar: 'محفوظ', en: 'Saved'),

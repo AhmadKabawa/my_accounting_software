@@ -43,7 +43,7 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
 
   String? _selectedName() {
     for (final unit in widget.units) {
-      if (unit.id == widget.selectedUnitId) return unit.name;
+      if (unit.id == widget.selectedUnitId) return unit.label;
     }
     return null;
   }
