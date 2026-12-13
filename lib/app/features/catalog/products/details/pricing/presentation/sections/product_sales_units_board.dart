@@ -69,8 +69,9 @@ class _BoardState extends State<ProductSalesUnitsBoard> {
 
   void _setActive(Set<int> ids, bool active) {
     final section = widget.scope.registry.section(ProductSectionKey.variants);
-    if (section is! ProductDetailsVariantActions) return;
-    if (section.setActiveVariants(ids, active)) {
+    final actions = section is ProductDetailsVariantActions ? section : null;
+    if (actions == null) return;
+    if (actions.setActiveVariants(ids, active)) {
       setState(() => _pending = true);
     }
   }
