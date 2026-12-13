@@ -28,9 +28,6 @@ Widget buildPriceRulesDataSection(CrudDataContext<PriceRule, PriceRuleQuery, Pri
         cellBuilder: (context, row) => AppText.raw(row.priceListIds.isEmpty
           ? PricingKeys.notAvailable.tr(context: context)
           : row.priceListIds.join(', '))),
-      DataTableColumn(labelKey: PricingKeys.status, priority: DataTableColumnPriority.secondary,
-        cellBuilder: (context, row) => AppText.raw(row.status)),
-
     ],
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
