@@ -182,137 +182,143 @@ begin
  execute v_patched;
 end $patch$;
 
--- Exact latest repository definition copied from applied reference Migration 11;
--- only the cost resolver call is changed.
-create or replace function public.get_product_rule_pricing(
-  p_product_id bigint,
-  p_price_list_id bigint
-)
-returns table (
-  variant_id bigint,
-  rule_id bigint,
-  rule_name text,
-  rule_method text,
-  rule_percentage numeric,
-  rule_cost_basis text,
-  base_cost numeric,
-  rule_price numeric,
-  rule_status text
-)
-language plpgsql
-stable
-security definer
-set search_path to ''
-as $function$
+-- Preserve the deployed rule-pricing function and patch only its cost,
+-- winner selection and calculation order. Abort on source drift.
+do $patch_rule$
 declare
-  v_now timestamptz := now();
-  v_currency_id bigint;
-  v_can_view_details boolean :=
-    erp.has_permission('pricing.manage') or erp.has_permission('costs.view');
-  v_rule record;
-  v_cost numeric;
-  v_rate numeric;
-  v_raw_price numeric;
-  v_rounded_price numeric;
-  r record;
+  v_oid regprocedure := to_regprocedure('public.get_product_rule_pricing(bigint,bigint)');
+  v_source text;
+  v_patched text;
 begin
-  if not (erp.has_permission('catalog.manage') or erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
-    perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة أسعار القواعد');
+  if v_oid is null then
+    raise exception 'PRICE-3: get_product_rule_pricing signature not found; inspect live schema';
   end if;
-  if not exists (select 1 from public.products p where p.id = p_product_id) then
-    perform erp.raise_err('ERP22','INVALID_STATE','المنتج غير موجود');
-  end if;
-
-  select pl.currency_id
-    into v_currency_id
-    from public.price_lists pl
-   where pl.id = p_price_list_id and pl.is_active;
-  if v_currency_id is null then
-    perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة أو غير فعالة');
+  v_source := pg_get_functiondef(v_oid);
+  v_patched := replace(v_source, 'erp.resolve_cost_basis(', 'erp.resolve_pricing_cost(');
+  if v_patched = v_source then
+    raise exception 'PRICE-3: get_product_rule_pricing cost resolver call not found; inspect live schema';
   end if;
 
+  if position($old_rule$
   select
-      pr.id as rule_id,
-      pr.name as rule_name,
-      pr.calculation_method as rule_method,
-      pr.percentage as rule_percentage,
-      pr.cost_basis as rule_cost_basis
+    pr.id as rule_id,
+    pr.name as rule_name,
+    pr.calculation_method as rule_method,
+    pr.percentage as rule_percentage,
+    pr.cost_basis as rule_cost_basis
     into v_rule
     from public.price_rules pr
-   where pr.id = erp.resolve_product_pricing_rule(p_product_id, p_price_list_id);
+    join public.products p on p.id = p_product_id
+   where pr.is_active
+     and pr.calculation_method in ('markup','margin')
+     and (pr.price_list_id is null or pr.price_list_id = p_price_list_id)
+     and (
+       pr.product_id = p.id
+       or (pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ))
+       or (pr.brand_id is not null and pr.brand_id = p.brand_id)
+       or (pr.product_type_id is not null and pr.product_type_id = p.product_type_id)
+       or (pr.product_id is null and pr.category_id is null
+           and pr.brand_id is null and pr.product_type_id is null)
+     )
+   order by pr.priority asc,
+     case
+       when pr.product_id = p.id then 1
+       when pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ) then 2
+       when pr.brand_id is not null and pr.brand_id = p.brand_id then 3
+       when pr.product_type_id is not null and pr.product_type_id = p.product_type_id then 4
+       else 5
+     end asc,
+     pr.id asc
+   limit 1;$old_rule$ in v_patched) = 0 then
+    raise exception 'PRICE-3: get_product_rule_pricing winner source differs; inspect live schema';
+  end if;
 
-  for r in
-    select v.id as id
-      from public.product_variants v
-     where v.product_id = p_product_id
-     order by v.id
-  loop
-    variant_id := r.id;
-    rule_id := null;
-    rule_name := null;
-    rule_method := null;
-    rule_percentage := null;
-    rule_cost_basis := null;
-    base_cost := null;
-    rule_price := null;
+  v_patched := replace(v_patched,
+    $old_rule$
+  select
+    pr.id as rule_id,
+    pr.name as rule_name,
+    pr.calculation_method as rule_method,
+    pr.percentage as rule_percentage,
+    pr.cost_basis as rule_cost_basis
+    into v_rule
+    from public.price_rules pr
+    join public.products p on p.id = p_product_id
+   where pr.is_active
+     and pr.calculation_method in ('markup','margin')
+     and (pr.price_list_id is null or pr.price_list_id = p_price_list_id)
+     and (
+       pr.product_id = p.id
+       or (pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ))
+       or (pr.brand_id is not null and pr.brand_id = p.brand_id)
+       or (pr.product_type_id is not null and pr.product_type_id = p.product_type_id)
+       or (pr.product_id is null and pr.category_id is null
+           and pr.brand_id is null and pr.product_type_id is null)
+     )
+   order by pr.priority asc,
+     case
+       when pr.product_id = p.id then 1
+       when pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ) then 2
+       when pr.brand_id is not null and pr.brand_id = p.brand_id then 3
+       when pr.product_type_id is not null and pr.product_type_id = p.product_type_id then 4
+       else 5
+     end asc,
+     pr.id asc
+   limit 1;$old_rule$,
+    $new_rule$
+  select
+    pr.id as rule_id,
+    pr.name as rule_name,
+    pr.calculation_method as rule_method,
+    pr.percentage as rule_percentage,
+    pr.cost_basis as rule_cost_basis
+    into v_rule
+    from public.price_rules pr
+   where pr.id = erp.resolve_product_pricing_rule(p_product_id, p_price_list_id);$new_rule$);
 
-    if v_rule.rule_id is null then
-      rule_status := 'NO_RULE';
-      return next;
-      continue;
-    end if;
+  if position($old_calc$
+    if v_rule.rule_method = 'markup' then
+      v_raw_price := (v_cost / v_rate) * (1 + (v_rule.rule_percentage / 100));
+    else
+      v_raw_price := (v_cost / v_rate) / (1 - (v_rule.rule_percentage / 100));
+    end if;$old_calc$ in v_patched) = 0 then
+    raise exception 'PRICE-3: get_product_rule_pricing calculation source differs; inspect live schema';
+  end if;
 
-    rule_id := v_rule.rule_id;
-    rule_name := v_rule.rule_name;
-    rule_method := v_rule.rule_method;
-    rule_percentage := case when v_can_view_details then v_rule.rule_percentage else null end;
-    rule_cost_basis := case when v_can_view_details then v_rule.rule_cost_basis else null end;
-
-    begin
-      v_cost := erp.resolve_pricing_cost(r.id, v_now, v_rule.rule_cost_basis);
-    exception
-      when sqlstate 'ERP15' then v_cost := null;
-    end;
-    if v_cost is null then
-      rule_status := 'NO_COST';
-      return next;
-      continue;
-    end if;
-
-    base_cost := case when v_can_view_details then v_cost else null end;
-    begin
-      v_rate := erp.resolve_rate(v_currency_id, null, v_now);
-    exception
-      when sqlstate 'ERP15' then
-        rule_status := 'NO_RATE';
-        return next;
-        continue;
-    end;
-
-    if v_rate is null or v_rate = 0 then
-      rule_status := 'NO_RATE';
-      return next;
-      continue;
-    end if;
-
-    -- resolve_cost_basis returns base-currency cost. The rate is the
-    -- price-list-currency to base-currency conversion used by resolve_price.
-    -- Keep operation order identical to resolve_price: calculate in base
-    -- currency first, convert to list currency second, then round once.
+  v_patched := replace(v_patched,
+    $old_calc$
+    if v_rule.rule_method = 'markup' then
+      v_raw_price := (v_cost / v_rate) * (1 + (v_rule.rule_percentage / 100));
+    else
+      v_raw_price := (v_cost / v_rate) / (1 - (v_rule.rule_percentage / 100));
+    end if;$old_calc$,
+    $new_calc$
     if v_rule.rule_method = 'markup' then
       v_raw_price := v_cost * (1 + (v_rule.rule_percentage / 100));
     else
       v_raw_price := v_cost / (1 - (v_rule.rule_percentage / 100));
     end if;
-    v_raw_price := v_raw_price / v_rate;
+    v_raw_price := v_raw_price / v_rate;$new_calc$);
 
-    v_rounded_price := erp.round_currency(v_raw_price, v_currency_id);
-    rule_price := v_rounded_price;
-    rule_status := 'OK';
-    return next;
-  end loop;
-end
-$function$;
+  if v_patched not ilike '%erp.resolve_pricing_cost%'
+     or v_patched not ilike '%erp.resolve_product_pricing_rule%'
+     or v_patched not ilike '%erp.round_currency(v_raw_price, v_currency_id)%' then
+    raise exception 'PRICE-3: get_product_rule_pricing patch did not preserve the shared resolver and rounding contract';
+  end if;
+  execute v_patched;
+end $patch_rule$;
 
 -- The diagnostic RPC shares the winner selector and ranking, but remains metadata-only.
 revoke all on function erp.resolve_product_pricing_rule(bigint,bigint) from public,anon;
