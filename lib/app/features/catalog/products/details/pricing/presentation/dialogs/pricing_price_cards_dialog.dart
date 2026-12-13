@@ -102,6 +102,8 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
     if (mounted) setState(() {});
   }
 
+  void updateDialogState(VoidCallback callback) => setState(callback);
+
   @override
   void dispose() {
     _copies.dispose();
