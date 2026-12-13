@@ -226,7 +226,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
               selected: _color == null ? const {} : {_color!},
               multiple: false,
               searchable: _colors.length > 8,
-              onChanged: (value) => setState(() => _color = value.firstOrNull),
+              onChanged: (value) => setState(() => _color = value.isEmpty ? null : value.first),
             ),
           if (_mode == PriceCardSelectionMode.size && _sizes.isNotEmpty)
             AppChipSelect<String>(
@@ -234,7 +234,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
               selected: _size == null ? const {} : {_size!},
               multiple: false,
               searchable: _sizes.length > 8,
-              onChanged: (value) => setState(() => _size = value.firstOrNull),
+              onChanged: (value) => setState(() => _size = value.isEmpty ? null : value.first),
             ),
           if (_mode == PriceCardSelectionMode.manual)
             AppChipSelect<int>(
