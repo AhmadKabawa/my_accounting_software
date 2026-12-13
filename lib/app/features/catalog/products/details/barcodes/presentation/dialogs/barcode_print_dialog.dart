@@ -128,7 +128,19 @@ class _BarcodePrintDialogState extends State<BarcodePrintDialog> {
           if (_validationMessage != null)
             Padding(
               padding: EdgeInsets.only(top: context.ui.spacing.xs),
-              child: AppText(_validationMessage!),
+              child: _validationMessage == BarcodePrintKeys.overLimit
+                  ? AppText.raw(
+                      BarcodePrintKeys.overLimit.tr(
+                        context: context,
+                        namedArgs: {
+                          'maxCopies': BarcodeLabelLimits.maxCopiesPerLabel
+                              .toString(),
+                          'maxTotal': BarcodeLabelLimits.maxTotalLabels
+                              .toString(),
+                        },
+                      ),
+                    )
+                  : AppText(_validationMessage!),
             ),
         ],
       ),
