@@ -5,6 +5,17 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/labels/barcode_label_limits.dart';
 import '../../../../../support/fakes/fake_print_service.dart';
 
+class _ThrowingPrintService implements PrintService {
+  @override
+  PrintCapabilities get capabilities =>
+      const PrintCapabilities(formats: {PrintFormat.html});
+
+  @override
+  Future<PrintResult> print(PrintJob job) async {
+    throw StateError('unexpected print failure');
+  }
+}
+
 void main() {
   const validLabel = BarcodeLabel(
     barcode: '4006381333931',
@@ -73,6 +84,16 @@ void main() {
     expect(outcome.result, isA<PrintFailed>());
     expect(outcome.status, PrintLabelsStatus.failed);
     expect(service.jobs, hasLength(1));
+  });
+
+  test('maps an unexpected service exception to a failed outcome', () async {
+    final outcome = await PrintBarcodeLabels(_ThrowingPrintService())(
+      labels: const [validLabel],
+      copies: 1,
+    );
+
+    expect(outcome.status, PrintLabelsStatus.failed);
+    expect(outcome.result, isA<PrintFailed>());
   });
 
   test('rejects copy and total label limits before dispatch', () async {
