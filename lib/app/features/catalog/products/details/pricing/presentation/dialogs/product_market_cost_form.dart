@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -35,8 +36,12 @@ class _MarketCostFormState extends State<MarketCostForm> {
   }
 
   Future<void> _save() async {
-    final parsed = num.tryParse(_amount.text.trim());
-    if (parsed == null || !parsed.isFinite || parsed <= 0) {
+    try {
+      if (Decimal.parse(_amount.text.trim()) <= Decimal.zero) {
+        setState(() => _error = ProductPricingKeys.amountRequired);
+        return;
+      }
+    } on FormatException {
       setState(() => _error = ProductPricingKeys.amountRequired);
       return;
     }
