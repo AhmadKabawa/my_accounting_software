@@ -82,6 +82,13 @@ void main() {
 
             debugPrint('P7R after mount $width $direction');
             expect(find.byType(VariantMatrixPanel), findsOneWidget);
+            expect(find.text('Unit for new variants'), findsOneWidget);
+            expect(
+              find.text(
+                'Units added in Unit Management appear here as options only. The selection applies to variants you create next; each variant can have a different unit assigned in its card.',
+              ),
+              findsOneWidget,
+            );
             expect(find.byTooltip('Enable cell'), findsOneWidget);
             await tester.tap(find.byTooltip('Enable cell'));
             await tester.pumpAndSettle();
@@ -95,6 +102,15 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.byType(VariantMatrixPanel), findsNothing);
             expect(find.text('TS01-C7-S'), findsWidgets);
+            await tester.tap(find.text('TS01-C7-S').last);
+            await tester.pumpAndSettle();
+            expect(find.text('Unit assigned to this variant'), findsOneWidget);
+            expect(
+              find.text(
+                'This unit belongs to this variant only. Adding a unit in Unit Management only makes it available as an option; it does not assign it automatically. Changing the new-variant unit does not affect existing variants.',
+              ),
+              findsOneWidget,
+            );
             expect(tester.takeException(), isNull);
 
             debugPrint('P7R before unmount $width $direction');

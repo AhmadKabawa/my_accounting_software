@@ -21,13 +21,43 @@ enum ProductVariantsKeys implements AppKey {
   addVariant(ar: 'إضافة متغير', en: 'Add variant'),
 
   notSelected(ar: 'غير محدد', en: 'Not selected'),
-  chooseColor(ar: 'اختر لون المنتج', en: 'Choose product color'),
+  chooseColor(ar: 'لون المنتج', en: 'Product color'),
   editColorInMatrix(
     ar: 'لتغيير اللون، عطّل هذه الخلية وفعّل الخلية المطلوبة في المصفوفة.',
     en: 'To change color, disable this cell and enable the target cell in the matrix.',
   ),
   chooseSize(ar: 'اختر المقاس', en: 'Choose size'),
   chooseUnit(ar: 'اختر وحدة البيع', en: 'Choose selling unit'),
+  attributesSection(ar: 'خصائص المتغير', en: 'Variant attributes'),
+  unitSection(ar: 'وحدة هذا المتغير', en: 'Unit assigned to this variant'),
+  rowUnitDescription(
+    ar: 'هذه الوحدة تخص هذا المتغير وحده. إضافة وحدة في إدارة الوحدات تجعلها خياراً متاحاً فقط ولا تعيّنها تلقائياً؛ كما أن تغيير وحدة المتغيرات الجديدة لا يغيّر المتغيرات الموجودة.',
+    en: 'This unit belongs to this variant only. Adding a unit in Unit Management only makes it available as an option; it does not assign it automatically. Changing the new-variant unit does not affect existing variants.',
+  ),
+  unresolvedUnitId(
+    ar: 'معرّف الوحدة المحفوظ: {id} (تعذر تحميل اسم الوحدة).',
+    en: 'Saved unit ID: {id} (the unit name could not be loaded).',
+  ),
+  unresolvedColorId(
+    ar: 'معرّف اللون المحفوظ: {id} (تعذر تحميل اسم اللون).',
+    en: 'Saved color ID: {id} (the color name could not be loaded).',
+  ),
+  unresolvedColorReference(
+    ar: 'مرجع اللون المؤقت: {id} (تعذر تحميل اسم اللون).',
+    en: 'Temporary color reference: {id} (the color name could not be loaded).',
+  ),
+  unresolvedSizeId(
+    ar: 'معرّف المقاس المحفوظ: {id} (تعذر تحميل اسم المقاس).',
+    en: 'Saved size ID: {id} (the size name could not be loaded).',
+  ),
+  newVariantsUnit(ar: 'وحدة المتغيرات الجديدة', en: 'Unit for new variants'),
+  newVariantsUnitDescription(
+    ar: 'الوحدات التي تضيفها في إدارة الوحدات تظهر هنا كخيارات فقط. اختيار وحدة هنا يطبقها على المتغيرات التي تنشئها لاحقاً؛ ويمكن تعيين وحدة مختلفة لكل متغير من بطاقته.',
+    en: 'Units added in Unit Management appear here as options only. The selection applies to variants you create next; each variant can have a different unit assigned in its card.',
+  ),
+  identifiersSection(ar: 'الاسم ورمز التعريف', en: 'Name and identifier'),
+  savedVariant(ar: 'محفوظ', en: 'Saved'),
+  draftVariant(ar: 'مسودة', en: 'Draft'),
   matrixReadOnly(
     ar: 'عرض المصفوفة متاح للمستخدمين المخولين بإدارة المتغيرات فقط.',
     en: 'The matrix is available only to users allowed to manage variants.',

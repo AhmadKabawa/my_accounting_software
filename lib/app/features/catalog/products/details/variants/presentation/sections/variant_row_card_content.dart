@@ -10,10 +10,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_card/app_c
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
-import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/local_lookup_picker_field.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_spec.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_field_specs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/lookup_single_picker_field.dart';
 import '../cubit/variant_draft.dart';
@@ -21,6 +18,7 @@ import '../cubit/variants_section_cubit.dart';
 import '../cubit/variants_section_state.dart';
 import '../localization/variants_keys.dart';
 import 'variant_sku_status_label.dart';
+import 'variant_row_card_attributes.dart';
 
 class VariantRowCardContent extends StatelessWidget {
   const VariantRowCardContent({
@@ -48,18 +46,10 @@ class VariantRowCardContent extends StatelessWidget {
   final bool savedSkuUnlocked;
   final VoidCallback onConfirmSavedSkuEdit;
 
-  String? _colorName() {
-    for (final color in state.colors) {
-      if (row.productColorId != null && color.id == row.productColorId) {
-        return color.name;
-      }
-      if (row.productColorTempId != null &&
-          color.tempId == row.productColorTempId) {
-        return color.name;
-      }
-    }
-    return null;
-  }
+  Widget _sectionTitle(BuildContext context, AppKey label) => Padding(
+    padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
+    child: AppText(label, type: AppTextType.labelMedium),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +57,6 @@ class VariantRowCardContent extends StatelessWidget {
     final nameEnabled = cubit.canEditVariantName(row.key);
     final unitEnabled = cubit.canFillVariantUnit(row.key);
     final skuEnabled = !readOnly && (!row.isProtected || savedSkuUnlocked);
-    final colorName = _colorName();
 
     return AppCard(
       child: Column(
@@ -86,58 +75,56 @@ class VariantRowCardContent extends StatelessWidget {
                   type: AppTextType.titleSmall,
                 ),
               ),
-              AppStatusBadge(
-                isActive: row.isActive,
-                activeLabel: ProductVariantsKeys.activeVariant,
-                inactiveLabel: ProductVariantsKeys.inactiveVariant,
+              Wrap(
+                spacing: context.ui.spacing.xs,
+                runSpacing: context.ui.spacing.xs,
+                children: [
+                  AppStatusBadge(
+                    isActive: row.isActive,
+                    activeLabel: ProductVariantsKeys.activeVariant,
+                    inactiveLabel: ProductVariantsKeys.inactiveVariant,
+                  ),
+                  AppBadge(
+                    label: row.isPersisted
+                        ? ProductVariantsKeys.savedVariant
+                        : ProductVariantsKeys.draftVariant,
+                    tone: row.isPersisted
+                        ? AppBadgeTone.success
+                        : AppBadgeTone.neutral,
+                    size: AppBadgeSize.small,
+                  ),
+                  if (row.isDefault)
+                    const AppBadge(
+                      label: ProductVariantsKeys.defaultVariant,
+                      tone: AppBadgeTone.info,
+                      size: AppBadgeSize.small,
+                    ),
+                ],
               ),
             ],
           ),
           if (row.isProtected) ...[
-            SizedBox(height: context.ui.spacing.xs),
+            SizedBox(height: context.ui.spacing.sm),
             InlineBanner(
               messageKey: ProductVariantsKeys.protectedVariant,
               variant: InlineBannerVariant.warning,
             ),
           ],
           SizedBox(height: context.ui.spacing.md),
-          AppText(
-            ProductVariantsKeys.chooseColor,
-            type: AppTextType.labelSmall,
+          VariantRowCardAttributes(
+            row: row,
+            state: state,
+            cubit: cubit,
+            identityLocked: identityLocked,
           ),
-          SizedBox(height: context.ui.spacing.xs),
-          AppText.raw(
-            colorName ?? ProductVariantsKeys.notSelected.tr(context: context),
+          _sectionTitle(context, ProductVariantsKeys.unitSection),
+          AppText(
+            ProductVariantsKeys.rowUnitDescription,
             type: AppTextType.bodySmall,
           ),
-          if (!identityLocked) ...[
-            SizedBox(height: context.ui.spacing.xs),
-            AppText(
-              ProductVariantsKeys.editColorInMatrix,
-              type: AppTextType.bodySmall,
-            ),
-          ],
-          SizedBox(height: context.ui.spacing.sm),
-          LocalLookupPickerField(
-            spec: LookupFieldSpecs.size.copyWith(
-              selectionMode: LookupFieldSelectionMode.single,
-              clearMaxSelected: true,
-            ),
-            items: [
-              for (final size in state.sizes)
-                CatalogLookup(id: size.id, name: size.name, code: size.code),
-            ],
-            value: row.sizeId == null ? const [] : [row.sizeId!],
-            readOnly: identityLocked,
-            enabled: !identityLocked,
-            onChanged: (values) => cubit.updateSize(
-              row.key,
-              values.isEmpty ? null : values.first,
-            ),
-          ),
-          SizedBox(height: context.ui.spacing.md),
+          SizedBox(height: context.ui.spacing.xs),
           if (state.units.isEmpty)
-            AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
+            const AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
           else
             LookupSinglePickerField(
               spec: LookupFieldSpecs.unit,
@@ -148,7 +135,18 @@ class VariantRowCardContent extends StatelessWidget {
               enabled: unitEnabled,
               onChanged: (value) => cubit.updateUnit(row.key, value?.id),
             ),
+          if (row.unitId != null && unitName == null) ...[
+            SizedBox(height: context.ui.spacing.xs),
+            AppText.raw(
+              ProductVariantsKeys.unresolvedUnitId.tr(
+                context: context,
+                namedArgs: {'id': row.unitId.toString()},
+              ),
+              type: AppTextType.bodySmall,
+            ),
+          ],
           SizedBox(height: context.ui.spacing.md),
+          _sectionTitle(context, ProductVariantsKeys.identifiersSection),
           AppTextField(
             controller: nameController,
             labelKey: ProductVariantsKeys.variantName,
@@ -173,6 +171,19 @@ class VariantRowCardContent extends StatelessWidget {
               }
             },
           ),
+          SizedBox(height: context.ui.spacing.xs),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppBadge(
+              label: variantSkuStatusLabel(row),
+              tone: row.isPersisted
+                  ? AppBadgeTone.success
+                  : row.isSkuManual
+                      ? AppBadgeTone.info
+                      : AppBadgeTone.neutral,
+              size: AppBadgeSize.small,
+            ),
+          ),
           if (row.isProtected && !readOnly && !savedSkuUnlocked) ...[
             SizedBox(height: context.ui.spacing.xs),
             Align(
@@ -185,25 +196,7 @@ class VariantRowCardContent extends StatelessWidget {
               ),
             ),
           ],
-          SizedBox(height: context.ui.spacing.sm),
-          AppBadge(
-            label: variantSkuStatusLabel(row),
-            tone: row.isPersisted
-                ? AppBadgeTone.success
-                : row.isSkuManual
-                    ? AppBadgeTone.info
-                    : AppBadgeTone.neutral,
-            size: AppBadgeSize.small,
-          ),
-          if (row.isDefault) ...[
-            SizedBox(height: context.ui.spacing.xs),
-            const AppBadge(
-              label: ProductVariantsKeys.defaultVariant,
-              tone: AppBadgeTone.info,
-              size: AppBadgeSize.small,
-            ),
-          ],
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppRowActions(
