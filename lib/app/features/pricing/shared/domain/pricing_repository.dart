@@ -32,6 +32,8 @@ class PriceRuleDraft {
     required this.targetCurrencyId,
     this.isSystem = false,
     this.status = 'disabled',
+    this.roundingIncrement,
+    this.lineIsActive = true,
   });
   final String name, code, calculationMethod, percentage, costBasis;
   final int priority;
@@ -39,6 +41,8 @@ class PriceRuleDraft {
   final int? productTypeId, categoryId, brandId, productId, priceListId, targetCurrencyId;
   final bool isSystem;
   final String status;
+  final String? roundingIncrement;
+  final bool lineIsActive;
 }
 
 abstract interface class PricingRepository {
