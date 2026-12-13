@@ -242,7 +242,7 @@ begin
     values('PR10-FORCED-GLOBAL-OVER-ORD','PR10 forced global over ordinary','active',100,true,true) returning id into v_global2;
   insert into public.price_rule_lines(rule_id,price_list_id,calculation_method,percentage,cost_basis,is_active)
     values(v_global2,2,'markup',8,'last_purchase',true);
-  update public.price_rules set status='disabled',is_active=false where id=v_global;
+  update public.price_rules set status='disabled',is_active=false where id in (v_global,v_specific);
   update public.price_rules set status='disabled',is_active=false where id=(select id from public.price_rules where code='PR10-FORCED-GLOBAL-B');
   v_rule:=public.save_pricing_rule(jsonb_build_object(
     'code','PR10-ORDINARY-SPECIFIC','name','PR10 ordinary specific','status','active','priority',-100,
