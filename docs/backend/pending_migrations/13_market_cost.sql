@@ -19,7 +19,7 @@ begin
     -- still a new purchase event and must supersede older market observations.
     new.last_purchase_cost_at := case
       when new.last_purchase_cost is null then null
-      else now()
+      else clock_timestamp()
     end;
   end if;
   return new;
