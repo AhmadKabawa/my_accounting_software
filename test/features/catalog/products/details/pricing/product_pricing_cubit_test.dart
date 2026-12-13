@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
@@ -27,6 +28,8 @@ class _ProductPricingFake implements ProductPricingRepository {
   final bool failRulePricing;
   final bool failApplicableRules;
   final Set<int> failPriceListIds;
+  int rulePricingCalls = 0;
+  Completer<Either<Failure, List<ProductRulePricing>>>? firstRulePricingCompleter;
   final List<int> requestedPriceListIds = [];
   List<int>? lastSetIds;
   List<int>? lastClearIds;
@@ -52,8 +55,15 @@ class _ProductPricingFake implements ProductPricingRepository {
     return Right(rows);
   }
   @override
-  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) async =>
-      failRulePricing ? const Left(ServerFailure()) : Right(rulePrices);
+  Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) {
+    rulePricingCalls++;
+    if (rulePricingCalls == 1 && firstRulePricingCompleter != null) {
+      return firstRulePricingCompleter!.future;
+    }
+    return Future.value(
+      failRulePricing ? const Left(ServerFailure()) : Right(rulePrices),
+    );
+  }
   @override
   Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId) async =>
       failApplicableRules ? const Left(ServerFailure()) : Right(applicableRules);
@@ -104,6 +114,30 @@ void main() {
       expect(cubit.state.selectedPriceList?.id, 2);
       expect(cubit.state.variants.single.variantId, 10);
       expect(remote.lastListId, 2);
+      await cubit.close();
+    });
+
+    test('ignores stale pricing results after switching price lists', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(1), _list(2, isDefault: true)],
+      )..firstRulePricingCompleter =
+          Completer<Either<Failure, List<ProductRulePricing>>>();
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+
+      final initialLoad = cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.selectedPriceList?.id, 2);
+
+      await cubit.selectPriceList(_list(1));
+      expect(cubit.state.selectedPriceList?.id, 1);
+      expect(cubit.state.variants.single.variantId, 10);
+
+      remote.firstRulePricingCompleter!.complete(const Right([]));
+      await initialLoad;
+
+      expect(cubit.state.selectedPriceList?.id, 1);
+      expect(cubit.state.variants.single.variantId, 10);
       await cubit.close();
     });
 
