@@ -8,7 +8,6 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_effect.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
-import 'package:accounting_software/app/features/pricing/shared/domain/pricing_failures.dart';
 import 'package:accounting_software/app/features/pricing/shared/presentation/localization/pricing_keys.dart';
 
 class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, PriceRuleMutatedEffect> {
