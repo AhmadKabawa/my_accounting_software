@@ -94,7 +94,12 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
   void initState() {
     super.initState();
     _loadBarcodes();
-    if (widget.cubit.state.productName == null) widget.cubit.retryProductName();
+    if (widget.cubit.state.productName == null) _retryProductName();
+  }
+
+  Future<void> _retryProductName() async {
+    await widget.cubit.retryProductName();
+    if (mounted) setState(() {});
   }
 
   @override
