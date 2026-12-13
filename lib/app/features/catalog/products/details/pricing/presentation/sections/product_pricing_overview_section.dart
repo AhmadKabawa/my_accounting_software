@@ -137,7 +137,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
               priority: DataTableColumnPriority.primary,
               flex: 2,
               cellBuilder: (context, row) => AppText.raw(
-                '${row.colorName ?? '—'} · ${row.sizeName ?? '—'}\n${row.sku}',
+                '${row.colorName ?? ProductPricingKeys.notAvailable.tr(context: context)} · ${row.sizeName ?? ProductPricingKeys.notAvailable.tr(context: context)}\n${row.sku}',
               ),
             ),
             if (_view == 'data')
@@ -152,7 +152,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
                 labelKey: ProductPricingKeys.viewBarcode,
                 cellBuilder: (context, row) {
                   final codes = widget.barcodes?[row.variantId];
-                  if (widget.barcodes == null) return _ltr('—');
+                  if (widget.barcodes == null) return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
                   return codes == null
                       ? const AppText(ProductPricingKeys.noBarcode)
                       : _ltr(codes.join('\n'));
@@ -162,7 +162,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
               DataTableColumn(
                 labelKey: ProductPricingKeys.viewQuantity,
                 numeric: true,
-                cellBuilder: (context, row) => _ltr(row.quantityOnHand ?? '—'),
+                cellBuilder: (context, row) => _ltr(row.quantityOnHand ?? ProductPricingKeys.notAvailable.tr(context: context)),
               ),
             for (final list in _view == 'price' ? state.priceLists : const <ProductPricingPriceList>[])
               DataTableColumn(
@@ -204,7 +204,7 @@ class _OverviewState extends State<ProductPricingOverviewSection> {
 
   Widget _priceCell(BuildContext context, ProductPricingPriceList list, int variantId) {
     final row = _priceIn(list.id, variantId);
-    if (row == null) return _ltr('—');
+    if (row == null) return _ltr(ProductPricingKeys.notAvailable.tr(context: context));
     if (row.priceSource.toUpperCase() == 'NO_RATE' || row.effectivePrice == null) {
       return AppText.raw(ProductPricingFormatters.source(context, row.priceSource));
     }
