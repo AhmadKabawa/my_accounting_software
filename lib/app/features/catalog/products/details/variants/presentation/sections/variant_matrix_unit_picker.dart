@@ -70,23 +70,22 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.units.isEmpty) {
-      return const AppText(ProductVariantsKeys.noUnits);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppText(
-          ProductVariantsKeys.newVariantsUnit,
-          type: AppTextType.labelMedium,
-        ),
-        SizedBox(height: context.ui.spacing.xs),
-        AppText(
-          ProductVariantsKeys.newVariantsUnitDescription,
-          type: AppTextType.bodySmall,
-        ),
-        SizedBox(height: context.ui.spacing.xs),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AppText(
+        ProductVariantsKeys.newVariantsUnit,
+        type: AppTextType.labelMedium,
+      ),
+      SizedBox(height: context.ui.spacing.xs),
+      AppText(
+        ProductVariantsKeys.newVariantsUnitDescription,
+        type: AppTextType.bodySmall,
+      ),
+      SizedBox(height: context.ui.spacing.xs),
+      if (widget.units.isEmpty)
+        const AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
+      else
         LookupSinglePickerField(
           spec: LookupFieldSpecs.unit,
           cubit: _picker,
@@ -96,9 +95,8 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
           enabled: widget.enabled,
           onChanged: (value) => widget.onChanged(value?.id),
         ),
-      ],
-    );
-  }
+    ],
+  );
 
   @override
   void dispose() {

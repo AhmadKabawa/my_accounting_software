@@ -173,6 +173,17 @@ class VariantRowCardContent extends StatelessWidget {
               values.isEmpty ? null : values.first,
             ),
           ),
+          if (row.sizeId != null &&
+              !state.sizes.any((size) => size.id == row.sizeId)) ...[
+            SizedBox(height: context.ui.spacing.xs),
+            AppText.raw(
+              ProductVariantsKeys.unresolvedSizeId.tr(
+                context: context,
+                namedArgs: {'id': row.sizeId.toString()},
+              ),
+              type: AppTextType.bodySmall,
+            ),
+          ],
           SizedBox(height: context.ui.spacing.md),
           _sectionTitle(context, ProductVariantsKeys.unitSection),
           AppText(
