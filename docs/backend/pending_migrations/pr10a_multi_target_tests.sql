@@ -324,7 +324,9 @@ declare
   v_category bigint; v_tag bigint; v_rule jsonb; v_category_rule bigint;
   v_winner bigint;
 begin
-  update public.price_rules set status='disabled',is_active=false where id=3;
+  -- Isolate this ranking section from all active fixtures created by earlier blocks.
+  update public.price_rules set status='disabled',is_active=false
+   where code like 'PR10-%' or id=3;
   insert into public.categories(name,slug) values('PR10 precedence category','pr10-precedence-category') returning id into v_category;
   insert into public.tags(name,slug) values('PR10 precedence tag','pr10-precedence-tag') returning id into v_tag;
   insert into public.product_categories(product_id,category_id,is_primary) values(11,v_category,false);
