@@ -21,6 +21,8 @@ final class LabelSheetSpec {
     required this.widthMm,
     required this.heightMm,
     this.marginMm = 1,
+    // Assumed vertical budget: 12 + 2.96 + 9.31 + 2 = 26.27 mm.
+    // This leaves room within 30 mm; verify on the target printer.
     this.barcodeHeightMm = 12,
     this.captionFontSizePt = 7,
     this.primaryLineFontSizePt = 8,
