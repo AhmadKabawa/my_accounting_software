@@ -8,6 +8,7 @@ void main() {
         PrintableLabel(
           barcodeSvg: '<svg></svg>',
           lines: ['<script>alert("x") & \'y\'</script>'],
+          caption: '<script>&',
         ),
       ],
       spec: const LabelSheetSpec(widthMm: 50, heightMm: 30),
@@ -15,11 +16,23 @@ void main() {
     );
 
     expect(html, contains('A &amp; B'));
+    expect(html, contains('class="caption" dir="ltr">&lt;script&gt;&amp;</div>'));
     expect(
       html,
       contains('&lt;script&gt;alert(&quot;x&quot;) &amp; &#39;y&#39;&lt;/script&gt;'),
     );
     expect(html, isNot(contains('<script>')));
+  });
+
+  test('omits a null caption', () {
+    final html = buildLabelSheetHtml(
+      const [
+        PrintableLabel(barcodeSvg: '<svg></svg>', lines: ['SKU']),
+      ],
+      spec: const LabelSheetSpec(widthMm: 50, heightMm: 30),
+    );
+
+    expect(html, isNot(contains('class="caption"')));
   });
 
   test('creates one physical page per label with automatic text direction', () {

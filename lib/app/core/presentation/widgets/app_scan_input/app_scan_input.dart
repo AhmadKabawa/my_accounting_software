@@ -47,6 +47,11 @@ class _AppScanInputState extends State<AppScanInput> {
       _ownsFocusNode = widget.focusNode == null;
       _focusNode = widget.focusNode ?? FocusNode();
     }
+    if (!oldWidget.enabled && widget.enabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.enabled) _focusNode.requestFocus();
+      });
+    }
   }
 
   @override
