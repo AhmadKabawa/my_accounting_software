@@ -44,8 +44,6 @@ class PricingPriceCardsDialog extends StatefulWidget {
     required this.sizeLabel,
     required this.manualLabel,
     required this.scanLabel,
-    required this.copiesLabel,
-    required this.secondPriceLabel,
     required this.sizeLabelText,
     required this.layoutLabel,
     required this.thermalLabel,
@@ -66,7 +64,7 @@ class PricingPriceCardsDialog extends StatefulWidget {
   final ScanService scanService;
   final AppKey titleKey;
   final String selectionLabel, colorLabel, sizeLabel, manualLabel, scanLabel;
-  final String copiesLabel, secondPriceLabel, sizeLabelText, layoutLabel;
+  final String sizeLabelText, layoutLabel;
   final String thermalLabel, a4Label, previewLabel;
   final String excludedLabel, missingBarcodeLabel, priceMissingLabel, rateMissingLabel;
   final String invalidCopiesLabel, noEligibleVariantsLabel;
