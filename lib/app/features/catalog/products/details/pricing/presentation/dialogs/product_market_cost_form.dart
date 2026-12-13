@@ -1,4 +1,4 @@
-import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -38,7 +38,7 @@ class _MarketCostFormState extends State<MarketCostForm> {
 
   Future<void> _save() async {
     try {
-      if (Decimal.parse(_amount.text.trim()) <= Decimal.zero) {
+      if (!Money.parse(_amount.text.trim(), _currencyId!).isPositive) {
         setState(() => _error = ProductPricingKeys.amountRequired);
         return;
       }

@@ -39,8 +39,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
   Widget build(BuildContext context) {
     final access = sl<AccessCubit>();
     final canManage = access.can(const Permission('pricing.manage'));
-    final canViewCosts = access.can(const Permission('costs.view')) ||
-        access.can(const Permission('costs.manage'));
+    final canViewCosts = access.can(const Permission('costs.view'));
     final canManageCosts = access.can(const Permission('costs.manage'));
     return BlocBuilder<ProductPricingCubit, ProductPricingState>(
       builder: (context, state) => _content(
