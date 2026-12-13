@@ -36,7 +36,7 @@ class MarketCostImpactPreviewDialog extends StatelessWidget {
     final manual = rows.where((row) => row.status == ProductPricingKeys.marketCostManualUnchanged.tr(context: context)).length;
     final average = rows.where((row) => row.status == ProductPricingKeys.marketCostAverageUnchanged.tr(context: context)).length;
     final projected = rows.where((row) => row.status == ProductPricingKeys.marketCostEstimated.tr(context: context)).length;
-    final unavailable = rows.length - manual - average - projected;
+    final unavailable = affectedCount - manual - average - projected;
     final summary = ProductPricingKeys.marketCostImpactSummary.tr(
       context: context,
       namedArgs: {
