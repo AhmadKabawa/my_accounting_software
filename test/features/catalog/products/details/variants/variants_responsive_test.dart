@@ -82,6 +82,11 @@ void main() {
 
             debugPrint('P7R after mount $width $direction');
             expect(find.byType(VariantMatrixPanel), findsOneWidget);
+            expect(find.text('Starting unit for new variants'), findsOneWidget);
+            expect(
+              find.text('Used when adding variants from the matrix. Each variant can have its own unit changed independently on its card.'),
+              findsOneWidget,
+            );
             expect(find.byTooltip('Enable cell'), findsOneWidget);
             await tester.tap(find.byTooltip('Enable cell'));
             await tester.pumpAndSettle();
@@ -94,6 +99,12 @@ void main() {
             await tester.tap(find.text('List view'));
             await tester.pumpAndSettle();
             expect(find.byType(VariantMatrixPanel), findsNothing);
+            expect(find.text('Unit for this variant'), findsOneWidget);
+            expect(
+              find.text('This unit belongs to this variant only. The matrix unit is just the starting choice for newly added variants.'),
+              findsOneWidget,
+            );
+            expect(find.text('Variant identity'), findsOneWidget);
             expect(find.text('TS01-C7-S'), findsWidgets);
             expect(tester.takeException(), isNull);
 
