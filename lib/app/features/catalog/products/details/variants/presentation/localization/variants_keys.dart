@@ -21,13 +21,27 @@ enum ProductVariantsKeys implements AppKey {
   addVariant(ar: 'إضافة متغير', en: 'Add variant'),
 
   notSelected(ar: 'غير محدد', en: 'Not selected'),
-  chooseColor(ar: 'اختر لون المنتج', en: 'Choose product color'),
+  chooseColor(ar: 'لون المنتج', en: 'Product color'),
   editColorInMatrix(
     ar: 'لتغيير اللون، عطّل هذه الخلية وفعّل الخلية المطلوبة في المصفوفة.',
     en: 'To change color, disable this cell and enable the target cell in the matrix.',
   ),
   chooseSize(ar: 'اختر المقاس', en: 'Choose size'),
   chooseUnit(ar: 'اختر وحدة البيع', en: 'Choose selling unit'),
+  attributesSection(ar: 'خصائص المتغير', en: 'Variant attributes'),
+  unitSection(ar: 'وحدة هذا المتغير', en: 'Unit assigned to this variant'),
+  rowUnitDescription(
+    ar: 'هذه الوحدة محفوظة لهذا المتغير وحده. تغيير وحدة الإضافة الافتراضية لا يغيّر وحدات المتغيرات الموجودة.',
+    en: 'This unit is assigned to this variant only. Changing the default for new variants does not change existing variants.',
+  ),
+  newVariantsUnit(ar: 'وحدة المتغيرات الجديدة', en: 'Unit for new variants'),
+  newVariantsUnitDescription(
+    ar: 'تُطبّق على المتغيرات التي تنشئها لاحقاً فقط. يمكنك تعيين وحدة مختلفة لكل متغير من بطاقته.',
+    en: 'Applied only to variants you create next. You can assign a different unit to each variant in its card.',
+  ),
+  identifiersSection(ar: 'الاسم ورمز التعريف', en: 'Name and identifier'),
+  savedVariant(ar: 'محفوظ', en: 'Saved'),
+  draftVariant(ar: 'مسودة', en: 'Draft'),
   matrixReadOnly(
     ar: 'عرض المصفوفة متاح للمستخدمين المخولين بإدارة المتغيرات فقط.',
     en: 'The matrix is available only to users allowed to manage variants.',

@@ -82,6 +82,8 @@ void main() {
 
             debugPrint('P7R after mount $width $direction');
             expect(find.byType(VariantMatrixPanel), findsOneWidget);
+            expect(find.text('Unit for new variants'), findsOneWidget);
+            expect(find.text('Applied only to variants you create next. You can assign a different unit to each variant in its card.'), findsOneWidget);
             expect(find.byTooltip('Enable cell'), findsOneWidget);
             await tester.tap(find.byTooltip('Enable cell'));
             await tester.pumpAndSettle();

@@ -61,6 +61,11 @@ class VariantRowCardContent extends StatelessWidget {
     return null;
   }
 
+  Widget _sectionTitle(BuildContext context, AppKey label) => Padding(
+    padding: EdgeInsets.only(bottom: context.ui.spacing.xs),
+    child: AppText(label, type: AppTextType.labelMedium),
+  );
+
   @override
   Widget build(BuildContext context) {
     final identityLocked = readOnly || row.isProtected;
@@ -86,21 +91,43 @@ class VariantRowCardContent extends StatelessWidget {
                   type: AppTextType.titleSmall,
                 ),
               ),
-              AppStatusBadge(
-                isActive: row.isActive,
-                activeLabel: ProductVariantsKeys.activeVariant,
-                inactiveLabel: ProductVariantsKeys.inactiveVariant,
+              Wrap(
+                spacing: context.ui.spacing.xs,
+                runSpacing: context.ui.spacing.xs,
+                children: [
+                  AppStatusBadge(
+                    isActive: row.isActive,
+                    activeLabel: ProductVariantsKeys.activeVariant,
+                    inactiveLabel: ProductVariantsKeys.inactiveVariant,
+                  ),
+                  AppBadge(
+                    label: row.isPersisted
+                        ? ProductVariantsKeys.savedVariant
+                        : ProductVariantsKeys.draftVariant,
+                    tone: row.isPersisted
+                        ? AppBadgeTone.success
+                        : AppBadgeTone.neutral,
+                    size: AppBadgeSize.small,
+                  ),
+                  if (row.isDefault)
+                    const AppBadge(
+                      label: ProductVariantsKeys.defaultVariant,
+                      tone: AppBadgeTone.info,
+                      size: AppBadgeSize.small,
+                    ),
+                ],
               ),
             ],
           ),
           if (row.isProtected) ...[
-            SizedBox(height: context.ui.spacing.xs),
+            SizedBox(height: context.ui.spacing.sm),
             InlineBanner(
               messageKey: ProductVariantsKeys.protectedVariant,
               variant: InlineBannerVariant.warning,
             ),
           ],
           SizedBox(height: context.ui.spacing.md),
+          _sectionTitle(context, ProductVariantsKeys.attributesSection),
           AppText(
             ProductVariantsKeys.chooseColor,
             type: AppTextType.labelSmall,
@@ -136,8 +163,14 @@ class VariantRowCardContent extends StatelessWidget {
             ),
           ),
           SizedBox(height: context.ui.spacing.md),
+          _sectionTitle(context, ProductVariantsKeys.unitSection),
+          AppText(
+            ProductVariantsKeys.rowUnitDescription,
+            type: AppTextType.bodySmall,
+          ),
+          SizedBox(height: context.ui.spacing.xs),
           if (state.units.isEmpty)
-            AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
+            const AppText(ProductVariantsKeys.noUnits, type: AppTextType.bodySmall)
           else
             LookupSinglePickerField(
               spec: LookupFieldSpecs.unit,
@@ -149,6 +182,7 @@ class VariantRowCardContent extends StatelessWidget {
               onChanged: (value) => cubit.updateUnit(row.key, value?.id),
             ),
           SizedBox(height: context.ui.spacing.md),
+          _sectionTitle(context, ProductVariantsKeys.identifiersSection),
           AppTextField(
             controller: nameController,
             labelKey: ProductVariantsKeys.variantName,
@@ -173,6 +207,19 @@ class VariantRowCardContent extends StatelessWidget {
               }
             },
           ),
+          SizedBox(height: context.ui.spacing.xs),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppBadge(
+              label: variantSkuStatusLabel(row),
+              tone: row.isPersisted
+                  ? AppBadgeTone.success
+                  : row.isSkuManual
+                      ? AppBadgeTone.info
+                      : AppBadgeTone.neutral,
+              size: AppBadgeSize.small,
+            ),
+          ),
           if (row.isProtected && !readOnly && !savedSkuUnlocked) ...[
             SizedBox(height: context.ui.spacing.xs),
             Align(
@@ -185,25 +232,7 @@ class VariantRowCardContent extends StatelessWidget {
               ),
             ),
           ],
-          SizedBox(height: context.ui.spacing.sm),
-          AppBadge(
-            label: variantSkuStatusLabel(row),
-            tone: row.isPersisted
-                ? AppBadgeTone.success
-                : row.isSkuManual
-                    ? AppBadgeTone.info
-                    : AppBadgeTone.neutral,
-            size: AppBadgeSize.small,
-          ),
-          if (row.isDefault) ...[
-            SizedBox(height: context.ui.spacing.xs),
-            const AppBadge(
-              label: ProductVariantsKeys.defaultVariant,
-              tone: AppBadgeTone.info,
-              size: AppBadgeSize.small,
-            ),
-          ],
-          SizedBox(height: context.ui.spacing.sm),
+          SizedBox(height: context.ui.spacing.md),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: AppRowActions(

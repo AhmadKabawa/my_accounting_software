@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/entities/catalog_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/cubit/lookup_picker_cubit.dart';
@@ -73,14 +74,29 @@ class _VariantMatrixUnitPickerState extends State<VariantMatrixUnitPicker> {
     if (widget.units.isEmpty) {
       return const AppText(ProductVariantsKeys.noUnits);
     }
-    return LookupSinglePickerField(
-      spec: LookupFieldSpecs.unit,
-      cubit: _picker,
-      selectedId: widget.selectedUnitId,
-      selectedName: _selectedName(),
-      readOnly: !widget.enabled,
-      enabled: widget.enabled,
-      onChanged: (value) => widget.onChanged(value?.id),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppText(
+          ProductVariantsKeys.newVariantsUnit,
+          type: AppTextType.labelMedium,
+        ),
+        SizedBox(height: context.ui.spacing.xs),
+        AppText(
+          ProductVariantsKeys.newVariantsUnitDescription,
+          type: AppTextType.bodySmall,
+        ),
+        SizedBox(height: context.ui.spacing.xs),
+        LookupSinglePickerField(
+          spec: LookupFieldSpecs.unit,
+          cubit: _picker,
+          selectedId: widget.selectedUnitId,
+          selectedName: _selectedName(),
+          readOnly: !widget.enabled,
+          enabled: widget.enabled,
+          onChanged: (value) => widget.onChanged(value?.id),
+        ),
+      ],
     );
   }
 
