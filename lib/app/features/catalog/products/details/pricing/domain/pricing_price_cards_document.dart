@@ -6,15 +6,10 @@ enum PriceCardLayout { thermalPage, a4Grid }
 
 const _barcodeSvgWidth = 360.0;
 const _barcodeSvgHeight = 110.0;
-const _barcodeHeightMm = 11;
 const _a4MarginMm = 8;
 const _a4GapMm = 4;
 const _cardPaddingMm = 2;
 const _cardBorderMm = 0.2;
-const _productNameFontPt = 10;
-const _variantFontPt = 8;
-const _priceFontPt = 12;
-const _secondPriceFontPt = 9;
 const _priceGapMm = 3;
 const _zeroCss = 0;
 const _a4Columns = 2;
