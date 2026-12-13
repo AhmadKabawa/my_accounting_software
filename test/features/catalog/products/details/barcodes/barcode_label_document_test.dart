@@ -67,6 +67,15 @@ void main() {
     expect(printable.lines, ['SKU-01']);
   });
 
+  test('caches printable and skipped label rendering', () {
+    final document = BarcodeLabelDocument(
+      labels: [label(barcode: 'CODE128-A', type: 'CODE128')],
+    );
+
+    expect(identical(document.printableLabels, document.printableLabels), isTrue);
+    expect(identical(document.skippedLabels, document.skippedLabels), isTrue);
+  });
+
   test('prints the barcode value as the human-readable caption', () {
     final document = BarcodeLabelDocument(
       labels: [label(barcode: 'CODE128-A', type: 'CODE128')],
