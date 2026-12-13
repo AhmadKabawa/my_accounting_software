@@ -198,7 +198,7 @@ begin
   if exists(select 1 from public.list_pricing_rules('draft',4,'PR10',100,0) where rule_id=v_id) then
     raise exception 'status/list filter returned wrong row';
   end if;
-  if not exists(select 1 from public.list_pricing_rules(null,4,'multi CRUD',100,0) where rule_id=v_id) then
+  if not exists(select 1 from public.list_pricing_rules(null,4,'CRUD updated',100,0) where rule_id=v_id) then
     raise exception 'search filter did not return row';
   end if;
   if exists(select 1 from public.list_pricing_rules(null,4,'PR10',1,1000)) then
