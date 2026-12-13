@@ -3,6 +3,9 @@ part of 'pricing_price_cards_dialog.dart';
 extension _PricingPriceCardsDialogData on _PricingPriceCardsDialogState {
   String get _productName => widget.cubit.state.productName?.trim() ?? '';
 
+  List<ProductBarcodeEntry> get _activeBarcodes =>
+      _barcodeEntries.where((entry) => entry.isActive).toList();
+
   Map<int, ProductBarcodeEntry> get _primaryBarcodes => {
     for (final entry in _barcodeEntries)
       if (entry.isActive && entry.isPrimary) entry.variantId: entry,
