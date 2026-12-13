@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
@@ -14,6 +17,7 @@ import '../../../../../../../helpers/localized_app.dart';
 
 class _Repository implements ProductBarcodesRepository {
   BarcodeOwner? owner;
+  Completer<Either<Failure, BarcodeOwner?>>? completer;
 
   @override
   Future<Either<Failure, ProductBarcodesData>> load(int productId) async =>
@@ -21,7 +25,7 @@ class _Repository implements ProductBarcodesRepository {
 
   @override
   Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async =>
-      Right(owner);
+      completer?.future ?? Right(owner);
 }
 
 ScanEvent _event(String value) => ScanEvent(
@@ -118,6 +122,40 @@ void main() {
       find.text('Barcode for variant SKU-REMOTE belongs to another product.'),
       findsOneWidget,
     );
+    await cubit.close();
+    section.dispose();
+  });
+
+  testWidgets('keeps scan input enabled and disables mode chips while busy', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..completer = Completer<Either<Failure, BarcodeOwner?>>();
+    final section = ProductBarcodesSection(
+      productId: 7,
+      repository: repository,
+    );
+    final cubit = BarcodeScanCubit(
+      section: section,
+      repository: repository,
+      canManage: true,
+    );
+    await _pumpBar(tester, cubit);
+
+    final lookup = cubit.submit(_event('REMOTE'));
+    await tester.pump();
+
+    expect(
+      tester.widget<AppChipSelect<BarcodeScanMode>>(
+        find.byType(AppChipSelect<BarcodeScanMode>),
+      ).enabled,
+      isFalse,
+    );
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+
+    repository.completer!.complete(const Right(null));
+    await lookup;
+    await tester.pumpAndSettle();
     await cubit.close();
     section.dispose();
   });
