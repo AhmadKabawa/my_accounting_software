@@ -1,7 +1,7 @@
 -- PRICE-3 migration 13 structural/rollback checks. Run only on isolated test DB.
 begin;
 do $test$
-declare v_policies integer; v_body text;
+declare v_policies integer; v_body text; v_variant_id bigint; v_before timestamptz; v_after timestamptz;
 begin
  if to_regclass('public.variant_market_costs') is null then raise exception 'variant_market_costs is missing'; end if;
  if to_regprocedure('erp.market_cost_pricing_ready()') is null then raise exception 'Market cost deployment gate is missing'; end if;
@@ -22,5 +22,32 @@ begin
     where t.tgrelid='public.variant_market_costs'::regclass and p.proname='forbid_change' and not t.tgisinternal
  ) then raise exception 'Core make_append_only trigger is missing'; end if;
  if position('erp.resolve_rate' in v_body)=0 or position('insert into public.variant_market_costs' in v_body)<position('erp.resolve_rate' in v_body) then raise exception 'FX must be resolved before the first insert'; end if;
+ -- Exercise the UPDATE OF trigger with an unchanged purchase value. The
+ -- update event itself is authoritative; value equality must not suppress time.
+ select vc.variant_id, vc.last_purchase_cost_at
+   into v_variant_id, v_before
+   from public.variant_costs vc
+  where vc.last_purchase_cost is not null
+  order by vc.variant_id
+  limit 1;
+ if v_variant_id is not null then
+   update public.variant_costs
+      set last_purchase_cost = last_purchase_cost
+    where variant_id = v_variant_id;
+   select vc.last_purchase_cost_at into v_after
+     from public.variant_costs vc where vc.variant_id = v_variant_id;
+   if v_after is distinct from now() then
+     raise exception 'Same-value last_purchase_cost UPDATE must refresh timestamp (before %, after %)', v_before, v_after;
+   end if;
+   update public.variant_costs
+      set last_purchase_cost = null
+    where variant_id = v_variant_id;
+   if (select vc.last_purchase_cost_at from public.variant_costs vc where vc.variant_id = v_variant_id) is not null then
+     raise exception 'Null last_purchase_cost must clear its timestamp';
+   end if;
+ else
+   raise exception 'Behavioral timestamp test requires a variant_costs fixture with last_purchase_cost';
+ end if;
+
 end $test$;
 rollback;
