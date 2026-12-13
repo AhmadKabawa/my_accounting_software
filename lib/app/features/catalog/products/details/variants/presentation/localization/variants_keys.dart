@@ -34,6 +34,22 @@ enum ProductVariantsKeys implements AppKey {
     ar: 'هذه الوحدة محفوظة لهذا المتغير وحده. تغيير وحدة الإضافة الافتراضية لا يغيّر وحدات المتغيرات الموجودة.',
     en: 'This unit is assigned to this variant only. Changing the default for new variants does not change existing variants.',
   ),
+  unresolvedUnitId(
+    ar: 'معرّف الوحدة المحفوظ: {id} (تعذر تحميل اسم الوحدة).',
+    en: 'Saved unit ID: {id} (the unit name could not be loaded).',
+  ),
+  unresolvedColorId(
+    ar: 'معرّف اللون المحفوظ: {id} (تعذر تحميل اسم اللون).',
+    en: 'Saved color ID: {id} (the color name could not be loaded).',
+  ),
+  unresolvedColorReference(
+    ar: 'مرجع اللون المؤقت: {id} (تعذر تحميل اسم اللون).',
+    en: 'Temporary color reference: {id} (the color name could not be loaded).',
+  ),
+  unresolvedSizeId(
+    ar: 'معرّف المقاس المحفوظ: {id} (تعذر تحميل اسم المقاس).',
+    en: 'Saved size ID: {id} (the size name could not be loaded).',
+  ),
   newVariantsUnit(ar: 'وحدة المتغيرات الجديدة', en: 'Unit for new variants'),
   newVariantsUnitDescription(
     ar: 'تُطبّق على المتغيرات التي تنشئها لاحقاً فقط. يمكنك تعيين وحدة مختلفة لكل متغير من بطاقته.',
