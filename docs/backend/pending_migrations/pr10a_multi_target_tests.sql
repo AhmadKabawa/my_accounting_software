@@ -218,8 +218,10 @@ declare
   v_now timestamptz:=now(); v_future timestamptz:=now()+interval '1 day';
   v_expired timestamptz:=now()-interval '1 day'; v_err boolean; v_row record; v_count integer:=0;
 begin
-  -- Isolate product 11 from its pre-existing product rule while asserting ranking.
-  update public.price_rules set status='disabled',is_active=false where id=3;
+  -- Isolate product 11 from all earlier PR10 fixtures before asserting ranking.
+  -- Earlier blocks intentionally leave active CRUD/target fixtures on product 11.
+  update public.price_rules set status='disabled',is_active=false
+   where code like 'PR10-%' or id=3;
 
   -- A targetless forced global row is synthetic: public save/status APIs deliberately reject
   -- activating non-system targetless rules. It exists only inside this rollback test to exercise
