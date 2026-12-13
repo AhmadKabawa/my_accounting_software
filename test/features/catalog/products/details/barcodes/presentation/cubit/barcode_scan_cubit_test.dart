@@ -280,11 +280,10 @@ void main() {
   });
 
   test('queues scans submitted during a remote lookup in FIFO order', () async {
+    final firstLookup = Completer<Either<Failure, BarcodeOwner?>>();
+    final secondLookup = Completer<Either<Failure, BarcodeOwner?>>();
     final repository = _Repository()
-      ..pending.addAll([
-        Completer<Either<Failure, BarcodeOwner?>>(),
-        Completer<Either<Failure, BarcodeOwner?>>(),
-      ]);
+      ..pending.addAll([firstLookup, secondLookup]);
     final section = _section(repository);
     final cubit = BarcodeScanCubit(
       section: section,
@@ -297,10 +296,10 @@ void main() {
     final second = cubit.submit(_event('SECOND'));
     expect(repository.searchedBarcodes, ['FIRST']);
 
-    repository.pending.first.complete(const Right(null));
+    firstLookup.complete(const Right(null));
     await Future<void>.delayed(Duration.zero);
     expect(repository.searchedBarcodes, ['FIRST', 'SECOND']);
-    repository.pending.first.complete(const Right(null));
+    secondLookup.complete(const Right(null));
     await Future.wait([first, second]);
 
     expect(cubit.state.outcome, isA<BarcodeNotFound>());
