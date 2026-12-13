@@ -10,7 +10,8 @@ Status: partial implementation; do not merge until the remaining items below are
 - Added a worst-case compact-card unit test covering a long product name, compound color, barcode and two prices.
 - Migration 13 now refreshes `last_purchase_cost_at` on every UPDATE targeting `last_purchase_cost`, including same-value updates, and clears the timestamp when the new value is NULL.
 - Migration 13 rollback test now exercises same-value UPDATE and NULL clearing against an existing `variant_costs` fixture.
-- Migration 14 introduces `erp.resolve_product_pricing_rule` as the shared winner selector. Every populated scope predicate must match. `get_product_rule_pricing` uses that selector; `get_product_applicable_rules` uses the same matching and ranking contract.
+- Migration 14 introduces `erp.resolve_product_pricing_rule` as the shared winner selector. Every populated scope predicate must match. Its priority and scope precedence now mirror the live `resolve_price` ordering exactly. `get_product_rule_pricing` and `get_product_applicable_rules` use the shared winner/matching contract.
+- Migration 14's guarded `resolve_price` source patch now routes rule selection through the shared selector and replaces its inline rounding-increment arithmetic with `erp.round_currency`.
 - Migration 14 checks assert shared-winner wiring, all-scope matching, and use of `erp.round_currency` in the rule-pricing preview.
 
 ## Not yet implemented
@@ -20,7 +21,7 @@ Status: partial implementation; do not merge until the remaining items below are
 - The price-card dialog still contains raw Flutter dropdown, text-field, checkbox-list and text widgets; the requested Core component conversion and visual single-card preview remain outstanding.
 - The market-cost section still has per-color/per-size add actions and per-variant text rows. The single range selector, structured scrollable table, Core money/date formatting and estimated-impact summary/table remain outstanding.
 - Migration 14 still needs full behavioral SQL coverage for market-without-purchase, average-cost fallback, manual-price invariance, and exact parity with `resolve_price`, including UP rounding. The current additions are not a substitute for those database scenarios.
-- `resolve_price` rounding behavior has not been independently inspected against the live database function definition; no claim is made that this part is verified.
+- The live `resolve_price` definition was inspected read-only in the test project. The migration patch is guarded against source drift, but the pending migration itself has not been applied or executed.
 
 ## Verification limitations
 
