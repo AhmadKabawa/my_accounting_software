@@ -6,7 +6,6 @@ import 'package:accounting_software/app/core/platform/print/print.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/pricing_price_cards_document.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/pricing_price_cards_dialog.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
@@ -34,7 +33,7 @@ final class PricingPriceCardsPrintAction {
       return;
     }
     final pricingCubit = context.read<ProductPricingCubit>();
-    final barcodeRepository = sl<ProductBarcodesRepository>();
+    final barcodeRepository = sl<ProductDetailsBarcodeSource>();
     final request = await showAppFormDialog<PriceCardsRequest>(
       context,
       (_) => PricingPriceCardsDialog(
