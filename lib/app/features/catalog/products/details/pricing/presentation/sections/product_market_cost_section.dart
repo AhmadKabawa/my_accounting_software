@@ -121,7 +121,7 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
         cellBuilder: (context, row) => AppText.raw(_formatCost(context, row.inputAmount, widget.state.currenciesById[row.inputCurrencyId]))),
       DataTableColumn(labelKey: ProductPricingKeys.marketCostBase, numeric: true,
         cellBuilder: (context, row) => AppText.raw(_formatCost(context, row.baseCost, baseCurrency))),
-      DataTableColumn(labelKey: ProductPricingKeys.exchangeRate,
+      DataTableColumn(labelKey: ProductPricingKeys.marketCostFx,
         cellBuilder: (_, row) => AppText.raw(row.exchangeRate ?? '—')),
       DataTableColumn(labelKey: ProductPricingKeys.reason,
         cellBuilder: (_, row) => AppText.raw(row.reason ?? '—')),
