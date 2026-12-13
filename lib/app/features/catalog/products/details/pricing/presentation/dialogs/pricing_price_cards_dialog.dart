@@ -84,7 +84,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
   PriceCardSize _cardSize = PriceCardSize.mm50x30;
   PriceCardLayout _layout = PriceCardLayout.thermalPage;
   String? _error;
-  List<ProductBarcodeEntry> _barcodeEntries = const [];
+  List<ProductDetailsBarcode> _barcodeEntries = const [];
   bool _barcodeLoading = true;
   String? _barcodeError;
 
@@ -121,7 +121,7 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
       _barcodeLoading = true;
       _barcodeError = null;
     });
-    final result = await widget.barcodeRepository.load(productId);
+    final result = await widget.barcodeRepository.loadActiveBarcodes(productId);
     if (!mounted) return;
     result.fold(
       (_) => setState(() {
