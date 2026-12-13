@@ -3,7 +3,7 @@ import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
 enum PriceRuleMethodFilter { all, markup, margin }
 enum PriceRuleCostBasisFilter { all, lastPurchase, average }
-enum PriceRuleStatusFilter { all, active, inactive }
+enum PriceRuleStatusFilter { all, active }
 enum PriceRuleScopeFilter { any, all, productType, category, brand, product }
 
 class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
