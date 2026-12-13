@@ -25,8 +25,8 @@ abstract interface class PricingRemoteDataSource {
   Future<ApiResult<Unit>> setDefaultPriceList(int id);
   Future<ApiResult<bool>> hasPriceListReferences(int id);
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery query);
+  Future<ApiResult<PricingRuleRow>> getPriceRuleDetail(int id);
   Future<ApiResult<PricingRuleRow>> savePriceRule({int? id, required Map<String, dynamic> body});
-  Future<ApiResult<bool>> hasActiveRuleConflict({int? excludingId, required Map<String, dynamic> body});
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active);
   Future<ApiResult<Unit>> deletePriceRule(int id);
   Future<ApiResult<List<Map<String, dynamic>>>> getLookup(String table, {String search = ''});
@@ -86,7 +86,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     if (prices is ApiFailure<List<Map<String, dynamic>>>) {
       return ApiFailure<bool>(prices.exception);
     }
-    final rules = await _api.get<List<Map<String, dynamic>>>(PricingEndpoints.priceRules,
+    final rules = await _api.get<List<Map<String, dynamic>>>(PricingEndpoints.priceRuleLines,
       queryParameters: {'select': 'id', 'price_list_id': 'eq.$id', 'limit': '1'},
       fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
     if (rules is ApiFailure<List<Map<String, dynamic>>>) {
@@ -98,80 +98,65 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
   }
 
   @override
-  Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) {
-    final search = PostgrestValue.escapeLike(q.search.trim());
-    final scopeColumn = switch (q.scope) {
-      PriceRuleScopeFilter.productType => 'product_type_id',
-      PriceRuleScopeFilter.category => 'category_id',
-      PriceRuleScopeFilter.brand => 'brand_id',
-      PriceRuleScopeFilter.product => 'product_id',
-      _ => null,
-    };
-    return _api.getPaginated<PricingRuleRow>(
-      PricingEndpoints.priceRules, fromJson: PricingRuleRow.new,
-      page: q.page, limit: q.pageSize, parser: PaginatedParserPresets.supabase,
+  Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) async {
+    final search = q.search.trim();
+    final result = await _api.get<List<PricingRuleRow>>(
+      PricingEndpoints.listPricingRules,
       queryParameters: {
-        'select': 'id,name,code,calculation_method,percentage,cost_basis,product_type_id,category_id,brand_id,product_id,price_list_id,target_currency_id,priority,is_active,updated_at,price_lists(id,name,code),target_currency:currencies(id,code),product_types(id,name),categories(id,name),brands(id,name),products(id,name)',
-        'order': '${q.sort}.${q.ascending ? 'asc' : 'desc'},id.asc',
-        if (search.isNotEmpty) 'or': '(name.ilike."*$search*",code.ilike."*$search*")',
-        if (q.method != PriceRuleMethodFilter.all) 'calculation_method': 'eq.${q.method.name}',
-        if (q.costBasis != PriceRuleCostBasisFilter.all)
-          'cost_basis': 'eq.${q.costBasis == PriceRuleCostBasisFilter.lastPurchase ? 'last_purchase' : 'average'}',
-        if (q.priceListId != null) 'price_list_id': 'eq.${q.priceListId}',
-        if (q.targetCurrencyId != null) 'target_currency_id': 'eq.${q.targetCurrencyId}',
-        if (scopeColumn != null) '$scopeColumn': 'not.is.null',
-        if (q.scope == PriceRuleScopeFilter.all) 'product_type_id': 'is.null',
-        if (q.scope == PriceRuleScopeFilter.all) 'category_id': 'is.null',
-        if (q.scope == PriceRuleScopeFilter.all) 'brand_id': 'is.null',
-        if (q.scope == PriceRuleScopeFilter.all) 'product_id': 'is.null',
-        if (q.status == PriceRuleStatusFilter.active) 'is_active': 'eq.true',
-        if (q.status == PriceRuleStatusFilter.inactive) 'is_active': 'eq.false',
+        if (q.status == PriceRuleStatusFilter.active) 'p_status': 'active',
+        if (q.priceListId != null) 'p_price_list_id': q.priceListId,
+        if (search.isNotEmpty) 'p_search': search,
+        'p_limit': q.pageSize,
+        'p_offset': (q.page - 1) * q.pageSize,
       },
+      fromJsonList: (rows) => rows
+          .map((row) => PricingRuleRow(row as Map<String, dynamic>))
+          .toList(),
     );
-  }
-
-  @override
-  Future<ApiResult<PricingRuleRow>> savePriceRule({int? id, required Map<String, dynamic> body}) =>
-      id == null
-          ? _api.post(PricingEndpoints.priceRules, data: body,
-              options: Options(headers: {'Prefer': 'return=representation'}),
-              fromJsonList: (rows) => PostgrestValue.single(rows, (m) => PricingRuleRow(m), what: 'price rule'))
-          : _api.patch(PricingEndpoints.priceRules, queryParameters: {'id': 'eq.$id'},
-              data: body, options: Options(headers: {'Prefer': 'return=representation'}),
-              fromJsonList: (rows) => PostgrestValue.single(rows, (m) => PricingRuleRow(m), what: 'price rule'));
-
-  @override
-  Future<ApiResult<bool>> hasActiveRuleConflict({int? excludingId, required Map<String, dynamic> body}) async {
-    final query = <String, dynamic>{
-      'select': 'id', 'priority': 'eq.${body['priority']}',
-      'is_active': 'eq.true', 'limit': '1',
-      if (excludingId != null) 'id': 'neq.$excludingId',
-    };
-    for (final field in ['price_list_id','product_type_id','category_id','brand_id','product_id']) {
-      final value = body[field];
-      query[field] = value == null ? 'is.null' : 'eq.$value';
+    if (result is ApiFailure<List<PricingRuleRow>>) {
+      return ApiFailure<PaginatedResult<PricingRuleRow>>(result.exception);
     }
-    final result = await _api.get<List<Map<String, dynamic>>>(
-      PricingEndpoints.priceRules, queryParameters: query,
-      fromJsonList: (rows) => rows.cast<Map<String, dynamic>>(),
-    );
-    return switch (result) {
-      ApiSuccess(:final data) => ApiSuccess(data.isNotEmpty),
-      ApiFailure(:final exception) => ApiFailure(exception),
-    };
+    final data = (result as ApiSuccess<List<PricingRuleRow>>).data;
+    final total = data.isEmpty
+        ? 0
+        : int.tryParse(data.first.json['total_count']?.toString() ?? '') ?? data.length;
+    return ApiSuccess(PaginatedResult<PricingRuleRow>(
+      items: data,
+      totalCount: total,
+      currentPage: q.page,
+      totalPages: total == 0 ? 0 : (total / q.pageSize).ceil(),
+    ));
   }
 
   @override
-  Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active) => _api.patch(
-    PricingEndpoints.priceRules, queryParameters: {'id': 'eq.$id'},
-    data: {'is_active': active}, options: Options(headers: {'Prefer': 'return=minimal'}),
+  Future<ApiResult<PricingRuleRow>> getPriceRuleDetail(int id) => _api.get(
+    PricingEndpoints.getPricingRuleDetail,
+    queryParameters: {'p_rule_id': id},
+    fromJson: (json) => PricingRuleRow(json),
+  );
+
+  @override
+  Future<ApiResult<PricingRuleRow>> savePriceRule({
+    int? id,
+    required Map<String, dynamic> body,
+  }) => _api.post(
+    PricingEndpoints.savePricingRule,
+    data: {'p_rule': {...body, if (id != null) 'id': id}},
+    fromJson: (json) => PricingRuleRow(json),
+  );
+
+  @override
+  Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active) => _api.post(
+    PricingEndpoints.setPricingRuleStatus,
+    data: {'p_rule_id': id, 'p_status': active ? 'active' : 'disabled'},
     fromJson: (_) => unit,
   );
 
   @override
-  Future<ApiResult<Unit>> deletePriceRule(int id) => _api.delete(
-    PricingEndpoints.priceRules, queryParameters: {'id': 'eq.$id'},
-    options: Options(headers: {'Prefer': 'return=minimal'}),
+  Future<ApiResult<Unit>> deletePriceRule(int id) => _api.post(
+    PricingEndpoints.deletePricingRule,
+    data: {'p_rule_id': id},
+    fromJson: (_) => unit,
   );
 
   @override
@@ -182,12 +167,13 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       'product_types' => PricingEndpoints.productTypes,
       'categories' => PricingEndpoints.categories,
       'brands' => PricingEndpoints.brands,
+      'tags' => PricingEndpoints.tags,
       'products' => PricingEndpoints.products,
       _ => throw ArgumentError.value(table, 'table', 'Unsupported pricing lookup'),
     };
     final escaped = PostgrestValue.escapeLike(search.trim());
     final codeField = table == 'products' ? 'model_code' :
-      table == 'categories' || table == 'brands' ? 'slug' : 'code';
+      table == 'categories' || table == 'brands' || table == 'tags' ? 'slug' : 'code';
     final select = table == 'products' ? 'id,name,model_code,status' : table == 'price_lists' ? 'id,name,code,is_active,currencies(decimal_places,rounding_increment)' : 'id,name,$codeField,is_active';
     final searchFilter = table == 'products'
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'

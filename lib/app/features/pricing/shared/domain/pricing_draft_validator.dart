@@ -26,6 +26,14 @@ abstract final class PricingDraftValidator {
     if (!const ['last_purchase','average'].contains(draft.costBasis)) {
       errors['costBasis'] = PricingKeys.required;
     }
+    if (draft.isActive && !draft.isSystem && draft.priceListId == null) {
+      errors['priceList'] = PricingKeys.required;
+    }
+    if (draft.isActive && !draft.isSystem &&
+        draft.productTypeId == null && draft.categoryId == null &&
+        draft.brandId == null && draft.productId == null && draft.tagId == null) {
+      errors['scope'] = PricingKeys.noScopeTarget;
+    }
     return errors;
   }
 }

@@ -74,37 +74,48 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       });
 
   @override
+  Future<Either<Failure, PriceRule>> getPriceRuleDetail(int id) => execute(() async {
+    final result = await _remote.getPriceRuleDetail(id);
+    return switch (result) {
+      ApiSuccess(:final data) => Right(_priceRule(data)),
+      ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
+    };
+  });
+
+  @override
   Future<Either<Failure, PriceRule>> savePriceRule({int? id, required PriceRuleDraft draft}) =>
       execute(() async {
+        final target = draft.productId != null
+            ? {'target_type': 'product', 'target_id': draft.productId}
+            : draft.categoryId != null
+                ? {'target_type': 'category', 'target_id': draft.categoryId}
+                : draft.brandId != null
+                    ? {'target_type': 'brand', 'target_id': draft.brandId}
+                    : draft.tagId != null
+                        ? {'target_type': 'tag', 'target_id': draft.tagId}
+                        : draft.productTypeId != null
+                            ? {'target_type': 'product_type', 'target_id': draft.productTypeId}
+                            : null;
         final result = await _remote.savePriceRule(id: id, body: {
-          'name': draft.name.trim(), 'code': draft.code.trim(),
-          'calculation_method': draft.calculationMethod,
-          'percentage': draft.percentage, 'cost_basis': draft.costBasis,
-          'priority': draft.priority, 'is_active': draft.isActive,
-          'product_type_id': draft.productTypeId, 'category_id': draft.categoryId,
-          'brand_id': draft.brandId, 'product_id': draft.productId,
-          'price_list_id': draft.priceListId,
+          'name': draft.name.trim(),
+          'code': draft.code.trim(),
+          'status': draft.isActive ? 'active' : draft.status,
+          'priority': draft.priority,
+          'lines': draft.priceListId == null ? <Map<String, dynamic>>[] : [
+            {
+              'price_list_id': draft.priceListId,
+              'calculation_method': draft.calculationMethod,
+              'percentage': draft.percentage,
+              'cost_basis': draft.costBasis,
+              'rounding_increment': draft.roundingIncrement,
+              'is_active': draft.lineIsActive,
+            },
+          ],
+          'targets': target == null ? <Map<String, dynamic>>[] : [target],
         });
         return switch (result) {
           ApiSuccess(:final data) => Right(_priceRule(data)),
           ApiFailure(:final exception) => Left(_writeFailure(exception)),
-        };
-      });
-
-  @override
-  Future<Either<Failure, bool>> hasActiveRuleConflict({int? excludingId, required PriceRuleDraft draft}) =>
-      execute(() async {
-        final result = await _remote.hasActiveRuleConflict(
-          excludingId: excludingId,
-          body: {
-            'priority': draft.priority, 'price_list_id': draft.priceListId,
-            'product_type_id': draft.productTypeId, 'category_id': draft.categoryId,
-            'brand_id': draft.brandId, 'product_id': draft.productId,
-          },
-        );
-        return switch (result) {
-          ApiSuccess(:final data) => Right(data),
-          ApiFailure(:final exception) => Left(ExceptionMapper.map(exception)),
         };
       });
 
@@ -169,25 +180,64 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   }
 
   PriceRule _priceRule(PricingRuleRow row) {
-    final j = row.json;
-    final labels = <String>[];
-    for (final key in ['product_types','categories','brands','products']) {
-      final relation = j[key];
-      if (relation is Map<String, dynamic>) labels.add((relation['name'] ?? '').toString());
+    final root = row.json;
+    final rule = root['rule'] is Map<String, dynamic>
+        ? root['rule'] as Map<String, dynamic>
+        : root;
+    final lines = (root['lines'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    final targets = (root['targets'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    final line = lines.isEmpty ? <String, dynamic>{} : lines.first;
+    final target = targets.isEmpty ? <String, dynamic>{} : targets.first;
+    final targetType = target['target_type']?.toString();
+    final targetId = _int(target['target_id']);
+    final summary = rule['targets_summary'] as Map<String, dynamic>? ?? const {};
+    final labels = targets
+        .map((item) => item['target_name']?.toString() ?? item['target_type']?.toString() ?? '')
+        .where((label) => label.isNotEmpty)
+        .toList();
+    if (labels.isEmpty && summary.isNotEmpty) {
+      labels.addAll(summary.entries.map((entry) => '${entry.key} (${entry.value})'));
     }
-    final list = j['price_lists'] as Map<String, dynamic>?;
-    final currency = j['target_currency'] as Map<String, dynamic>?;
+    final listIds = (rule['price_list_ids'] as List<dynamic>? ?? const [])
+        .map((value) => _int(value))
+        .whereType<int>()
+        .toList();
+    if (listIds.isEmpty && line['price_list_id'] != null) {
+      listIds.add(_int(line['price_list_id'])!);
+    }
+    final status = (rule['status'] ??
+        (rule['is_active'] == true ? 'active' : 'disabled')).toString();
     return PriceRule(
-      id: int.parse(j['id'].toString()), name: j['name'] as String,
-      code: j['code'] as String, calculationMethod: j['calculation_method'] as String,
-      percentage: j['percentage'].toString(), costBasis: j['cost_basis'] as String,
-      priority: (j['priority'] as num?)?.toInt() ?? 0,
-      isActive: j['is_active'] as bool? ?? true,
-      productTypeId: _int(j['product_type_id']), categoryId: _int(j['category_id']),
-      brandId: _int(j['brand_id']), productId: _int(j['product_id']),
-      priceListId: _int(j['price_list_id']), priceListName: list?['name']?.toString(),
-      targetCurrencyId: _int(j['target_currency_id']), targetCurrencyCode: currency?['code']?.toString(),
-      scopeLabels: labels, updatedAt: DateTime.tryParse(j['updated_at']?.toString() ?? ''),
+      id: int.parse((rule['id'] ?? rule['rule_id']).toString()),
+      name: (rule['name'] ?? '').toString(),
+      code: (rule['code'] ?? '').toString(),
+      calculationMethod: (line['calculation_method'] ?? 'markup').toString(),
+      percentage: (line['percentage'] ?? '').toString(),
+      costBasis: (line['cost_basis'] ?? 'last_purchase').toString(),
+      priority: (rule['priority'] as num?)?.toInt() ?? 0,
+      isActive: status == 'active',
+      productTypeId: targetType == 'product_type' ? targetId : null,
+      categoryId: targetType == 'category' ? targetId : null,
+      brandId: targetType == 'brand' ? targetId : null,
+      productId: targetType == 'product' ? targetId : null,
+      tagId: targetType == 'tag' ? targetId : null,
+      priceListId: _int(line['price_list_id']) ?? (listIds.isEmpty ? null : listIds.first),
+      priceListName: line['price_list_code']?.toString(),
+      targetCurrencyId: null,
+      targetCurrencyCode: null,
+      scopeLabels: labels,
+      updatedAt: DateTime.tryParse(rule['updated_at']?.toString() ?? ''),
+      linesCount: (rule['lines_count'] as num?)?.toInt() ?? lines.length,
+      targetsCount: (rule['targets_count'] as num?)?.toInt() ?? targets.length,
+      priceListIds: listIds,
+      isSystem: rule['is_system'] == true,
+      status: status,
+      roundingIncrement: line['rounding_increment']?.toString(),
+      lineIsActive: line['is_active'] as bool? ?? true,
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_details_barcode_manager_factory.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 
 class ProductDetailsRuntime {
@@ -18,6 +19,10 @@ class ProductDetailsRuntime {
       registry: registry,
       previewHub: previewHub,
       events: events,
+    );
+    scope.createBarcodeManager = () => createProductDetailsBarcodeManager(
+      productId: productId,
+      previewHub: previewHub,
     );
     coordinator = ProductDraftCoordinatorCubit(
       productId: productId,

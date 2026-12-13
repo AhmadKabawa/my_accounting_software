@@ -2,31 +2,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 
 void main() {
-  test('all-scope is a filter distinct from no scope filter', () {
-    const initial = PriceRuleQuery();
-    final allScope = initial.copyWith(scope: PriceRuleScopeFilter.all, page: 1);
-    expect(initial.hasActiveFilters, isFalse);
-    expect(allScope.hasActiveFilters, isTrue);
-    expect(allScope.scope, PriceRuleScopeFilter.all);
-    expect(allScope.cleared().scope, PriceRuleScopeFilter.any);
-  });
-
-  test('target-currency filter resets page and remains exclusive with price list', () {
-    const initial = PriceRuleQuery(page: 4);
-    final filtered = initial.copyWith(targetCurrencyId: 3, targetCurrencyCode: 'USD', page: 1);
-    expect(filtered.targetCurrencyId, 3);
-    expect(filtered.targetCurrencyCode, 'USD');
-    expect(filtered.page, 1);
-    expect(filtered.hasActiveFilters, isTrue);
-    expect(filtered.cleared().targetCurrencyId, isNull);
-  });
-
   test('price-list filter resets page and can be cleared', () {
     const initial = PriceRuleQuery(page: 3);
-    final filtered = initial.copyWith(priceListId: 7, priceListName: 'Retail', page: 1);
+    final filtered = initial.copyWith(
+      priceListId: 7,
+      priceListName: 'Retail',
+      page: 1,
+    );
     expect(filtered.page, 1);
     expect(filtered.priceListId, 7);
     expect(filtered.hasActiveFilters, isTrue);
     expect(filtered.copyWith(clearPriceList: true).priceListId, isNull);
+  });
+
+  test('active status is the only status filter exposed by the backend RPC', () {
+    const initial = PriceRuleQuery();
+    final filtered = initial.copyWith(status: PriceRuleStatusFilter.active);
+    expect(filtered.status, PriceRuleStatusFilter.active);
+    expect(filtered.hasActiveFilters, isTrue);
+    expect(filtered.cleared().status, PriceRuleStatusFilter.all);
+  });
+
+  test('search and page changes preserve supported filters', () {
+    final initial = PriceRuleQuery(
+      search: 'winter',
+      priceListId: 4,
+      priceListName: 'Wholesale',
+      status: PriceRuleStatusFilter.active,
+      page: 2,
+    );
+    final next = initial.withPage(3);
+    expect(next.page, 3);
+    expect(next.priceListId, 4);
+    expect(next.status, PriceRuleStatusFilter.active);
+    expect(next.withSearch('coat').search, 'coat');
+    expect(next.withSearch('coat').page, 1);
   });
 }

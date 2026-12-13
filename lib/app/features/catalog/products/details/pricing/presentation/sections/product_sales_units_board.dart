@@ -8,11 +8,8 @@ import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_composer_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_overview_section.dart';
@@ -72,32 +69,22 @@ class _BoardState extends State<ProductSalesUnitsBoard> {
 
   void _setActive(Set<int> ids, bool active) {
     final section = widget.scope.registry.section(ProductSectionKey.variants);
-    if (section is! VariantsSectionCubit) return;
-    var changed = false;
-    for (final row in [...section.state.rows]) {
-      if (ids.contains(row.id) && row.isActive != active) {
-        section.toggleActive(row.key);
-        changed = true;
-      }
+    final actions = section is ProductDetailsVariantActions ? section : null;
+    if (actions == null) return;
+    if (actions.setActiveVariants(ids, active)) {
+      setState(() => _pending = true);
     }
-    if (changed) setState(() => _pending = true);
   }
 
   Future<void> _internalBarcodes(Set<int> ids) async {
-    final section = widget.scope.ensure(
-      ProductSectionKey.barcodes,
-      () => ProductBarcodesSection(
-        productId: widget.scope.productId!,
-        repository: sl<ProductBarcodesRepository>(),
-        previewHub: widget.scope.previewHub,
-      ),
-    ) as ProductBarcodesSection;
-    if (!section.isDirty) await section.load();
+    final manager = widget.scope.barcodeManager;
+    if (manager == null) return;
+    if (!manager.isDirty) await manager.load();
     if (!mounted) return;
     var changed = false;
     for (final id in ids) {
       // Never replace an existing primary (factory) barcode.
-      if (section.primaryOf(id) == null && section.useInternalAsPrimary(id)) {
+      if (!manager.hasActivePrimary(id) && manager.useInternalAsPrimary(id)) {
         changed = true;
       }
     }
@@ -139,17 +126,16 @@ class _BoardState extends State<ProductSalesUnitsBoard> {
   }
 
   Future<void> _loadBarcodes() async {
-    if (!sl.isRegistered<ProductBarcodesRepository>()) return;
-    final result = await sl<ProductBarcodesRepository>().load(widget.scope.productId!);
+    final manager = widget.scope.barcodeManager;
+    if (manager == null) return;
+    await manager.load();
     if (!mounted) return;
     setState(() {
-      _barcodes = result.fold((_) => null, (data) {
-        final codes = <int, List<String>>{};
-        for (final entry in data.entries.where((item) => item.isActive)) {
-          codes.putIfAbsent(entry.variantId, () => []).add(entry.barcode);
-        }
-        return codes;
-      });
+      final codes = <int, List<String>>{};
+      for (final entry in manager.activeBarcodes) {
+        codes.putIfAbsent(entry.variantId, () => []).add(entry.barcode);
+      }
+      _barcodes = codes;
     });
   }
 

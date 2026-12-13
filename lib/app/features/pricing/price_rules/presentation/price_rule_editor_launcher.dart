@@ -16,7 +16,14 @@ Future<int?> showPriceRuleEditor(
   int? suggestedPriority,
 }) async {
   final repository = sl<PricingRepository>();
-  final names = ['price_lists', 'product_types', 'categories', 'brands', 'products'];
+  if (item != null) {
+    final detail = await repository.getPriceRuleDetail(item.id);
+    if (!context.mounted) return null;
+    final loaded = detail.fold((_) => null, (value) => value);
+    if (loaded == null) return null;
+    item = loaded;
+  }
+  final names = ['price_lists', 'product_types', 'categories', 'brands', 'tags', 'products'];
   final results = await Future.wait(names.map((name) => repository.getLookup(name)));
   final lookups = <String, List<PricingLookupOption>>{};
   for (var i = 0; i < names.length; i++) {
@@ -31,7 +38,7 @@ Future<int?> showPriceRuleEditor(
     retain('price_lists', item.priceListId, item.priceListName ?? '', null);
     final targets = <(String, int?)>[
       ('product_types', item.productTypeId), ('categories', item.categoryId),
-      ('brands', item.brandId), ('products', item.productId),
+      ('brands', item.brandId), ('tags', item.tagId), ('products', item.productId),
     ];
     var labelIndex = 0;
     for (final (table, id) in targets) {

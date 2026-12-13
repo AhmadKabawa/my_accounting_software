@@ -1,4 +1,4 @@
-enum PricingScopeType { all, productType, category, brand, product, multiple }
+enum PricingScopeType { all, productType, category, brand, tag, product, multiple }
 
 class PriceRule {
   const PriceRule({
@@ -10,6 +10,10 @@ class PriceRule {
     required this.priceListId, required this.priceListName,
     required this.targetCurrencyId, required this.targetCurrencyCode,
     required this.scopeLabels, this.updatedAt,
+    this.tagId,
+    this.linesCount = 1, this.targetsCount = 0, this.priceListIds = const [],
+    this.isSystem = false, this.status = 'disabled',
+    this.roundingIncrement, this.lineIsActive = true,
   });
 
   final int id;
@@ -24,6 +28,7 @@ class PriceRule {
   final int? categoryId;
   final int? brandId;
   final int? productId;
+  final int? tagId;
   final int? priceListId;
   final String? priceListName;
   final int? targetCurrencyId;
@@ -32,14 +37,23 @@ class PriceRule {
   /// `price_rules` has no `created_at` column; `updated_at` (+std) is the
   /// only timestamp the table exposes.
   final DateTime? updatedAt;
+  final int linesCount;
+  final int targetsCount;
+  final List<int> priceListIds;
+  final bool isSystem;
+  final String status;
+  final String? roundingIncrement;
+  final bool lineIsActive;
 
   PricingScopeType get scopeType {
-    final ids = [productTypeId, categoryId, brandId, productId].whereType<int>();
+    if (targetsCount > 1) return PricingScopeType.multiple;
+    final ids = [productTypeId, categoryId, brandId, productId, tagId].whereType<int>();
     if (ids.length > 1) return PricingScopeType.multiple;
     if (ids.isEmpty) return PricingScopeType.all;
     if (productTypeId != null) return PricingScopeType.productType;
     if (categoryId != null) return PricingScopeType.category;
     if (brandId != null) return PricingScopeType.brand;
+    if (tagId != null) return PricingScopeType.tag;
     return PricingScopeType.product;
   }
 

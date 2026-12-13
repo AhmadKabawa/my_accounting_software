@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_sales_units_board.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';

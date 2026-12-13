@@ -33,7 +33,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   late final CrudEditorFields _fields;
   int _step = 0;
   late PricingScopeType _scope;
-  int? _productTypeId, _categoryId, _brandId, _productId;
+  int? _productTypeId, _categoryId, _brandId, _productId, _tagId;
   int? _priceListId;
   late String _method, _costBasis;
   late bool _active;
@@ -52,6 +52,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     PricingScopeType.productType => _productTypeId,
     PricingScopeType.category => _categoryId,
     PricingScopeType.brand => _brandId,
+    PricingScopeType.tag => _tagId,
     PricingScopeType.product => _productId,
     _ => null,
   };
@@ -66,6 +67,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     _scope = widget.productId != null ? PricingScopeType.product : source?.scopeType ?? PricingScopeType.all;
     _productTypeId = source?.productTypeId; _categoryId = source?.categoryId;
     _brandId = source?.brandId; _productId = widget.productId ?? source?.productId;
+    _tagId = source?.tagId;
     _priceListId = widget.priceListId ?? source?.priceListId;
     _method = source?.calculationMethod ?? 'markup';
     _costBasis = source?.costBasis ?? 'last_purchase';
@@ -78,6 +80,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     return _scope != (s?.scopeType ?? PricingScopeType.all) ||
       _productTypeId != s?.productTypeId || _categoryId != s?.categoryId ||
       _brandId != s?.brandId || _productId != (widget.productId ?? s?.productId) ||
+      _tagId != s?.tagId ||
       _priceListId != (widget.priceListId ?? s?.priceListId) ||
       _method != (s?.calculationMethod ?? 'markup') ||
       _costBasis != (s?.costBasis ?? 'last_purchase') || _active != (s?.isActive ?? true);
@@ -86,7 +89,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     if (widget.productId != null) return;
     setState(() {
       _scope = value; _productTypeId = null; _categoryId = null;
-      _brandId = null; _productId = null; _errors.remove('scope');
+      _brandId = null; _productId = null; _tagId = null; _errors.remove('scope');
       _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
@@ -96,6 +99,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _categoryId = _scope == PricingScopeType.category ? id : null;
       _brandId = _scope == PricingScopeType.brand ? id : null;
       _productId = _scope == PricingScopeType.product ? (widget.productId ?? id) : null;
+      _tagId = _scope == PricingScopeType.tag ? id : null;
       _errors.remove('scope'); _conflictWarning = false; _conflictAcknowledged = false;
     });
   }
@@ -106,6 +110,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
     final categoryId = _categoryId;
     final brandId = _brandId;
     final productId = _productId;
+    final tagId = _tagId;
     final priceListId = _priceListId;
     final method = _method;
     final costBasis = _costBasis;
@@ -120,6 +125,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _categoryId = null;
       _brandId = null;
       _productId = widget.productId;
+      _tagId = null;
       _priceListId = widget.priceListId;
       _method = 'markup';
       _costBasis = 'last_purchase';
@@ -135,6 +141,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _categoryId = categoryId;
       _brandId = brandId;
       _productId = productId;
+      _tagId = tagId;
       _priceListId = priceListId;
       _method = method;
       _costBasis = costBasis;
@@ -152,6 +159,7 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       _step = 0; _scope = widget.productId != null ? PricingScopeType.product : s?.scopeType ?? PricingScopeType.all;
       _productTypeId = s?.productTypeId; _categoryId = s?.categoryId;
       _brandId = s?.brandId; _productId = widget.productId ?? s?.productId;
+      _tagId = s?.tagId;
       _priceListId = widget.priceListId ?? s?.priceListId;
       _method = s?.calculationMethod ?? 'markup';
       _costBasis = s?.costBasis ?? 'last_purchase'; _active = s?.isActive ?? true;
@@ -175,21 +183,19 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       name: _fields['name'].text, code: _fields['code'].text,
       calculationMethod: _method, percentage: _fields['percentage'].text,
       costBasis: _costBasis, priority: priority, isActive: _active,
-      productTypeId: _productTypeId, categoryId: _categoryId, brandId: _brandId, productId: widget.productId ?? _productId,
-      priceListId: widget.priceListId ?? _priceListId, targetCurrencyId: null,
+      productTypeId: _productTypeId, categoryId: _categoryId, brandId: _brandId,
+      productId: widget.productId ?? _productId,
+      tagId: _tagId,
+      priceListId: widget.priceListId ?? _priceListId,
+      targetCurrencyId: null,
+      isSystem: widget.duplicate ? false : (_source?.isSystem ?? false),
+      status: _active ? 'active' : (_source?.status ?? 'disabled'),
+      roundingIncrement: _priceListId == _source?.priceListId ? _source?.roundingIncrement : null,
+      lineIsActive: _active ? true : (_source?.lineIsActive ?? true),
     );
-    if (draft.isActive && !_conflictAcknowledged) {
-      final conflict = await widget.repository.hasActiveRuleConflict(excludingId: widget.item?.id, draft: draft);
-      if (!mounted) return;
-      final hasConflict = conflict.fold((_) => null, (value) => value);
-      if (hasConflict == null) {
-        setState(() => _errors['priority'] = PricingKeys.conflictCheckFailed.tr(context: context));
-        return;
-      }
-      if (hasConflict) {
-        setState(() { _conflictWarning = true; _conflictAcknowledged = true; });
-        return;
-      }
+    if ((_source?.targetsCount ?? 0) > 1 || (_source?.linesCount ?? 0) > 1) {
+      setState(() => _errors['scope'] = PricingKeys.complexRuleReadOnly.tr(context: context));
+      return;
     }
     await context.read<PriceRuleFormCubit>().save(id: widget.item?.id, draft: draft);
   }
@@ -249,12 +255,14 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       ] else ...[
         if (widget.productId == null)
           SearchableDropdown<PricingScopeType>(
-            options: const [PricingScopeType.all, PricingScopeType.productType, PricingScopeType.category, PricingScopeType.brand, PricingScopeType.product],
+            options: const [PricingScopeType.all, PricingScopeType.productType, PricingScopeType.category, PricingScopeType.brand, PricingScopeType.tag, PricingScopeType.product],
             labelKey: PricingKeys.scope, value: _scope == PricingScopeType.multiple ? null : _scope,
             optionLabel: (v) => _scopeKey(v).tr(context: context),
             onChanged: (v) { if (v != null) _changeScope(v); })
         else
           AppText(PricingKeys.product),
+        if ((_source?.targetsCount ?? 0) > 1 || (_source?.linesCount ?? 0) > 1)
+          const AppText(PricingKeys.complexRuleReadOnly),
         if (_scope == PricingScopeType.multiple) ...[
           const AppText(PricingKeys.multipleScope),
           AppText.raw((_source?.scopeLabels ?? []).join(' · ')),
@@ -277,7 +285,11 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
           validator: (v) => _errors['priority'] ?? (int.tryParse(v?.trim() ?? '') == null ? PricingKeys.invalidPriority.tr(context: context) : null)),
         if (_errors['scope'] != null) AppText.raw(_errors['scope']!),
         PriceRulePreview(method: _method, percentage: _fields['percentage'].text,
-          roundingIncrement: double.tryParse(_selectedList?.roundingIncrement ?? ''),
+          roundingIncrement: double.tryParse(
+            _priceListId == _source?.priceListId
+                ? (_source?.roundingIncrement ?? _selectedList?.roundingIncrement ?? '')
+                : (_selectedList?.roundingIncrement ?? ''),
+          ),
           decimalPlaces: _selectedList?.decimalPlaces),
         const AppText(PricingKeys.scopePriorityWarning),
         const AppText(PricingKeys.missingCostBehavior),
@@ -291,10 +303,11 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
   AppKey _scopeKey(PricingScopeType v) => switch (v) {
     PricingScopeType.all => PricingKeys.allScope, PricingScopeType.productType => PricingKeys.productType,
     PricingScopeType.category => PricingKeys.category, PricingScopeType.brand => PricingKeys.brand,
-    PricingScopeType.product => PricingKeys.product, PricingScopeType.multiple => PricingKeys.multipleScope,
+    PricingScopeType.tag => PricingKeys.tag, PricingScopeType.product => PricingKeys.product, PricingScopeType.multiple => PricingKeys.multipleScope,
   };
   String _tableForScope(PricingScopeType v) => switch (v) {
     PricingScopeType.productType => 'product_types', PricingScopeType.category => 'categories',
-    PricingScopeType.brand => 'brands', PricingScopeType.product => 'products', _ => '',
+    PricingScopeType.brand => 'brands', PricingScopeType.tag => 'tags',
+    PricingScopeType.product => 'products', _ => '',
   };
 }
