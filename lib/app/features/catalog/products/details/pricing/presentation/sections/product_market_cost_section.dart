@@ -132,11 +132,15 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.marketCost, type: AppTextType.titleMedium),
+        SizedBox(height: context.ui.spacing.xs),
         const AppText(ProductPricingKeys.marketCostDescription),
+        SizedBox(height: context.ui.spacing.md),
         if (widget.canManage && hasCurrenciesWithoutRate)
           const InlineBanner(messageKey: ProductPricingKeys.marketCostNoRate, variant: InlineBannerVariant.warning),
         if (widget.canManage && currencies.isNotEmpty) ...[
+          SizedBox(height: context.ui.spacing.sm),
           AppText(ProductPricingKeys.marketCostRange),
+          SizedBox(height: context.ui.spacing.xs),
           AppChipSelect<_MarketCostScope>(
             options: scopeOptions,
             selected: {_scope},
@@ -147,6 +151,7 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
               _size = null;
             }),
           ),
+          SizedBox(height: context.ui.spacing.sm),
           if (_scope == _MarketCostScope.color)
             AppChipSelect<String>(
               options: [for (final color in _colors) AppChipOption(value: color, label: color)],
@@ -155,6 +160,8 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
               searchable: _colors.length > 8,
               onChanged: (value) => setState(() => _color = value.isEmpty ? null : value.first),
             ),
+          if (_scope == _MarketCostScope.color)
+            SizedBox(height: context.ui.spacing.sm),
           if (_scope == _MarketCostScope.size)
             AppChipSelect<String>(
               options: [for (final size in _sizes) AppChipOption(value: size, label: size)],
@@ -163,6 +170,7 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
               searchable: _sizes.length > 8,
               onChanged: (value) => setState(() => _size = value.isEmpty ? null : value.first),
             ),
+          SizedBox(height: context.ui.spacing.sm),
           AppButton(
             ProductPricingKeys.addMarketCost,
             onPressed: widget.state.saving || _targetIds.isEmpty
@@ -173,7 +181,8 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
         ],
         if (rows.isEmpty)
           const AppText(ProductPricingKeys.noVariantsDescription)
-        else
+        else ...[
+          SizedBox(height: context.ui.spacing.md),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
@@ -186,7 +195,9 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
               ),
             ),
           ),
+        ],
         if (widget.state.marketCostHistoryVariantId != null) ...[
+          SizedBox(height: context.ui.spacing.md),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
