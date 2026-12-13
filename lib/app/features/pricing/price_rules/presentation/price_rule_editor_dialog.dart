@@ -175,21 +175,15 @@ class _PriceRuleEditorDialogState extends State<PriceRuleEditorDialog> {
       name: _fields['name'].text, code: _fields['code'].text,
       calculationMethod: _method, percentage: _fields['percentage'].text,
       costBasis: _costBasis, priority: priority, isActive: _active,
-      productTypeId: _productTypeId, categoryId: _categoryId, brandId: _brandId, productId: widget.productId ?? _productId,
-      priceListId: widget.priceListId ?? _priceListId, targetCurrencyId: null,
+      productTypeId: _productTypeId, categoryId: _categoryId, brandId: _brandId,
+      productId: widget.productId ?? _productId,
+      priceListId: widget.priceListId ?? _priceListId,
+      targetCurrencyId: null,
+      isSystem: _source?.isSystem ?? false,
     );
-    if (draft.isActive && !_conflictAcknowledged) {
-      final conflict = await widget.repository.hasActiveRuleConflict(excludingId: widget.item?.id, draft: draft);
-      if (!mounted) return;
-      final hasConflict = conflict.fold((_) => null, (value) => value);
-      if (hasConflict == null) {
-        setState(() => _errors['priority'] = PricingKeys.conflictCheckFailed.tr(context: context));
-        return;
-      }
-      if (hasConflict) {
-        setState(() { _conflictWarning = true; _conflictAcknowledged = true; });
-        return;
-      }
+    if ((_source?.targetsCount ?? 0) > 1 || (_source?.linesCount ?? 0) > 1) {
+      setState(() => _errors['scope'] = PricingKeys.multipleScope.tr(context: context));
+      return;
     }
     await context.read<PriceRuleFormCubit>().save(id: widget.item?.id, draft: draft);
   }
