@@ -8,7 +8,7 @@ import '../../../../../support/fakes/fake_print_service.dart';
 class _ThrowingPrintService implements PrintService {
   @override
   PrintCapabilities get capabilities =>
-      const PrintCapabilities(formats: {PrintFormat.html});
+      PrintCapabilities(formats: const {PrintFormat.html});
 
   @override
   Future<PrintResult> print(PrintJob job) async {
@@ -55,7 +55,9 @@ void main() {
     );
   });
 
-  test('returns Unsupported and skipped entries when all barcodes are invalid', () async {
+  test(
+    'returns Unsupported and skipped entries when all barcodes are invalid',
+    () async {
     final service = FakePrintService();
     final outcome = await PrintBarcodeLabels(service)(
       labels: const [
@@ -68,11 +70,12 @@ void main() {
       copies: 1,
     );
 
-    expect(outcome.result, isA<PrintUnsupported>());
-    expect(outcome.status, PrintLabelsStatus.nothingPrintable);
-    expect(outcome.skipped, hasLength(1));
-    expect(service.jobs, isEmpty);
-  });
+      expect(outcome.result, isA<PrintUnsupported>());
+      expect(outcome.status, PrintLabelsStatus.nothingPrintable);
+      expect(outcome.skipped, hasLength(1));
+      expect(service.jobs, isEmpty);
+    },
+  );
 
   test('preserves service failures', () async {
     final service = FakePrintService(result: PrintFailed(StateError('failed')));
