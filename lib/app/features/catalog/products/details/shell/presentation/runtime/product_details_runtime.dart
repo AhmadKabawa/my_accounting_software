@@ -22,11 +22,13 @@ class ProductDetailsRuntime {
       previewHub: previewHub,
       events: events,
     );
-    scope.createBarcodeManager = () => ProductBarcodesSection(
-      productId: productId,
-      repository: sl<ProductBarcodesRepository>(),
-      previewHub: previewHub,
-    );
+    scope.createBarcodeManager = sl.isRegistered<ProductBarcodesRepository>()
+        ? () => ProductBarcodesSection(
+            productId: productId,
+            repository: sl<ProductBarcodesRepository>(),
+            previewHub: previewHub,
+          )
+        : null;
     coordinator = ProductDraftCoordinatorCubit(
       productId: productId,
       saveProductDefinition: saveProductDefinition,
