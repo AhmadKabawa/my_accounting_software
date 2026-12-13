@@ -306,8 +306,12 @@ begin
 end
 $function$;
 
--- get_product_applicable_rules is metadata-only (cost_basis/rank), so no resolver call changes.
-revoke all on function erp.resolve_product_pricing_rule(bigint,bigint) from public,anon;\nrevoke all on function public.get_product_applicable_rules(bigint,bigint) from public,anon;\ngrant execute on function public.get_product_applicable_rules(bigint,bigint) to authenticated,service_role;\ngrant execute on function erp.resolve_product_pricing_rule(bigint,bigint) to service_role;\nrevoke all on function erp.resolve_pricing_cost(bigint,timestamptz,text) from public,anon;
+-- The diagnostic RPC shares the winner selector and ranking, but remains metadata-only.
+revoke all on function erp.resolve_product_pricing_rule(bigint,bigint) from public,anon;
+revoke all on function public.get_product_applicable_rules(bigint,bigint) from public,anon;
+grant execute on function public.get_product_applicable_rules(bigint,bigint) to authenticated,service_role;
+grant execute on function erp.resolve_product_pricing_rule(bigint,bigint) to service_role;
+revoke all on function erp.resolve_pricing_cost(bigint,timestamptz,text) from public,anon;
 grant execute on function erp.resolve_pricing_cost(bigint,timestamptz,text) to service_role;
 notify pgrst,'reload schema';
 commit;
