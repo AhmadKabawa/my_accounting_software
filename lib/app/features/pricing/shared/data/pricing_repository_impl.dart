@@ -105,7 +105,8 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
               'calculation_method': draft.calculationMethod,
               'percentage': draft.percentage,
               'cost_basis': draft.costBasis,
-              'is_active': true,
+              'rounding_increment': draft.roundingIncrement,
+              'is_active': draft.lineIsActive,
             },
           ],
           'targets': target == null ? <Map<String, dynamic>>[] : [target],
@@ -232,6 +233,8 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       priceListIds: listIds,
       isSystem: rule['is_system'] == true,
       status: status,
+      roundingIncrement: line['rounding_increment']?.toString(),
+      lineIsActive: line['is_active'] as bool? ?? true,
     );
   }
 
