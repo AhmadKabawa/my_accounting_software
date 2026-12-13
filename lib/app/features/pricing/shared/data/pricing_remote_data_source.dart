@@ -113,20 +113,19 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
           .map((row) => PricingRuleRow(row as Map<String, dynamic>))
           .toList(),
     );
-    return switch (result) {
-      ApiFailure(:final exception) => ApiFailure(exception),
-      ApiSuccess(:final data) => () {
-        final total = data.isEmpty
-            ? 0
-            : int.tryParse(data.first.json['total_count']?.toString() ?? '') ?? data.length;
-        return ApiSuccess(PaginatedResult<PricingRuleRow>(
-          items: data,
-          totalCount: total,
-          currentPage: q.page,
-          totalPages: total == 0 ? 0 : (total / q.pageSize).ceil(),
-        ));
-      }(),
-    };
+    if (result is ApiFailure<List<PricingRuleRow>>) {
+      return ApiFailure<PaginatedResult<PricingRuleRow>>(result.exception);
+    }
+    final data = (result as ApiSuccess<List<PricingRuleRow>>).data;
+    final total = data.isEmpty
+        ? 0
+        : int.tryParse(data.first.json['total_count']?.toString() ?? '') ?? data.length;
+    return ApiSuccess(PaginatedResult<PricingRuleRow>(
+      items: data,
+      totalCount: total,
+      currentPage: q.page,
+      totalPages: total == 0 ? 0 : (total / q.pageSize).ceil(),
+    ));
   }
 
   @override
