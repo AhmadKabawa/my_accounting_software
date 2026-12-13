@@ -61,6 +61,7 @@ class _Remote implements PricingRemoteDataSource {
             'calculation_method': 'markup',
             'percentage': 15,
             'cost_basis': 'average',
+            'rounding_increment': 0.05,
             'is_active': false,
           },
         ],
