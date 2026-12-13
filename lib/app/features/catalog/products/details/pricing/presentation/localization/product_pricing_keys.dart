@@ -182,7 +182,7 @@ enum ProductPricingKeys implements AppKey {
   priceCardsUnsupported(ar: 'الطباعة غير مدعومة بعد على هذه المنصة.', en: 'Printing is not supported on this platform yet.'),
   priceCardsCardSize(ar: 'مقاس الكرت', en: 'Card size'),
   priceCardsInvalidCopies(ar: 'أدخل اسم المنتج وعدد نسخ بين 1 و50.', en: 'Enter a product name and copies from 1 to 50.'),
-  priceCardsNoEligibleVariants(ar: 'اختر متغيراً واحداً على الأقل له سعر فعلي؛ الحد الإجمالي 500 كرت.', en: 'Select at least one priced variant; total cards cannot exceed 500.');;
+  priceCardsNoEligibleVariants(ar: 'اختر متغيراً واحداً على الأقل له سعر فعلي؛ الحد الإجمالي 500 كرت.', en: 'Select at least one priced variant; total cards cannot exceed 500.');
 
   const ProductPricingKeys({required this.ar, required this.en});
   @override final String ar;
