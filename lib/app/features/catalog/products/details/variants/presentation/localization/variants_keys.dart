@@ -19,7 +19,6 @@ enum ProductVariantsKeys implements AppKey {
   sizeCode(ar: 'رمز المقاس', en: 'Size code'),
   advanced(ar: 'متقدم', en: 'Advanced'),
   addVariant(ar: 'إضافة متغير', en: 'Add variant'),
-
   notSelected(ar: 'غير محدد', en: 'Not selected'),
   chooseColor(ar: 'اختر لون المنتج', en: 'Choose product color'),
   editColorInMatrix(
@@ -28,6 +27,18 @@ enum ProductVariantsKeys implements AppKey {
   ),
   chooseSize(ar: 'اختر المقاس', en: 'Choose size'),
   chooseUnit(ar: 'اختر وحدة البيع', en: 'Choose selling unit'),
+  variantAttributes(ar: 'خصائص المتغير', en: 'Variant attributes'),
+  variantIdentity(ar: 'بيانات وتعريف المتغير', en: 'Variant identity'),
+  variantUnitTitle(ar: 'وحدة هذا المتغير', en: 'Unit for this variant'),
+  variantUnitHelp(
+    ar: 'هذه الوحدة مخصصة لهذا المتغير وحده. وحدة المصفوفة هي الاختيار المبدئي للمتغيرات الجديدة فقط.',
+    en: 'This unit belongs to this variant only. The matrix unit is just the starting choice for newly added variants.',
+  ),
+  matrixUnitTitle(ar: 'الوحدة الافتراضية للإضافات الجديدة', en: 'Starting unit for new variants'),
+  matrixUnitHelp(
+    ar: 'تُستخدم عند إضافة متغيرات جديدة من المصفوفة، ويمكن تغيير وحدة كل متغير بشكل مستقل من بطاقته.',
+    en: 'Used when adding variants from the matrix. Each variant can have its own unit changed independently on its card.',
+  ),
   matrixReadOnly(
     ar: 'عرض المصفوفة متاح للمستخدمين المخولين بإدارة المتغيرات فقط.',
     en: 'The matrix is available only to users allowed to manage variants.',
@@ -52,10 +63,7 @@ enum ProductVariantsKeys implements AppKey {
     ar: 'لون ومقاس المتغير المحفوظ ثابتان. يمكن إكمال الاسم أو وحدة البيع إذا كانا فارغين؛ وتغيير SKU يحتاج تأكيداً صريحاً.',
     en: 'The saved variant color and size are fixed. A missing name or selling unit can be filled; changing its SKU requires explicit confirmation.',
   ),
-  confirmSavedSkuEdit(
-    ar: 'تأكيد تعديل SKU المحفوظ',
-    en: 'Confirm saved SKU change',
-  ),
+  confirmSavedSkuEdit(ar: 'تأكيد تعديل SKU المحفوظ', en: 'Confirm saved SKU change'),
   confirmSavedSkuMessage(
     ar: 'سيتم تغيير SKU لمتغير محفوظ. سيُرسل التغيير عبر B-57، ويرفض الخادم أي قيمة مستخدمة مسبقاً.',
     en: 'You are changing the SKU of a saved variant. B-57 will apply the change, and the server will reject any SKU already in use.',
@@ -64,10 +72,7 @@ enum ProductVariantsKeys implements AppKey {
     ar: 'قد تتأثر الملصقات أو الأنظمة الخارجية التي تعتمد على SKU الحالي.',
     en: 'Labels or external systems that rely on the current SKU may be affected.',
   ),
-  confirmSavedSkuAction(
-    ar: 'السماح بتعديل SKU',
-    en: 'Allow SKU change',
-  ),
+  confirmSavedSkuAction(ar: 'السماح بتعديل SKU', en: 'Allow SKU change'),
   noVariants(ar: 'لم تتم إضافة متغيرات بعد.', en: 'No variants have been added yet.'),
   noColors(ar: 'لا توجد ألوان منتج محددة.', en: 'No product colors are selected.'),
   noSizes(ar: 'لا توجد مقاسات محددة.', en: 'No sizes are selected.'),
