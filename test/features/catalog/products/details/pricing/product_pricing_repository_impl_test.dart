@@ -14,6 +14,9 @@ class _FailingProductPricingRemoteDataSource
   final ApiException exception;
 
   @override
+  Future<ApiResult<List<Map<String, dynamic>>>> getProductName(int productId) async => ApiFailure(exception);
+
+  @override
   Future<ApiResult<List<ProductVariantPricingModel>>> getProductPricing(
     int productId,
     int priceListId,
