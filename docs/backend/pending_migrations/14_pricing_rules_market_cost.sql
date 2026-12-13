@@ -124,14 +124,61 @@ begin
  v_source:=pg_get_functiondef(v_oid);
  v_patched:=replace(v_source,'erp.resolve_cost_basis(','erp.resolve_pricing_cost(');
  if v_patched=v_source then raise exception 'PRICE-3: expected resolve_cost_basis call not found; do not infer a rewrite'; end if;
- if position("    select r.* into v_rule from public.price_rules r\n     where r.is_active\n       and r.calculation_method in ('markup','margin')\n       and (r.price_list_id is null or r.price_list_id = p_price_list)\n       and (r.product_id is null or r.product_id = v_prod)\n       and (r.brand_id is null or r.brand_id = v_brand)\n       and (r.product_type_id is null or r.product_type_id = v_ptype)\n       and (r.category_id is null or exists (\n             select 1 from public.product_categories pc where pc.product_id = v_prod and pc.category_id = r.category_id))\n     order by r.priority asc,\n              (r.product_id is not null) desc, (r.category_id is not null) desc,\n              (r.brand_id is not null) desc, (r.product_type_id is not null) desc,\n              r.id\n     limit 1;" in v_patched)=0 then
+ if position($old_rule$
+    select r.* into v_rule from public.price_rules r
+     where r.is_active
+       and r.calculation_method in ('markup','margin')
+       and (r.price_list_id is null or r.price_list_id = p_price_list)
+       and (r.product_id is null or r.product_id = v_prod)
+       and (r.brand_id is null or r.brand_id = v_brand)
+       and (r.product_type_id is null or r.product_type_id = v_ptype)
+       and (r.category_id is null or exists (
+             select 1 from public.product_categories pc where pc.product_id = v_prod and pc.category_id = r.category_id))
+     order by r.priority asc,
+              (r.product_id is not null) desc, (r.category_id is not null) desc,
+              (r.brand_id is not null) desc, (r.product_type_id is not null) desc,
+              r.id
+     limit 1;$old_rule$ in v_patched)=0 then
    raise exception 'PRICE-3: resolve_price rule-selection source differs; inspect live function before patching';
  end if;
- v_patched:=replace(v_patched,"    select r.* into v_rule from public.price_rules r\n     where r.is_active\n       and r.calculation_method in ('markup','margin')\n       and (r.price_list_id is null or r.price_list_id = p_price_list)\n       and (r.product_id is null or r.product_id = v_prod)\n       and (r.brand_id is null or r.brand_id = v_brand)\n       and (r.product_type_id is null or r.product_type_id = v_ptype)\n       and (r.category_id is null or exists (\n             select 1 from public.product_categories pc where pc.product_id = v_prod and pc.category_id = r.category_id))\n     order by r.priority asc,\n              (r.product_id is not null) desc, (r.category_id is not null) desc,\n              (r.brand_id is not null) desc, (r.product_type_id is not null) desc,\n              r.id\n     limit 1;","    select r.* into v_rule\n      from public.price_rules r\n     where r.id = erp.resolve_product_pricing_rule(v_prod, p_price_list);");
- if position("  select c.rounding_increment, c.decimal_places into v_inc, v_dp from public.currencies c where c.id = v_cur;\n  if coalesce(v_inc, 0) > 0 then\n    v_amt := round(v_amt / v_inc) * v_inc;\n  else\n    v_amt := round(v_amt, coalesce(v_dp, 2));\n  end if;" in v_patched)=0 then
+ v_patched:=replace(v_patched,
+   $old_rule$
+    select r.* into v_rule from public.price_rules r
+     where r.is_active
+       and r.calculation_method in ('markup','margin')
+       and (r.price_list_id is null or r.price_list_id = p_price_list)
+       and (r.product_id is null or r.product_id = v_prod)
+       and (r.brand_id is null or r.brand_id = v_brand)
+       and (r.product_type_id is null or r.product_type_id = v_ptype)
+       and (r.category_id is null or exists (
+             select 1 from public.product_categories pc where pc.product_id = v_prod and pc.category_id = r.category_id))
+     order by r.priority asc,
+              (r.product_id is not null) desc, (r.category_id is not null) desc,
+              (r.brand_id is not null) desc, (r.product_type_id is not null) desc,
+              r.id
+     limit 1;$old_rule$,
+   $new_rule$
+    select r.* into v_rule
+      from public.price_rules r
+     where r.id = erp.resolve_product_pricing_rule(v_prod, p_price_list);$new_rule$);
+ if position($old_round$
+  select c.rounding_increment, c.decimal_places into v_inc, v_dp from public.currencies c where c.id = v_cur;
+  if coalesce(v_inc, 0) > 0 then
+    v_amt := round(v_amt / v_inc) * v_inc;
+  else
+    v_amt := round(v_amt, coalesce(v_dp, 2));
+  end if;$old_round$ in v_patched)=0 then
    raise exception 'PRICE-3: resolve_price rounding source differs; inspect live function before patching';
  end if;
- v_patched:=replace(v_patched,"  select c.rounding_increment, c.decimal_places into v_inc, v_dp from public.currencies c where c.id = v_cur;\n  if coalesce(v_inc, 0) > 0 then\n    v_amt := round(v_amt / v_inc) * v_inc;\n  else\n    v_amt := round(v_amt, coalesce(v_dp, 2));\n  end if;","  v_amt := erp.round_currency(v_amt, v_cur);");
+ v_patched:=replace(v_patched,
+   $old_round$
+  select c.rounding_increment, c.decimal_places into v_inc, v_dp from public.currencies c where c.id = v_cur;
+  if coalesce(v_inc, 0) > 0 then
+    v_amt := round(v_amt / v_inc) * v_inc;
+  else
+    v_amt := round(v_amt, coalesce(v_dp, 2));
+  end if;$old_round$,
+   $new_round$v_amt := erp.round_currency(v_amt, v_cur);$new_round$);
  execute v_patched;
 end $patch$;
 
