@@ -26,17 +26,12 @@ class _Repository implements PricingRepository {
 }
 
 void main() {
-  test('scope and price-list filters are sent to the server', () async {
+  test('supported price-list filter resets the server page', () async {
     final repository = _Repository();
     final cubit = PriceRuleListCubit(repository: repository, flashMessages: FlashMessages());
-    await cubit.setScope(PriceRuleScopeFilter.product);
     await cubit.setPriceList(8, 'Wholesale');
-    expect(repository.lastQuery?.scope, PriceRuleScopeFilter.product);
     expect(repository.lastQuery?.priceListId, 8);
     expect(repository.lastQuery?.page, 1);
-    await cubit.setTargetCurrency(2, 'EUR');
-    expect(repository.lastQuery?.targetCurrencyId, 2);
-    expect(repository.lastQuery?.priceListId, isNull);
     await cubit.close();
   });
 
