@@ -137,9 +137,9 @@ class _PricingPriceCardsDialogState extends State<PricingPriceCardsDialog> {
 
   void _scan(ScanEvent event) {
     final value = event.value.trim().toLowerCase();
-    final barcodeMatch = _primaryBarcodes.entries
-        .where((entry) => entry.value.barcode.trim().toLowerCase() == value)
-        .map((entry) => entry.key)
+    final barcodeMatch = _activeBarcodes
+        .where((entry) => entry.barcode.trim().toLowerCase() == value)
+        .map((entry) => entry.variantId)
         .toSet();
     final match = widget.state.variants.where((row) =>
       row.sku.toLowerCase() == value || barcodeMatch.contains(row.variantId),
