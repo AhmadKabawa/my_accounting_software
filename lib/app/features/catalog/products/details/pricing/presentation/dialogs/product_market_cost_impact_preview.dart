@@ -75,7 +75,7 @@ class MarketCostImpactPreviewDialog extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const InlineBanner(messageKey: ProductPricingKeys.marketCostEstimated, variant: InlineBannerVariant.warning),
+          const InlineBanner(messageKey: ProductPricingKeys.marketCostPreviewEstimated, variant: InlineBannerVariant.warning),
           AppCard(child: AppText.raw(summary)),
           AppText.raw(ProductPricingKeys.marketCostImpactRows.tr(context: context)),
           if (rows.isEmpty)
