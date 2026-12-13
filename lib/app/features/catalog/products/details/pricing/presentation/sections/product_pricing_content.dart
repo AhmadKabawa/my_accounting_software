@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -130,6 +131,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               : null,
           priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
         ),
+        SizedBox(height: context.ui.spacing.md),
         AppChipSelect<String>(
           multiple: false,
           options: options,
@@ -138,12 +140,16 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
             if (values.isNotEmpty) setState(() => _section = values.first);
           },
         ),
-        if (state.failure != null)
+        SizedBox(height: context.ui.spacing.md),
+        if (state.failure != null) ...[
           InlineBanner(
             messageKey: state.failure!.messageKey,
             variant: InlineBannerVariant.error,
           ),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
         ProductPricingSuccessBanner(state: state),
+        SizedBox(height: context.ui.spacing.md),
         if (_section == 'prices') ...[
           if (!canManage)
             const InlineBanner(
@@ -161,6 +167,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               variant: InlineBannerVariant.warning,
             ),
           ProductPricingSummary(state: state, canViewCosts: false),
+          SizedBox(height: context.ui.spacing.md),
           if (noRate)
             const InlineBanner(
               messageKey: ProductPricingKeys.missingRateWarning,
@@ -170,7 +177,9 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
             state: state,
             canManage: canManage && !state.showBaseCurrencyPrices,
           ),
+          SizedBox(height: context.ui.spacing.lg),
           ProductPricingAllListsSection(state: state),
+          SizedBox(height: context.ui.spacing.lg),
           ProductPricingVariantsSection(
             state: state,
             canManage: canManage && !state.showBaseCurrencyPrices,
@@ -186,6 +195,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               variant: InlineBannerVariant.warning,
             ),
           ProductPricingRuleOutcomeBanner(state: state),
+          SizedBox(height: context.ui.spacing.md),
           ProductPricingRulesSection(
             state: state,
             productId: widget.scope.productId!,
@@ -199,7 +209,9 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               variant: InlineBannerVariant.warning,
             ),
           ProductPricingSummary(state: state, canViewCosts: true),
+          SizedBox(height: context.ui.spacing.md),
           ProductMarketCostSection(state: state, canManage: canManageCosts),
+          SizedBox(height: context.ui.spacing.lg),
           ProductPricingVariantsSection(
             state: state,
             canManage: false,
