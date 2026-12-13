@@ -93,9 +93,10 @@ class ProductMarketCostDialog {
       final variant = state.variants.where((row) => row.variantId == id).firstOrNull;
       if (variant == null) continue;
       final rule = state.rulePrices.where((row) => row.variantId == id).firstOrNull;
-      final current = rule?.rulePrice == null || listCurrency == null
+      final currentAmount = variant.effectivePrice ?? rule?.rulePrice;
+      final current = currentAmount == null || listCurrency == null
           ? ProductPricingKeys.notAvailable.tr(context: context)
-          : ProductPricingFormatters.formatLookupMoney(context, rule!.rulePrice!, listCurrency);
+          : ProductPricingFormatters.formatLookupMoney(context, currentAmount, listCurrency);
       var projected = ProductPricingKeys.notAvailable.tr(context: context);
       late final String status;
       if (variant.manualPrice != null) {
