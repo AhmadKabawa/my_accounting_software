@@ -1,0 +1,195 @@
+-- PRICE-3: market cost participates only in last_purchase-based pricing.
+-- PENDING ONLY. Compare live pg_get_functiondef() for resolve_price before applying.
+begin;
+create or replace function erp.resolve_pricing_cost(p_variant bigint,p_at timestamptz,p_basis text)
+returns numeric language plpgsql stable security definer set search_path to '' as $function$
+declare
+ v_at timestamptz:=coalesce(p_at,now()); v_purchase numeric; v_purchase_at timestamptz;
+ v_market numeric; v_market_at timestamptz;
+begin
+ if p_basis='average' then return erp.resolve_cost_basis(p_variant,v_at,'average'); end if;
+ if p_basis<>'last_purchase' then perform erp.raise_err('ERP22','INVALID_STATE','أساس تكلفة التسعير غير مدعوم'); end if;
+ select vc.last_purchase_cost,coalesce(vc.last_purchase_cost_at,vc.updated_at)
+   into v_purchase,v_purchase_at from public.variant_costs vc where vc.variant_id=p_variant;
+ select mc.cost_base,mc.created_at into v_market,v_market_at
+   from public.variant_market_costs mc where mc.variant_id=p_variant and mc.created_at<=v_at
+   order by mc.created_at desc,mc.id desc limit 1;
+ if v_market is not null and (v_purchase is null or v_purchase_at is null or v_market_at>=v_purchase_at) then return v_market; end if;
+ return erp.resolve_cost_basis(p_variant,v_at,'last_purchase');
+end $function$;
+
+-- Preserve deployed resolve_price and patch only the resolver call. Abort if source differs.
+do $patch$
+declare v_oid regprocedure:=to_regprocedure('public.resolve_price(bigint,bigint,bigint,timestamptz)'); v_source text; v_patched text;
+begin
+ if v_oid is null then raise exception 'PRICE-3: resolve_price signature not found; inspect live schema'; end if;
+ v_source:=pg_get_functiondef(v_oid);
+ v_patched:=replace(v_source,'erp.resolve_cost_basis(','erp.resolve_pricing_cost(');
+ if v_patched=v_source then raise exception 'PRICE-3: expected resolve_cost_basis call not found; do not infer a rewrite'; end if;
+ execute v_patched;
+end $patch$;
+
+-- Exact latest repository definition copied from applied reference Migration 11;
+-- only the cost resolver call is changed.
+create or replace function public.get_product_rule_pricing(
+  p_product_id bigint,
+  p_price_list_id bigint
+)
+returns table (
+  variant_id bigint,
+  rule_id bigint,
+  rule_name text,
+  rule_method text,
+  rule_percentage numeric,
+  rule_cost_basis text,
+  base_cost numeric,
+  rule_price numeric,
+  rule_status text
+)
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $function$
+declare
+  v_now timestamptz := now();
+  v_currency_id bigint;
+  v_can_view_details boolean :=
+    erp.has_permission('pricing.manage') or erp.has_permission('costs.view');
+  v_rule record;
+  v_cost numeric;
+  v_rate numeric;
+  v_raw_price numeric;
+  v_rounded_price numeric;
+  r record;
+begin
+  if not (erp.has_permission('catalog.manage') or erp.has_permission('pricing.manage') or erp.has_permission('costs.view')) then
+    perform erp.raise_err('ERP16','PERMISSION_DENIED','غير مصرح بقراءة أسعار القواعد');
+  end if;
+  if not exists (select 1 from public.products p where p.id = p_product_id) then
+    perform erp.raise_err('ERP22','INVALID_STATE','المنتج غير موجود');
+  end if;
+
+  select pl.currency_id
+    into v_currency_id
+    from public.price_lists pl
+   where pl.id = p_price_list_id and pl.is_active;
+  if v_currency_id is null then
+    perform erp.raise_err('ERP22','INVALID_STATE','قائمة الأسعار غير موجودة أو غير فعالة');
+  end if;
+
+  -- Resolve the winning rule inline: this RPC is readable by every
+  -- catalog reader, while the detailed applicable-rule list remains limited
+  -- to pricing.manage / costs.view.
+  select
+    pr.id as rule_id,
+    pr.name as rule_name,
+    pr.calculation_method as rule_method,
+    pr.percentage as rule_percentage,
+    pr.cost_basis as rule_cost_basis
+    into v_rule
+    from public.price_rules pr
+    join public.products p on p.id = p_product_id
+   where pr.is_active
+     and pr.calculation_method in ('markup','margin')
+     and (pr.price_list_id is null or pr.price_list_id = p_price_list_id)
+     and (
+       pr.product_id = p.id
+       or (pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ))
+       or (pr.brand_id is not null and pr.brand_id = p.brand_id)
+       or (pr.product_type_id is not null and pr.product_type_id = p.product_type_id)
+       or (pr.product_id is null and pr.category_id is null
+           and pr.brand_id is null and pr.product_type_id is null)
+     )
+   order by pr.priority asc,
+     case
+       when pr.product_id = p.id then 1
+       when pr.category_id is not null and exists (
+         select 1 from public.product_categories pc
+          where pc.product_id = p.id and pc.category_id = pr.category_id
+       ) then 2
+       when pr.brand_id is not null and pr.brand_id = p.brand_id then 3
+       when pr.product_type_id is not null and pr.product_type_id = p.product_type_id then 4
+       else 5
+     end asc,
+     pr.id asc
+   limit 1;
+
+  for r in
+    select v.id as id
+      from public.product_variants v
+     where v.product_id = p_product_id
+     order by v.id
+  loop
+    variant_id := r.id;
+    rule_id := null;
+    rule_name := null;
+    rule_method := null;
+    rule_percentage := null;
+    rule_cost_basis := null;
+    base_cost := null;
+    rule_price := null;
+
+    if v_rule.rule_id is null then
+      rule_status := 'NO_RULE';
+      return next;
+      continue;
+    end if;
+
+    rule_id := v_rule.rule_id;
+    rule_name := v_rule.rule_name;
+    rule_method := v_rule.rule_method;
+    rule_percentage := case when v_can_view_details then v_rule.rule_percentage else null end;
+    rule_cost_basis := case when v_can_view_details then v_rule.rule_cost_basis else null end;
+
+    begin
+      v_cost := erp.resolve_pricing_cost(r.id, v_now, v_rule.rule_cost_basis);
+    exception
+      when sqlstate 'ERP15' then v_cost := null;
+    end;
+    if v_cost is null then
+      rule_status := 'NO_COST';
+      return next;
+      continue;
+    end if;
+
+    base_cost := case when v_can_view_details then v_cost else null end;
+    begin
+      v_rate := erp.resolve_rate(v_currency_id, null, v_now);
+    exception
+      when sqlstate 'ERP15' then
+        rule_status := 'NO_RATE';
+        return next;
+        continue;
+    end;
+
+    if v_rate is null or v_rate = 0 then
+      rule_status := 'NO_RATE';
+      return next;
+      continue;
+    end if;
+
+    -- resolve_cost_basis returns base-currency cost. The rate is the
+    -- price-list-currency to base-currency conversion used by resolve_price.
+    if v_rule.rule_method = 'markup' then
+      v_raw_price := (v_cost / v_rate) * (1 + (v_rule.rule_percentage / 100));
+    else
+      v_raw_price := (v_cost / v_rate) / (1 - (v_rule.rule_percentage / 100));
+    end if;
+
+    v_rounded_price := erp.round_currency(v_raw_price, v_currency_id);
+    rule_price := v_rounded_price;
+    rule_status := 'OK';
+    return next;
+  end loop;
+end
+$function$;
+
+-- get_product_applicable_rules is metadata-only (cost_basis/rank), so no resolver call changes.
+revoke all on function erp.resolve_pricing_cost(bigint,timestamptz,text) from public,anon;
+grant execute on function erp.resolve_pricing_cost(bigint,timestamptz,text) to service_role;
+notify pgrst,'reload schema';
+commit;

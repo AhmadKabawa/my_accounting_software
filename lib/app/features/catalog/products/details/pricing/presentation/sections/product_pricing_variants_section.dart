@@ -70,7 +70,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
           rowId: (row) => row.variantId,
           loading: state.loading,
           selectedIds: state.selectedVariantIds.map<Object>((id) => id).toSet(),
-          onSelectionChanged: canManage
+          onSelectionChanged: canManage || (showCostsOnly && canManageCosts)
               ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
               : null,
           rowActionsBuilder: canManage || canManageCosts

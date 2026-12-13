@@ -3,12 +3,15 @@ import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/base/repository_executor.dart';
 import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_model.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_market_cost_remote_data_source.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_market_cost_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/data/product_pricing_remote_data_source.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 
-class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPricingRepository {
+class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPricingRepository, ProductMarketCostRepository {
   const ProductPricingRepositoryImpl(this._remote);
   final ProductPricingRemoteDataSource _remote;
 
@@ -84,6 +87,39 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
   @override
   Future<Either<Failure, Unit>> setVariantCost(int variantId, String cost, int currencyId, String reason) =>
     _ignoreResult(() => _remote.setVariantCost(variantId, cost, currencyId, reason));
+
+  @override
+  Future<Either<Failure, List<ProductMarketCost>>> getProductMarketCosts(int productId) {
+    if (_remote is! ProductMarketCostRemoteDataSource) {
+      return Future.value(Left<Failure, List<ProductMarketCost>>(const UnexpectedFailure()));
+    }
+    final remote = _remote as ProductMarketCostRemoteDataSource;
+    return execute(() async {
+      final result = await remote.getProductMarketCosts(productId);
+      return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+    });
+  }
+
+  @override
+  Future<Either<Failure, List<ProductMarketCost>>> getVariantMarketCostHistory(int variantId) {
+    if (_remote is! ProductMarketCostRemoteDataSource) {
+      return Future.value(Left<Failure, List<ProductMarketCost>>(const UnexpectedFailure()));
+    }
+    final remote = _remote as ProductMarketCostRemoteDataSource;
+    return execute(() async {
+      final result = await remote.getVariantMarketCostHistory(variantId);
+      return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+    });
+  }
+
+  @override
+  Future<Either<Failure, int>> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) {
+    if (_remote is! ProductMarketCostRemoteDataSource) {
+      return Future.value(Left<Failure, int>(const UnexpectedFailure()));
+    }
+    final remote = _remote as ProductMarketCostRemoteDataSource;
+    return execute(() async => (await remote.setVariantsMarketCost(ids, amount, currencyId, reason)).toEither());
+  }
 
   Future<Either<Failure, Unit>> _ignoreResult<T>(Future<ApiResult<T>> Function() action) =>
     execute(() async => (await action()).toEither().map((_) => unit));

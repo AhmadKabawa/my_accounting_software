@@ -104,12 +104,24 @@ to them requires a separate backend contract change and corresponding tests.
 
 The following capabilities are not delivered by PRICE-1 and must not be inferred from the current product pricing tab:
 
-- **Market cost:** No market-price feed, market-cost estimate, or market-cost history is implemented. A manually entered accounting cost correction is not a market cost.
+- **Market cost (PRICE-3):** A separate append-only market-cost observation flow is proposed in pending migrations 13/14. It is not implemented in a database until the SQL is reviewed against live function definitions, rollback checks pass, and the RPC/UI contract is verified. It never writes accounting cost or ledger entries.
 - **Invoice-derived cost history:** No product-tab timeline of purchase invoice cost changes is implemented. Existing purchase posting remains the source of accounting cost updates; invoice history presentation is a separate follow-up.
 - **Weighted-average cost and revaluation:** The tab may display the stored average and last-purchase cost and allows a guarded accounting correction. It does not calculate weighted-average cost, reconstruct its history, or expose a complete revaluation journal/history workflow. The correction warning notes that the server may create a revaluation entry; ledger behavior and end-to-end reconciliation still require separate verification.
 - **Currency rounding parity:** Display formatting uses the shared `Money` / `MoneyRounding` path. Exact parity of `rounding_increment` and `rounding_method` with the database `erp.round_currency` implementation is not certified by PRICE-1. Treat cross-layer rounding parity as experimental until contract-level fixtures and SQL parity checks prove it.
 
 These are follow-up items, not reasons to substitute zeros or synthetic values in the current UI. When data or an approved exchange rate is unavailable, the UI must preserve an explicit unavailable state.
+
+## 9. PRICE-3 — market cost and rule linkage
+
+**Status:** Repository proposal on `feat/price-3-market-cost`; not applied to Supabase and not verified against the live database.
+
+**Artifacts:** `13_market_cost.sql`, `13_market_cost_tests.sql`, `14_pricing_rules_market_cost.sql`, and `14_pricing_rules_market_cost_tests.sql`.
+
+Market cost is a separate append-only observation retaining input amount/currency, converted base cost, FX used, reason, actor and timestamp. A timestamp trigger updates `last_purchase_cost_at` when `last_purchase_cost` changes. Existing rows are backfilled from `variant_costs.updated_at` as approximate dates only. `average` rules continue through `resolve_cost_basis(..., 'average')`; `last_purchase` rules compare purchase timestamp and latest market observation at or before `p_at`.
+
+**Critical application gate:** The repository does not contain the deployed source body of `public.resolve_price`, `erp.apply_purchase_cost`, or `public.set_variant_cost`. Migration 14 patches the live `resolve_price` definition by a guarded source substitution and aborts if the expected resolver call is absent; compare live `pg_get_functiondef` before applying. The timestamp trigger covers purchase posting and accounting correction without redefining those functions. The latest repository definition of `get_product_rule_pricing` is copied from Migration 11 with only the resolver call changed. `get_product_applicable_rules` remains metadata-only.
+
+**Not verified:** SQL rollback scripts have not been run; no live schema/JWT/REST test has been performed; no server-side numeric market-cost preview RPC is included. The Flutter confirmation shows an estimate calculated from the loaded rule/FX metadata and must not be treated as the final rounded price. The market-cost area remains unavailable until the read/write RPCs are deployed.
 
 ## Merge readiness checklist
 

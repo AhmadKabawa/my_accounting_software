@@ -642,3 +642,16 @@
 - **Open contract details:** RPC name/signature, exact boolean field name, and the set of movement/document tables to include must be settled against the complete backend data model before implementation. This request does not invent a function name or SQL.
 - **Acceptance evidence:** SQL tests with activity in another branch, no activity, and multiple activity sources; REST/JWT tests for permitted and denied users; prove that response contains no quantities or costs.
 - **Scope boundary:** documentation request only. Do not implement the RPC, migration, trigger, or schema change in this CAT-02 frontend task.
+
+
+## B-64 — PRICE-3: تكلفة السوق وربط قواعد التسعير (مفتوح — 2026-12-12)
+
+- **القرار:** تكلفة السوق سجل مستقل وإضافة فقط؛ لا تعدّل `variant_costs.average_cost` أو `last_purchase_cost`، ولا تنشئ `cost_adjustments` أو قيداً محاسبياً.
+- **الإدخال:** مبلغ وعملة أصلية، تحويل إلى العملة الأساسية بسعر صرف وقت الإدخال، وحفظ المبلغ والعملة وسعر الصرف المستخدمين مع السبب والمستخدم والتاريخ.
+- **النطاق:** متغيرات المنتج المحددة، مع دعم الكل/اللون/المقاس من الواجهة. يتطلب التغيير `costs.manage`.
+- **القراءة:** `costs.view` أو `costs.manage` لسجل التكلفة الحالية والتاريخية؛ لا توجد سياسات كتابة مباشرة على الجدول.
+- **الربط:** `last_purchase` يستخدم الأحدث تاريخاً بين آخر شراء وتكلفة السوق عند `p_at`. `average` لا يتأثر. لا تتغير الأسعار اليدوية.
+- **المخططات المرجعية:** `13_market_cost.sql` و`14_pricing_rules_market_cost.sql` مع اختبارات rollback المرافقة. لم تطبق على Supabase ولم تشغّل اختبارات SQL.
+- **تاريخ آخر شراء:** `variant_costs.last_purchase_cost_at` يتحدث عبر trigger عند تغيير `last_purchase_cost`، بما يشمل كتابة `erp.apply_purchase_cost` و`set_variant_cost` دون إعادة تعريفهما. الصفوف القديمة backfill من `updated_at` كتقدير فقط، وليس تاريخ شراء موثوقاً.
+- **بوابة التطبيق:** يجب مقارنة تعريف `public.resolve_price` الحي قبل تطبيق Migration 14؛ جسم الدالة غير محفوظ في ملفات migrations بالمستودع. التعديل guarded ويفشل إذا لم يجد الاستدعاء المتوقع. يلزم كذلك إثبات REST/JWT واختبارات الصلاحيات والتزامن.
+- **المؤجل:** سجل الشراء من الفواتير، تصنيفات فرعية للقواعد، وتسعير عدة منتجات.
