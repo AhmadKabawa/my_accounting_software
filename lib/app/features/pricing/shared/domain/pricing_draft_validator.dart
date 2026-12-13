@@ -31,7 +31,7 @@ abstract final class PricingDraftValidator {
     }
     if (draft.isActive && !draft.isSystem &&
         draft.productTypeId == null && draft.categoryId == null &&
-        draft.brandId == null && draft.productId == null) {
+        draft.brandId == null && draft.productId == null && draft.tagId == null) {
       errors['scope'] = PricingKeys.noScopeTarget;
     }
     return errors;
