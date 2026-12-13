@@ -167,12 +167,13 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       'product_types' => PricingEndpoints.productTypes,
       'categories' => PricingEndpoints.categories,
       'brands' => PricingEndpoints.brands,
+      'tags' => PricingEndpoints.tags,
       'products' => PricingEndpoints.products,
       _ => throw ArgumentError.value(table, 'table', 'Unsupported pricing lookup'),
     };
     final escaped = PostgrestValue.escapeLike(search.trim());
     final codeField = table == 'products' ? 'model_code' :
-      table == 'categories' || table == 'brands' ? 'slug' : 'code';
+      table == 'categories' || table == 'brands' || table == 'tags' ? 'slug' : 'code';
     final select = table == 'products' ? 'id,name,model_code,status' : table == 'price_lists' ? 'id,name,code,is_active,currencies(decimal_places,rounding_increment)' : 'id,name,$codeField,is_active';
     final searchFilter = table == 'products'
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
