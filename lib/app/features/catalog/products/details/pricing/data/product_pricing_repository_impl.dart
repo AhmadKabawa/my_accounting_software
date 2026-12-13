@@ -41,7 +41,7 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
     final result = await _remote.getProductName(productId);
     return result.toEither().map((rows) {
       if (rows.isEmpty) throw StateError('Product name was not returned');
-      final name = rows.first['name']?.toString().trim() ?? '';
+      final name = rows.first.name.trim();
       if (name.isEmpty) throw StateError('Product name is empty');
       return name;
     });
