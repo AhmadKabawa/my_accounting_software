@@ -143,7 +143,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
             messageKey: state.failure!.messageKey,
             variant: InlineBannerVariant.error,
           ),
-        _successBanner(state),
+        ProductPricingSuccessBanner(state: state),
         if (_section == 'prices') ...[
           if (!canManage)
             const InlineBanner(
@@ -185,7 +185,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               messageKey: ProductPricingKeys.ruleDataUnavailable,
               variant: InlineBannerVariant.warning,
             ),
-          _ruleOutcomeBanner(context, state),
+          ProductPricingRuleOutcomeBanner(state: state),
           ProductPricingRulesSection(
             state: state,
             productId: widget.scope.productId!,
@@ -213,40 +213,5 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
     );
   }
 
-  Widget _successBanner(ProductPricingState state) => switch (state.successMessage) {
-    ProductPricingSuccess.pricesSaved => const InlineBanner(
-      messageKey: ProductPricingKeys.saveSuccess,
-      variant: InlineBannerVariant.success,
-    ),
-    ProductPricingSuccess.automaticRestored => const InlineBanner(
-      messageKey: ProductPricingKeys.clearSuccess,
-      variant: InlineBannerVariant.success,
-    ),
-    ProductPricingSuccess.marketCostSaved => const InlineBanner(
-      messageKey: ProductPricingKeys.marketCostSaved,
-      variant: InlineBannerVariant.success,
-    ),
-    ProductPricingSuccess.costSaved => const InlineBanner(
-      messageKey: ProductPricingKeys.costSaved,
-      variant: InlineBannerVariant.success,
-    ),
-    null => const SizedBox.shrink(),
-  };
 
-  Widget _ruleOutcomeBanner(BuildContext context, ProductPricingState state) {
-    final outcome = state.ruleOutcome;
-    if (outcome == null) return const SizedBox.shrink();
-    if (outcome.kind == ProductRuleOutcomeKind.won) {
-      return const InlineBanner(
-        messageKey: ProductPricingKeys.ruleIsWinner,
-        variant: InlineBannerVariant.success,
-      );
-    }
-    return AppText.raw(
-      ProductPricingKeys.ruleWasOverridden.tr(
-        context: context,
-        namedArgs: {'rule': outcome.winningRuleName ?? ProductPricingKeys.notAvailable.tr(context: context)},
-      ),
-    );
-  }
 }
