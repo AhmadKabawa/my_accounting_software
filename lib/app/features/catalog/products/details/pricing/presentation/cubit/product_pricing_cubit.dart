@@ -144,10 +144,15 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   ProductPricingCubit({
     required int productId,
     required ProductPricingRepository productPricing,
-  }) : _productId = productId, _productPricing = productPricing, super(const ProductPricingState(loading: true));
+    ProductMarketCostRepository? marketCostPricing,
+  }) : _productId = productId,
+       _productPricing = productPricing,
+       _marketCostPricing = marketCostPricing,
+       super(const ProductPricingState(loading: true));
 
   final int _productId;
   final ProductPricingRepository _productPricing;
+  final ProductMarketCostRepository? _marketCostPricing;
   int _loadGeneration = 0;
 
   Future<void> load() async {
@@ -274,10 +279,10 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final applicableRulesResult = await _productPricing.getProductApplicableRules(_productId, priceListId);
     if (isClosed || requestGeneration != _loadGeneration ||
         state.selectedPriceList?.id != priceListId) return;
-    final marketRepository = _productPricing;
-    final marketCostsResult = marketRepository is ProductMarketCostRepository
-        ? await (marketRepository as ProductMarketCostRepository).getProductMarketCosts(_productId)
-        : null;
+    final marketRepository = _marketCostPricing;
+    final marketCostsResult = marketRepository == null
+        ? null
+        : await marketRepository.getProductMarketCosts(_productId);
     if (isClosed || requestGeneration != _loadGeneration ||
         state.selectedPriceList?.id != priceListId) return;
 
@@ -395,8 +400,8 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> loadVariantMarketCostHistory(int variantId) async {
-    if (_productPricing is! ProductMarketCostRepository) return;
-    final repository = _productPricing as ProductMarketCostRepository;
+    final repository = _marketCostPricing;
+    if (repository == null) return;
     emit(state.copyWith(clearMarketCostHistory: true));
     final result = await repository.getVariantMarketCostHistory(variantId);
     if (isClosed) return;
@@ -407,8 +412,8 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
   }
 
   Future<void> setVariantsMarketCost(List<int> ids, String amount, int currencyId, String reason) async {
-    if (_productPricing is! ProductMarketCostRepository || ids.isEmpty || state.saving) return;
-    final repository = _productPricing as ProductMarketCostRepository;
+    final repository = _marketCostPricing;
+    if (repository == null || ids.isEmpty || state.saving) return;
     emit(state.copyWith(saving: true, clearFailure: true, clearSuccess: true));
     final result = await repository.setVariantsMarketCost(ids, amount, currencyId, reason);
     if (isClosed) return;
