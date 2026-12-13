@@ -12,7 +12,7 @@ final class _RenderedBarcodeLabels {
 }
 
 final class BarcodeLabelDocument implements PrintableDocument {
-  const BarcodeLabelDocument({
+  BarcodeLabelDocument({
     required this.labels,
     this.productName,
     this.copiesPerLabel = 1,
