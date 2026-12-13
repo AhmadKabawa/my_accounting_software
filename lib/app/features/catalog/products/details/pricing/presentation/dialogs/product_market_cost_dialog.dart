@@ -97,8 +97,11 @@ class ProductMarketCostDialog {
         status = ProductPricingKeys.marketCostManualUnchanged.tr(context: context);
       } else if (rule?.ruleCostBasis == 'average') {
         status = ProductPricingKeys.marketCostAverageUnchanged.tr(context: context);
-      } else if (state.rulePricingUnavailable || rule == null || baseCost == null ||
-          basePerList == null || listCurrency == null || rule.rulePercentage == null) {
+      } else if (state.rulePricingUnavailable) {
+        status = ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context);
+      } else if (rule == null) {
+        status = ProductPricingKeys.marketCostNoRule.tr(context: context);
+      } else if (baseCost == null || basePerList == null || listCurrency == null || rule.rulePercentage == null) {
         status = ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context);
       } else {
         final percentage = (Decimal.parse(rule.rulePercentage!) / Decimal.fromInt(100))
