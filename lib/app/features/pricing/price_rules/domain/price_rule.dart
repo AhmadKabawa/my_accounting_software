@@ -12,6 +12,7 @@ class PriceRule {
     required this.scopeLabels, this.updatedAt,
     this.linesCount = 1, this.targetsCount = 0, this.priceListIds = const [],
     this.isSystem = false, this.status = 'disabled',
+    this.roundingIncrement, this.lineIsActive = true,
   });
 
   final int id;
@@ -39,6 +40,8 @@ class PriceRule {
   final List<int> priceListIds;
   final bool isSystem;
   final String status;
+  final String? roundingIncrement;
+  final bool lineIsActive;
 
   PricingScopeType get scopeType {
     if (targetsCount > 1) return PricingScopeType.multiple;
