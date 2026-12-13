@@ -91,9 +91,11 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
                 ? {'target_type': 'category', 'target_id': draft.categoryId}
                 : draft.brandId != null
                     ? {'target_type': 'brand', 'target_id': draft.brandId}
-                    : draft.productTypeId != null
-                        ? {'target_type': 'product_type', 'target_id': draft.productTypeId}
-                        : null;
+                    : draft.tagId != null
+                        ? {'target_type': 'tag', 'target_id': draft.tagId}
+                        : draft.productTypeId != null
+                            ? {'target_type': 'product_type', 'target_id': draft.productTypeId}
+                            : null;
         final result = await _remote.savePriceRule(id: id, body: {
           'name': draft.name.trim(),
           'code': draft.code.trim(),
@@ -222,6 +224,7 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
       categoryId: targetType == 'category' ? targetId : null,
       brandId: targetType == 'brand' ? targetId : null,
       productId: targetType == 'product' ? targetId : null,
+      tagId: targetType == 'tag' ? targetId : null,
       priceListId: _int(line['price_list_id']) ?? (listIds.isEmpty ? null : listIds.first),
       priceListName: line['price_list_code']?.toString(),
       targetCurrencyId: null,
