@@ -5,9 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/platform/scan/scan.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/barcode_owner.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/repositories/product_barcodes_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
@@ -29,20 +26,17 @@ class _DialogPricingCubit extends ProductPricingCubit {
   }
 }
 
-class _BarcodeRepositoryFake implements ProductBarcodesRepository {
-  _BarcodeRepositoryFake(this.data);
-  final ProductBarcodesData data;
+class _BarcodeRepositoryFake implements ProductDetailsBarcodeSource {
+  _BarcodeRepositoryFake(this.entries);
+  final List<ProductDetailsBarcode> entries;
   int loadCalls = 0;
 
   @override
-  Future<Either<Failure, ProductBarcodesData>> load(int productId) async {
+  Future<Either<Failure, List<ProductDetailsBarcode>>> loadActiveBarcodes(int productId) async {
     loadCalls++;
     expect(productId, 7);
-    return Right(data);
+    return Right(entries);
   }
-
-  @override
-  Future<Either<Failure, BarcodeOwner?>> findOwner(String barcode) async => const Right(null);
 }
 
 class _ScanServiceFake implements ScanService {
@@ -86,20 +80,15 @@ void main() {
       pricesByPriceList: const {1: [variant]},
     ));
     addTearDown(cubit.close);
-    final barcodeRepository = _BarcodeRepositoryFake(const ProductBarcodesData(
-      variants: [],
-      entries: [
-        ProductBarcodeEntry(
-          id: 1,
-          variantId: 10,
-          barcode: '5901234123457',
-          barcodeType: 'EAN13',
-          source: 'manual',
-          isPrimary: true,
-          isActive: true,
-        ),
-      ],
-    ));
+    final barcodeRepository = _BarcodeRepositoryFake(const [
+      ProductDetailsBarcode(
+        variantId: 10,
+        barcode: '5901234123457',
+        barcodeType: 'EAN13',
+        isPrimary: true,
+        isActive: true,
+      ),
+    ]);
 
     await tester.pumpWidget(buildTestApp(
       direction: TextDirection.ltr,
