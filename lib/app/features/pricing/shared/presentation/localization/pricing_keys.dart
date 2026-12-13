@@ -83,6 +83,7 @@ enum PricingKeys implements AppKey {
   brand(ar: 'الماركة', en: 'Brand'),
   product(ar: 'المنتج', en: 'Product'),
   multipleScope(ar: 'نطاقات متعددة (قيمة محفوظة)', en: 'Multiple scopes (stored legacy value)'),
+  complexRuleReadOnly(ar: 'تحتوي هذه القاعدة على عدة أهداف أو قوائم أسعار. التعديل غير متاح في هذا النموذج حتى لا تفقد بياناتها.', en: 'This rule has multiple targets or price lists. Editing is disabled in this single-target editor to prevent data loss.'),
   priceList(ar: 'قائمة الأسعار', en: 'Price list'),
   targetCurrency(ar: 'عملة الهدف', en: 'Target currency'),
   calculation(ar: 'الحساب', en: 'Calculation'),
