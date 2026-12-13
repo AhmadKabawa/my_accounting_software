@@ -31,6 +31,7 @@ class _ProductPricingFake implements ProductPricingRepository {
   final Set<int> failPriceListIds;
   int rulePricingCalls = 0;
   Completer<Either<Failure, List<ProductRulePricing>>>? firstRulePricingCompleter;
+  Completer<void>? firstRulePricingStarted;
   final List<int> requestedPriceListIds = [];
   List<int>? lastSetIds;
   List<int>? lastClearIds;
@@ -59,6 +60,9 @@ class _ProductPricingFake implements ProductPricingRepository {
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) {
     rulePricingCalls++;
     if (rulePricingCalls == 1 && firstRulePricingCompleter != null) {
+      if (firstRulePricingStarted?.isCompleted == false) {
+        firstRulePricingStarted!.complete();
+      }
       return firstRulePricingCompleter!.future;
     }
     return Future.value(
@@ -125,6 +129,7 @@ void main() {
       )
         ..firstRulePricingCompleter =
             Completer<Either<Failure, List<ProductRulePricing>>>()
+        ..firstRulePricingStarted = Completer<void>()
         ..rowsByPriceList.addAll({
           1: [_variant(11)],
           2: [_variant(22)],
@@ -132,7 +137,7 @@ void main() {
       final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
 
       final initialLoad = cubit.load();
-      await Future<void>.delayed(Duration.zero);
+      await remote.firstRulePricingStarted!.future;
       expect(cubit.state.selectedPriceList?.id, 2);
 
       await cubit.selectPriceList(_list(1));
