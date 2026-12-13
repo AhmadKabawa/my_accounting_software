@@ -44,6 +44,7 @@ class InlineBanner extends StatelessWidget {
     required this.messageKey,
     this.variant = InlineBannerVariant.info,
     this.titleKey,
+    this.messageArgs,
     this.showIcon = true,
     this.onDismiss,
     this.selectable = true,
@@ -54,6 +55,7 @@ class InlineBanner extends StatelessWidget {
 
   /// A short heading above the message, when the message alone is not enough.
   final AppKey? titleKey;
+  final Map<String, String>? messageArgs;
 
   /// The icon repeats the kind in a second way besides color.
   final bool showIcon;
@@ -83,8 +85,8 @@ class InlineBanner extends StatelessWidget {
           ),
           context.ui.spacing.gap(AppSpacing.xs),
         ],
-        AppText(
-          messageKey,
+        AppText.raw(
+          messageKey.tr(context: context, namedArgs: messageArgs),
           type: AppTextType.bodyMedium,
           color: visual.foreground,
         ),
