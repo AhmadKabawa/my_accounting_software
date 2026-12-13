@@ -109,7 +109,7 @@ void main() {
       repository: repository,
       canManage: true,
     );
-    await _pumpBar(tester, section, cubit);
+    await _pumpBar(tester, cubit);
 
     await cubit.submit(_event('REMOTE'));
     await tester.pumpAndSettle();
