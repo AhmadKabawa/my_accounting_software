@@ -10,6 +10,8 @@ class PriceRule {
     required this.priceListId, required this.priceListName,
     required this.targetCurrencyId, required this.targetCurrencyCode,
     required this.scopeLabels, this.updatedAt,
+    this.linesCount = 1, this.targetsCount = 0, this.priceListIds = const [],
+    this.isSystem = false, this.status = 'disabled',
   });
 
   final int id;
@@ -32,6 +34,11 @@ class PriceRule {
   /// `price_rules` has no `created_at` column; `updated_at` (+std) is the
   /// only timestamp the table exposes.
   final DateTime? updatedAt;
+  final int linesCount;
+  final int targetsCount;
+  final List<int> priceListIds;
+  final bool isSystem;
+  final String status;
 
   PricingScopeType get scopeType {
     final ids = [productTypeId, categoryId, brandId, productId].whereType<int>();
