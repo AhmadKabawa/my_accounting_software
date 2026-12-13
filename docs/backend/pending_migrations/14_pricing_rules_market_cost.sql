@@ -66,10 +66,10 @@ begin
         when pr.product_type_id is not null then 'product_type'
         else 'global'
       end as matched_scope,
-      (case when pr.product_id is not null then 1 else 0 end
-       + case when pr.category_id is not null then 1 else 0 end
-       + case when pr.brand_id is not null then 1 else 0 end
-       + case when pr.product_type_id is not null then 1 else 0 end) as specificity
+      (pr.product_id is not null) as product_scope,
+      (pr.category_id is not null) as category_scope,
+      (pr.brand_id is not null) as brand_scope,
+      (pr.product_type_id is not null) as product_type_scope
     from public.price_rules pr
     join public.products p on p.id = p_product_id
     where pr.is_active
@@ -85,10 +85,8 @@ begin
   ), ranked as (
     select c.*, row_number() over (
       order by c.priority asc,
-        (c.matched_scope = 'product') desc,
-        (c.matched_scope = 'category') desc,
-        (c.matched_scope = 'brand') desc,
-        (c.matched_scope = 'product_type') desc,
+        c.product_scope desc, c.category_scope desc,
+        c.brand_scope desc, c.product_type_scope desc,
         c.id asc
     ) as rule_rank
     from candidates c
