@@ -94,7 +94,6 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
     _ignoreResult(() => _remote.setVariantCost(variantId, cost, currencyId, reason));
 
   @override
-  @override
   Future<Either<Failure, List<ProductMarketCost>>> getProductMarketCosts(int productId) {
     final remote = _marketCostRemote;
     if (remote == null) {
@@ -109,7 +108,6 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
   }
 
   @override
-  @override
   Future<Either<Failure, List<ProductMarketCost>>> getVariantMarketCostHistory(int variantId) {
     final remote = _marketCostRemote;
     if (remote == null) {
@@ -123,7 +121,6 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
     });
   }
 
-  @override
   @override
   Future<Either<Failure, int>> setVariantsMarketCost(
     List<int> ids,
