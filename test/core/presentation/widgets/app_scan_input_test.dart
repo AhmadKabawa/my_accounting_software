@@ -96,6 +96,47 @@ void main() {
     expect(events, isEmpty);
   });
 
+  testWidgets('requests focus when the input is re-enabled', (tester) async {
+    final focusNode = FocusNode();
+    addTearDown(focusNode.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            body: Column(
+              children: [
+                AppScanInput(
+                  scanService: FakeScanService(),
+                  enabled: false,
+                  focusNode: focusNode,
+                  onScan: (_) {},
+                ),
+                TextButton(
+                  onPressed: () => setState(() {}),
+                  child: const Text('Refresh'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      buildTestApp(
+        home: Scaffold(
+          body: AppScanInput(
+            scanService: FakeScanService(),
+            enabled: true,
+            focusNode: focusNode,
+            onScan: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(focusNode.hasFocus, isTrue);
+  });
+
   for (final direction in TextDirection.values) {
     testWidgets('supports $direction layout', (tester) async {
       await tester.pumpWidget(
