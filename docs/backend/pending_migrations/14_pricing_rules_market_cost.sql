@@ -292,11 +292,14 @@ begin
 
     -- resolve_cost_basis returns base-currency cost. The rate is the
     -- price-list-currency to base-currency conversion used by resolve_price.
+    -- Keep operation order identical to resolve_price: calculate in base
+    -- currency first, convert to list currency second, then round once.
     if v_rule.rule_method = 'markup' then
-      v_raw_price := (v_cost / v_rate) * (1 + (v_rule.rule_percentage / 100));
+      v_raw_price := v_cost * (1 + (v_rule.rule_percentage / 100));
     else
-      v_raw_price := (v_cost / v_rate) / (1 - (v_rule.rule_percentage / 100));
+      v_raw_price := v_cost / (1 - (v_rule.rule_percentage / 100));
     end if;
+    v_raw_price := v_raw_price / v_rate;
 
     v_rounded_price := erp.round_currency(v_raw_price, v_currency_id);
     rule_price := v_rounded_price;
