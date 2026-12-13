@@ -98,14 +98,10 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
   }
 
   @override
-  Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) {
+  Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) async {
     final search = q.search.trim();
-    return _api.getPaginated<PricingRuleRow>(
+    final result = await _api.get<List<PricingRuleRow>>(
       PricingEndpoints.listPricingRules,
-      fromJson: PricingRuleRow.new,
-      page: q.page,
-      limit: q.pageSize,
-      parser: PaginatedParserPresets.supabase,
       queryParameters: {
         if (q.status == PriceRuleStatusFilter.active) 'p_status': 'active',
         if (q.priceListId != null) 'p_price_list_id': q.priceListId,
@@ -113,7 +109,24 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
         'p_limit': q.pageSize,
         'p_offset': (q.page - 1) * q.pageSize,
       },
+      fromJsonList: (rows) => rows
+          .map((row) => PricingRuleRow(row as Map<String, dynamic>))
+          .toList(),
     );
+    return switch (result) {
+      ApiFailure(:final exception) => ApiFailure(exception),
+      ApiSuccess(:final data) => () {
+        final total = data.isEmpty
+            ? 0
+            : int.tryParse(data.first.json['total_count']?.toString() ?? '') ?? data.length;
+        return ApiSuccess(PaginatedResult<PricingRuleRow>(
+          items: data,
+          totalCount: total,
+          currentPage: q.page,
+          totalPages: total == 0 ? 0 : (total / q.pageSize).ceil(),
+        ));
+      }(),
+    };
   }
 
   @override
