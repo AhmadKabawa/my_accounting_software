@@ -1,6 +1,6 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/foundation/money/money.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
@@ -10,7 +10,6 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 
 class ProductMarketCostDialog {
@@ -18,117 +17,22 @@ class ProductMarketCostDialog {
     if(ids.isEmpty||currencies.isEmpty) return;
     final values=await showAppFormDialog<Map<String,String>>(context,(_) => _MarketCostForm(ids:ids,currencies:currencies));
     if(values==null||!context.mounted) return;
-    final cubit = context.read<ProductPricingCubit>();
-    final impact = _previewImpact(context, cubit.state, ids, values);
     final confirmed = await showConfirmDialog(
       context,
       titleKey: ProductPricingKeys.marketCostPreviewTitle,
-      messageKey: ProductPricingKeys.marketCostPreviewImpact,
-      messageArgs: {
-        'count': ids.length.toString(),
-        'impact': impact,
-      },
+      messageKey: ProductPricingKeys.marketCostPreview,
+      messageArgs: {'count': ids.length.toString()},
       severity: ConfirmDialogSeverity.warning,
     );
     if (!confirmed || !context.mounted) return;
-    await cubit.setVariantsMarketCost(
-      ids,values['amount']!,int.parse(values['currency']!),values['reason']!);
+    await context.read<ProductPricingCubit>().setVariantsMarketCost(
+      ids,
+      values['amount']!,
+      int.parse(values['currency']!),
+      values['reason']!,
+    );
   }
 
-  static String _previewImpact(
-    BuildContext context,
-    ProductPricingState state,
-    List<int> ids,
-    Map<String, String> values,
-  ) {
-    final base = state.baseCurrency;
-    final list = state.selectedPriceList;
-    if (base == null || list == null) {
-      return ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context);
-    }
-    final inputCurrencyId = int.parse(values['currency']!);
-    final amount = Decimal.parse(values['amount']!);
-    Decimal? inputToBase;
-    if (inputCurrencyId == base.id) {
-      inputToBase = Decimal.fromInt(1);
-    } else {
-      final now = DateTime.now().toUtc();
-      final rates = state.approvedExchangeRates.where((rate) =>
-        !rate.rateDate.toUtc().isAfter(now) &&
-        ((rate.fromCurrencyId == inputCurrencyId && rate.toCurrencyId == base.id) ||
-         (rate.fromCurrencyId == base.id && rate.toCurrencyId == inputCurrencyId))
-      ).toList()..sort((a, b) => b.rateDate.compareTo(a.rateDate));
-      if (rates.isNotEmpty) {
-        final rate = Decimal.parse(rates.first.rate);
-        inputToBase = rates.first.fromCurrencyId == inputCurrencyId
-            ? rate
-            : (Decimal.fromInt(1) / rate).toDecimal(scaleOnInfinitePrecision: 18);
-      }
-    }
-    Decimal? basePerList;
-    if (list.currencyId == base.id) {
-      basePerList = Decimal.fromInt(1);
-    } else if (state.exchangeRate != null) {
-      final rate = Decimal.parse(state.exchangeRate!);
-      basePerList = state.exchangeRateIsPriceToBase
-          ? rate
-          : (Decimal.fromInt(1) / rate).toDecimal(scaleOnInfinitePrecision: 18);
-    }
-    if (inputToBase == null || basePerList == null || inputToBase <= Decimal.zero || basePerList <= Decimal.zero) {
-      return ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context);
-    }
-    final baseCost = amount * inputToBase;
-    final listCurrency = state.currenciesById[list.currencyId];
-    final lines = <String>[];
-    for (final id in ids) {
-      final variantRows = state.variants.where((row) => row.variantId == id);
-      if (variantRows.isEmpty) continue;
-      final variant = variantRows.first;
-      final label = variant.sku;
-      if (variant.manualPrice != null) {
-        lines.add('$label: ${ProductPricingKeys.marketCostManualUnchanged.tr(context: context)}');
-        continue;
-      }
-      if (state.rulePricingUnavailable) {
-        lines.add('$label: ${ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context)}');
-        continue;
-      }
-      final ruleRows = state.rulePrices.where((row) => row.variantId == id);
-      if (ruleRows.isEmpty) {
-        lines.add('$label: ${ProductPricingKeys.marketCostNoRule.tr(context: context)}');
-        continue;
-      }
-      if (ruleRows.first.ruleCostBasis == 'average') {
-        lines.add('$label: ${ProductPricingKeys.marketCostAverageUnchanged.tr(context: context)}');
-        continue;
-      }
-      final rule = ruleRows.first;
-      if (state.rulePricingUnavailable || rule.rulePercentage == null || listCurrency == null) {
-        lines.add('$label: ${ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context)}');
-        continue;
-      }
-      final percentage = (Decimal.parse(rule.rulePercentage!) / Decimal.fromInt(100)).toDecimal(scaleOnInfinitePrecision: 18);
-      final baseSellingPrice = switch (rule.ruleMethod) {
-        'markup' => baseCost * (Decimal.fromInt(1) + percentage),
-        'margin' when percentage < Decimal.fromInt(1) => (baseCost / (Decimal.fromInt(1) - percentage)).toDecimal(scaleOnInfinitePrecision: 18),
-        _ => null,
-      };
-      if (baseSellingPrice == null) {
-        lines.add('$label: ${ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context)}');
-        continue;
-      }
-      final projected = ProductPricingFormatters.formatLookupMoney(
-        context,
-        (baseSellingPrice / basePerList).toDecimal(scaleOnInfinitePrecision: 18).toString(),
-        listCurrency,
-      );
-      final current = rule.rulePrice == null
-          ? ProductPricingKeys.notAvailable.tr(context: context)
-          : ProductPricingFormatters.formatLookupMoney(context, rule.rulePrice!, listCurrency);
-      lines.add('$label: $current → $projected');
-    }
-    return lines.isEmpty ? ProductPricingKeys.marketCostPreviewUnavailable.tr(context: context) : lines.join('\n');
-  }
 }
 
 class _MarketCostForm extends StatefulWidget {
@@ -148,11 +52,30 @@ class _MarketCostFormState extends State<_MarketCostForm> {
   }
   @override void dispose(){_amount.dispose();_reason.dispose();super.dispose();}
   Future<void> _save() async {
-    final parsed=num.tryParse(_amount.text.trim());
-    if(parsed==null||!parsed.isFinite||parsed<=0){setState(()=>_error=ProductPricingKeys.amountRequired);return;}
-    if(_currencyId==null){setState(()=>_error=ProductPricingKeys.marketCostCurrency);return;}
-    if(_reason.text.trim().isEmpty){setState(()=>_error=ProductPricingKeys.reasonRequired);return;}
-    Navigator.of(context).pop({'amount':_amount.text.trim(),'currency':_currencyId.toString(),'reason':_reason.text.trim()});
+    final currencyId = _currencyId;
+    if (currencyId == null) {
+      setState(() => _error = ProductPricingKeys.marketCostCurrency);
+      return;
+    }
+    var validAmount = false;
+    try {
+      validAmount = Money.parse(_amount.text.trim(), currencyId).isPositive;
+    } catch (_) {
+      validAmount = false;
+    }
+    if (!validAmount) {
+      setState(() => _error = ProductPricingKeys.amountRequired);
+      return;
+    }
+    if (_reason.text.trim().isEmpty) {
+      setState(() => _error = ProductPricingKeys.reasonRequired);
+      return;
+    }
+    Navigator.of(context).pop({
+      'amount': _amount.text.trim(),
+      'currency': currencyId.toString(),
+      'reason': _reason.text.trim(),
+    });
   }
   @override Widget build(BuildContext context)=>AppFormDialog(
     titleKey:ProductPricingKeys.addMarketCost,onSave:_save,
