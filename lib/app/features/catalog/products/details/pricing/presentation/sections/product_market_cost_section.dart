@@ -174,7 +174,8 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(
-              width: context.ui.size.width(AppComponentSize.tableColumnMin) * _marketCostColumnCount,
+              width: context.ui.size.width(AppComponentSize.tableColumnPrimaryMin) +
+                  context.ui.size.width(AppComponentSize.tableColumnMin) * _marketCostSecondaryColumnCount,
               child: AppDataTable<_MarketCostTableRow>(
                 columns: columns,
                 rows: rows,
@@ -194,7 +195,8 @@ class _ProductMarketCostSectionState extends State<ProductMarketCostSection> {
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: SizedBox(
-                      width: context.ui.size.width(AppComponentSize.tableColumnMin) * _marketHistoryColumnCount,
+                      width: context.ui.size.width(AppComponentSize.tableColumnPrimaryMin) +
+                        context.ui.size.width(AppComponentSize.tableColumnMin) * _marketHistorySecondaryColumnCount,
                       child: AppDataTable<ProductMarketCost>(
                         columns: historyColumns,
                         rows: widget.state.marketCostHistory,
@@ -220,5 +222,5 @@ class _MarketCostTableRow {
   final ProductMarketCost? marketCost;
 }
 
-const _marketCostColumnCount = 6;
-const _marketHistoryColumnCount = 5;
+const _marketCostSecondaryColumnCount = 5;
+const _marketHistorySecondaryColumnCount = 4;
