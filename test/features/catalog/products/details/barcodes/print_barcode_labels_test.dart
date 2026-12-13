@@ -12,18 +12,36 @@ void main() {
     sku: 'SKU-01',
   );
 
-  test('sends a document and preserves the requested copies', () async {
+  test('groups copies per label and dispatches one document copy', () async {
     final service = FakePrintService();
     final outcome = await PrintBarcodeLabels(service)(
-      labels: const [validLabel],
-      copies: 3,
+      labels: const [
+        BarcodeLabel(
+          barcode: '4006381333931', barcodeType: 'EAN13', sku: 'SKU-A',
+        ),
+        BarcodeLabel(
+          barcode: '5901234123457', barcodeType: 'EAN13', sku: 'SKU-B',
+        ),
+      ],
+      copies: 2,
     );
 
     expect(outcome.result, isA<PrintDispatched>());
     expect(outcome.skipped, isEmpty);
     expect(service.jobs, hasLength(1));
-    expect(service.jobs.single.copies, 3);
+    expect(service.jobs.single.copies, 1);
     expect(service.jobs.single.document, isA<PrintableDocument>());
+    final html = (service.jobs.single.document.render(PrintFormat.html)
+            as HtmlPrintPayload)
+        .html;
+    final skuPositions = [
+      ...RegExp('SKU-A').allMatches(html).map((match) => match.start),
+      ...RegExp('SKU-B').allMatches(html).map((match) => match.start),
+    ]..sort();
+    expect(
+      skuPositions.map((position) => html.substring(position, position + 5)),
+      ['SKU-A', 'SKU-A', 'SKU-B', 'SKU-B'],
+    );
   });
 
   test('returns Unsupported and skipped entries when all barcodes are invalid', () async {
@@ -40,6 +58,7 @@ void main() {
     );
 
     expect(outcome.result, isA<PrintUnsupported>());
+    expect(outcome.status, PrintLabelsStatus.nothingPrintable);
     expect(outcome.skipped, hasLength(1));
     expect(service.jobs, isEmpty);
   });
@@ -52,6 +71,7 @@ void main() {
     );
 
     expect(outcome.result, isA<PrintFailed>());
+    expect(outcome.status, PrintLabelsStatus.failed);
     expect(service.jobs, hasLength(1));
   });
 
@@ -72,6 +92,8 @@ void main() {
 
     expect(tooManyCopies.result, isA<PrintUnsupported>());
     expect(tooManyLabels.result, isA<PrintUnsupported>());
+    expect(tooManyCopies.status, PrintLabelsStatus.outOfLimits);
+    expect(tooManyLabels.status, PrintLabelsStatus.outOfLimits);
     expect(service.jobs, isEmpty);
   });
 }
