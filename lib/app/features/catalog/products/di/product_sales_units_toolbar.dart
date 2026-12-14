@@ -139,7 +139,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.quantity => [
         AppViewMode.table,
         AppViewMode.cards,
-        if (matrixAvailable) AppViewMode.grid,
+        AppViewMode.grid,
       ],
       _ => const <AppViewMode>[],
     };
