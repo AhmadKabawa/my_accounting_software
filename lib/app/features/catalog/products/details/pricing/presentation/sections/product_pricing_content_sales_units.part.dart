@@ -79,11 +79,14 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
     final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
     final noRate = state.exchangeRate == null ||
         state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
-    final allVariantIds = state.variants
+    final allVariantIds = allRows
         .map((row) => row.variantId)
         .toList(growable: false);
-    final missingPriceCount =
-        state.variants.where(SalesUnitsPriceFilters.hasNoPrice).length;
+    final missingPriceIds = allRows
+        .where(SalesUnitsPriceFilters.hasNoPrice)
+        .map((row) => row.variantId)
+        .toSet();
+    final missingPriceCount = missingPriceIds.length;
     final minimumPriority = state.applicableRules.isEmpty
         ? 0
         : state.applicableRules
@@ -115,7 +118,12 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               ),
               icon: AppIcons.add,
               onPressed: canManage
-                  ? () => unawaited(showProductPricingComposer(context))
+                  ? () => unawaited(
+                      showProductPricingComposer(
+                        context,
+                        variantIds: missingPriceIds,
+                      ),
+                    )
                   : null,
               menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
               entries: [
