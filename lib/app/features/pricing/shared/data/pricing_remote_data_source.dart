@@ -8,6 +8,7 @@ import 'package:accounting_software/app/core/network/postgrest_helpers.dart';
 import 'package:accounting_software/app/features/pricing/shared/data/pricing_endpoints.dart';
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 
 class PricingListRow {
   const PricingListRow(this.json);
@@ -30,6 +31,12 @@ abstract interface class PricingRemoteDataSource {
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active);
   Future<ApiResult<Unit>> deletePriceRule(int id);
   Future<ApiResult<List<Map<String, dynamic>>>> getLookup(String table, {String search = ''});
+  Future<ApiResult<PaginatedResult<PricingRuleSummary>>> listPricingRules({String? status, int? priceListId, String? search, int limit = 100, int offset = 0});
+  Future<ApiResult<PricingRule>> getPricingRule(int id);
+  Future<ApiResult<PricingRule>> savePricingRule(PricingRule rule);
+  Future<ApiResult<PricingRule>> setPricingRuleStatus(int id, String status);
+  Future<ApiResult<bool>> deletePricingRule(int id);
+  Future<ApiResult<List<PricingRulePriceList>>> getActivePricingRuleLists();
 }
 
 class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
@@ -100,9 +107,9 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
   @override
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery q) async {
     final search = q.search.trim();
-    final result = await _api.get<List<PricingRuleRow>>(
+    final result = await _api.post<List<PricingRuleRow>>(
       PricingEndpoints.listPricingRules,
-      queryParameters: {
+      data: {
         if (q.status == PriceRuleStatusFilter.active) 'p_status': 'active',
         if (q.priceListId != null) 'p_price_list_id': q.priceListId,
         if (search.isNotEmpty) 'p_search': search,
@@ -129,9 +136,9 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
   }
 
   @override
-  Future<ApiResult<PricingRuleRow>> getPriceRuleDetail(int id) => _api.get(
+  Future<ApiResult<PricingRuleRow>> getPriceRuleDetail(int id) => _api.post(
     PricingEndpoints.getPricingRuleDetail,
-    queryParameters: {'p_rule_id': id},
+    data: {'p_rule_id': id},
     fromJson: (json) => PricingRuleRow(json),
   );
 
@@ -179,9 +186,93 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       ? '(name.ilike."*$escaped*",model_code.ilike."*$escaped*")'
       : '(name.ilike."*$escaped*",$codeField.ilike."*$escaped*")';
     return _api.get(endpoint, queryParameters: {
-      'select': select, if (table != 'products') 'is_active': 'eq.true', 'order': 'name.asc',
+      'select': table == 'price_lists' ? 'id,name,code,currency_id,price_type,is_default,is_active,merged_into_id,currencies(code,symbol)' : select, if (table != 'products') 'is_active': 'eq.true', if (table == 'price_lists') 'merged_into_id': 'is.null', 'order': 'name.asc',
       'limit': '100',
       if (escaped.isNotEmpty) 'or': searchFilter,
     }, fromJsonList: (rows) => rows.cast<Map<String, dynamic>>());
   }
+  @override
+  Future<ApiResult<PaginatedResult<PricingRuleSummary>>> listPricingRules({String? status, int? priceListId, String? search, int limit = 100, int offset = 0}) async {
+    final result = await _api.post<List<PricingRuleSummary>>(
+      PricingEndpoints.listPricingRules,
+      data: {
+        if (status != null) 'p_status': status,
+        if (priceListId != null) 'p_price_list_id': priceListId,
+        if (search != null && search.trim().isNotEmpty) 'p_search': search.trim(),
+        'p_limit': limit,
+        'p_offset': offset,
+      },
+      fromJsonList: (rows) => rows.whereType<Map<String, dynamic>>().map(PricingRuleSummary.fromJson).toList(),
+    );
+    return switch (result) {
+      ApiSuccess(:final data) => ApiSuccess(PaginatedResult(
+        items: data, totalCount: data.isEmpty ? 0 : data.first.totalCount,
+        currentPage: (offset ~/ limit) + 1,
+        totalPages: data.isEmpty ? 0 : ((data.first.totalCount / limit).ceil()),
+      )),
+      ApiFailure(:final exception) => ApiFailure(exception),
+    };
+  }
+
+  @override
+  Future<ApiResult<PricingRule>> getPricingRule(int id) => _api.post(
+    PricingEndpoints.getPricingRuleDetail,
+    data: {'p_rule_id': id},
+    fromJson: PricingRule.fromJson,
+  );
+
+  @override
+  Future<ApiResult<PricingRule>> savePricingRule(PricingRule rule) => _api.post(
+    PricingEndpoints.savePricingRule,
+    data: {'p_rule': rule.toSaveJson()},
+    fromJson: PricingRule.fromJson,
+  );
+
+  @override
+  Future<ApiResult<PricingRule>> setPricingRuleStatus(int id, String status) => _api.post(
+    PricingEndpoints.setPricingRuleStatus,
+    data: {'p_rule_id': id, 'p_status': status},
+    fromJson: PricingRule.fromJson,
+  );
+
+  @override
+  Future<ApiResult<bool>> deletePricingRule(int id) async {
+    final result = await _api.post<Map<String, dynamic>>(
+      PricingEndpoints.deletePricingRule,
+      data: {'p_rule_id': id},
+      fromJson: (json) => json,
+    );
+    return switch (result) {
+      ApiSuccess(:final data) => ApiSuccess(data['deleted'] == true),
+      ApiFailure(:final exception) => ApiFailure(exception),
+    };
+  }
+
+  @override
+  Future<ApiResult<List<PricingRulePriceList>>> getActivePricingRuleLists() async {
+    final result = await _api.get<List<Map<String, dynamic>>>(
+      PricingEndpoints.priceLists,
+      queryParameters: {
+        'select': 'id,name,code,is_active,merged_into_id,currencies(code,symbol)',
+        'is_active': 'eq.true',
+        'merged_into_id': 'is.null',
+        'order': 'name.asc',
+      },
+      fromJsonList: (rows) => rows.cast<Map<String, dynamic>>(),
+    );
+    return switch (result) {
+      ApiSuccess(:final data) => ApiSuccess(data.map((row) {
+        final currency = row['currencies'] as Map<String, dynamic>? ?? const {};
+        return PricingRulePriceList(
+          id: int.tryParse(row['id'].toString()) ?? 0,
+          name: (row['name'] ?? '').toString(),
+          code: (row['code'] ?? '').toString(),
+          currencyCode: currency['code']?.toString(),
+          currencySymbol: currency['symbol']?.toString(),
+        );
+      }).toList()),
+      ApiFailure(:final exception) => ApiFailure(exception),
+    };
+  }
+
 }

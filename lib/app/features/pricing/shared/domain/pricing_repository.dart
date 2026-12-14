@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/pricing/price_lists/domain/pric
 import 'package:accounting_software/app/features/pricing/price_lists/domain/price_list_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 
 class PricingLookupOption {
   const PricingLookupOption({required this.id, required this.label, this.code, this.isActive = true, this.roundingIncrement, this.decimalPlaces});
@@ -58,4 +59,10 @@ abstract interface class PricingRepository {
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active);
   Future<Either<Failure, Unit>> deletePriceRule(int id);
   Future<Either<Failure, List<PricingLookupOption>>> getLookup(String table, {String search = ''});
+  Future<Either<Failure, PagedResult<PricingRuleSummary>>> listPricingRules({String? status, int? priceListId, String? search, int limit = 100, int offset = 0});
+  Future<Either<Failure, PricingRule>> getPricingRule(int id);
+  Future<Either<Failure, PricingRule>> savePricingRule(PricingRule rule);
+  Future<Either<Failure, PricingRule>> setPricingRuleStatus(int id, String status);
+  Future<Either<Failure, Unit>> deletePricingRuleV2(int id);
+  Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists();
 }
