@@ -80,6 +80,12 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
             ProductVariantsKeys.variantsDescription,
             type: AppTextType.bodyMedium,
           ),
+          SizedBox(height: context.ui.spacing.xs),
+          AppText(
+            SalesUnitsKeys.draftSaveNotice,
+            type: AppTextType.bodySmall,
+            color: context.ui.theme.colors.onSurfaceVariant,
+          ),
           SizedBox(height: context.ui.spacing.md),
           Align(
             alignment: AlignmentDirectional.centerStart,
