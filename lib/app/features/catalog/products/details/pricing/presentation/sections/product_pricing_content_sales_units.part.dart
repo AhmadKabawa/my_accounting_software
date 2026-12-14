@@ -75,6 +75,12 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
     bool canManageCosts,
   ) {
     final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
+    final pendingNewVariants = widget.scope
+            .latestPreviewSlice<VariantsPreviewSlice>()
+            ?.values
+            .where((row) => row['id'] == null)
+            .length ??
+        0;
     final noRate = state.exchangeRate == null ||
         state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
     final gap = SizedBox(height: context.ui.spacing.md);
@@ -91,6 +97,16 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
           gap,
         ],
         ProductPricingSuccessBanner(state: state),
+        const InlineBanner(
+          messageKey: SalesUnitsKeys.immediateSaveNotice,
+          variant: InlineBannerVariant.info,
+        ),
+        if (pendingNewVariants > 0)
+          InlineBanner(
+            messageKey: SalesUnitsKeys.pendingNewVariantsBanner,
+            messageArgs: {'count': pendingNewVariants.toString()},
+            variant: InlineBannerVariant.info,
+          ),
         if (!canManage)
           const InlineBanner(
             messageKey: ProductPricingKeys.noPermission,
