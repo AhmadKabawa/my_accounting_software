@@ -4,6 +4,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/filters/sales_units_barcode_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/barcode_matrix_binding.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/cubit/product_barcodes_section.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
@@ -85,61 +86,6 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
     super.dispose();
   }
 
-  bool _matches(
-    ProductBarcodeVariant variant,
-    String localSearch,
-    SalesUnitsQuery query,
-  ) {
-    final search = '${localSearch.trim()} ${query.search.trim()}'
-        .trim()
-        .toLowerCase();
-    if (search.isNotEmpty) {
-      final searchParts = <String>[
-        variant.sku,
-        variant.colorName ?? '',
-        variant.sizeName ?? '',
-        for (final entry in widget.section.entries)
-          if (entry.variantId == variant.id) entry.barcode,
-      ];
-      if (!searchParts.any((part) => part.toLowerCase().contains(search))) {
-        return false;
-      }
-    }
-    final colorKey = query.colorKey;
-    if (colorKey != null) {
-      final colorId = int.tryParse(colorKey.split(':').last);
-      if (colorId != null && variant.productColorId != colorId) return false;
-      if (colorId == null &&
-          (variant.colorName ?? '').toLowerCase() != colorKey.toLowerCase()) {
-        return false;
-      }
-    }
-    if (query.sizeId != null && variant.sizeId != query.sizeId) return false;
-    if (query.status == SalesUnitsStatusFilter.active && !variant.isActive) {
-      return false;
-    }
-    if (query.status == SalesUnitsStatusFilter.inactive && variant.isActive) {
-      return false;
-    }
-    final entries = widget.section.entries.where(
-      (entry) => entry.variantId == variant.id && entry.isActive,
-    );
-    if (query.barcodePresence == SalesUnitsBarcodePresenceFilter.missingOnly &&
-        entries.any((entry) => entry.isPrimary)) {
-      return false;
-    }
-    if (query.barcodeSource != SalesUnitsBarcodeSourceFilter.all) {
-      final source = query.barcodeSource == SalesUnitsBarcodeSourceFilter.factory
-          ? 'factory'
-          : 'internal';
-      if (!entries.any((entry) => entry.source == source)) return false;
-    }
-    if (query.barcodeType != null &&
-        !entries.any((entry) => entry.barcodeType == query.barcodeType)) {
-      return false;
-    }
-    return true;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -149,19 +95,18 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         .where((variant) => !variant.isActive)
         .toList(growable: false);
     final matrixAvailable = BarcodeMatrixBinding.supports(activeVariants);
-    final hasSalesUnitsFilters = widget.salesUnitsQuery.search.isNotEmpty ||
-        widget.salesUnitsQuery.colorKey != null ||
-        widget.salesUnitsQuery.sizeId != null ||
-        widget.salesUnitsQuery.status != SalesUnitsStatusFilter.all ||
-        widget.salesUnitsQuery.barcodePresence !=
-            SalesUnitsBarcodePresenceFilter.all ||
-        widget.salesUnitsQuery.barcodeSource !=
-            SalesUnitsBarcodeSourceFilter.all ||
-        widget.salesUnitsQuery.barcodeType != null;
-    final showMatrix = matrixAvailable && !hasSalesUnitsFilters;
+    final showMatrix = matrixAvailable &&
+        !SalesUnitsBarcodeFilters.hasActiveFilters(widget.salesUnitsQuery);
     final query = _searchController.text.trim().toLowerCase();
     final listVariants = section.variants
-        .where((variant) => _matches(variant, query, widget.salesUnitsQuery))
+        .where(
+          (variant) => SalesUnitsBarcodeFilters.matches(
+            variant: variant,
+            entries: section.entries,
+            localSearch: query,
+            query: widget.salesUnitsQuery,
+          ),
+        )
         .toList(growable: false);
 
     return Column(
