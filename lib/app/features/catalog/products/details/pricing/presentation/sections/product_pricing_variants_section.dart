@@ -17,6 +17,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_cells.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_columns.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 class ProductPricingVariantsSection extends StatelessWidget {
   const ProductPricingVariantsSection({
@@ -27,6 +28,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     required this.canManageCosts,
     required this.modelPrice,
     this.showCostsOnly = false,
+    this.salesUnitsController,
   });
 
   final ProductPricingState state;
@@ -35,6 +37,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
   final bool canManageCosts;
   final String? modelPrice;
   final bool showCostsOnly;
+  final SalesUnitsViewController? salesUnitsController;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +45,15 @@ class ProductPricingVariantsSection extends StatelessWidget {
     final list = state.selectedPriceList!;
     final cells = ProductPricingVariantCells(state);
     final rules = {for (final rule in state.rulePrices) rule.variantId: rule};
+    final controller = salesUnitsController;
+    final selectedIds = controller == null
+        ? state.selectedVariantIds
+        : controller.state.selectedRowKeys
+              .map(int.tryParse)
+              .whereType<int>()
+              .toSet();
+    final canSelect = (canManage || (showCostsOnly && canManageCosts)) &&
+        (controller == null || controller.state.selectionMode);
     final rows = !showCostsOnly && state.showMissingPriceOnly
         ? state.variants.where(_hasNoPrice).toList()
         : state.variants;
@@ -60,9 +72,9 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ),
         if (canManageCosts && canViewCosts && state.baseCurrency != null)
           ProductPricingCostDialogButton(state: state, rows: rows),
-        if (canManage && state.selectedVariantIds.isNotEmpty) ...[
+        if (canSelect && selectedIds.isNotEmpty) ...[
           SizedBox(height: context.ui.spacing.sm),
-          _bulkActions(context, cubit, rows, list),
+          _bulkActions(context, cubit, rows, list, selectedIds),
         ],
         SizedBox(height: context.ui.spacing.sm),
         AppDataView<ProductVariantPricing>(
@@ -74,9 +86,15 @@ class ProductPricingVariantsSection extends StatelessWidget {
           rows: rows,
           rowId: (row) => row.variantId,
           loading: state.loading,
-          selectedIds: state.selectedVariantIds.map<Object>((id) => id).toSet(),
-          onSelectionChanged: canManage || (showCostsOnly && canManageCosts)
-              ? (ids) => cubit.setSelectedVariantIds(ids.cast<int>())
+          selectedIds: selectedIds.map<Object>((id) => id).toSet(),
+          onSelectionChanged: canSelect
+              ? (ids) {
+                  final next = ids.cast<int>();
+                  cubit.setSelectedVariantIds(next);
+                  controller?.setSelectedRowKeys(
+                    next.map((id) => id.toString()).toSet(),
+                  );
+                }
               : null,
           rowActionsBuilder: canManage || canManageCosts
               ? (context, row) => _rowActions(context, row, rows)
@@ -109,25 +127,40 @@ class ProductPricingVariantsSection extends StatelessWidget {
     ProductPricingCubit cubit,
     List<ProductVariantPricing> rows,
     ProductPricingPriceList list,
+    Set<int> selectedIds,
   ) => BulkActionBar(
-    selectedCount: state.selectedVariantIds.length,
-    onClear: cubit.clearSelection,
+    selectedCount: selectedIds.length,
+    hiddenSelectedCount: selectedIds.difference(
+      rows.map((row) => row.variantId).toSet(),
+    ).length,
+    onClear: () {
+      cubit.clearSelection();
+      salesUnitsController?.setSelectedRowKeys(const {});
+    },
     clearLabelKey: ProductPricingKeys.deselect,
-    pageSelectionState: state.selectedVariantIds.isEmpty
-        ? PageSelectionState.none
-        : state.selectedVariantIds.length >= rows.length
-            ? PageSelectionState.all
-            : PageSelectionState.partial,
-    onSelectPage: (select) => cubit.setSelectedVariantIds(
-      select ? rows.map((row) => row.variantId).toSet() : <int>{},
-    ),
+    pageSelectionState: rows.isNotEmpty && rows.every(
+      (row) => selectedIds.contains(row.variantId),
+    )
+        ? PageSelectionState.all
+        : rows.any((row) => selectedIds.contains(row.variantId))
+            ? PageSelectionState.partial
+            : PageSelectionState.none,
+    onSelectPage: (select) {
+      final next = Set<int>.from(selectedIds);
+      final visibleIds = rows.map((row) => row.variantId).toSet();
+      select ? next.addAll(visibleIds) : next.removeAll(visibleIds);
+      cubit.setSelectedVariantIds(next);
+      salesUnitsController?.setSelectedRowKeys(
+        next.map((id) => id.toString()).toSet(),
+      );
+    },
     actions: [
       BulkAction(
         labelKey: ProductPricingKeys.setSelectedPrice,
         icon: AppIcons.edit,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.editPrice(
-          context, state.selectedVariantIds.toList(), rows, list,
+          context, selectedIds.toList(), rows, list,
           state.currencyDecimalPlaces, state.currencyRoundingMethod,
           state.currencyRoundingIncrement, state.exchangeRate,
           state.exchangeRateIsPriceToBase,
@@ -138,7 +171,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
         icon: AppIcons.restartAlt,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.clearAutomatic(
-          context, state.selectedVariantIds.toList(), rows,
+          context, selectedIds.toList(), rows,
         ),
       ),
     ],
