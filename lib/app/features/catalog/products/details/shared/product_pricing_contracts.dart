@@ -1,7 +1,8 @@
 import 'package:dartz/dartz.dart';
+import 'package:accounting_software/app/features/pricing/shared/domain/pricing_ui_status.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 
-enum ProductRulePriceStatus { ok, noRule, noCost, noRate, unknown }
+typedef ProductRulePriceStatus = PricingUiStatus;
 
 class ProductRulePricing {
   const ProductRulePricing({
