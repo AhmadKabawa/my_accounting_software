@@ -64,7 +64,7 @@ class ProductSalesUnitsVariantSplitButton extends StatelessWidget {
     final canManagePricing = sl<AccessCubit>().can(
       const Permission('pricing.manage'),
     );
-    final canManageCosts = sl<AccessCubit>().can(
+    final canManageCosts = !scope.readOnly && sl<AccessCubit>().can(
       const Permission('costs.manage'),
     );
     final entries = <AppMenuEntry>[
