@@ -26,7 +26,7 @@ void main() {
         home: Scaffold(
           body: ProductPricingSalesUnitsTab(
             controller: controller,
-            content: const Text('Injected pricing content'),
+            contentBuilder: (state, canManage) => const Text('Injected pricing content'),
             primaryAction: SalesUnitsKeys.completePricesCount,
             completeCount: 4,
             canViewPricing: true,
@@ -58,7 +58,7 @@ void main() {
         home: Scaffold(
           body: ProductPricingSalesUnitsTab(
             controller: controller,
-            content: const Text('Restricted pricing content'),
+            contentBuilder: (state, canManage) => const Text('Restricted pricing content'),
             primaryAction: SalesUnitsKeys.completePricesCount,
             completeCount: 4,
             canViewPricing: false,
@@ -90,7 +90,7 @@ void main() {
         home: Scaffold(
           body: ProductBarcodesSalesUnitsTab(
             controller: controller,
-            content: const Text('Injected barcode content'),
+            contentBuilder: (state, readOnly) => const Text('Injected barcode content'),
             primaryAction: SalesUnitsKeys.completeBarcodesCount,
             completeCount: 3,
             canManageBarcodes: true,
@@ -121,7 +121,7 @@ void main() {
         home: Scaffold(
           body: ProductBarcodesSalesUnitsTab(
             controller: controller,
-            content: const Text('Read-only barcode content'),
+            contentBuilder: (state, readOnly) => const Text('Read-only barcode content'),
             primaryAction: SalesUnitsKeys.completeBarcodesCount,
             completeCount: 3,
             canManageBarcodes: false,
