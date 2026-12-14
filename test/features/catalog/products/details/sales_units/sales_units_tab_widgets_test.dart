@@ -60,7 +60,7 @@ void main() {
         home: Scaffold(
           body: ProductPricingSalesUnitsTab(
             controller: controller,
-            contentBuilder: (state, canManage) => Text(
+            contentBuilder: (state, canManage, canViewCosts) => Text(
               canManage ? 'Editable pricing content' : 'Read-only pricing content',
             ),
             primaryAction: SalesUnitsKeys.completePricesCount,
@@ -94,7 +94,7 @@ void main() {
         home: Scaffold(
           body: ProductPricingSalesUnitsTab(
             controller: controller,
-            contentBuilder: (state, canManage) =>
+            contentBuilder: (state, canManage, canViewCosts) =>
                 const Text('Restricted pricing content'),
             primaryAction: SalesUnitsKeys.completePricesCount,
             completeCount: 4,
