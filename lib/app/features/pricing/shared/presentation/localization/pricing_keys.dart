@@ -120,6 +120,7 @@ enum PricingKeys implements AppKey {
   editList(ar: 'تعديل قائمة الأسعار', en: 'Edit price list'),
   save(ar: 'حفظ', en: 'Save'),
   cancel(ar: 'إلغاء', en: 'Cancel'),
+  retry(ar: 'إعادة المحاولة', en: 'Retry'),
   subtitle(ar: 'بيانات التسعير', en: 'Pricing details'),
   required(ar: 'هذا الحقل مطلوب', en: 'This field is required'),
   invalidPriority(ar: 'أدخل عدداً صحيحاً', en: 'Enter a whole number'),
