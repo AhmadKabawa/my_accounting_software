@@ -5,23 +5,6 @@ import 'package:accounting_software/app/features/catalog/products/details/shared
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 
 void main() {
-  ProductVariantPricing row({
-    required int id,
-    required String color,
-    required String size,
-    required String? quantity,
-    bool active = true,
-  }) => ProductVariantPricing(
-    variantId: id,
-    sku: 'SKU-$id',
-    colorName: color,
-    sizeName: size,
-    isActive: active,
-    quantityOnHand: quantity,
-    priceSource: 'NONE',
-    hasFuturePrice: false,
-  );
-
   const rows = [
     ProductVariantPricing(
       variantId: 1,
