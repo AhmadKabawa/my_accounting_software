@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/design_system/responsi
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icon.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
@@ -102,6 +103,23 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
           AppDataView<ProductVariantPricing>(
+            mode: controller.state.viewMode ?? AppViewMode.table,
+            cardBuilder: (context, row) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText.raw(
+                  '${row.colorName ?? ''} · ${row.sizeName ?? ''}',
+                  type: AppTextType.titleSmall,
+                ),
+                SizedBox(height: context.ui.spacing.xs),
+                AppText.raw(row.sku, type: AppTextType.bodySmall),
+                SizedBox(height: context.ui.spacing.xs),
+                AppText.raw(
+                  row.quantityOnHand ??
+                      ProductPricingKeys.notAvailable.tr(context: context),
+                ),
+              ],
+            ),
             columns: [
               DataTableColumn<ProductVariantPricing>(
                 labelKey: SalesUnitsKeys.tabVariants,
