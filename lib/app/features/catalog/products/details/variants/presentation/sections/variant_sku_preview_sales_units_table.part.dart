@@ -199,7 +199,7 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 ],
               ),
               onRowActivated: (row) => unawaited(
-                _openRowEditor(context, row.key, canManage),
+                _openRowEditorTracked(context, row.key, canManage),
               ),
               emptyState: const AppEmptyState(
                 icon: AppIcons.products,
