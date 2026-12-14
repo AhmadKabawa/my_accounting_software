@@ -53,6 +53,7 @@ class ProductDetailsPageBody extends StatelessWidget {
   static Widget buildSalesUnitsTabs({
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
+    required Widget content,
   }) {
     final tabs = SalesUnitsTab.values;
     final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
@@ -71,7 +72,7 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
             },
-            child: const SizedBox.shrink(),
+            child: tab == activeTab ? content : const SizedBox.shrink(),
           ),
       ],
     );
@@ -79,10 +80,6 @@ class ProductDetailsPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final salesUnitsTabs = buildSalesUnitsTabs(
-      selected: location,
-      onNavigate: onNavigate,
-    );
     return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
       bloc: coordinator,
       builder: (context, _) => previewScopeBuilder(
@@ -103,7 +100,11 @@ class ProductDetailsPageBody extends StatelessWidget {
             summary: summary,
             location: location,
             stage: stage,
-            salesUnitsTabs: salesUnitsTabs,
+            salesUnitsTabsBuilder: (content) => buildSalesUnitsTabs(
+              selected: location,
+              onNavigate: onNavigate,
+              content: content,
+            ),
             blocks: blocks,
             stageBlocks: stageBlocks,
             scope: scope,
