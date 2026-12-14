@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_entry_points.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/domain/entities/product_header_summary.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
@@ -46,8 +50,40 @@ class ProductDetailsPageBody extends StatelessWidget {
   final Future<AppKey?> Function() onReloadConflict;
   final ValueChanged<ProductSectionKey> onNavigateToIssue;
 
+  static Widget buildSalesUnitsTabs({
+    required ProductDetailsLocation selected,
+    required ValueChanged<ProductDetailsLocation> onNavigate,
+  }) {
+    final tabs = SalesUnitsTab.values;
+    final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
+    return AppTabs(
+      selectedIndex: tabs.indexOf(activeTab),
+      onChanged: (index) => onNavigate(
+        ProductDetailsSalesTabsMapper.locationForTab(tabs[index]),
+      ),
+      tabs: [
+        for (final tab in tabs)
+          AppTab(
+            label: switch (tab) {
+              SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
+              SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
+              SalesUnitsTab.price => SalesUnitsKeys.tabPrice,
+              SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
+              SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
+            },
+            child: const SizedBox.shrink(),
+          ),
+      ],
+    );
+  }
+
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) {
+    final salesUnitsTabs = buildSalesUnitsTabs(
+      selected: location,
+      onNavigate: onNavigate,
+    );
+    return
       BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
         bloc: coordinator,
         builder: (context, _) => previewScopeBuilder(
@@ -68,6 +104,7 @@ class ProductDetailsPageBody extends StatelessWidget {
             summary: summary,
             location: location,
             stage: stage,
+            salesUnitsTabs: salesUnitsTabs,
             blocks: blocks,
             stageBlocks: stageBlocks,
             scope: scope,
@@ -87,4 +124,5 @@ class ProductDetailsPageBody extends StatelessWidget {
         ),
         ),
       );
+  }
 }
