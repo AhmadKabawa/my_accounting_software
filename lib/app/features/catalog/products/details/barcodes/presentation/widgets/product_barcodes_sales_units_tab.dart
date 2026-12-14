@@ -5,6 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_button/app
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
 
 /// Standalone barcode tab composition. Barcode draft lifecycle and scan/print
@@ -13,7 +14,7 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
   const ProductBarcodesSalesUnitsTab({
     super.key,
     required this.controller,
-    required this.content,
+    required this.contentBuilder,
     required this.primaryAction,
     required this.completeCount,
     required this.canManageBarcodes,
@@ -24,7 +25,7 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
   });
 
   final SalesUnitsViewController controller;
-  final Widget content;
+  final Widget Function(SalesUnitsViewState state, bool readOnly) contentBuilder;
   final AppKey primaryAction;
   final int completeCount;
   final bool canManageBarcodes;
@@ -59,7 +60,7 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
           ),
         ],
         SizedBox(height: context.ui.spacing.sm),
-        content,
+        contentBuilder(controller.state, !canManageBarcodes),
       ],
     ),
   );
