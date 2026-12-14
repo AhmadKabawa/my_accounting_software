@@ -76,9 +76,13 @@ class SalesUnitsViewController extends ChangeNotifier {
     ),
   );
 
-  void setSizeFilter(int? sizeId) => _update(
+  void setSizeFilter(int? sizeId, {String? sizeName}) => _update(
     _state.copyWith(
-      query: _state.query.copyWith(sizeId: sizeId, clearSize: sizeId == null),
+      query: _state.query.copyWith(
+        sizeId: sizeId,
+        sizeName: sizeName,
+        clearSize: sizeId == null,
+      ),
     ),
   );
 
