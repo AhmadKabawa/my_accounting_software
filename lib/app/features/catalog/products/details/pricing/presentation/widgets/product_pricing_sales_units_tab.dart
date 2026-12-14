@@ -3,6 +3,7 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
@@ -16,6 +17,8 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
     required this.content,
     required this.primaryAction,
     required this.completeCount,
+    required this.canViewPricing,
+    required this.canManagePricing,
     required this.onCompletePrices,
     required this.menuEntries,
     required this.menuTooltipKey,
@@ -26,6 +29,8 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
   final Widget content;
   final AppKey primaryAction;
   final int completeCount;
+  final bool canViewPricing;
+  final bool canManagePricing;
   final VoidCallback onCompletePrices;
   final List<AppMenuEntry> menuEntries;
   final AppKey menuTooltipKey;
@@ -34,7 +39,14 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
-    builder: (context, _) => Column(
+    builder: (context, _) {
+      if (!canViewPricing) {
+        return const InlineBanner(
+          messageKey: SalesUnitsKeys.quantityPermissionDenied,
+          variant: InlineBannerVariant.warning,
+        );
+      }
+      return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSplitButton.raw(
@@ -42,8 +54,8 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
             context: context,
             namedArgs: {'count': completeCount.toString()},
           ),
-          onPressed: onCompletePrices,
-          entries: menuEntries,
+          onPressed: canManagePricing ? onCompletePrices : null,
+          entries: canManagePricing ? menuEntries : const [],
           menuTooltipKey: menuTooltipKey,
         ),
         if (pendingNewVariantCount > 0) ...[
@@ -58,6 +70,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
         SizedBox(height: context.ui.spacing.sm),
         content,
       ],
-    ),
+      );
+    },
   );
 }
