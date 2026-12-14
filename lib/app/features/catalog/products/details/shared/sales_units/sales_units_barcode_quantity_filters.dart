@@ -46,7 +46,7 @@ abstract final class SalesUnitsBarcodeQuantityFilters {
       case SalesUnitsQuantityFilter.all:
         return true;
       case SalesUnitsQuantityFilter.outOfStock:
-        return qty == null || qty <= Decimal.zero;
+        return qty != null && qty <= Decimal.zero;
       case SalesUnitsQuantityFilter.inStock:
         return qty != null && qty > Decimal.zero;
     }
