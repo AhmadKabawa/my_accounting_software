@@ -92,6 +92,25 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
         );
       }
+      Widget buildQuantityCard(
+        BuildContext context,
+        ProductVariantPricing row,
+      ) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppText.raw(
+            '${row.colorName ?? ''} · ${row.sizeName ?? ''}',
+            type: AppTextType.titleSmall,
+          ),
+          SizedBox(height: context.ui.spacing.xs),
+          AppText.raw(row.sku, type: AppTextType.bodySmall),
+          SizedBox(height: context.ui.spacing.xs),
+          AppText.raw(
+            row.quantityOnHand ??
+                ProductPricingKeys.notAvailable.tr(context: context),
+          ),
+        ],
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -104,22 +123,8 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           SizedBox(height: context.ui.spacing.sm),
           AppDataView<ProductVariantPricing>(
             mode: controller.state.viewMode ?? AppViewMode.table,
-            cardBuilder: (context, row) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText.raw(
-                  '${row.colorName ?? ''} · ${row.sizeName ?? ''}',
-                  type: AppTextType.titleSmall,
-                ),
-                SizedBox(height: context.ui.spacing.xs),
-                AppText.raw(row.sku, type: AppTextType.bodySmall),
-                SizedBox(height: context.ui.spacing.xs),
-                AppText.raw(
-                  row.quantityOnHand ??
-                      ProductPricingKeys.notAvailable.tr(context: context),
-                ),
-              ],
-            ),
+            cardBuilder: buildQuantityCard,
+            gridItemBuilder: buildQuantityCard,
             columns: [
               DataTableColumn<ProductVariantPricing>(
                 labelKey: SalesUnitsKeys.tabVariants,
