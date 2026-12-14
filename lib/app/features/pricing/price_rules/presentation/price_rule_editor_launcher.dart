@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_dialog.dart';
@@ -17,13 +17,10 @@ Future<int?> showPriceRuleEditor(
   int? suggestedPriority,
 }) async {
   if (productId != null) {
-    await showAppFormDialog<bool>(
+    MessageViewWidgets.showMessage(
       context,
-      (_) => AppFormDialog(
-        titleKey: PricingKeys.editRule,
-        child: const AppText(PricingKeys.ruleMigrationNotice),
-        onSave: () async => Navigator.of(context).pop(false),
-      ),
+      messageKey: PricingKeys.ruleMigrationNotice,
+      type: MessageType.info,
     );
     return null;
   }
