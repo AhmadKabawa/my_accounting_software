@@ -8,13 +8,13 @@ Widget? _trailing(
   bool canViewCosts,
 ) {
   final canViewPrice =
-      widget.scope.canManage ||
+      scope.canManage ||
       sl<AccessCubit>().can(const Permission('pricing.manage')) ||
       canViewCosts;
   if (controller.state.activeTab == SalesUnitsTab.variants) {
     final ready = variants?.status == VariantsLoadStatus.ready;
-    final canAdd = widget.scope.canManage &&
-          !widget.scope.readOnly &&
+    final canAdd = scope.canManage &&
+          !scope.readOnly &&
         ready &&
         (variants?.colors.isNotEmpty ?? false) &&
         (variants?.sizes.isNotEmpty ?? false);
@@ -37,27 +37,27 @@ Widget? _trailing(
           label: SalesUnitsKeys.menuPrice,
           icon: AppIcons.sale,
           enabled: canViewPrice,
-          onSelected: () => widget.scope.navigateTo(
+          onSelected: () => scope.navigateTo(
             const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
           ),
         ),
         AppMenuEntry(
           label: SalesUnitsKeys.menuFactoryBarcode,
           icon: AppIcons.scan,
-          enabled: widget.scope.canManage && !widget.scope.readOnly,
-          onSelected: _openBarcodeTab,
+          enabled: scope.canManage && !scope.readOnly,
+          onSelected: () => _openBarcodeTab(scope),
         ),
         AppMenuEntry(
           label: SalesUnitsKeys.menuGenerateInternal,
           icon: AppIcons.check,
-          enabled: widget.scope.canManage && !widget.scope.readOnly,
-          onSelected: () => unawaited(_generateInternalBarcodes()),
+          enabled: scope.canManage && !scope.readOnly,
+          onSelected: () => unawaited(_generateInternalBarcodes(scope, onRefresh, onRequestedCount, isMounted)),
         ),
         AppMenuEntry(
           label: SalesUnitsKeys.menuMarketCost,
           icon: AppIcons.cash,
           enabled: sl<AccessCubit>().can(const Permission('costs.manage')),
-          onSelected: () => widget.scope.navigateTo(
+          onSelected: () => scope.navigateTo(
             const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
           ),
         ),
@@ -65,7 +65,7 @@ Widget? _trailing(
     );
   }
   if (controller.state.activeTab == SalesUnitsTab.barcode) {
-    final manager = _ensureBarcodeManager();
+    final manager = _ensureBarcodeManager(scope, onRefresh, isMounted);
     final missingCount = manager?.missingPrimaryCount ?? 0;
     final action = AppSplitButton.raw(
       SalesUnitsKeys.completeBarcodesCount.tr(
@@ -73,22 +73,22 @@ Widget? _trailing(
         namedArgs: {'count': missingCount.toString()},
       ),
       icon: AppIcons.scan,
-      onPressed: widget.scope.canManage && !widget.scope.readOnly && missingCount > 0
-          ? () => unawaited(_generateInternalBarcodes())
+      onPressed: scope.canManage && !scope.readOnly && missingCount > 0
+          ? () => unawaited(_generateInternalBarcodes(scope, onRefresh, onRequestedCount, isMounted))
           : null,
       menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
       entries: [
         AppMenuEntry(
           label: SalesUnitsKeys.menuFactoryBarcode,
           icon: AppIcons.scan,
-          enabled: widget.scope.canManage && !widget.scope.readOnly,
-          onSelected: _openBarcodeTab,
+          enabled: scope.canManage && !scope.readOnly,
+          onSelected: () => _openBarcodeTab(scope),
         ),
         AppMenuEntry(
           label: SalesUnitsKeys.menuPrice,
           icon: AppIcons.sale,
           enabled: canViewPrice,
-          onSelected: () => widget.scope.navigateTo(
+          onSelected: () => scope.navigateTo(
             const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
           ),
         ),
@@ -96,7 +96,7 @@ Widget? _trailing(
           label: SalesUnitsKeys.menuMarketCost,
           icon: AppIcons.cash,
           enabled: sl<AccessCubit>().can(const Permission('costs.manage')),
-          onSelected: () => widget.scope.navigateTo(
+          onSelected: () => scope.navigateTo(
             const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
           ),
         ),
@@ -125,7 +125,7 @@ Widget? _trailing(
 }
 
 ProductDetailsBarcodeManager? _ensureBarcodeManager() {
-  final manager = _barcodes ??= widget.scope.barcodeManager;
+  final manager = _barcodes ??= scope.barcodeManager;
   if (manager != null && !_barcodeLoadStarted) {
     _barcodeLoadStarted = true;
     unawaited(
@@ -138,16 +138,16 @@ ProductDetailsBarcodeManager? _ensureBarcodeManager() {
 }
 
 Future<void> _generateInternalBarcodes() async {
-  final manager = _ensureBarcodeManager();
+  final manager = _ensureBarcodeManager(scope, onRefresh, isMounted);
   if (manager == null) return;
   await manager.load();
   if (!mounted) return;
   final count = manager.requestInternalForEmptyVariants();
-  widget.scope.onDraftChanged?.call();
+  scope.onDraftChanged?.call();
   setState(() => _requestedInternalCount = count);
 }
 
-void _openBarcodeTab() => widget.scope.navigateTo(
+void _openBarcodeTab() => scope.navigateTo(
   const ProductDetailsLocation(
     tab: ProductDetailsTab.details,
     section: ProductDetailsSection.barcodes,
