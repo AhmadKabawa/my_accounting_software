@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/localization/translations/app_key.dart';
-import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
-import 'package:accounting_software/app/core/presentation/design_system/theme/components/chip_theme.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/localization/shell_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/sales_units_view_contracts.dart';
 
-/// Secondary navigation for variants and their associated barcode records.
+/// Five-tab navigation for the Sales Units workspace.
+///
+/// The tab content remains owned by the page composition; this widget only
+/// maps the selected route to the shared view-state contract and emits the
+/// destination when the user changes tabs.
 class ProductDetailsSalesNavigation extends StatelessWidget {
   const ProductDetailsSalesNavigation({
     required this.selected,
@@ -17,67 +18,52 @@ class ProductDetailsSalesNavigation extends StatelessWidget {
   final ProductDetailsLocation selected;
   final ValueChanged<ProductDetailsLocation> onSelected;
 
+  static const _tabs = <SalesUnitsTab>[
+    SalesUnitsTab.summary,
+    SalesUnitsTab.variants,
+    SalesUnitsTab.price,
+    SalesUnitsTab.barcode,
+    SalesUnitsTab.quantity,
+  ];
+
+  static const _locations = <ProductDetailsLocation>[
+    ProductDetailsLocation(
+      tab: ProductDetailsTab.variants,
+      subTab: 'summary',
+    ),
+    ProductDetailsLocation(tab: ProductDetailsTab.variants),
+    ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+    ProductDetailsLocation(
+      tab: ProductDetailsTab.details,
+      section: ProductDetailsSection.barcodes,
+    ),
+    ProductDetailsLocation(
+      tab: ProductDetailsTab.variants,
+      subTab: 'quantity',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final palette = appChipSelectionPalette(context.ui.theme.colors);
-    final options = <({
-      ProductDetailsLocation location,
-      AppKey label,
-    })>[
-      (
-        location: const ProductDetailsLocation(
-          tab: ProductDetailsTab.variants,
-        ),
-        label: ProductDetailsShellKeys.variantsLabel,
-      ),
-      (
-        location: const ProductDetailsLocation(
-          tab: ProductDetailsTab.details,
-          section: ProductDetailsSection.barcodes,
-        ),
-        label: ProductDetailsShellKeys.barcodesTab,
-      ),
-      (
-        location: const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
-        label: ProductDetailsShellKeys.pricingTab,
-      ),
-    ];
+    final activeTab = SalesUnitsViewController.tabFromLocation(selected);
+    final selectedIndex = _tabs.indexOf(activeTab);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
-        child: Row(
-          children: [
-            for (final option in options)
-              Padding(
-                padding: context.ui.padding.directional(end: AppSpacing.sm),
-                child: ChoiceChip(
-                  label: AppText(
-                    option.label,
-                    color: selected == option.location
-                        ? palette.foreground
-                        : null,
-                  ),
-                  selected: selected == option.location,
-                  selectedColor: palette.background,
-                  checkmarkColor: palette.checkmark,
-                  side: BorderSide(
-                    color: selected == option.location
-                        ? palette.border
-                        : context.ui.theme.colors.outlineVariant,
-                    width:
-                        (selected == option.location
-                                ? AppBorderWidth.thick
-                                : AppBorderWidth.thin)
-                            .of(context),
-                  ),
-                  onSelected: (_) => onSelected(option.location),
-                ),
-              ),
-          ],
-        ),
-      ),
+    return AppTabs(
+      selectedIndex: selectedIndex < 0 ? 1 : selectedIndex,
+      onChanged: (index) => onSelected(_locations[index]),
+      tabs: [
+        for (final tab in _tabs)
+          AppTab(
+            label: switch (tab) {
+              SalesUnitsTab.summary => SalesUnitsKeys.tabSummary,
+              SalesUnitsTab.variants => SalesUnitsKeys.tabVariants,
+              SalesUnitsTab.price => SalesUnitsKeys.tabPrice,
+              SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
+              SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
+            },
+            child: const SizedBox.shrink(),
+          ),
+      ],
     );
   }
 }
