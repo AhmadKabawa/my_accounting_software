@@ -14,6 +14,8 @@ import 'package:accounting_software/app/core/foundation/types/api_result.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
@@ -103,7 +105,7 @@ class PriceAlertsList extends StatelessWidget {
           return false;
         },
         child: GridView.builder(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(AppSpacing.md.of(context)),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
           crossAxisSpacing: 12,
@@ -113,12 +115,12 @@ class PriceAlertsList extends StatelessWidget {
         itemCount: count + (onLoadMore != null ? 1 : 0),
         itemBuilder: (context, index) {
           if (index == count) {
-            return Center(child: TextButton(onPressed: onLoadMore, child: const AppText(PricingKeys.alertLoadMore)));
+            return Center(child: AppButton(PricingKeys.alertLoadMore, onPressed: onLoadMore));
           }
           final row = alerts[index];
           return Card(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(AppSpacing.md.of(context)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(productNames[row.productId] ?? '#${row.productId}', maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium),
@@ -129,15 +131,15 @@ class PriceAlertsList extends StatelessWidget {
                   Chip(label: Text(_alertTypeLabel(context, row.alertType))),
                   Chip(label: Text(_statusLabel(context, row.status))),
                 ]),
-                Text('${row.effectivePrice ?? '—'}', textDirection: TextDirection.ltr,
+                Text(row.effectivePrice ?? PricingKeys.notAvailable.tr(context: context), textDirection: TextDirection.ltr,
                   style: Theme.of(context).textTheme.titleSmall),
                 if (row.fixedAmount != null || row.rulePrice != null || row.difference != null || row.costBase != null || row.marginPercent != null)
                   Wrap(spacing: 8, runSpacing: 2, children: [
-                    if (row.fixedAmount != null) Text('${PricingKeys.alertFixedPrice.tr(context: context)}: ${row.fixedAmount} (${row.fixedCurrencyId ?? '—'})'),
+                    if (row.fixedAmount != null) Text('${PricingKeys.alertFixedPrice.tr(context: context)}: ${row.fixedAmount} (${row.fixedCurrencyId?.toString() ?? PricingKeys.notAvailable.tr(context: context)})'),
                     if (row.rulePrice != null) Text('${PricingKeys.alertRulePrice.tr(context: context)}: ${row.rulePrice}'),
                     if (row.difference != null) Text('${PricingKeys.alertDifference.tr(context: context)}: ${row.difference}'),
                     if (row.costBase != null) Text('${PricingKeys.alertCostBase.tr(context: context)}: ${row.costBase}'),
-                    if (row.marginPercent != null) Text('${PricingKeys.alertMargin.tr(context: context)}: ${row.marginPercent}% / ${row.minMarginPercent ?? '—'}%'),
+                    if (row.marginPercent != null) Text('${PricingKeys.alertMargin.tr(context: context)}: ${row.marginPercent}% / ${row.minMarginPercent ?? PricingKeys.notAvailable.tr(context: context)}%'),
                   ]),
               ]),
             ),
@@ -290,7 +292,7 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
+        padding: EdgeInsetsDirectional.fromSTEB(AppSpacing.md.of(context), AppSpacing.md.of(context), AppSpacing.md.of(context), AppSpacing.sm.of(context)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const AppText(PricingKeys.titleAlerts, type: AppTextType.titleMedium),
           const SizedBox(height: 12),
@@ -301,12 +303,12 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
             onChanged: _loadingAlerts ? null : (value) { if (value != null) { setState(() => _selectedListId = value); unawaited(_loadAlerts(value)); } },
           ),
           if (_nameFailure) Align(alignment: AlignmentDirectional.centerStart,
-            child: TextButton(onPressed: _loadVisibleProductNames, child: const AppText(PricingKeys.retry))),
+            child: AppButton(PricingKeys.retry, onPressed: _loadVisibleProductNames, variant: AppButtonVariant.secondary)),
           if (_nameFailure) AppText(_nameFailureKey ?? PricingKeys.alertNamesUnavailable),
           if (_loadingNames || _loadingMoreAlerts) const LinearProgressIndicator(),
           if (_loadMoreFailure != null) Row(children: [
             Expanded(child: AppText(_loadMoreFailure!.messageKey)),
-            TextButton(onPressed: _loadMoreAlerts, child: const AppText(PricingKeys.retry)),
+            AppButton(PricingKeys.retry, onPressed: _loadMoreAlerts, variant: AppButtonVariant.secondary),
           ]),
         ]),
       ),
@@ -314,7 +316,7 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
       if (!_loadingLists && !_loadingAlerts && _failure != null)
         Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           AppText(_failure!.messageKey),
-          TextButton(onPressed: _selectedListId == null ? _loadLists : () => _loadAlerts(_selectedListId!), child: const AppText(PricingKeys.retry)),
+          AppButton(PricingKeys.retry, onPressed: _selectedListId == null ? _loadLists : () => _loadAlerts(_selectedListId!), variant: AppButtonVariant.secondary),
         ]))),
       if (!_loadingLists && !_loadingAlerts && _failure == null && _lists.isEmpty)
         const Expanded(child: Center(child: AppText(PricingKeys.listEmpty))),
