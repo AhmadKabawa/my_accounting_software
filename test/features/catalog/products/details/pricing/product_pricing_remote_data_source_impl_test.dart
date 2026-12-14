@@ -53,6 +53,8 @@ void main() {
     expect(api.requestedData, containsPair('p_price_list_id', 4));
     expect(api.requestedData, containsPair('p_amount', '12.50'));
     expect(api.requestedData, containsPair('p_currency_id', 2));
+    expect(api.requestedData, containsPair('p_reason', null));
+    expect(api.requestedData, containsPair('p_price_source', 'manual'));
   });
 
   test('active product price lists exclude merged lists at the API boundary', () async {

@@ -34,7 +34,7 @@ class ProductPricingRemoteDataSourceImpl implements ProductPricingRemoteDataSour
   @override
   Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId) =>
     _api.post(ProductPricingEndpoints.setVariantsPrice,
-      data: {'p_variant_ids': ids, 'p_price_list_id': priceListId, 'p_amount': amount, 'p_currency_id': currencyId},
+      data: {'p_variant_ids': ids, 'p_price_list_id': priceListId, 'p_amount': amount, 'p_currency_id': currencyId, 'p_reason': null, 'p_price_source': 'manual'},
       fromJsonList: (rows) => ProductPriceMutationModel(Map<String,dynamic>.from(rows.first as Map)));
 
   @override
