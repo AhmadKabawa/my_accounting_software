@@ -81,19 +81,21 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
             },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                toolbar,
-                SizedBox(height: context.ui.spacing.md),
-                switch (tab) {
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  toolbar,
+                  SizedBox(height: context.ui.spacing.md),
+                  switch (tab) {
                   SalesUnitsTab.summary => summaryContent,
                   SalesUnitsTab.variants => variantsContent,
                   SalesUnitsTab.price => priceContent,
                   SalesUnitsTab.barcode => barcodeContent,
-                  SalesUnitsTab.quantity => quantityContent,
-                },
-              ],
+                    SalesUnitsTab.quantity => quantityContent,
+                  },
+                ],
+              ),
             ),
           ),
       ],
