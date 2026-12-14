@@ -240,19 +240,16 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 
 ## CAT-02 Sales Units consumer tests — 2026-12-14
 
-- `product_details_sales_navigation_test.dart`: five-tab content mounting, tab selection, and tab/location round trips including the legacy barcode and pricing locations.
-- `sales_units_summary_content_test.dart`: price-list and issue cards, positive spacing between adjacent cards, and summary action callbacks.
-- `sales_units_tab_widgets_test.dart`: quantity permission denial, out-of-stock filtering, read-only rendering, and quantity cards.
-- `variants_responsive_test.dart`: variant editor at phone/tablet/desktop widths, RTL/LTR, light/dark, desktop `AppDetailsPanel`, and tablet sheet behavior.
-- `variants_section_cubit_test.dart`: editor snapshot restore without discarding changes made before the editor opened.
-- `sales_units_state_test.dart`: summary source availability and missing-FX-rate classification.
-- **Run status:** these feature tests have been authored/updated on `feat/cat02-sales-units-reorg`; the final branch CI run is still pending. Test presence is not a pass.
-
-
-### CAT-02 Sales Units filter consumer tests — 2026-12-14
-
-- `sales_units_tab_filters_test.dart`: price issue/source filters, barcode presence/source/type/dimension filters, and variant status/color/size/record/broken-reference/search filters.
-- `product_details_sales_navigation_test.dart`: active content inside the five tabs and legacy route round trips.
 - `sales_units_summary_content_test.dart`: summary cards, callbacks, and positive spacing between adjacent cards.
-- `variants_responsive_test.dart`: desktop details panel and phone/tablet editor presentation.
-- These are consumer tests, not replacements for the Core widget suites. Final CI status must be read from the latest run for the final branch SHA.
+- `sales_units_tab_widgets_test.dart`: quantity permission denial, out-of-stock filtering, read-only rendering, and quantity cards.
+- `sales_units_tab_filters_test.dart`: price issue/source filters, barcode presence/source/type/dimension filters, variant status/color/size/record/broken-reference/search filters, and active filter chips.
+- `sales_units_state_test.dart`: selection keys and selection mode survive tab changes, plus summary source availability and missing-FX-rate classification.
+- `sales_units_price_filters_test.dart`: lookup-backed color/size filters, including fail-closed behavior when a selected lookup key cannot be resolved.
+- `sales_units_quantity_filters_test.dart`: combined color/size/status/stock filtering and common/lowest-first sorting.
+- `sales_units_barcode_filters_test.dart`: shared filters and common/missing-first sort priority.
+- `quantity_matrix_view_test.dart`: color-size quantity matrix rendering and read-only cells.
+- `product_barcodes_section_test.dart`: product-wide internal generation skips variants with an existing primary barcode; promotion keeps a single primary.
+- `variants_responsive_test.dart`: variant editor at phone/tablet/desktop widths, RTL/LTR, light/dark, desktop AppDetailsPanel, and tablet sheet behavior.
+- `variants_section_cubit_test.dart`: editor snapshot restore without discarding changes made before the editor opened.
+- **Not yet covered by focused feature tests:** all split-button menu callbacks under each permission combination, impact-preview content for bulk deactivate/price/barcode generation, selection interaction in all four tab widgets (controller persistence is covered), spacing probes for every modified Column/Row/Wrap, and full print/scan integration.
+- **Run status:** test files are authored on `feat/cat02-sales-units-reorg`; their final status must be taken from CI on the latest branch SHA. CI #9641 passed only the earlier barcode line-limit repair commit `a203186417d8396c00d6676a50b7f58d713e415f`, not the complete feature set.
