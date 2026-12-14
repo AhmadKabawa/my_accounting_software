@@ -93,6 +93,7 @@ class ProductPricingRulesSection extends StatelessWidget {
   String _scope(BuildContext context, String value) => switch (value) {
     'product' => ProductPricingKeys.scopeProduct.tr(context: context),
     'category' => ProductPricingKeys.scopeCategory.tr(context: context),
+    'tag' => ProductPricingKeys.scopeTag.tr(context: context),
     'brand' => ProductPricingKeys.scopeBrand.tr(context: context),
     'product_type' => ProductPricingKeys.scopeProductType.tr(context: context),
     _ => ProductPricingKeys.scopeGlobal.tr(context: context),

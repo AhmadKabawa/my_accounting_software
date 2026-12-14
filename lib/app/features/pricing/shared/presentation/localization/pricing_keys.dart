@@ -80,7 +80,7 @@ enum PricingKeys implements AppKey {
   priceRules(ar: 'قواعد التسعير', en: 'Price rules'),
   entityName(ar: 'الاسم', en: 'Name'),
   notAvailable(ar: 'غير متاح', en: 'Not available'),
-  scopePriorityWarning(ar: 'رقم الأولوية الأصغر يفوز قبل أولوية النطاق. عند التساوي يتقدم المنتج ثم التصنيف ثم الماركة ثم نوع المنتج ثم المعرّف؛ ربط القاعدة بقائمة لا يمنحها أفضلية.', en: 'Smaller priority numbers win before scope specificity. On a tie: product, category, brand, product type, then ID. A linked price list adds no precedence.'),
+  scopePriorityWarning(ar: 'القواعد القسرية تسبق غيرها حسب الأولوية ثم المعرّف. أما القواعد العادية فيتقدم النطاق الأكثر تخصيصاً (منتج، تصنيف، وسم، ماركة، نوع منتج)، ثم الأولوية الأصغر، ثم المعرّف. ربط القاعدة بقائمة لا يمنحها أفضلية.', en: 'Forced rules rank first by priority then ID. Ordinary rules rank by scope specificity (product, category, tag, brand, product type), then smaller priority, then ID. A linked price list adds no precedence.'),
   missingCostBehavior(ar: 'إذا اختيرت هذه القاعدة ولم تتوفر تكلفتها، فلن ينتقل النظام إلى قاعدة أخرى ولن يعرض سعراً.', en: 'If this rule is selected but its cost is unavailable, the resolver will not try another rule or return a price.'),
   roundingMethodGap(ar: 'ملاحظة: إعداد rounding_method غير مطبّق حالياً؛ المعاينة تعتمد مقدار التقريب أو عدد المنازل العشرية فقط.', en: 'Gap: rounding_method is not applied yet; the preview uses only rounding_increment or decimal_places.'),
   code(ar: 'الرمز', en: 'Code'),

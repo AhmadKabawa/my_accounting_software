@@ -82,6 +82,14 @@ void main() {
     expect(rule.isWinning, isTrue);
     expect(rule.scopeType, 'product');
     expect(rule.priority, 2);
+
+    final tagged = ProductApplicableRuleModel({
+      'rule_id': 9, 'rule_name': 'Tagged rule', 'rule_method': 'markup',
+      'rule_percentage': '12', 'priority': 3, 'rank': 2,
+      'is_winning': false, 'scope_type': 'tag', 'rule_cost_basis': 'average',
+    }).toEntity();
+    expect(tagged.scopeType, 'tag');
+    expect(tagged.isWinning, isFalse);
   });
 
   test('maps bulk mutation result and clear result shape', () {
