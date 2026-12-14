@@ -8,6 +8,8 @@ begin;
 do $setup$
 declare
   v_actor uuid;
+  v_role_id bigint;
+  v_alert_product_id bigint;
 begin
   select u.id into v_actor
     from public.users u
@@ -30,14 +32,39 @@ begin
    limit 1;
 
   if v_actor is null then
-    raise exception 'PR11 test requires an active principal with pricing.manage and costs.view';
+    raise exception 'PR11 test requires an active seed principal with pricing.manage and costs.view';
   end if;
 
   perform set_config('request.jwt.claim.sub', v_actor::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
 
-  if not erp.has_permission('pricing.manage') or not erp.has_permission('costs.view') then
-    raise exception 'Selected PR11 test principal does not have the expected permissions';
+  -- Capture an existing cost-bearing alert before downgrading the seed user.
+  select a.product_id into v_alert_product_id
+    from public.get_price_alerts(2) a
+   where a.cost_base is not null and a.margin_percent is not null
+   limit 1;
+  if v_alert_product_id is null then
+    raise exception 'PR11 test requires one existing cost-bearing alert on price list 2';
+  end if;
+  perform set_config('pr11.test_alert_product_id', v_alert_product_id::text, true);
+
+  -- Replace SUPER_ADMIN with a transaction-local least-privilege role so the
+  -- actual cost/margin redaction branch is exercised, not merely inspected.
+  delete from public.user_roles where user_id = v_actor;
+  insert into public.roles(code, name, is_system_role, is_active)
+    values ('PR11_TEST_PRICING_' || txid_current()::text, 'PR11 pricing acceptance role', false, true)
+    returning id into v_role_id;
+  insert into public.role_permissions(role_id, permission_id)
+    select v_role_id, p.id
+      from public.permissions p
+     where p.code in ('pricing.manage', 'masterdata.manage');
+  insert into public.user_roles(user_id, role_id) values (v_actor, v_role_id);
+
+  if not erp.has_permission('pricing.manage')
+     or not erp.has_permission('masterdata.manage')
+     or erp.has_permission('costs.view')
+     or erp.is_super_admin() then
+    raise exception 'Failed to establish the least-privilege PR11 test principal';
   end if;
 end
 $setup$;
@@ -417,6 +444,25 @@ begin
   end;
   if not v_bad then raise exception 'Product alert RPC accepted a merged price list'; end if;
 
+  if not exists (
+    select 1
+      from public.get_price_alerts_for_product(
+        current_setting('pr11.test_alert_product_id')::bigint, 2
+      ) a
+     where a.cost_base is null and a.margin_percent is null
+  ) then
+    raise exception 'Product alert RPC did not redact cost/margin for pricing.manage without costs.view';
+  end if;
+
+  if not exists (
+    select 1
+      from public.get_price_alerts(2) a
+     where a.product_id = current_setting('pr11.test_alert_product_id')::bigint
+       and a.cost_base is null and a.margin_percent is null
+  ) then
+    raise exception 'Legacy alert RPC did not preserve cost/margin redaction';
+  end if;
+
   v_definition := pg_get_functiondef('erp.price_alerts(bigint,bigint)'::regprocedure);
   if position('v_cost_ok' in v_definition) = 0
      or position('cost_base' in v_definition) = 0
@@ -425,6 +471,27 @@ begin
   end if;
 end
 $product_alerts$;
+
+-- RPC execution is limited to authenticated/service roles; internal helpers
+-- are not callable directly by the authenticated client.
+do $function_acl$
+begin
+  if has_function_privilege('anon', 'public.get_product_rule_assignments(bigint)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.get_target_rules(text,bigint)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.get_price_alerts_for_product(bigint,bigint)', 'EXECUTE') then
+    raise exception 'A PR11 public RPC is executable by anon';
+  end if;
+  if has_function_privilege('authenticated', 'erp.product_matching_targets(bigint)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'erp.price_alerts(bigint,bigint)', 'EXECUTE') then
+    raise exception 'An internal PR11 helper is directly executable by authenticated';
+  end if;
+  if not has_function_privilege('authenticated', 'public.get_product_rule_assignments(bigint)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.get_target_rules(text,bigint)', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.get_price_alerts_for_product(bigint,bigint)', 'EXECUTE') then
+    raise exception 'An authenticated PR11 RPC lost its execute grant';
+  end if;
+end
+$function_acl$;
 
 -- Permission failures stay ERP16; invalid target kinds stay ERP22.
 do $permission_errors$
