@@ -34,6 +34,8 @@ abstract interface class PricingRemoteDataSource {
   Future<ApiResult<PricingRule>> savePricingRule(PricingRule rule);
   Future<ApiResult<PricingRule>> setPricingRuleStatus(int id, String status);
   Future<ApiResult<bool>> deletePricingRule(int id);
+  Future<ApiResult<Unit>> addRuleTarget(int ruleId, String targetType, int targetId);
+  Future<ApiResult<Unit>> removeRuleTarget(int ruleId, String targetType, int targetId);
   Future<ApiResult<List<PricingRulePriceList>>> getActivePricingRuleLists();
 }
 
@@ -229,6 +231,20 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
       ApiFailure(:final exception) => ApiFailure(exception),
     };
   }
+
+  @override
+  Future<ApiResult<Unit>> addRuleTarget(int ruleId, String targetType, int targetId) => _api.post(
+    PricingEndpoints.addRuleTarget,
+    data: {'p_rule_id': ruleId, 'p_target_type': targetType, 'p_target_id': targetId},
+    fromJson: (_) => unit,
+  );
+
+  @override
+  Future<ApiResult<Unit>> removeRuleTarget(int ruleId, String targetType, int targetId) => _api.post(
+    PricingEndpoints.removeRuleTarget,
+    data: {'p_rule_id': ruleId, 'p_target_type': targetType, 'p_target_id': targetId},
+    fromJson: (_) => unit,
+  );
 
   @override
   Future<ApiResult<List<PricingRulePriceList>>> getActivePricingRuleLists() async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_rule_target_actions.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/navigation/product_price_rule_editor.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -12,6 +13,76 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_pricing_lookup.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/formatters/product_pricing_formatters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_message/message_view_widgets.dart';
+
+
+class _DirectProductTargetButton extends StatefulWidget {
+  const _DirectProductTargetButton({required this.ruleId, required this.productId, required this.hasDirectTarget, required this.onChanged});
+  final int ruleId, productId;
+  final bool hasDirectTarget;
+  final Future<void> Function() onChanged;
+  @override
+  State<_DirectProductTargetButton> createState() => _DirectProductTargetButtonState();
+}
+
+class _DirectProductTargetButtonState extends State<_DirectProductTargetButton> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final actions = sl<PricingRuleTargetActions>();
+      if (widget.hasDirectTarget) {
+        final check = await actions.canRemoveProductTarget(widget.ruleId, widget.productId);
+        if (!mounted) return;
+        final allowed = check.fold<bool>((failure) {
+          _showFailure(failure.messageKey.tr(context: context));
+          return false;
+        }, (value) => value);
+        if (!allowed) {
+          if (check.isRight()) {
+            _showFailure(ProductPricingKeys.directTargetLastBlocked.tr(context: context));
+          }
+          return;
+        }
+        final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+          content: Text(ProductPricingKeys.directTargetConfirm.tr(context: dialogContext)),
+          actions: [
+            AppButton(ProductPricingKeys.cancel, variant: AppButtonVariant.secondary,
+              onPressed: () => Navigator.of(dialogContext).pop(false)),
+            AppButton(ProductPricingKeys.directTargetRemove, variant: AppButtonVariant.danger,
+              onPressed: () => Navigator.of(dialogContext).pop(true)),
+          ],
+        ));
+        if (confirmed != true || !mounted) return;
+      }
+      final result = widget.hasDirectTarget
+          ? await actions.removeRuleTarget(widget.ruleId, 'product', widget.productId)
+          : await actions.addRuleTarget(widget.ruleId, 'product', widget.productId);
+      if (!mounted) return;
+      await result.fold<Future<void>>(
+        (failure) async => _showFailure(failure.messageKey.tr(context: context)),
+        (_) async => widget.onChanged(),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showFailure(String message) => MessageViewWidgets.showMessage(
+    context,
+    message: message,
+    type: MessageType.error,
+  );
+
+  @override
+  Widget build(BuildContext context) => AppButton(
+    widget.hasDirectTarget ? ProductPricingKeys.directTargetRemove : ProductPricingKeys.directTargetAdd,
+    variant: AppButtonVariant.secondary,
+    onPressed: _busy ? null : _run,
+  );
+}
 
 class ProductPricingRulesSection extends StatelessWidget {
   const ProductPricingRulesSection({
@@ -36,6 +107,8 @@ class ProductPricingRulesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppText(ProductPricingKeys.applicableRules, type: AppTextType.titleMedium),
+        if (state.ruleAssignmentsUnavailable)
+          const AppText(ProductPricingKeys.ruleAssignmentsUnavailable, type: AppTextType.bodySmall),
         if (state.applicableRules.isEmpty && !state.applicableRulesUnavailable)
           const AppText(ProductPricingKeys.emptyRules, type: AppTextType.bodySmall),
         for (final rule in state.applicableRules)
@@ -65,8 +138,16 @@ class ProductPricingRulesSection extends StatelessWidget {
                   context: context,
                   namedArgs: {'priority': '\u2066${rule.priority}\u2069'},
                 )),
-                if (state.ruleAssignments.any((item) => item.ruleId == rule.ruleId))
+                if (state.ruleAssignments.any((item) => item.ruleId == rule.ruleId)) ...[
                   ..._assignmentDetails(context, state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId)),
+                  if (canManage && !state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId).isSystem)
+                    _DirectProductTargetButton(
+                      ruleId: rule.ruleId,
+                      productId: productId,
+                      hasDirectTarget: state.ruleAssignments.firstWhere((item) => item.ruleId == rule.ruleId).hasDirectTarget,
+                      onChanged: () => cubit.reloadAndCheckRule(rule.ruleId),
+                    ),
+                ],
               ],
             ),
           ),

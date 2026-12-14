@@ -207,6 +207,7 @@ const appDestinations = [
       children: [
         NavBarChild(group: PricingKeys.title, label: PricingKeys.titleLists, icon: AppIcons.cash, path: '/pricing/price-lists'),
         NavBarChild(group: PricingKeys.title, label: PricingKeys.titleRules, icon: AppIcons.trendUp, path: '/pricing/price-rules'),
+        NavBarChild(group: PricingKeys.title, label: PricingKeys.titleAlerts, icon: AppIcons.warning, path: '/pricing/alerts'),
       ],
     ),
     branchIndex: 3,

@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_ui_status.dart';
 
 class ProductVariantPricingModel {
   const ProductVariantPricingModel(this.json);
@@ -58,12 +59,7 @@ class ProductRulePricingModel {
     ruleCostBasis: _optional(json['rule_cost_basis']),
     baseCost: _optional(json['base_cost']),
     rulePrice: _optional(json['rule_price']),
-    status: switch ((json['rule_status'] ?? 'NO_RULE').toString().toUpperCase()) {
-      'OK' => ProductRulePriceStatus.ok,
-      'NO_COST' => ProductRulePriceStatus.noCost,
-      'NO_RATE' => ProductRulePriceStatus.noRate,
-      _ => ProductRulePriceStatus.noRule,
-    },
+    status: PricingUiStatus.fromServer(json['rule_status']),
   );
 }
 
@@ -98,6 +94,7 @@ class ProductRuleAssignmentModel {
     return ProductRuleAssignment(
       ruleId: int.parse(json['rule_id'].toString()),
       hasDirectTarget: json['has_direct_target'] as bool? ?? false,
+      isSystem: json['is_system'] as bool? ?? false,
       matchedVia: matchedVia,
       priceListIds: ids('price_list_ids'),
       winningPriceListIds: ids('winning_price_list_ids'),

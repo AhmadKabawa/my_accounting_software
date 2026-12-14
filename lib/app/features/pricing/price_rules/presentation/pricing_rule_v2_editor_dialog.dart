@@ -9,6 +9,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_switch/app
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_target_guard.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_rule_failures.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_form_cubit.dart';
@@ -40,7 +41,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   bool _saving = false;
   String? _serverError, _validationError;
   bool get _system => widget.rule?.isSystem ?? false;
-  bool get _readOnly => widget.readOnly;
+  bool get _readOnly => widget.readOnly || _system;
   bool get _isNew => widget.rule == null;
   static const _targetTypes = ['product', 'category', 'tag', 'brand', 'product_type'];
 
@@ -137,6 +138,17 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
       if (targets.isEmpty) {
         targets.add(PricingRuleTarget(targetType: 'product', targetId: widget.lockedProductId!));
       }
+    }
+    final targetBlock = pricingRuleTargetEditBlock(
+      isSystem: _system,
+      existingTargets: widget.rule?.targets.length ?? 0,
+      remainingTargets: targets.length,
+    );
+    if (targetBlock == PricingRuleTargetEditBlock.systemRule) {
+      setState(() => _validationError = PricingKeys.ruleSystemReadOnly.tr(context: context)); return;
+    }
+    if (targetBlock == PricingRuleTargetEditBlock.lastTarget) {
+      setState(() => _validationError = PricingKeys.ruleLastTargetBlocked.tr(context: context)); return;
     }
     if (!_system && _status == 'active' && (targets.isEmpty || !lines.any((line) => line.isActive))) {
       setState(() => _validationError = PricingKeys.ruleValidationActive.tr(context: context)); return;

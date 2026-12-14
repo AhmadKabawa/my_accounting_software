@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/contracts/pricing/pricing_rule_target_actions.dart';
 import 'package:accounting_software/app/core/presentation/navigation/product_price_rule_editor.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/product_price_rule_editor_impl.dart';
 import 'package:accounting_software/app/core/network/api_client_interface.dart';
@@ -13,6 +14,7 @@ void initPricingDI() {
   sl.registerLazySingleton<ProductPriceRuleEditor>(ProductPriceRuleEditorImpl.new);
   sl.registerLazySingleton<PricingRemoteDataSource>(() => PricingRemoteDataSourceImpl(sl<IApiClient>()));
   sl.registerLazySingleton<PricingRepository>(() => PricingRepositoryImpl(sl<PricingRemoteDataSource>()));
+  sl.registerLazySingleton<PricingRuleTargetActions>(() => sl<PricingRepository>());
   sl.registerFactory(() => PriceListListCubit(repository: sl<PricingRepository>(), flashMessages: sl()));
   sl.registerFactory(() => PriceListFormCubit(sl<PricingRepository>()));
   sl.registerFactory(() => PriceRuleListCubit(repository: sl<PricingRepository>(), flashMessages: sl()));

@@ -30,6 +30,9 @@ class ProductPricingRuleCell {
     if (rule.status == ProductRulePriceStatus.noRate) {
       return const AppText(ProductPricingKeys.rulePriceNoRate);
     }
+    if (rule.status == ProductRulePriceStatus.unknown) {
+      return const AppText(ProductPricingKeys.rulePriceUnknown);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

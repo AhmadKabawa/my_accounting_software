@@ -256,6 +256,34 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   });
 
   @override
+  Future<Either<Failure, bool>> canRemoveProductTarget(int ruleId, int productId) async {
+    final result = await getPricingRule(ruleId);
+    return result.map((rule) =>
+      !rule.isSystem &&
+      rule.targets.length > 1 &&
+      rule.targets.any((target) => target.targetType == 'product' && target.targetId == productId),
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> addRuleTarget(int ruleId, String targetType, int targetId) => execute(() async {
+    final result = await _remote.addRuleTarget(ruleId, targetType, targetId);
+    return switch (result) {
+      ApiSuccess() => const Right(unit),
+      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+    };
+  });
+
+  @override
+  Future<Either<Failure, Unit>> removeRuleTarget(int ruleId, String targetType, int targetId) => execute(() async {
+    final result = await _remote.removeRuleTarget(ruleId, targetType, targetId);
+    return switch (result) {
+      ApiSuccess() => const Right(unit),
+      ApiFailure(:final exception) => Left(_pricingRuleFailure(exception)),
+    };
+  });
+
+  @override
   Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists() => execute(() async {
     final result = await _remote.getActivePricingRuleLists();
     return switch (result) {
