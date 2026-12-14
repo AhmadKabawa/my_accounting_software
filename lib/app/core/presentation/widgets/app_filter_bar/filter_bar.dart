@@ -83,6 +83,8 @@ class FilterBar extends StatefulWidget {
     this.onSortsChanged,
     this.maxSorts = 0,
     this.searchSuffix,
+    this.filtersExpanded,
+    this.onFiltersExpandedChanged,
     this.resultCount,
   });
 
@@ -115,6 +117,8 @@ class FilterBar extends StatefulWidget {
 
   /// Placed right after the search field (e.g. a refresh button).
   final Widget? searchSuffix;
+  final bool? filtersExpanded;
+  final ValueChanged<bool>? onFiltersExpandedChanged;
   final int? resultCount;
 
   @override
@@ -126,6 +130,15 @@ class _FilterBarState extends State<FilterBar> {
   late final TextEditingController _ownedController;
   late final ValueNotifier<List<FilterBarSort>> _sortsNotifier;
   bool _showEditor = false;
+
+  bool get _isEditorOpen => widget.filtersExpanded ?? _showEditor;
+
+  void _setEditorOpen(bool value) {
+    if (widget.filtersExpanded == null) {
+      setState(() => _showEditor = value);
+    }
+    widget.onFiltersExpandedChanged?.call(value);
+  }
 
   TextEditingController get _controller =>
       widget.searchController ?? _ownedController;
@@ -204,10 +217,11 @@ class _FilterBarState extends State<FilterBar> {
   Future<void> _openFilters({required bool compact}) async {
     if (!_hasFilterEditor) return;
     if (!compact) {
-      setState(() => _showEditor = !_showEditor);
+      _setEditorOpen(!_isEditorOpen);
       return;
     }
     final builder = widget.filterPanelBuilder;
+    _setEditorOpen(true);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -245,6 +259,7 @@ class _FilterBarState extends State<FilterBar> {
         ),
       ),
     );
+    _setEditorOpen(false);
   }
 
   Future<void> _openSort() async {
@@ -375,12 +390,12 @@ class _FilterBarState extends State<FilterBar> {
             _mobileToolbar(context, compact: true)
           else
             _wideToolbar(context, style, width),
-          if (!compact && _showEditor && _hasFilterEditor) ...[
+          if (!compact && _isEditorOpen && _hasFilterEditor) ...[
             context.ui.spacing.gap(AppSpacing.sm),
             if (widget.filterPanelBuilder != null)
               widget.filterPanelBuilder!(context, () {
                 _apply();
-                setState(() => _showEditor = false);
+                _setEditorOpen(false);
               })
             else
               _controlsRow(context, style),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/filters/sales_units_barcode_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
@@ -93,6 +94,40 @@ void main() {
         ),
         isEmpty,
       );
+    });
+
+    test('applies shared color and size labels to pricing rows', () {
+      const rows = [
+        ProductVariantPricing(
+          variantId: 10,
+          sku: 'RED-S',
+          colorName: 'Red',
+          sizeName: 'S',
+          isActive: true,
+          quantityOnHand: '1',
+          hasFuturePrice: false,
+          priceSource: 'MANUAL',
+        ),
+        ProductVariantPricing(
+          variantId: 11,
+          sku: 'BLUE-M',
+          colorName: 'Blue',
+          sizeName: 'M',
+          isActive: true,
+          quantityOnHand: '1',
+          hasFuturePrice: false,
+          priceSource: 'MANUAL',
+        ),
+      ];
+      final filtered = SalesUnitsPriceFilters.applyRows(
+        rows,
+        query: const SalesUnitsQuery(
+          colorName: 'Red',
+          sizeName: 'S',
+        ),
+        canViewCosts: false,
+      );
+      expect(filtered.map((row) => row.variantId), [10]);
     });
 
     test('hides cost-based filters without costs.view', () {
@@ -260,6 +295,17 @@ void main() {
         ),
       ],
     );
+
+    test('sorts drafts before saved variants when requested', () {
+      final rows = SalesUnitsVariantFilters.applyRows(
+        state.rows,
+        state,
+        const SalesUnitsQuery(
+          sorts: [FilterBarSort(SalesUnitsSortKeys.draftsFirst, true)],
+        ),
+      );
+      expect(rows.first.sku, 'SKU-DRAFT');
+    });
 
     test('applies status, color, size, record, search and broken-reference filters', () {
       expect(

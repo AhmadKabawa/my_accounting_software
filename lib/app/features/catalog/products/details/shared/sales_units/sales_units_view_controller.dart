@@ -30,6 +30,11 @@ class SalesUnitsViewController extends ChangeNotifier {
   bool _disposed = false;
   SalesUnitsViewState get state => _state;
 
+  /// Rebuilds consumers after shared read-only sources finish loading.
+  void refresh() {
+    if (!_disposed) notifyListeners();
+  }
+
   void syncFromTab(
     SalesUnitsTab nextTab, {
     required bool canViewCosts,
@@ -66,18 +71,23 @@ class SalesUnitsViewController extends ChangeNotifier {
   void setSearch(String value) =>
       _update(_state.copyWith(query: _state.query.copyWith(search: value)));
 
-  void setColorFilter(String? colorKey) => _update(
+  void setColorFilter(String? colorKey, {String? colorName}) => _update(
     _state.copyWith(
       query: _state.query.copyWith(
         colorKey: colorKey,
+        colorName: colorName,
         clearColor: colorKey == null,
       ),
     ),
   );
 
-  void setSizeFilter(int? sizeId) => _update(
+  void setSizeFilter(int? sizeId, {String? sizeName}) => _update(
     _state.copyWith(
-      query: _state.query.copyWith(sizeId: sizeId, clearSize: sizeId == null),
+      query: _state.query.copyWith(
+        sizeId: sizeId,
+        sizeName: sizeName,
+        clearSize: sizeId == null,
+      ),
     ),
   );
 

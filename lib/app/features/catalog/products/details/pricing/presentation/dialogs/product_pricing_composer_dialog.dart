@@ -10,13 +10,22 @@ import 'package:accounting_software/app/core/presentation/widgets/app_text_field
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 
-Future<void> showProductPricingComposer(BuildContext context) {
+Future<void> showProductPricingComposer(
+  BuildContext context, {
+  Set<int>? variantIds,
+}) async {
   final cubit = context.read<ProductPricingCubit>();
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => BlocProvider.value(value: cubit, child: const _Composer()),
-  );
+  final previousSelection = cubit.state.selectedVariantIds;
+  if (variantIds != null) cubit.setSelectedVariantIds(variantIds);
+  try {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => BlocProvider.value(value: cubit, child: const _Composer()),
+    );
+  } finally {
+    if (variantIds != null) cubit.setSelectedVariantIds(previousSelection);
+  }
 }
 
 /// Creates prices: pick the list, then the variants, then the amount.

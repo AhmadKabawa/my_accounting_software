@@ -6,10 +6,84 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     VariantsSectionState state,
     List<VariantDraft> rows,
     bool canManage,
-  ) => AppDataView<VariantDraft>(
+  ) {
+    final selectionController = widget.scope.salesUnitsViewController;
+    final selectedKeys =
+        selectionController?.state.selectedRowKeys ?? const <String>{};
+    final visibleKeys = rows.map((row) => row.key).toSet();
+    final selectedVisible = selectedKeys.intersection(visibleKeys);
+    final selectedPersisted = rows
+        .where((row) => selectedKeys.contains(row.key) && row.id != null)
+        .toList(growable: false);
+    final activeIds = selectedPersisted
+        .where((row) => row.isActive)
+        .map((row) => row.id!)
+        .toSet();
+    final inactiveIds = selectedPersisted
+        .where((row) => !row.isActive)
+        .map((row) => row.id!)
+        .toSet();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (selectionController?.state.selectionMode == true &&
+            selectedKeys.isNotEmpty)
+          BulkActionBar(
+            selectedCount: selectedKeys.length,
+            hiddenSelectedCount: selectedKeys.difference(visibleKeys).length,
+            pageSelectionState: selectedVisible.isEmpty
+                ? PageSelectionState.none
+                : selectedVisible.length == visibleKeys.length
+                ? PageSelectionState.all
+                : PageSelectionState.partial,
+            onSelectPage: (select) => selectionController!.setSelectedRowKeys(
+              select
+                  ? {...selectedKeys, ...visibleKeys}
+                  : selectedKeys.difference(visibleKeys),
+            ),
+            onClear: selectionController!.clearSelection,
+            actions: [
+              if (activeIds.isNotEmpty)
+                BulkAction(
+                  labelKey: ProductVariantsKeys.removeVariant,
+                  icon: AppIcons.block,
+                  permission: const Permission('catalog.manage'),
+                  destructive: true,
+                  confirm: (context, count) => showConfirmDialog(
+                    context,
+                    titleKey: ProductVariantsKeys.bulkDeactivateTitle,
+                    messageKey: ProductVariantsKeys.bulkDeactivateMessage,
+                    messageArgs: {'count': activeIds.length.toString()},
+                    severity: ConfirmDialogSeverity.warning,
+                    confirmLabelKey: ProductVariantsKeys.removeVariant,
+                  ),
+                  onRun: () async {
+                    widget.cubit.setActiveVariants(activeIds, false);
+                    selectionController.clearSelection();
+                  },
+                ),
+              if (inactiveIds.isNotEmpty)
+                BulkAction(
+                  labelKey: ProductVariantsKeys.activateVariant,
+                  icon: AppIcons.check,
+                  permission: const Permission('catalog.manage'),
+                  onRun: () async {
+                    widget.cubit.setActiveVariants(inactiveIds, true);
+                    selectionController.clearSelection();
+                  },
+                ),
+            ],
+          ),
+        AppDataView<VariantDraft>(
               mode: AppViewMode.table,
               rows: rows,
               rowId: (row) => row.key,
+              selectedIds: selectedKeys.cast<Object>().toSet(),
+              onSelectionChanged:
+                  selectionController?.state.selectionMode == true
+                      ? (ids) =>
+                          selectionController!.setSelectedRowKeys(ids.cast<String>())
+                      : null,
               columns: [
                 DataTableColumn<VariantDraft>(
                   labelKey: ProductVariantsKeys.variantName,
@@ -154,5 +228,8 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 descriptionKey: ProductVariantsKeys.variantsDescription,
                 compact: true,
               ),
-            );
+            ),
+      ],
+    );
+  }
 }

@@ -6,18 +6,31 @@ import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_filters.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_support.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
-import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_barcode_actions.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/domain/variants_repository.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/localization/variants_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_variant_quick_add_dialog.dart';
+
+part 'product_sales_units_toolbar_actions.part.dart';
 
 class ProductSalesUnitsToolbar extends StatefulWidget {
   const ProductSalesUnitsToolbar({super.key, required this.scope});
@@ -32,6 +45,9 @@ class ProductSalesUnitsToolbar extends StatefulWidget {
 class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   late final TextEditingController _search;
   VariantsSectionCubit? _variants;
+  ProductDetailsBarcodeManager? _barcodes;
+  bool _barcodeLoadStarted = false;
+  int? _requestedInternalCount;
 
   @override
   void initState() {
@@ -45,19 +61,33 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final productId = widget.scope.productId;
-    if (productId == null || !widget.scope.canManage || _variants != null) {
-      return;
+    if (productId != null && widget.scope.canManage && _variants == null) {
+      _variants = widget.scope.ensure(ProductSectionKey.variants, () {
+        final cubit = VariantsSectionCubit(
+          productId: productId,
+          repository: sl<VariantsRepository>(),
+          scope: widget.scope,
+          previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+        );
+        unawaited(cubit.load());
+        return cubit;
+      }) as VariantsSectionCubit;
     }
-    _variants = widget.scope.ensure(ProductSectionKey.variants, () {
-      final cubit = VariantsSectionCubit(
-        productId: productId,
-        repository: sl<VariantsRepository>(),
-        scope: widget.scope,
-        previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+    final controller = widget.scope.salesUnitsViewController;
+    if (productId != null &&
+        widget.scope.canManage &&
+        controller != null &&
+        !_barcodeLoadStarted) {
+      this._ensureBarcodeManager(
+        widget.scope,
+        () {
+          if (!mounted) return;
+          setState(() {});
+          controller.refresh();
+        },
+        () => mounted,
       );
-      unawaited(cubit.load());
-      return cubit;
-    }) as VariantsSectionCubit;
+    }
   }
 
   @override
@@ -110,7 +140,7 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       SalesUnitsTab.quantity => [
         AppViewMode.table,
         AppViewMode.cards,
-        if (matrixAvailable) AppViewMode.grid,
+        AppViewMode.grid,
       ],
       _ => const <AppViewMode>[],
     };
@@ -136,11 +166,52 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
               onChanged: controller.setViewMode,
             )
           : null,
+      trailing: this._trailing(
+        context,
+        widget.scope,
+        controller,
+        variants,
+        canViewCosts,
+        () {
+          if (mounted) setState(() {});
+        },
+        (count) {
+          if (mounted) setState(() => _requestedInternalCount = count);
+        },
+        () => mounted,
+      ),
+      searchSuffix: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppButton(
+            viewState.selectionMode
+                ? SalesUnitsKeys.finishSelection
+                : SalesUnitsKeys.selectRows,
+            size: AppButtonSize.small,
+            variant: AppButtonVariant.outlined,
+            onPressed: controller.toggleSelectionMode,
+          ),
+          if (viewState.selectionMode &&
+              viewState.selectedRowKeys.isNotEmpty) ...[
+            SizedBox(width: context.ui.spacing.xs),
+            AppText.raw(
+              SalesUnitsKeys.selectedRows.tr(
+                context: context,
+                namedArgs: {
+                  'count': viewState.selectedRowKeys.length.toString(),
+                },
+              ),
+              type: AppTextType.labelMedium,
+            ),
+          ],
+        ],
+      ),
       filterControls: [
         ProductSalesUnitsToolbarFilters.build(context, controller, variants, canViewCosts),
       ],
     );
   }
+
 
 
 }

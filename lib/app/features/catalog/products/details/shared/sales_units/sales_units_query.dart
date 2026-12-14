@@ -29,7 +29,9 @@ class SalesUnitsQuery extends Equatable {
   const SalesUnitsQuery({
     this.search = '',
     this.colorKey,
+    this.colorName,
     this.sizeId,
+    this.sizeName,
     this.status = SalesUnitsStatusFilter.all,
     this.variantRecord = SalesUnitsVariantRecordFilter.all,
     this.brokenReferenceOnly = false,
@@ -45,7 +47,9 @@ class SalesUnitsQuery extends Equatable {
 
   final String search;
   final String? colorKey;
+  final String? colorName;
   final int? sizeId;
+  final String? sizeName;
   final SalesUnitsStatusFilter status;
 
   final SalesUnitsVariantRecordFilter variantRecord;
@@ -72,8 +76,10 @@ class SalesUnitsQuery extends Equatable {
   SalesUnitsQuery copyWith({
     String? search,
     String? colorKey,
+    String? colorName,
     bool clearColor = false,
     int? sizeId,
+    String? sizeName,
     bool clearSize = false,
     SalesUnitsStatusFilter? status,
     SalesUnitsVariantRecordFilter? variantRecord,
@@ -91,7 +97,9 @@ class SalesUnitsQuery extends Equatable {
   }) => SalesUnitsQuery(
     search: search ?? this.search,
     colorKey: clearColor ? null : colorKey ?? this.colorKey,
+    colorName: clearColor ? null : colorName ?? this.colorName,
     sizeId: clearSize ? null : sizeId ?? this.sizeId,
+    sizeName: clearSize ? null : sizeName ?? this.sizeName,
     status: status ?? this.status,
     variantRecord: variantRecord ?? this.variantRecord,
     brokenReferenceOnly: brokenReferenceOnly ?? this.brokenReferenceOnly,
@@ -111,7 +119,9 @@ class SalesUnitsQuery extends Equatable {
   List<Object?> get props => [
     search,
     colorKey,
+    colorName,
     sizeId,
+    sizeName,
     status,
     variantRecord,
     brokenReferenceOnly,

@@ -47,7 +47,7 @@ class ReviewEvaluator {
                   : facts.activeVariantsWithoutBarcode == 0
                       ? ReviewItemState.complete
                       : ReviewItemState.optionalMissing,
-          target: const ProductDetailsLocation(tab: ProductDetailsTab.details, section: ProductDetailsSection.barcodes, anchor: 'block-03-2'),
+          target: const ProductDetailsLocation(tab: ProductDetailsTab.details, section: ProductDetailsSection.barcodes, subTab: 'missingBarcode', anchor: 'block-03-2'),
         ),
       ]),
       _step('images_additions', [
@@ -55,7 +55,7 @@ class ReviewEvaluator {
         ReviewItem(
           code: 'variants_without_price',
           count: facts.activeVariantsWithoutPrice,
-          target: const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+          target: const ProductDetailsLocation(tab: ProductDetailsTab.pricing, subTab: 'missingPrice', anchor: 'block-04-9'),
           state: noVariants
               ? ReviewItemState.notApplicable
               : facts.activeVariantsWithoutPrice == null

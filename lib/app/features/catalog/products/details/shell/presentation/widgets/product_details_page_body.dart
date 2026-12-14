@@ -57,7 +57,10 @@ class ProductDetailsPageBody extends StatelessWidget {
   static Widget buildSalesUnitsTabs({
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
+    required bool variantsDirty,
+    required Widget saveStatus,
     required Widget toolbar,
+    required Widget draftNotice,
     required Widget summaryContent,
     required Widget variantsContent,
     required Widget priceContent,
@@ -81,19 +84,24 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
             },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                toolbar,
-                SizedBox(height: context.ui.spacing.md),
-                switch (tab) {
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  saveStatus,
+                  SizedBox(height: context.ui.spacing.sm),
+                  toolbar,
+                  draftNotice,
+                  SizedBox(height: context.ui.spacing.md),
+                  switch (tab) {
                   SalesUnitsTab.summary => summaryContent,
                   SalesUnitsTab.variants => variantsContent,
                   SalesUnitsTab.price => priceContent,
                   SalesUnitsTab.barcode => barcodeContent,
-                  SalesUnitsTab.quantity => quantityContent,
-                },
-              ],
+                    SalesUnitsTab.quantity => quantityContent,
+                  },
+                ],
+              ),
             ),
           ),
       ],
@@ -102,6 +110,12 @@ class ProductDetailsPageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    scope.syncSalesUnitsLocation(location);
+    void handleNavigate(ProductDetailsLocation next) {
+      scope.syncSalesUnitsLocation(next);
+      onNavigate(next);
+    }
+
     return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
       bloc: coordinator,
       builder: (context, _) => previewScopeBuilder(
@@ -146,11 +160,14 @@ class ProductDetailsPageBody extends StatelessWidget {
                 highlightedAnchor: location.anchor,
               );
 
-              return ProductSalesUnitsBodyLayout(
+              Widget buildLayout() => ProductSalesUnitsBodyLayout(
                 tabs: buildSalesUnitsTabs(
                   selected: location,
-                  onNavigate: onNavigate,
+                  onNavigate: handleNavigate,
+                  variantsDirty: scope.unsavedVariantCount > 0,
+                  saveStatus: buildProductSalesUnitsSaveStatusBlock(coordinator),
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
+                  draftNotice: buildProductSalesUnitsDraftNoticeBlock(scope),
                   summaryContent: buildProductSalesUnitsSummaryBlock(scope),
                   variantsContent: blockListForSalesTab(
                     ProductDetailsTab.variants,
@@ -167,6 +184,13 @@ class ProductDetailsPageBody extends StatelessWidget {
                 scope: scope,
                 previewColumnBuilder: previewColumnBuilder,
               );
+              final viewController = scope.salesUnitsViewController;
+              return viewController == null
+                  ? buildLayout()
+                  : AnimatedBuilder(
+                      animation: viewController,
+                      builder: (context, _) => buildLayout(),
+                    );
             },
             blocks: blocks,
             stageBlocks: stageBlocks,
@@ -176,7 +200,7 @@ class ProductDetailsPageBody extends StatelessWidget {
               scope.registry,
             ),
             anchorKeys: anchorKeys,
-            onNavigate: onNavigate,
+            onNavigate: handleNavigate,
             locationForStage: ProductDetailsNavigationMapper.locationForStage,
             groupFor: (value) =>
                 ProductDetailsNavigationMapper.groupFor(value, stageBlocks),

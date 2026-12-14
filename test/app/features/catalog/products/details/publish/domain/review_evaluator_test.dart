@@ -61,6 +61,7 @@ void main() {
         const ProductDetailsLocation(
           tab: ProductDetailsTab.details,
           section: ProductDetailsSection.barcodes,
+          subTab: 'missingBarcode',
           anchor: 'block-03-2',
         ),
       );
@@ -72,7 +73,11 @@ void main() {
       final priceItem = result.steps[6].items.last;
       expect(
         priceItem.target,
-        const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
+        const ProductDetailsLocation(
+          tab: ProductDetailsTab.pricing,
+          subTab: 'missingPrice',
+          anchor: 'block-04-9',
+        ),
       );
       expect(result.advisoryGaps, contains('variants_without_price'));
     });

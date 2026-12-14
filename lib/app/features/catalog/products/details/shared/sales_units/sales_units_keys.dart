@@ -7,6 +7,11 @@ enum SalesUnitsKeys implements AppKey {
   tabBarcode(ar: 'الباركود', en: 'Barcode'),
   tabQuantity(ar: 'الكمية', en: 'Quantity'),
 
+  savePending(ar: 'توجد تعديلات بانتظار الحفظ العام.', en: 'Changes are waiting for the main Save action.'),
+  pendingVariantsAfterSave(ar: 'هناك {count} متغيرات مسودة ستظهر بعد الحفظ العام.', en: '{count} draft variants will appear after the main Save action.'),
+  saveSaving(ar: 'جارٍ حفظ وحدات البيع...', en: 'Saving Sales Units...'),
+  saveComplete(ar: 'كل التعديلات محفوظة.', en: 'All changes are saved.'),
+  saveFailed(ar: 'تعذر حفظ التعديلات.', en: 'Changes could not be saved.'),
   draftSaveNotice(
     ar: 'تعديلات المتغيرات والباركود تنتظر زر الحفظ العام أسفل الشاشة.',
     en: 'Variant and barcode edits wait for the main Save button below.',
@@ -41,6 +46,16 @@ enum SalesUnitsKeys implements AppKey {
   viewMatrix(ar: 'مصفوفة', en: 'Matrix'),
   viewTable(ar: 'جدول', en: 'Table'),
   viewCards(ar: 'بطاقات', en: 'Cards'),
+  selectRows(ar: 'تحديد', en: 'Select'),
+  finishSelection(ar: 'إنهاء التحديد', en: 'Finish selection'),
+  selectedRows(ar: 'محدد {count}', en: '{count} selected'),
+  menuNewVariant(ar: 'متغير جديد', en: 'New variant'),
+  menuPrice(ar: 'السعر', en: 'Price'),
+  menuFactoryBarcode(ar: 'باركود مصنع', en: 'Factory barcode'),
+  menuGenerateInternal(ar: 'توليد داخلي', en: 'Generate internal'),
+  menuMarketCost(ar: 'تكلفة السوق', en: 'Market cost'),
+  generateInternalConfirmTitle(ar: 'تأكيد توليد الباركود الداخلي', en: 'Confirm internal barcode generation'),
+  generateInternalConfirmMessage(ar: 'سيتم توليد باركود داخلي لـ {count} متغير لا يملك باركوداً أساسياً. لن يتم استبدال أي باركود أساسي موجود.', en: 'An internal barcode will be generated for {count} variants without a primary barcode. Existing primary barcodes will not be replaced.'),
 
   filterRecordState(ar: 'الحفظ', en: 'Save state'),
   recordDraft(ar: 'مسودة', en: 'Draft'),

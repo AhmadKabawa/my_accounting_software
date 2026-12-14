@@ -14,6 +14,7 @@ class ProductSalesUnitsSummaryActions {
       controller.setPriceListFilter(row.priceList.id);
       if (row.kind == PriceListUniformityKind.missing) {
         controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
+      controller.setShowFilters(true);
       } else if (row.kind == PriceListUniformityKind.noRate) {
         controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.noRate);
       }
@@ -62,7 +63,6 @@ class ProductSalesUnitsSummaryActions {
     final controller = scope.salesUnitsViewController;
     if (controller != null) {
       updateFilter(controller);
-      if (!controller.state.showFilters) controller.toggleFilters();
     }
     scope.navigateTo(ProductDetailsSalesTabsMapper.locationForTab(tab));
   }

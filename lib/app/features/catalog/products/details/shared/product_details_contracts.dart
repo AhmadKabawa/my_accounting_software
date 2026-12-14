@@ -14,6 +14,7 @@ import 'package:accounting_software/app/features/catalog/products/domain/entitie
 import 'package:accounting_software/app/features/catalog/products/domain/entities/product_definition_save_result.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/use_cases/save_product_definition_use_case.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
 class ProductDetailsBarcode {
   const ProductDetailsBarcode({
@@ -39,10 +40,18 @@ abstract interface class ProductDetailsBarcodeSource {
 }
 
 /// Shared capabilities used by the pricing board without importing sibling owners.
+abstract interface class ProductDetailsVariantNameSource implements ProductSection {
+  String? variantNameFor(int variantId);
+  int? sizeSortOrderFor(int variantId);
+  int get unsavedVariantCount;
+}
+
 abstract interface class ProductDetailsBarcodeManager implements ProductSection {
   bool get isDirty;
   Future<void> load();
   List<ProductDetailsBarcode> get activeBarcodes;
+  int get missingPrimaryCount;
+  int requestInternalForEmptyVariants();
   bool hasActivePrimary(int variantId);
   bool useInternalAsPrimary(int variantId);
 }
@@ -605,6 +614,8 @@ class ProductDetailsScope {
     required this.productId,
     required this.readOnly,
     required this.canManage,
+    this.canViewCosts = false,
+    this.canViewInventory = false,
     required this.registry,
     this.previewHub,
     this.events,
@@ -620,10 +631,14 @@ class ProductDetailsScope {
     SalesUnitsViewController? salesUnitsViewController,
   }) {
     final canManage = accessCubit.can(const Permission('catalog.manage'));
+    final canViewCosts = accessCubit.can(const Permission('costs.view'));
+    final canViewInventory = accessCubit.can(const Permission('inventory.view'));
     return ProductDetailsScope(
       productId: productId,
       readOnly: !canManage,
       canManage: canManage,
+      canViewCosts: canViewCosts,
+      canViewInventory: canViewInventory,
       registry: registry,
       previewHub: previewHub,
       events: events,
@@ -634,6 +649,8 @@ class ProductDetailsScope {
   final int? productId;
   final bool readOnly;
   final bool canManage;
+  final bool canViewCosts;
+  final bool canViewInventory;
   final ProductDraftRegistry registry;
   final ProductPreviewHub? previewHub;
   final ProductDetailsEvents? events;
@@ -673,7 +690,43 @@ class ProductDetailsScope {
   GlobalKey navigationTargetKey(String target) =>
       navigationTargets.putIfAbsent(target, GlobalKey.new);
 
-  void navigateTo(ProductDetailsLocation location) => onNavigate?.call(location);
+  void navigateTo(ProductDetailsLocation location) {
+    syncSalesUnitsLocation(location);
+    onNavigate?.call(location);
+  }
+
+  void syncSalesUnitsLocation(ProductDetailsLocation location) {
+    final tab = switch (location.tab) {
+      ProductDetailsTab.variants => switch (location.subTab) {
+          'summary' => SalesUnitsTab.summary,
+          'price' => SalesUnitsTab.price,
+          'barcode' => SalesUnitsTab.barcode,
+          'quantity' => SalesUnitsTab.quantity,
+          _ => SalesUnitsTab.variants,
+        },
+      ProductDetailsTab.pricing => SalesUnitsTab.price,
+      ProductDetailsTab.details when
+        location.section == ProductDetailsSection.barcodes =>
+          SalesUnitsTab.barcode,
+      _ => null,
+    };
+    if (tab == null) return;
+    final controller = salesUnitsViewController;
+    if (controller == null) return;
+    controller.setTab(tab, canViewCosts: canViewCosts);
+    switch (location.subTab) {
+      case 'missingPrice':
+        controller.setPriceIssueFilter(SalesUnitsPriceIssueFilter.missingPrice);
+        break;
+      case 'missingBarcode':
+        controller.setBarcodePresenceFilter(
+          SalesUnitsBarcodePresenceFilter.missingOnly,
+        );
+        break;
+      default:
+        break;
+    }
+  }
 
   ProductSection ensure(
     ProductSectionKey key,
@@ -693,6 +746,30 @@ class ProductDetailsScope {
   }
 
   Iterable<ProductSection> get loadedSections => _sections.values;
+
+  String? variantNameFor(int variantId) {
+    for (final section in loadedSections) {
+      if (section is ProductDetailsVariantNameSource) {
+        final name = section.variantNameFor(variantId);
+        if (name != null && name.isNotEmpty) return name;
+      }
+    }
+    return null;
+  }
+
+  int? sizeSortOrderFor(int variantId) {
+    for (final section in loadedSections) {
+      if (section is ProductDetailsVariantNameSource) {
+        final order = section.sizeSortOrderFor(variantId);
+        if (order != null) return order;
+      }
+    }
+    return null;
+  }
+
+  int get unsavedVariantCount => loadedSections
+      .whereType<ProductDetailsVariantNameSource>()
+      .fold(0, (total, section) => total + section.unsavedVariantCount);
 }
 
 enum ProductDetailsTab { basic, classification, colors, sizes, variants, details, pricing, review }

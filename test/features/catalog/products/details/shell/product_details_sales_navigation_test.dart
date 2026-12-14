@@ -22,8 +22,11 @@ void main() {
               selected: const ProductDetailsLocation(
                 tab: ProductDetailsTab.variants,
               ),
+              variantsDirty: false,
               onNavigate: (location) => selected = location,
-              toolbar: const SizedBox.shrink(),
+              saveStatus: const SizedBox.shrink(),
+              toolbar: const SizedBox(key: ValueKey('sales-toolbar'), height: 24),
+              draftNotice: const SizedBox.shrink(),
               summaryContent: const Text('summary tab content'),
               variantsContent: const Text('variants tab content'),
               priceContent: const Text('price tab content'),
@@ -75,7 +78,10 @@ void main() {
           home: Scaffold(
             body: ProductDetailsPageBody.buildSalesUnitsTabs(
               selected: const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+              variantsDirty: false,
               onNavigate: (location) => selected = location,
+              saveStatus: const SizedBox.shrink(),
+              draftNotice: const SizedBox.shrink(),
               toolbar: const SizedBox.shrink(),
               summaryContent: const Text('summary tab content'),
               variantsContent: const Text('variants tab content'),

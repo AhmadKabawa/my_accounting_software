@@ -49,7 +49,12 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
         );
       }
 
-      final rows = SalesUnitsVariantFilters.applyRows(state.rows, state, query);
+      final rows = SalesUnitsVariantFilters.applyRows(
+        state.rows,
+        state,
+        query,
+        barcodes: widget.scope.barcodeManager?.activeBarcodes ?? const [],
+      );
       final filtered = SalesUnitsVariantFilters.hasActiveFilters(query);
       final colors = filtered
           ? state.colors
@@ -81,24 +86,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
             type: AppTextType.bodyMedium,
           ),
           SizedBox(height: context.ui.spacing.md),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ViewModeSwitcher(
-              modes: matrixAvailable
-                  ? const [AppViewMode.grid, AppViewMode.table]
-                  : const [AppViewMode.table],
-              selected: effectiveViewMode,
-              labelBuilder: (mode) => mode == AppViewMode.grid
-                  ? ProductVariantsKeys.matrixView
-                  : ProductVariantsKeys.listView,
-              iconBuilder: (mode) => mode == AppViewMode.grid
-                  ? AppIcons.gridView
-                  : AppIcons.tableView,
-              onChanged: (mode) {
-                _setViewMode(mode);
-              },
-            ),
-          ),
           if (effectiveViewMode == AppViewMode.grid)
             VariantMatrixPanel(
               productId: widget.cubit.productId,

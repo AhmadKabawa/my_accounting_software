@@ -38,6 +38,9 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               state.variants,
               query: query,
               canViewCosts: canViewCosts,
+              barcodes: widget.scope.barcodeManager?.activeBarcodes ?? const [],
+              variantNameFor: widget.scope.variantNameFor,
+              sizeSortOrderFor: widget.scope.sizeSortOrderFor,
             ),
           );
     if (state.loading && state.priceLists.isEmpty) {
@@ -59,149 +62,13 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
       );
     }
     return _pricingBody(
-      context, visibleState, canManage, canViewCosts, canManageCosts,
+      context,
+      visibleState,
+      canManage,
+      canViewCosts,
+      canManageCosts,
+      allRows: state.variants,
     );
   }
 
-  Widget _pricingBody(
-    BuildContext context,
-    ProductPricingState state,
-    bool canManage,
-    bool canViewCosts,
-    bool canManageCosts,
-  ) {
-    final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
-    final noRate = state.exchangeRate == null ||
-        state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
-    final gap = SizedBox(height: context.ui.spacing.md);
-    final rulesUnavailable =
-        state.rulePricingUnavailable || state.applicableRulesUnavailable;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (state.failure != null) ...[
-          InlineBanner(
-            messageKey: state.failure!.messageKey,
-            variant: InlineBannerVariant.error,
-          ),
-          gap,
-        ],
-        ProductPricingSuccessBanner(state: state),
-        if (!canManage)
-          const InlineBanner(
-            messageKey: ProductPricingKeys.noPermission,
-            variant: InlineBannerVariant.info,
-          ),
-        if (state.priceAlertsUnavailable)
-          const InlineBanner(
-            messageKey: ProductPricingKeys.alertsUnavailable,
-            variant: InlineBannerVariant.warning,
-          ),
-        if (state.pricingDetailUnavailable)
-          const InlineBanner(
-            messageKey: ProductPricingKeys.pricingDetailUnavailable,
-            variant: InlineBannerVariant.warning,
-          ),
-        if (noRate)
-          const InlineBanner(
-            messageKey: ProductPricingKeys.missingRateWarning,
-            variant: InlineBannerVariant.warning,
-          ),
-        ProductPricingSummary(state: state, canViewCosts: canViewCosts),
-        gap,
-        ProductPricingOverviewSection(
-          state: state,
-          canManage: canManage,
-          canViewCosts: canViewCosts,
-        ),
-        gap,
-        AppCollapsible(
-          header: const AppText(
-            ProductPricingKeys.listTools,
-            type: AppTextType.titleMedium,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ProductPricingHeader(
-                state: state,
-                onPriceListChanged: (list) {
-                  unawaited(context.read<ProductPricingCubit>().selectPriceList(list));
-                  widget.scope.salesUnitsViewController?.setPriceListFilter(
-                    list.id,
-                  );
-                },
-                onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
-                onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
-                    ? () => PricingPriceCardsPrintAction.show(
-                          context,
-                          scope: widget.scope,
-                          state: state,
-                        )
-                    : null,
-                priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
-              ),
-              gap,
-              if (state.showBaseCurrencyPrices)
-                const InlineBanner(
-                  messageKey: ProductPricingKeys.baseCurrencyReadOnly,
-                  variant: InlineBannerVariant.info,
-                ),
-              ProductPricingMatrixSection(
-                state: state,
-                canManage: canManage && !state.showBaseCurrencyPrices,
-              ),
-              gap,
-              ProductPricingVariantsSection(
-                state: state,
-                canManage: canManage && !state.showBaseCurrencyPrices,
-                canViewCosts: false,
-                canManageCosts: false,
-                modelPrice: modelPrice,
-              ),
-              gap,
-              if (rulesUnavailable)
-                const InlineBanner(
-                  messageKey: ProductPricingKeys.ruleDataUnavailable,
-                  variant: InlineBannerVariant.warning,
-                ),
-              ProductPricingRuleOutcomeBanner(state: state),
-              ProductPricingRulesSection(
-                state: state,
-                productId: widget.scope.productId!,
-                canManage: canManage,
-              ),
-            ],
-          ),
-        ),
-        if (canViewCosts)
-          AppCollapsible(
-            header: const AppText(
-              ProductPricingKeys.costsTab,
-              type: AppTextType.titleMedium,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (canManageCosts && state.baseCurrency == null)
-                  const InlineBanner(
-                    messageKey: ProductPricingKeys.noBaseCurrency,
-                    variant: InlineBannerVariant.warning,
-                  ),
-                ProductMarketCostSection(state: state, canManage: canManageCosts),
-                gap,
-                ProductPricingVariantsSection(
-                  state: state,
-                  canManage: false,
-                  canViewCosts: true,
-                  canManageCosts: canManageCosts,
-                  modelPrice: null,
-                  showCostsOnly: true,
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
 }

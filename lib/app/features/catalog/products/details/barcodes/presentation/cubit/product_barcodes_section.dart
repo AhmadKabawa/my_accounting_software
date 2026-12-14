@@ -222,6 +222,11 @@ class ProductBarcodesSection extends ChangeNotifier implements ProductSection, P
   /// Requests an internal barcode for every active variant without a primary.
   /// Existing factory primaries are left untouched; active internal secondaries
   /// are promoted rather than duplicated.
+  @override
+  int get missingPrimaryCount =>
+      activeVariants.where((variant) => primaryOf(variant.id) == null).length;
+
+  @override
   int requestInternalForEmptyVariants() {
     var requested = 0;
     for (final variant in variants) {

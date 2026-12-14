@@ -16,9 +16,11 @@ abstract final class SalesUnitsBarcodeFilters {
     required List<ProductBarcodeEntry> entries,
     required String localSearch,
     required SalesUnitsQuery query,
+    String? Function(int variantId)? variantNameFor,
   }) {
     final searchParts = <String>[
       variant.sku,
+      variantNameFor?.call(variant.id) ?? '',
       variant.colorName ?? '',
       variant.sizeName ?? '',
       for (final entry in entries)

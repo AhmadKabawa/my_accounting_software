@@ -12,7 +12,7 @@ import '../localization/variants_keys.dart';
 import 'variant_draft.dart';
 import 'variants_section_state.dart';
 
-class VariantsSectionCubit extends Cubit<VariantsSectionState> implements ProductSection, ProductDetailsVariantActions {
+class VariantsSectionCubit extends Cubit<VariantsSectionState> implements ProductDetailsVariantActions, ProductDetailsVariantNameSource {
   VariantsSectionCubit({
     required int productId,
     required VariantsRepository repository,
@@ -52,6 +52,37 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
     final row = _findRow(rowKey);
     if (row == null || _scope.readOnly) return false;
     return !row.isProtected || _findBaseline(rowKey)?.unitId == null;
+  }
+
+  @override
+  int? sizeSortOrderFor(int variantId) {
+    final row = state.rows.where((item) => item.id == variantId).toList();
+    if (row.isEmpty || row.first.sizeId == null) return null;
+    final size = state.sizes
+        .where((item) => item.id == row.first.sizeId)
+        .toList();
+    return size.isEmpty ? null : size.first.sortOrder;
+  }
+
+  @override
+  int get unsavedVariantCount =>
+      state.rows.where((row) => !row.isPersisted).length;
+
+  @override
+  void onChange(Change<VariantsSectionState> change) {
+    super.onChange(change);
+    scope.salesUnitsViewController?.refresh();
+  }
+
+  @override
+  String? variantNameFor(int variantId) {
+    final matches = state.rows
+        .where((row) => row.id == variantId)
+        .toList(growable: false);
+    if (matches.isEmpty) return null;
+    final row = matches.first;
+    final name = row.variantName.trim();
+    return name.isEmpty ? row.sku : name;
   }
 
   @override

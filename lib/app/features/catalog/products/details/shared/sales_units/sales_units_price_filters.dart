@@ -1,4 +1,5 @@
 import 'package:decimal/decimal.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
@@ -24,14 +25,31 @@ abstract final class SalesUnitsPriceFilters {
     Iterable<ProductVariantPricing> rows, {
     required SalesUnitsQuery query,
     required bool canViewCosts,
+    Iterable<ProductDetailsBarcode> barcodes = const [],
+    String? Function(int variantId)? variantNameFor,
+    int? Function(int variantId)? sizeSortOrderFor,
   }) {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
+      if (query.colorName != null &&
+          (row.colorName ?? '').toLowerCase() !=
+              query.colorName!.toLowerCase()) {
+        return false;
+      }
+      if (query.sizeName != null &&
+          (row.sizeName ?? '').toLowerCase() !=
+              query.sizeName!.toLowerCase()) {
+        return false;
+      }
       if (search.isNotEmpty) {
         final values = [
           row.sku,
           row.colorName ?? '',
           row.sizeName ?? '',
+          variantNameFor?.call(row.variantId) ?? '',
+          for (final barcode in barcodes)
+            if (barcode.variantId == row.variantId && barcode.isActive)
+              barcode.barcode,
         ];
         if (!values.any((value) => value.toLowerCase().contains(search))) {
           return false;
@@ -52,10 +70,11 @@ abstract final class SalesUnitsPriceFilters {
             (a.colorName ?? '').toLowerCase().compareTo(
               (b.colorName ?? '').toLowerCase(),
             ),
-          SalesUnitsSortKeys.size =>
-            (a.sizeName ?? '').toLowerCase().compareTo(
-              (b.sizeName ?? '').toLowerCase(),
-            ),
+          SalesUnitsSortKeys.size => _compareSize(
+            a,
+            b,
+            sizeSortOrderFor,
+          ),
           SalesUnitsSortKeys.sku =>
             a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
           SalesUnitsSortKeys.status =>
@@ -76,6 +95,22 @@ abstract final class SalesUnitsPriceFilters {
       return 0;
     });
     return filtered;
+  }
+
+  static int _compareSize(
+    ProductVariantPricing a,
+    ProductVariantPricing b,
+    int? Function(int variantId)? sizeSortOrderFor,
+  ) {
+    final aOrder = sizeSortOrderFor?.call(a.variantId);
+    final bOrder = sizeSortOrderFor?.call(b.variantId);
+    if (aOrder != null && bOrder != null) {
+      final order = aOrder.compareTo(bOrder);
+      if (order != 0) return order;
+    }
+    return (a.sizeName ?? '').toLowerCase().compareTo(
+      (b.sizeName ?? '').toLowerCase(),
+    );
   }
 
   static int _compareDecimal(String? a, String? b) {

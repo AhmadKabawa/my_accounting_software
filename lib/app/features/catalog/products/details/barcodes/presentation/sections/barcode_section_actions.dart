@@ -37,11 +37,13 @@ class BarcodeSectionActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeVariants = section.activeVariants;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (scanBarBuilder != null) scanBarBuilder!(onFoundBarcode),
+        if (scanBarBuilder != null) ...[
+          scanBarBuilder!(onFoundBarcode),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
         if (hasUnsavedVariants) ...[
           const InlineBanner(
             messageKey: ProductBarcodesKeys.unsavedVariantsInBarcodes,
@@ -56,25 +58,13 @@ class BarcodeSectionActions extends StatelessWidget {
               onPressed: isSaving || onSave == null ? null : () => onSave!(),
             ),
           ),
+          SizedBox(height: context.ui.spacing.sm),
         ],
         BarcodePrintButton(
           section: section,
           productName: productName,
           hasUnsavedVariants: hasUnsavedVariants,
         ),
-        if (!readOnly) ...[
-          SizedBox(height: context.ui.spacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppButton(
-              ProductBarcodesKeys.generateInternalForEmptyVariants,
-              variant: AppButtonVariant.secondary,
-              onPressed: activeVariants.isEmpty
-                  ? null
-                  : onGenerateInternalForEmpty,
-            ),
-          ),
-        ],
         if (bulkRequestedCount != null)
           Padding(
             padding: EdgeInsets.only(top: context.ui.spacing.xs),

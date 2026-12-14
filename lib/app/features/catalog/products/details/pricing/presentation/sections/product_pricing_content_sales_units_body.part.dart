@@ -1,0 +1,168 @@
+part of 'product_pricing_content.dart';
+
+extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
+  Widget _pricingBody(
+    BuildContext context,
+    ProductPricingState state,
+    bool canManage,
+    bool canViewCosts,
+    bool canManageCosts, {
+    required List<ProductVariantPricing> allRows,
+  }) {
+    final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
+    final noRate = state.exchangeRate == null ||
+        state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
+    final allVariantIds = allRows
+        .map((row) => row.variantId)
+        .toList(growable: false);
+    final missingPriceIds = allRows
+        .where(SalesUnitsPriceFilters.hasNoPrice)
+        .map((row) => row.variantId)
+        .toSet();
+    final missingPriceCount = missingPriceIds.length;
+    final minimumPriority = state.applicableRules.isEmpty
+        ? 0
+        : state.applicableRules
+            .map((rule) => rule.priority)
+            .reduce((a, b) => a < b ? a : b);
+    final suggestedPriority = minimumPriority == -2147483648
+        ? minimumPriority
+        : minimumPriority - 1;
+    final gap = SizedBox(height: context.ui.spacing.md);
+    final rulesUnavailable =
+        state.rulePricingUnavailable || state.applicableRulesUnavailable;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.failure != null) ...[
+          InlineBanner(
+            messageKey: state.failure!.messageKey,
+            variant: InlineBannerVariant.error,
+          ),
+          gap,
+        ],
+        ProductPricingSalesActions(
+          scope: widget.scope,
+          state: state,
+          canManage: canManage,
+          canManageCosts: canManageCosts,
+          missingPriceIds: missingPriceIds,
+          allVariantIds: allVariantIds,
+          missingPriceCount: missingPriceCount,
+          suggestedPriority: suggestedPriority,
+        ),
+        gap,
+        ProductPricingSalesAlerts(
+          state: state,
+          canManage: canManage,
+          noRate: noRate,
+        ),
+        ProductPricingSummary(state: state, canViewCosts: canViewCosts),
+        gap,
+        ProductPricingOverviewSection(
+          state: state,
+          canManage: canManage,
+          canViewCosts: canViewCosts,
+        ),
+        gap,
+        AppCollapsible(
+          header: const AppText(
+            ProductPricingKeys.listTools,
+            type: AppTextType.titleMedium,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProductPricingHeader(
+                state: state,
+                onPriceListChanged: (list) {
+                  unawaited(context.read<ProductPricingCubit>().selectPriceList(list));
+                  widget.scope.salesUnitsViewController?.setPriceListFilter(
+                    list.id,
+                  );
+                },
+                onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
+                onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
+                    ? () => PricingPriceCardsPrintAction.show(
+                          context,
+                          scope: widget.scope,
+                          state: state,
+                        )
+                    : null,
+                priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
+              ),
+              gap,
+              if (state.showBaseCurrencyPrices) ...[
+                const InlineBanner(
+                  messageKey: ProductPricingKeys.baseCurrencyReadOnly,
+                  variant: InlineBannerVariant.info,
+                ),
+                gap,
+              ],
+              ProductPricingMatrixSection(
+                state: state,
+                canManage: canManage && !state.showBaseCurrencyPrices,
+              ),
+              gap,
+              ProductPricingVariantsSection(
+                state: state,
+                canManage: canManage && !state.showBaseCurrencyPrices,
+                canViewCosts: false,
+                canManageCosts: false,
+                modelPrice: modelPrice,
+                salesUnitsController: widget.scope.salesUnitsViewController,
+                allRows: allRows,
+              ),
+              gap,
+              if (rulesUnavailable) ...[
+                const InlineBanner(
+                  messageKey: ProductPricingKeys.ruleDataUnavailable,
+                  variant: InlineBannerVariant.warning,
+                ),
+                gap,
+              ],
+              ProductPricingRuleOutcomeBanner(state: state),
+              gap,
+              ProductPricingRulesSection(
+                state: state,
+                productId: widget.scope.productId!,
+                canManage: canManage,
+              ),
+            ],
+          ),
+        ),
+        if (canViewCosts)
+          AppCollapsible(
+            header: const AppText(
+              ProductPricingKeys.costsTab,
+              type: AppTextType.titleMedium,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (canManageCosts && state.baseCurrency == null) ...[
+                  const InlineBanner(
+                    messageKey: ProductPricingKeys.noBaseCurrency,
+                    variant: InlineBannerVariant.warning,
+                  ),
+                  gap,
+                ],
+                ProductMarketCostSection(state: state, canManage: canManageCosts),
+                gap,
+                ProductPricingVariantsSection(
+                  state: state,
+                  canManage: false,
+                  canViewCosts: true,
+                  canManageCosts: canManageCosts,
+                  modelPrice: null,
+                  showCostsOnly: true,
+                  salesUnitsController: widget.scope.salesUnitsViewController,
+                  allRows: allRows,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

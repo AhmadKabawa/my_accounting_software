@@ -13,10 +13,12 @@ import 'package:accounting_software/app/core/presentation/widgets/app_skeleton/a
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_matrix.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 /// Read-only inventory quantity tab. It deliberately has no mutation surface.
 class ProductQuantitySalesUnitsTab extends StatelessWidget {
@@ -26,12 +28,33 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
     required this.state,
     required this.canViewInventory,
     required this.onRetry,
+    this.barcodeManager,
+    this.variantNameFor,
+    this.sizeSortOrderFor,
   });
 
   final SalesUnitsViewController controller;
   final ProductPricingState state;
   final bool canViewInventory;
   final VoidCallback onRetry;
+  final ProductDetailsBarcodeManager? barcodeManager;
+  final String? Function(int variantId)? variantNameFor;
+  final int? Function(int variantId)? sizeSortOrderFor;
+
+  int _compareSizeOrder(
+    ProductVariantPricing a,
+    ProductVariantPricing b,
+  ) {
+    final aOrder = sizeSortOrderFor?.call(a.variantId);
+    final bOrder = sizeSortOrderFor?.call(b.variantId);
+    if (aOrder != null && bOrder != null) {
+      final order = aOrder.compareTo(bOrder);
+      if (order != 0) return order;
+    }
+    return (a.sizeName ?? '').toLowerCase().compareTo(
+      (b.sizeName ?? '').toLowerCase(),
+    );
+  }
 
   int _compareQuantity(String? a, String? b) {
     final left = Decimal.tryParse(a ?? '');
@@ -55,9 +78,26 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       final query = controller.state.query;
       final search = query.search.trim().toLowerCase();
       final List<ProductVariantPricing> rows = state.variants.where((row) {
+        final rowBarcodes = barcodeManager?.activeBarcodes
+                .where((barcode) =>
+                    barcode.variantId == row.variantId && barcode.isActive)
+                .map((barcode) => barcode.barcode)
+                .join(' ') ??
+            '';
         final searchable =
-            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
+            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku} ${variantNameFor?.call(row.variantId) ?? ''} $rowBarcodes'
+                .toLowerCase();
         if (!searchable.contains(search)) return false;
+        if (query.colorName != null &&
+            (row.colorName ?? '').toLowerCase() !=
+                query.colorName!.toLowerCase()) {
+          return false;
+        }
+        if (query.sizeName != null &&
+            (row.sizeName ?? '').toLowerCase() !=
+                query.sizeName!.toLowerCase()) {
+          return false;
+        }
         if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
           return false;
         }
@@ -75,11 +115,28 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         }
         return true;
       }).toList();
-      if (query.sorts.any((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)) {
-        rows.sort(
-          (a, b) => _compareQuantity(a.quantityOnHand, b.quantityOnHand),
-        );
-      }
+      rows.sort((a, b) {
+        for (final sort in query.sorts) {
+          final comparison = switch (sort.key) {
+            SalesUnitsSortKeys.color =>
+              (a.colorName ?? '').toLowerCase().compareTo(
+                (b.colorName ?? '').toLowerCase(),
+              ),
+            SalesUnitsSortKeys.size => _compareSizeOrder(a, b),
+            SalesUnitsSortKeys.sku =>
+              a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
+            SalesUnitsSortKeys.status =>
+              (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+            SalesUnitsSortKeys.lowestFirst =>
+              _compareQuantity(a.quantityOnHand, b.quantityOnHand),
+            _ => 0,
+          };
+          if (comparison != 0) {
+            return sort.ascending ? comparison : -comparison;
+          }
+        }
+        return 0;
+      });
       if (state.loading && state.variants.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
       }
@@ -96,6 +153,12 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
         );
       }
+      final matrixAvailable = rows.isNotEmpty &&
+          rows.every(
+            (row) =>
+                (row.colorName?.trim().isNotEmpty ?? false) &&
+                (row.sizeName?.trim().isNotEmpty ?? false),
+          );
       Widget buildQuantityCard(
         BuildContext context,
         ProductVariantPricing row,
@@ -127,8 +190,13 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           ],
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
-          AppDataView<ProductVariantPricing>(
-            mode: controller.state.viewMode ?? AppViewMode.table,
+          if (controller.state.viewMode == AppViewMode.grid && matrixAvailable)
+            ProductQuantitySalesUnitsMatrix(rows: rows)
+          else
+            AppDataView<ProductVariantPricing>(
+            mode: controller.state.viewMode == AppViewMode.grid
+                ? AppViewMode.grid
+                : controller.state.viewMode ?? AppViewMode.table,
             cardBuilder: buildQuantityCard,
             gridItemBuilder: buildQuantityCard,
             columns: [
