@@ -1,5 +1,6 @@
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
@@ -34,8 +35,8 @@ get priceRulesListConfig => CrudListConfig(
     current: (_) => const [],
     tableKey: (_) => 'updated_at',
     tableAscending: (_) => false,
-    apply: (_, __) {},
-    applyTable: (_, __) {},
+    apply: (query, sort) {},
+    applyTable: (query, sort) {},
   ),
   filterControls: (slot) => [
     PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),

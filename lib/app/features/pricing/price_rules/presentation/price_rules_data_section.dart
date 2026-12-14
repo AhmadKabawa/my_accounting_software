@@ -95,15 +95,6 @@ AppKey _statusKey(String status) => switch (status) {
   _ => PricingKeys.inactive,
 };
 
-String _targetLabel(BuildContext context, String type) => switch (type) {
-  'product' => PricingKeys.ruleProducts.tr(context: context),
-  'category' => PricingKeys.ruleCategories.tr(context: context),
-  'tag' => PricingKeys.ruleTags.tr(context: context),
-  'brand' => PricingKeys.ruleBrands.tr(context: context),
-  'product_type' => PricingKeys.ruleProductTypes.tr(context: context),
-  _ => type,
-};
-
 String _scopeSummary(BuildContext context, PriceRule row) {
   if (row.targetsCount == 0) return PricingKeys.allScope.tr(context: context);
   return row.scopeLabels.map((label) {
@@ -119,6 +110,6 @@ String _scopeSummary(BuildContext context, PriceRule row) {
     };
     return key == null
         ? label
-        : match.group(2)! + ' ' + key.tr(context: context);
+        : '${match.group(2)!} ${key.tr(context: context)}';
   }).join(' · ');
 }

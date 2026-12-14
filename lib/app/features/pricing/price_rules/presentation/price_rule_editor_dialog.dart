@@ -5,7 +5,6 @@ import 'package:accounting_software/app/features/pricing/shared/domain/pricing_r
 
 /// Compatibility wrapper retained for callers compiled against the old
 /// constructor. New application entry points use PricingRuleV2EditorDialog.
-@Deprecated('Use PricingRuleV2EditorDialog and the aggregate PricingRule model.')
 class PriceRuleEditorDialog extends StatelessWidget {
   const PriceRuleEditorDialog({
     super.key,

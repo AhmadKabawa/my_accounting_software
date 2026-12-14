@@ -60,8 +60,7 @@ class PricingRuleV2LinesSection extends StatelessWidget {
             onChanged: readOnly ? null : (value) { draft.included = value ?? false; onChanged(); },
             title: AppText.raw(list.name),
             subtitle: AppText.raw(
-              list.code + ' · ' + PricingKeys.ruleDisplayCurrency.tr(context: context) +
-              ': ' + (list.currencyCode ?? list.currencySymbol ?? ''),
+              '${list.code} · ${PricingKeys.ruleDisplayCurrency.tr(context: context)}: ${list.currencyCode ?? list.currencySymbol ?? ''}',
             ),
             controlAffinity: ListTileControlAffinity.leading,
           ),

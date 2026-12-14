@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_icon/app_icons.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_form_dialog/app_form_dialog.dart';
@@ -186,5 +187,11 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
       if (_serverError != null) AppText.raw(_serverError!),
     ]),
   );
-
+  String _lookupName(String type) => switch (type) {
+    'product' => 'products',
+    'category' => 'categories',
+    'tag' => 'tags',
+    'brand' => 'brands',
+    _ => 'product_types',
+  };
 }
