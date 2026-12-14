@@ -22,6 +22,7 @@ void main() {
               selected: const ProductDetailsLocation(
                 tab: ProductDetailsTab.variants,
               ),
+              variantsDirty: false,
               onNavigate: (location) => selected = location,
               saveStatus: const SizedBox.shrink(),
               toolbar: const SizedBox.shrink(),
@@ -77,6 +78,7 @@ void main() {
           home: Scaffold(
             body: ProductDetailsPageBody.buildSalesUnitsTabs(
               selected: const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+              variantsDirty: false,
               onNavigate: (location) => selected = location,
               saveStatus: const SizedBox.shrink(),
               draftNotice: const SizedBox.shrink(),
