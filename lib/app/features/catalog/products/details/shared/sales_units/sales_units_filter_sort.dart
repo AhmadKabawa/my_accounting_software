@@ -149,9 +149,8 @@ abstract final class SalesUnitsFilterSort {
       }
 
       if (tab == SalesUnitsTab.price &&
-          !_matchesPriceFilters(
+          !SalesUnitsPriceFilters.matches(
             row,
-            pricingState: pricingState,
             query: query,
             canViewCosts: canViewCosts,
           )) {

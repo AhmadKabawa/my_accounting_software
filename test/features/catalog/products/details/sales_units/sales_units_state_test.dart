@@ -1,15 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/entities/product_barcode_data.dart';
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_filter_sort.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_summary_calculator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_draft.dart';
-import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
 
 void main() {
   group('SalesUnitsViewController', () {
@@ -79,19 +76,19 @@ void main() {
   });
 
   group('SalesUnitsFilterSort', () {
-    final variantsState = VariantsSectionState(
+    final variantsState = SalesUnitsVariantsRead(
       colors: const [
-        VariantColorOption(key: 'id:1', id: 1, name: 'Red'),
-        VariantColorOption(key: 'id:2', id: 2, name: 'Blue'),
+        SalesUnitsColorRead(key: 'id:1', id: 1, name: 'Red'),
+        SalesUnitsColorRead(key: 'id:2', id: 2, name: 'Blue'),
       ],
       sizes: const [
-        VariantSizeOption(id: 20, name: 'L', sortOrder: 30),
-        VariantSizeOption(id: 10, name: 'S', sortOrder: 10),
+        SalesUnitsSizeRead(id: 20, name: 'L', sortOrder: 30),
+        SalesUnitsSizeRead(id: 10, name: 'S', sortOrder: 10),
       ],
       rows: const [
-        VariantDraft(id: 1, productColorId: 1, sizeId: 20, sku: 'SKU-L'),
-        VariantDraft(tempId: 't1', productColorId: 2, sizeId: 10, sku: 'SKU-S'),
-        VariantDraft(id: 2, productColorId: 999, sizeId: 10, sku: 'SKU-BROKEN'),
+        SalesUnitsVariantRead(id: 1, productColorId: 1, sizeId: 20, sku: 'SKU-L'),
+        SalesUnitsVariantRead(tempId: 't1', productColorId: 2, sizeId: 10, sku: 'SKU-S'),
+        SalesUnitsVariantRead(id: 2, productColorId: 999, sizeId: 10, sku: 'SKU-BROKEN'),
       ],
     );
 
@@ -137,8 +134,7 @@ void main() {
       final result = SalesUnitsFilterSort.filterAndSortVariants(
         variantsState: variantsState,
         barcodeEntries: const [
-          ProductBarcodeEntry(
-            id: 5,
+          SalesUnitsBarcodeRead(
             variantId: 1,
             barcode: '6291000000012',
             barcodeType: 'EAN13',
@@ -199,37 +195,33 @@ void main() {
         averageCost: cost,
       );
 
-      final pricing = ProductPricingState(
-        priceLists: lists,
-        selectedPriceList: lists.first,
-        variants: [
-          row(1, 'Red', 'S', '10.00', margin: '-2'),
+      final pricingRows = [
+        row(1, 'Red', 'S', '10.00', margin: '-2'),
+        row(2, 'Red', 'M', '10.00'),
+        row(3, 'Red', 'L', '15.00', cost: null),
+      ];
+      final pricesByList = {
+        1: [
+          row(1, 'Red', 'S', '10.00'),
           row(2, 'Red', 'M', '10.00'),
-          row(3, 'Red', 'L', '15.00', cost: null),
+          row(3, 'Red', 'L', '15.00'),
         ],
-        pricesByPriceList: {
-          1: [
-            row(1, 'Red', 'S', '10.00'),
-            row(2, 'Red', 'M', '10.00'),
-            row(3, 'Red', 'L', '15.00'),
-          ],
-          2: [
-            row(1, 'Red', 'S', '8.00'),
-            row(2, 'Red', 'M', null, source: 'NONE'),
-            row(3, 'Red', 'L', '8.00'),
-          ],
-        },
-      );
+        2: [
+          row(1, 'Red', 'S', '8.00'),
+          row(2, 'Red', 'M', null, source: 'NONE'),
+          row(3, 'Red', 'L', '8.00'),
+        ],
+      };
 
       final report = SalesUnitsSummaryCalculator.compute(
-        variantsState: const VariantsSectionState(
-          rows: [
-            VariantDraft(id: 1, sku: 'SKU-1', isActive: true),
-            VariantDraft(id: 2, sku: 'SKU-2', isActive: false),
-          ],
+        source: SalesUnitsSummaryRead(
+          priceLists: lists,
+          pricesByPriceList: pricesByList,
+          activePersistedVariantIds: {1},
+          inactiveVariantsCount: 1,
+          barcodeEntries: const [],
+          activePricingRows: pricingRows,
         ),
-        barcodeEntries: const [],
-        pricingState: pricing,
         canViewCosts: true,
         canViewPricing: true,
       );
