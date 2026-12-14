@@ -168,19 +168,20 @@ class ProductDetailsPageContent extends StatelessWidget {
                         ),
                         sliver: SliverToBoxAdapter(child: _groups()),
                       ),
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(
-                        gutter,
-                        context.ui.spacing.md,
-                        gutter,
-                        gutter,
+                    if (stage != ProductStage.salesUnits)
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          gutter,
+                          context.ui.spacing.md,
+                          gutter,
+                          gutter,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: isDesktop
+                              ? _desktopBody(context, blockList)
+                              : _mobileBody(context, blockList),
+                        ),
                       ),
-                      sliver: SliverToBoxAdapter(
-                        child: isDesktop
-                            ? _desktopBody(context, bodyContent)
-                            : _mobileBody(context, bodyContent),
-                      ),
-                    ),
                   ],
                 ),
               ),
