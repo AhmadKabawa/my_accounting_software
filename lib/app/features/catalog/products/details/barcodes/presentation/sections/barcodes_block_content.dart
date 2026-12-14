@@ -19,6 +19,7 @@ class BarcodesBlockContent extends StatefulWidget {
     required this.section,
     required this.salesUnitsQuery,
     this.variantNameFor,
+    this.sizeSortOrderFor,
     this.productName,
     this.scanBarBuilder,
     required this.readOnly,
@@ -43,6 +44,7 @@ class BarcodesBlockContent extends StatefulWidget {
   final ProductBarcodesSection section;
   final SalesUnitsQuery salesUnitsQuery;
   final String? Function(int variantId)? variantNameFor;
+  final int? Function(int variantId)? sizeSortOrderFor;
   final String? productName;
   final Widget Function(ValueChanged<String> onFoundHere)? scanBarBuilder;
   final bool readOnly;
@@ -111,12 +113,8 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         )
         .toList();
 
-    final missingSorts = widget.salesUnitsQuery.sorts
-        .where((sort) => sort.key == SalesUnitsSortKeys.missingFirst)
-        .toList(growable: false);
-    final missingSort = missingSorts.isEmpty ? null : missingSorts.first;
-    if (missingSort != null) {
-      listVariants.sort((a, b) {
+    listVariants.sort((a, b) {
+      for (final sort in widget.salesUnitsQuery.sorts) {
         final aHasPrimary = section.entries.any(
           (entry) =>
               entry.variantId == a.id && entry.isActive && entry.isPrimary,
@@ -125,11 +123,33 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           (entry) =>
               entry.variantId == b.id && entry.isActive && entry.isPrimary,
         );
-        final comparison =
-            (aHasPrimary ? 1 : 0).compareTo(bHasPrimary ? 1 : 0);
-        return missingSort.ascending ? comparison : -comparison;
-      });
-    }
+        final aSizeOrder = widget.sizeSortOrderFor?.call(a.id);
+        final bSizeOrder = widget.sizeSortOrderFor?.call(b.id);
+        final comparison = switch (sort.key) {
+          SalesUnitsSortKeys.color =>
+            (a.colorName ?? '').toLowerCase().compareTo(
+              (b.colorName ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.size =>
+            aSizeOrder != null && bSizeOrder != null
+                ? aSizeOrder.compareTo(bSizeOrder)
+                : (a.sizeName ?? '').toLowerCase().compareTo(
+                    (b.sizeName ?? '').toLowerCase(),
+                  ),
+          SalesUnitsSortKeys.sku =>
+            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
+          SalesUnitsSortKeys.status =>
+            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+          SalesUnitsSortKeys.missingFirst =>
+            (aHasPrimary ? 1 : 0).compareTo(bHasPrimary ? 1 : 0),
+          _ => 0,
+        };
+        if (comparison != 0) {
+          return sort.ascending ? comparison : -comparison;
+        }
+      }
+      return 0;
+    });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
