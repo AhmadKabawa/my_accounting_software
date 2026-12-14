@@ -69,6 +69,7 @@ class BarcodeVariantCards extends StatelessWidget {
               onPressed: () => onSelectionChanged?.call(variant.id),
             ),
           ),
+          SizedBox(height: context.ui.spacing.xs),
         _card(
           section,
           variant,
