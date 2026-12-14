@@ -8,7 +8,8 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
     bool canManage,
   ) {
     final controller = widget.scope.salesUnitsViewController;
-    final selectionEnabled = controller?.state.selectionMode ?? false;
+    final selectionEnabled =
+        canManage && (controller?.state.selectionMode ?? false);
     final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
     final selectedIds = selectedKeys
         .where((key) => key.startsWith('id:'))
