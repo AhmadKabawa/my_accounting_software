@@ -8,6 +8,8 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/dialogs/product_pricing_dialogs.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/actions/pricing_price_cards_print_action.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 class ProductPricingVariantsBulkActions extends StatelessWidget {
@@ -19,6 +21,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
     required this.list,
     required this.selectedIds,
     this.controller,
+    this.scope,
   });
 
   final ProductPricingState state;
@@ -27,6 +30,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
   final ProductPricingPriceList list;
   final Set<int> selectedIds;
   final SalesUnitsViewController? controller;
+  final ProductDetailsScope? scope;
 
   @override
   Widget build(BuildContext context) => BulkActionBar(
@@ -63,6 +67,21 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
       cubit.setSelectedVariantIds(nextIds);
     },
     actions: [
+      if (scope != null && PricingPriceCardsPrintAction.isSupported)
+        BulkAction(
+          labelKey: ProductPricingKeys.priceCards,
+          icon: AppIcons.image,
+          permission: const Permission('catalog.manage'),
+          onRun: () => PricingPriceCardsPrintAction.show(
+            context,
+            scope: scope!,
+            state: state.copyWith(
+              variants: state.variants
+                  .where((row) => selectedIds.contains(row.variantId))
+                  .toList(),
+            ),
+          ),
+        ),
       BulkAction(
         labelKey: ProductPricingKeys.setSelectedPrice,
         icon: AppIcons.edit,
