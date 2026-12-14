@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_bulk_action_bar/bulk_action_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_confirm_dialog/confirm_dialog.dart';
-import 'package:accounting_software/app/core/presentation/state_management/list_selection_cubit.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text_field/app_text_field.dart';
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/domain/filters/sales_units_barcode_filters.dart';
@@ -17,6 +13,7 @@ import 'package:accounting_software/app/features/catalog/products/details/barcod
 import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_variant_cards.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/sections/barcode_bulk_action_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 
 class BarcodesBlockContent extends StatefulWidget {
@@ -146,50 +143,12 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (selectionMode && selectedIds.isNotEmpty && !widget.readOnly) ...[
-          BulkActionBar(
-            selectedCount: selectedIds.length,
-            hiddenSelectedCount: selectedKeys.difference(
-              listVariants.map((variant) => 'id:${variant.id}').toSet(),
-            ).length,
-            onClear: () => controller?.setSelectedRowKeys(const {}),
-            pageSelectionState: listVariants.isNotEmpty && listVariants
-                    .where((variant) => variant.isActive)
-                    .every((variant) => selectedIds.contains(variant.id))
-                ? PageSelectionState.all
-                : listVariants.any((variant) => selectedIds.contains(variant.id))
-                    ? PageSelectionState.partial
-                    : PageSelectionState.none,
-            onSelectPage: (select) {
-              final next = Set<String>.from(selectedKeys);
-              final visible = listVariants
-                  .where((variant) => variant.isActive)
-                  .map((variant) => 'id:${variant.id}')
-                  .toSet();
-              select ? next.addAll(visible) : next.removeAll(visible);
-              controller?.setSelectedRowKeys(next);
-            },
-            actions: [
-              BulkAction(
-                labelKey: SalesUnitsKeys.bulkGenerateInternal,
-                icon: AppIcons.scan,
-                permission: const Permission('catalog.manage'),
-                confirm: (dialogContext, count) => showConfirmDialog(
-                  dialogContext,
-                  titleKey: SalesUnitsKeys.confirmBulkBarcodeTitle,
-                  messageKey: SalesUnitsKeys.confirmBulkBarcodeMessage,
-                  messageArgs: {'count': count.toString()},
-                  severity: ConfirmDialogSeverity.warning,
-                  impactKeys: [SalesUnitsKeys.confirmBulkBarcodeImpact],
-                ),
-                onRun: () async {
-                  for (final id in selectedIds) {
-                    if (!section.hasActivePrimary(id)) {
-                      section.useInternalAsPrimary(id);
-                    }
-                  }
-                },
-              ),
-            ],
+          BarcodeBulkActionBar(
+            section: section,
+            controller: controller!,
+            selectedKeys: selectedKeys,
+            selectedIds: selectedIds,
+            visibleVariants: listVariants,
           ),
           SizedBox(height: context.ui.spacing.md),
         ],
