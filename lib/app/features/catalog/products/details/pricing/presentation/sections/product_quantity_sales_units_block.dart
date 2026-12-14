@@ -8,6 +8,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_variant_labels.dart';
 
 /// Read-only quantity tab, wired to the existing pricing read model.
 class ProductQuantitySalesUnitsBlock extends StatelessWidget {
@@ -47,6 +48,8 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
           controller: controller,
           state: state,
           canViewInventory: true,
+          colorNamesByKey: SalesUnitsVariantLabels.colors(scope),
+          sizeNamesById: SalesUnitsVariantLabels.sizes(scope),
           onRetry: () => context.read<ProductPricingCubit>().load(),
         ),
       ),
