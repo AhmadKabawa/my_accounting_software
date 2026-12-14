@@ -1,3 +1,4 @@
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variant_draft.dart';
 import 'package:accounting_software/app/features/catalog/products/details/variants/presentation/cubit/variants_section_state.dart';
@@ -7,8 +8,9 @@ abstract final class SalesUnitsVariantFilters {
   static List<VariantDraft> applyRows(
     List<VariantDraft> rows,
     VariantsSectionState state,
-    SalesUnitsQuery query,
-  ) {
+    SalesUnitsQuery query, {
+    Iterable<ProductDetailsBarcode> barcodes = const [],
+  }) {
     final filtered = rows.where((row) {
       if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
         return false;
@@ -60,6 +62,11 @@ abstract final class SalesUnitsVariantFilters {
           row.colorName(state) ?? '',
           row.sizeName(state) ?? '',
           row.unitLabel(state) ?? '',
+          for (final barcode in barcodes)
+            if (row.id != null &&
+                barcode.variantId == row.id &&
+                barcode.isActive)
+              barcode.barcode,
         ];
         if (!values.any((value) => value.toLowerCase().contains(search))) {
           return false;
