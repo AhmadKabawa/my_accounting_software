@@ -50,20 +50,21 @@ begin
 
   -- Replace SUPER_ADMIN with a transaction-local least-privilege role so the
   -- actual cost/margin redaction branch is exercised, not merely inspected.
-  -- The guard intentionally blocks removal of the final SUPER_ADMIN. Disable only
-  -- that trigger for this transaction-local test-user substitution, then restore it
-  -- before assigning the temporary least-privilege role. The transaction is rolled back.
-  execute 'alter table public.user_roles disable trigger trg_guard';
-  delete from public.user_roles where user_id = v_actor;
-  execute 'alter table public.user_roles enable trigger trg_guard';
   insert into public.roles(code, name, is_system_role, is_active)
     values ('PR11_TEST_PRICING_' || txid_current()::text, 'PR11 pricing acceptance role', false, true)
     returning id into v_role_id;
+  -- Grant the temporary role while the seed SUPER_ADMIN still authorizes setup.
   insert into public.role_permissions(role_id, permission_id)
     select v_role_id, p.id
       from public.permissions p
      where p.code in ('pricing.manage', 'masterdata.manage');
   insert into public.user_roles(user_id, role_id) values (v_actor, v_role_id);
+
+  -- The guard intentionally blocks removal of the final SUPER_ADMIN. Disable only
+  -- that trigger for this transaction-local test-user substitution, then restore it.
+  execute 'alter table public.user_roles disable trigger trg_guard';
+  delete from public.user_roles where user_id = v_actor and role_id <> v_role_id;
+  execute 'alter table public.user_roles enable trigger trg_guard';
 
   if not erp.has_permission('pricing.manage')
      or not erp.has_permission('masterdata.manage')
