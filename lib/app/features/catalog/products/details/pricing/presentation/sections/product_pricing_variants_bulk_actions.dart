@@ -18,6 +18,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
     required this.state,
     required this.cubit,
     required this.rows,
+    required this.allRows,
     required this.list,
     required this.selectedIds,
     this.controller,
@@ -27,6 +28,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
   final ProductPricingState state;
   final ProductPricingCubit cubit;
   final List<ProductVariantPricing> rows;
+  final List<ProductVariantPricing> allRows;
   final ProductPricingPriceList list;
   final Set<int> selectedIds;
   final SalesUnitsViewController? controller;
@@ -76,7 +78,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
             context,
             scope: scope!,
             state: state.copyWith(
-              variants: state.variants
+              variants: allRows
                   .where((row) => selectedIds.contains(row.variantId))
                   .toList(),
             ),
@@ -87,7 +89,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         icon: AppIcons.edit,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.editPrice(
-          context, selectedIds.toList(), rows, list,
+          context, selectedIds.toList(), allRows, list,
           state.currencyDecimalPlaces, state.currencyRoundingMethod,
           state.currencyRoundingIncrement, state.exchangeRate,
           state.exchangeRateIsPriceToBase,
@@ -98,7 +100,7 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         icon: AppIcons.restartAlt,
         permission: const Permission('pricing.manage'),
         onRun: () => ProductPricingDialogs.clearAutomatic(
-          context, selectedIds.toList(), rows,
+          context, selectedIds.toList(), allRows,
         ),
       ),
     ],
