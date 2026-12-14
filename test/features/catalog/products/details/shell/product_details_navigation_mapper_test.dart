@@ -43,10 +43,12 @@ ProductBlockSpec _block(
   required int order,
   ProductDetailsTab tab = ProductDetailsTab.basic,
   ProductDetailsSection? section,
+  String? subTab,
 }) => ProductBlockSpec(
   id: id,
   tab: tab,
   section: section,
+  subTab: subTab,
   order: order,
   builder: (_, _) => const SizedBox.shrink(),
   titleKey: ErrorKeys.unknown,
@@ -144,6 +146,60 @@ void main() {
           blocks,
         ),
         ProductStageGroup.attributes,
+      );
+    });
+
+
+    test('sales summary and quantity routes resolve their own stage groups', () {
+      final blocks = [
+        _block(
+          'sales-summary',
+          ProductStageGroup.identity,
+          order: 1,
+          tab: ProductDetailsTab.variants,
+          subTab: 'summary',
+        ),
+        _block(
+          'sales-quantity',
+          ProductStageGroup.attributes,
+          order: 2,
+          tab: ProductDetailsTab.variants,
+          subTab: 'quantity',
+        ),
+        _block(
+          'sales-variants',
+          ProductStageGroup.classification,
+          order: 3,
+          tab: ProductDetailsTab.variants,
+        ),
+      ];
+
+      expect(
+        ProductDetailsNavigationMapper.groupFor(
+          const ProductDetailsLocation(
+            tab: ProductDetailsTab.variants,
+            subTab: 'summary',
+          ),
+          blocks,
+        ),
+        ProductStageGroup.identity,
+      );
+      expect(
+        ProductDetailsNavigationMapper.groupFor(
+          const ProductDetailsLocation(
+            tab: ProductDetailsTab.variants,
+            subTab: 'quantity',
+          ),
+          blocks,
+        ),
+        ProductStageGroup.attributes,
+      );
+      expect(
+        ProductDetailsNavigationMapper.groupFor(
+          const ProductDetailsLocation(tab: ProductDetailsTab.variants),
+          blocks,
+        ),
+        ProductStageGroup.classification,
       );
     });
 
