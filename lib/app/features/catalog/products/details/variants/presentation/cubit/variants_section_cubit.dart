@@ -58,6 +58,12 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   ProductSectionKey get sectionKey => ProductSectionKey.variants;
   @override
   bool get isDirty => !_sameRows(state.rows, _baseline);
+
+  bool hasChangesSince(List<VariantDraft> snapshot) =>
+      !_sameRows(state.rows, snapshot);
+
+  void discardChangesSince(List<VariantDraft> snapshot) =>
+      _mutate(List<VariantDraft>.unmodifiable(snapshot));
   @override
   int get dirtyChanges {
     var count = 0;
