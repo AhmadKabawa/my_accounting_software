@@ -60,19 +60,33 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final productId = widget.scope.productId;
-    if (productId == null || !widget.scope.canManage || _variants != null) {
-      return;
+    if (productId != null && widget.scope.canManage && _variants == null) {
+      _variants = widget.scope.ensure(ProductSectionKey.variants, () {
+        final cubit = VariantsSectionCubit(
+          productId: productId,
+          repository: sl<VariantsRepository>(),
+          scope: widget.scope,
+          previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+        );
+        unawaited(cubit.load());
+        return cubit;
+      }) as VariantsSectionCubit;
     }
-    _variants = widget.scope.ensure(ProductSectionKey.variants, () {
-      final cubit = VariantsSectionCubit(
-        productId: productId,
-        repository: sl<VariantsRepository>(),
-        scope: widget.scope,
-        previewSnapshots: context.read<ProductPreviewSnapshotStore>(),
+    final controller = widget.scope.salesUnitsViewController;
+    if (productId != null &&
+        widget.scope.canManage &&
+        controller != null &&
+        !_barcodeLoadStarted) {
+      this._ensureBarcodeManager(
+        widget.scope,
+        () {
+          if (!mounted) return;
+          setState(() {});
+          controller.refresh();
+        },
+        () => mounted,
       );
-      unawaited(cubit.load());
-      return cubit;
-    }) as VariantsSectionCubit;
+    }
   }
 
   @override
