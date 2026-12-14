@@ -110,7 +110,7 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
     final result = await _api.post<List<PricingRuleRow>>(
       PricingEndpoints.listPricingRules,
       data: {
-        if (q.status == PriceRuleStatusFilter.active) 'p_status': 'active',
+        if (q.status != PriceRuleStatusFilter.all) 'p_status': q.status.name,
         if (q.priceListId != null) 'p_price_list_id': q.priceListId,
         if (search.isNotEmpty) 'p_search': search,
         'p_limit': q.pageSize,

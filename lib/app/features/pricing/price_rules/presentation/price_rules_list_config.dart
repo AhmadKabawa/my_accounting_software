@@ -37,12 +37,12 @@ get priceRulesListConfig => CrudListConfig(
   filterControls: (slot) => [
     PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
     SearchableDropdown<PriceRuleStatusFilter>(
-      options: const [PriceRuleStatusFilter.active],
+      options: const [PriceRuleStatusFilter.draft, PriceRuleStatusFilter.active, PriceRuleStatusFilter.disabled],
       labelKey: PricingKeys.status,
       value: slot.state.query.status == PriceRuleStatusFilter.all ? null : slot.state.query.status,
       allOptionLabel: PricingKeys.allStatuses,
       mode: SearchableDropdownMode.panel,
-      optionLabel: (_) => PricingKeys.active.tr(context: slot.context),
+      optionLabel: (value) => switch (value) { PriceRuleStatusFilter.draft => PricingKeys.ruleDraft.tr(context: slot.context), PriceRuleStatusFilter.active => PricingKeys.active.tr(context: slot.context), PriceRuleStatusFilter.disabled => PricingKeys.inactive.tr(context: slot.context), PriceRuleStatusFilter.all => PricingKeys.all.tr(context: slot.context) },
       onChanged: (v) => slot.cubit.setStatus(v ?? PriceRuleStatusFilter.all),
     ),
   ],
@@ -54,9 +54,9 @@ get priceRulesListConfig => CrudListConfig(
       FilterBarFilter(id: 'priceList', label: PricingKeys.priceList,
         value: slot.state.query.priceListName ?? '',
         onRemove: () => slot.cubit.setPriceList(null, null)),
-    if (slot.state.query.status == PriceRuleStatusFilter.active)
+    if (slot.state.query.status != PriceRuleStatusFilter.all)
       FilterBarFilter(id: 'status', label: PricingKeys.status,
-        value: PricingKeys.active.tr(context: slot.context),
+        value: switch (slot.state.query.status) { PriceRuleStatusFilter.draft => PricingKeys.ruleDraft.tr(context: slot.context), PriceRuleStatusFilter.active => PricingKeys.active.tr(context: slot.context), PriceRuleStatusFilter.disabled => PricingKeys.inactive.tr(context: slot.context), PriceRuleStatusFilter.all => PricingKeys.all.tr(context: slot.context) },
         onRemove: () => slot.cubit.setStatus(PriceRuleStatusFilter.all)),
   ],
   breadcrumb: (context) => AppBreadcrumb(items: [
