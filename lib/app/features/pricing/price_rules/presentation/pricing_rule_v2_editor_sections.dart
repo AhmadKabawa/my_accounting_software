@@ -97,14 +97,42 @@ class PricingRuleV2LinesSection extends StatelessWidget {
   }
 }
 
-class PricingRuleV2TargetsSection extends StatelessWidget {
-  const PricingRuleV2TargetsSection({super.key, required this.rule, required this.lookups, required this.selected, required this.readOnly, required this.onChanged});
+class PricingRuleV2TargetsSection extends StatefulWidget {
+  const PricingRuleV2TargetsSection({super.key, required this.repository, required this.rule, required this.lookups, required this.selected, required this.readOnly, required this.onChanged});
+  final PricingRepository repository;
   final PricingRule? rule;
   final Map<String, List<PricingLookupOption>> lookups;
   final Map<String, Set<int>> selected;
   final bool readOnly;
   final void Function(String type, Set<int> values) onChanged;
-  static const _types = ['product', 'category', 'tag', 'brand', 'product_type'];
+  static const types = ['product', 'category', 'tag', 'brand', 'product_type'];
+
+  @override
+  State<PricingRuleV2TargetsSection> createState() => _PricingRuleV2TargetsSectionState();
+}
+
+class _PricingRuleV2TargetsSectionState extends State<PricingRuleV2TargetsSection> {
+  late final Map<String, List<PricingLookupOption>> _options = Map.of(widget.lookups);
+  final Map<String, bool> _loading = {};
+  final Map<String, String?> _errors = {};
+  final Map<String, String> _queries = {};
+
+  Future<void> _search(String type, String query) async {
+    _queries[type] = query;
+    setState(() { _loading[type] = true; _errors[type] = null; });
+    final result = await widget.repository.getLookup(_lookupName(type), search: query);
+    if (!mounted) return;
+    result.fold(
+      (failure) => setState(() {
+        _errors[type] = failure.messageKey.tr(context: context);
+        _loading[type] = false;
+      }),
+      (options) => setState(() {
+        _options[type] = options;
+        _loading[type] = false;
+      }),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -112,27 +140,31 @@ class PricingRuleV2TargetsSection extends StatelessWidget {
     children: [
       const AppText(PricingKeys.ruleTargets),
       const AppText(PricingKeys.ruleTargetsOr),
-      for (final type in _types) ...[
+      for (final type in PricingRuleV2TargetsSection.types) ...[
         AppText(_label(type)),
         AppEntityPicker<int>(
           selectionMode: AppEntitySelectionMode.multi,
           label: _label(type).tr(context: context),
-          options: _options(type),
-          selected: (selected[type] ?? const <int>{}).toList(),
-          enabled: !readOnly, readOnly: readOnly,
-          onChanged: (values) => onChanged(type, values.toSet()),
+          options: _targetOptions(type),
+          selected: (widget.selected[type] ?? const <int>{}).toList(),
+          enabled: !widget.readOnly,
+          readOnly: widget.readOnly,
+          isLoading: _loading[type] ?? false,
+          loadError: _errors[type],
+          onRetry: () => _search(type, _queries[type] ?? ''),
+          onSearchChanged: widget.readOnly ? null : (query) => _search(type, query),
+          onChanged: (values) => widget.onChanged(type, values.toSet()),
         ),
       ],
     ],
   );
 
-  List<AppEntityOption<int>> _options(String type) {
-    final table = _lookupName(type);
-    final options = (lookups[table] ?? []).map((item) => AppEntityOption<int>(
+  List<AppEntityOption<int>> _targetOptions(String type) {
+    final options = (_options[type] ?? []).map((item) => AppEntityOption<int>(
       value: item.id, label: item.label, code: item.code, isActive: item.isActive,
       trailing: item.isActive ? null : const AppBadge(label: PricingKeys.ruleInactiveTarget),
     )).toList();
-    for (final target in rule?.targets.where((item) => item.targetType == type) ?? const <PricingRuleTarget>[]) {
+    for (final target in widget.rule?.targets.where((item) => item.targetType == type) ?? const <PricingRuleTarget>[]) {
       if (options.any((option) => option.value == target.targetId)) continue;
       options.add(AppEntityOption<int>(
         value: target.targetId, label: target.targetName ?? target.targetId.toString(),

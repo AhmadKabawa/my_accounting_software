@@ -172,7 +172,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         ExpansionTile(title: const AppText(PricingKeys.ruleAdvanced),
           children: [AppTextField(controller: _code, labelKey: PricingKeys.code, textDirection: TextDirection.ltr, enabled: !_readOnly)]),
         PricingRuleV2TargetsSection(
-          rule: widget.rule, lookups: widget.lookups, selected: _targets,
+          repository: widget.repository, rule: widget.rule, lookups: widget.lookups, selected: _targets,
           readOnly: _readOnly,
           onChanged: (type, values) => setState(() => _targets[type] = values),
         ),
