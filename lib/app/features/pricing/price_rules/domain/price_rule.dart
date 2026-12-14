@@ -12,7 +12,8 @@ class PriceRule {
     required this.scopeLabels, this.updatedAt,
     this.tagId,
     this.linesCount = 1, this.targetsCount = 0, this.priceListIds = const [],
-    this.isSystem = false, this.status = 'disabled',
+    this.isSystem = false, this.isForced = false, this.status = 'disabled',
+    this.notes, this.targetsSummary = const {}, this.validFrom, this.validTo,
     this.roundingIncrement, this.lineIsActive = true,
   });
 
@@ -41,6 +42,11 @@ class PriceRule {
   final int targetsCount;
   final List<int> priceListIds;
   final bool isSystem;
+  final bool isForced;
+  final String? notes;
+  final Map<String, int> targetsSummary;
+  final DateTime? validFrom;
+  final DateTime? validTo;
   final String status;
   final String? roundingIncrement;
   final bool lineIsActive;

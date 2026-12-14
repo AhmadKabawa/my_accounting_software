@@ -1,9 +1,12 @@
 import 'package:accounting_software/app/core/access/permissions.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
+import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb/app_breadcrumb.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -21,6 +24,7 @@ get priceRulesListConfig => CrudListConfig(
   screenId: 'pricing.priceRules',
   titleKey: PricingKeys.titleRules,
   manageAccess: Permissions.pricing.manage,
+  capabilities: const CrudCapabilities(duplicate: false),
   searchHintKey: PricingKeys.searchRules,
   addLabelKey: PricingKeys.addRule,
   createCubit: () => sl<PriceRuleListCubit>(),
@@ -31,19 +35,22 @@ get priceRulesListConfig => CrudListConfig(
     current: (_) => const [],
     tableKey: (_) => 'updated_at',
     tableAscending: (_) => false,
-    apply: (_, __) {},
-    applyTable: (_, __) {},
+    apply: (query, sort) {},
+    applyTable: (query, sort) {},
   ),
   filterControls: (slot) => [
     PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
-    SearchableDropdown<PriceRuleStatusFilter>(
-      options: const [PriceRuleStatusFilter.active],
-      labelKey: PricingKeys.status,
-      value: slot.state.query.status == PriceRuleStatusFilter.all ? null : slot.state.query.status,
-      allOptionLabel: PricingKeys.allStatuses,
-      mode: SearchableDropdownMode.panel,
-      optionLabel: (_) => PricingKeys.active.tr(context: slot.context),
-      onChanged: (v) => slot.cubit.setStatus(v ?? PriceRuleStatusFilter.all),
+    AppChipSelect<PriceRuleStatusFilter>(
+      options: [
+        AppChipOption(value: PriceRuleStatusFilter.draft, label: PricingKeys.ruleDraft.tr(context: slot.context)),
+        AppChipOption(value: PriceRuleStatusFilter.active, label: PricingKeys.active.tr(context: slot.context)),
+        AppChipOption(value: PriceRuleStatusFilter.disabled, label: PricingKeys.inactive.tr(context: slot.context)),
+      ],
+      selected: slot.state.query.status == PriceRuleStatusFilter.all
+          ? const {}
+          : {slot.state.query.status},
+      multiple: false,
+      onChanged: (values) => slot.cubit.setStatus(values.firstOrNull ?? PriceRuleStatusFilter.all),
     ),
   ],
   activeFilters: (slot) => [
@@ -54,9 +61,9 @@ get priceRulesListConfig => CrudListConfig(
       FilterBarFilter(id: 'priceList', label: PricingKeys.priceList,
         value: slot.state.query.priceListName ?? '',
         onRemove: () => slot.cubit.setPriceList(null, null)),
-    if (slot.state.query.status == PriceRuleStatusFilter.active)
+    if (slot.state.query.status != PriceRuleStatusFilter.all)
       FilterBarFilter(id: 'status', label: PricingKeys.status,
-        value: PricingKeys.active.tr(context: slot.context),
+        value: switch (slot.state.query.status) { PriceRuleStatusFilter.draft => PricingKeys.ruleDraft.tr(context: slot.context), PriceRuleStatusFilter.active => PricingKeys.active.tr(context: slot.context), PriceRuleStatusFilter.disabled => PricingKeys.inactive.tr(context: slot.context), PriceRuleStatusFilter.all => PricingKeys.all.tr(context: slot.context) },
         onRemove: () => slot.cubit.setStatus(PriceRuleStatusFilter.all)),
   ],
   breadcrumb: (context) => AppBreadcrumb(items: [
@@ -71,6 +78,8 @@ get priceRulesListConfig => CrudListConfig(
     activate: (cubit, row) => cubit.setActive(row, true),
     deactivate: (cubit, row) => cubit.setActive(row, false),
     isActive: (row) => row.isActive,
+    canDelete: (row) => !row.isSystem,
+    deleteDisabledReasonKey: PricingKeys.ruleDeleteBlocked,
     labels: const CrudLabels(
       edit: PricingKeys.edit, delete: PricingKeys.delete, duplicate: PricingKeys.duplicateRule,
       activate: PricingKeys.activate, deactivate: PricingKeys.deactivate,
@@ -78,6 +87,13 @@ get priceRulesListConfig => CrudListConfig(
       deactivateConfirmationTitle: PricingKeys.deactivateTitle, deactivateConfirmationMessage: PricingKeys.deactivateMessage,
     ),
   ),
+  headerExtras: (slot) => [
+    const Align(alignment: AlignmentDirectional.centerStart, child: AppBadge(label: PricingKeys.ruleExperimental)),
+    if (slot.state.result?.totalCount == 1 && slot.state.result!.items.length == 1 && slot.state.result!.items.single.isSystem)
+      const AppText(PricingKeys.ruleGeneralEmpty),
+    if (slot.cubit.priceListNamesFailure != null)
+      AppText(slot.cubit.priceListNamesFailure!.messageKey),
+  ],
   dataSection: buildPriceRulesDataSection,
 );
 

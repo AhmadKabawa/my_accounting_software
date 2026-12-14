@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:accounting_software/app/core/error/failures/failure.dart';
 import 'package:accounting_software/app/core/foundation/config/app_config.dart';
@@ -13,8 +14,26 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/loc
 class PriceRuleListCubit extends PagedListCubit<PriceRule, PriceRuleQuery, PriceRuleMutatedEffect> {
   PriceRuleListCubit({required PricingRepository repository, required super.flashMessages})
       : _repository = repository,
-        super(initialQuery: const PriceRuleQuery(page: AppConfig.defaultPage, pageSize: AppConfig.defaultPageSize));
+        super(initialQuery: const PriceRuleQuery(page: AppConfig.defaultPage, pageSize: AppConfig.defaultPageSize)) {
+    _loadPriceListNames();
+  }
   final PricingRepository _repository;
+  Map<int, String> priceListNames = const {};
+  Failure? priceListNamesFailure;
+
+  Future<void> _loadPriceListNames() async {
+    final result = await _repository.getActivePricingRuleLists();
+    if (isClosed) return;
+    result.fold((failure) {
+      priceListNamesFailure = failure;
+      if (state.result != null) unawaited(refresh());
+    }, (lists) {
+      priceListNames = {for (final item in lists) item.id: item.name};
+      if (state.result != null) unawaited(refresh());
+    });
+  }
+
+  String priceListLabel(int id) => priceListNames[id] ?? id.toString();
 
   @override
   Future<Either<Failure, PagedResult<PriceRule>>> fetch(PriceRuleQuery query) => _repository.getPriceRules(query);

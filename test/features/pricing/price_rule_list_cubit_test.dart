@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/pricing/price_rules/domain/pric
 import 'package:accounting_software/app/features/pricing/price_rules/domain/price_rule_query.dart';
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/price_rule_list_cubit.dart';
 import 'package:accounting_software/app/features/pricing/shared/domain/pricing_repository.dart';
+import 'package:accounting_software/app/features/pricing/price_rules/domain/pricing_rule_v2.dart';
 
 class _Repository implements PricingRepository {
   PriceRuleQuery? lastQuery;
@@ -16,6 +17,9 @@ class _Repository implements PricingRepository {
     lastQuery = query;
     return Right(PagedResult<PriceRule>(items: const [], totalCount: 0, currentPage: query.page, totalPages: 0));
   }
+  @override
+  Future<Either<Failure, List<PricingRulePriceList>>> getActivePricingRuleLists() async => const Right([]);
+
   @override
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active) async {
     activationCalled = true;

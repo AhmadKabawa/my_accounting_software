@@ -109,6 +109,7 @@ enum ProductPricingKeys implements AppKey {
   ruleWinnerBadge(ar: 'الفائزة', en: 'Winner'),
   scopeProduct(ar: 'منتج', en: 'Product'),
   scopeCategory(ar: 'تصنيف', en: 'Category'),
+  scopeTag(ar: 'وسم', en: 'Tag'),
   scopeBrand(ar: 'ماركة', en: 'Brand'),
   scopeProductType(ar: 'نوع المنتج', en: 'Product type'),
   scopeGlobal(ar: 'عامة', en: 'Global'),

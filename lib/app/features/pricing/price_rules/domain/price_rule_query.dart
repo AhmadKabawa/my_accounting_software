@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:accounting_software/app/core/foundation/types/paged_query.dart';
 
-enum PriceRuleStatusFilter { all, active }
+enum PriceRuleStatusFilter { all, draft, active, disabled }
 
 class PriceRuleQuery extends Equatable implements PagedQuery<PriceRuleQuery> {
   const PriceRuleQuery({
