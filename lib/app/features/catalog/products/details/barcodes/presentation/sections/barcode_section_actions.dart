@@ -21,7 +21,6 @@ class BarcodeSectionActions extends StatelessWidget {
     required this.onSave,
     required this.readOnly,
     required this.bulkRequestedCount,
-    required this.onGenerateInternalForEmpty,
   });
 
   final ProductBarcodesSection section;
@@ -33,7 +32,6 @@ class BarcodeSectionActions extends StatelessWidget {
   final Future<void> Function()? onSave;
   final bool readOnly;
   final int? bulkRequestedCount;
-  final VoidCallback onGenerateInternalForEmpty;
 
   @override
   Widget build(BuildContext context) {
