@@ -12,6 +12,7 @@ import 'package:accounting_software/app/features/catalog/products/details/shell/
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/runtime/product_details_runtime.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_navigation_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_page_content.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_details_navigation.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/widgets/product_sales_units_body_layout.dart';
 
 class ProductDetailsPageBody extends StatelessWidget {
@@ -55,8 +56,10 @@ class ProductDetailsPageBody extends StatelessWidget {
   static Widget buildSalesUnitsTabs({
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
-    required Widget content,
     required Widget summaryContent,
+    required Widget variantsContent,
+    required Widget priceContent,
+    required Widget barcodeContent,
     required Widget quantityContent,
   }) {
     final tabs = SalesUnitsTab.values;
@@ -76,13 +79,13 @@ class ProductDetailsPageBody extends StatelessWidget {
               SalesUnitsTab.barcode => SalesUnitsKeys.tabBarcode,
               SalesUnitsTab.quantity => SalesUnitsKeys.tabQuantity,
             },
-            child: tab != activeTab
-                ? const SizedBox.shrink()
-                : switch (tab) {
-                    SalesUnitsTab.summary => summaryContent,
-                    SalesUnitsTab.quantity => quantityContent,
-                    _ => content,
-                  },
+            child: switch (tab) {
+              SalesUnitsTab.summary => summaryContent,
+              SalesUnitsTab.variants => variantsContent,
+              SalesUnitsTab.price => priceContent,
+              SalesUnitsTab.barcode => barcodeContent,
+              SalesUnitsTab.quantity => quantityContent,
+            },
           ),
       ],
     );
@@ -110,17 +113,51 @@ class ProductDetailsPageBody extends StatelessWidget {
             summary: summary,
             location: location,
             stage: stage,
-            salesUnitsTabsBuilder: (content) => ProductSalesUnitsBodyLayout(
-              tabs: buildSalesUnitsTabs(
-                selected: location,
-                onNavigate: onNavigate,
-                content: content,
-                summaryContent: buildProductSalesUnitsSummaryBlock(scope),
-                quantityContent: buildProductQuantitySalesUnitsBlock(scope),
-              ),
-              scope: scope,
-              previewColumnBuilder: previewColumnBuilder,
-            ),
+            salesUnitsTabsBuilder: () {
+              List<ProductBlockSpec> blocksForSalesTab(
+                ProductDetailsTab tab, {
+                ProductDetailsSection? section,
+              }) => stageBlocks.where((block) =>
+                  block.stage == ProductStage.salesUnits &&
+                  block.tab == tab &&
+                  block.subTab == null &&
+                  (section == null
+                      ? block.section == null
+                      : block.section == section)).toList()
+                ..sort((left, right) => left.order.compareTo(right.order));
+
+              Widget blockListForSalesTab(
+                ProductDetailsTab tab, {
+                ProductDetailsSection? section,
+              }) => ProductDetailsBlockList(
+                blocks: blocksForSalesTab(tab, section: section),
+                scope: scope,
+                coordinator: coordinator,
+                anchorKeys: anchorKeys,
+                highlightedAnchor: location.anchor,
+              );
+
+              return ProductSalesUnitsBodyLayout(
+                tabs: buildSalesUnitsTabs(
+                  selected: location,
+                  onNavigate: onNavigate,
+                  summaryContent: buildProductSalesUnitsSummaryBlock(scope),
+                  variantsContent: blockListForSalesTab(
+                    ProductDetailsTab.variants,
+                  ),
+                  priceContent: blockListForSalesTab(
+                    ProductDetailsTab.pricing,
+                  ),
+                  barcodeContent: blockListForSalesTab(
+                    ProductDetailsTab.details,
+                    section: ProductDetailsSection.barcodes,
+                  ),
+                  quantityContent: buildProductQuantitySalesUnitsBlock(scope),
+                ),
+                scope: scope,
+                previewColumnBuilder: previewColumnBuilder,
+              );
+            },
             blocks: blocks,
             stageBlocks: stageBlocks,
             scope: scope,
