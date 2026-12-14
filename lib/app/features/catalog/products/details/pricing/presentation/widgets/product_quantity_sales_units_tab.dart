@@ -87,7 +87,11 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppText(state.failure!.messageKey),
+            InlineBanner(
+              messageKey: state.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
+            SizedBox(height: context.ui.spacing.sm),
             AppButton(ProductPricingKeys.retry, onPressed: onRetry),
           ],
         );
@@ -114,11 +118,13 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (state.failure != null)
+          if (state.failure != null) ...[
             InlineBanner(
               messageKey: state.failure!.messageKey,
               variant: InlineBannerVariant.error,
             ),
+            SizedBox(height: context.ui.spacing.sm),
+          ],
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
           AppDataView<ProductVariantPricing>(
