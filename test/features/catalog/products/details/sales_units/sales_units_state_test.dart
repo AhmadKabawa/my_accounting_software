@@ -32,7 +32,6 @@ void main() {
       ]);
     });
 
-
   });
 
   group('SalesUnitsFilterSort', () {
@@ -108,7 +107,6 @@ void main() {
       expect(result.map((e) => e.id), [1]);
     });
   });
-
 
   group('SalesUnitsBarcodeQuantityFilters', () {
     ProductVariantPricing row(String? quantity) => ProductVariantPricing(
