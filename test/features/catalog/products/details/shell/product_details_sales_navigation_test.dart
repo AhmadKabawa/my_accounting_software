@@ -25,7 +25,7 @@ void main() {
               variantsDirty: false,
               onNavigate: (location) => selected = location,
               saveStatus: const SizedBox.shrink(),
-              toolbar: const SizedBox.shrink(),
+              toolbar: const SizedBox(key: ValueKey('sales-toolbar'), height: 24),
               draftNotice: const SizedBox.shrink(),
               summaryContent: const Text('summary tab content'),
               variantsContent: const Text('variants tab content'),
