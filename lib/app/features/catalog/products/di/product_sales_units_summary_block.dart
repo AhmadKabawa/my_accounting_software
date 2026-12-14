@@ -199,25 +199,27 @@ class _ProductSalesUnitsSummaryBlockState
             messageKey: SalesUnitsKeys.summaryLoadFailed,
             variant: InlineBannerVariant.warning,
           ),
+          SizedBox(height: context.ui.spacing.sm),
         if (variants.failure != null)
           InlineBanner(
             messageKey: variants.failure!.messageKey,
             variant: InlineBannerVariant.error,
           ),
+          SizedBox(height: context.ui.spacing.sm),
         if (canViewPricing) ...[
           AppText(
             SalesUnitsKeys.summaryPricesTitle,
             type: AppTextType.titleSmall,
           ),
           SizedBox(height: context.ui.spacing.sm),
-          if (report.priceListRows.isEmpty)
+          if (pricingAvailable && report.priceListRows.isEmpty)
             const AppText(SalesUnitsKeys.summaryNoLists),
           for (final row in report.priceListRows) ...[
             _priceListCard(context, row),
             SizedBox(height: context.ui.spacing.sm),
           ],
         ],
-        if (report.missingBarcodeCount != null)
+        if (report.missingBarcodeCount != null) ...[
           _metricCard(
             context,
             SalesUnitsKeys.summaryMissingBarcode,
@@ -229,7 +231,9 @@ class _ProductSalesUnitsSummaryBlockState
               ),
             ),
           ),
-        if (report.missingCostCount != null)
+          SizedBox(height: context.ui.spacing.sm),
+        ],
+        if (report.missingCostCount != null) ...[
           _metricCard(
             context,
             SalesUnitsKeys.summaryMissingCost,
@@ -241,7 +245,9 @@ class _ProductSalesUnitsSummaryBlockState
               ),
             ),
           ),
-        if (report.belowCostCount != null)
+          SizedBox(height: context.ui.spacing.sm),
+        ],
+        if (report.belowCostCount != null) ...[
           _metricCard(
             context,
             SalesUnitsKeys.summaryBelowCost,
@@ -253,7 +259,9 @@ class _ProductSalesUnitsSummaryBlockState
               ),
             ),
           ),
-        if (report.noRateCount != null)
+          SizedBox(height: context.ui.spacing.sm),
+        ],
+        if (report.noRateCount != null) ...[
           _metricCard(
             context,
             SalesUnitsKeys.summaryNoRate,
@@ -265,7 +273,9 @@ class _ProductSalesUnitsSummaryBlockState
               ),
             ),
           ),
-        if (report.inactiveVariantsCount != null)
+          SizedBox(height: context.ui.spacing.sm),
+        ],
+        if (report.inactiveVariantsCount != null) ...[
           _metricCard(
             context,
             SalesUnitsKeys.summaryInactive,
@@ -277,6 +287,8 @@ class _ProductSalesUnitsSummaryBlockState
               ),
             ),
           ),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
       ],
     );
   }
