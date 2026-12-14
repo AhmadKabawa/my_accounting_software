@@ -36,6 +36,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_quantity_sales_units_block.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_summary_block.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar.dart';
+import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_save_status.dart';
 
 /// Composition root for the product detail block inventory and section wiring.
 void registerProductDetailBlocks() {
@@ -312,3 +313,7 @@ Widget buildProductQuantitySalesUnitsBlock(ProductDetailsScope scope) =>
 
 Widget buildProductSalesUnitsToolbarBlock(ProductDetailsScope scope) =>
     ProductSalesUnitsToolbar(scope: scope);
+
+Widget buildProductSalesUnitsSaveStatusBlock(
+  ProductDraftCoordinatorCubit coordinator,
+) => ProductSalesUnitsSaveStatus(coordinator: coordinator);
