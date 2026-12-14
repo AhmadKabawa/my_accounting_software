@@ -88,7 +88,13 @@ Widget _card(BuildContext context, PriceRule row) => Column(
   ],
 );
 
-AppKey _statusKey(String status) => switch (status) {\n  'draft' => PricingKeys.ruleDraft,\n  'active' => PricingKeys.active,\n  _ => PricingKeys.inactive,\n};\n\nString _targetLabel(BuildContext context, String type) => switch (type) {
+AppKey _statusKey(String status) => switch (status) {
+  'draft' => PricingKeys.ruleDraft,
+  'active' => PricingKeys.active,
+  _ => PricingKeys.inactive,
+};
+
+String _targetLabel(BuildContext context, String type) => switch (type) {
   'product' => PricingKeys.ruleProducts.tr(context: context),
   'category' => PricingKeys.ruleCategories.tr(context: context),
   'tag' => PricingKeys.ruleTags.tr(context: context),
