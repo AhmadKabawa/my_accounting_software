@@ -15,6 +15,7 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
     required this.controller,
     required this.content,
     required this.primaryAction,
+    required this.completeCount,
     required this.onCompleteBarcodes,
     required this.menuEntries,
     required this.menuTooltipKey,
@@ -24,6 +25,7 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
   final SalesUnitsViewController controller;
   final Widget content;
   final AppKey primaryAction;
+  final int completeCount;
   final VoidCallback onCompleteBarcodes;
   final List<AppMenuEntry> menuEntries;
   final AppKey menuTooltipKey;
@@ -38,7 +40,7 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
         AppSplitButton.raw(
           primaryAction.tr(
             context: context,
-            namedArgs: {'count': pendingNewVariantCount.toString()},
+            namedArgs: {'count': completeCount.toString()},
           ),
           onPressed: onCompleteBarcodes,
           entries: menuEntries,
