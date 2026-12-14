@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
@@ -20,6 +19,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_quantity_filters.dart';
 
 /// Read-only inventory quantity tab. It deliberately has no mutation surface.
 class ProductQuantitySalesUnitsTab extends StatelessWidget {
@@ -42,14 +42,6 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
   final Map<int, String> sizeNamesById;
   final int pendingNewVariantCount;
 
-  int _compareQuantity(String? a, String? b) {
-    final left = Decimal.tryParse(a ?? '');
-    final right = Decimal.tryParse(b ?? '');
-    if (left == null && right == null) return 0;
-    if (left == null) return 1;
-    if (right == null) return -1;
-    return left.compareTo(right);
-  }
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -69,41 +61,13 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
           .whereType<int>()
           .toSet();
       final selectionMode = controller.state.selectionMode;
-      final search = query.search.trim().toLowerCase();
-      final List<ProductVariantPricing> rows = state.variants.where((row) {
-        final searchable =
-            '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
-        if (!searchable.contains(search)) return false;
-        if (query.colorKey != null &&
-            row.colorName != colorNamesByKey[query.colorKey]) {
-          return false;
-        }
-        if (query.sizeId != null &&
-            row.sizeName != sizeNamesById[query.sizeId]) {
-          return false;
-        }
-        if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
-          return false;
-        }
-        if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) {
-          return false;
-        }
-        final quantity = Decimal.tryParse(row.quantityOnHand ?? '');
-        if (query.quantity == SalesUnitsQuantityFilter.outOfStock &&
-            (quantity == null || quantity > Decimal.zero)) {
-          return false;
-        }
-        if (query.quantity == SalesUnitsQuantityFilter.inStock &&
-            (quantity == null || quantity <= Decimal.zero)) {
-          return false;
-        }
-        return true;
-      }).toList();
-      if (query.sorts.any((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)) {
-        rows.sort(
-          (a, b) => _compareQuantity(a.quantityOnHand, b.quantityOnHand),
-        );
-      }
+      final List<ProductVariantPricing> rows =
+          SalesUnitsQuantityFilters.applyRows(
+        state.variants,
+        query: query,
+        colorNamesByKey: colorNamesByKey,
+        sizeNamesById: sizeNamesById,
+      );
       if (state.loading && state.variants.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
       }
