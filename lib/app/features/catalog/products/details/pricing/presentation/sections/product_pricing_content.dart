@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
@@ -90,12 +92,16 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
       );
     }
     final cubit = context.read<ProductPricingCubit>();
-    if (query?.priceListId case final requestedId?) {
-      if (state.priceLists.any((list) => list.id == requestedId) &&
-          state.selectedPriceListId != requestedId) {
+    final requestedPriceListId = query?.priceListId;
+    if (requestedPriceListId != null) {
+      final requestedList = state.priceLists
+          .where((list) => list.id == requestedPriceListId)
+          .firstOrNull;
+      if (requestedList != null &&
+          state.selectedPriceList?.id != requestedList.id) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          cubit.selectPriceList(requestedId);
+          unawaited(cubit.selectPriceList(requestedList));
         });
       }
     }
@@ -193,9 +199,11 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
             children: [
               ProductPricingHeader(
                 state: state,
-                onPriceListChanged: (id) {
-                  cubit.selectPriceList(id);
-                  widget.scope.salesUnitsViewController?.setPriceListFilter(id);
+                onPriceListChanged: (list) {
+                  unawaited(cubit.selectPriceList(list));
+                  widget.scope.salesUnitsViewController?.setPriceListFilter(
+                    list.id,
+                  );
                 },
                 onToggleBaseCurrency: context.read<ProductPricingCubit>().toggleBaseCurrencyPrices,
                 onPrintPriceCards: PricingPriceCardsPrintAction.isSupported
