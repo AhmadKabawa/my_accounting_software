@@ -27,6 +27,7 @@ abstract final class SalesUnitsPriceFilters {
     required bool canViewCosts,
     Iterable<ProductDetailsBarcode> barcodes = const [],
     String? Function(int variantId)? variantNameFor,
+    int? Function(int variantId)? sizeSortOrderFor,
   }) {
     final search = query.search.trim().toLowerCase();
     final filtered = rows.where((row) {
@@ -69,10 +70,11 @@ abstract final class SalesUnitsPriceFilters {
             (a.colorName ?? '').toLowerCase().compareTo(
               (b.colorName ?? '').toLowerCase(),
             ),
-          SalesUnitsSortKeys.size =>
-            (a.sizeName ?? '').toLowerCase().compareTo(
-              (b.sizeName ?? '').toLowerCase(),
-            ),
+          SalesUnitsSortKeys.size => _compareSize(
+            a,
+            b,
+            sizeSortOrderFor,
+          ),
           SalesUnitsSortKeys.sku =>
             a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
           SalesUnitsSortKeys.status =>
@@ -93,6 +95,22 @@ abstract final class SalesUnitsPriceFilters {
       return 0;
     });
     return filtered;
+  }
+
+  static int _compareSize(
+    ProductVariantPricing a,
+    ProductVariantPricing b,
+    int? Function(int variantId)? sizeSortOrderFor,
+  ) {
+    final aOrder = sizeSortOrderFor?.call(a.variantId);
+    final bOrder = sizeSortOrderFor?.call(b.variantId);
+    if (aOrder != null && bOrder != null) {
+      final order = aOrder.compareTo(bOrder);
+      if (order != 0) return order;
+    }
+    return (a.sizeName ?? '').toLowerCase().compareTo(
+      (b.sizeName ?? '').toLowerCase(),
+    );
   }
 
   static int _compareDecimal(String? a, String? b) {
