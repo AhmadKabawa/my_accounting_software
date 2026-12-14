@@ -7,6 +7,7 @@ import 'package:accounting_software/app/features/catalog/products/di/product_sal
 import 'package:accounting_software/app/features/catalog/products/di/product_sales_units_toolbar_support.dart';
 import 'package:accounting_software/app/core/access/permission.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_data_view/view_mode_switcher.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
@@ -139,6 +140,17 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       filterControls: [
         ProductSalesUnitsToolbarFilters.build(context, controller, variants, canViewCosts),
       ],
+      trailing: viewState.activeTab == SalesUnitsTab.variants ||
+              viewState.activeTab == SalesUnitsTab.price
+          ? AppButton(
+              viewState.selectionMode
+                  ? SalesUnitsKeys.finishSelection
+                  : SalesUnitsKeys.selectRows,
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.outlined,
+              onPressed: controller.toggleSelectionMode,
+            )
+          : null,
     );
   }
 
