@@ -166,7 +166,7 @@ class _ProductSalesUnitsSummaryBlockState
     if (_canViewCatalog && barcodes != null) {
       return AnimatedBuilder(
         animation: barcodes,
-        builder: (context, _) => _summary(variants, pricing, barcodes),
+        builder: (context, _) => _summary(context, variants, pricing, barcodes),
       );
     }
     return _summary(context, variants, pricing, barcodes);
