@@ -69,6 +69,10 @@ class ProductVariantPricing {
     this.lastPurchaseCost,
     this.averageCost,
     this.profitMargin,
+    this.originalAmount,
+    this.originalCurrencyId,
+    this.entrySource,
+    this.fixedNonBase = false,
   });
   final int variantId;
   final String sku;
@@ -79,6 +83,30 @@ class ProductVariantPricing {
   final String? manualPrice, manualValidFrom, effectivePrice;
   final int? manualPriceId, effectiveCurrencyId, winningRuleId;
   final String? winningRuleName, lastPurchaseCost, averageCost, profitMargin;
+  final String? originalAmount, entrySource;
+  final int? originalCurrencyId;
+  final bool fixedNonBase;
+
+  ProductVariantPricing copyWith({String? originalAmount, int? originalCurrencyId, String? entrySource, bool? fixedNonBase}) => ProductVariantPricing(
+    variantId: variantId, sku: sku, colorName: colorName, sizeName: sizeName,
+    isActive: isActive, quantityOnHand: quantityOnHand, manualPrice: manualPrice,
+    manualPriceId: manualPriceId, manualValidFrom: manualValidFrom, hasFuturePrice: hasFuturePrice,
+    effectivePrice: effectivePrice, effectiveCurrencyId: effectiveCurrencyId, priceSource: priceSource,
+    winningRuleId: winningRuleId, winningRuleName: winningRuleName,
+    lastPurchaseCost: lastPurchaseCost, averageCost: averageCost, profitMargin: profitMargin,
+    originalAmount: originalAmount ?? this.originalAmount, originalCurrencyId: originalCurrencyId ?? this.originalCurrencyId,
+    entrySource: entrySource ?? this.entrySource, fixedNonBase: fixedNonBase ?? this.fixedNonBase,
+  );
+}
+
+class ProductPricingDetail {
+  const ProductPricingDetail({required this.variantId, this.sku, this.effectivePrice, this.effectiveCurrencyId,
+    this.priceSource, this.manualPrice, this.manualPriceId, this.originalAmount, this.originalCurrencyId,
+    this.entrySource, this.fixedNonBase = false});
+  final int variantId;
+  final String? sku, effectivePrice, priceSource, manualPrice, originalAmount, entrySource;
+  final int? effectiveCurrencyId, manualPriceId, originalCurrencyId;
+  final bool fixedNonBase;
 }
 
 class ProductPriceMutationResult {
@@ -163,6 +191,7 @@ abstract interface class ProductPricingRepository {
   Future<Either<Failure, String>> getProductName(int productId);
   Future<List<String>> getReviewAdvisoryGaps(int productId, {required bool includeCosts});
   Future<Either<Failure, List<ProductVariantPricing>>> getProductPricing(int productId, int priceListId);
+  Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(int productId, int priceListId);
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId);
   Future<Either<Failure, List<ProductApplicableRule>>> getProductApplicableRules(int productId, int priceListId);
   Future<Either<Failure, ProductPriceMutationResult>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId);

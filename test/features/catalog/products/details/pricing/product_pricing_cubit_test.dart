@@ -19,6 +19,7 @@ class _ProductPricingFake implements ProductPricingRepository {
     this.failApplicableRules = false,
     this.failPriceListIds = const {},
     this.failProductName = false,
+    this.pricingDetails = const [],
   });
   final List<ProductVariantPricing> rows;
   final Map<int, List<ProductVariantPricing>> rowsByPriceList = {};
@@ -27,6 +28,7 @@ class _ProductPricingFake implements ProductPricingRepository {
   final List<ProductPricingExchangeRate> rates;
   final List<ProductRulePricing> rulePrices;
   final List<ProductApplicableRule> applicableRules;
+  final List<ProductPricingDetail> pricingDetails;
   final bool failRulePricing;
   final bool failApplicableRules;
   final Set<int> failPriceListIds;
@@ -61,6 +63,8 @@ class _ProductPricingFake implements ProductPricingRepository {
     if (failPriceListIds.contains(priceListId)) return const Left(ServerFailure());
     return Right(rowsByPriceList[priceListId] ?? rows);
   }
+  @override
+  Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(int productId, int priceListId) async => Right(pricingDetails);
   @override
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) {
     rulePricingCalls++;
@@ -357,6 +361,24 @@ void main() {
       expect(cubit.state.selectedVariantIds, isEmpty);
       cubit.toggleMissingPriceFilter();
       expect(cubit.state.showMissingPriceOnly, isFalse);
+      await cubit.close();
+    });
+
+    test('merges original-currency detail into the selected variant rows', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(2, isDefault: true)],
+        pricingDetails: const [ProductPricingDetail(
+          variantId: 10, originalAmount: '125.00', originalCurrencyId: 2,
+          entrySource: 'manual', fixedNonBase: true,
+        )],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      expect(cubit.state.variants.single.originalAmount, '125.00');
+      expect(cubit.state.variants.single.originalCurrencyId, 2);
+      expect(cubit.state.variants.single.entrySource, 'manual');
+      expect(cubit.state.variants.single.fixedNonBase, isTrue);
       await cubit.close();
     });
 

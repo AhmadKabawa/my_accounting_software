@@ -5,6 +5,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 abstract interface class ProductPricingRemoteDataSource {
   Future<ApiResult<List<ProductPricingProductNameModel>>> getProductName(int productId);
   Future<ApiResult<List<ProductVariantPricingModel>>> getProductPricing(int productId, int priceListId);
+  Future<ApiResult<List<ProductPricingDetailModel>>> getProductPricingDetail(int productId, int priceListId);
   Future<ApiResult<List<ProductRulePricingModel>>> getProductRulePricing(int productId, int priceListId);
   Future<ApiResult<List<ProductApplicableRuleModel>>> getProductApplicableRules(int productId, int priceListId);
   Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId);

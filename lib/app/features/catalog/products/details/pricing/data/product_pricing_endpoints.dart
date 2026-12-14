@@ -1,6 +1,7 @@
 import 'package:accounting_software/app/core/network/api_end_points.dart';
 abstract final class ProductPricingEndpoints {
   static const getProductPricing = AppEndpoint('/rest/v1/rpc/get_product_pricing');
+  static const getProductPricingDetail = AppEndpoint('/rest/v1/rpc/get_product_pricing_detail');
   static const getProductRulePricing = AppEndpoint('/rest/v1/rpc/get_product_rule_pricing');
   static const getProductApplicableRules = AppEndpoint('/rest/v1/rpc/get_product_applicable_rules');
   static const setVariantsPrice = AppEndpoint('/rest/v1/rpc/set_variants_price');

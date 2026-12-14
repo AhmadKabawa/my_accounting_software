@@ -77,6 +77,12 @@ class ProductPricingRepositoryImpl with RepositoryExecutor implements ProductPri
   });
 
   @override
+  Future<Either<Failure, List<ProductPricingDetail>>> getProductPricingDetail(int productId, int priceListId) => execute(() async {
+    final result = await _remote.getProductPricingDetail(productId, priceListId);
+    return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());
+  });
+
+  @override
   Future<Either<Failure, List<ProductRulePricing>>> getProductRulePricing(int productId, int priceListId) => execute(() async {
     final result = await _remote.getProductRulePricing(productId, priceListId);
     return result.toEither().map((rows) => rows.map((row) => row.toEntity()).toList());

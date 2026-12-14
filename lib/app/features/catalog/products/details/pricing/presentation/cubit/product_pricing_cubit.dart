@@ -37,6 +37,7 @@ class ProductPricingState extends Equatable {
     this.applicableRules = const [],
     this.rulePricingUnavailable = false,
     this.applicableRulesUnavailable = false,
+    this.pricingDetailUnavailable = false,
     this.selectedVariantIds = const {},
     this.failure,
     this.successMessage,
@@ -70,6 +71,7 @@ class ProductPricingState extends Equatable {
   final List<ProductApplicableRule> applicableRules;
   final bool rulePricingUnavailable;
   final bool applicableRulesUnavailable;
+  final bool pricingDetailUnavailable;
   final Set<int> selectedVariantIds;
   final Failure? failure;
   final ProductPricingSuccess? successMessage;
@@ -100,6 +102,7 @@ class ProductPricingState extends Equatable {
     List<ProductRulePricing>? rulePrices,
     List<ProductApplicableRule>? applicableRules,
     bool? rulePricingUnavailable, bool? applicableRulesUnavailable,
+    bool? pricingDetailUnavailable,
     Set<int>? selectedVariantIds,
     Failure? failure, bool clearFailure = false,
     ProductPricingSuccess? successMessage, bool clearSuccess = false, int? currencyDecimalPlaces,
@@ -132,6 +135,7 @@ class ProductPricingState extends Equatable {
     applicableRules: applicableRules ?? this.applicableRules,
     rulePricingUnavailable: rulePricingUnavailable ?? this.rulePricingUnavailable,
     applicableRulesUnavailable: applicableRulesUnavailable ?? this.applicableRulesUnavailable,
+    pricingDetailUnavailable: pricingDetailUnavailable ?? this.pricingDetailUnavailable,
     selectedVariantIds: selectedVariantIds ?? this.selectedVariantIds,
     failure: clearFailure ? null : failure ?? this.failure,
     successMessage: clearSuccess ? null : successMessage ?? this.successMessage,
@@ -150,7 +154,7 @@ class ProductPricingState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [loading, saving, productName, productNameLoading, productNameFailure, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
+  List<Object?> get props => [loading, saving, productName, productNameLoading, productNameFailure, priceLists, selectedPriceList, variants, pricesByPriceList, priceListLoadFailures, currenciesById, showMissingPriceOnly, showBaseCurrencyPrices, rulePrices, applicableRules, rulePricingUnavailable, applicableRulesUnavailable, pricingDetailUnavailable, selectedVariantIds, failure, successMessage, currencyDecimalPlaces, currencyRoundingMethod, currencyRoundingIncrement, baseCurrency, exchangeRate, exchangeRateIsPriceToBase, ruleOutcome, marketCosts, marketCostAvailable, marketCostHistory, marketCostHistoryVariantId, approvedExchangeRates];
 }
 
 class ProductPricingCubit extends Cubit<ProductPricingState> {
@@ -359,6 +363,24 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
       );
     }
     final selectedRows = pricesByList[priceListId];
+    final detailsResult = selectedRows == null
+        ? null
+        : await _productPricing.getProductPricingDetail(_productId, priceListId);
+    if (isClosed || requestGeneration != _loadGeneration ||
+        state.selectedPriceList?.id != priceListId) return;
+    final detailByVariant = detailsResult?.fold(
+      (_) => <int, ProductPricingDetail>{},
+      (rows) => {for (final row in rows) row.variantId: row},
+    ) ?? const <int, ProductPricingDetail>{};
+    final rowsWithDetails = selectedRows?.map((row) {
+      final detail = detailByVariant[row.variantId];
+      return detail == null ? row : row.copyWith(
+        originalAmount: detail.originalAmount,
+        originalCurrencyId: detail.originalCurrencyId,
+        entrySource: detail.entrySource,
+        fixedNonBase: detail.fixedNonBase,
+      );
+    }).toList();
     final marketCosts = marketCostsResult?.fold(
       (_) => <ProductMarketCost>[],
       (rows) => rows,
@@ -374,6 +396,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
         failure: selectedFailure,
         rulePricingUnavailable: rulePricesResult.isLeft(),
         applicableRulesUnavailable: applicableRulesResult.isLeft(),
+        pricingDetailUnavailable: detailsResult?.isLeft() ?? false,
         marketCosts: marketCosts,
         marketCostAvailable: marketCostAvailable,
       ));
@@ -383,13 +406,14 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     final applicableRules = applicableRulesResult.fold((_) => <ProductApplicableRule>[], (rows) => rows);
     emit(state.copyWith(
       loading: false,
-      variants: selectedRows,
-      pricesByPriceList: pricesByList,
+      variants: rowsWithDetails!,
+      pricesByPriceList: {...pricesByList, priceListId: rowsWithDetails!},
       priceListLoadFailures: failedLists,
       rulePrices: rulePrices,
       applicableRules: applicableRules,
       rulePricingUnavailable: rulePricesResult.isLeft(),
       applicableRulesUnavailable: applicableRulesResult.isLeft(),
+      pricingDetailUnavailable: detailsResult?.isLeft() ?? false,
       marketCosts: marketCosts,
       marketCostAvailable: marketCostAvailable,
       clearFailure: true,

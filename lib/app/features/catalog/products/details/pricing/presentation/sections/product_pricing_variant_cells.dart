@@ -53,6 +53,22 @@ class ProductPricingVariantCells {
                         ),
         ),
       ),
+      if (row.fixedNonBase && row.originalAmount != null) ...[
+        const AppBadge(
+          label: ProductPricingKeys.fixedNonBaseWarning,
+          tone: AppBadgeTone.warning,
+          size: AppBadgeSize.small,
+        ),
+        AppText.raw(ProductPricingKeys.originalPriceValue.tr(
+          context: context,
+          namedArgs: {
+            'amount': row.originalAmount!,
+            'currency': row.originalCurrencyId == null
+                ? ProductPricingKeys.notAvailable.tr(context: context)
+                : state.currenciesById[row.originalCurrencyId]?.code ?? row.originalCurrencyId.toString(),
+          },
+        )),
+      ],
       AppBadge(
         label: sourceKey(row.priceSource),
         tone: row.priceSource == 'MANUAL'

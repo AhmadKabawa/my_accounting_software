@@ -26,6 +26,24 @@ class ProductVariantPricingModel {
   );
 }
 
+class ProductPricingDetailModel {
+  const ProductPricingDetailModel(this.json);
+  final Map<String, dynamic> json;
+  ProductPricingDetail toEntity() => ProductPricingDetail(
+    variantId: int.parse(json['variant_id'].toString()),
+    sku: json['sku']?.toString(),
+    effectivePrice: json['effective_price']?.toString(),
+    effectiveCurrencyId: json['effective_currency_id'] == null ? null : int.parse(json['effective_currency_id'].toString()),
+    priceSource: json['price_source']?.toString(),
+    manualPrice: json['manual_price']?.toString(),
+    manualPriceId: json['manual_price_id'] == null ? null : int.parse(json['manual_price_id'].toString()),
+    originalAmount: json['original_amount']?.toString(),
+    originalCurrencyId: json['original_currency_id'] == null ? null : int.parse(json['original_currency_id'].toString()),
+    entrySource: json['entry_source']?.toString(),
+    fixedNonBase: json['fixed_non_base'] as bool? ?? false,
+  );
+}
+
 class ProductRulePricingModel {
   const ProductRulePricingModel(this.json);
   final Map<String, dynamic> json;
