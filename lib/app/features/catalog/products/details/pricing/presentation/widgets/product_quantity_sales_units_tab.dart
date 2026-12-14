@@ -58,6 +58,16 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         final searchable =
             '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
         if (!searchable.contains(search)) return false;
+        if (query.colorName != null &&
+            (row.colorName ?? '').toLowerCase() !=
+                query.colorName!.toLowerCase()) {
+          return false;
+        }
+        if (query.sizeName != null &&
+            (row.sizeName ?? '').toLowerCase() !=
+                query.sizeName!.toLowerCase()) {
+          return false;
+        }
         if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
           return false;
         }
