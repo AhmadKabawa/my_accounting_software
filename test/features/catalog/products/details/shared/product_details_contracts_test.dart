@@ -226,7 +226,6 @@ void main() {
     expect(registry.section(ProductSectionKey.header), same(first));
   });
 
-
   test('scope owns and disposes the shared Sales Units view controller', () {
     final registry = ProductDraftRegistry();
     final controller = SalesUnitsViewController();
@@ -281,7 +280,6 @@ void main() {
       expect(attributed.missingCount, 2);
     });
   });
-
 
   test(
     'preview hub and detail event bus publish typed slices/events',
