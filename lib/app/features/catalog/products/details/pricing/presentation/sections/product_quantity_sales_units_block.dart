@@ -48,6 +48,7 @@ class ProductQuantitySalesUnitsBlock extends StatelessWidget {
           state: state,
           canViewInventory: true,
           barcodeManager: scope.barcodeManager,
+          variantNameFor: scope.variantNameFor,
           onRetry: () => context.read<ProductPricingCubit>().load(),
         ),
       ),
