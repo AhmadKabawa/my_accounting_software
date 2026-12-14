@@ -44,9 +44,6 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         final searchable =
             '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
         if (!searchable.contains(search)) return false;
-        if (query.colorKey != null && row.colorName != query.colorKey) {
-          return false;
-        }
         if (query.status == SalesUnitsStatusFilter.active && !row.isActive) {
           return false;
         }
@@ -80,6 +77,11 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (state.failure != null)
+            InlineBanner(
+              messageKey: state.failure!.messageKey,
+              variant: InlineBannerVariant.error,
+            ),
           const AppText(SalesUnitsKeys.readOnlyTabNotice),
           SizedBox(height: context.ui.spacing.sm),
           AppDataView(
@@ -96,7 +98,7 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
                 labelKey: SalesUnitsKeys.availableQtyColumn,
                 numeric: true,
                 cellBuilder: (context, row) =>
-                    AppText.raw(row.quantityOnHand ?? ''),
+                    AppText.raw(row.quantityOnHand ?? ProductPricingKeys.notAvailable.tr(context: context)),
               ),
             ],
             rows: rows,
