@@ -64,21 +64,24 @@ class ProductPricingVariantsSection extends StatelessWidget {
       children: [
         const AppText(ProductPricingKeys.variants, type: AppTextType.titleMedium),
         SizedBox(height: context.ui.spacing.sm),
-        if (!showCostsOnly)
+        if (!showCostsOnly) ...[
           AppButton(
-          state.showMissingPriceOnly
-              ? ProductPricingKeys.clearMissingPriceFilter
-              : ProductPricingKeys.filterMissingPrice,
-          variant: AppButtonVariant.outlined,
-          onPressed: cubit.toggleMissingPriceFilter,
-        ),
-        if (canManageCosts && canViewCosts && state.baseCurrency != null)
-          ProductPricingCostDialogButton(state: state, rows: rows),
-        if (canManage && selectedKeys.isNotEmpty) ...[
+            state.showMissingPriceOnly
+                ? ProductPricingKeys.clearMissingPriceFilter
+                : ProductPricingKeys.filterMissingPrice,
+            variant: AppButtonVariant.outlined,
+            onPressed: cubit.toggleMissingPriceFilter,
+          ),
           SizedBox(height: context.ui.spacing.sm),
-          _bulkActions(context, cubit, rows, actionRows, list, selectedKeys, selectedIds),
         ],
-        SizedBox(height: context.ui.spacing.sm),
+        if (canManageCosts && canViewCosts && state.baseCurrency != null) ...[
+          ProductPricingCostDialogButton(state: state, rows: rows),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
+        if (canManage && selectedKeys.isNotEmpty) ...[
+          _bulkActions(context, cubit, rows, actionRows, list, selectedKeys, selectedIds),
+          SizedBox(height: context.ui.spacing.sm),
+        ],
         AppDataView<ProductVariantPricing>(
           columns: ProductPricingVariantColumns.build(
             state, cells, rules, list,
