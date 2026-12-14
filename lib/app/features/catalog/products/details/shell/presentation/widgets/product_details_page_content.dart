@@ -83,10 +83,6 @@ class ProductDetailsPageContent extends StatelessWidget {
     final salesUnitsTabs = stage == ProductStage.salesUnits
         ? salesUnitsTabsBuilder(blockList)
         : null;
-    final bodyContent = stage == ProductStage.salesUnits
-        ? const SizedBox.shrink()
-        : blockList;
-
     return Scaffold(
       bottomNavigationBar: ProductDetailsSaveBar(
         coordinator: coordinator,
