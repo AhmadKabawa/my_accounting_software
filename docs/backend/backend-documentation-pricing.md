@@ -1,4 +1,4 @@
-# Pricing rules backend API — PR01–PR10
+# Pricing rules backend API — PR01–PR11
 
 Project: `test vaude store with claude` (`mgtkjmkaydqrugvhplci`), schemas `public` and `erp`.
 
@@ -279,7 +279,7 @@ The retired `cost_basis` column had a default of `last_purchase`, which made the
 
 ## Applied migration export and PRICE-3 review
 
-The exact SQL statement text for each applied migration was exported from `supabase_migrations.schema_migrations.statements` (the database's stored migration statements), not reconstructed from current schema. Files are under `docs/backend/pricing_migrations/`, one file per registered PR migration:
+The exact SQL statement text for PR01–PR10 was exported from `supabase_migrations.schema_migrations.statements` (the database's stored migration statements), not reconstructed from current schema. The PR01–PR10 files are under `docs/backend/pricing_migrations/`:
 `pr01_rules_schema`, `pr02_rules_data_migration`, `pr03_pick_rule_engine`, `pr04_rule_rpcs`, `pr05_discounts_tag_priority`, `pr06_variant_price_source`, `pr06b_fix_resolve_price_core_unassigned_record`, `pr07b_price_lists_merge`, `pr08_price_alerts`, `pr09_drop_pricing_baseline`, `pr09_fk_indexes`, `pr10b_legacy_columns_guard`, `pr10a_fix_forced_rule_order`, and `pr10b_fix_legacy_cost_basis_default`. The rollback-only test script is kept separately at `docs/backend/pending_migrations/pr10a_multi_target_tests.sql`; it is not registered as a schema migration.
 
 ### Review of pending files 13 and 14 (read only; neither was applied)
@@ -290,3 +290,88 @@ The exact SQL statement text for each applied migration was exported from `supab
 - **Safe extraction path:** preserve the data model and append-only semantics from 13 if market cost is resumed; adapt `erp.resolve_pricing_cost` to current columns/timestamps; then change only the cost-basis lookup inside `erp.resolve_price_core` and `public.get_product_rule_pricing`, leaving winner selection delegated to `erp.pick_price_rule`. Do not apply 14 in its present form.
 
 Neither pending file 13 nor 14 was applied by PR10. No price lists, prices, exchange rates, or accounting valuation records were modified.
+
+
+## PR11 — rule-table lockdown, merged-list guards, assignments and product alerts
+
+PR11 is already applied to the connected Supabase project. The files under `docs/backend/pricing_migrations/` are an exact export of the statements stored in `supabase_migrations.schema_migrations`; they are historical migration records, **not instructions to re-apply the migrations**.
+
+PR11 export files (each file is the exact stored statement for its registered migration):
+
+- `docs/backend/pricing_migrations/pr11a_rule_tables_lockdown.sql`
+- `docs/backend/pricing_migrations/pr11b_price_list_guards.sql`
+- `docs/backend/pricing_migrations/pr11c_rule_assignments.sql`
+- `docs/backend/pricing_migrations/pr11d_price_alerts_for_product.sql`
+- `docs/backend/pricing_migrations/pr11d_fix_alerts_for_product_columns.sql`
+- `docs/backend/pricing_migrations/pr11e_drop_duplicate_target_index.sql`
+
+Registered PR11 migrations:
+
+- `pr11a_rule_tables_lockdown`: revokes `INSERT`, `UPDATE`, `DELETE`, and `TRUNCATE` on `price_rules`, `price_rule_lines`, and `price_rule_targets` from `authenticated`, `anon`, and `public`. Existing `SELECT` access remains. Rule mutations continue through the supported pricing RPCs.
+- `pr11b_price_list_guards`: installs `erp.guard_price_list_update()`; application requests cannot change `merged_into_id` or reactivate a merged list. Migration/session operations without an authenticated UID remain able to perform controlled merge work. `clear_variants_price` rejects inactive or merged lists with `ERP22`; `erp.allowed_price_list_ids` returns only active, unmerged lists; `set_default_price_list` rejects merged lists with SQLSTATE `23514`.
+- `pr11c_rule_assignments`: adds the shared matcher `erp.product_matching_targets(p_product_id bigint)`, plus the two read RPCs below. The helper is internal and is not executable by `authenticated` directly.
+- `pr11d_price_alerts_for_product`: extracts the common calculation into `erp.price_alerts(p_price_list_id bigint,p_product_id bigint)`, retains the old `public.get_price_alerts(p_price_list_id bigint)` result contract, and adds the product-scoped RPC.
+- `pr11d_fix_alerts_for_product_columns`: corrects the explicit projection of the product-alert RPC; it is retained because it is a separately registered migration.
+- `pr11e_drop_duplicate_target_index`: removes the duplicate `price_rule_targets_type_target_idx` introduced in the initial PR11c draft; the pre-existing target lookup index remains the single index for that access path.
+
+### New rule-assignment RPCs
+
+Both functions require `pricing.manage` or `costs.view`. Permission failures use `ERP16`; invalid target types use `ERP22`.
+
+#### `get_product_rule_assignments(p_product_id bigint)`
+
+Returns one row per system rule or rule matching at least one target of the product:
+
+`rule_id, code, name, status, priority, is_forced, is_system, valid_from, valid_to, has_direct_target, matched_via, price_list_ids, winning_price_list_ids`.
+
+- `has_direct_target` is true when the rule has a direct `product` target for this product.
+- `matched_via` is a JSON array of matching targets, each with `target_type`, `target_id`, and `target_name`, ordered by target specificity then target id.
+- `price_list_ids` contains the rule's configured line price lists.
+- `winning_price_list_ids` contains active, unmerged lists for which this rule is the current winner according to `erp.pick_price_rule`.
+- Matching is delegated to `erp.product_matching_targets`; no second target-matching implementation is introduced in this RPC.
+
+#### `get_target_rules(p_target_type text,p_target_id bigint)`
+
+Returns rules directly assigned to the requested target:
+
+`rule_id, code, name, status, priority, is_forced, price_list_ids, targets_count`.
+
+Accepted target types are `product`, `category`, `tag`, `brand`, and `product_type`. This is a direct-target lookup, not a list of products that inherit a category/tag/brand/product-type match.
+
+### Product-scoped price alerts
+
+#### `get_price_alerts_for_product(p_product_id bigint,p_price_list_id bigint default null)`
+
+Requires `pricing.manage` or `costs.view`. Returns:
+
+`price_list_id, variant_id, product_id, sku, alert_type, status, effective_price, currency_id, fixed_amount, fixed_currency_id, rule_id, rule_price, difference, cost_base, margin_percent, min_margin_percent`.
+
+- With a non-null `p_price_list_id`, returns alerts for that active, unmerged list only.
+- With `NULL`, returns alerts for all active, unmerged price lists.
+- The first column identifies the source price list.
+- A missing product or an inactive/merged requested list is rejected with `ERP22`.
+- The old `get_price_alerts(p_price_list_id)` signature and row contract remain unchanged; both wrappers call `erp.price_alerts`.
+- Cost and margin fields are gated by `costs.view` inside the shared helper. A caller with `pricing.manage` but without `costs.view` receives those sensitive values as `NULL`.
+
+### Security and client integration
+
+- Direct table writes to the three rule tables are no longer part of the authenticated client contract. Use `save_pricing_rule`, `set_pricing_rule_status`, `delete_pricing_rule`, `add_rule_target`, and `remove_rule_target`.
+- The public PR11 read RPCs are executable by authenticated clients and check `pricing.manage` / `costs.view` before returning data. Internal matching/alert helpers are not directly executable by authenticated clients.
+- The product-details pricing lookup now explicitly filters active price lists by `merged_into_id=is.null`, matching the server-side allowed-list contract. This is a client-side query filter only; it does not replace server-side guards.
+- The current product-details screen does not yet consume the new assignment or product-alert RPCs. No speculative UI or new RPC consumer was added in PR11.
+
+### PR11 acceptance tests and review notes
+
+The rollback-only suite is `docs/backend/pending_migrations/pr11_tests.sql`. It covers:
+
+- SELECT remains available while direct INSERT/UPDATE/DELETE/TRUNCATE on all three rule tables fail with SQLSTATE `42501`.
+- Supported pricing RPC mutations continue to work after the table lockdown.
+- Merged-list reactivation/unmerge/default/clear operations are rejected and allowed-list lookup omits merged lists.
+- Assignment payload fields, direct target metadata, winning-list arrays, target lookup, and system rule 9.
+- Regression checks for rules 3/4/9 and agreement between the diagnostic winner and `resolve_price` when the resolver source is a rule.
+- Product-alert equivalence with the legacy RPC for active, unmerged lists; single-list/all-list behavior; merged-list rejection; permission errors; and cost/margin redaction using a transaction-local least-privilege role.
+- Public RPC execute grants and internal-helper restrictions.
+
+The suite was executed against the connected project and completed successfully. It ends with `ROLLBACK`; temporary rules, role/permission fixtures, and test changes are not retained. Run it as the database owner in a controlled test session because it temporarily substitutes the seed admin's role inside the transaction to exercise the least-privilege branch.
+
+The Supabase security review still reports the four pre-existing SECURITY DEFINER cost views (`v_purchase_items_costs`, `v_sale_items_costs`, `v_stock_movements_costs`, `v_transfer_costs`) and the project-wide leaked-password-protection warning. These are outside PR11's requested scope. The PR11 public wrappers intentionally use SECURITY DEFINER with fixed search paths and explicit permission checks; their internal helpers are restricted. Do not blanket-revoke authenticated execution from these RPCs merely to silence the generic advisor. Project-wide security-definer-function findings and unrelated index advisories must be assessed separately from PR11.
