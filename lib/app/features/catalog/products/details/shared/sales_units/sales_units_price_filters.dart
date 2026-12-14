@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
 
@@ -25,7 +26,7 @@ abstract final class SalesUnitsPriceFilters {
     required bool canViewCosts,
   }) {
     final search = query.search.trim().toLowerCase();
-    return rows.where((row) {
+    final filtered = rows.where((row) {
       if (search.isNotEmpty) {
         final values = [
           row.sku,
@@ -43,7 +44,47 @@ abstract final class SalesUnitsPriceFilters {
         return false;
       }
       return matches(row, query: query, canViewCosts: canViewCosts);
-    }).toList(growable: false);
+    }).toList();
+    filtered.sort((a, b) {
+      for (final sort in query.sorts) {
+        final comparison = switch (sort.key) {
+          SalesUnitsSortKeys.color =>
+            (a.colorName ?? '').toLowerCase().compareTo(
+              (b.colorName ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.size =>
+            (a.sizeName ?? '').toLowerCase().compareTo(
+              (b.sizeName ?? '').toLowerCase(),
+            ),
+          SalesUnitsSortKeys.sku =>
+            a.sku.toLowerCase().compareTo(b.sku.toLowerCase()),
+          SalesUnitsSortKeys.status =>
+            (a.isActive ? 0 : 1).compareTo(b.isActive ? 0 : 1),
+          SalesUnitsSortKeys.price =>
+            _compareDecimal(a.effectivePrice, b.effectivePrice),
+          SalesUnitsSortKeys.margin =>
+            _compareDecimal(a.profitMargin, b.profitMargin),
+          SalesUnitsSortKeys.cost =>
+            _compareDecimal(a.averageCost ?? a.lastPurchaseCost,
+                b.averageCost ?? b.lastPurchaseCost),
+          _ => 0,
+        };
+        if (comparison != 0) {
+          return sort.ascending ? comparison : -comparison;
+        }
+      }
+      return 0;
+    });
+    return filtered;
+  }
+
+  static int _compareDecimal(String? a, String? b) {
+    final left = Decimal.tryParse(a ?? '');
+    final right = Decimal.tryParse(b ?? '');
+    if (left == null && right == null) return 0;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    return left.compareTo(right);
   }
 
   static bool matches(
