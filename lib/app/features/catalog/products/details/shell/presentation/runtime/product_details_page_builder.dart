@@ -37,7 +37,10 @@ class ProductDetailsPageBuilder {
         return stageOrder == 0 ? left.order.compareTo(right.order) : stageOrder;
       });
     final tabBlocks = stageBlocks
-        .where((block) => block.tab == location.tab)
+        .where(
+          (block) =>
+              block.tab == location.tab && block.subTab == location.subTab,
+        )
         .toList();
     final blocks = location.section == null
         ? tabBlocks
