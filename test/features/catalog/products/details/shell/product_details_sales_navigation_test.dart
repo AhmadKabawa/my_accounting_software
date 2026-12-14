@@ -22,12 +22,14 @@ void main() {
               ),
               onNavigate: (location) => selected = location,
               content: const Text('sales tab content'),
+              content: const Text('sales tab content'),
             ),
           ),
         ),
       );
 
       expect(find.byType(Tab), findsNWidgets(5));
+      expect(find.text('sales tab content'), findsOneWidget);
       await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle();
 
@@ -53,6 +55,7 @@ void main() {
             body: ProductDetailsPageBody.buildSalesUnitsTabs(
               selected: const ProductDetailsLocation(tab: ProductDetailsTab.variants),
               onNavigate: (location) => selected = location,
+              content: const Text('sales tab content'),
             ),
           ),
         ),
