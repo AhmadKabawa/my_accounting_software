@@ -61,9 +61,9 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
         ),
       );
     }
-    return BlocBuilder<SalesUnitsViewController, SalesUnitsViewState>(
-      bloc: controller,
-      builder: (context, viewState) =>
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) =>
           BlocBuilder<ProductPricingCubit, ProductPricingState>(
             builder: (context, state) => _content(
               context,
@@ -72,7 +72,7 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
               canViewCatalog,
               canViewCosts,
               canManageCosts,
-              viewState.query,
+              controller.state.query,
             ),
           ),
     );
