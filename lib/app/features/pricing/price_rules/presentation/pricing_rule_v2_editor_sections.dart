@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/localization/translations/app_key.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_entity_picker/app_entity_picker_adapter.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
@@ -64,25 +65,25 @@ class PricingRuleV2LinesSection extends StatelessWidget {
             controlAffinity: ListTileControlAffinity.leading,
           ),
           if (draft.included) ...[
-            DropdownButtonFormField<String>(
-              value: draft.method,
-              decoration: InputDecoration(labelText: PricingKeys.calculationMethod.tr(context: context)),
-              items: [
-                DropdownMenuItem(value: 'markup', child: AppText(PricingKeys.markup)),
-                DropdownMenuItem(value: 'margin', child: AppText(PricingKeys.margin)),
+            AppChipSelect<String>(
+              options: [
+                AppChipOption(value: 'markup', label: PricingKeys.markup.tr(context: context)),
+                AppChipOption(value: 'margin', label: PricingKeys.margin.tr(context: context)),
               ],
-              onChanged: readOnly ? null : (value) { draft.method = value ?? 'markup'; onChanged(); },
+              selected: {draft.method},
+              multiple: false,
+              onChanged: readOnly ? (_) {} : (values) { draft.method = values.firstOrNull ?? 'markup'; onChanged(); },
             ),
             AppTextField(controller: draft.percentage, labelKey: PricingKeys.percentage,
               keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),
-            DropdownButtonFormField<String>(
-              value: draft.basis,
-              decoration: InputDecoration(labelText: PricingKeys.costBasis.tr(context: context)),
-              items: [
-                DropdownMenuItem(value: 'last_purchase', child: AppText(PricingKeys.lastPurchase)),
-                DropdownMenuItem(value: 'average', child: AppText(PricingKeys.average)),
+            AppChipSelect<String>(
+              options: [
+                AppChipOption(value: 'last_purchase', label: PricingKeys.lastPurchase.tr(context: context)),
+                AppChipOption(value: 'average', label: PricingKeys.average.tr(context: context)),
               ],
-              onChanged: readOnly ? null : (value) { draft.basis = value ?? 'last_purchase'; onChanged(); },
+              selected: {draft.basis},
+              multiple: false,
+              onChanged: readOnly ? (_) {} : (values) { draft.basis = values.firstOrNull ?? 'last_purchase'; onChanged(); },
             ),
             AppTextField(controller: draft.rounding, labelKey: PricingKeys.ruleRounding,
               keyboardType: const TextInputType.numberWithOptions(decimal: true), enabled: !readOnly),

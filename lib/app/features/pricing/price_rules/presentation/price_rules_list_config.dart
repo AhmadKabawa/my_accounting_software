@@ -5,7 +5,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_breadcrumb
 import 'package:accounting_software/app/core/presentation/widgets/app_badge/app_badge.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_searchable_dropdown/searchable_dropdown.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_chip_select/app_chip_select.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_flows_config.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_labels.dart';
 import 'package:accounting_software/app/core/presentation/widgets/crud_list/crud_list_config.dart';
@@ -39,14 +39,17 @@ get priceRulesListConfig => CrudListConfig(
   ),
   filterControls: (slot) => [
     PriceRulePriceListFilter(query: slot.state.query, cubit: slot.cubit),
-    SearchableDropdown<PriceRuleStatusFilter>(
-      options: const [PriceRuleStatusFilter.draft, PriceRuleStatusFilter.active, PriceRuleStatusFilter.disabled],
-      labelKey: PricingKeys.status,
-      value: slot.state.query.status == PriceRuleStatusFilter.all ? null : slot.state.query.status,
-      allOptionLabel: PricingKeys.allStatuses,
-      mode: SearchableDropdownMode.panel,
-      optionLabel: (value) => switch (value) { PriceRuleStatusFilter.draft => PricingKeys.ruleDraft.tr(context: slot.context), PriceRuleStatusFilter.active => PricingKeys.active.tr(context: slot.context), PriceRuleStatusFilter.disabled => PricingKeys.inactive.tr(context: slot.context), PriceRuleStatusFilter.all => PricingKeys.all.tr(context: slot.context) },
-      onChanged: (v) => slot.cubit.setStatus(v ?? PriceRuleStatusFilter.all),
+    AppChipSelect<PriceRuleStatusFilter>(
+      options: [
+        AppChipOption(value: PriceRuleStatusFilter.draft, label: PricingKeys.ruleDraft.tr(context: slot.context)),
+        AppChipOption(value: PriceRuleStatusFilter.active, label: PricingKeys.active.tr(context: slot.context)),
+        AppChipOption(value: PriceRuleStatusFilter.disabled, label: PricingKeys.inactive.tr(context: slot.context)),
+      ],
+      selected: slot.state.query.status == PriceRuleStatusFilter.all
+          ? const {}
+          : {slot.state.query.status},
+      multiple: false,
+      onChanged: (values) => slot.cubit.setStatus(values.firstOrNull ?? PriceRuleStatusFilter.all),
     ),
   ],
   activeFilters: (slot) => [
