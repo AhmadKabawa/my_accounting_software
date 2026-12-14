@@ -97,7 +97,6 @@ extension _VariantsContentSalesUnits on _VariantsContentState {
                   ? AppIcons.gridView
                   : AppIcons.tableView,
               onChanged: (mode) {
-                setState(() => _viewMode = mode);
                 controller?.setViewMode(mode);
               },
             ),
