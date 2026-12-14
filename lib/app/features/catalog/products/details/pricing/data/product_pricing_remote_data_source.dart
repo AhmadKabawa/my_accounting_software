@@ -7,7 +7,9 @@ abstract interface class ProductPricingRemoteDataSource {
   Future<ApiResult<List<ProductVariantPricingModel>>> getProductPricing(int productId, int priceListId);
   Future<ApiResult<List<ProductPricingDetailModel>>> getProductPricingDetail(int productId, int priceListId);
   Future<ApiResult<List<ProductRulePricingModel>>> getProductRulePricing(int productId, int priceListId);
-  Future<ApiResult<List<ProductApplicableRuleModel>>> getProductApplicableRules(int productId, int priceListId);\n  Future<ApiResult<List<ProductPriceAlertModel>>> getProductPriceAlerts(int productId, int priceListId);\n  Future<ApiResult<List<ProductRuleAssignmentModel>>> getProductRuleAssignments(int productId);
+  Future<ApiResult<List<ProductApplicableRuleModel>>> getProductApplicableRules(int productId, int priceListId);
+  Future<ApiResult<List<ProductPriceAlertModel>>> getProductPriceAlerts(int productId, int priceListId);
+  Future<ApiResult<List<ProductRuleAssignmentModel>>> getProductRuleAssignments(int productId);
   Future<ApiResult<ProductPriceMutationModel>> setVariantsPrice(List<int> ids, int priceListId, String amount, int currencyId);
   Future<ApiResult<ProductPriceMutationModel>> clearVariantsPrice(List<int> ids, int priceListId);
   Future<ApiResult<List<ProductCostPreviewModel>>> previewCostChange(List<int> ids, String newCost);
