@@ -23,8 +23,10 @@ abstract final class SalesUnitsFilterSortSupport {
         break;
       case SalesUnitsStatusFilter.active:
         if (!isActive) return false;
+        break;
       case SalesUnitsStatusFilter.inactive:
         if (isActive) return false;
+        break;
     }
     if (q.isEmpty) return true;
     return colorName.toLowerCase().contains(q) ||
