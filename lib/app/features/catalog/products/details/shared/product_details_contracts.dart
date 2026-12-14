@@ -43,6 +43,8 @@ abstract interface class ProductDetailsBarcodeManager implements ProductSection 
   bool get isDirty;
   Future<void> load();
   List<ProductDetailsBarcode> get activeBarcodes;
+  int get missingPrimaryCount;
+  int requestInternalForEmptyVariants();
   bool hasActivePrimary(int variantId);
   bool useInternalAsPrimary(int variantId);
 }
