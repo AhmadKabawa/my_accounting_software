@@ -62,19 +62,6 @@ class BarcodeSectionActions extends StatelessWidget {
           productName: productName,
           hasUnsavedVariants: hasUnsavedVariants,
         ),
-        if (!readOnly) ...[
-          SizedBox(height: context.ui.spacing.sm),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppButton(
-              ProductBarcodesKeys.generateInternalForEmptyVariants,
-              variant: AppButtonVariant.secondary,
-              onPressed: activeVariants.isEmpty
-                  ? null
-                  : onGenerateInternalForEmpty,
-            ),
-          ),
-        ],
         if (bulkRequestedCount != null)
           Padding(
             padding: EdgeInsets.only(top: context.ui.spacing.xs),
