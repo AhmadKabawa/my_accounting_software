@@ -14,6 +14,7 @@ Widget? _trailing(
   if (controller.state.activeTab == SalesUnitsTab.variants) {
     final ready = variants?.status == VariantsLoadStatus.ready;
     final canAdd = widget.scope.canManage &&
+          !widget.scope.readOnly &&
         ready &&
         (variants?.colors.isNotEmpty ?? false) &&
         (variants?.sizes.isNotEmpty ?? false);
@@ -43,7 +44,7 @@ Widget? _trailing(
         AppMenuEntry(
           label: SalesUnitsKeys.menuFactoryBarcode,
           icon: AppIcons.scan,
-          enabled: widget.scope.canManage,
+          enabled: widget.scope.canManage && !widget.scope.readOnly,
           onSelected: _openBarcodeTab,
         ),
         AppMenuEntry(
@@ -72,7 +73,7 @@ Widget? _trailing(
         namedArgs: {'count': missingCount.toString()},
       ),
       icon: AppIcons.scan,
-      onPressed: widget.scope.canManage && missingCount > 0
+      onPressed: widget.scope.canManage && !widget.scope.readOnly && missingCount > 0
           ? () => unawaited(_generateInternalBarcodes())
           : null,
       menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
