@@ -108,9 +108,9 @@ class PriceAlertsList extends StatelessWidget {
         padding: EdgeInsets.all(AppSpacing.md.of(context)),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          mainAxisExtent: 216,
+          crossAxisSpacing: AppSpacing.smMd.of(context),
+          mainAxisSpacing: AppSpacing.smMd.of(context),
+          mainAxisExtent: AppComponentSize.cardHeight.of(context),
         ),
         itemCount: count + (onLoadMore != null ? 1 : 0),
         itemBuilder: (context, index) {
@@ -295,7 +295,7 @@ class _PriceAlertsContentState extends State<_PriceAlertsContent> {
         padding: EdgeInsetsDirectional.fromSTEB(AppSpacing.md.of(context), AppSpacing.md.of(context), AppSpacing.md.of(context), AppSpacing.sm.of(context)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const AppText(PricingKeys.titleAlerts, type: AppTextType.titleMedium),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpacing.smMd.of(context)),
           DropdownButtonFormField<int>(
             value: _selectedListId,
             decoration: InputDecoration(labelText: PricingKeys.priceList.tr(context: context)),
