@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_button/app_button.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_table/data_table.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_data_view.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_empty_state/app_empty_state.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
+import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_query.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
+
+/// Read-only inventory quantity tab. It deliberately has no mutation surface.
+class ProductQuantitySalesUnitsTab extends StatelessWidget {
+  const ProductQuantitySalesUnitsTab({
+    super.key,
+    required this.controller,
+    required this.state,
+    required this.canViewInventory,
+    required this.onRetry,
+  });
+
+  final SalesUnitsViewController controller;
+  final ProductPricingState state;
+  final bool canViewInventory;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: controller,
+    builder: (context, _) {
+      if (!canViewInventory) {
+        return const InlineBanner(
+          messageKey: SalesUnitsKeys.quantityPermissionDenied,
+          variant: InlineBannerVariant.warning,
+        );
+      }
+      final query = controller.state.query;
+      final search = query.search.trim().toLowerCase();
+      final rows = state.variants.where((row) {
+        final searchable = '${row.colorName ?? ''} ${row.sizeName ?? ''} ${row.sku}'.toLowerCase();
+        if (!searchable.contains(search)) return false;
+        if (query.colorKey != null && row.colorName != query.colorKey) return false;
+        if (query.sizeId != null && row.sizeId != query.sizeId) return false;
+        if (query.status == SalesUnitsStatusFilter.active && !row.isActive) return false;
+        if (query.status == SalesUnitsStatusFilter.inactive && row.isActive) return false;
+        final quantity = num.tryParse(row.quantityOnHand ?? '');
+        if (query.quantity == SalesUnitsQuantityFilter.outOfStock &&
+            quantity != 0) return false;
+        if (query.quantity == SalesUnitsQuantityFilter.inStock &&
+            (quantity == null || quantity <= 0)) return false;
+        return true;
+      }).toList();
+      if (query.sorts.any((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)) {
+        rows.sort((a, b) =>
+          (num.tryParse(a.quantityOnHand ?? '') ?? 0)
+            .compareTo(num.tryParse(b.quantityOnHand ?? '') ?? 0));
+      }
+      if (state.loading && state.variants.isEmpty) {
+        return const AppSkeleton.tableRow(columns: 2);
+      }
+      if (state.failure != null && state.variants.isEmpty) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText(state.failure!.messageKey),
+            AppButton(SalesUnitsKeys.tabQuantity, onPressed: onRetry),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AppText(SalesUnitsKeys.readOnlyTabNotice),
+          SizedBox(height: context.ui.spacing.sm),
+          AppDataView(
+            columns: [
+              DataTableColumn(
+                labelKey: SalesUnitsKeys.tabVariants,
+                priority: DataTableColumnPriority.primary,
+                flex: 2,
+                cellBuilder: (context, row) => AppText.raw(
+                  '${row.colorName ?? ''} · ${row.sizeName ?? ''}\n${row.sku}',
+                ),
+              ),
+              DataTableColumn(
+                labelKey: SalesUnitsKeys.availableQtyColumn,
+                numeric: true,
+                cellBuilder: (context, row) => AppText.raw(
+                  row.quantityOnHand ?? '',
+                ),
+              ),
+            ],
+            rows: rows,
+            rowId: (row) => row.variantId,
+            loading: state.loading,
+            emptyState: const AppEmptyState(
+              titleKey: SalesUnitsKeys.tabQuantity,
+              descriptionKey: SalesUnitsKeys.readOnlyTabNotice,
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
