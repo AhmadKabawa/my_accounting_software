@@ -54,11 +54,6 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
   Future<void> _save() async {
     final currency = _currencyId;
     if (currency == null) { setState(() => _errors['currency'] = PricingKeys.required.tr(context: context)); return; }
-    if (widget.item != null && currency != widget.item!.currencyId) {
-      final check = await widget.repository.canChangePriceListCurrency(widget.item!.id);
-      final allowed = check.fold((_) => false, (v) => v);
-      if (!allowed) { if (mounted) setState(() => _errors['currency'] = PricingKeys.currencyInUse.tr(context: context)); return; }
-    }
     if (!mounted) return;
     await context.read<PriceListFormCubit>().save(
       id: widget.item?.id,
@@ -114,7 +109,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
         textDirection: TextDirection.ltr,
         validator: (v) => _errors['code'] ?? AppValidator.validate(v, [ValidationRule.required, ValidationRule.maxLength], params: {ValidationRule.maxLength: 50})),
       AppEntityPickerAdapter<int>(
-        label: PricingKeys.currency.tr(context: context),
+        label: PricingKeys.displayCurrency.tr(context: context),
         options: [for (final c in widget.currencies) AppEntityOption(value: c.id, label: c.label, code: c.code)],
         selected: _currencyId == null ? const [] : [_currencyId!],
         enabled: widget.currencyEditable || widget.item == null,
@@ -122,6 +117,7 @@ class _PriceListEditorDialogState extends State<PriceListEditorDialog> {
         errorText: _errors['currency'],
         onChanged: (values) { setState(() { _currencyId = values.isEmpty ? null : values.first; _errors.remove('currency'); }); scope.clearFailure(); },
       ),
+      const AppText(PricingKeys.displayCurrencyHint),
       if (widget.item != null && !widget.currencyEditable)
         const AppText(PricingKeys.currencyLocked),
       SearchableDropdown<String>(

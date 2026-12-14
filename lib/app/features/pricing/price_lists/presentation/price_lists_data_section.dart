@@ -21,7 +21,7 @@ Widget buildPriceListsDataSection(CrudDataContext<PriceList, PriceListQuery, Pri
         cellBuilder: (_, row) => AppText.raw(row.name)),
       DataTableColumn(labelKey: PricingKeys.code, sortKey: 'code', priority: DataTableColumnPriority.secondary,
         cellBuilder: (_, row) => AppText.raw(row.code)),
-      DataTableColumn(labelKey: PricingKeys.currency, priority: DataTableColumnPriority.secondary,
+      DataTableColumn(labelKey: PricingKeys.displayCurrency, priority: DataTableColumnPriority.secondary,
         cellBuilder: (_, row) => AppText.raw(row.currencyCode)),
       DataTableColumn(labelKey: PricingKeys.type, sortKey: 'price_type', priority: DataTableColumnPriority.secondary,
         cellBuilder: (context, row) => AppText(_typeKey(row.priceType))),

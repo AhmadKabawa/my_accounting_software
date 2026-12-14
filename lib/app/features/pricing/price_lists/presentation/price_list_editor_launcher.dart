@@ -15,8 +15,7 @@ Future<int?> showPriceListEditor(BuildContext context, {PriceList? item, bool du
   if (!duplicate && item != null && !currencies.any((row) => row.id == item.currencyId)) {
     currencies.add(PricingLookupOption(id: item.currencyId, label: item.currencyName.isEmpty ? item.currencyCode : item.currencyName, code: item.currencyCode, isActive: false));
   }
-  final editable = item == null || duplicate ? true :
-    (await repository.canChangePriceListCurrency(item.id)).fold((_) => false, (can) => can);
+  const editable = true;
   if (!context.mounted) return null;
   return showAppFormDialog<int>(
     context,

@@ -56,7 +56,7 @@ get priceListsListConfig => CrudListConfig(
   activeFilters: (slot) => [
     if (slot.state.query.search.trim().isNotEmpty) FilterBarFilter(id: FilterBar.searchFilterId, label: PricingKeys.searchLists, value: slot.state.query.search, onRemove: () => slot.cubit.searchChanged('')),
     if (slot.state.query.type != PriceListTypeFilter.all) FilterBarFilter(id: 'type', label: PricingKeys.type, value: _typeLabel(slot.state.query.type).tr(context: slot.context), onRemove: () => slot.cubit.setType(PriceListTypeFilter.all)),
-    if (slot.state.query.currencyId != null) FilterBarFilter(id: 'currency', label: PricingKeys.currency, value: slot.state.query.currencyCode ?? '', onRemove: () => slot.cubit.setCurrency(null, null)),
+    if (slot.state.query.currencyId != null) FilterBarFilter(id: 'currency', label: PricingKeys.displayCurrency, value: slot.state.query.currencyCode ?? '', onRemove: () => slot.cubit.setCurrency(null, null)),
     if (slot.state.query.status != PriceListStatusFilter.all) FilterBarFilter(id: 'status', label: PricingKeys.status, value: (slot.state.query.status == PriceListStatusFilter.active ? PricingKeys.active : PricingKeys.inactive).tr(context: slot.context), onRemove: () => slot.cubit.setStatus(PriceListStatusFilter.all)),
   ],
   breadcrumb: (context) => AppBreadcrumb(items: [
