@@ -30,6 +30,11 @@ class SalesUnitsViewController extends ChangeNotifier {
   bool _disposed = false;
   SalesUnitsViewState get state => _state;
 
+  /// Rebuilds consumers after shared read-only sources finish loading.
+  void refresh() {
+    if (!_disposed) notifyListeners();
+  }
+
   void syncFromTab(
     SalesUnitsTab nextTab, {
     required bool canViewCosts,
