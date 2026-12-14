@@ -194,6 +194,7 @@ void main() {
         quantityOnHand: '4',
         effectivePrice: price,
         priceSource: source,
+        hasFuturePrice: false,
         profitMargin: margin,
         averageCost: cost,
       );
