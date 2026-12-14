@@ -1,4 +1,3 @@
-import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_sales_units_board.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:accounting_software/app/core/di/service_locator.dart';
 import 'package:accounting_software/app/features/catalog/products/domain/services/product_storage_cleanup.dart';
@@ -233,10 +232,7 @@ void registerProductDetailBlocks() {
       tab: ProductDetailsTab.variants,
       section: null,
       order: 10,
-      builder: (_, scope) => ProductSalesUnitsBoard(
-        scope: scope,
-        editor: VariantsBlock(scope: scope),
-      ),
+      builder: (_, scope) => VariantsBlock(scope: scope),
       titleKey: ProductVariantsKeys.variantsTitle,
       descriptionKey: ProductVariantsKeys.variantsDescription,
       anchorId: 'block-03-1',
