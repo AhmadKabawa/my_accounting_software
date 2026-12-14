@@ -125,26 +125,35 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
           SizedBox(height: context.ui.spacing.sm),
         ],
         ProductPricingSuccessBanner(state: state),
-        if (!canManage)
+        gap,
+        if (!canManage) ...[
           const InlineBanner(
             messageKey: ProductPricingKeys.noPermission,
             variant: InlineBannerVariant.info,
           ),
-        if (state.priceAlertsUnavailable)
+          gap,
+        ],
+        if (state.priceAlertsUnavailable) ...[
           const InlineBanner(
             messageKey: ProductPricingKeys.alertsUnavailable,
             variant: InlineBannerVariant.warning,
           ),
-        if (state.pricingDetailUnavailable)
+          gap,
+        ],
+        if (state.pricingDetailUnavailable) ...[
           const InlineBanner(
             messageKey: ProductPricingKeys.pricingDetailUnavailable,
             variant: InlineBannerVariant.warning,
           ),
-        if (noRate)
+          gap,
+        ],
+        if (noRate) ...[
           const InlineBanner(
             messageKey: ProductPricingKeys.missingRateWarning,
             variant: InlineBannerVariant.warning,
           ),
+          gap,
+        ],
         ProductPricingSummary(state: state, canViewCosts: canViewCosts),
         gap,
         ProductPricingOverviewSection(
@@ -180,11 +189,13 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                 priceCardsUnsupported: !PricingPriceCardsPrintAction.isSupported,
               ),
               gap,
-              if (state.showBaseCurrencyPrices)
+              if (state.showBaseCurrencyPrices) ...[
                 const InlineBanner(
                   messageKey: ProductPricingKeys.baseCurrencyReadOnly,
                   variant: InlineBannerVariant.info,
                 ),
+                gap,
+              ],
               ProductPricingMatrixSection(
                 state: state,
                 canManage: canManage && !state.showBaseCurrencyPrices,
@@ -200,12 +211,15 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
                 allRows: allRows,
               ),
               gap,
-              if (rulesUnavailable)
+              if (rulesUnavailable) ...[
                 const InlineBanner(
                   messageKey: ProductPricingKeys.ruleDataUnavailable,
                   variant: InlineBannerVariant.warning,
                 ),
+                gap,
+              ],
               ProductPricingRuleOutcomeBanner(state: state),
+              gap,
               ProductPricingRulesSection(
                 state: state,
                 productId: widget.scope.productId!,
@@ -223,11 +237,13 @@ extension _ProductPricingContentSalesUnitsBody on _ProductPricingContentState {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (canManageCosts && state.baseCurrency == null)
+                if (canManageCosts && state.baseCurrency == null) ...[
                   const InlineBanner(
                     messageKey: ProductPricingKeys.noBaseCurrency,
                     variant: InlineBannerVariant.warning,
                   ),
+                  gap,
+                ],
                 ProductMarketCostSection(state: state, canManage: canManageCosts),
                 gap,
                 ProductPricingVariantsSection(
