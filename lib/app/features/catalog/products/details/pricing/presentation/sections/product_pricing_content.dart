@@ -37,12 +37,11 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
   Widget build(BuildContext context) {
     final access = sl<AccessCubit>();
     final canManage = access.can(const Permission('pricing.manage'));
-    final canViewCatalog = access.can(const Permission('catalog.manage'));
     final canViewCosts = access.can(const Permission('costs.view'));
     final canManageCosts = access.can(const Permission('costs.manage'));
     return BlocBuilder<ProductPricingCubit, ProductPricingState>(
       builder: (context, state) => _content(
-        context, state, canManage, canViewCatalog, canViewCosts, canManageCosts,
+        context, state, canManage, canViewCosts, canManageCosts,
       ),
     );
   }
@@ -51,11 +50,10 @@ class _ProductPricingContentState extends State<ProductPricingContent> {
     BuildContext context,
     ProductPricingState state,
     bool canManage,
-    bool canViewCatalog,
     bool canViewCosts,
     bool canManageCosts,
   ) {
-    if (!canManage && !canViewCatalog && !canViewCosts) {
+    if (!canManage && !canViewCosts) {
       return const InlineBanner(
         messageKey: ProductPricingKeys.noPermission,
         variant: InlineBannerVariant.warning,
