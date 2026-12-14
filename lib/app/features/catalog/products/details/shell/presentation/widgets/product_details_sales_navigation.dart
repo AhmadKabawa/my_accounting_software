@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/sales_units_view_contracts.dart';
 
 /// Five-tab navigation for the Sales Units workspace.
@@ -30,13 +30,13 @@ class ProductDetailsSalesNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeTab = SalesUnitsViewController.tabFromLocation(selected);
+    final activeTab = ProductDetailsSalesTabsMapper.tabFromLocation(selected);
     final selectedIndex = _tabs.indexOf(activeTab);
 
     return AppTabs(
       selectedIndex: selectedIndex < 0 ? 1 : selectedIndex,
       onChanged: (index) =>
-          onSelected(SalesUnitsViewController.locationForTab(_tabs[index])),
+          onSelected(ProductDetailsSalesTabsMapper.locationForTab(_tabs[index])),
       tabs: [
         for (final tab in _tabs)
           AppTab(
