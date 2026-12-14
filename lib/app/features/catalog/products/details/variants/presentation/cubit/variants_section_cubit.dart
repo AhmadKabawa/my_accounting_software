@@ -55,6 +55,16 @@ class VariantsSectionCubit extends Cubit<VariantsSectionState> implements Produc
   }
 
   @override
+  int get unsavedVariantCount =>
+      state.rows.where((row) => !row.isPersisted).length;
+
+  @override
+  void onChange(Change<VariantsSectionState> change) {
+    super.onChange(change);
+    scope.salesUnitsViewController?.refresh();
+  }
+
+  @override
   String? variantNameFor(int variantId) {
     final matches = state.rows
         .where((row) => row.id == variantId)
