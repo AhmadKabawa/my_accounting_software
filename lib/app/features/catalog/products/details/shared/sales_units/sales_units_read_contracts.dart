@@ -71,7 +71,7 @@ class SalesUnitsBarcodeRead {
     required this.variantId,
     required this.barcode,
     required this.barcodeType,
-    required this.source,
+    this.source = '',
     required this.isPrimary,
     required this.isActive,
   });
@@ -109,6 +109,9 @@ class SalesUnitsSummaryRead {
     this.inactiveVariantsCount = 0,
     this.barcodeEntries = const [],
     this.activePricingRows = const [],
+    this.variantsAvailable = true,
+    this.barcodesAvailable = true,
+    this.pricingAvailable = true,
   });
 
   final List<ProductPricingPriceList> priceLists;
@@ -118,4 +121,7 @@ class SalesUnitsSummaryRead {
   final int inactiveVariantsCount;
   final List<SalesUnitsBarcodeRead> barcodeEntries;
   final List<ProductVariantPricing> activePricingRows;
+  final bool variantsAvailable;
+  final bool barcodesAvailable;
+  final bool pricingAvailable;
 }
