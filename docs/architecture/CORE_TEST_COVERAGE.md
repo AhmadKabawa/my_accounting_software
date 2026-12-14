@@ -236,3 +236,14 @@ The CRUD list pagination path forwards the page-size selection through `CrudData
 - `app_matrix_editor_test.dart`: وضعا `readOnly` و`cellBuilder`.
 - `app_form_dialog_test.dart`: خيار `sheetOnTablet` على التابلت مقابل السلوك الافتراضي.
 - **حالة التشغيل:** اجتاز `flutter analyze --no-fatal-infos` (0 أخطاء، 0 تحذيرات) واجتازت اختبارات `app_form_dialog_test.dart` (21 اختباراً) وباقي اختبارات Core المعدلة.
+
+
+## CAT-02 Sales Units consumer tests — 2026-12-14
+
+- `product_details_sales_navigation_test.dart`: five-tab content mounting, tab selection, and tab/location round trips including the legacy barcode and pricing locations.
+- `sales_units_summary_content_test.dart`: price-list and issue cards, positive spacing between adjacent cards, and summary action callbacks.
+- `sales_units_tab_widgets_test.dart`: quantity permission denial, out-of-stock filtering, read-only rendering, and quantity cards.
+- `variants_responsive_test.dart`: variant editor at phone/tablet/desktop widths, RTL/LTR, light/dark, desktop `AppDetailsPanel`, and tablet sheet behavior.
+- `variants_section_cubit_test.dart`: editor snapshot restore without discarding changes made before the editor opened.
+- `sales_units_state_test.dart`: summary source availability and missing-FX-rate classification.
+- **Run status:** these feature tests have been authored/updated on `feat/cat02-sales-units-reorg`; the final branch CI run is still pending. Test presence is not a pass.
