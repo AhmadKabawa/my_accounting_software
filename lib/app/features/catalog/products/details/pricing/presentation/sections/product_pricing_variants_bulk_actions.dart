@@ -86,23 +86,30 @@ class ProductPricingVariantsBulkActions extends StatelessWidget {
         ),
       if (scope?.readOnly != true) ...[
         BulkAction(
-        labelKey: ProductPricingKeys.setSelectedPrice,
-        icon: AppIcons.edit,
-        permission: const Permission('pricing.manage'),
-        onRun: () => ProductPricingDialogs.editPrice(
-          context, selectedIds.toList(), allRows, list,
-          state.currencyDecimalPlaces, state.currencyRoundingMethod,
-          state.currencyRoundingIncrement, state.exchangeRate,
-          state.exchangeRateIsPriceToBase,
+          labelKey: ProductPricingKeys.setSelectedPrice,
+          icon: AppIcons.edit,
+          permission: const Permission('pricing.manage'),
+          onRun: () => ProductPricingDialogs.editPrice(
+            context,
+            selectedIds.toList(),
+            allRows,
+            list,
+            state.currencyDecimalPlaces,
+            state.currencyRoundingMethod,
+            state.currencyRoundingIncrement,
+            state.exchangeRate,
+            state.exchangeRateIsPriceToBase,
+          ),
         ),
-      ),
-      BulkAction(
-        labelKey: ProductPricingKeys.clearAutomatic,
-        icon: AppIcons.restartAlt,
-        permission: const Permission('pricing.manage'),
-        onRun: () => ProductPricingDialogs.clearAutomatic(
-          context, selectedIds.toList(), allRows,
-        ),
+        BulkAction(
+          labelKey: ProductPricingKeys.clearAutomatic,
+          icon: AppIcons.restartAlt,
+          permission: const Permission('pricing.manage'),
+          onRun: () => ProductPricingDialogs.clearAutomatic(
+            context,
+            selectedIds.toList(),
+            allRows,
+          ),
         ),
       ],
     ],
