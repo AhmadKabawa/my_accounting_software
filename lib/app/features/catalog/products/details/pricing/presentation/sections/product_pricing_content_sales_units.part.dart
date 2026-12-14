@@ -73,6 +73,19 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
     final modelPrice = ProductPricingFormatters.inferModelPrice(state.variants);
     final noRate = state.exchangeRate == null ||
         state.variants.any((row) => row.priceSource.toUpperCase() == 'NO_RATE');
+    final allVariantIds = state.variants
+        .map((row) => row.variantId)
+        .toList(growable: false);
+    final missingPriceCount =
+        state.variants.where(SalesUnitsPriceFilters.hasNoPrice).length;
+    final minimumPriority = state.applicableRules.isEmpty
+        ? 0
+        : state.applicableRules
+            .map((rule) => rule.priority)
+            .reduce((a, b) => a < b ? a : b);
+    final suggestedPriority = minimumPriority == -2147483648
+        ? minimumPriority
+        : minimumPriority - 1;
     final gap = SizedBox(height: context.ui.spacing.md);
     final rulesUnavailable =
         state.rulePricingUnavailable || state.applicableRulesUnavailable;
@@ -86,6 +99,82 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
           ),
           gap,
         ],
+        if (canManage || canManageCosts)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppSplitButton.raw(
+              SalesUnitsKeys.completePricesCount.tr(
+                context: context,
+                namedArgs: {'count': missingPriceCount.toString()},
+              ),
+              icon: AppIcons.add,
+              onPressed: canManage
+                  ? () => unawaited(showProductPricingComposer(context))
+                  : null,
+              menuTooltipKey: SalesUnitsKeys.pricingToolsMenu,
+              entries: [
+                if (canManage)
+                  AppMenuEntry(
+                    label: ProductPricingKeys.newPricing,
+                    icon: AppIcons.add,
+                    onSelected: () =>
+                        unawaited(showProductPricingComposer(context)),
+                  ),
+                if (canManage)
+                  AppMenuEntry(
+                    label: SalesUnitsKeys.pricingRulesTool,
+                    icon: AppIcons.rules,
+                    onSelectedAsync: () async {
+                      final productId = widget.scope.productId;
+                      final priceListId = state.selectedPriceList?.id;
+                      if (productId == null || priceListId == null) return;
+                      await sl<ProductPriceRuleEditor>().show(
+                        context: context,
+                        productId: productId,
+                        priceListId: priceListId,
+                        suggestedPriority: suggestedPriority,
+                      );
+                    },
+                    onSelected: () {},
+                  ),
+                if (canManageCosts)
+                  AppMenuEntry(
+                    label: ProductPricingKeys.addMarketCost,
+                    icon: AppIcons.add,
+                    enabled: state.currenciesById.isNotEmpty,
+                    onSelected: () {},
+                    onSelectedAsync: () async {
+                      await ProductMarketCostDialog.add(
+                        context,
+                        allVariantIds,
+                        state.currenciesById.values.toList(),
+                      );
+                    },
+                  ),
+                if (canManageCosts && state.baseCurrency != null)
+                  AppMenuEntry(
+                    label: SalesUnitsKeys.costCorrectionTool,
+                    icon: AppIcons.edit,
+                    onSelected: () {},
+                    onSelectedAsync: () async {
+                      await ProductPricingCostDialog.edit(
+                        context,
+                        allVariantIds,
+                        null,
+                        state.baseCurrency!,
+                      );
+                    },
+                  ),
+                AppMenuEntry(
+                  label: ProductPricingKeys.showBaseCurrency,
+                  icon: AppIcons.currency,
+                  onSelected: context
+                      .read<ProductPricingCubit>()
+                      .toggleBaseCurrencyPrices,
+                ),
+              ],
+            ),
+          ),
         ProductPricingSuccessBanner(state: state),
         if (!canManage)
           const InlineBanner(
