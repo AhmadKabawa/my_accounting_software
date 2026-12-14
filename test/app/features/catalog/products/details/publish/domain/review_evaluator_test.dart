@@ -69,7 +69,7 @@ void main() {
 
     test('routes missing prices to the unified price tab', () {
       final result = evaluator.evaluate(facts(variants: 3, withoutPrice: 2));
-      final priceItem = result.steps[5].items.last;
+      final priceItem = result.steps[6].items.last;
       expect(
         priceItem.target,
         const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
