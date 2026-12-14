@@ -16,6 +16,7 @@ import 'package:accounting_software/app/features/catalog/products/details/pricin
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_cells.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/sections/product_pricing_variant_columns.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 
 class ProductPricingVariantsSection extends StatelessWidget {
   const ProductPricingVariantsSection({
@@ -27,6 +28,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     required this.modelPrice,
     this.showCostsOnly = false,
     this.salesUnitsController,
+    this.scope,
   });
 
   final ProductPricingState state;
@@ -36,6 +38,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
   final String? modelPrice;
   final bool showCostsOnly;
   final SalesUnitsViewController? salesUnitsController;
+  final ProductDetailsScope? scope;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +146,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
     list: list,
     selectedIds: selectedIds,
     controller: salesUnitsController,
+    scope: scope,
   );
 
   Widget _rowActions(
