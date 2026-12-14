@@ -59,6 +59,7 @@ class ProductDetailsPageBody extends StatelessWidget {
     required ValueChanged<ProductDetailsLocation> onNavigate,
     required Widget saveStatus,
     required Widget toolbar,
+    required Widget draftNotice,
     required Widget summaryContent,
     required Widget variantsContent,
     required Widget priceContent,
@@ -89,6 +90,7 @@ class ProductDetailsPageBody extends StatelessWidget {
                   saveStatus,
                   SizedBox(height: context.ui.spacing.sm),
                   toolbar,
+                  draftNotice,
                   SizedBox(height: context.ui.spacing.md),
                   switch (tab) {
                   SalesUnitsTab.summary => summaryContent,
@@ -162,6 +164,7 @@ class ProductDetailsPageBody extends StatelessWidget {
                   onNavigate: handleNavigate,
                   saveStatus: buildProductSalesUnitsSaveStatusBlock(coordinator),
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
+                  draftNotice: buildProductSalesUnitsDraftNoticeBlock(scope),
                   summaryContent: buildProductSalesUnitsSummaryBlock(scope),
                   variantsContent: blockListForSalesTab(
                     ProductDetailsTab.variants,
