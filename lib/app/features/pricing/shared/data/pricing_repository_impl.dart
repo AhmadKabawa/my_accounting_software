@@ -86,43 +86,6 @@ class PricingRepositoryImpl with RepositoryExecutor implements PricingRepository
   });
 
   @override
-  Future<Either<Failure, PriceRule>> savePriceRule({int? id, required PriceRuleDraft draft}) =>
-      execute(() async {
-        final target = draft.productId != null
-            ? {'target_type': 'product', 'target_id': draft.productId}
-            : draft.categoryId != null
-                ? {'target_type': 'category', 'target_id': draft.categoryId}
-                : draft.brandId != null
-                    ? {'target_type': 'brand', 'target_id': draft.brandId}
-                    : draft.tagId != null
-                        ? {'target_type': 'tag', 'target_id': draft.tagId}
-                        : draft.productTypeId != null
-                            ? {'target_type': 'product_type', 'target_id': draft.productTypeId}
-                            : null;
-        final result = await _remote.savePriceRule(id: id, body: {
-          'name': draft.name.trim(),
-          'code': draft.code.trim(),
-          'status': draft.isActive ? 'active' : draft.status,
-          'priority': draft.priority,
-          'lines': draft.priceListId == null ? <Map<String, dynamic>>[] : [
-            {
-              'price_list_id': draft.priceListId,
-              'calculation_method': draft.calculationMethod,
-              'percentage': draft.percentage,
-              'cost_basis': draft.costBasis,
-              'rounding_increment': draft.roundingIncrement,
-              'is_active': draft.lineIsActive,
-            },
-          ],
-          'targets': target == null ? <Map<String, dynamic>>[] : [target],
-        });
-        return switch (result) {
-          ApiSuccess(:final data) => Right(_priceRule(data)),
-          ApiFailure(:final exception) => Left(_writeFailure(exception)),
-        };
-      });
-
-  @override
   Future<Either<Failure, Unit>> setPriceRuleActive(int id, bool active) =>
       _unit(() => _remote.setPriceRuleActive(id, active));
   @override

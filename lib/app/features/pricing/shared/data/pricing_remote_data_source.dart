@@ -142,16 +142,6 @@ class PricingRemoteDataSourceImpl implements PricingRemoteDataSource {
   );
 
   @override
-  Future<ApiResult<PricingRuleRow>> savePriceRule({
-    int? id,
-    required Map<String, dynamic> body,
-  }) => _api.post(
-    PricingEndpoints.savePricingRule,
-    data: {'p_rule': {...body, if (id != null) 'id': id}},
-    fromJson: (json) => PricingRuleRow(json),
-  );
-
-  @override
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active) => _api.post(
     PricingEndpoints.setPricingRuleStatus,
     data: {'p_rule_id': id, 'p_status': active ? 'active' : 'disabled'},
