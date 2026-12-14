@@ -135,3 +135,24 @@ Market cost is a separate append-only observation retaining input amount/currenc
 integration PR remains the delivery vehicle for the implemented price-list and pricing
 rules UI. The migration and prerequisite checks above are deployment/integration
 gates; exchange-rate entry is included in this combined integration, with its remaining database-verification work tracked in the finance deferred-work report.
+
+
+## 10. Batch C — pricing interface v2 follow-up
+
+**Status:** In progress on feat/pricing-rules-v2-c (Draft PR #200). The feature remains experimental.
+
+**Implemented in the current branch head:**
+- Manual variant-price writes now require an explicit currency ID all the way from the product dialog/matrix through the Cubit, Core product-pricing repository contract, repository implementation, and RPC data source. set_variants_price sends p_currency_id; regression tests cover the payload and Cubit propagation.
+- The price-list query filters merged_into_id IS NULL at the PostgREST query boundary, so pagination and count are computed over visible, unmerged rows.
+- Price-list UI labels the field as display currency, explains that it does not rewrite the currency of an existing manual price, and no longer blocks changing it because price/rule references exist. This matches the already-applied PR11 trigger, which permits changes to an active currency only.
+
+**Not yet implemented in this batch:**
+- Merge get_product_pricing_detail into product pricing data and display fixed non-base original amount/currency.
+- Product rule assignment diagnostics and add/remove direct-target actions.
+- Pricing alerts tab and per-variant alerts.
+- Unified rule/price statuses and ERP16/ERP22 handling across all new flows.
+- Remaining model/Cubit/RPC tests, 360/600/900/1200 RTL coverage, and final CI verification.
+
+**Database boundary:** No Supabase writes or migrations were run. PR11 RPCs are consumed only through the documented contracts; any missing server behavior will be recorded as a backend requirement, not implemented from Flutter.
+
+**Verification:** Flutter is not available locally. Draft PR #200 runs GitHub Actions; the current head run is 49197673683 and was still in progress at the time this note was written. Do not treat it as green until all Analyze/test shards and the CI gate complete successfully.
