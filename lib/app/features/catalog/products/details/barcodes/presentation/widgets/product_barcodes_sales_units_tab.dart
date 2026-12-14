@@ -3,8 +3,6 @@ import 'package:accounting_software/app/core/localization/translations/app_key.d
 import 'package:accounting_software/app/core/presentation/design_system/responsive/extension/ui_extension.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_button/app_split_button.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_menu.dart';
-import 'package:accounting_software/app/core/presentation/widgets/app_inline_banner/inline_banner.dart';
-import 'package:accounting_software/app/features/catalog/products/details/barcodes/presentation/localization/barcodes_keys.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
@@ -50,11 +48,6 @@ class ProductBarcodesSalesUnitsTab extends StatelessWidget {
           onPressed: onCompleteBarcodes,
           entries: canManageBarcodes ? menuEntries : const [],
           menuTooltipKey: menuTooltipKey,
-          ),
-        if (!canManageBarcodes)
-          const InlineBanner(
-            messageKey: ProductBarcodesKeys.loadFailed,
-            variant: InlineBannerVariant.warning,
           ),
         if (pendingNewVariantCount > 0) ...[
           SizedBox(height: context.ui.spacing.sm),
