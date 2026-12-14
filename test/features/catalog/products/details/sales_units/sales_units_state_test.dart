@@ -170,6 +170,25 @@ void main() {
       expect(report.noRateCount, isNull);
     });
 
+    test('keeps unavailable source counts unknown', () {
+      final report = SalesUnitsSummaryCalculator.compute(
+        source: const SalesUnitsSummaryRead(
+          variantsAvailable: false,
+          barcodesAvailable: false,
+          pricingAvailable: false,
+        ),
+        canViewCatalog: true,
+        canViewCosts: true,
+        canViewPricing: true,
+      );
+      expect(report.priceListRows, isEmpty);
+      expect(report.missingBarcodeCount, isNull);
+      expect(report.inactiveVariantsCount, isNull);
+      expect(report.missingCostCount, isNull);
+      expect(report.belowCostCount, isNull);
+      expect(report.noRateCount, isNull);
+    });
+
     test('detects unified, unifiedExcept, varied, and missing price lists', () {
       const lists = [
         ProductPricingPriceList(
