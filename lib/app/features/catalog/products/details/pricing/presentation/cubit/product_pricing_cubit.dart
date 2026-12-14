@@ -413,7 +413,7 @@ class ProductPricingCubit extends Cubit<ProductPricingState> {
     emit(state.copyWith(
       loading: false,
       variants: rowsWithDetails!,
-      pricesByPriceList: {...pricesByList, priceListId: rowsWithDetails!},
+      pricesByPriceList: {...pricesByList, priceListId: rowsWithDetails},
       priceListLoadFailures: failedLists,
       rulePrices: rulePrices,
       applicableRules: applicableRules,
