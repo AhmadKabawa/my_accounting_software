@@ -20,9 +20,6 @@ abstract final class SalesUnitsPersistedFilterSort {
       for (final row in variantsState.rows)
         if (row.id != null) row.id!: row,
     };
-    final colorNames = {
-      for (final color in variantsState.colors) color.key: color.name,
-    };
     final sizeById = {
       for (final size in variantsState.sizes) size.id: size,
     };
@@ -93,8 +90,6 @@ abstract final class SalesUnitsPersistedFilterSort {
           sort.key,
           variantById: variantById,
           sizeById: sizeById,
-          colors: variantsState.colors,
-          colorNames: colorNames,
           entriesByVariant: entriesByVariant,
         ),
       ),
@@ -108,8 +103,6 @@ abstract final class SalesUnitsPersistedFilterSort {
     String key, {
     required Map<int, SalesUnitsVariantRead> variantById,
     required Map<int, SalesUnitsSizeRead> sizeById,
-    required List<SalesUnitsColorRead> colors,
-    required Map<String, String> colorNames,
     required Map<int, List<SalesUnitsBarcodeRead>> entriesByVariant,
   }) {
     switch (key) {
