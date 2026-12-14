@@ -11,7 +11,7 @@ static List<FilterBarFilter> activeFilters(
   SalesUnitsViewController controller,
 ) {
   final query = controller.state.query;
-  return [
+  final filters = <FilterBarFilter>[
     if (query.search.trim().isNotEmpty)
       FilterBarFilter(
         id: FilterBar.searchFilterId,
@@ -37,13 +37,127 @@ static List<FilterBarFilter> activeFilters(
       FilterBarFilter(
         id: 'status',
         label: SalesUnitsKeys.filterStatus,
-        value: query.status == SalesUnitsStatusFilter.active
-            ? SalesUnitsKeys.statusActive.tr(context: context)
-            : SalesUnitsKeys.statusInactive.tr(context: context),
+        value: (query.status == SalesUnitsStatusFilter.active
+            ? SalesUnitsKeys.statusActive
+            : SalesUnitsKeys.statusInactive).tr(context: context),
         onRemove: () =>
             controller.setStatusFilter(SalesUnitsStatusFilter.all),
       ),
   ];
+  switch (controller.state.activeTab) {
+    case SalesUnitsTab.variants:
+      if (query.variantRecord != SalesUnitsVariantRecordFilter.all) {
+        filters.add(FilterBarFilter(
+          id: 'variantRecord',
+          label: SalesUnitsKeys.filterRecordState,
+          value: (query.variantRecord == SalesUnitsVariantRecordFilter.draft
+              ? SalesUnitsKeys.recordDraft
+              : SalesUnitsKeys.recordSaved).tr(context: context),
+          onRemove: () => controller.setVariantRecordFilter(
+            SalesUnitsVariantRecordFilter.all,
+          ),
+        ));
+      }
+      if (query.brokenReferenceOnly) {
+        filters.add(FilterBarFilter(
+          id: 'brokenReference',
+          label: SalesUnitsKeys.filterBrokenRef,
+          value: SalesUnitsKeys.filterBrokenRef.tr(context: context),
+          onRemove: () => controller.setBrokenReferenceOnly(false),
+        ));
+      }
+      break;
+    case SalesUnitsTab.price:
+      if (query.priceListId != null) {
+        filters.add(FilterBarFilter(
+          id: 'priceList',
+          label: SalesUnitsKeys.filterPriceList,
+          value: query.priceListId.toString(),
+          onRemove: () => controller.setPriceListFilter(null),
+        ));
+      }
+      if (query.priceSource != SalesUnitsPriceSourceFilter.all) {
+        filters.add(FilterBarFilter(
+          id: 'priceSource',
+          label: SalesUnitsKeys.filterPriceSource,
+          value: (query.priceSource == SalesUnitsPriceSourceFilter.manual
+              ? SalesUnitsKeys.sourceManual
+              : SalesUnitsKeys.sourceRule).tr(context: context),
+          onRemove: () => controller.setPriceSourceFilter(
+            SalesUnitsPriceSourceFilter.all,
+          ),
+        ));
+      }
+      if (query.priceIssue != SalesUnitsPriceIssueFilter.all) {
+        final label = switch (query.priceIssue) {
+          SalesUnitsPriceIssueFilter.all => SalesUnitsKeys.filterMissingPrice,
+          SalesUnitsPriceIssueFilter.missingPrice => SalesUnitsKeys.filterMissingPrice,
+          SalesUnitsPriceIssueFilter.belowCost => SalesUnitsKeys.filterBelowCost,
+          SalesUnitsPriceIssueFilter.missingCost => SalesUnitsKeys.filterMissingCost,
+          SalesUnitsPriceIssueFilter.noRate => SalesUnitsKeys.filterNoRate,
+        };
+        filters.add(FilterBarFilter(
+          id: 'priceIssue',
+          label: label,
+          value: label.tr(context: context),
+          onRemove: () => controller.setPriceIssueFilter(
+            SalesUnitsPriceIssueFilter.all,
+          ),
+        ));
+      }
+      break;
+    case SalesUnitsTab.barcode:
+      if (query.barcodePresence != SalesUnitsBarcodePresenceFilter.all) {
+        filters.add(FilterBarFilter(
+          id: 'barcodePresence',
+          label: SalesUnitsKeys.filterNoBarcode,
+          value: SalesUnitsKeys.filterNoBarcode.tr(context: context),
+          onRemove: () => controller.setBarcodePresenceFilter(
+            SalesUnitsBarcodePresenceFilter.all,
+          ),
+        ));
+      }
+      if (query.barcodeSource != SalesUnitsBarcodeSourceFilter.all) {
+        final label = query.barcodeSource == SalesUnitsBarcodeSourceFilter.factory
+            ? SalesUnitsKeys.sourceFactory
+            : SalesUnitsKeys.sourceInternal;
+        filters.add(FilterBarFilter(
+          id: 'barcodeSource',
+          label: SalesUnitsKeys.filterBarcodeSource,
+          value: label.tr(context: context),
+          onRemove: () => controller.setBarcodeSourceFilter(
+            SalesUnitsBarcodeSourceFilter.all,
+          ),
+        ));
+      }
+      if (query.barcodeType != null) {
+        filters.add(FilterBarFilter(
+          id: 'barcodeType',
+          label: SalesUnitsKeys.filterBarcodeEncoding,
+          value: query.barcodeType!,
+          onRemove: () => controller.setBarcodeTypeFilter(null),
+        ));
+      }
+      break;
+    case SalesUnitsTab.quantity:
+      if (query.quantity != SalesUnitsQuantityFilter.all) {
+        final label = query.quantity == SalesUnitsQuantityFilter.outOfStock
+            ? SalesUnitsKeys.filterOutOfStock
+            : SalesUnitsKeys.filterInStock;
+        filters.add(FilterBarFilter(
+          id: 'quantity',
+          label: label,
+          value: label.tr(context: context),
+          onRemove: () => controller.setQuantityFilter(
+            SalesUnitsQuantityFilter.all,
+          ),
+        ));
+      }
+      break;
+    case SalesUnitsTab.summary:
+      break;
+  }
+  return filters;
 }
 
 static List<FilterBarSortOption> sortOptions(
