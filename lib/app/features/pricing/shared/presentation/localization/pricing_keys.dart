@@ -32,6 +32,8 @@ enum PricingKeys implements AppKey {
   ruleLineValidation(ar: 'أدخل نسبة صحيحة لكل قائمة مشمولة', en: 'Enter a valid percentage for every included price list.'),
   ruleGeneralEmpty(ar: 'القاعدة العامة بلا نسب بعد، المنتجات غير المغطاة تُسعَّر غير مسعّر', en: 'The general rule has no percentages yet; uncovered products are priced as “Unpriced”.'),
   ruleDeleteBlocked(ar: 'لا يمكن حذف القاعدة الثابتة', en: 'System rules cannot be deleted.'),
+  ruleSystemReadOnly(ar: 'قواعد النظام للقراءة فقط ولا يمكن تعديلها.', en: 'System rules are read-only and cannot be edited.'),
+  ruleLastTargetBlocked(ar: 'لا يمكن إزالة الهدف الأخير من القاعدة.', en: 'The last target cannot be removed from a rule.'),
   rulePermissionDenied(ar: 'لا تملك صلاحية إدارة قواعد التسعير', en: 'You do not have permission to manage pricing rules'),
   ruleServerError(ar: 'تعذر تنفيذ عملية قاعدة التسعير', en: 'The pricing rule operation could not be completed'),
   ruleAssignedProduct(ar: 'سيتم إسناد هذه القاعدة إلى المنتج رقم {id} فقط.', en: 'This rule will be assigned to product #{id} only.'),
