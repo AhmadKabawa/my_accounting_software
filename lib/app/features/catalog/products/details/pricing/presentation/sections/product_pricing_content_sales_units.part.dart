@@ -39,6 +39,7 @@ extension _ProductPricingContentSalesUnits on _ProductPricingContentState {
               query: query,
               canViewCosts: canViewCosts,
               barcodes: widget.scope.barcodeManager?.activeBarcodes ?? const [],
+              variantNameFor: widget.scope.variantNameFor,
             ),
           );
     if (state.loading && state.priceLists.isEmpty) {
