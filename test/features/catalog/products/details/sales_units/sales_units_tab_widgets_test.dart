@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_matrix_editor/app_matrix_editor.dart';
+import 'package:accounting_software/app/core/presentation/widgets/app_data_view/app_view_mode.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/domain/product_variant_pricing.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/cubit/product_pricing_cubit.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/widgets/product_quantity_sales_units_tab.dart';
@@ -80,6 +82,91 @@ void main() {
 
     expect(find.textContaining('SKU-UNKNOWN'), findsNothing);
     expect(find.textContaining('SKU-ZERO'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('quantity grid mode uses a read-only matrix when dimensions exist', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+    controller.setViewMode(AppViewMode.grid);
+    const variants = [
+      ProductVariantPricing(
+        variantId: 21,
+        sku: 'BLUE-S',
+        colorName: 'Blue',
+        sizeName: 'Small',
+        isActive: true,
+        hasFuturePrice: false,
+        priceSource: 'NONE',
+        quantityOnHand: '4',
+      ),
+      ProductVariantPricing(
+        variantId: 22,
+        sku: 'RED-M',
+        colorName: 'Red',
+        sizeName: 'Medium',
+        isActive: true,
+        hasFuturePrice: false,
+        priceSource: 'NONE',
+        quantityOnHand: '2',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductQuantitySalesUnitsTab(
+            controller: controller,
+            state: const ProductPricingState(variants: variants),
+            canViewInventory: true,
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(AppMatrixEditor), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('quantity grid falls back when color or size is missing', (
+    tester,
+  ) async {
+    final controller = SalesUnitsViewController();
+    addTearDown(controller.dispose);
+    controller.setViewMode(AppViewMode.grid);
+    const variant = ProductVariantPricing(
+      variantId: 23,
+      sku: 'NO-DIMENSIONS',
+      colorName: null,
+      sizeName: 'Medium',
+      isActive: true,
+      hasFuturePrice: false,
+      priceSource: 'NONE',
+      quantityOnHand: '1',
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(
+        direction: TextDirection.ltr,
+        home: Scaffold(
+          body: ProductQuantitySalesUnitsTab(
+            controller: controller,
+            state: const ProductPricingState(variants: [variant]),
+            canViewInventory: true,
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(AppMatrixEditor), findsNothing);
+    expect(find.text('1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
