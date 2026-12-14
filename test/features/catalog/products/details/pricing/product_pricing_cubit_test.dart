@@ -396,6 +396,21 @@ void main() {
       await cubit.close();
     });
 
+    test('manual price can target a non-selected list and reloads the selected view', () async {
+      final remote = _ProductPricingFake(
+        [_variant(10)],
+        priceLists: [_list(2, isDefault: true), _list(3, currencyId: 7, currencyCode: 'EUR')],
+      );
+      final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
+      await cubit.load();
+      await cubit.setPrice([10], '22.00', priceListId: 3, currencyId: 7);
+      expect(remote.setCalls.single.listId, 3);
+      expect(remote.setCalls.single.currencyId, 7);
+      expect(cubit.state.selectedPriceList?.id, 2);
+      expect(remote.reloadCount, 4);
+      await cubit.close();
+    });
+
     test('returns selected variants to automatic pricing and reloads', () async {
       final remote = _ProductPricingFake([_variant(10)], priceLists: [_list(2, isDefault: true)]);
       final cubit = ProductPricingCubit(productId: 7, productPricing: remote);
