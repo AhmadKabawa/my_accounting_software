@@ -116,7 +116,7 @@ class PricingRuleSummary extends Equatable {
     linesCount: _int(json['lines_count']) ?? 0, activeLinesCount: _int(json['active_lines_count']) ?? 0,
     priceListIds: (json['price_list_ids'] as List<dynamic>? ?? const []).map(_int).whereType<int>().toList(),
     targetsCount: _int(json['targets_count']) ?? 0,
-    targetsSummary: (json['targets_summary'] as Map<String, dynamic>? ?? const {}).map((k,v) => MapEntry(k, _int(v) ?? 0)),
+    targetsSummary: _stringIntMap(json['targets_summary']),
     updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''), totalCount: _int(json['total_count']) ?? 0,
   );
   @override
@@ -132,6 +132,11 @@ class PricingRulePriceList extends Equatable {
   final String? currencySymbol;
   @override
   List<Object?> get props => [id, name, code, currencyCode, currencySymbol];
+}
+
+Map<String, int> _stringIntMap(dynamic value) {
+  if (value is! Map) return const {};
+  return value.map((key, item) => MapEntry(key.toString(), _int(item) ?? 0));
 }
 
 int? _int(dynamic value) => value == null ? null : int.tryParse(value.toString());
