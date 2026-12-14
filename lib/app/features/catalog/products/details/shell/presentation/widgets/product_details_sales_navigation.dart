@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:accounting_software/app/core/presentation/widgets/app_tabs/app_tabs.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shell/presentation/navigation/product_details_sales_tabs_mapper.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/presentation/sales_units_view_contracts.dart';
 
@@ -25,8 +26,6 @@ class ProductDetailsSalesNavigation extends StatelessWidget {
     SalesUnitsTab.barcode,
     SalesUnitsTab.quantity,
   ];
-
-
 
   @override
   Widget build(BuildContext context) {
