@@ -7,6 +7,7 @@ import 'package:accounting_software/app/core/presentation/widgets/app_menu/app_m
 import 'package:accounting_software/app/core/presentation/widgets/app_text/app_text.dart';
 import 'package:accounting_software/app/features/catalog/products/details/pricing/presentation/localization/product_pricing_keys.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/localization/sales_units_keys.dart';
+import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
 
 /// Standalone price tab composition. Pricing data, mutations, and dialogs stay
@@ -15,7 +16,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
   const ProductPricingSalesUnitsTab({
     super.key,
     required this.controller,
-    required this.content,
+    required this.contentBuilder,
     required this.primaryAction,
     required this.completeCount,
     required this.canViewPricing,
@@ -27,7 +28,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
   });
 
   final SalesUnitsViewController controller;
-  final Widget content;
+  final Widget Function(SalesUnitsViewState state, bool canManagePricing) contentBuilder;
   final AppKey primaryAction;
   final int completeCount;
   final bool canViewPricing;
@@ -70,7 +71,7 @@ class ProductPricingSalesUnitsTab extends StatelessWidget {
             ),
           ],
           SizedBox(height: context.ui.spacing.sm),
-          content,
+          contentBuilder(controller.state, canManagePricing),
         ],
       );
     },
