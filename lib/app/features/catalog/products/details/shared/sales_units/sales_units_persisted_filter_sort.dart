@@ -1,4 +1,3 @@
-import 'package:accounting_software/app/core/presentation/widgets/app_filter_bar/filter_bar.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_query.dart';
@@ -143,11 +142,11 @@ abstract final class SalesUnitsPersistedFilterSort {
         );
       case SalesUnitsSortKeys.missingFirst:
         final ma =
-            SalesUnitsBarcodeQuantityFilters.SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[a.variantId] ?? const []) == null
+            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[a.variantId] ?? const []) == null
             ? 0
             : 1;
         final mb =
-            SalesUnitsBarcodeQuantityFilters.SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[b.variantId] ?? const []) == null
+            SalesUnitsBarcodeQuantityFilters.primaryBarcodeOf(entriesByVariant[b.variantId] ?? const []) == null
             ? 0
             : 1;
         return ma.compareTo(mb);
