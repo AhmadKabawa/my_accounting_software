@@ -42,7 +42,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
   bool _saving = false;
   String? _serverError, _validationError;
   bool get _system => widget.rule?.isSystem ?? false;
-  bool get _readOnly => widget.readOnly;
+  bool get _readOnly => widget.readOnly || _system;
   bool get _isNew => widget.rule == null;
   static const _targetTypes = ['product', 'category', 'tag', 'brand', 'product_type'];
 
@@ -145,7 +145,10 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
       existingTargets: widget.rule?.targets.length ?? 0,
       remainingTargets: targets.length,
     );
-    if (!_system && targetBlock == PricingRuleTargetEditBlock.lastTarget) {
+    if (targetBlock == PricingRuleTargetEditBlock.systemRule) {
+      setState(() => _validationError = ProductPricingKeys.directTargetSystemBlocked.tr(context: context)); return;
+    }
+    if (targetBlock == PricingRuleTargetEditBlock.lastTarget) {
       setState(() => _validationError = ProductPricingKeys.directTargetLastBlocked.tr(context: context)); return;
     }
     if (!_system && _status == 'active' && (targets.isEmpty || !lines.any((line) => line.isActive))) {
