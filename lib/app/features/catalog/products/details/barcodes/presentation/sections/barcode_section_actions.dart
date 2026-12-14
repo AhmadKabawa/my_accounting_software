@@ -37,7 +37,6 @@ class BarcodeSectionActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeVariants = section.activeVariants;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
