@@ -99,6 +99,9 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       selection: TextSelection.collapsed(offset: query.search.length),
     );
     final canViewCosts = sl<AccessCubit>().can(const Permission('costs.view'));
+    final canManagePricing = sl<AccessCubit>().can(
+      const Permission('pricing.manage'),
+    );
     final colors = variants?.colors ?? const [];
     final sizes = variants?.sizes ?? const [];
     final sortOptions = ProductSalesUnitsToolbarSupport.sortOptions(viewState.activeTab, canViewCosts);
@@ -140,8 +143,9 @@ class _ProductSalesUnitsToolbarState extends State<ProductSalesUnitsToolbar> {
       filterControls: [
         ProductSalesUnitsToolbarFilters.build(context, controller, variants, canViewCosts),
       ],
-      trailing: viewState.activeTab == SalesUnitsTab.variants ||
-              viewState.activeTab == SalesUnitsTab.price
+      trailing: (viewState.activeTab == SalesUnitsTab.variants &&
+                  widget.scope.canManage && !widget.scope.readOnly) ||
+              (viewState.activeTab == SalesUnitsTab.price && canManagePricing)
           ? AppButton(
               viewState.selectionMode
                   ? SalesUnitsKeys.finishSelection
