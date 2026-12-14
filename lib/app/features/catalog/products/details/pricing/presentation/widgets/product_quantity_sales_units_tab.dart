@@ -85,10 +85,17 @@ class ProductQuantitySalesUnitsTab extends StatelessWidget {
         }
         return true;
       }).toList();
-      if (query.sorts.any((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)) {
-        rows.sort(
-          (a, b) => _compareQuantity(a.quantityOnHand, b.quantityOnHand),
-        );
+      final quantitySort = query.sorts
+          .where((sort) => sort.key == SalesUnitsSortKeys.lowestFirst)
+          .firstOrNull;
+      if (quantitySort != null) {
+        rows.sort((a, b) {
+          final comparison = _compareQuantity(
+            a.quantityOnHand,
+            b.quantityOnHand,
+          );
+          return quantitySort.ascending ? comparison : -comparison;
+        });
       }
       if (state.loading && state.variants.isEmpty) {
         return const AppSkeleton.tableRow(columns: 2);
