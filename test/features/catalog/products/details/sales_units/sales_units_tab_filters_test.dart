@@ -95,6 +95,40 @@ void main() {
       );
     });
 
+    test('applies shared color and size labels to pricing rows', () {
+      const rows = [
+        ProductVariantPricing(
+          variantId: 10,
+          sku: 'RED-S',
+          colorName: 'Red',
+          sizeName: 'S',
+          isActive: true,
+          quantityOnHand: '1',
+          hasFuturePrice: false,
+          priceSource: 'MANUAL',
+        ),
+        ProductVariantPricing(
+          variantId: 11,
+          sku: 'BLUE-M',
+          colorName: 'Blue',
+          sizeName: 'M',
+          isActive: true,
+          quantityOnHand: '1',
+          hasFuturePrice: false,
+          priceSource: 'MANUAL',
+        ),
+      ];
+      final filtered = SalesUnitsPriceFilters.applyRows(
+        rows,
+        query: const SalesUnitsQuery(
+          colorName: 'Red',
+          sizeName: 'S',
+        ),
+        canViewCosts: false,
+      );
+      expect(filtered.map((row) => row.variantId), [10]);
+    });
+
     test('hides cost-based filters without costs.view', () {
       expect(
         SalesUnitsPriceFilters.applyRows(
