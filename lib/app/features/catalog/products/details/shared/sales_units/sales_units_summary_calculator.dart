@@ -61,13 +61,15 @@ abstract final class SalesUnitsSummaryCalculator {
             .length
         : null;
 
-    final missingCostCount = canViewCosts && source.pricingAvailable
+    final pricingCountsAvailable =
+        source.pricingAvailable && source.priceListLoadFailures.isEmpty;
+    final missingCostCount = canViewCosts && pricingCountsAvailable
         ? source.activePricingRows.where(SalesUnitsPriceFilters.hasMissingCost).length
         : null;
-    final belowCostCount = canViewCosts && source.pricingAvailable
+    final belowCostCount = canViewCosts && pricingCountsAvailable
         ? source.activePricingRows.where(SalesUnitsPriceFilters.isBelowCost).length
         : null;
-    final noRateCount = canViewPricing && source.pricingAvailable
+    final noRateCount = canViewPricing && pricingCountsAvailable
         ? source.activePricingRows.where(SalesUnitsPriceFilters.hasNoRate).length
         : null;
 
