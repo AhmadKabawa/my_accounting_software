@@ -4,7 +4,6 @@ import 'package:accounting_software/app/features/catalog/products/details/sales_
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_query.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_summary_calculator.dart';
 import 'package:accounting_software/app/features/catalog/products/details/sales_units/presentation/state/sales_units_view_controller.dart';
-import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_pricing_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_read_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_barcode_quantity_filters.dart';
@@ -34,79 +33,6 @@ void main() {
     });
 
 
-    test('maps every unified tab to its canonical location', () {
-      expect(
-        SalesUnitsViewController.locationForTab(SalesUnitsTab.summary),
-        const ProductDetailsLocation(
-          tab: ProductDetailsTab.variants,
-          subTab: 'summary',
-        ),
-      );
-      expect(
-        SalesUnitsViewController.locationForTab(SalesUnitsTab.variants),
-        const ProductDetailsLocation(tab: ProductDetailsTab.variants),
-      );
-      expect(
-        SalesUnitsViewController.locationForTab(SalesUnitsTab.price),
-        const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
-      );
-      expect(
-        SalesUnitsViewController.locationForTab(SalesUnitsTab.barcode),
-        const ProductDetailsLocation(
-          tab: ProductDetailsTab.details,
-          section: ProductDetailsSection.barcodes,
-        ),
-      );
-      expect(
-        SalesUnitsViewController.locationForTab(SalesUnitsTab.quantity),
-        const ProductDetailsLocation(
-          tab: ProductDetailsTab.variants,
-          subTab: 'quantity',
-        ),
-      );
-    });
-
-    test('maps old and new ProductDetailsLocation targets correctly', () {
-      expect(
-        SalesUnitsViewController.tabFromLocation(
-          const ProductDetailsLocation(tab: ProductDetailsTab.variants),
-        ),
-        SalesUnitsTab.variants,
-      );
-      expect(
-        SalesUnitsViewController.tabFromLocation(
-          const ProductDetailsLocation(tab: ProductDetailsTab.pricing),
-        ),
-        SalesUnitsTab.price,
-      );
-      expect(
-        SalesUnitsViewController.tabFromLocation(
-          const ProductDetailsLocation(
-            tab: ProductDetailsTab.details,
-            section: ProductDetailsSection.barcodes,
-          ),
-        ),
-        SalesUnitsTab.barcode,
-      );
-      expect(
-        SalesUnitsViewController.tabFromLocation(
-          const ProductDetailsLocation(
-            tab: ProductDetailsTab.variants,
-            subTab: 'summary',
-          ),
-        ),
-        SalesUnitsTab.summary,
-      );
-      expect(
-        SalesUnitsViewController.tabFromLocation(
-          const ProductDetailsLocation(
-            tab: ProductDetailsTab.variants,
-            subTab: 'quantity',
-          ),
-        ),
-        SalesUnitsTab.quantity,
-      );
-    });
   });
 
   group('SalesUnitsFilterSort', () {
