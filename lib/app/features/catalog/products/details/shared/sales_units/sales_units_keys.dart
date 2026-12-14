@@ -114,6 +114,7 @@ enum SalesUnitsKeys implements AppKey {
     ar: 'تعذر تهيئة عرض وحدات البيع.',
     en: 'The Sales Units view could not be initialized.',
   ),
+  summaryDescription(ar: 'حالة الأسعار والباركود والتكلفة والمتغيرات الموقوفة.', en: 'Overview of prices, barcodes, costs, and inactive variants.'),
   summaryPricesTitle(ar: 'ملخص الأسعار حسب القائمة', en: 'Price summary by list'),
   summaryUnified(ar: 'موحّد', en: 'Unified'),
   summaryUnifiedExcept(ar: 'موحّد ما عدا', en: 'Unified except'),
