@@ -108,21 +108,7 @@ class ProductDetailsPageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void handleNavigate(ProductDetailsLocation next) {
-      final controller = scope.salesUnitsViewController;
-      switch (next.subTab) {
-        case 'missingPrice':
-          controller?.setPriceIssueFilter(
-            SalesUnitsPriceIssueFilter.missingPrice,
-          );
-          break;
-        case 'missingBarcode':
-          controller?.setBarcodePresenceFilter(
-            SalesUnitsBarcodePresenceFilter.missingOnly,
-          );
-          break;
-        default:
-          break;
-      }
+      scope.syncSalesUnitsLocation(next);
       onNavigate(next);
     }
 
