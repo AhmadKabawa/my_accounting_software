@@ -21,6 +21,7 @@ void main() {
                 tab: ProductDetailsTab.variants,
               ),
               onNavigate: (location) => selected = location,
+              content: const Text('sales tab content'),
             ),
           ),
         ),
