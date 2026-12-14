@@ -27,7 +27,6 @@ abstract interface class PricingRemoteDataSource {
   Future<ApiResult<bool>> hasPriceListReferences(int id);
   Future<ApiResult<PaginatedResult<PricingRuleRow>>> getPriceRules(PriceRuleQuery query);
   Future<ApiResult<PricingRuleRow>> getPriceRuleDetail(int id);
-  Future<ApiResult<PricingRuleRow>> savePriceRule({int? id, required Map<String, dynamic> body});
   Future<ApiResult<Unit>> setPriceRuleActive(int id, bool active);
   Future<ApiResult<Unit>> deletePriceRule(int id);
   Future<ApiResult<List<Map<String, dynamic>>>> getLookup(String table, {String search = ''});
