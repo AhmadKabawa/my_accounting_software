@@ -105,6 +105,10 @@ void main() {
           ProductDetailsSalesTabsMapper.tabFromLocation(locations[index]),
           tabs[index],
         );
+        expect(
+          ProductDetailsNavigationMapper.stageFor(locations[index]),
+          ProductStage.salesUnits,
+        );
       }
     });
 
