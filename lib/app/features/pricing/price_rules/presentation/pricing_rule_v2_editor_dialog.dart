@@ -16,12 +16,15 @@ import 'package:accounting_software/app/features/pricing/shared/presentation/loc
 import 'package:accounting_software/app/features/pricing/price_rules/presentation/pricing_rule_v2_editor_sections.dart';
 
 class PricingRuleV2EditorDialog extends StatefulWidget {
-  const PricingRuleV2EditorDialog({super.key, required this.repository, required this.priceLists, required this.lookups, this.rule, this.readOnly = false});
+  const PricingRuleV2EditorDialog({super.key, required this.repository, required this.priceLists, required this.lookups, this.rule, this.readOnly = false, this.lockedProductId, this.initialPriceListId, this.initialPriority});
   final PricingRepository repository;
   final List<PricingRulePriceList> priceLists;
   final Map<String, List<PricingLookupOption>> lookups;
   final PricingRule? rule;
   final bool readOnly;
+  final int? lockedProductId;
+  final int? initialPriceListId;
+  final int? initialPriority;
   @override
   State<PricingRuleV2EditorDialog> createState() => _PricingRuleV2EditorDialogState();
 }
@@ -48,7 +51,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     final rule = widget.rule;
     _name = TextEditingController(text: rule?.name ?? '');
     _code = TextEditingController(text: rule?.code ?? '');
-    _priority = TextEditingController(text: (rule?.priority ?? 0).toString());
+    _priority = TextEditingController(text: (rule?.priority ?? widget.initialPriority ?? 0).toString());
     _notes = TextEditingController(text: rule?.notes ?? '');
     _from = rule?.validFrom; _to = rule?.validTo;
     _fromText = TextEditingController(text: _dateText(_from));
@@ -57,13 +60,16 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     for (final list in widget.priceLists) {
       final line = rule?.lines.where((item) => item.priceListId == list.id).firstOrNull;
       _lines[list.id] = PricingRuleV2LineDraft(
-        included: line != null, method: line?.calculationMethod ?? 'markup',
+        included: line != null || list.id == widget.initialPriceListId, method: line?.calculationMethod ?? 'markup',
         percentage: line?.percentage.toString() ?? '', basis: line?.costBasis ?? 'last_purchase',
         rounding: line?.roundingIncrement?.toString() ?? '', active: line?.isActive ?? true,
       );
     }
     for (final type in _targetTypes) {
       _targets[type] = rule?.targets.where((target) => target.targetType == type).map((target) => target.targetId).toSet() ?? {};
+    }
+    if (widget.lockedProductId != null) {
+      _targets['product'] = {widget.lockedProductId!};
     }
   }
 
@@ -126,6 +132,12 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
           targetName: label, isActive: existing?.isActive ?? true));
       }
     }
+    if (widget.lockedProductId != null) {
+      targets.removeWhere((target) => target.targetType != 'product' || target.targetId != widget.lockedProductId);
+      if (targets.isEmpty) {
+        targets.add(PricingRuleTarget(targetType: 'product', targetId: widget.lockedProductId!));
+      }
+    }
     if (!_system && _status == 'active' && (targets.isEmpty || !lines.any((line) => line.isActive))) {
       setState(() => _validationError = PricingKeys.ruleValidationActive.tr(context: context)); return;
     }
@@ -146,7 +158,17 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         _saving = false;
         _serverError = failure is PricingRuleServerFailure ? failure.serverMessage : failure.messageKey.tr(context: context);
       }),
-      (_) => Navigator.of(context).pop(true),
+      (savedRule) {
+        final savedId = savedRule.id;
+        if (savedId == null || savedId <= 0) {
+          setState(() {
+            _saving = false;
+            _serverError = PricingKeys.ruleSaveMissingId.tr(context: context);
+          });
+          return;
+        }
+        Navigator.of(context).pop(savedId);
+      },
     );
   }
 
@@ -177,11 +199,17 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         const AppText(PricingKeys.ruleDateToHint),
         ExpansionTile(title: const AppText(PricingKeys.ruleAdvanced),
           children: [AppTextField(controller: _code, labelKey: PricingKeys.code, textDirection: TextDirection.ltr, enabled: !_readOnly)]),
-        PricingRuleV2TargetsSection(
-          repository: widget.repository, rule: widget.rule, lookups: widget.lookups, selected: _targets,
-          readOnly: _readOnly,
-          onChanged: (type, values) => setState(() => _targets[type] = values),
-        ),
+        if (widget.lockedProductId != null)
+          AppText.raw(PricingKeys.ruleAssignedProduct.tr(
+            context: context,
+            namedArgs: {'id': '\u2066${widget.lockedProductId}\u2069'},
+          ))
+        else
+          PricingRuleV2TargetsSection(
+            repository: widget.repository, rule: widget.rule, lookups: widget.lookups, selected: _targets,
+            readOnly: _readOnly,
+            onChanged: (type, values) => setState(() => _targets[type] = values),
+          ),
       ],
       PricingRuleV2LinesSection(
         priceLists: widget.priceLists, lines: _lines, isSystem: _system, readOnly: _readOnly,

@@ -18,12 +18,11 @@ Future<int?> showPriceRuleEditor(
   int? priceListId,
   int? suggestedPriority,
 }) async {
-  // TODO(pricing-v2-b): restore product-level assignment against the aggregate RPC model.
-  if (productId != null) {
+  if (productId != null && (productId <= 0 || priceListId == null || priceListId <= 0)) {
     MessageViewWidgets.showMessage(
       context,
-      messageKey: PricingKeys.ruleMigrationNotice,
-      type: MessageType.info,
+      messageKey: PricingKeys.ruleProductListUnavailable,
+      type: MessageType.error,
     );
     return null;
   }
@@ -46,14 +45,17 @@ Future<int?> showPriceRuleEditor(
     }
   }
 
-  final names = ['products', 'categories', 'tags', 'brands', 'product_types'];
-  final lookupResults = await Future.wait(names.map((name) => repository.getLookup(name)));
   final lookups = <String, List<PricingLookupOption>>{};
-  for (var index = 0; index < names.length; index++) {
-    lookups[names[index]] = lookupResults[index].fold((failure) {
-      _showPricingFailure(context, failure);
-      return <PricingLookupOption>[];
-    }, (rows) => rows).toList();
+  if (productId == null) {
+    final names = ['products', 'categories', 'tags', 'brands', 'product_types'];
+    final lookupResults = await Future.wait(names.map((name) => repository.getLookup(name)));
+    if (!context.mounted) return null;
+    for (var index = 0; index < names.length; index++) {
+      lookups[names[index]] = lookupResults[index].fold((failure) {
+        _showPricingFailure(context, failure);
+        return <PricingLookupOption>[];
+      }, (rows) => rows).toList();
+    }
   }
   final listsResult = await repository.getActivePricingRuleLists();
   if (!context.mounted) return null;
@@ -61,7 +63,15 @@ Future<int?> showPriceRuleEditor(
     _showPricingFailure(context, failure);
     return <PricingRulePriceList>[];
   }, (rows) => rows);
-  final saved = await showAppFormDialog<bool>(
+  if (productId != null && !lists.any((list) => list.id == priceListId)) {
+    MessageViewWidgets.showMessage(
+      context,
+      messageKey: PricingKeys.ruleProductListUnavailable,
+      type: MessageType.error,
+    );
+    return null;
+  }
+  return showAppFormDialog<int>(
     context,
     (_) => PricingRuleV2EditorDialog(
       repository: repository,
@@ -69,9 +79,11 @@ Future<int?> showPriceRuleEditor(
       priceLists: lists,
       lookups: lookups,
       readOnly: readOnly,
+      lockedProductId: productId,
+      initialPriceListId: priceListId,
+      initialPriority: suggestedPriority,
     ),
   );
-  return saved == true ? (rule?.id ?? -1) : null;
 }
 
 void _showPricingFailure(BuildContext context, Failure failure) {
