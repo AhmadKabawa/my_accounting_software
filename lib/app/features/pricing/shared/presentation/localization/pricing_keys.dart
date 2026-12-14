@@ -11,6 +11,7 @@ enum PricingKeys implements AppKey {
   rulePriorityHint(ar: 'الأولوية: الرقم الأصغر أقوى.', en: 'Priority: the smaller number is stronger.'),
   ruleDateFrom(ar: 'صالحة من', en: 'Valid from'),
   ruleDateTo(ar: 'صالحة إلى', en: 'Valid to'),
+  ruleDateToHint(ar: 'تنتهي في نهاية هذا اليوم', en: 'Expires at the end of this day.'),
   ruleAdvanced(ar: 'خيارات متقدمة', en: 'Advanced options'),
   ruleNotes(ar: 'ملاحظات', en: 'Notes'),
   rulePriceLists(ar: 'قوائم الأسعار', en: 'Price lists'),

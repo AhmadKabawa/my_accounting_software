@@ -66,8 +66,8 @@ class PricingRule extends Equatable {
       name: (head['name'] ?? '').toString(), notes: head['notes']?.toString(),
       status: (head['status'] ?? 'draft').toString(), priority: _int(head['priority']) ?? 0,
       isForced: head['is_forced'] as bool? ?? false, isSystem: head['is_system'] as bool? ?? false,
-      validFrom: DateTime.tryParse(head['valid_from']?.toString() ?? ''),
-      validTo: DateTime.tryParse(head['valid_to']?.toString() ?? ''),
+      validFrom: _localDate(head['valid_from']),
+      validTo: _localInclusiveEndDate(head['valid_to']),
       updatedAt: DateTime.tryParse(head['updated_at']?.toString() ?? ''),
       lines: (json['lines'] as List<dynamic>? ?? const []).whereType<Map<String, dynamic>>().map(PricingRuleLine.fromJson).toList(),
       targets: (json['targets'] as List<dynamic>? ?? const []).whereType<Map<String, dynamic>>().map(PricingRuleTarget.fromJson).toList(),
@@ -77,8 +77,8 @@ class PricingRule extends Equatable {
   Map<String, dynamic> toSaveJson() => {
     if (id != null) 'id': id, if (code != null && code!.trim().isNotEmpty) 'code': code!.trim(),
     'name': name.trim(), 'status': status, 'priority': priority, 'is_forced': isForced,
-    'valid_from': validFrom?.toUtc().toIso8601String(),
-    'valid_to': validTo?.toUtc().toIso8601String(),
+    'valid_from': _utcStartOfLocalDay(validFrom)?.toIso8601String(),
+    'valid_to': _utcStartOfNextLocalDay(validTo)?.toIso8601String(),
     if (notes != null) 'notes': notes,
     'lines': lines.map((line) => line.toSaveJson()).toList(),
     'targets': targets.map((target) => target.toSaveJson()).toList(),
@@ -111,8 +111,8 @@ class PricingRuleSummary extends Equatable {
     code: (json['code'] ?? '').toString(), status: (json['status'] ?? 'draft').toString(),
     priority: _int(json['priority']) ?? 0, isForced: json['is_forced'] as bool? ?? false,
     isSystem: json['is_system'] as bool? ?? false,
-    validFrom: DateTime.tryParse(json['valid_from']?.toString() ?? ''),
-    validTo: DateTime.tryParse(json['valid_to']?.toString() ?? ''), notes: json['notes']?.toString(),
+    validFrom: _localDate(json['valid_from']),
+    validTo: _localInclusiveEndDate(json['valid_to']), notes: json['notes']?.toString(),
     linesCount: _int(json['lines_count']) ?? 0, activeLinesCount: _int(json['active_lines_count']) ?? 0,
     priceListIds: (json['price_list_ids'] as List<dynamic>? ?? const []).map(_int).whereType<int>().toList(),
     targetsCount: _int(json['targets_count']) ?? 0,
@@ -136,3 +136,26 @@ class PricingRulePriceList extends Equatable {
 
 int? _int(dynamic value) => value == null ? null : int.tryParse(value.toString());
 num? _num(dynamic value) => value is num ? value : num.tryParse(value?.toString() ?? '');
+
+/// Converts a server timestamp to the corresponding local calendar date.
+/// The UI edits date-only values, so retaining the timestamp's time component
+/// would cause off-by-one-day errors around timezone boundaries.
+DateTime? _localDate(dynamic value) {
+  final parsed = DateTime.tryParse(value?.toString() ?? '');
+  if (parsed == null) return null;
+  final local = parsed.toLocal();
+  return DateTime(local.year, local.month, local.day);
+}
+
+/// The backend stores valid_to exclusively; the editor exposes the last
+/// inclusive local calendar day.
+DateTime? _localInclusiveEndDate(dynamic value) =>
+    _localDate(value)?.subtract(const Duration(days: 1));
+
+DateTime? _utcStartOfLocalDay(DateTime? value) => value == null
+    ? null
+    : DateTime(value.year, value.month, value.day).toUtc();
+
+DateTime? _utcStartOfNextLocalDay(DateTime? value) => value == null
+    ? null
+    : DateTime(value.year, value.month, value.day + 1).toUtc();

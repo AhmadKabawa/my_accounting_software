@@ -67,7 +67,11 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
     }
   }
 
-  String _dateText(DateTime? date) => date == null ? '' : date.toIso8601String().split('T').first;
+  String _dateText(DateTime? date) {
+    if (date == null) return '';
+    final local = date.toLocal();
+    return DateTime(local.year, local.month, local.day).toIso8601String().split('T').first;
+  }
   @override
   void dispose() {
     _name.dispose(); _code.dispose(); _priority.dispose(); _notes.dispose();
@@ -170,6 +174,7 @@ class _PricingRuleV2EditorDialogState extends State<PricingRuleV2EditorDialog> {
         const AppText(PricingKeys.ruleForcedHint),
         AppTextField(controller: _fromText, labelKey: PricingKeys.ruleDateFrom, readOnly: true, enabled: !_readOnly, onTap: _readOnly ? null : () => _pickDate(start: true)),
         AppTextField(controller: _toText, labelKey: PricingKeys.ruleDateTo, readOnly: true, enabled: !_readOnly, onTap: _readOnly ? null : () => _pickDate(start: false)),
+        const AppText(PricingKeys.ruleDateToHint),
         ExpansionTile(title: const AppText(PricingKeys.ruleAdvanced),
           children: [AppTextField(controller: _code, labelKey: PricingKeys.code, textDirection: TextDirection.ltr, enabled: !_readOnly)]),
         PricingRuleV2TargetsSection(
