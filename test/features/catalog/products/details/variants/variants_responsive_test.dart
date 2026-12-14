@@ -29,7 +29,6 @@ void main() {
         testWidgets(
           'variants editor renders at $width, $direction, $theme',
           (tester) async {
-            debugPrint('P7R start $width $direction ${theme.brightness}');
             final hub = ProductPreviewHub();
             final snapshots = ProductPreviewSnapshotStore(hub);
             hub.publish(IdentityPreviewSlice({'model_code': 'TS01'}));
@@ -55,14 +54,11 @@ void main() {
               scope: scope,
               previewSnapshots: snapshots,
             );
-            debugPrint('P7R before load $width $direction');
             await cubit.load();
-            debugPrint('P7R after load $width $direction');
             cubit.selectUnitForNew(3);
             scope.ensure(ProductSectionKey.variants, () => cubit);
 
             setScreenSize(tester, Size(width, 900));
-            debugPrint('P7R before mount $width $direction');
             await tester.pumpWidget(
               RepositoryProvider<ProductPreviewSnapshotStore>.value(
                 value: snapshots,
@@ -84,7 +80,6 @@ void main() {
               ),
             );
 
-            debugPrint('P7R after mount $width $direction');
             expect(find.byType(VariantMatrixPanel), findsOneWidget);
             expect(find.text('Unit for new variants'), findsOneWidget);
             expect(
@@ -120,12 +115,10 @@ void main() {
             );
             expect(tester.takeException(), isNull);
 
-            debugPrint('P7R before unmount $width $direction');
             await tester.pumpWidget(const SizedBox.shrink());
             // Let widget-owned Bloc subscriptions finish cancelling before
             // awaiting Cubit.close(), which waits for its state stream.
             await tester.pump();
-            debugPrint('P7R after unmount $width $direction');
             // Stream-controller shutdown needs the real async event loop;
             // run it outside widget-test fake time after the tree is unmounted.
             await tester.runAsync(() => cubit.close());
