@@ -109,9 +109,10 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
         )
         .toList();
 
-    if (widget.salesUnitsQuery.sorts.any(
-      (sort) => sort.key == SalesUnitsSortKeys.missingFirst,
-    )) {
+    final missingSort = widget.salesUnitsQuery.sorts
+        .where((sort) => sort.key == SalesUnitsSortKeys.missingFirst)
+        .firstOrNull;
+    if (missingSort != null) {
       listVariants.sort((a, b) {
         final aHasPrimary = section.entries.any(
           (entry) =>
@@ -121,7 +122,9 @@ class _BarcodesBlockContentState extends State<BarcodesBlockContent> {
           (entry) =>
               entry.variantId == b.id && entry.isActive && entry.isPrimary,
         );
-        return (aHasPrimary ? 1 : 0).compareTo(bHasPrimary ? 1 : 0);
+        final comparison =
+            (aHasPrimary ? 1 : 0).compareTo(bHasPrimary ? 1 : 0);
+        return missingSort.ascending ? comparison : -comparison;
       });
     }
 
