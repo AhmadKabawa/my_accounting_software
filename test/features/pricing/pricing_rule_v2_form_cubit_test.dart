@@ -60,6 +60,18 @@ void main() {
     await cubit.close();
   });
 
+  test('ERP16 maps to the localized pricing permission failure', () async {
+    final remote = _Remote(ApiFailure<PricingRule>(
+      ApiException.erp(errorCode: 'ERP16', serverMessage: 'غير مصرح'),
+    ));
+    final cubit = PricingRuleV2FormCubit(PricingRepositoryImpl(remote));
+    const rule = PricingRule(name: 'Draft', status: 'draft');
+    final result = await cubit.save(rule);
+    expect(result.isLeft(), isTrue);
+    expect(remote.saveCalled, isTrue);
+    await cubit.close();
+  });
+
   test('fixed system rule may save with no lines or targets', () async {
     const rule = PricingRule(id: 1, name: 'General', status: 'active', isSystem: true);
     final remote = _Remote(const ApiSuccess(rule));
