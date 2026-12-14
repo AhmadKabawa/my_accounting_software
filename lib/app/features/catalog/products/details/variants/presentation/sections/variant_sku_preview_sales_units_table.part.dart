@@ -9,11 +9,54 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
   ) {
     final controller = widget.scope.salesUnitsViewController;
     final selectionEnabled = controller?.state.selectionMode ?? false;
-    return AppDataView<VariantDraft>(
+    final selectedKeys = controller?.state.selectedRowKeys ?? const <String>{};
+    final selectedIds = selectedKeys
+        .where((key) => key.startsWith('id:'))
+        .map((key) => int.tryParse(key.substring(3)))
+        .whereType<int>()
+        .toSet();
+    final visibleIds = rows
+        .where((row) => row.id != null)
+        .map((row) => row.id!)
+        .toSet();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (selectionEnabled && selectedIds.isNotEmpty) ...[
+          BulkActionBar(
+            selectedCount: selectedIds.length,
+            hiddenSelectedCount: selectedIds.difference(visibleIds).length,
+            onClear: () => controller?.setSelectedRowKeys(const {}),
+            actions: [
+              BulkAction(
+                labelKey: SalesUnitsKeys.bulkActivate,
+                icon: AppIcons.restore,
+                permission: const Permission('catalog.manage'),
+                onRun: () async => widget.cubit.setActiveVariants(selectedIds, true),
+              ),
+              BulkAction(
+                labelKey: SalesUnitsKeys.bulkDeactivate,
+                icon: AppIcons.block,
+                permission: const Permission('catalog.manage'),
+                confirm: (dialogContext, count) => showConfirmDialog(
+                  dialogContext,
+                  titleKey: SalesUnitsKeys.confirmBulkDeactivateTitle,
+                  messageKey: SalesUnitsKeys.confirmBulkDeactivateMessage,
+                  messageArgs: {'count': count.toString()},
+                  severity: ConfirmDialogSeverity.warning,
+                  impactKeys: [SalesUnitsKeys.confirmBulkDeactivateImpact],
+                ),
+                onRun: () async => widget.cubit.setActiveVariants(selectedIds, false),
+              ),
+            ],
+          ),
+          SizedBox(height: context.ui.spacing.md),
+        ],
+        AppDataView<VariantDraft>(
               mode: AppViewMode.table,
               rows: rows,
               rowId: (row) => row.key,
-              selectedIds: controller?.state.selectedRowKeys ?? const <String>{},
+              selectedIds: selectedKeys,
               onSelectionChanged: selectionEnabled
                   ? (ids) => controller?.setSelectedRowKeys(ids.cast<String>())
                   : null,
@@ -161,6 +204,8 @@ extension _VariantsContentSalesUnitsTable on _VariantsContentState {
                 descriptionKey: ProductVariantsKeys.variantsDescription,
                 compact: true,
               ),
-            );
+            ),
+      ],
+    );
   }
 }
