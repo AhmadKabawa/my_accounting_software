@@ -118,8 +118,8 @@ class BarcodeVariantCard extends StatelessWidget {
             ),
             SizedBox(height: context.ui.spacing.xs),
             Wrap(
-              spacing: context.ui.spacing.xs,
-              runSpacing: context.ui.spacing.xs,
+              spacing: context.ui.spacing.sm,
+              runSpacing: context.ui.spacing.sm,
               children: [
                 AppButton(
                   ProductBarcodesKeys.addFactoryBarcode,
@@ -183,8 +183,8 @@ class BarcodeVariantCard extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: context.ui.spacing.xs),
       child: Wrap(
-        spacing: context.ui.spacing.xs,
-        runSpacing: context.ui.spacing.xs,
+        spacing: context.ui.spacing.sm,
+        runSpacing: context.ui.spacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           ConstrainedBox(
