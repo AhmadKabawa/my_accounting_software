@@ -188,6 +188,8 @@ class _BarcodesBlockState extends State<BarcodesBlock> {
         return BlocBuilder<ProductDraftCoordinatorCubit, ProductDraftCoordinatorState>(
           builder: (context, saveState) => BarcodesBlockContent(
             section: section,
+            salesUnitsQuery: scope.salesUnitsViewController?.state.query ??
+                const SalesUnitsQuery(),
             productName: productName,
             scanBarBuilder: (onFoundHere) => BarcodeScanBar(
               cubit: _scanCubit!,
