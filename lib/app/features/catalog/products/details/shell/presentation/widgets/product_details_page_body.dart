@@ -57,6 +57,7 @@ class ProductDetailsPageBody extends StatelessWidget {
   static Widget buildSalesUnitsTabs({
     required ProductDetailsLocation selected,
     required ValueChanged<ProductDetailsLocation> onNavigate,
+    required bool variantsDirty,
     required Widget saveStatus,
     required Widget toolbar,
     required Widget draftNotice,
@@ -158,10 +159,11 @@ class ProductDetailsPageBody extends StatelessWidget {
                 highlightedAnchor: location.anchor,
               );
 
-              return ProductSalesUnitsBodyLayout(
+              Widget buildLayout() => ProductSalesUnitsBodyLayout(
                 tabs: buildSalesUnitsTabs(
                   selected: location,
                   onNavigate: handleNavigate,
+                  variantsDirty: scope.unsavedVariantCount > 0,
                   saveStatus: buildProductSalesUnitsSaveStatusBlock(coordinator),
                   toolbar: buildProductSalesUnitsToolbarBlock(scope),
                   draftNotice: buildProductSalesUnitsDraftNoticeBlock(scope),
@@ -181,6 +183,13 @@ class ProductDetailsPageBody extends StatelessWidget {
                 scope: scope,
                 previewColumnBuilder: previewColumnBuilder,
               );
+              final viewController = scope.salesUnitsViewController;
+              return viewController == null
+                  ? buildLayout()
+                  : AnimatedBuilder(
+                      animation: viewController,
+                      builder: (context, _) => buildLayout(),
+                    );
             },
             blocks: blocks,
             stageBlocks: stageBlocks,
