@@ -58,7 +58,7 @@ void main() {
       );
       expect(find.byType(Tab), findsNWidgets(5));
       await tester.tap(find.byType(Tab).at(2));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(selected, const ProductDetailsLocation(tab: ProductDetailsTab.pricing));
       expect(tester.takeException(), isNull);
     });
