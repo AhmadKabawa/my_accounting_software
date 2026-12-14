@@ -41,6 +41,9 @@ enum SalesUnitsKeys implements AppKey {
   viewMatrix(ar: 'مصفوفة', en: 'Matrix'),
   viewTable(ar: 'جدول', en: 'Table'),
   viewCards(ar: 'بطاقات', en: 'Cards'),
+  selectRows(ar: 'تحديد', en: 'Select'),
+  finishSelection(ar: 'إنهاء التحديد', en: 'Finish selection'),
+  selectedRows(ar: 'محدد {count}', en: '{count} selected'),
 
   filterRecordState(ar: 'الحفظ', en: 'Save state'),
   recordDraft(ar: 'مسودة', en: 'Draft'),
