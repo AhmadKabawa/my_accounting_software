@@ -76,7 +76,7 @@ class ProductPricingVariantsSection extends StatelessWidget {
         ),
         if (canManageCosts && canViewCosts && state.baseCurrency != null)
           ProductPricingCostDialogButton(state: state, rows: rows),
-        if ((canManage || (showCostsOnly && canManageCosts)) && selectedIds.isNotEmpty) ...[
+        if (canManage && selectedIds.isNotEmpty) ...[
           SizedBox(height: context.ui.spacing.sm),
           _bulkActions(context, cubit, rows, actionRows, list, selectedIds),
         ],
@@ -178,18 +178,6 @@ class ProductPricingVariantsSection extends StatelessWidget {
           context, selectedIds.toList(), allRows,
         ),
       ),
-      if (canManageCosts && state.baseCurrency != null)
-        BulkAction(
-          labelKey: ProductPricingKeys.editCost,
-          icon: AppIcons.edit,
-          permission: const Permission('costs.manage'),
-          onRun: () => ProductPricingCostDialog.edit(
-            context,
-            selectedIds.toList(),
-            null,
-            state.baseCurrency!,
-          ),
-        ),
     ],
   );
 
