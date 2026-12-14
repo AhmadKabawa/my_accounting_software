@@ -1,4 +1,5 @@
 import 'package:accounting_software/app/core/access/cubit/access_cubit.dart';
+import 'package:accounting_software/app/features/catalog/products/details/shared/sales_units/sales_units_view_controller.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_details_contracts.dart';
 import 'package:accounting_software/app/features/catalog/products/details/shared/product_preview_snapshot_store.dart';
 import 'package:accounting_software/app/features/catalog/products/di/product_details_barcode_manager_factory.dart';
@@ -12,13 +13,15 @@ class ProductDetailsRuntime {
     required Future<void> Function(List<String>) cleanupStoragePaths,
   }) : registry = ProductDraftRegistry(),
        events = ProductDetailsEvents(),
-       previewHub = ProductPreviewHub() {
+       previewHub = ProductPreviewHub(),
+       salesUnitsViewController = SalesUnitsViewController() {
     scope = ProductDetailsScope.fromAccess(
       productId: productId,
       accessCubit: accessCubit,
       registry: registry,
       previewHub: previewHub,
       events: events,
+      salesUnitsViewController: salesUnitsViewController,
     );
     scope.createBarcodeManager = () => createProductDetailsBarcodeManager(
       productId: productId,
@@ -39,6 +42,7 @@ class ProductDetailsRuntime {
   final ProductDraftRegistry registry;
   final ProductDetailsEvents events;
   final ProductPreviewHub previewHub;
+  final SalesUnitsViewController salesUnitsViewController;
   late final ProductPreviewSnapshotStore previewSnapshots;
   late final ProductDetailsScope scope;
   late final ProductDraftCoordinatorCubit coordinator;
